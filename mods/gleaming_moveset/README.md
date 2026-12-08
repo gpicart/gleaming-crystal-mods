@@ -104,11 +104,17 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
 
 - **Egg lists** (with `GLEAMING`): Gleaming Crystal's egg moves for every line that can breed. Each line keeps Crystal's egg moves and gains the ones the later games give it, plus moves Gleaming's level-up lists took out that it can learn no other way (Bulbasaur Ancient Power, Squirtle Close Combat, Growlithe Dragon Dance, Marill Play Rough, Larvitar Close Combat...). The special attackers lose Crystal's weak physical egg moves: Cyndaquil's list becomes Extrasensory, Flare Blitz and Calm Mind; Magby keeps Flare Blitz as its one physical move; Natu, Yanma and Houndour are cut the same way, and Yanma gets Baton Pass. With `CRYSTAL`, every egg list is Crystal's again. The legendaries cannot breed, so they have none.
 
+- **55 new TMs, TM51 to TM105**: the moves that are TMs in Gleaming Crystal and not in Crystal, Crystal's tutor moves Flamethrower, Thunderbolt and Ice Beam among them. They sit in the TM/HM pocket after TM50 and before HM01, and the pocket has room for all of them beside Crystal's 50 TMs and 7 HMs; the rows of TM100 to TM105 move their cursor and move name one tile right so the third digit fits. They are used like Crystal's: one teaching each. Where they are found comes in a later version; for now no one gives or sells them.
+
+  TM51 Dragon Claw, TM52 Calm Mind, TM53 Hail, TM54 Bulk Up, TM55 Venoshock, TM56 Hone Claws, TM57 Ice Beam, TM58 Light Screen, TM59 Safeguard, TM60 Bulldoze, TM61 Thunderbolt, TM62 Reflect, TM63 Flash Cannon, TM64 Flamethrower, TM65 Aerial Ace, TM66 Substitute, TM67 Flame Charge, TM68 Rock Slide, TM69 Dazzling Gleam, TM70 Leech Life, TM71 Roost, TM72 Focus Blast, TM73 Energy Ball, TM74 False Swipe, TM75 Scald, TM76 X-Scissor, TM77 Wild Charge, TM78 Dark Pulse, TM79 Dragon Pulse, TM80 Drain Punch, TM81 Will-O-Wisp, TM82 Acrobatics, TM83 Water Pulse, TM84 Explosion, TM85 Shadow Claw, TM86 Poison Jab, TM87 Giga Impact, TM88 U-turn, TM89 Stone Edge, TM90 Volt Switch, TM91 Thunder Wave, TM92 Gyro Ball, TM93 Swords Dance, TM94 Liquidation, TM95 Mud Shot, TM96 Snarl, TM97 Psycho Cut, TM98 Phantom Force, TM99 Thunder Fang, TM100 Triple Axel, TM101 Foul Play, TM102 Play Rough, TM103 Fire Fang, TM104 Ice Fang, TM105 Discharge.
+
+- **Who learns each TM, HM and tutor move** (with `GLEAMING`): every list is written whole, following the newest game each Pokemon is in, and no Pokemon loses a TM, HM or tutor move Crystal gives it (Totodile gains Liquidation, Azumarill Play Rough, Gengar Phantom Force, Scizor U-turn, Dragonite Dragon Claw...). Discharge was never a TM in any game: here every Electric type, the Porygon line and Mew learn it. With `CRYSTAL`, Crystal's 50 TMs, its HMs and its tutor moves are taught as in Crystal; the 55 new TMs keep their lists either way.
+
 ## Saves
 
 New moves are saved by name, like every move of gen1recomp, so a save made with this mod loads back the same, whatever other mods are installed.
 
-If you remove the mod, the save still loads and nothing crashes, but a Pokemon that knows a new move keeps it as an empty slot: the move shows its name with no type or power, and choosing it in battle only says it has no move to use. Teach the Pokemon another move over it (or install the mod again) to get the slot back. Fairy Pokemon go back to their Crystal types.
+If you remove the mod, the save still loads and nothing crashes, but a Pokemon that knows a new move keeps it as an empty slot: the move shows its name with no type or power, and choosing it in battle only says it has no move to use. Teach the Pokemon another move over it (or install the mod again) to get the slot back. Fairy Pokemon go back to their Crystal types. The new TMs stay in the bag by name but teach nothing until the mod is back.
 
 ## Installing
 
@@ -117,7 +123,7 @@ From gen1recomp's mod manager, or download `gleaming_moveset-<version>.zip` and 
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
-- Asks for gen1recomp's `engine_internals` permission: the Pokedex type wheel and one of Crystal's move effects that no Crystal move uses (lowering special attack after a hit) have no hook.
+- Asks for gen1recomp's `engine_internals` permission: the Pokedex type wheel, one of Crystal's move effects that no Crystal move uses (lowering special attack after a hit) and the TM/HM pocket's size, order and three-digit rows have no hook.
 - Another mod that also adds a Fairy type, or changes the same species' types, conflicts with this one.
 - Needs Gleaming Split 1.0.0 or newer: the lists are written for moves that are physical or special by themselves. With SPLIT turned off, the new moves follow their type like Crystal's.
 
