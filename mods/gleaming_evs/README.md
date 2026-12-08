@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern effort values (EVs) for the original Pokemon Crystal: 252 a stat and 510 in all, in place of Crystal's stat experience, with Special Attack and Special Defense trained apart.
 
-**In progress.** The plan is [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests). This first one puts EVs in the stats formula and converts the Pokemon you already have. What a defeated Pokemon gives, the vitamins, Zinc, the stats screen and a way to clear EVs come next; until then your Pokemon keep the EVs they were converted to and gain none.
+**In progress.** The plan is [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests). EVs are in the stats formula, the Pokemon you already have are converted, and the stats screen shows them. What a defeated Pokemon gives, the vitamins, Zinc and a way to clear EVs come next; until then your Pokemon keep the EVs they were converted to and gain none.
 
 ## What changes, said plainly
 
@@ -12,6 +12,10 @@ Modern effort values (EVs) for the original Pokemon Crystal: 252 a stat and 510 
 - **There is a total.** Crystal lets a Pokemon max all its stats; here it maxes two, with 6 left over. A Pokemon trained everywhere is weaker than Crystal's; one trained on purpose is as strong as ever where it matters.
 - **Special Attack and Special Defense are trained apart.** Crystal's one Special DV still feeds both.
 - **DVs are not touched**: shininess, gender, Hidden Power and Unown's letter stay Crystal's.
+
+## The stats screen
+
+The blue page (ID and OT) shows the total under OT: `EVs 310/510`. Press SELECT on the blue page and the five stats on the right give way to the six EVs, one a row: HP, ATK, DEF, SPATK, SPDEF, SPEED. SELECT again brings the stats back. The view stays while you walk your party with up and down, until you close the screen. Eggs show none. SELECT on the green page still opens the move detail, as before.
 
 ## A game already started
 
@@ -40,7 +44,7 @@ Crystal's link sends five stat experience words, with one Special. A Pokemon tha
 
 `legal` keeps the stats listed in its second argument before the rest, then HP, Attack, Defense, Speed, Special Attack, Special Defense. `get` converts a Pokemon still on Crystal's stat experience first. A Pokemon's EVs are its `statExp` table with those six keys and no `special`: a table with `special` is Crystal's stat experience and keeps Crystal's formula, so a mod can give an enemy EVs by setting the six keys.
 
-The mod wraps three engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Protocol.packMon2` (what leaves for a link battle or a trade) and nothing else yet. The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
+The mod wraps four engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Protocol.packMon2` (what leaves for a link battle or a trade), and the stats screen's `SummaryMenu.bluePlacements` and `SummaryMenu.update` (the total and SELECT). The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
 
 ## Installing
 

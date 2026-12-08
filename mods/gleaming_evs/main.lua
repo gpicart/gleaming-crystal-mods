@@ -7,6 +7,8 @@
 --     when a save is loaded or written (src/Saves.lua);
 --   * what leaves for a link battle or a trade carries Crystal's words worth
 --     the same stats (src/Link.lua);
+--   * the stats screen shows them: the total on the blue page, SELECT for
+--     the six (src/Summary.lua);
 --   * the exports other mods use: MAX, TOTAL, get, set, legal.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
@@ -17,6 +19,7 @@ return function(mod)
 
   require(src .. "Stats").install(Patch, Mon, Evs)
   require(src .. "Link").install(Patch, require("src.link.Protocol"), Evs)
+  require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"), Evs)
 
   local game
   local function dataOf() return game and game.data end
