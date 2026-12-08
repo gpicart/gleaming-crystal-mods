@@ -15,7 +15,10 @@
 --     game's data, when the game is ready and again whenever the option is
 --     changed (no restart);
 --   * the new TMs, TM51 to TM105 (src/TmItems.lua), and who learns every
---     TM, HM and tutor move (src/Machines.lua), switched with MOVESETS too.
+--     TM, HM and tutor move (src/Machines.lua), switched with MOVESETS too;
+--   * where the new TMs are found and the five new tutors (src/Places.lua),
+--     in the tutors' own sprite (src/TutorSprite.lua), whatever MOVESETS
+--     says (the items and the moves exist either way).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Moves = require(src .. "Moves")
@@ -33,6 +36,8 @@ return function(mod)
   local Machines = require(src .. "Machines")
   local TmItems = require(src .. "TmItems")
   local EggLists = require(src .. "EggLists")
+  local Places = require(src .. "Places")
+  local TutorSprite = require(src .. "TutorSprite")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
@@ -194,6 +199,40 @@ return function(mod)
     end
   end)
 
+  -- Where the TMs are and the tutors (PR 13): the tutors' sheet is drawn
+  -- when the engine first loads it; the record, the palette, the places'
+  -- people, balls, lines and mart rows go on the game's data when it is
+  -- ready.  A tutor's script ends in Places.TEACH, which opens Crystal's
+  -- tutor screen (the party, ABLE / NOT ABLE, then the learning) for the
+  -- move and answers whether it was taught.
+  TutorSprite.install(require("src.render.Assets"), function(...) return love.image.newImageData(...) end)
+  local game
+  mod.events:on("game.ready", function(payload)
+    game = payload and payload.game
+    local data = game and game.data
+    if not data then return end
+    TutorSprite.apply(data)
+    Places.apply(data, TutorSprite.NAME, function(move)
+      local def = data.moves and data.moves[move]
+      return def and def.name or move
+    end)
+  end)
+  mod.commands:register(Places.TEACH, function(ctx, move)
+    local vm = ctx and ctx.vm
+    local MoveTutor = require("src.ui.gen2.MoveTutor")
+    local def = game and game.data and game.data.moves and game.data.moves[move]
+    if not (vm and game and game.stack and def) then
+      if vm then vm.scriptVar = 0 end
+      return nil
+    end
+    local done, learned = false, false
+    game.stack:push(MoveTutor.new(game, { move = move, moveName = def.name or move,
+      onDone = function(ok) done, learned = true, ok and true or false end }))
+    while not done do vm:waitFrames(1) end
+    vm.scriptVar = learned and 1 or 0
+    return nil
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.mode = mode
@@ -201,4 +240,5 @@ return function(mod)
   exports.Rules = Rules
   exports.MechanicsI = MechanicsI
   exports.Machines = Machines
+  exports.Places = Places
 end

@@ -1,0 +1,341 @@
+-- Where the new TMs and the five new tutors are (docs/dev/moveset-plan.md,
+-- PR 13; places chosen by gpicart on 2026-12-08 from in-game pictures).
+--
+--   * SHOPS: rows added to Crystal's marts, by the mart's number in the
+--     game's own list (the town whose leader is of the move's type, and
+--     Goldenrod's TM floor for the support moves and the fangs).  The rows
+--     go after Crystal's own, at the item's price (src/TmItems.lua); a
+--     mart's own rows are never written here, only read from the game.
+--   * BALLS: TM balls of the mod's on Crystal's maps, copies of one of
+--     Crystal's own item balls with the mod's TM in them.  Each hides by its
+--     own event flag once picked up, as Crystal's do.
+--   * GIFTS: a person who hands a TM over once, with lines of the mod's.
+--   * TUTORS: a person who teaches a new tutor move for free, any number
+--     of times; reaching the town is the only condition.  They wear the
+--     tutors' sprite (src/TutorSprite.lua).
+--
+-- A TM is used up when it is taught (Crystal's rule), so the nine TMs of
+-- the balls and the gifts are also sold at Celadon's TM floor (ALSO_SOLD),
+-- later in the story: none of them is a one-time TM.
+--
+-- Every cell is a free floor cell reached from the map's warps (driver
+-- tests/drivers/places.lua checks it on the real maps).
+--
+-- The mod's event flags start at FIRST_EVENT, past Crystal's 2048: they
+-- live in the same save as Crystal's, which keeps them sparse.
+local Places = {}
+
+Places.FIRST_EVENT = 4096
+Places.KEY = "gleaming_moveset:place:"
+Places.TEACH = "gleaming_moveset:teach"
+-- Crystal's standing-down movement and its OBJECTTYPE_ITEMBALL.
+Places.STANDING_DOWN = 6
+Places.ITEMBALL = 1
+-- Crystal's event flags the Radio Tower producer reads: Team Rocket gone
+-- from the tower (the director's own test), and the flag that hides the
+-- Goldenrod people while Team Rocket holds it.
+Places.EVENT_CLEARED_RADIO_TOWER = 33
+Places.EVENT_GOLDENROD_CIVILIANS = 1743
+
+-- Mart number -> the TMs added to it, by move.
+Places.SHOPS = {
+  { mart = 2, town = "VIOLET", moves = { "AERIAL_ACE", "ACROBATICS" } },
+  { mart = 3, town = "AZALEA", moves = { "LEECH_LIFE", "X_SCISSOR", "FALSE_SWIPE", "VENOSHOCK" } },
+  -- Goldenrod Dept. Store 5F: one row per shelf the floor shows.
+  { mart = { 9, 10, 11, 12 }, town = "GOLDENROD", moves = {
+    "FIRE_FANG", "ICE_FANG", "THUNDER_FANG", "HONE_CLAWS", "CALM_MIND", "SWORDS_DANCE",
+    "LIGHT_SCREEN", "REFLECT", "SAFEGUARD", "SUBSTITUTE", "THUNDER_WAVE", "BULLDOZE" } },
+  { mart = 14, town = "ECRUTEAK", moves = { "SHADOW_CLAW", "WILL_O_WISP", "FLAME_CHARGE" } },
+  { mart = 13, town = "OLIVINE", moves = { "WATER_PULSE", "FLASH_CANNON", "GYRO_BALL" } },
+  { mart = 4, town = "CIANWOOD", moves = { "DRAIN_PUNCH", "BULK_UP" } },
+  -- Mahogany's mart once Team Rocket's shop is gone (Crystal's second
+  -- shelf there).
+  { mart = 16, town = "MAHOGANY", moves = { "ICE_BEAM", "THUNDERBOLT", "FLAMETHROWER", "HAIL" } },
+  { mart = 17, town = "BLACKTHORN", moves = { "DRAGON_CLAW", "DRAGON_PULSE", "ROOST" } },
+  { mart = 18, town = "VIRIDIAN", moves = { "U_TURN", "EXPLOSION" } },
+  { mart = 19, town = "PEWTER", moves = { "ROCK_SLIDE", "STONE_EDGE" } },
+  { mart = 20, town = "CERULEAN", moves = { "SCALD" } },
+  { mart = 22, town = "VERMILION", moves = { "WILD_CHARGE", "VOLT_SWITCH" } },
+  { mart = 21, town = "LAVENDER", moves = { "DARK_PULSE" } },
+  { mart = 25, town = "CELADON", moves = { "ENERGY_BALL", "GIGA_IMPACT" } },
+  { mart = 29, town = "FUCHSIA", moves = { "POISON_JAB" } },
+  { mart = 30, town = "SAFFRON", moves = { "DAZZLINGLEAM", "FOCUS_BLAST" } },
+}
+-- Where the TMs of the balls and the gifts are sold too.
+Places.ALSO_SOLD = 25
+
+Places.BALLS = {
+  { move = "MUD_SHOT", map = "UNION_CAVE_1F", x = 9, y = 22 },
+  { move = "SNARL", map = "ILEX_FOREST", x = 3, y = 15 },
+  { move = "PSYCHO_CUT", map = "RUINS_OF_ALPH_OUTSIDE", x = 8, y = 6 },
+  { move = "LIQUIDATION", map = "WHIRL_ISLAND_SW", x = 7, y = 4 },
+  { move = "TRIPLE_AXEL", map = "ICE_PATH_1F", x = 34, y = 12 },
+  { move = "PLAY_ROUGH", map = "ROUTE_38", x = 29, y = 12 },
+}
+
+-- `needs`: a Crystal event flag the gift waits for; `hiddenBy`: the
+-- person's own event flag (hidden while it is set).
+Places.GIFTS = {
+  { move = "DISCHARGE", who = "keeper", map = "OLIVINE_LIGHTHOUSE_6F", x = 10, y = 9,
+    sprite = "SPRITE_SAILOR" },
+  { move = "FOUL_PLAY", who = "producer", map = "RADIO_TOWER_1F", x = 2, y = 3,
+    sprite = "SPRITE_GENTLEMAN", needs = Places.EVENT_CLEARED_RADIO_TOWER,
+    hiddenBy = Places.EVENT_GOLDENROD_CIVILIANS },
+  { move = "PHANTOM_FORCE", who = "medium", map = "LAVENDER_TOWN", x = 2, y = 10,
+    sprite = "SPRITE_GRANNY" },
+}
+
+Places.TUTORS = {
+  { move = "SIGNAL_BEAM", map = "AZALEA_TOWN", x = 18, y = 16 },
+  { move = "VACUUM_WAVE", map = "CIANWOOD_CITY", x = 13, y = 43 },
+  { move = "DRACO_METEOR", map = "BLACKTHORN_CITY", x = 24, y = 12 },
+  { move = "DUAL_CHOP", map = "BLACKTHORN_CITY", x = 25, y = 12 },
+  { move = "LAVA_PLUME", map = "CINNABAR_ISLAND", x = 8, y = 12 },
+}
+
+-- The lines, in the game's text format: \n the second line, \v a scroll,
+-- \f a new box.  The gifts' are Gleaming Crystal's own.
+Places.TEXT = {
+  producer = {
+    before = "Team Rocket wants\nthis tower for a\vdirty trick.\f"
+      .. "I'll save my best\ntrick for the one\vwho drives them\vout!",
+    give = "You chased Team\nRocket out! You\vbeat them at their\vown game.\f"
+      .. "This TM turns a\nfoe's own power\vagainst it. Take\vit!",
+    after = "FOUL PLAY hits\nharder when the\vfoe's ATTACK is\vhigh. Fitting,\veh?",
+  },
+  keeper = {
+    give = "I keep this light\nwith AMPHY.\fOne night it\nsparked so hard\vit charged this\vTM. Take it!",
+    after = "DISCHARGE hits\nevery Pokémon\varound and can\vparalyze them.",
+  },
+  medium = {
+    give = "The spirits here\nslip through the\vwalls at night…\fThis TM teaches\na Pokémon to\vvanish like them.",
+    after = "PHANTOM FORCE\nhides for a turn,\vthen strikes\vthrough PROTECT.",
+  },
+  tutor = {
+    ask = "I'm a move tutor.\fI can teach your\nPOKéMON the move\v%s.\fIt's free. Shall\nI teach it?",
+    refused = "Come back any\ntime you like!",
+    taught = "Use it well!",
+  },
+}
+
+local function itemId(move) return "TM_" .. move end
+
+-- Each ball's and gift's own event flag, in table order.
+function Places.ballFlag(i) return Places.FIRST_EVENT + i - 1 end
+function Places.giftFlag(i) return Places.FIRST_EVENT + #Places.BALLS + i - 1 end
+
+-- The TMs found somewhere (balls and gifts), in table order.
+function Places.found()
+  local out = {}
+  for _, b in ipairs(Places.BALLS) do out[#out + 1] = b.move end
+  for _, g in ipairs(Places.GIFTS) do out[#out + 1] = g.move end
+  return out
+end
+
+-- Mart number -> { move, ... } in the order the rows are added.
+function Places.shelves()
+  local out = {}
+  local function add(mart, move)
+    out[mart] = out[mart] or {}
+    for _, m in ipairs(out[mart]) do if m == move then return end end
+    table.insert(out[mart], move)
+  end
+  for _, shop in ipairs(Places.SHOPS) do
+    local marts = type(shop.mart) == "table" and shop.mart or { shop.mart }
+    for _, mart in ipairs(marts) do
+      for _, move in ipairs(shop.moves) do add(mart, move) end
+    end
+  end
+  for _, move in ipairs(Places.found()) do add(Places.ALSO_SOLD, move) end
+  return out
+end
+
+-- Where each TM and tutor move is: move -> { { kind, map|mart }, ... }.
+function Places.sources()
+  local out = {}
+  local function add(move, row)
+    out[move] = out[move] or {}
+    table.insert(out[move], row)
+  end
+  for mart, moves in pairs(Places.shelves()) do
+    for _, move in ipairs(moves) do add(move, { kind = "shop", mart = mart }) end
+  end
+  for _, b in ipairs(Places.BALLS) do add(b.move, { kind = "ball", map = b.map }) end
+  for _, g in ipairs(Places.GIFTS) do add(g.move, { kind = "gift", map = g.map }) end
+  for _, t in ipairs(Places.TUTORS) do add(t.move, { kind = "tutor", map = t.map }) end
+  return out
+end
+
+-- ------------------------------------------------------------ content
+
+local function key(...) return Places.KEY .. table.concat({ ... }, ":") end
+Places.key = key
+
+-- The texts and the scripts (map_scripts rows) of the gifts and the
+-- tutors, as { texts = { key = text }, scripts = { key = rows } }.
+-- `items` answers an item's index (the item balls and give rows name
+-- items by number); `moveName` a move's name.
+function Places.content(items, moveName)
+  local texts, scripts = {}, {}
+  local function text(k, body) texts[k] = body return k end
+  local function close(rows)
+    rows[#rows + 1] = { op = "waitbutton" }
+    rows[#rows + 1] = { op = "closetext" }
+    rows[#rows + 1] = { op = "end" }
+    return rows
+  end
+  for i, g in ipairs(Places.GIFTS) do
+    local t = Places.TEXT[g.who]
+    local flag = Places.giftFlag(i)
+    local afterKey = key(g.who, "after")
+    scripts[afterKey] = close({ { op = "writetext", text = text(key(g.who, "after"), t.after) } })
+    local fullKey = key(g.who, "full")
+    scripts[fullKey] = { { op = "closetext" }, { op = "end" } }
+    local rows = { { op = "faceplayer" }, { op = "opentext" } }
+    if g.needs then
+      local beforeKey = key(g.who, "before")
+      scripts[beforeKey] = close({ { op = "writetext", text = text(key(g.who, "before"), t.before) } })
+      rows[#rows + 1] = { op = "checkevent", event = g.needs }
+      rows[#rows + 1] = { op = "iffalse", script = beforeKey }
+    end
+    rows[#rows + 1] = { op = "checkevent", event = flag }
+    rows[#rows + 1] = { op = "iftrue", script = afterKey }
+    rows[#rows + 1] = { op = "writetext", text = text(key(g.who, "give"), t.give) }
+    rows[#rows + 1] = { op = "promptbutton" }
+    rows[#rows + 1] = { op = "verbosegiveitem", item = items(itemId(g.move)), quantity = 1 }
+    rows[#rows + 1] = { op = "iffalse", script = fullKey }
+    rows[#rows + 1] = { op = "setevent", event = flag }
+    rows[#rows + 1] = { op = "writetext", text = key(g.who, "after") }
+    scripts[key(g.who)] = close(rows)
+  end
+  local t = Places.TEXT.tutor
+  local refused = text(key("tutor", "refused"), t.refused)
+  scripts[key("tutor", "refused")] = close({ { op = "writetext", text = refused } })
+  scripts[key("tutor", "cancelled")] = close({ { op = "opentext" }, { op = "writetext", text = refused } })
+  local taught = text(key("tutor", "taught"), t.taught)
+  for _, tutor in ipairs(Places.TUTORS) do
+    local ask = text(key("tutor", tutor.move, "ask"), t.ask:format(moveName(tutor.move)))
+    scripts[key("tutor", tutor.move)] = close({
+      { op = "faceplayer" },
+      { op = "opentext" },
+      { op = "writetext", text = ask },
+      { op = "yesorno" },
+      { op = "iffalse", script = key("tutor", "refused") },
+      { op = "closetext" },
+      { op = "modcommand", verb = Places.TEACH, args = { tutor.move } },
+      { op = "iffalse", script = key("tutor", "cancelled") },
+      { op = "opentext" },
+      { op = "writetext", text = taught },
+    })
+  end
+  return { texts = texts, scripts = scripts }
+end
+
+-- ------------------------------------------------------------ the maps
+
+local function copy(t)
+  local out = {}
+  for k, v in pairs(t) do out[k] = type(v) == "table" and copy(v) or v end
+  return out
+end
+
+-- One of Crystal's item balls, the template of the mod's.  Nil when no
+-- map has one.
+function Places.ballTemplate(maps)
+  local ids = {}
+  for id, def in pairs(maps or {}) do if type(def) == "table" then ids[#ids + 1] = id end end
+  table.sort(ids)
+  for _, id in ipairs(ids) do
+    for _, o in ipairs(maps[id].objects or {}) do
+      if o.type == Places.ITEMBALL and type(o.itemball) == "table" then return o end
+    end
+  end
+end
+
+local function nextIndex(def)
+  local n = 0
+  for _, o in ipairs(def.objects or {}) do
+    if (o.index or 0) > n then n = o.index end
+  end
+  return n + 1
+end
+
+local function person(sprite, row, scriptKey, flag)
+  return {
+    type = 0, sprite = sprite, movement = Places.STANDING_DOWN,
+    x = row.x, y = row.y, radius = { x = 0, y = 0 }, hours = { -1, -1 },
+    palette = 0, sight = 0, eventFlag = flag or 0xFFFF, scriptKey = scriptKey,
+  }
+end
+
+-- The objects of every place, as { map, object } rows (object without its
+-- index).  `items` answers an item's index; `tutorSprite` the tutors'
+-- sprite name.
+function Places.objects(maps, items, tutorSprite)
+  local out = {}
+  local template = Places.ballTemplate(maps)
+  for i, b in ipairs(Places.BALLS) do
+    local o = template and copy(template) or {
+      type = Places.ITEMBALL, sprite = "SPRITE_POKE_BALL", movement = 1,
+      radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0,
+    }
+    o.x, o.y, o.eventFlag = b.x, b.y, Places.ballFlag(i)
+    o.itemball = { item = items(itemId(b.move)), quantity = 1 }
+    o.script, o.scriptKey, o.index = nil, nil, nil
+    out[#out + 1] = { map = b.map, object = o, tag = "ball:" .. b.move }
+  end
+  for _, g in ipairs(Places.GIFTS) do
+    out[#out + 1] = { map = g.map, object = person(g.sprite, g, key(g.who), g.hiddenBy),
+      tag = "gift:" .. g.move }
+  end
+  for _, t in ipairs(Places.TUTORS) do
+    out[#out + 1] = { map = t.map, object = person(tutorSprite, t, key("tutor", t.move)),
+      tag = "tutor:" .. t.move }
+  end
+  return out
+end
+
+-- Puts the texts and scripts in the game's pools, the objects on its maps
+-- and the rows on its marts.  Running it again adds nothing more (each
+-- object carries its tag).  `moveName` answers a move's name.
+function Places.apply(data, tutorSprite, moveName)
+  local maps, marts, items = data and data.gen2Maps, data and data.gen2Marts, data and data.items
+  if type(maps) ~= "table" or type(items) ~= "table" then return false end
+  local function index(id) return items[id] and items[id].index end
+  local content = Places.content(index, moveName)
+  data.gen2Text = data.gen2Text or {}
+  data.gen2Scripts = data.gen2Scripts or {}
+  for k, v in pairs(content.texts) do data.gen2Text[k] = v end
+  for k, v in pairs(content.scripts) do data.gen2Scripts[k] = v end
+  for _, row in ipairs(Places.objects(maps, index, tutorSprite)) do
+    local def = maps[row.map]
+    if type(def) == "table" then
+      def.objects = def.objects or {}
+      local present = false
+      for _, o in ipairs(def.objects) do
+        if o.gleamingMoveset == row.tag then present = true break end
+      end
+      if not present then
+        row.object.index = nextIndex(def)
+        row.object.gleamingMoveset = row.tag
+        table.insert(def.objects, row.object)
+      end
+    end
+  end
+  local lists = type(marts) == "table" and marts.lists
+  if type(lists) == "table" then
+    for mart, moves in pairs(Places.shelves()) do
+      local list = lists[mart + 1]
+      if type(list) == "table" then
+        for _, move in ipairs(moves) do
+          local id, present = itemId(move), false
+          for _, have in ipairs(list) do if have == id then present = true break end end
+          if not present then list[#list + 1] = id end
+        end
+      end
+    end
+  end
+  return true
+end
+
+return Places
