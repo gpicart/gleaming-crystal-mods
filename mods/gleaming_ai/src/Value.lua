@@ -35,6 +35,7 @@ local BASE = (...):gsub("%.Value$", "")
 local Hits = require(BASE .. ".Hits")
 local Record = require(BASE .. ".Record")
 local Works = require(BASE .. ".Works")
+local Category = require(BASE .. ".Category")
 
 local Value = {}
 
@@ -480,7 +481,7 @@ VERDICT.EFFECT_SWAGGER = function(b, v)
   for id in pairs(Record.shownBy(b, Record.of(b))) do
     local def = b:moveDef(id)
     if def and (def.power or 0) > 0 then
-      if Damage.isPhysical(def.type, b.data.type_chart.types) then physical = true else special = true end
+      if Category.physical(b, id, def) then physical = true else special = true end
     end
   end
   if special and not physical and v.eHits >= 3 then return "yes" end
@@ -498,7 +499,7 @@ local function screen(physicalScreen)
     for id in pairs(Record.shownBy(b, r)) do
       local def = b:moveDef(id)
       if def and (def.power or 0) > 0
-          and Damage.isPhysical(def.type, b.data.type_chart.types) == physicalScreen then
+          and Category.physical(b, id, def) == physicalScreen then
         local ok, d = pcall(Hits.damage, b, b.player, b.enemy, id, "max")
         if ok and d and d > best then best = d end
       end

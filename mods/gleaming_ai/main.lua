@@ -7,6 +7,9 @@
 --             finish first and the clauses (src/Clauses.lua, src/Switches.lua,
 --             PR 3), on what the battle remembers (src/Record.lua)
 --   SHARP     the damage race (src/Value.lua, src/Sharp.lua, PR 4)
+--   both      the Pokemon sent in after a faint (src/Replace.lua, PR 5),
+--             and Gleaming Split's categories when it is installed
+--             (src/Category.lua)
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Level = require(src .. "Level")
@@ -14,6 +17,11 @@ return function(mod)
   local Choices = require(src .. "Choices")
   local Record = require(src .. "Record")
   local Sharp = require(src .. "Sharp")
+  local Replace = require(src .. "Replace")
+  local Category = require(src .. "Category")
+  local Patch = require(src .. "Patch")
+  local Log = require(src .. "Log")
+  Category.find = mod.find
 
   -- TRAINER AI: read when a battle asks, so a change applies at once.
   mod.options:define({
@@ -39,6 +47,12 @@ return function(mod)
   mod.hooks:wrap("battle.enemy_switch_or_item", Choices.switchHook(improved, sharp), Choices.PRIORITY)
   -- SHARP: the damage race (inside PR 3's hook).
   mod.hooks:wrap("battle.enemy_action", Sharp.actionHook(sharp), Sharp.PRIORITY)
+  -- The replacement after a faint: no hook reaches it, so the engine's
+  -- method is wrapped.
+  Replace.install(Patch, require("src.battle.gen2.Battle"), improved, sharp)
+  -- What the trainer did and why, outside every layer (the debug rows).
+  mod.hooks:wrap("battle.enemy_action", Log.actionHook(level), Log.PRIORITY)
+  mod.hooks:wrap("battle.enemy_switch_or_item", Log.switchHook(level), Log.PRIORITY)
   if mod.events then
     mod.events:on("battle.move_used", Record.moveUsed)
     mod.events:on("battle.status_inflicted", Record.statusInflicted)
@@ -54,8 +68,24 @@ return function(mod)
   exports.level = level
   -- What the layers did since the game started (the simulator prints it).
   exports.stats = Moves.stats
+  -- The last trainer battle's decisions: { turn, kind (move, switch, item,
+  -- sent), species, move, into, item, why = { reasons } }.
+  exports.log = Log.entries
   -- `ask(battle)` answers a level or nil; the highest asked wins.
   exports.request = function(ask)
     if type(ask) == "function" then requests[#requests + 1] = ask end
+  end
+
+  -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+  -- development tool, is installed.  Asked when the game is ready, when
+  -- every mod has run: no manifest entry names it, so a player's launcher
+  -- never lists it.
+  if mod.events then
+    mod.events:on("game.ready", function()
+      local debug = mod.find and mod.find("gleaming_debug")
+      if debug and debug.exports and debug.exports.addPage then
+        require(src .. "Debug").register(debug.exports, { Log = Log, stats = Moves.stats })
+      end
+    end)
   end
 end
