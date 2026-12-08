@@ -15,6 +15,7 @@ local Json = require("src.link.Json")
 local SaveSerializer = require("src.core.SaveSerializer")
 local Moves = require("mods.gleaming_moveset.src.Moves")
 local Lists = require("mods.gleaming_moveset.src.Lists")
+local MechanicsI = require("mods.gleaming_moveset.src.MechanicsI")
 
 local MOD = "mods/gleaming_moveset"
 local SPLIT = "mods/gleaming_moveset/tests/fixtures/gleaming_split"
@@ -29,12 +30,21 @@ end
 local crystalMoves, crystalEffects = {}, {}
 for i, id in ipairs(manifest.constants.moveOrder) do crystalMoves[id] = i end
 for _, id in ipairs(manifest.constants.moveEffectOrder) do crystalEffects[id] = true end
+-- The effects this mod registers for rules Crystal lacks.
+local ownEffects = {}
+for _, id in pairs(MechanicsI.EFFECTS) do ownEffects[id] = true end
 local crystalTypes = manifest.constants.types
 
 -- The Crystal records the mod touches, in the import's shape.
 local function crystalData()
   local data = T.fixtures.fresh()
   data.moves.generation, data.moves.source = 2, "ROM:Moves"
+  -- Crystal's types: the fixture is Red's chart, with no Dark or Steel.
+  data.type_chart = data.type_chart or {}
+  data.type_chart.types = data.type_chart.types or {}
+  for name, index in pairs(crystalTypes) do
+    data.type_chart.types[name] = data.type_chart.types[name] or { index = index, name = name }
+  end
   local function move(id, index, type_, power, effect)
     data.moves[id] = { id = id, index = index, name = id, type = type_, power = power,
       accuracy = 100, accuracyRaw = 255, pp = 15, effect = effect,
@@ -73,7 +83,8 @@ for _, id in ipairs(Moves.ORDER) do
     T.check(type(m.name) == "string" and #m.name <= 12 and m.name == m.name:upper(),
       id .. ": name in capitals, at most 12 characters: " .. tostring(m.name))
     T.check(crystalTypes[m.type] ~= nil, id .. ": a Crystal type: " .. tostring(m.type))
-    T.check(crystalEffects[m.effect], id .. ": one of Crystal's move effects: " .. tostring(m.effect))
+    T.check(crystalEffects[m.effect] or ownEffects[m.effect],
+      id .. ": one of Crystal's move effects or this mod's: " .. tostring(m.effect))
     T.check(m.category == "physical" or m.category == "special" or m.category == "status",
       id .. ": a category for the split")
     T.check((m.category == "status") == (m.power == 0), id .. ": status moves, and only they, have no power")
