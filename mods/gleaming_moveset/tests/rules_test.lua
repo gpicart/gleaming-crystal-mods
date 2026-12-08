@@ -250,7 +250,7 @@ do
   T.check(a.hp < userHp, "and Gust reaches it there (so the check above means something)")
 end
 
--- Triple Axel and Dual Chop hit more than once, as their Crystal effects do.
+-- Dual Chop hits twice, as Double Kick's effect does.
 do
   local bt, a, b = battle("DUAL_CHOP")
   local hits = 0
@@ -260,11 +260,68 @@ do
   T.eq(hits, 2, "Dual Chop hits twice")
 end
 
+-- Triple Axel: three kicks (20, 40, 60), each after the first rolling its
+-- own accuracy and the move stopping at the first miss; Triple Kick keeps
+-- Crystal's random count.
+local function kicks(moveId, rolls)
+  local bt, a, b, said = battle(moveId)
+  local i = 0
+  bt.accuracyRoll = function()
+    i = i + 1
+    if rolls[i] == nil then return true end
+    return rolls[i]
+  end
+  local seen = {}
+  bt.dealDamage = (function(deal)
+    return function(self, att, def_, amount, o)
+      seen[#seen + 1] = amount
+      return deal(self, att, def_, amount, o)
+    end
+  end)(bt.dealDamage)
+  local hp = b.hp
+  bt:useMove(a, b, moveId)
+  local line = table.concat(said, " | ")
+  return #seen, hp - b.hp, line, i
+end
+do
+  local landed, dealt, line, rolled = kicks("TRIPLE_AXEL", {})
+  T.eq(landed, 3, "Triple Axel kicks three times when every roll hits")
+  T.eq(rolled, 3, "rolling accuracy once before the kicks and once for each later kick")
+  T.check(dealt > 0 and line:find("Hit 3 times!", 1, true) ~= nil, "and says so: " .. line)
+  landed, dealt, line = kicks("TRIPLE_AXEL", { true, true, false })
+  T.check(dealt > 0, "two kicks do damage")
+  T.eq(landed, 2, "the third kick misses: two land")
+  T.check(line:find("Hit 2 times!", 1, true) ~= nil, "the line counts the kicks that landed: " .. line)
+  landed, dealt, line, rolled = kicks("TRIPLE_AXEL", { true, false })
+  T.check(dealt > 0, "one kick does damage")
+  T.eq(landed, 1, "the second kick misses: the move stops")
+  T.eq(rolled, 2, "and the third kick rolls nothing")
+  T.check(line:find("Hit 1 times!", 1, true) ~= nil, "one landed: " .. line)
+  landed, dealt = kicks("TRIPLE_AXEL", { false })
+  T.eq(landed, 0, "a miss before the kicks is a miss")
+  T.eq(dealt, 0, "with no damage")
+  landed = kicks("TRIPLE_KICK", {})
+  T.eq(landed, 1, "Crystal's Triple Kick keeps its random count (the roll here gives one)")
+  -- The kicks grow: 20, 40, 60, through the engine's own multiplier.
+  local seen = {}
+  local bt, a, b = battle("TRIPLE_AXEL")
+  local hitOnce = bt.hitOnce
+  bt.hitOnce = function(self, att, def_, d, o)
+    seen[#seen + 1] = (o and o.damageMultiplier) or 1
+    return hitOnce(self, att, def_, d, o)
+  end
+  bt:useMove(a, b, "TRIPLE_AXEL")
+  T.eq(table.concat(seen, ","), "1,2,3", "each kick harder than the last")
+  T.eq(bt.kickRun, nil, "nothing left on the battle after the move")
+  T.check(bt.random(3) == 0, "and the battle's own random is back")
+end
+
 -- Loading again stacks nothing.
 do
-  local chargeText = Effects.chargeText
+  local chargeText, useMove = Effects.chargeText, Battle.useMove
   local again = T.sdk.loadMods({ SPLIT, MOD }, { data = battleData(), generation = 2 })
   T.check(Effects.chargeText == chargeText, "a second load leaves the line's wrapper as it was")
+  T.check(Battle.useMove == useMove, "and the kicks' wrapper")
   again.release()
 end
 run.release()

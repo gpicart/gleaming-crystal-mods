@@ -24,7 +24,9 @@
 --                critical moves, beside Slash's;
 --   chargeLine   for a move on a two-turn effect, the line its first turn
 --                says after the user's name, in place of the one the effect
---                would pick (src/Rules.lua).
+--                would pick (src/Rules.lua);
+--   everyKickRolls  on Triple Kick's effect, three kicks with an accuracy
+--                roll each, in place of Crystal's random count (src/Rules.lua).
 local Moves = {}
 
 -- In the order they were added; the registry gives each one a script index
@@ -176,13 +178,14 @@ Moves.LIST = {
     category = "special", borrowAnim = "MACH_PUNCH",
     description = "A vacuum punch.<NEXT>Always goes first.",
   },
-  -- Ice's spinning kicks: Triple Kick's effect, so in Crystal it lands one
-  -- to three kicks after one accuracy roll, each harder (20, 40, 60).
+  -- Ice's three spinning kicks, each harder (20, 40, 60): Triple Kick's
+  -- effect, with each kick after the first rolling its own accuracy and the
+  -- move stopping at the first miss (src/Rules.lua, everyKickRolls).
   TRIPLE_AXEL = {
     name = "TRIPLE AXEL", type = "ICE", power = 20, accuracy = 90, pp = 10,
-    effect = "EFFECT_TRIPLE_KICK", effectChance = 0,
+    effect = "EFFECT_TRIPLE_KICK", effectChance = 0, everyKickRolls = true,
     category = "physical", borrowAnim = "TRIPLE_KICK",
-    description = "Spin kicks, each<NEXT>one harder.",
+    description = "Three spin kicks,<NEXT>each one harder.",
   },
   -- Ghost's strong physical move: 90 on Fly's effect, gone on the first
   -- turn and striking on the second.  None of the moves that reach a
@@ -461,7 +464,7 @@ Moves.LIST = {
 }
 
 -- The fields only this mod reads.
-Moves.OWN_FIELDS = { category = true, borrowAnim = true, chargeLine = true }
+Moves.OWN_FIELDS = { category = true, borrowAnim = true, chargeLine = true, everyKickRolls = true }
 
 -- The record the `moves` registry is given: everything but OWN_FIELDS.
 function Moves.record(id)
