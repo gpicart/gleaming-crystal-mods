@@ -5,14 +5,14 @@
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_moveset/tests/drivers/moves_pr2.lua
 --
 -- Checks, against the imported data: every move is in the game above 251,
--- stands on an effect the registry knows and borrows a Crystal animation;
+-- stands on an effect the registry knows and plays its own animation;
 -- no Crystal move uses EFFECT_SP_ATK_DOWN_HIT (why src/Rules.lua registers
 -- it); Leaf Blade and Psycho Cut are in Crystal's high critical table.
 -- Then a wild battle where each of the sixteen is chosen from the menu,
 -- plays its animation and hits; Phantom Force says its own line, is gone a
 -- turn and strikes the next; Struggle Bug and Snarl lower Sp. Atk.
 -- Screenshots in SHOT_DIR: the move box, the summary's move screen, and a
--- frame of each borrowed animation.
+-- frame of each animation.
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
 local Screens = require("src.ui.Screens")
@@ -62,7 +62,7 @@ return function(game)
       "%s is in the game (index %s, %s, %s)", id, tostring(m and m.index), tostring(m and m.power),
       tostring(m and m.effect))
     ok(loader.content.move_effects:get(src.effect) ~= nil, "%s: the registry knows %s", id, src.effect)
-    ok(anims[id] ~= nil and anims[id] == anims[src.borrowAnim], "%s plays %s's animation", id, src.borrowAnim)
+    ok(anims[id] == "gleaming_moveset:" .. id, "%s plays its own animation (%s)", id, tostring(anims[id]))
     ok(split.categoryOf(id, m and m.type, data.type_chart.types) == src.category, "%s is %s for the split",
       id, src.category)
   end
@@ -137,7 +137,7 @@ return function(game)
   for n, id in ipairs(IDS) do
     teach(id, "LEAF_BLADE", "PSYCHO_CUT", "SNARL")
     user.moves = lead.moves
-    -- One frame of the borrowed animation.
+    -- One frame of the animation.
     if screen:animForMove(id, "player", 0) then
       local runner, frames = screen.anim, 0
       while runner and screen.anim == runner and frames < 1500 do
