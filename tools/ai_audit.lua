@@ -24,6 +24,11 @@
 --   AUDIT_ONLY    a Lua pattern on the class id (FALKNER, RIVAL2...)
 --   AUDIT_PLAYER  a fixed player team, "SPECIES[@LEVEL][:MOVE,MOVE];...",
 --                 at the trainer's top level without @
+--   AUDIT_POLICY  how the player plays: "attack" (default, its strongest
+--                 move) or "setup" (a move that raises its own Attack, Sp.
+--                 Atk or Speed while that stage is under +6 and its HP is
+--                 above half, then its strongest move): the set-up race
+--                 SHARP answers (gleaming_ai PR 4)
 --   DRIVER_SEED   the battles' random stream (default 1)
 local Mon = require("src.battle.gen2.Mon")
 local Battle = require("src.battle.gen2.Battle")
@@ -260,7 +265,21 @@ return function(game)
     })
     return ok and tonumber(d) or 0
   end
+  local policy = os.getenv("AUDIT_POLICY")
+  if policy == nil or policy == "" then policy = "attack" end
+  local RAISES = {
+    EFFECT_ATTACK_UP = "attack", EFFECT_ATTACK_UP_2 = "attack",
+    EFFECT_SP_ATK_UP = "specialAttack", EFFECT_SP_ATK_UP_2 = "specialAttack",
+    EFFECT_SPEED_UP = "speed", EFFECT_SPEED_UP_2 = "speed",
+  }
   local function playerPick(b)
+    if policy == "setup" and (b.player.hp or 0) * 2 > maxHp(b.player) then
+      for _, mv in ipairs(b.player.moves or {}) do
+        local def = (mv.pp or 0) > 0 and b:moveDef(mv.id)
+        local stat = def and RAISES[def.effect]
+        if stat and ((b.stages.player or {})[stat] or 0) < 6 then return mv.id end
+      end
+    end
     local bestId, bestD = nil, -1
     for _, mv in ipairs(b.player.moves or {}) do
       if (mv.pp or 0) > 0 then
@@ -433,6 +452,13 @@ return function(game)
             #held > 0 and table.concat(held, ", ") or "none")
           stats.finished, stats.notNow = 0, {}
           for k in pairs(stats.held or {}) do stats.held[k] = 0 end
+        end
+        if stats.sharp then
+          local sp = {}
+          for reason, n in pairs(stats.sharp) do sp[#sp + 1] = reason .. " " .. n end
+          table.sort(sp)
+          say("stats %s: SHARP %s", level, table.concat(sp, ", "))
+          for k in pairs(stats.sharp) do stats.sharp[k] = 0 end
         end
       end
     end

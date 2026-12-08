@@ -10,6 +10,8 @@
 --   lastSwitch   the trainer's last voluntary switch: { turn, from, to }
 --   switches     voluntary switches against the player's Pokemon out:
 --                { foe, n }
+--   baited[mon]  the player's Pokemon that made the trainer's Sucker Punch
+--                fail (SHARP, PR 4)
 --
 -- Kept beside the battle in a weak table: nothing is written to the battle
 -- or to a Pokemon (the party tables are the save's own).
@@ -22,7 +24,7 @@ function Record.of(b)
   local r = records[b]
   if not r then
     r = { slept = setmetatable({}, weak), shown = setmetatable({}, weak),
-      fails = setmetatable({}, weak) }
+      fails = setmetatable({}, weak), baited = setmetatable({}, weak) }
     records[b] = r
   end
   return r
@@ -34,6 +36,9 @@ function Record.settle(r)
   local p = r.pending
   if not p then return end
   r.pending = nil
+  if p.def and p.def.effect == "EFFECT_SUCKER_PUNCH" and p.event and p.event.missed and p.foe then
+    r.baited[p.foe] = true
+  end
   local damaging = (p.def and (p.def.power or 0) > 0)
   if damaging or not (p.event and p.event.missed) then
     r.fails[p.mon] = nil
@@ -60,7 +65,7 @@ function Record.moveUsed(payload)
   elseif payload.side == "enemy" then
     Record.settle(r)
     r.pending = { mon = payload.user, id = payload.moveId, def = payload.move,
-      event = b.moveEvent }
+      event = b.moveEvent, foe = b.player }
   end
 end
 
@@ -86,6 +91,11 @@ end
 -- awake now?
 function Record.sleptBefore(b, r)
   return r.slept[b.player] == true and b.player.status ~= "sleep"
+end
+
+-- Did the player's Pokemon out make Sucker Punch fail before?
+function Record.baited(b, r)
+  return r.baited[b.player] == true
 end
 
 -- The moves the player's Pokemon out has shown.

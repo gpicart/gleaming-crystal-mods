@@ -1,0 +1,387 @@
+-- SHARP (src/Value.lua, src/Sharp.lua and SHARP's switches in
+-- src/Switches.lua: PR 4) on gen1recomp's real Crystal battle engine with
+-- the mod loaded through the real loader.  No ROM: the moves, species and
+-- types are typed here, with the effects Crystal gives them.
+package.path = "./?.lua;" .. package.path
+local ENGINE = os.getenv("ENGINE") or ".upstream"
+package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
+
+local T = require("tests.modkit")
+local Json = require("src.link.Json")
+local Battle = require("src.battle.gen2.Battle")
+local Mon = require("src.battle.gen2.Mon")
+local Works = require("mods.gleaming_ai.src.Works")
+local Switches = require("mods.gleaming_ai.src.Switches")
+local Record = require("mods.gleaming_ai.src.Record")
+local Value = require("mods.gleaming_ai.src.Value")
+local Sharp = require("mods.gleaming_ai.src.Sharp")
+
+local MOD = "mods/gleaming_ai"
+
+local manifest
+do
+  local f = assert(io.open(ENGINE .. "/tools/rom_manifest_crystal.json", "r"))
+  manifest = Json.decode(f:read("*a"))
+  f:close()
+end
+local crystalMoves = {}
+for i, id in ipairs(manifest.constants.moveOrder) do crystalMoves[id] = i end
+
+local function species(id, types, speed)
+  return { id = id, index = 1, name = id, baseStats = {
+    hp = 100, attack = 100, defense = 100, speed = speed or 100,
+    specialAttack = 100, specialDefense = 100 }, types = types,
+    catchRate = 45, baseExp = 100, growthRate = "GROWTH_MEDIUM_FAST",
+    genderRatio = 127, levelMoves = {}, evolutions = {} }
+end
+
+local function gameData()
+  local data = T.fixtures.fresh()
+  data.moves = { generation = 2, source = "ROM:Moves" }
+  local function move(id, type_, power, effect, accuracy)
+    data.moves[id] = { id = id, index = crystalMoves[id] or 251, name = id, type = type_,
+      power = power, accuracy = accuracy or 100, accuracyRaw = 255, pp = 20,
+      effect = effect, effectChance = 0, effectChanceRaw = 0 }
+  end
+  move("TACKLE", "NORMAL", 35, "EFFECT_NORMAL_HIT")
+  move("EMBER", "FIRE", 40, "EFFECT_BURN_HIT")
+  move("EARTHQUAKE", "GROUND", 100, "EFFECT_EARTHQUAKE")
+  move("LICK", "GHOST", 20, "EFFECT_PARALYZE_HIT")
+  move("NIGHT_SHADE", "GHOST", 1, "EFFECT_LEVEL_DAMAGE")
+  move("THUNDER_WAVE", "ELECTRIC", 0, "EFFECT_PARALYZE")
+  move("POISONPOWDER", "POISON", 0, "EFFECT_POISON")
+  move("SING", "NORMAL", 0, "EFFECT_SLEEP")
+  move("SUPERSONIC", "NORMAL", 0, "EFFECT_CONFUSE")
+  move("GROWL", "NORMAL", 0, "EFFECT_ATTACK_DOWN")
+  move("HARDEN", "NORMAL", 0, "EFFECT_DEFENSE_UP")
+  move("TELEPORT", "PSYCHIC_TYPE", 0, "EFFECT_TELEPORT")
+  move("DISABLE", "NORMAL", 0, "EFFECT_DISABLE")
+  move("SPITE", "GHOST", 0, "EFFECT_SPITE")
+  move("FORESIGHT", "NORMAL", 0, "EFFECT_FORESIGHT")
+  move("PSYCH_UP", "NORMAL", 0, "EFFECT_PSYCH_UP")
+  move("FOCUS_ENERGY", "NORMAL", 0, "EFFECT_FOCUS_ENERGY")
+  move("SNORE", "NORMAL", 40, "EFFECT_SNORE")
+  move("SLEEP_TALK", "NORMAL", 0, "EFFECT_SLEEP_TALK")
+  move("REFLECT", "PSYCHIC_TYPE", 0, "EFFECT_REFLECT")
+  move("SAFEGUARD", "NORMAL", 0, "EFFECT_SAFEGUARD")
+  move("BELLY_DRUM", "NORMAL", 0, "EFFECT_BELLY_DRUM")
+  move("RECOVER", "NORMAL", 0, "EFFECT_HEAL")
+  move("COUNTER", "FIGHTING", 1, "EFFECT_COUNTER")
+  move("MIRROR_COAT", "PSYCHIC_TYPE", 1, "EFFECT_MIRROR_COAT")
+  move("SPLASH", "NORMAL", 0, "EFFECT_SPLASH")
+  move("LEECH_SEED", "GRASS", 0, "EFFECT_LEECH_SEED")
+  move("SANDSTORM", "ROCK", 0, "EFFECT_SANDSTORM")
+  move("DREAM_EATER", "PSYCHIC_TYPE", 100, "EFFECT_DREAM_EATER")
+  move("DOUBLE_TEAM", "NORMAL", 0, "EFFECT_EVASION_UP")
+  move("TOXIC", "POISON", 0, "EFFECT_TOXIC", 85)
+  move("REST", "PSYCHIC_TYPE", 0, "EFFECT_HEAL")
+  move("EXPLOSION", "NORMAL", 250, "EFFECT_SELFDESTRUCT")
+  move("DESTINY_BOND", "GHOST", 0, "EFFECT_DESTINY_BOND")
+  move("QUICK_ATTACK", "NORMAL", 40, "EFFECT_PRIORITY_HIT")
+  move("TAKE_DOWN", "NORMAL", 90, "EFFECT_RECOIL_HIT", 85)
+  move("HYPER_BEAM", "NORMAL", 150, "EFFECT_HYPER_BEAM", 90)
+  move("DIG", "GROUND", 60, "EFFECT_FLY")
+  move("DRAGON_RAGE", "DRAGON", 40, "EFFECT_STATIC_DAMAGE")
+  move("SWORDS_DANCE", "NORMAL", 0, "EFFECT_ATTACK_UP_2")
+  move("HAZE", "ICE", 0, "EFFECT_RESET_STATS")
+  move("ROAR", "NORMAL", 0, "EFFECT_FORCE_SWITCH")
+  move("AMNESIA", "PSYCHIC_TYPE", 0, "EFFECT_SP_DEF_UP_2")
+  move("SCREECH", "NORMAL", 0, "EFFECT_DEFENSE_DOWN_2", 85)
+  move("PROTECT", "NORMAL", 0, "EFFECT_PROTECT")
+  move("SUCKER_PUNCH", "DARK", 80, "EFFECT_SUCKER_PUNCH")
+  for _, m in pairs(data.moves) do
+    if type(m) == "table" then m.accuracyRaw = math.floor(m.accuracy * 255 / 100) end
+  end
+  data.pokemon = {
+    growthRates = { GROWTH_MEDIUM_FAST = { numerator = 1, denominator = 1,
+      squared = 0, linear = 0, constant = 0 } },
+    PLAIN = species("PLAIN", { "NORMAL", "NORMAL" }),
+    SLOW = species("SLOW", { "NORMAL", "NORMAL" }, 20),
+    FAST = species("FAST", { "NORMAL", "NORMAL" }, 200),
+    BIRD = species("BIRD", { "NORMAL", "FLYING" }),
+    MUD = species("MUD", { "GROUND", "GROUND" }),
+    SPOOK = species("SPOOK", { "GHOST", "GHOST" }),
+    WEED = species("WEED", { "GRASS", "POISON" }),
+    TANK = species("TANK", { "NORMAL", "NORMAL" }),
+  }
+  data.items = {}
+  data.text = require("tests.fixture_data.gen2_rom_text_s7_a").text(
+    require("tests.fixture_data.gen2_rom_text_s7_b").text(nil, "crystal"), "crystal")
+  data.type_chart = { types = {}, matchups = {
+    { attacker = "GROUND", defender = "FLYING", multiplier = 0 },
+    { attacker = "ELECTRIC", defender = "GROUND", multiplier = 0 },
+    { attacker = "GHOST", defender = "NORMAL", multiplier = 0 },
+    { attacker = "NORMAL", defender = "GHOST", multiplier = 0 },
+    { attacker = "FIGHTING", defender = "GHOST", multiplier = 0 },
+    { attacker = "GROUND", defender = "GHOST", multiplier = 20 },
+    { attacker = "FIRE", defender = "GRASS", multiplier = 20 },
+  }, battleRules = require("tests.gen2_battle_rules_fixture")() }
+  for name, index in pairs(manifest.constants.types) do
+    data.type_chart.types[name] = { index = index, name = name,
+      category = index >= 20 and "special" or "physical" }
+  end
+  return data
+end
+
+local run = T.sdk.loadMods({ MOD }, { data = gameData(), generation = 2 })
+local loaded = run.loader.mods.gleaming_ai
+T.eq(loaded and loaded.state, "loaded", "the mod loads: "
+  .. tostring(loaded and (loaded.failure or loaded.skipReason)))
+T.eq(#run.errors, 0, "with no load error: " .. table.concat(run.errors, "; "))
+local data = run.data
+
+local function setLevel(level)
+  run.loader.modOptions = run.loader.modOptions or {}
+  run.loader.modOptions.gleaming_ai = run.loader.modOptions.gleaming_ai or {}
+  run.loader.modOptions.gleaming_ai.trainerAi = level
+end
+
+local function newMon(id, moves, level)
+  local mon = Mon.new(data, id, level or 50, { dvs = { attack = 15, defense = 15, speed = 15, special = 15 } })
+  mon.moves = {}
+  for _, m in ipairs(moves) do mon.moves[#mon.moves + 1] = { id = m, pp = 20, maxPp = 20 } end
+  return mon
+end
+
+-- A trainer battle: `enemies` and `players` are { species, { moves } } rows.
+-- `flags` is the class's AI word (0: Crystal picks at random).
+local counter = 0
+local function battle(enemies, players, flags, rolls)
+  local party, foes = {}, {}
+  for i, row in ipairs(players) do party[i] = newMon(row[1], row[2], row[3]) end
+  for i, row in ipairs(enemies) do foes[i] = newMon(row[1], row[2], row[3]) end
+  local queue = rolls or {}
+  return Battle.new({ data = data, party = party,
+    trainer = { class = 1, classId = "TEST", name = "TEST", party = foes, items = {},
+      attributes = { 0, 0, 0, (flags or 0) % 256, math.floor((flags or 0) / 256), 0, 0, 0 } },
+    random = function(n)
+      local value = table.remove(queue, 1)
+      if value == nil then counter = counter + 1 value = counter end
+      return value % n
+    end })
+end
+
+
+setLevel("sharp")
+
+local function frac(mon, part) mon.hp = math.max(1, math.floor(mon.maxHp * part)) end
+local function usable(b) return (Works.split(b, b.enemy)) end
+-- The moves `b` would use over `n` battles built by `make`.
+local function picks(make, n)
+  local seen = {}
+  for _ = 1, n or 30 do
+    local b = make()
+    local id = b:enemyMove()
+    seen[id] = (seen[id] or 0) + 1
+  end
+  return seen
+end
+local function only(seen, id)
+  for k in pairs(seen) do if k ~= id then return false end end
+  return seen[id] ~= nil
+end
+
+-- No coin flips among attacks: the one worth the most, for a class that
+-- picks at random too.
+for _, flags in ipairs({ 0, 0x0001 + 0x0010 }) do
+  local seen = picks(function()
+    return battle({ { "PLAIN", { "TACKLE", "EARTHQUAKE" } } }, { { "PLAIN", { "TACKLE" } } }, flags)
+  end)
+  T.check(only(seen, "EARTHQUAKE"), ("flags %d: the strongest attack every time"):format(flags))
+end
+
+-- A set-up move that does not change the race is set aside: Harden
+-- against Ember, a special hit (PR 3 left Harden three turns running);
+-- against Tackle alone it holds three more hits, which pays, up to +2.
+do
+  -- Four moves shown: nothing assumed.
+  local function make(shown)
+    local b = battle({ { "PLAIN", { "HARDEN", "TACKLE" } } }, { { "PLAIN", { shown, "GROWL", "SING", "SPLASH" } } })
+    Record.of(b).shown[b.player] = { [shown] = true, GROWL = true, SING = true, SPLASH = true }
+    return b
+  end
+  local seen = picks(function() return make("EMBER") end)
+  T.check(only(seen, "TACKLE"), "no Harden against Ember")
+  local b = make("EMBER")
+  T.eq(Value.verdict(b, Value.race(b, usable(b)), { id = "HARDEN" }, usable(b)), "no", "Harden's verdict")
+  local t = make("TACKLE")
+  T.eq(Value.verdict(t, Value.race(t, usable(t)), { id = "HARDEN" }, usable(t)), "yes", "Harden against Tackle")
+  t.stages.enemy.defense = 2
+  T.eq(Value.verdict(t, Value.race(t, usable(t)), { id = "HARDEN" }, usable(t)), "no", "not past +2")
+  -- IMPROVED keeps Crystal's roll.
+  setLevel("improved")
+  local mixed = picks(function()
+    return battle({ { "PLAIN", { "HARDEN", "TACKLE" } } }, { { "PLAIN", { "TACKLE" } } })
+  end, 40)
+  T.check(mixed.HARDEN and mixed.TACKLE, "IMPROVED still rolls between Harden and Tackle")
+  setLevel("sharp")
+end
+
+-- A boost that changes the race by two hits is worth its turn: Swords
+-- Dance on a Pokemon that takes a while to knock out; not past +2.
+do
+  local function make(level)
+    -- Four moves shown: nothing assumed, Tackle is all the threat.
+    local b = battle({ { "PLAIN", { "SWORDS_DANCE", "TACKLE" }, level } },
+      { { "PLAIN", { "TACKLE", "GROWL", "SING", "HARDEN" } } })
+    Record.of(b).shown[b.player] = { TACKLE = true, GROWL = true, SING = true, HARDEN = true }
+    return b
+  end
+  local b = make(50)
+  local v = Value.race(b, usable(b))
+  T.check(v.eHits >= 4, "Tackle takes four hits or more: " .. tostring(v.eHits))
+  T.eq(Value.verdict(b, v, { id = "SWORDS_DANCE" }, usable(b)), "yes", "Swords Dance pays")
+  b.stages.enemy.attack = 2
+  T.eq(Value.verdict(b, Value.race(b, usable(b)), { id = "SWORDS_DANCE" }, usable(b)), "no", "not past +2")
+  -- Not when the player's hits take it out first.
+  local frail = make(50)
+  frac(frail.enemy, 0.1)
+  T.eq(Value.verdict(frail, Value.race(frail, usable(frail)), { id = "SWORDS_DANCE" }, usable(frail)), "no",
+    "not when it falls in two hits")
+end
+
+-- Sleep by the matchup: on a long race, not when two hits knock out.
+do
+  local b = battle({ { "PLAIN", { "SING", "TACKLE" } } }, { { "PLAIN", { "TACKLE" } } })
+  T.eq(b:enemyMove(), "SING", "Sing when Tackle takes a while")
+  local c = battle({ { "PLAIN", { "SING", "EARTHQUAKE" } } }, { { "PLAIN", { "TACKLE" } } })
+  c.player.hp = math.floor(c.player.maxHp * 0.4)
+  local v = Value.race(c, usable(c))
+  T.check(v.eHits <= 2, "Earthquake knocks out in two: " .. tostring(v.eHits))
+  if v.first then
+    T.eq(Value.verdict(c, v, { id = "SING" }, usable(c)), "no", "no Sing when two hits do it")
+  end
+end
+
+-- Recover only when it holds more of the player's hits than it costs.
+do
+  local b = battle({ { "PLAIN", { "RECOVER", "TACKLE" } } }, { { "PLAIN", { "EARTHQUAKE" } } })
+  Record.of(b).shown[b.player] = { EARTHQUAKE = true }
+  frac(b.enemy, 0.4)
+  T.eq(Value.verdict(b, Value.race(b, usable(b)), { id = "RECOVER" }, usable(b)), "no",
+    "Recover only trades with Earthquake")
+  local c = battle({ { "PLAIN", { "RECOVER", "TACKLE" } } }, { { "PLAIN", { "TACKLE" } } })
+  Record.of(c).shown[c.player] = { TACKLE = true }
+  frac(c.enemy, 0.4)
+  T.eq(Value.verdict(c, Value.race(c, usable(c)), { id = "RECOVER" }, usable(c)), "yes",
+    "Recover against Tackle")
+end
+
+-- Protect not twice in a row; Focus Energy and Spite never while an
+-- attack does damage.
+do
+  local b = battle({ { "PLAIN", { "PROTECT", "FOCUS_ENERGY", "SPITE", "TACKLE" } } }, { { "PLAIN", { "TACKLE" } } })
+  local v = Value.race(b, usable(b))
+  T.eq(Value.verdict(b, v, { id = "PROTECT" }, usable(b)), nil, "Protect is left to Crystal")
+  b:volatile(b.enemy).protectCount = 1
+  T.eq(Value.verdict(b, v, { id = "PROTECT" }, usable(b)), "no", "not twice in a row")
+  T.eq(Value.verdict(b, v, { id = "FOCUS_ENERGY" }, usable(b)), "no", "no Focus Energy")
+  T.eq(Value.verdict(b, v, { id = "SPITE" }, usable(b)), "no", "no Spite")
+end
+
+-- Losing the race to a set-up: Haze from +2, from +1 right after the
+-- set-up move; nothing to answer at +1 otherwise.
+do
+  local function make()
+    local b = battle({ { "PLAIN", { "HAZE", "TACKLE" } } }, { { "PLAIN", { "SWORDS_DANCE", "TACKLE" } } })
+    return b
+  end
+  local b = make()
+  T.eq(Value.losingRace(b), false, "no boost, no race")
+  b.stages.player.attack = 2
+  T.eq(Value.losingRace(b), true, "+2 Attack and Tackle takes more than two hits")
+  T.eq(b:enemyMove(), "HAZE", "Haze at +2")
+  local c = make()
+  c.stages.player.attack = 1
+  T.eq(Value.losingRace(c), false, "+1 alone")
+  c:volatile(c.player).lastMove = "SWORDS_DANCE"
+  T.eq(Value.losingRace(c), true, "+1 right after Swords Dance")
+  T.eq(c:enemyMove(), "HAZE", "Haze right after Swords Dance")
+  -- A sleep move slows it down first.
+  local d = battle({ { "PLAIN", { "HAZE", "SING", "TACKLE" } } }, { { "PLAIN", { "SWORDS_DANCE", "TACKLE" } } })
+  d.stages.player.attack = 2
+  T.eq(d:enemyMove(), "SING", "Sing before Haze")
+  -- Roar fails moving first in Crystal: only from behind, with a bench.
+  local fast = battle({ { "FAST", { "ROAR", "TACKLE" } } },
+    { { "PLAIN", { "SWORDS_DANCE", "TACKLE" } }, { "PLAIN", { "TACKLE" } } })
+  fast.stages.player.attack = 2
+  T.eq(Value.answer(fast, fast:moveDef("ROAR"), Value.race(fast, usable(fast))), nil, "no Roar moving first")
+  local slow = battle({ { "SLOW", { "ROAR", "TACKLE" } } },
+    { { "PLAIN", { "SWORDS_DANCE", "TACKLE" } }, { "PLAIN", { "TACKLE" } } })
+  slow.stages.player.attack = 2
+  T.eq(Value.answer(slow, slow:moveDef("ROAR"), Value.race(slow, usable(slow))), "roar", "Roar from behind")
+end
+
+-- Losing the race with no answer: a bench Pokemon that has one comes in;
+-- not at a third of the HP or less, and not under PR 3's guards.
+do
+  local function make()
+    local b = battle({ { "PLAIN", { "TACKLE" } }, { "PLAIN", { "HAZE", "TACKLE" } } },
+      { { "PLAIN", { "SWORDS_DANCE", "TACKLE" }, 30 } }, 0x0001, { 255, 255, 255, 255, 255, 255 })
+    Record.of(b).shown[b.player] = { SWORDS_DANCE = true, TACKLE = true }
+    b.stages.player.attack = 2
+    return b
+  end
+  local d = Switches.decide(make(), true)
+  T.check(type(d) == "table" and d.kind == "switch" and d.index == 2, "the Haze user comes in")
+  local i = Switches.decide(make(), false)
+  T.check(not (type(i) == "table" and i.kind == "switch"), "IMPROVED leaves it to Crystal's roll")
+  local low = make()
+  frac(low.enemy, 0.3)
+  local l = Switches.decide(low, true)
+  T.check(not (type(l) == "table" and l.kind == "switch"), "at a third: it stays")
+  local guarded = make()
+  guarded.turn = 5
+  Record.of(guarded).lastSwitch = { turn = 4, from = 2, to = 1 }
+  local g = Switches.decide(guarded, true)
+  T.check(not (type(g) == "table" and g.kind == "switch"), "switched in last turn: stays")
+end
+
+-- Crystal's switch needs a reason: an incoming Pokemon that keeps more
+-- than half its HP.
+do
+  local b = battle({ { "PLAIN", { "TACKLE" } }, { "PLAIN", { "TACKLE" } }, { "SPOOK", { "LICK" } } },
+    { { "PLAIN", { "TACKLE" } } })
+  Record.of(b).shown[b.player] = { TACKLE = true }
+  b.enemyParty[2].hp = 5
+  T.eq(Sharp.reasonedTarget(b, 2), 3, "not the hurt one: the Ghost takes nothing")
+  b.enemyParty[3].hp = 0
+  T.eq(Sharp.reasonedTarget(b, 2), nil, "with none that passes, it stays")
+end
+
+-- Sucker Punch: set aside against a Pokemon that made it fail.
+do
+  local b = battle({ { "PLAIN", { "SUCKER_PUNCH", "TACKLE" } } }, { { "PLAIN", { "TACKLE" } } })
+  local r = Record.of(b)
+  Record.moveUsed({ battle = b, side = "enemy", user = b.enemy, moveId = "SUCKER_PUNCH",
+    move = b:moveDef("SUCKER_PUNCH") })
+  r.pending.event = { missed = true }
+  Record.settle(r)
+  T.eq(Record.baited(b, r), true, "a failed Sucker Punch is remembered")
+  local choice = Sharp.decide(b, usable(b))
+  T.check(choice == "TACKLE" or (type(choice) == "table" and #choice == 1 and choice[1].id == "TACKLE"),
+    "Tackle, not Sucker Punch")
+  local alone = battle({ { "PLAIN", { "SUCKER_PUNCH", "GROWL" } } }, { { "PLAIN", { "TACKLE" } } })
+  Record.of(alone).baited[alone.player] = true
+  local before = Sharp.stats.sharp.sucker
+  Sharp.decide(alone, usable(alone))
+  T.eq(Sharp.stats.sharp.sucker, before, "kept when it is the only attack")
+end
+
+-- Nothing SHARP reads changes the battle: stages and a bench Pokemon's
+-- table are as they were.
+do
+  local b = battle({ { "PLAIN", { "SWORDS_DANCE", "TACKLE" } }, { "PLAIN", { "HAZE", "TACKLE" } } },
+    { { "PLAIN", { "SWORDS_DANCE", "TACKLE" } } })
+  b.stages.player.attack = 2
+  local bench = b.enemyParty[2]
+  Value.raceAnswer(b, bench)
+  Value.race(b, usable(b))
+  Value.verdict(b, Value.race(b, usable(b)), { id = "SWORDS_DANCE" }, usable(b))
+  T.eq(b.stages.player.attack, 2, "the player's stages are put back")
+  T.eq(b.stages.enemy.attack or 0, 0, "the trainer's stages are put back")
+  T.eq(bench.volatile, nil, "no volatile on the bench Pokemon")
+end
+
+run.release()
+T.finish("gleaming_ai sharp")

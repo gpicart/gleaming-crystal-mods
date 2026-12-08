@@ -61,10 +61,11 @@ function Choices.actionHook(enabled)
   end
 end
 
-function Choices.switchHook(enabled)
+-- `sharp(battle)`: SHARP's switch rules too (src/Sharp.lua).
+function Choices.switchHook(enabled, sharp)
   return function(next, battle)
     if not enabled(battle) then return next(battle) end
-    return Switches.decide(battle)
+    return Switches.decide(battle, sharp and sharp(battle) or false)
   end
 end
 

@@ -13,7 +13,7 @@ The baseline for `gleaming_ai` ([plan](ai-scaling-difficulty-plan.md), PR 1): wh
 - **The player**: six Pokemon at the trainer's top level (Cyndaquil, Pidgey, Geodude, Mareep, Bellsprout and Poliwag, evolved by tier), with the moves Crystal gives them at that level and no stat experience. It always uses its strongest move and never switches or heals. Badges follow the trainer's level.
 - **One row per enemy decision**: what it did, the score each of its moves got, the knock-outs it had at the lowest roll, what its move did.
 
-The player is a punching bag on purpose: six Pokemon against teams of one to six. "AI wins" is low for that reason and is not the measure; the measure is what the AI chooses. A player that switches, heals and sets up comes in PR 5.
+The player is a punching bag on purpose: six Pokemon against teams of one to six. "AI wins" is low for that reason and is not the measure; the measure is what the AI chooses. A player that sets up came in PR 4 (`--policy setup`); one that switches and heals comes in PR 5.
 
 The report's lines:
 
@@ -126,6 +126,59 @@ The simulator changed with this PR (above): random-pick classes and the mod's ow
 - The status moves still used at a quarter HP are those of Pokemon with no attack that does damage, and healing, Protect and Endure, which this rule leaves alone.
 - Set-up moves used three turns running (Harden, Defense Curl, Tail Whip) are left: weighing set-up is SHARP's, PR 4.
 - The sleep clause, the switch guards and Rest's threat reading barely show here because the stock player never switches or sets up; PR 5's player measures them.
+
+## PR 4: SHARP
+
+SHARP only (`mods/gleaming_ai/src/Value.lua`, `Sharp.lua`, and SHARP's half of `Switches.lua`), on top of IMPROVED:
+
+- **The damage race.** For each decision the AI counts the hits its Pokemon needs to knock the player's out (its best attack at the lowest roll) and the hits the player's needs the other way (the player's shown moves at the highest roll, plus one assumed move of each of the player's types it has not shown an attack of, 40 to 90 power by level, while fewer than four moves are shown).
+- **No coin flips where one branch plays better.** A status or stat move costs the turn an attack would have used, so it is taken when it moves the race by two hits or more (a boost of its own or a drop of the player's up to two stages; a defensive boost or Growl when the player's threat is of that kind), and set aside otherwise. Sleep when two hits do not knock out; paralysis when the player is faster or the race is long; Toxic, Leech Seed, confusion and Attract on a long race; Swagger only on a Pokemon that has shown special attacks alone; a screen when it holds two more hits; Recover when the HP it gives back holds two more hits than the trainer has (one that only trades with the player's hit stalls); Protect and Endure not twice in a row; Focus Energy and Spite never while an attack works; Disable on the player's strongest shown attack while it wins the race; Lock-On and Mind Reader only with a one-hit knock-out move. Otherwise the attack worth the most this turn (damage at the lowest roll, no more than the HP left, times its chance to hit; Hyper Beam, recoil, rampage and Self-Destruct cut). What is left to Crystal's scoring is moves of equal worth and moves this does not judge (Protect, Substitute, Spikes, weather, Mean Look...).
+- **Losing the race to a set-up** (Gleaming #901). The player at +2 in Attack, Sp. Atk or Speed (+1 right after a set-up move) and the trainer's best attack taking less than half its HP: the first answer the Pokemon carries, when it moves first or lives through the boosted hit: sleep, Toxic, Leech Seed, paralysis on raised Speed; Encore right after the set-up move; Haze; Roar and Whirlwind only from behind (they fail moving first in Crystal); a stat-down on the raised stat; Perish Song with a bench. With none, above a third of its HP, it switches to a bench Pokemon that knocks the boosted one out in two hits or carries an answer, and lives through the hits it takes coming in (PR 3's guards still hold).
+- **Switching with a reason.** Crystal's switch goes ahead only to a Pokemon that keeps more than half its HP against the player's threat and takes it better than the one out; when Crystal's pick does not, the one that does, the least hurt first; with none, the trainer stays.
+- **Sucker Punch** (Gleaming Moveset's) is not used again against a Pokemon that made it fail, while another attack does damage.
+
+Deviations from the plan: the replacement after a faint is still Crystal's (the first able Pokemon in the party: gen1recomp has no hook for it, and a wrap of the engine's method is out of bounds); Agility and the other Speed boosts are never worth the turn by this count (moving first is worth a hit, not two).
+
+The simulator got a second player, `--policy setup` (`AUDIT_POLICY`): a fixed team that raises its Attack, Sp. Atk or Speed while above half HP and under +6, then attacks (Scizor and Marowak with Swords Dance, Venusaur with Growth, Dragonite with Agility). The report counts the enemy's decisions against a boosted player and how many answered it (a switch, a sleep, paralysis, Toxic, Leech Seed, Haze, Roar, Encore, Perish Song or a stat-down of the raised stat). A status move "in the set" now counts every free choice whose Pokemon knows it (SHARP's own picks record no scores of the other moves).
+
+Stock player, CRYSTAL / IMPROVED / SHARP:
+
+| Measure | 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| Attack-vs-status coin flips | 38.6% / 29.6% / 2.4% | 38.5% / 29.3% / 2.3% | 38.2% / 29.1% / 2.2% |
+| Non-damaging moves on a free choice | 25.9% / 19.7% / 16.7% | 25.2% / 20.3% / 16.6% | 25.4% / 19.7% / 16.1% |
+| KO not taken | 24.3% / 2.5% / 1.8% | 24.6% / 3.2% / 2.7% | 26.1% / 3.2% / 2.6% |
+| Moves that did nothing | 64 / 2 / 0 | 63 / 3 / 0 | 58 / 2 / 1 |
+| Same status move three turns running | 60 / 31 / 12 | 54 / 27 / 14 | 52 / 25 / 13 |
+| Status moves at a quarter HP or less | 233 / 70 / 26 | 218 / 91 / 26 | 220 / 69 / 26 |
+| Sleep used, healthy target | 18.4% / 18.9% / 63.8% | 19.6% / 18.2% / 61.5% | 18.0% / 22.9% / 59.9% |
+| Paralysis used, healthy target | 40.2% / 32.1% / 55.7% | 32.3% / 37.6% / 57.0% | 32.8% / 26.1% / 59.6% |
+| Self-Destruct / Explosion (above half HP) | 71 (58) / 40 (4) / 42 (4) | 64 (49) / 38 (4) / 39 (3) | 69 (60) / 45 (3) / 40 (3) |
+| Switches (the turn after a switch) | 18 (0) / 21 (0) / 20 (0) | 18 (0) / 21 (0) / 18 (0) | 19 (0) / 24 (0) / 24 (0) |
+| Stalled battles (80 turns) | 0 / 0 / 0 | 0 / 0 / 1 | 0 / 0 / 1 |
+| AI wins | 11 / 19 / 25 | 9 / 15 / 21 | 11 / 12 / 30 |
+| Player knock-outs per battle | 1.39 / 1.5 / 1.86 | 1.4 / 1.54 / 1.77 | 1.4 / 1.46 / 1.91 |
+
+Set-up player, CRYSTAL / IMPROVED / SHARP:
+
+| Measure | 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| Decisions facing a boosted player | 3208 / 3367 / 3390 | 3284 / 3336 / 3353 | 3258 / 3441 / 3375 |
+| of them answered | 247 / 252 / 357 | 264 / 273 / 416 | 254 / 285 / 379 |
+| of them facing +6 | 1446 / 1401 / 1294 | 1391 / 1431 / 1315 | 1427 / 1480 / 1316 |
+| Switches | 8 / 16 / 45 | 6 / 20 / 40 | 12 / 23 / 40 |
+| Attack-vs-status coin flips | 26.0% / 25.9% / 2.9% | 27.7% / 24.5% / 3.2% | 26.7% / 25.4% / 4.1% |
+| Same status move three turns running | 124 / 76 / 45 | 117 / 83 / 51 | 118 / 95 / 53 |
+| AI wins | 16 / 17 / 37 | 22 / 25 / 27 | 20 / 24 / 38 |
+| Player knock-outs per battle | 0.32 / 0.4 / 0.58 | 0.39 / 0.42 / 0.51 | 0.36 / 0.43 / 0.54 |
+
+- The coin flips left are moves SHARP does not judge (Protect, Substitute, Lock-On with no one-hit move...) tied with an attack in Crystal's scoring.
+- Sleep and paralysis go up on purpose: on a long race they are worth the turn.
+- The status moves three turns running that are left are mostly misses (Crystal's quarter fail and accuracy) followed by the same move, and the Pokemon with nothing else (Metapod, Kakuna).
+- Against the set-up player the answers go up by about half and the battles that reach +6 down by a tenth. Most of Crystal's trainers carry no answer at all: their Pokemon has nothing but attacks, and a bench Pokemon that would win the race seldom survives coming in against +2 and more. SHARP hits hardest then.
+- The Self-Destructs and Explosions above half HP against the set-up player are PR 3's "cornered" rule: a boosted Pokemon knocks the trainer's out before it moves.
+- The two stalled battles are the stock player's: a Flaaffy or Weepinbell using Growl or a powder every turn, against a Steelix or an Onix whose attacks ran out of PP after Growl took its Attack to -6. SHARP's longer battles reach the 80 turns.
+- With Gleaming Split and Gleaming Moveset installed (seed 1, set-up player): coin flips 21.5% -> 4.1%, answers 163 -> 298, battles at +6 1337 -> 1162, AI wins 35 -> 47. Sucker Punch failed into a set-up move five times: four were its first use against that Pokemon, and the fifth was an Ariados whose only other attack, Poison Jab, cannot touch Scizor, so it stayed (the rule is in `tests/sharp_test.lua`).
 
 ## What PRs 2 to 4 fix
 
