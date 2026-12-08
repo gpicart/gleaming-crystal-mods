@@ -42,4 +42,15 @@ return function(mod)
   end
   exports.register = Categories.register
   exports.Categories = Categories
+
+  -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+  -- development tool, is installed.  Asked when the game is ready, when
+  -- every mod has run: no manifest entry names it, so a player's launcher
+  -- never lists it.
+  mod.events:on("game.ready", function()
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, Categories)
+    end
+  end)
 end

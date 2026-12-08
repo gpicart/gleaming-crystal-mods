@@ -28,17 +28,20 @@ Up and down move, left and right turn a page, A runs a row, B goes back. The men
 
 ## For other mods
 
-A mod that wants its own debug rows lists `gleaming_debug` under `optional_dependencies` (so it loads after it), keeps the rows in its own folder (`src/Debug.lua`), and adds them only when the debug mod is there:
+A mod that wants its own debug rows keeps them in its own folder (`src/Debug.lua`) and adds them when the game is ready, only when the debug mod is there. It does not name `gleaming_debug` in its manifest, not even under `optional_dependencies`: the launcher would show players a mod they cannot get. By `game.ready` every mod has run, whatever the load order:
 
-    local debug = mod.find("gleaming_debug")
-    if debug then
+    mod.events:on("game.ready", function()
+      local debug = mod.find("gleaming_debug")
+      if not debug then return end
       local api = debug.exports
       api.addRow({ order = 20, label = "Party", value = function(ctx) return "6 Pokemon" end,
         action = function(ctx) ctx.touch() --[[ change something ]] ctx.say("Done") end })
       api.addPage({ id = "my_mod", title = "Mine", rows = {
         { label = "Test battle", action = function(ctx) ... end },
       } })
-    end
+    end)
+
+`addPage` with the same id replaces the page, so a second `game.ready` adds nothing twice. (`addRow` does add again: a mod that adds root rows keeps a flag.)
 
 | Call | What it does |
 | --- | --- |
