@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_exp",
+  "title": "Gleaming Exp",
+  "author": "gpicart",
+  "summary": "How fast your team grows in Pokemon Crystal: an experience rate of 100%, 75%, 50% or 25%.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "battle", "experience", "difficulty"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
