@@ -8,5 +8,6 @@ Small comforts for the original Pokemon Crystal, each with its own row in the mo
 - AUTOSAVE (on): two autosaves of the mod's own after map changes and battles, never over your save; the title offers the newer one under CONTINUE.
 - RUN (HOLD B): on foot, a step in half the time while B is held, or always with B to walk (ALWAYS).
 - FREE HMS (off): a field move works with its machine in the bag and its badge even if nobody in the party knows it.
+- UNLIMITED TMS (off): a TM stays in the bag after it teaches its move.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
