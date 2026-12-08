@@ -16,7 +16,7 @@ This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Ninten
 | [Gleaming Moveset](mods/gleaming_moveset/README.md) (`gleaming_moveset`) | Gleaming Crystal's movesets, 94 newer moves, the Fairy type, 55 new TMs and five tutors. Needs Gleaming Split. | 1.0.0 ([plan](docs/dev/moveset-plan.md)) |
 | [Gleaming Scaling](mods/gleaming_scaling/README.md) (`gleaming_scaling`) | Trainers' and, if you want, wild Pokemon rise to your team's level, evolving on the way; a raised boss's potions go up with it. | 1.0.0 ([plan](docs/dev/ai-scaling-difficulty-plan.md)) |
 | [Gleaming AI](mods/gleaming_ai/README.md) (`gleaming_ai`) | A trainer AI that plays better. The TRAINER AI option picks CRYSTAL, IMPROVED or SHARP. | in progress ([plan](docs/dev/ai-scaling-difficulty-plan.md)) |
-| [Gleaming EVs](mods/gleaming_evs/README.md) (`gleaming_evs`) | Modern EVs: 252 a stat and 510 in all, Special Attack and Special Defense apart. | in progress ([plan](docs/dev/evs-plan.md)) |
+| [Gleaming EVs](mods/gleaming_evs/README.md) (`gleaming_evs`) | Modern EVs: 252 a stat and 510 in all, Special Attack and Special Defense apart. On its own it makes your team weaker than Crystal's: it is meant for a harder game. | 1.0.0 ([plan](docs/dev/evs-plan.md)) |
 | [Gleaming Difficulty](mods/gleaming_difficulty/README.md) (`gleaming_difficulty`) | HARD and ULTRA: trained bosses and the SHARP trainer AI. Needs Gleaming AI and Gleaming EVs. | in progress ([plan](docs/dev/ai-scaling-difficulty-plan.md)) |
 | [Gleaming Debug](mods/gleaming_debug/README.md) (`gleaming_debug`) | A debug menu to test the other mods by hand. Development only, not in a Release. | in progress ([plan](docs/dev/debug-plan.md)) |
 

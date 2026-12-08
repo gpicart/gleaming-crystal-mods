@@ -15,7 +15,8 @@
 --     (src/Clear.lua);
 --   * the stats screen shows them: the total on the blue page, SELECT for
 --     the six (src/Summary.lua);
---   * the exports other mods use: MAX, TOTAL, get, set, legal.
+--   * the exports other mods use: MAX, TOTAL, get, set, legal, yield;
+--   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Evs = require(src .. "Evs")
@@ -51,6 +52,15 @@ return function(mod)
     Vitamins.stockMarts(dataOf())
     Vitamins.installRecords(ItemEffects, clear, dataOf())
     Clear.stockMarts(dataOf())
+    -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+    -- development tool, is installed.  No manifest entry names it, so a
+    -- player's launcher never lists it.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, { Evs = Evs, Yields = require(src .. "Yields"),
+        get = function(mon, data) return mod.exports.get(mon, data) end,
+        set = function(mon, evs, first, data) return mod.exports.set(mon, evs, first, data) end })
+    end
   end)
 
   local Yields = require(src .. "Yields")

@@ -33,6 +33,7 @@ function Debug.reset()
   Debug.rows = {}         -- addRow's rows
   Debug.pages = {}        -- addPage's pages, by mod id
   Debug.pageOrder = {}    -- the ids in the order they were added
+  Debug.monRows = {}      -- monRow's rows, by the label of the row they replace
   Debug.backup = {}       -- Backup.touch's state
   Debug.state = { warpTab = 1, modsTab = 1 }
   Debug.game = nil        -- the game of the open menu
@@ -425,6 +426,18 @@ function Debug.api()
 
   function api.touch()
     return Debug.touch()
+  end
+
+  -- A row of the party editor's Pokemon page that a mod gives in place of
+  -- one of the menu's own, for a mod that changes what that row edits
+  -- (gleaming_evs and "Stat exp"): { replaces (the menu's label), label,
+  -- value(mon, ctx), action(mon, ctx) }.  A second call for the same label
+  -- replaces the first.
+  function api.monRow(row)
+    assert(type(row) == "table" and type(row.replaces) == "string" and row.label,
+      "monRow needs { replaces = <label>, label = ... }")
+    Debug.monRows[row.replaces] = row
+    return row
   end
 
   api.version = 1
