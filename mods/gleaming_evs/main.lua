@@ -9,6 +9,8 @@
 --     the same stats (src/Link.lua);
 --   * a defeated Pokemon gives its species' yield (src/Yields.lua) and the
 --     stats are worked out again when the battle ends (src/Gain.lua);
+--   * the vitamins give EVs, Calcium to Special Attack, and the new Zinc
+--     to Special Defense, sold beside Calcium (src/Vitamins.lua);
 --   * the exports other mods use: MAX, TOTAL, get, set, legal.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
@@ -20,9 +22,23 @@ return function(mod)
   require(src .. "Stats").install(Patch, Mon, Evs)
   require(src .. "Link").install(Patch, require("src.link.Protocol"), Evs)
 
+  -- The vitamins: ZINC as an item, CALCIUM's words, the six uses.
+  local Vitamins = require(src .. "Vitamins")
+  local ItemEffects = require("src.core.gen2.ItemEffects")
+  local vitamins = Vitamins.records({ Evs = Evs, Mon = Mon, Saves = Saves, ItemEffects = ItemEffects,
+    Happiness = require("src.core.gen2.Happiness") })
+  local calcium = mod.content.items:get(Vitamins.TEMPLATE)
+  mod.content.items:register(Vitamins.ZINC, Vitamins.zincItem(calcium))
+  mod.content.items:patch(Vitamins.TEMPLATE, { description = Vitamins.DESCRIPTION.CALCIUM })
+  Vitamins.installRecords(ItemEffects, vitamins)
+
   local game
   local function dataOf() return game and game.data end
-  mod.events:on("game.ready", function(payload) game = payload and payload.game end)
+  mod.events:on("game.ready", function(payload)
+    game = payload and payload.game
+    Vitamins.installRecords(ItemEffects, vitamins, dataOf())
+    Vitamins.stockMarts(dataOf())
+  end)
 
   local Yields = require(src .. "Yields")
   local Gain = require(src .. "Gain")

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern effort values (EVs) for the original Pokemon Crystal: 252 a stat and 510 in all, in place of Crystal's stat experience, with Special Attack and Special Defense trained apart.
 
-**In progress.** The plan is [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests). EVs are in the stats formula, the Pokemon you already have are converted, and a defeated Pokemon gives its EVs. The vitamins, Zinc, the stats screen and a way to clear EVs come next.
+**In progress.** The plan is [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests). EVs are in the stats formula, the Pokemon you already have are converted, a defeated Pokemon gives its EVs, and the vitamins and Zinc give theirs. The stats screen and a way to clear EVs come next.
 
 ## What changes, said plainly
 
@@ -21,6 +21,14 @@ Modern effort values (EVs) for the original Pokemon Crystal: 252 a stat and 510 
 - **252 a stat, 510 in all**: once a Pokemon is there, battles give it nothing more.
 - **Stats grow when the battle ends**, not only on a level-up, so a level 100 Pokemon keeps training. Its current HP rise by what its maximum rose.
 - Link battles and the Battle Tower give no EVs, as they give no experience in Crystal.
+
+## Vitamins and Zinc
+
+- Each vitamin gives **10 EVs** to its stat, up to **252** in that stat and **510** in all; the last one gives what is left (6 at 246). There is no ceiling of 100 as in the later games: Crystal has no training items, so battles would have to do the rest alone.
+- One that would add nothing is refused ("It won't have any effect.") and stays in the pack.
+- HP UP, PROTEIN, IRON and CARBOS train what they did. **CALCIUM** trains Special Attack only, and **ZINC**, a new item, trains Special Defense.
+- ZINC costs ¥9800 like the others and is sold right after CALCIUM wherever Crystal sells it: Goldenrod Dept. Store 4F and Celadon Dept. Store 5F.
+- As in Crystal, the stats are worked out again at once and the Pokemon's current HP does not go up.
 
 ## A game already started
 
@@ -50,7 +58,7 @@ Crystal's link sends five stat experience words, with one Special. A Pokemon tha
 
 `legal` keeps the stats listed in its second argument before the rest, then HP, Attack, Defense, Speed, Special Attack, Special Defense. `get` converts a Pokemon still on Crystal's stat experience first. A Pokemon's EVs are its `statExp` table with those six keys and no `special`: a table with `special` is Crystal's stat experience and keeps Crystal's formula, so a mod can give an enemy EVs by setting the six keys.
 
-The mod wraps four engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Mon.gainStatExp` and `Battle:awardExperience` (what a defeated Pokemon gives, once per defeated Pokemon), and `Protocol.packMon2` (what leaves for a link battle or a trade). A mod that pays experience through the `battle.exp_award` hook pays EVs the same way. The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
+The mod wraps four engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Mon.gainStatExp` and `Battle:awardExperience` (what a defeated Pokemon gives, once per defeated Pokemon), and `Protocol.packMon2` (what leaves for a link battle or a trade). A mod that pays experience through the `battle.exp_award` hook pays EVs the same way. The six vitamins' uses are written over Crystal's in the engine's `item_effects` table when the game is ready. The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
 
 ## Installing
 
