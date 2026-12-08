@@ -25,6 +25,10 @@ Crystal's font has no ▲: the mod draws its ▼ upside down, so both marks are 
 
 Every row is read when its comfort happens, so a change counts at once, with no restart.
 
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Comforts tab: every row of the mod, then **Repel: 1 step left** (the Repel's steps set to one, and a Repel in the bag when it has none, so the next step asks REPEL AGAIN's question), **Autosave now** (AUTOSAVE's own write at once; the row shows how many are kept and the newest's time), **Fight a boss** (the bosses RETRY BOSSES knows, each through the debug menu's trainer battle: lose it to see "Try again?"), **Fill the party** (Rattata at level 5 up to six), **Gift a Pokemon** (an Eevee at level 5 through Crystal's own `givepoke`: with a full party and GIFTS TO PC on, it goes to the PC), **Give the HMs** (the machines FREE HMS reads in the bag), and, to read only, **Last item** (what SELECT repeats) and **Nurse list** (whether QUICK HEAL's list is in place).
+
 ## For other mods
 
 The mod wraps engine functions no public hook reaches: `World:repelWoreOff` and `World:useRepel` (REPEL AGAIN), `World:playBikeMusic` and `Music.playMap` (RIDE MUSIC), the Gen 2 battle screen's `useItem` and `update` (LAST ITEM: `battle.menu_auxiliary` is START only), `MartMenu:updateBuy` and `ItemPcMenu:update` (PAGE JUMP), `TextBox:update` and the Gen 2 `Typer:delay` (INSTANT TEXT), `MainMenu:choose` and `MainMenu:update` (AUTOSAVE). The item SELECT repeats is kept in the mod's save bucket (`lastBattleItem`) and exported as `lastBattleItem()`. For QUICK HEAL it moves Crystal's nurse std script (`PokecenterNurseScript`) to the key `gleaming_comforts:nurse:crystal` and puts a three-row dispatcher under the std key, which asks the `modcommand` verb `gleaming_comforts:quick_heal`; a mod that replaces the nurse's list before the game is ready leaves QUICK HEAL out. The kind of Repel used last is kept in the mod's save bucket (`lastRepel`).

@@ -24,7 +24,9 @@
 --   * EFFECTIVENESS and STAT TAGS: marks and tags drawn on the battle
 --     screen where Crystal leaves it empty (src/BattleMarks.lua);
 --   * CATCH RATE and CAN EVOLVE: a ball's chance in the battle pack, a mark
---     in the party list (src/MenuMarks.lua).
+--     in the party list (src/MenuMarks.lua);
+--   * the debug menu's Comforts tab, with gleaming_debug installed
+--     (src/Debug.lua).
 --
 -- Every engine function changed here goes through src/Patch.lua (permission
 -- engine_internals): no public hook reaches them.
@@ -318,4 +320,26 @@ return function(mod)
   exports.CanEvolve = require(src .. "CanEvolve")
   -- Whether the nurse's short list is in place (the tests, the debug tab).
   exports.quickHealReady = function() return installQuickHeal(game) end
+
+  -- ------------------------------------------------------------- DEBUG TAB
+
+  -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+  -- development tool, is installed.  Asked when the game is ready, when
+  -- every mod has run.
+  mod.events:on("game.ready", function()
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, {
+        Mon = require("src.battle.gen2.Mon"),
+        Bag = require("src.inventory.Bag"),
+        auto = auto,
+        autosaveNow = exports.autosaveNow,
+        lastBattleItem = exports.lastBattleItem,
+        quickHealReady = exports.quickHealReady,
+        giftsToPc = function() return exports.GiftsToPc ~= nil and on("giftsToPc") end,
+        Retry = exports.Retry,
+        FreeHms = exports.FreeHms,
+      })
+    end
+  end)
 end
