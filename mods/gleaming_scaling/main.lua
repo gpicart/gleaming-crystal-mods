@@ -31,6 +31,19 @@ return function(mod)
   local game
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
 
+  -- LEVEL SCALING as it counts now: the option, or a stronger mode another
+  -- mod asks for with `exports.request` (gleaming_difficulty's ULTRA: the
+  -- bosses always at the reference + 2).
+  local requests = {}
+  local function levelMode()
+    local mode = mod.options:get("levelScaling")
+    for _, ask in ipairs(requests) do
+      local ok, wanted = pcall(ask)
+      if ok and wanted then mode = Scaling.strongerMode(mode, wanted) end
+    end
+    return mode
+  end
+
   -- A Pokemon at its new species and level: its experience, the level's
   -- moves unless the trainer was given its own, and full health at the new
   -- stats (Mon.refreshStats also renames it and gives it its new types).
@@ -53,7 +66,7 @@ return function(mod)
     local rows = Scaling.roster(data, classId, memberId)
     if not rows then return party end
     Scaling.trainerParty(classId, memberId, party, {
-      mode = mod.options:get("levelScaling"),
+      mode = levelMode(),
       scaleFrom = mod.options:get("scaleFrom"),
       save = save,
       rows = rows,
@@ -205,7 +218,7 @@ return function(mod)
         Trainers = require("src.world.gen2.Trainers"),
         Runtime = require("src.mods.Runtime"),
         reference = function(scaleFrom) return Scaling.reference(game and game.save, scaleFrom) end,
-        mode = function() return mod.options:get("levelScaling") end,
+        mode = levelMode,
         scaleFrom = function() return mod.options:get("scaleFrom") end,
       })
     end
@@ -218,6 +231,12 @@ return function(mod)
   exports.reference = function()
     return Scaling.reference(game and game.save, mod.options:get("scaleFrom"))
   end
-  exports.mode = function() return mod.options:get("levelScaling") end
+  -- LEVEL SCALING as it counts now (the option, or a stronger mode asked for).
+  exports.mode = levelMode
+  -- Another mod asks for at least a mode: `ask()` answers "bosses", "all"
+  -- or nil, read when each team is built.
+  exports.request = function(ask)
+    if type(ask) == "function" then requests[#requests + 1] = ask end
+  end
   exports.wild = function() return mod.options:get("wildScaling") == true end
 end

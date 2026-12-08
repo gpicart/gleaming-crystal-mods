@@ -246,6 +246,24 @@ T.eq(levels(battle("RIVAL1", "RIVAL1_1_CHIKORITA")), "5", "ALL: the rival's firs
 setOption("levelScaling", Scaling.OFF)
 T.eq(levels(battle("FALKNER", "FALKNER1")), "7,9", "OFF: Crystal's levels")
 
+-- Another mod asks for at least a mode (gleaming_difficulty's ULTRA: the
+-- bosses always raised), read when each team is built.
+T.eq(Scaling.strongerMode(Scaling.OFF, Scaling.BOSSES), Scaling.BOSSES, "BOSSES is stronger than OFF")
+T.eq(Scaling.strongerMode(Scaling.ALL, Scaling.BOSSES), Scaling.ALL, "ALL is stronger than BOSSES")
+T.eq(Scaling.strongerMode(Scaling.BOSSES, nil), Scaling.BOSSES, "nothing asked keeps the option")
+do
+  local wanted = Scaling.BOSSES
+  exports.request(function() return wanted end)
+  T.eq(exports.mode(), Scaling.BOSSES, "OFF, and BOSSES asked: BOSSES counts")
+  T.eq(levels(battle("FALKNER", "FALKNER1")), "30,32", "so Falkner goes up")
+  T.eq(levels(battle("YOUNGSTER", "JOEY1")), "4", "and Joey stays")
+  exports.request(function() error("a broken request") end)
+  T.eq(exports.mode(), Scaling.BOSSES, "a request that fails is skipped")
+  wanted = nil
+  T.eq(exports.mode(), Scaling.OFF, "nothing asked: the option again")
+  T.eq(levels(battle("FALKNER", "FALKNER1")), "7,9", "and Crystal's levels")
+end
+
 setOption("levelScaling", Scaling.BOSSES)
 save.boxes = { { Mon.new(data, "PIDGEOTTO", 60) } }
 T.eq(levels(battle("FALKNER", "FALKNER1")), "30,32", "SCALE FROM PARTY: the boxes are not read")

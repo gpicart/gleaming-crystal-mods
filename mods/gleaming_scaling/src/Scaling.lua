@@ -85,6 +85,15 @@ Scaling.NEVER_EVOLVE = {
 
 local floor = math.floor
 
+-- The stronger of two LEVEL SCALING modes (OFF < BOSSES < ALL): another
+-- mod may ask for at least a mode (exports.request; gleaming_difficulty's
+-- ULTRA asks for BOSSES).
+local MODE_RANK = { [Scaling.OFF] = 0, [Scaling.BOSSES] = 1, [Scaling.ALL] = 2 }
+function Scaling.strongerMode(a, b)
+  if (MODE_RANK[b] or -1) > (MODE_RANK[a] or -1) then return b end
+  return a
+end
+
 function Scaling.isBoss(classId)
   return Scaling.BOSS_CLASSES[classId] == true
 end

@@ -29,6 +29,7 @@ The plan was [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-
       local level = scaling.exports.reference()  -- the player's level, as the options read it
       local mode = scaling.exports.mode()        -- "off", "bosses" or "all"
       local wild = scaling.exports.wild()        -- WILD SCALING on or off
+      scaling.exports.request(function() return "bosses" end)  -- at least this LEVEL SCALING (nil: the option)
     end
 
 A raised Pokemon carries `gleamingRaisedFrom`, the level Crystal gave it, and an evolved one `gleamingEvolvedFrom`, the species Crystal gave it. The mod listens to `battle.started` (the trainer's bag) and wraps `trainer.party`, `encounter.roll`, `encounter.fishing` and `script.command` (its `loadwildmon` rows) at the default priority, and two engine functions no hook reaches: `Encounter.treeSlot` (Headbutt) and `World:rockMonEncounter` (Rock Smash).

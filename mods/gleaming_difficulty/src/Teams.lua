@@ -35,6 +35,24 @@ function Teams.stage(memberId)
   return nil
 end
 
+-- ULTRA's extra Pokemon (PR 5, src/teams/ultra.lua): keyed like
+-- Teams.STAGES, a member id or the prefix of the rival's teams.
+Teams.EXTRAS = {}
+Teams.SIX = 6
+
+function Teams.registerExtras(rows)
+  for key, list in pairs(rows) do Teams.EXTRAS[key] = list end
+end
+
+function Teams.extrasOf(memberId)
+  if type(memberId) ~= "string" then return nil end
+  if Teams.EXTRAS[memberId] then return Teams.EXTRAS[memberId] end
+  for key, list in pairs(Teams.EXTRAS) do
+    if key:sub(-1) == "_" and memberId:sub(1, #key) == key then return list end
+  end
+  return nil
+end
+
 function Teams.of(memberId)
   for i = #Teams.WAVES, 1, -1 do
     local rows = Teams.WAVES[i][memberId]
@@ -83,6 +101,33 @@ function Teams.apply(memberId, party, env)
   end
   for i = #party, #rows + 1, -1 do party[i] = nil end
   return #rows
+end
+
+-- ULTRA: fills the team up to six (in place) with its extra rows, before
+-- its last Pokemon, at its lowest level.  Same `env` as Teams.apply.
+-- Returns how many Pokemon were added.
+function Teams.fill(memberId, party, env)
+  local extras = Teams.extrasOf(memberId)
+  if not extras or type(party) ~= "table" or #party == 0 or #party >= Teams.SIX then return 0 end
+  local lowest
+  for _, mon in ipairs(party) do
+    local level = tonumber(mon.level)
+    if level and (not lowest or level < lowest) then lowest = level end
+  end
+  local last = table.remove(party)
+  local added = 0
+  for _, row in ipairs(extras) do
+    if #party + 1 >= Teams.SIX then break end
+    local built = env.build(row.species, lowest or 5, row.moves, row.item)
+    if built then
+      built.gleamingTeamRow = row
+      built.gleamingUltraExtra = true
+      party[#party + 1] = built
+      added = added + 1
+    end
+  end
+  party[#party + 1] = last
+  return added
 end
 
 return Teams

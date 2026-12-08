@@ -31,7 +31,7 @@ local UNWEIGHED = { PROTECT = true, DETECT = true, ENDURE = true, SUBSTITUTE = t
   SPIDER_WEB = true, PERISH_SONG = true, LOCK_ON = true, MIND_READER = true, SPIKES = true, BATON_PASS = true,
   DOUBLE_TEAM = true, MINIMIZE = true, SUNNY_DAY = true, RAIN_DANCE = true, SANDSTORM = true }
 local SLEEP = { HYPNOSIS = true, SING = true, SLEEP_POWDER = true, LOVELY_KISS = true, SPORE = true }
--- Crystal's team size of each boss (Hard keeps it; Ultra's extras are PR 5).
+-- Crystal's team size of each boss (Hard keeps it; Ultra's extras: src/teams/ultra.lua).
 local SIZE = { FALKNER1 = 2, BUGSY1 = 3, WHITNEY1 = 2, MORTY1 = 4, CHUCK1 = 2, JASMINE1 = 3, PRYCE1 = 3,
   CLAIR1 = 4, RIVAL1_2_ = 3, RIVAL1_3_ = 4, RIVAL1_4_ = 5, RIVAL1_5_ = 6, RIVAL2_1_ = 6, RIVAL2_2_ = 6 }
 -- The iconic Pokemon each leader keeps.

@@ -8,6 +8,8 @@
 --     says, after any level scaling (it wraps further out than
 --     gleaming_scaling, so it trains the team at its raised level);
 --   * on Hard and Ultra every trainer plays with gleaming_ai's SHARP;
+--   * on Ultra every boss brings six (src/teams/ultra.lua) and, with
+--     gleaming_scaling installed, its bosses are always raised;
 --   * on Hard and Ultra an ordinary trainer's team (src/Trainers.lua, PR 2)
 --     evolves by level, a short one gets company, and its Pokemon get
 --     better moves and held items.
@@ -23,6 +25,7 @@ return function(mod)
   local Teams = require(src .. "Teams")
   Teams.register(require(src .. "teams.johto"))
   Teams.register(require(src .. "teams.league"))
+  Teams.registerExtras(require(src .. "teams.ultra"))
 
   mod.options:define({
     { key = "difficulty", type = "choice", label = "DIFFICULTY", default = Difficulty.DEFAULT,
@@ -55,6 +58,23 @@ return function(mod)
   end
   askSharp()
   mod.events:on("game.ready", askSharp)
+
+  -- ULTRA with gleaming_scaling installed: the bosses always at its
+  -- reference + 2, whatever LEVEL SCALING says (PR 5).  Asked once, from
+  -- game.ready: scaling is optional, so it may load after this mod.
+  local askedScaling = false
+  local function askScaling()
+    if askedScaling then return end
+    local scaling = exportsOf("gleaming_scaling")
+    if not (scaling and scaling.request) then return end
+    scaling.request(function()
+      if difficulty() == Difficulty.ULTRA then return Difficulty.ULTRA_SCALING end
+      return nil
+    end)
+    askedScaling = true
+  end
+  askScaling()
+  mod.events:on("game.ready", askScaling)
 
   -- A move's category: gleaming_split's when it is installed and on, else
   -- Crystal's, by the move's type.
@@ -120,7 +140,7 @@ return function(mod)
     if not (evs and evs.set) then return party end
     -- A boss's own team (src/Teams.lua, PRs 3 and 4) on Hard and Ultra.
     if Difficulty.raised(difficulty()) and not Difficulty.untouched(memberId) then
-      Teams.apply(memberId, party, {
+      local env = {
         pokemon = data.pokemon,
         build = function(species, level, moves, item)
           local list = {}
@@ -131,7 +151,10 @@ return function(mod)
           return Mon.new(data, species, level, { moves = list, item = item,
             dvs = { attack = 9, defense = 8, speed = 8, special = 8 } })
         end,
-      })
+      }
+      Teams.apply(memberId, party, env)
+      -- ULTRA: six Pokemon (src/teams/ultra.lua, PR 5).
+      if difficulty() == Difficulty.ULTRA then Teams.fill(memberId, party, env) end
     end
     Difficulty.trainTeam(classId, memberId, party, {
       difficulty = difficulty(),

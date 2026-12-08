@@ -4,7 +4,7 @@
 -- slot order (src/Teams.lua); the level is the one the battle builds.
 -- Rules: every move one Crystal gives the species at that level; the early
 -- bosses' power cap (Teams.STAGES); each boss keeps its iconic Pokemon and
--- Crystal's team size (Ultra's extra Pokemon are PR 5); one sleeper a team,
+-- Crystal's team size (Ultra's extras: src/teams/ultra.lua); one sleeper a team,
 -- no luck items, no Return/Frustration/Hidden Power, and no move SHARP
 -- does not weigh (Protect, Mean Look, Mind Reader...: gleaming_ai's
 -- docs/dev/ai-baseline.md).  The

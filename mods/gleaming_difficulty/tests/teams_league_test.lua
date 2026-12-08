@@ -22,7 +22,7 @@ end
 
 -- ------------------------------------------------------------ the table
 
--- Crystal's team sizes: the table keeps them (Ultra's sixth Pokemon is PR 5).
+-- Crystal's team sizes: the table keeps them (Ultra's extras: src/teams/ultra.lua).
 local SIZES = {
   WILL1 = 5, KOGA1 = 5, BRUNO1 = 5, KAREN1 = 5, LANCE = 6,
   EXECUTIVEM_1 = 3, EXECUTIVEM_2 = 1, EXECUTIVEM_3 = 6, EXECUTIVEM_4 = 3, EXECUTIVEF_1 = 3, EXECUTIVEF_2 = 3,

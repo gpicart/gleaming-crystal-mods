@@ -305,6 +305,27 @@ do
   eq(t[1].statExp.attack, 252, "with gleaming_split Bite is physical: Attack")
 end
 
+-- ULTRA (PR 5): gleaming_scaling is asked for BOSSES.  The extras
+-- themselves are tests/teams_ultra_test.lua's and tools/boss_report.sh's.
+do
+  local asked = {}
+  local fakeScaling = { request = function(fn) asked[#asked + 1] = fn end }
+  local m4 = FakeMod.new({ gleaming_ai = fakeAi, gleaming_evs = fakeEvs, gleaming_scaling = fakeScaling })
+  dofile("mods/gleaming_difficulty/main.lua")(m4)
+  eq(#asked, 1, "gleaming_scaling asked once")
+  eq(asked[1](), nil, "Normal asks it for nothing")
+  m4.options:set("difficulty", "hard")
+  eq(asked[1](), nil, "Hard asks it for nothing")
+  m4.options:set("difficulty", "ultra")
+  eq(asked[1](), "bosses", "Ultra asks it for BOSSES")
+  m4.events:emit("game.ready", { game = { data = data, save = save } })
+  eq(#asked, 1, "and not again when the game is ready")
+  -- Without gleaming_scaling nothing is asked and nothing breaks.
+  local m5 = FakeMod.new({ gleaming_ai = fakeAi, gleaming_evs = fakeEvs })
+  dofile("mods/gleaming_difficulty/main.lua")(m5)
+  m5.events:emit("game.ready", { game = { data = data, save = save } })
+end
+
 -- No gleaming_evs (it is a dependency, but never break a battle).
 do
   local m3 = FakeMod.new({ gleaming_ai = fakeAi })
