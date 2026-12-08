@@ -137,6 +137,15 @@ return function(game)
     if r then aiMissed = true end
     return r
   end
+  -- A missed accuracy roll of the enemy's move.  Disable, Foresight, Spite,
+  -- Attract and others answer a miss with "But it failed!" too, so a miss is
+  -- told apart here and not counted as a move that did nothing.
+  local accuracyRoll, rollMissed = Battle.accuracyRoll, false
+  Battle.accuracyRoll = function(self, def, attacker, ...)
+    local r = accuracyRoll(self, def, attacker, ...)
+    if not r and attacker == self.enemy then rollMissed = true end
+    return r
+  end
 
   local function setBadges(n)
     local johto, kanto = {}, {}
@@ -200,6 +209,9 @@ return function(game)
   local function damage(b, attacker, defender, id)
     local def = b:moveDef(id)
     if not def or (def.power or 0) <= 0 then return 0 end
+    -- Dream Eater misses an awake target; Future Sight lands two turns on.
+    if def.effect == "EFFECT_DREAM_EATER" and defender.status ~= "sleep" then return 0 end
+    if def.effect == "EFFECT_FUTURE_SIGHT" then return 0 end
     local aTypes, dTypes = b:battlerTypes(attacker), b:battlerTypes(defender)
     if Damage.typeMultiplier(def.type, dTypes, chart.matchups) == 0 then return 0 end
     local aSide = attacker == b.player and "player" or "enemy"
@@ -267,7 +279,7 @@ return function(game)
         eItem = e.item or "", pSpecies = p.species, pHp = pctHp(p), pStatus = p.status or "",
         pAlive = aliveCount(b.party), eAlive = aliveCount(b.enemyParty), eStages = stagesStr(b, "enemy"),
         pStages = stagesStr(b, "player"), weather = b.weather or "" }
-      last, acted, chosenMove, aiMissed = nil, nil, nil, false
+      last, acted, chosenMove, aiMissed, rollMissed = nil, nil, nil, false, false
       local pMove = playerPick(b)
       local okTurn, events = pcall(b.takeTurn, b, { kind = "move", move = pMove })
       if not okTurn then
@@ -290,6 +302,7 @@ return function(game)
         end
       end
       if aiMissed then result.failed, result.aimiss = nil, true end
+      if rollMissed and result.failed and not result.immune then result.failed, result.missed = nil, true end
       local rs = {}
       for k in pairs(result) do rs[#rs + 1] = k end
       table.sort(rs)
@@ -367,6 +380,15 @@ return function(game)
         end
       end
       say("TRAINER AI %s done: %d battles so far, %d errors", level, battles, errors)
+      local stats = ai and ai.stats
+      if stats then
+        local parts = {}
+        for reason, n in pairs(stats.dismissed or {}) do parts[#parts + 1] = reason .. " " .. n end
+        table.sort(parts)
+        say("stats %s: %d switches because nothing worked; moves set aside: %s", level,
+          stats.stuckSwitches or 0, #parts > 0 and table.concat(parts, ", ") or "none")
+        stats.stuckSwitches, stats.dismissed = 0, {}
+      end
     end
   end
   out:close()
@@ -375,6 +397,7 @@ return function(game)
   Battle.enemyTrySwitchOrItem, Battle.enemyUseItem, Battle.switchEnemy, Battle.enemyMove =
     trySwitchOrItem, useItem, switchEnemy, enemyMove
   Battle.aiRandomFail = aiRandomFail
+  Battle.accuracyRoll = accuracyRoll
   if ok and errors == 0 and battles > 0 then
     say("PASS %d battles", battles)
   else

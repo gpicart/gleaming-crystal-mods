@@ -1,13 +1,13 @@
 -- Gleaming AI: a trainer AI for Pokemon Crystal that plays better
 -- (docs/dev/ai-scaling-difficulty-plan.md).
 --
--- PR 1 is the skeleton: the TRAINER AI option and the level a battle is
--- played at.  No layer is in place yet, so every level still plays as
--- Crystal; the layers come in PRs 2 to 4, each measured with
--- tools/ai_report.sh.
+-- The TRAINER AI option and the level a battle is played at (src/Level.lua),
+-- then the layers, each measured with tools/ai_report.sh:
+--   IMPROVED  moves that cannot work (src/Works.lua, PR 2)
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Level = require(src .. "Level")
+  local Moves = require(src .. "Moves")
 
   -- TRAINER AI: read when a battle asks, so a change applies at once.
   mod.options:define({
@@ -20,6 +20,13 @@ return function(mod)
   -- mod asks for SHARP on Hard and Ultra.
   local requests = {}
 
+  local function level(battle) return Level.of(battle, chosen(), requests) end
+
+  -- IMPROVED and above: no move that cannot work, and out when nothing works.
+  local function improved(battle) return Level.atLeast(level(battle), Level.IMPROVED) end
+  mod.hooks:wrap("battle.enemy_action", Moves.actionHook(improved), Moves.PRIORITY)
+  mod.hooks:wrap("battle.enemy_switch_or_item", Moves.switchHook(improved), Moves.PRIORITY)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.LEVELS = { CRYSTAL = Level.CRYSTAL, IMPROVED = Level.IMPROVED, SHARP = Level.SHARP }
@@ -27,7 +34,9 @@ return function(mod)
   exports.chosen = chosen
   -- The level that plays `battle` (Crystal's for wild, Battle Tower and
   -- link battles).
-  exports.level = function(battle) return Level.of(battle, chosen(), requests) end
+  exports.level = level
+  -- What the layers did since the game started (the simulator prints it).
+  exports.stats = Moves.stats
   -- `ask(battle)` answers a level or nil; the highest asked wins.
   exports.request = function(ask)
     if type(ask) == "function" then requests[#requests + 1] = ask end
