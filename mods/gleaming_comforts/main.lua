@@ -11,6 +11,12 @@
 --   * RIDE MUSIC: with it OFF, World:playBikeMusic plays nothing new and
 --     Music.playMap is told the player is not surfing, so the map's own
 --     music keeps playing;
+--   * LAST ITEM: SELECT on the battle menu uses again the last item chosen
+--     from the battle's PACK (src/LastItem.lua);
+--   * PAGE JUMP: left and right move a page in the marts' BUY list and the
+--     item PC (src/PageJump.lua);
+--   * INSTANT TEXT: every page of text is printed whole at once, in the
+--     map's boxes and in the menus' and the battle's (gen2 Typer);
 --   * RUN: movement.speed halves a step on foot while B is held, or always
 --     with B held to walk (src/Run.lua);
 --   * FREE HMS: fieldmove.eligibility lets the machine in the bag stand in
@@ -31,6 +37,8 @@ return function(mod)
   local QuickHeal = require(src .. "QuickHeal")
   local Run = require(src .. "Run")
   local FreeHms = require(src .. "FreeHms")
+  local LastItem = require(src .. "LastItem")
+  local PageJump = require(src .. "PageJump")
 
   local schema = mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
@@ -38,6 +46,9 @@ return function(mod)
     { key = "rideMusic", type = "toggle", label = "RIDE MUSIC", default = true },
     { key = "run", type = "choice", label = "RUN", default = Run.HOLD, choices = Run.CHOICES },
     { key = "freeHms", type = "toggle", label = "FREE HMS", default = false },
+    { key = "lastItem", type = "toggle", label = "LAST ITEM", default = true },
+    { key = "pageJump", type = "toggle", label = "PAGE JUMP", default = true },
+    { key = "instantText", type = "toggle", label = "INSTANT TEXT", default = false },
   })
 
   -- The rows another installed mod has taken over: key -> that mod's id.
@@ -181,6 +192,94 @@ return function(mod)
     return FreeHms.submenu(items, mon, save, hasBadge, data and data.moves)
   end)
 
+  -- -------------------------------------------------------------- LAST ITEM
+
+  local BattleState = require("src.ui.gen2.BattleState")
+
+  -- Every item the battle's PACK hands to BattleState:useItem (and SELECT
+  -- below) is the one SELECT repeats next, kept in the save.  The catch
+  -- tutorial's and the Bug-Catching Contest's balls are not the player's.
+  Patch.wrap(BattleState, "useItem", "gleaming_comforts.lastitem", function(original, self, itemId, ...)
+    if not (self.tutorial or self.contest or self.link)
+        and LastItem.remembers(self.game and self.game.data, itemId) then
+      mod.save:set("lastBattleItem", itemId)
+    end
+    return original(self, itemId, ...)
+  end)
+
+  -- SELECT on the four-option menu, at the same safe moments the engine
+  -- lets START (battle.menu_auxiliary) in: the item, as if picked from the
+  -- PACK; none used yet or none left, the PACK itself, as ITEM opens it.
+  -- No public hook reads SELECT there, hence the wrap.
+  Patch.wrap(BattleState, "update", "gleaming_comforts.lastitem", function(original, self, dt, ...)
+    local input = self.phase == "menu" and on("lastItem") and self.game and self.game.input
+    if input and input:wasPressed("select") and self:menuAuxiliarySafe() then
+      local id = mod.save:get("lastBattleItem")
+      self:playSfx("Sfx_ReadText2")
+      if LastItem.action(self.save, id) == "use" then
+        self:useItem(id)
+      else
+        self:chooseMenu("item")
+      end
+      return
+    end
+    return original(self, dt, ...)
+  end)
+
+  -- -------------------------------------------------------------- PAGE JUMP
+
+  -- The marts' BUY list (every kind of mart, the rooftop and the bargain
+  -- shop included).  The SELL side is the PACK, where left and right change
+  -- the pocket, and stays so.
+  local MartMenu = require("src.ui.gen2.MartMenu")
+  Patch.wrap(MartMenu, "updateBuy", "gleaming_comforts.pages", function(original, self, input, ...)
+    local dir = on("pageJump") and PageJump.direction(input)
+    if dir then
+      self.index, self.scroll = PageJump.step(self.index, self.scroll, self:total(), dir)
+      return
+    end
+    return original(self, input, ...)
+  end)
+
+  -- The item PC's WITHDRAW and TOSS lists, while moving an item too.  Not
+  -- over a line, the quantity box, a YES/NO or the PC's double sound.
+  local ItemPcMenu = require("src.ui.gen2.ItemPcMenu")
+  Patch.wrap(ItemPcMenu, "update", "gleaming_comforts.pages", function(original, self, dt, ...)
+    if on("pageJump") and (self.phase == "withdraw" or self.phase == "toss")
+        and not (self.message or self.qtyState or self.confirm or self.repeatSfx) then
+      local dir = PageJump.direction(self.game and self.game.input)
+      if dir then
+        self.listIndex, self.scroll = PageJump.step(self.listIndex, self.scroll, self:listTotal(), dir)
+        return
+      end
+    end
+    return original(self, dt, ...)
+  end)
+
+  -- ----------------------------------------------------------- INSTANT TEXT
+
+  -- The map's text boxes: the engine's own no-delay switch (the Hall of
+  -- Fame's), only for the frame, so the row counts at once both ways.
+  local TextBox = require("src.render.TextBox")
+  local function letterDelayBack(self, ...)
+    self.noLetterDelay = nil
+    return ...
+  end
+  Patch.wrap(TextBox, "update", "gleaming_comforts.text", function(original, self, ...)
+    if self.noLetterDelay or not on("instantText") then return original(self, ...) end
+    self.noLetterDelay = true
+    return letterDelayBack(self, original(self, ...))
+  end)
+
+  -- The menus' and the battle's text (src/ui/gen2/Typer.lua): a delay of 0
+  -- prints the page whole.  A speed a screen pins (the save's "SAVING...
+  -- DON'T TURN OFF THE POWER." is always MID) is left alone.
+  local Typer = require("src.ui.gen2.Typer")
+  Patch.wrap(Typer, "delay", "gleaming_comforts.text", function(original, self, ...)
+    if self.speed == nil and not self.instant and on("instantText") then return 0 end
+    return original(self, ...)
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.RepelAgain = RepelAgain
@@ -191,6 +290,10 @@ return function(mod)
   -- ready; `applyLocks` again for the tests.
   exports.locked = function() return locked end
   exports.applyLocks = applyLocks
+  exports.LastItem = LastItem
+  exports.PageJump = PageJump
+  -- The item SELECT repeats in a battle, or nil.
+  exports.lastBattleItem = function() return mod.save:get("lastBattleItem") end
   -- Whether the nurse's short list is in place (the tests, the debug tab).
   exports.quickHealReady = function() return installQuickHeal(game) end
 end
