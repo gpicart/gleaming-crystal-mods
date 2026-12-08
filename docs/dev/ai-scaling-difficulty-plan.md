@@ -159,6 +159,20 @@ before it is coded**, with its win rates from the simulator.
 1. **Skeleton and the spreads.** Option, the boss list, the Hard and Ultra
    spread rule, SHARP asked from `gleaming_ai`, `tools/boss_report.sh`
    (every boss team as built, legality and EV checks).
+   As coded: the boss list is gleaming_scaling's; the rival's first battle,
+   the Battle Tower and link battles stay Crystal's. HARD's share by badges
+   (gpicart): a third for Falkner and Bugsy, two thirds for Whitney, all
+   of it from Morty; ULTRA all of it. The full spread is 252 in the side the
+   Pokemon attacks with (its damaging moves' categories, gleaming_split's
+   when installed), 252 in Speed (base 80 or more) or HP, 6 in the third;
+   a slow wall with little attack, HP and its better defence. Defense,
+   Speed and Special DVs go up with the share to 15; Attack stays 9 (gender
+   and no shiny). `src/Legal.lua` reads level-up (whole line), TM/HM, tutor
+   and egg lists; Crystal's own teams carry 13 moves it flags, all but two
+   Gen 1 TMs from the Time Capsule (Rock Slide, Explosion, Mimic, Reflect,
+   Body Slam, Bide), so the report lists them and fails only on EVs.
+   `tools/ai_report.sh --difficulty` plays them: bosses that beat the
+   stock team 6/49 on NORMAL (IMPROVED), 23/49 on HARD, 24/49 on ULTRA.
 2. **Ordinary trainers.** Held items by class, a third Pokemon for short
    teams, unevolved Pokemon evolved by level, better moves from the legal
    list.

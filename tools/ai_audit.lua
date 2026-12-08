@@ -29,6 +29,8 @@
 --                 Atk or Speed while that stage is under +6 and its HP is
 --                 above half, then its strongest move): the set-up race
 --                 SHARP answers (gleaming_ai PR 4)
+--   AUDIT_DIFFICULTY  gleaming_difficulty's DIFFICULTY for every battle
+--                 (normal, hard, ultra), when that mod is installed
 --   DRIVER_SEED   the battles' random stream (default 1)
 local Mon = require("src.battle.gen2.Mon")
 local Battle = require("src.battle.gen2.Battle")
@@ -87,6 +89,19 @@ return function(game)
     loader.modOptions.gleaming_ai = loader.modOptions.gleaming_ai or {}
     loader.modOptions.gleaming_ai.trainerAi = level
     return ai.chosen() == level
+  end
+  local wantDifficulty = os.getenv("AUDIT_DIFFICULTY")
+  if wantDifficulty and wantDifficulty ~= "" then
+    local difficulty = loader and loader.exports and loader.exports.gleaming_difficulty
+    if not difficulty then
+      say("ERROR AUDIT_DIFFICULTY %s: gleaming_difficulty is not installed", wantDifficulty)
+      love.event.quit(1)
+      return
+    end
+    loader.modOptions = loader.modOptions or {}
+    loader.modOptions.gleaming_difficulty = loader.modOptions.gleaming_difficulty or {}
+    loader.modOptions.gleaming_difficulty.difficulty = wantDifficulty
+    say("mods DIFFICULTY %s", difficulty.difficulty())
   end
   local installed = {}
   for id, entry in pairs(loader and loader.mods or {}) do

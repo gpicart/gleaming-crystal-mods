@@ -1,0 +1,50 @@
+"""Summary of tools/boss_audit.lua's TSV (tools/boss_report.sh).
+
+    python3 tools/boss_report.py FILE.tsv [--teams]
+
+Per DIFFICULTY: teams, Pokemon, the EV totals seen, EV problems, and the
+moves no rule of Crystal gives a Pokemon (the same list on every
+DIFFICULTY while the teams are Crystal's).  --teams prints every Pokemon.
+"""
+import csv
+import sys
+from collections import Counter, defaultdict
+
+
+def main(argv):
+    if not argv:
+        print(__doc__)
+        return 2
+    path, teams = argv[0], "--teams" in argv[1:]
+    with open(path, newline="") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    by = defaultdict(list)
+    for r in rows:
+        by[r["difficulty"]].append(r)
+    problems = 0
+    for level in ("normal", "hard", "ultra"):
+        rs = by.get(level)
+        if not rs:
+            continue
+        members = {(r["class"], r["member"]) for r in rs}
+        totals = Counter(r["evTotal"] for r in rs)
+        bad = [r for r in rs if r["evProblem"]]
+        problems += len(bad)
+        print(f"== {level.upper()}: {len(members)} teams, {len(rs)} Pokemon")
+        print("   EV totals: " + ", ".join(f"{t} x{n}" for t, n in sorted(totals.items(), key=lambda x: int(x[0] or 0))))
+        print(f"   EV problems: {len(bad)}")
+        for r in bad:
+            print(f"     {r['member']} {r['species']}: {r['evProblem']}")
+        illegal = [r for r in rs if r["illegal"]]
+        print(f"   moves no rule gives: {sum(len(r['illegal'].split(',')) for r in illegal)}")
+        for r in illegal:
+            print(f"     {r['member']} {r['species']} {r['level']}: {r['illegal']}")
+        if teams:
+            for r in rs:
+                print(f"     {r['badges']:>2} {r['member']:<22} {r['species']:<11} {r['level']:>3} "
+                      f"{r['item'] or '-':<13} EVs {r['evs']:<24} DVs {r['dvs']:<11} {r['moves']}")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
