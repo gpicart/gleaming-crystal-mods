@@ -177,6 +177,27 @@ def measure(rows, level):
                 if k in RACE_STATS:
                     top = max(top, int(v))
         return top
+    # The human player (--policy human, PR 5): what it did, and the rules
+    # only it can provoke.
+    if any(r.get("pAct") in ("switch", "item") for r in D):
+        pacts = C.Counter(r.get("pAct") for r in D)
+        m["player switches / potions"] = "%d / %d" % (pacts["switch"], pacts["item"])
+        m["sleep moves while a benched player Pokemon sleeps"] = sum(
+            1 for r in M if r["chosen"] in SLEEP and int(r.get("pBenchAsleep") or 0) > 0)
+        m["sleep moves into a Pokemon that slept before"] = sum(
+            1 for r in M if r["chosen"] in SLEEP and r.get("pSleptBefore") == "1")
+    # The replacement after a faint: its first turn.
+    fresh = [r for r in D if r.get("fresh") == "1"]
+    if fresh:
+        m["replacements (first turn)"] = len(fresh)
+        m["  fell on their first turn"] = sum(1 for r in fresh if "fell" in r["result"])
+        m["  with a KO in hand on their first turn"] = sum(1 for r in fresh if r["koMoves"])
+    # Sucker Punch (Gleaming Moveset): failures, and uses against a Pokemon
+    # that made it fail before.
+    sp = [r for r in M if r["chosen"] == "SUCKER_PUNCH"]
+    if sp:
+        m["Sucker Punch used / failed"] = "%d / %d" % (len(sp), sum(1 for r in sp if "failed" in r["result"]))
+        m["  again after it failed on that Pokemon"] = sum(1 for r in sp if r.get("baited") == "1")
     facing = [r for r in D if boost(r) >= 1]
     if facing:
         m["decisions facing a boosted player"] = len(facing)

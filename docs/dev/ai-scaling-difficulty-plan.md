@@ -91,6 +91,15 @@ Pokemon, the Battle Tower and link battles keep Crystal's AI.
    heals and sets up (Gleaming's `--policy human`), to measure what a stock
    player cannot. The split's categories and Moveset's new moves read
    through their `exports` when installed. Debug rows. README, CHANGELOG.
+   As coded: `--policy human` (its own team per tier, potions, switches out
+   of sleep and bad matchups, sleep and paralysis, set-up to +2); the
+   replacement after a faint wraps the engine's `forcedReplacement`
+   (IMPROVED by type, SHARP by the race); the split's categories through
+   its `exports` in the three rules that ask a move's kind (Counter and
+   Mirror Coat, Swagger, the screens); Moveset's moves needed nothing new
+   (their damage goes through the `battle.damage` hook, their effects are
+   Crystal's or left to Crystal's scoring). Debug: the AI tab (Last battle,
+   What it did, Fight a boss). Measured in `ai-baseline.md`, "PR 5".
 
 Each PR from 2 on reports its before and after from the simulator.
 
