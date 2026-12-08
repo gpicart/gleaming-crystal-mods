@@ -1,0 +1,10 @@
+{
+  "id": "infinite_tms",
+  "name": "Stand-in for infinite_tms",
+  "version": "1.0.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "games": ["crystal"],
+  "description": "A test stand-in with the id of another author's mod: it does nothing, it is only there to be found."
+}

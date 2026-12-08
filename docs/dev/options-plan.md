@@ -4,7 +4,7 @@ Gleaming Crystal's customizable options for the ORIGINAL Pokemon Crystal on
 gen1recomp, as three mods: how fast the team grows, how often a shiny
 appears, and the comforts that change no battle.
 
-Status: plan. Nothing coded yet.
+Status: done. The three mods are at 1.0.0.
 
 ## What exists today
 
@@ -109,6 +109,7 @@ Wave 1:
 | INSTANT TEXT | Every page of text printed whole at once (a row of its own: Crystal's TEXT SPEED and the save keep their three speeds) | OFF |
 | RUN | OFF, HOLD B, ALWAYS (B walks): on foot at twice the pace, with the walking frames. Not on the bike or the water | HOLD B |
 | FREE HMS | A field move works with its badge and its machine in the bag even if nobody in the party can learn it: the seven HMs, and Rock Smash with its TM. Headbutt, Dig, Teleport and Sweet Scent still need the Pokemon | OFF |
+| UNLIMITED TMS | A TM stays in the bag after it teaches its move, as an HM does (added after the plan, at the owner's request; locks with `infinite_tms`) | OFF |
 
 Wave 2 (mock-up first):
 
@@ -124,8 +125,9 @@ changes what a loss costs, what the game asks of the party or what the
 player knows is off. RUN starts on HOLD B because B does nothing on
 Crystal's map.
 
-With `gen2run` or `modern-field-moves` installed, RUN or FREE HMS shows as
-locked on OFF and the other mod's rule plays, so two mods never answer the
+With `gen2run` (or the two other running mods for Crystal, `rby_run_forrest`
+and `running_shoes`) or `modern-field-moves` (id `surf_without_hm_red`)
+installed, RUN or FREE HMS shows as locked on OFF and the other mod's rule plays, so two mods never answer the
 same press.
 
 Left out, each for its reason: REMATCH and DAY LENGTH (mods of their own,
@@ -166,8 +168,10 @@ mods), each mod adds a tab to its Mods page:
   member would be paid shown first).
 - **Shiny**: the row, "Roll 10,000" (how many shinies the current odds
   give), "Wild here" and "Gift" as SHINY ODDS would create them.
-- **Comforts**: every row, "Repel: 1 step left", "Write an autosave now",
-  "Lose to the next boss".
+- **Comforts**: every row, "Repel: 1 step left", "Autosave now", "Fight
+  a boss" (lose it to see "Try again?"), "Fill the party" and "Gift a
+  Pokemon" (for GIFTS TO PC), "Give the HMs" (for FREE HMS), and the last
+  item and the nurse's list to read.
 
 ## Pull requests
 

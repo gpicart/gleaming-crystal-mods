@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Small comforts for the original Pokemon Crystal, each with its own row in the mod's OPTIONS group. None of them changes how a battle is fought; some show more of it.
 
-The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_comforts, 8 pull requests). Pull request 1 brought the mod, its OPTIONS group and its first three rows; pull request 2 added AUTOSAVE; pull request 3 added RETRY BOSSES and GIFTS TO PC; pull request 4 added LAST ITEM, PAGE JUMP and INSTANT TEXT; pull request 6 added EFFECTIVENESS and STAT TAGS; pull request 7 adds CATCH RATE and CAN EVOLVE.
+The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_comforts, 8 pull requests and UNLIMITED TMS, all done).
 
 ## What it changes
 
@@ -19,11 +19,15 @@ The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming
 - **AUTOSAVE** (ON by default). After every map change and every battle, once you are free to walk again, the game is written to one of two autosaves of the mod's own, the older of the two each time. Your save is never written: only SAVE does that. When the newer autosave is newer than your save and is the same game (same player and ID), the title menu shows **AUTOSAVE** under CONTINUE; choosing it shows that autosave's panel (player, badges, Pokedex, time), A continues from it and B goes back. When your save is the newer one, or the row is OFF, the title is Crystal's. A map change within ten seconds of the last autosave waits until they have passed; a battle's end does not wait. Nothing is written in the Battle Tower's rooms, in the link rooms or during the Bug-Catching Contest, and an autosave equal to the last one is not written again.
 - **EFFECTIVENESS** (OFF by default). In battle, the move list's last column marks each move against the foe on the field: ▲ super effective, ▼ not very effective, × no effect, nothing when neutral. The move under the cursor shows its multiplier beside its PP: ×4, ×2, ×1, ×.5, ×.25 or ×0. It counts as Crystal's damage does: the foe's types as the battle has them (after Conversion or Transform), Foresight, Hidden Power's own type. A status move has no mark, except Thunder Wave, Poison Powder, Poison Gas and Toxic when Crystal would refuse them (×0). A move whose damage is fixed (Dragon Rage, Seismic Toss, Night Shade, Super Fang, Psywave, the one-hit KOs) shows only × when the type rules it out; Counter, Mirror Coat and Bide show nothing.
 - **STAT TAGS** (ON by default). The stat changes on the field as short tags, ATK, DEF, SPD, SAT (special attack), SDF (special defense), ACC and EVA, with ▲ or ▼ and how many stages: the foe's under its HP bar (up to four), yours in the FIGHT menu's left box, which Crystal leaves empty (up to four). Yours show on the FIGHT menu only: the move list covers that box, and during the battle's lines it holds the text.
-
 - **CATCH RATE** (OFF by default). In a wild battle's PACK, each ball in the BALL pocket shows its chance of a catch right now on its count's row: "12%" left of "× 5". The number is the engine's own preview of Crystal's roll: the ball's multiplier or its own rule, the wild Pokemon's HP and status, and Crystal's bugs (the Level Ball wants the wild Pokemon strictly below half your level, the Fast Ball only knows Magnemite, Grimer and Tangela, the Moon Ball never boosts). Nothing in a trainer battle, the catching tutorial or the Bug-Catching Contest, and nothing when another mod changes the catch roll: a guess would mislead. Crystal's font has no "%", so the mod draws its own.
 - **CAN EVOLVE** (ON by default). In the party list, ▲ on the row under the name of a Pokemon that can evolve now: a stone in the bag would evolve it (not while it holds an Everstone), or its next level up will, because its level, happiness or time of day is already right (an evolution cancelled with B, a happy Pichu, Eevee by day or by night, Tyrogue). Trade evolutions get no mark.
+- **RUN** (HOLD B by default; OFF, HOLD B, ALWAYS). On foot, a step takes half the time: while B is held (HOLD B; B does nothing on Crystal's map), or always with B held to walk (ALWAYS). The player keeps the walking frames, played at the faster pace. Never on the bike (the Cycling Road included) or on the water. OFF: Crystal's pace.
+- **FREE HMS** (OFF by default). A field move works with its machine in the bag even if nobody in the party knows it: the seven HMs, and ROCK SMASH with its TM. Crystal's badges are still needed. Pressing A at a tree, the water, a whirlpool, a waterfall, a boulder or a rock asks as Crystal does, and the first Pokemon in the party (not an Egg) uses the move. FLY and FLASH, which Crystal only offers from a Pokemon's menu, show in every Pokemon's menu while their machine is in the bag and their badge is won. HEADBUTT, DIG, TELEPORT and SWEET SCENT still need a Pokemon that knows them. OFF: Crystal's rule.
+- **UNLIMITED TMS** (OFF by default). A TM stays in the bag after it teaches its move, as an HM always does in Crystal, so one TM can teach the whole team. It still teaches only the Pokemon Crystal lets it teach, and selling or tossing a TM works as before. OFF: a TM is used up, as in Crystal.
 
 Crystal's font has no ▲: the mod draws its ▼ upside down, so both marks are the same tile.
+
+Other authors' mods already do these three: [Run](https://github.com/goldenroddeptstore/gen2run) (`gen2run`, with running sprites), [Run Forrest](https://github.com/alamops/RBYRunForrest) (`rby_run_forrest`) and [Running Shoes](https://github.com/MadeinTaly/gen1recomp-running-shoes) (`running_shoes`) for running, [Modern Field Moves](https://github.com/rogazrok/modern-field-moves) (`surf_without_hm_red`) for the field moves, [Infinite TMs](https://github.com/bastinjul/infinite_tms) (`infinite_tms`) for the TMs. Ours are plainer and come with the other comforts. With one of them installed, our row shows `OFF: OTHER MOD`, cannot be changed and does nothing, so two mods never answer the same press; the value you had chosen comes back if you remove the other mod.
 
 Every row is read when its comfort happens, so a change counts at once, with no restart.
 
@@ -42,3 +46,22 @@ RETRY BOSSES keeps, while it is on, the save the engine's SAVE would write (`Gam
 EFFECTIVENESS and STAT TAGS wrap three draw steps of the battle screen (`BattleState:drawEnemyHud`, `drawBottom`, `drawMoveInfoBox`) rather than `battle.overlay`, so the tiles land where the screen puts its own in every layout, the wide one included. The rules are exported (`Effectiveness.of(battle, user, foe, move)`, `StatTags.list(stages, limit)`).
 
 CATCH RATE and CAN EVOLVE wrap `PackMenu:drawList` and `PartyMenu:drawPanel`, and `BattleState:openPack` to know which battle opened the pack. The ball's chance is `BattleState:catchChance` (the engine's `Catching.chance`); CAN EVOLVE asks the engine's `Evolution.checkMon`, so a mod's `evolution.check` hook is respected. Exported: `CatchRate.text(chance)`, `CanEvolve.now(data, mon, inventory, timeOfDay)`.
+
+RUN and FREE HMS use public hooks only: `movement.speed` (half the frames, after the chain's own answer), `fieldmove.eligibility` (asked only when the party's own answer is nobody) and `ui.party.submenu` (FLY and FLASH rows, out of battle, before STATS; CANCEL gives way at eight rows). UNLIMITED TMS wraps `Game2:consumeItem`, the one place a taught TM leaves the bag, and skips it for a `TM_` item. The locks are decided on `game.ready` with `mod.find`.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_comforts-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+
+## Compatibility
+
+- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Works alone, and beside every other mod of this repository. With Gleaming Split installed, EFFECTIVENESS still counts by type, as the split changes only which stats a move uses.
+- Run, Run Forrest, Running Shoes, Modern Field Moves and Infinite TMs: the matching row locks on OFF (see above), so the other mod's rule plays.
+- Another mod that changes the catch roll: CATCH RATE shows nothing rather than a wrong number.
+- Another mod that replaces the Pokemon Center nurse's script before the game is ready: QUICK HEAL leaves it alone.
+- Another autosave or "Try again" mod: use one or the other, not both.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
