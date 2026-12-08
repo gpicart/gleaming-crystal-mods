@@ -161,6 +161,21 @@ function Difficulty.fullSpread(base, side)
   return spread, first
 end
 
+-- A hand-written spread (src/Teams.lua): six keys, and its stats in the
+-- order they keep their EVs, the biggest first.
+function Difficulty.ownSpread(evs)
+  local spread, first = {}, {}
+  for _, key in ipairs(Difficulty.STATS) do
+    spread[key] = math.max(0, math.min(Difficulty.MAX_EV, tonumber(evs[key]) or 0))
+    if spread[key] > 0 then first[#first + 1] = key end
+  end
+  table.sort(first, function(a, b)
+    if spread[a] ~= spread[b] then return spread[a] > spread[b] end
+    return a < b
+  end)
+  return spread, first
+end
+
 -- The spread at a share (thirds of the full one).
 function Difficulty.atShare(spread, share)
   local out = {}
@@ -215,6 +230,7 @@ function Difficulty.trainTeam(classId, memberId, party, env)
       local base = env.base(mon.species) or {}
       local side = Difficulty.side(mon.moves, base, env.categoryOf, env.moves)
       local full, first = Difficulty.fullSpread(base, side)
+      if type(mon.teamEvs) == "table" then full, first = Difficulty.ownSpread(mon.teamEvs) end
       Difficulty.raiseDVs(mon.dvs, share)
       mon.hp = nil
       env.setEvs(mon, Difficulty.atShare(full, share), first)

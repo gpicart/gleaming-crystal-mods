@@ -15,6 +15,9 @@
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Difficulty = require(src .. "Difficulty")
+  local Teams = require(src .. "Teams")
+  Teams.init(src)
+  local Legal = require(src .. "Legal")
 
   mod.options:define({
     { key = "difficulty", type = "choice", label = "DIFFICULTY", default = Difficulty.DEFAULT,
@@ -69,6 +72,14 @@ return function(mod)
     local data = game and game.data
     local evs = exportsOf("gleaming_evs")
     if not (data and evs and evs.set and type(party) == "table") then return party end
+    if Difficulty.isBoss(classId) and not Difficulty.untouched(memberId)
+      and Difficulty.share(difficulty(), Difficulty.badges(game.save)) > 0 then
+      Teams.apply(memberId, party, {
+        data = data,
+        Mon = require("src.battle.gen2.Mon"),
+        line = function(species) return Legal.line(data.pokemon, species) end,
+      })
+    end
     Difficulty.trainTeam(classId, memberId, party, {
       difficulty = difficulty(),
       badges = Difficulty.badges(game.save),
