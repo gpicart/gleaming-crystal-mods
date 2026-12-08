@@ -18,7 +18,8 @@ This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Ninten
 | [Gleaming AI](mods/gleaming_ai/README.md) (`gleaming_ai`) | A trainer AI that plays better. The TRAINER AI option picks CRYSTAL, IMPROVED or SHARP. | 1.0.0 ([plan](docs/dev/ai-scaling-difficulty-plan.md)) |
 | [Gleaming EVs](mods/gleaming_evs/README.md) (`gleaming_evs`) | Modern EVs: 252 a stat and 510 in all, Special Attack and Special Defense apart. On its own it makes your team weaker than Crystal's: it is meant for a harder game. | 1.0.0 ([plan](docs/dev/evs-plan.md)) |
 | [Gleaming Difficulty](mods/gleaming_difficulty/README.md) (`gleaming_difficulty`) | HARD and ULTRA: trained bosses and the SHARP trainer AI. Needs Gleaming AI and Gleaming EVs. | 1.0.0 ([plan](docs/dev/ai-scaling-difficulty-plan.md)) |
-| Gleaming Exp, Gleaming Shiny, Gleaming Comforts | Gleaming Crystal's options: experience rate, party Exp. Share and level cap; shiny odds; and the comforts (autosave, another Repel, running, and more). | planned ([plan](docs/dev/options-plan.md)) |
+| [Gleaming Shiny](mods/gleaming_shiny/README.md) (`gleaming_shiny`) | The SHINY ODDS option: shiny Pokemon from Crystal's 1 in 8192 to always (1/512 by default), with Crystal's shiny DVs. | in progress ([plan](docs/dev/options-plan.md)) |
+| Gleaming Exp, Gleaming Comforts | Gleaming Crystal's options: experience rate, party Exp. Share and level cap; and the comforts (autosave, another Repel, running, and more). | planned ([plan](docs/dev/options-plan.md)) |
 | [Gleaming Debug](mods/gleaming_debug/README.md) (`gleaming_debug`) | A debug menu to test the other mods by hand. Development only, not in a Release. | in progress ([plan](docs/dev/debug-plan.md)) |
 
 Each mod is its own entry in the mod index and its own zip in a Release (`<id>-<version>.zip`). All the mods here share one version number.

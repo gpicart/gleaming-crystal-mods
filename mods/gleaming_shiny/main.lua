@@ -1,0 +1,102 @@
+-- Gleaming Shiny: the SHINY ODDS option for Pokemon Crystal
+-- (docs/dev/options-plan.md, gleaming_shiny).
+--
+-- This file only puts the pieces in place:
+--   * the option: SHINY ODDS, read when each Pokemon is created, so a
+--     change counts from the next one, with no restart;
+--   * wild Pokemon: on `battle.started`, the wild Pokemon Crystal just built
+--     takes the extra roll (src/Odds.lua) before the battle shows it.
+--
+-- Left as Crystal has them: trainers' Pokemon, the Battle Tower's, a
+-- trade's, a link opponent's, the catching tutorial's Rattata and the red
+-- Gyarados (already shiny).  A roaming beast (Raikou, Entei) rolls once, at
+-- its first meeting, when Crystal rolls its DVs; later meetings keep them.
+return function(mod)
+  local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  local Odds = require(src .. "Odds")
+  local Battle = require("src.battle.gen2.Battle")
+  local Roamers = require("src.core.gen2.Roamers")
+  local Unown = require("src.core.gen2.Unown")
+
+  mod.options:define({
+    { key = "shinyOdds", type = "choice", label = "SHINY ODDS", default = Odds.DEFAULT,
+      choices = Odds.CHOICES },
+  })
+  local function denominator()
+    local value = tonumber(mod.options:get("shinyOdds"))
+    if value == nil then return Odds.DEFAULT end
+    return value
+  end
+
+  local game
+  mod.events:on("game.ready", function(payload) game = payload and payload.game end)
+
+  local function random(n)
+    if rawget(_G, "love") and love.math and love.math.random then return love.math.random(n) end
+    return math.random(n)
+  end
+
+  -- Unown's letters the player has unlocked, as Crystal's wild roll reads
+  -- them (save.engineFlags).
+  local function unlocked(letter)
+    local save = game and game.save
+    local ok, yes = pcall(Unown.letterUnlocked, letter, save and save.engineFlags)
+    return ok and yes or false
+  end
+
+  local function context()
+    return { denominator = denominator(), data = game and game.data, random = random,
+      unlocked = unlocked }
+  end
+
+  -- The battle types whose wild Pokemon are not the player's to find: the
+  -- catching tutorial (the Dude's Rattata) and FORCESHINY (the red Gyarados,
+  -- shiny already).
+  local SKIP = {
+    [Battle.BATTLETYPE_TUTORIAL] = true,
+    [Battle.BATTLETYPE_FORCESHINY] = true,
+  }
+
+  -- A roaming beast met now: `roamer.encountered` comes just before
+  -- Roamers.beginBattle, and a slot with no HP stored yet is a first meeting
+  -- (Crystal rolls the beast's DVs then and keeps them in the slot).
+  local roamer
+  mod.events:on("roamer.encountered", function(payload)
+    if type(payload) ~= "table" or type(payload.slot) ~= "table" then return end
+    roamer = { index = payload.index, slot = payload.slot, fresh = (payload.slot.hp or 0) == 0 }
+  end)
+
+  -- Each wild Pokemon is rolled once: the battle and then its screen both
+  -- announce `battle.started`.
+  local rolled = setmetatable({}, { __mode = "k" })
+
+  mod.events:on("battle.started", function(payload)
+    if type(payload) ~= "table" or payload.kind ~= "wild" then return end
+    local b = payload.battle
+    if type(b) ~= "table" or type(b.enemyParty) ~= "table" then return end
+    local mon = b.enemy
+    if type(mon) ~= "table" or rolled[mon] then return end
+    rolled[mon] = true
+    local met = roamer
+    roamer = nil
+    if SKIP[b.battleType] then return end
+    if b.roaming then
+      if not (met and met.index == b.roaming and met.fresh) then return end
+    end
+    if Odds.apply(mon, context()) and b.roaming then
+      -- The slot banks the beast's HP at the first meeting: its new max.
+      met.slot.dvs = mon.dvs
+      met.slot.hp = math.min(Roamers.MAX_STORED_HP, mon.maxHp or 0)
+    end
+  end)
+
+  local exports = mod.exports or {}
+  mod.exports = exports
+  exports.Odds = Odds
+  -- SHINY ODDS as it counts now: the denominator of the extra roll (0 for
+  -- CRYSTAL, 1 for ALWAYS).
+  exports.odds = denominator
+  -- The rule on any Pokemon another mod creates for the player: true when
+  -- it made it shiny.
+  exports.apply = function(mon) return Odds.apply(mon, context()) end
+end
