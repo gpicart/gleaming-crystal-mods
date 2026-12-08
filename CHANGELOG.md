@@ -4,7 +4,7 @@ What the player notices, per release. All the mods in this repository share one 
 
 ## 1.0.0 (not released yet)
 
-The first release: Gleaming Split, Gleaming Moveset and Gleaming Scaling.
+The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling and Gleaming EVs.
 
 - Gleaming Split: damage follows each move's own category. Which Attack and Defense a move uses, its stat stages, burn, Reflect and Light Screen, Thick Club and Light Ball now go by the move (Crunch uses Attack, Shadow Ball Special Attack). The SPLIT option (on by default) turns it off without a restart.
 - Gleaming Split: Counter answers physical moves and Mirror Coat special moves by the move's category: Counter now returns a Crunch, Mirror Coat a Shadow Ball.
@@ -30,5 +30,6 @@ The first release: Gleaming Split, Gleaming Moveset and Gleaming Scaling.
 - Gleaming EVs: modern EVs in place of stat experience, 252 a stat and 510 in all, Special Attack and Special Defense apart; 252 EVs give the same stat as Crystal's maxed stat experience. Your Pokemon are converted when you load or save: the stats do not move unless they pass 510, then they are cut down in proportion. Pokemon sent to a link battle or a trade go as Crystal's stat experience worth the same stats.
 - Gleaming EVs: a defeated Pokemon gives the later games' EV yield, 1 to 3 EVs (Geodude 1 Defense, Pikachu 2 Speed), in place of its whole base stats. Every Pokemon that took part and every Exp. Share holder gets all of it, nothing divided or halved; Pokerus doubles it. Stats grow as soon as the battle ends, so level 100 Pokemon keep training.
 - Gleaming EVs: vitamins give 10 EVs each, up to 252 in a stat (no old ceiling of 100) and 510 in all; one that would add nothing is refused and kept. Calcium raises Special Attack, and the new Zinc raises Special Defense: ¥9800, sold right after Calcium at the Goldenrod and Celadon department stores.
+- Gleaming EVs: on its own the mod makes your team weaker than in Crystal (two maxed stats instead of all, and slower training against Crystal's unchanged trainers); it is meant to go with a harder game. The README says so first.
 - Gleaming EVs: FRESH MOCHI, a new item, clears all six EVs of one Pokemon and works its stats out again, so a Pokemon trained the wrong way can start over. ¥5000, sold right after Zinc at Goldenrod Dept. Store 4F and Celadon Dept. Store 5F; refused, and kept, by a Pokemon with no EVs.
 - Gleaming EVs: the stats screen's blue page shows the EV total under OT (`EVs 310/510`), and SELECT there swaps the five stats for the six EVs (SELECT again swaps back).
