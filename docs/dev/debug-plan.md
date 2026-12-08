@@ -8,8 +8,8 @@ with them: every mod adds its own debug rows.
 Status: pull requests 1 to 3 coded. Pull request 1 took most of 2 (asked
 for while it was open): the party and the bag; pull request 3 took the rest
 of 2, copying a trainer's team, with the battles and the switches. Pull
-request 4, the mods' own rows: `gleaming_split`'s coded; `gleaming_moveset`'s
-next.
+request 4, the mods' own rows: `gleaming_split`'s and `gleaming_moveset`'s
+coded. Mods to come add theirs in their own plans.
 
 ## Decisions taken in the brainstorm
 
