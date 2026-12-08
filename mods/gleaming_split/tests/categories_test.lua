@@ -90,10 +90,13 @@ Categories.unregister("NEW_MOVE")
 check(Categories.of("NEW_MOVE", "NEW_TYPE", types) == "special", "unregister takes it back")
 check(not pcall(Categories.register, "NEW_MOVE", "fast"), "a bad category is refused")
 
--- The entry loads the table and changes nothing else (plan, PR 1).
-local fakeMod = { path = "mods/gleaming_split" }
+-- The entry gives other mods the table through its exports.
+local FakeMod = dofile("mods/gleaming_split/tests/FakeMod.lua")
+local fakeMod = FakeMod.new()
 dofile("mods/gleaming_split/main.lua")(fakeMod)
-check(fakeMod.gleamingSplit and fakeMod.gleamingSplit.Categories == Categories, "main.lua loads the table")
+check(fakeMod.exports.Categories == Categories, "main.lua exports the table")
+check(fakeMod.exports.categoryOf("CRUNCH", "DARK") == "physical", "exports.categoryOf")
+check(fakeMod.exports.enabled() == true, "SPLIT is on by default")
 
 -- The manifest names this mod as the plan says.
 local mf = assert(io.open("mods/gleaming_split/manifest.json", "rb"))

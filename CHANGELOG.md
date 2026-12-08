@@ -4,4 +4,4 @@ What the player notices, per release. All the mods in this repository share one 
 
 ## Unreleased
 
-- Nothing a player can notice yet: the repository, its checks, and Gleaming Split's move category table (not wired into battles yet).
+- Gleaming Split: damage follows each move's own category. Which Attack and Defense a move uses, its stat stages, burn, Reflect and Light Screen, Thick Club and Light Ball now go by the move (Crunch uses Attack, Shadow Ball Special Attack). The SPLIT option (on by default) turns it off without a restart.

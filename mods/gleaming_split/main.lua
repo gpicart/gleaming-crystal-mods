@@ -1,10 +1,30 @@
 -- Gleaming Split: the physical/special split for Pokemon Crystal
 -- (docs/dev/split-plan.md).
 --
--- This file only loads the modules, in order.  So far that is the category
--- table alone: nothing in a battle changes yet (plan, PR 1).
+-- This file only loads the modules, in order, and gives other mods the
+-- category of a move through `mod.find("gleaming_split").exports`.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Categories = require(src .. "Categories")
-  mod.gleamingSplit = { Categories = Categories }
+  local Damage = require(src .. "Damage")
+
+  -- SPLIT: on by default, read on every damage call.
+  mod.options:define({
+    { key = "split", type = "toggle", label = "SPLIT", default = true },
+  })
+  local function enabled() return mod.options:get("split") ~= false end
+
+  -- Outermost on battle.damage, so a mod further in sees the formula's
+  -- opts with the move's category already in place.
+  local PRIORITY = 1000
+  mod.hooks:wrap("battle.damage", Damage.hook(Categories, enabled), PRIORITY)
+
+  local exports = mod.exports or {}
+  mod.exports = exports
+  exports.enabled = enabled
+  exports.categoryOf = function(moveId, moveType, types)
+    return Categories.of(moveId, moveType, types)
+  end
+  exports.register = Categories.register
+  exports.Categories = Categories
 end

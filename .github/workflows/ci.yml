@@ -1,7 +1,8 @@
 name: ci
 
-# Every mod's tests, against the pinned, unmodified gen1recomp
-# (tools/upstream.sh), and the checks a public tree needs.  ROM-free.
+# The tests of the mods a pull request touches (every mod's on main),
+# against the pinned, unmodified gen1recomp (tools/upstream.sh), and the
+# checks a public tree needs.  ROM-free.
 on:
   push:
     branches: [main]
@@ -23,13 +24,21 @@ jobs:
     steps:
       # Pinned by commit: v4.2.2.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0  # --changed diffs against the base branch
       - name: Install LuaJIT and luacheck
         run: sudo apt-get update && sudo apt-get install -y luajit lua-check
       - name: Lint (.luacheckrc)
         run: luacheck .
       - name: Check out gen1recomp at the pinned commit
         run: tools/upstream.sh
-      - name: Run the tests
+      - name: Run the tests of the mods this pull request touches
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: scripts/test.sh --changed "$BASE"
+      - name: Run every mod's tests
+        if: github.event_name != 'pull_request'
         run: scripts/test.sh
       - name: The tree as a public repository (English, no nickname, no ROM data, no file over 1 MiB)
         run: tools/public_check.sh
