@@ -10,9 +10,10 @@
 --   * the effects Crystal lacks go into `move_effects` (src/MechanicsI.lua);
 --   * the Fairy type (src/Fairy.lua): its chart rows, the species and
 --     Crystal moves that are Fairy, and its place in the Pokedex search;
---   * MOVESETS picks the lists and the numbers of Crystal's own moves
---     (src/ModernNumbers.lua), in the game's data, when the game is ready
---     and again whenever the option is changed (no restart).
+--   * MOVESETS picks the lists (level-up, and egg in src/EggLists.lua) and
+--     the numbers of Crystal's own moves (src/ModernNumbers.lua), in the
+--     game's data, when the game is ready and again whenever the option is
+--     changed (no restart).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Moves = require(src .. "Moves")
@@ -27,6 +28,7 @@ return function(mod)
   local Fairy = require(src .. "Fairy")
   local Effects = require(src .. "Effects")
   local Drain = require(src .. "Drain")
+  local EggLists = require(src .. "EggLists")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
@@ -150,6 +152,20 @@ return function(mod)
   mod.events:on("mod.options_changed", function(payload)
     if modern and payload and payload.mod == "gleaming_moveset" and payload.key == "movesets" then
       modern.apply(mode())
+    end
+  end)
+
+  -- The egg lists (PR 11, src/EggLists.lua), switched with MOVESETS like
+  -- the level-up lists: CRYSTAL gives Crystal's egg moves back.
+  local eggs
+  mod.events:on("game.ready", function(payload)
+    local game = payload and payload.game
+    eggs = EggLists.new(game and game.data)
+    eggs.apply(mode())
+  end)
+  mod.events:on("mod.options_changed", function(payload)
+    if eggs and payload and payload.mod == "gleaming_moveset" and payload.key == "movesets" then
+      eggs.apply(mode())
     end
   end)
 
