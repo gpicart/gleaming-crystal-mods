@@ -5,6 +5,8 @@
 --   * every new move goes into the engine's `moves` registry (a script
 --     index above Crystal's 251; saves keep it by its string id), its
 --     category to Gleaming Split, and an animation into `battle_anims`;
+--   * the small rules a record cannot carry (src/Rules.lua): high critical
+--     moves join Crystal's table, and a two-turn move's own first line;
 --   * the effects Crystal lacks go into `move_effects` (src/MechanicsI.lua);
 --   * the Fairy type (src/Fairy.lua): its chart rows, the species and
 --     Crystal moves that are Fairy, and its place in the Pokedex search;
@@ -16,6 +18,7 @@ return function(mod)
   local Moves = require(src .. "Moves")
   local Lists = require(src .. "Lists")
   local Movesets = require(src .. "Movesets")
+  local Rules = require(src .. "Rules")
   local Patch = require(src .. "Patch")
   local SmallRules = require(src .. "SmallRules")
   local SmallRulesAi = require(src .. "SmallRulesAi")
@@ -79,6 +82,10 @@ return function(mod)
   end
   if next(borrowed) then mod.content.battle_anims:patch("moves", borrowed) end
 
+  -- The rules.  The lines are in place from the start; the high critical
+  -- table is part of the game's data, so it is filled when the game is
+  -- ready, whatever MOVESETS says (the moves exist either way).
+  Rules.installChargeLines(Patch, require("src.battle.gen2.Effects"), mod.content.rom_text, Moves)
   -- The small rules (src/SmallRules.lua): the damage and accuracy hooks
   -- sit inside the split's (priority 1000), so they see the move's category
   -- already in place; the AI layers are new ids in `ai_classes`.
@@ -118,6 +125,7 @@ return function(mod)
   local switcher
   mod.events:on("game.ready", function(payload)
     local game = payload and payload.game
+    Rules.highCritical(game and game.data, Moves)
     switcher = Movesets.new(game and game.data, Lists)
     switcher.apply(mode())
   end)
@@ -145,5 +153,6 @@ return function(mod)
   mod.exports = exports
   exports.mode = mode
   exports.Moves = Moves
+  exports.Rules = Rules
   exports.MechanicsI = MechanicsI
 end

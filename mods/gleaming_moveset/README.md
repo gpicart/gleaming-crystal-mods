@@ -7,6 +7,27 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
 **Work in progress, not released yet.** The plan is [docs/dev/moveset-plan.md](../../docs/dev/moveset-plan.md). What it does so far:
 
 - **Wave Crash**, the first new move: Water, physical, 120 power, 100 accuracy, 10 PP; the user takes a quarter of the damage back (Crystal's recoil). It plays Waterfall's animation until it has its own.
+- **Sixteen more of Gleaming Crystal's own moves**, each on an effect Crystal already has and with a Crystal move's animation until it has its own. No Pokemon learns them yet; the lists come in later versions.
+
+  | Move | Type | Category | Power | Acc. | PP | Effect |
+  |---|---|---|---|---|---|---|
+  | Liquidation | Water | physical | 85 | 100 | 10 | 20% Defense down |
+  | Lava Plume | Fire | special | 80 | 100 | 15 | 30% burn |
+  | Mud Shot | Ground | special | 55 | 95 | 15 | lowers Speed |
+  | Poison Fang | Poison | physical | 50 | 100 | 15 | 50% poison |
+  | Discharge | Electric | special | 80 | 100 | 15 | 30% paralysis |
+  | Leaf Blade | Grass | physical | 90 | 100 | 15 | high critical ratio, as Slash |
+  | Shadow Sneak | Ghost | physical | 40 | 100 | 30 | goes first, as Quick Attack |
+  | Dual Chop | Dragon | physical | 40 | 90 | 15 | hits twice |
+  | Struggle Bug | Bug | special | 50 | 100 | 20 | lowers Sp. Atk |
+  | Signal Beam | Bug | special | 75 | 100 | 15 | 10% confusion |
+  | Snarl | Dark | special | 55 | 95 | 15 | lowers Sp. Atk |
+  | Mirror Shot | Steel | special | 65 | 85 | 10 | 30% accuracy down |
+  | Psycho Cut | Psychic | physical | 70 | 100 | 20 | high critical ratio, as Slash |
+  | Vacuum Wave | Fighting | special | 40 | 100 | 30 | goes first, as Mach Punch |
+  | Triple Axel | Ice | physical | 20 | 90 | 10 | Triple Kick's rule: one to three kicks, each harder (20, 40, 60) |
+  | Phantom Force | Ghost | physical | 90 | 100 | 10 | vanishes on the first turn, strikes on the second; nothing reaches it in between, not even Gust or Thunder |
+
 - **Moves with a small rule each** (from the later games; each plays a Crystal move's animation until it has its own):
   - **Fire Fang, Ice Fang, Thunder Fang** (65 power, 95 accuracy): a 10% burn, freeze or paralysis and a separate 10% flinch.
   - **Draco Meteor** (Dragon, special, 130) lowers the user's Special Attack two stages; **Close Combat** (Fighting, physical, 120) its Defense and Special Defense one each; **Flame Charge** (Fire, physical, 50) raises its Speed one.

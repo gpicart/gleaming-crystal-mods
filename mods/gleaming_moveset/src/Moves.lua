@@ -18,11 +18,24 @@
 -- `effect` is one of Crystal's move effects (its moveEffectOrder), one of
 -- this mod's own (Moves.OWN_EFFECTS), registered in `move_effects`, or one
 -- the engine already has a `move_effects` record for (EFFECT_BURN).
+-- Two more fields of this mod's own carry the small rules a record cannot:
+--   highCrit     the engine's own field (Gen 1 reads it, Gen 2 does not):
+--                src/Rules.lua puts the move in Crystal's table of high
+--                critical moves, beside Slash's;
+--   chargeLine   for a move on a two-turn effect, the line its first turn
+--                says after the user's name, in place of the one the effect
+--                would pick (src/Rules.lua).
 local Moves = {}
 
 -- In the order they were added; the registry gives each one a script index
 -- above Crystal's 251 in this order.
-Moves.ORDER = { "WAVE_CRASH",
+Moves.ORDER = {
+  "WAVE_CRASH",
+  -- PR 2: Gleaming Crystal's own moves that are data only.
+  "LIQUIDATION", "LAVA_PLUME", "MUD_SHOT", "POISON_FANG", "DISCHARGE",
+  "LEAF_BLADE", "SHADOW_SNEAK", "DUAL_CHOP", "STRUGGLE_BUG", "SIGNAL_BEAM",
+  "SNARL", "MIRROR_SHOT", "PSYCHO_CUT", "VACUUM_WAVE", "TRIPLE_AXEL",
+  "PHANTOM_FORCE",
   -- PR 5: the moves with a small rule each (src/SmallRules.lua).
   "FIRE_FANG", "ICE_FANG", "THUNDER_FANG", "DRACO_METEOR", "CLOSE_COMBAT",
   "CALM_MIND", "BULK_UP", "DRAGON_DANCE", "HONE_CLAWS", "SHELL_SMASH",
@@ -55,6 +68,131 @@ Moves.LIST = {
     effect = "EFFECT_RECOIL_HIT", effectChance = 0,
     category = "physical", borrowAnim = "WATERFALL",
     description = "A wave charge that<NEXT>also hurts user.",
+  },
+
+  -- PR 2: Gleaming Crystal's own moves that are data only.  Their numbers
+  -- are the later games' (Gleaming's choice), each on an effect Crystal has.
+
+  -- The middle physical Water move: 85, 20% Defense down (Crunch's effect).
+  LIQUIDATION = {
+    name = "LIQUIDATION", type = "WATER", power = 85, accuracy = 100, pp = 10,
+    effect = "EFFECT_DEFENSE_DOWN_HIT", effectChance = 20,
+    category = "physical", borrowAnim = "CRABHAMMER",
+    description = "A water slam that<NEXT>may lower Defense.",
+  },
+  -- Fire's special move between Ember and Flamethrower: 80, 30% burn.
+  LAVA_PLUME = {
+    name = "LAVA PLUME", type = "FIRE", power = 80, accuracy = 100, pp = 15,
+    effect = "EFFECT_BURN_HIT", effectChance = 30,
+    category = "special", borrowAnim = "FLAMETHROWER",
+    description = "Scarlet flames<NEXT>that may burn.",
+  },
+  -- Ground's special move between Mud-Slap and Earth Power: 55, always
+  -- lowers Speed (Icy Wind's effect).
+  MUD_SHOT = {
+    name = "MUD SHOT", type = "GROUND", power = 55, accuracy = 95, pp = 15,
+    effect = "EFFECT_SPEED_DOWN_HIT", effectChance = 100,
+    category = "special", borrowAnim = "MUD_SLAP",
+    description = "Hurls mud that<NEXT>lowers Speed.",
+  },
+  -- Poison's physical move between Poison Sting and Poison Jab: 50, 50%
+  -- poison.
+  POISON_FANG = {
+    name = "POISON FANG", type = "POISON", power = 50, accuracy = 100, pp = 15,
+    effect = "EFFECT_POISON_HIT", effectChance = 50,
+    category = "physical", borrowAnim = "BITE",
+    description = "A toxic bite that<NEXT>often poisons.",
+  },
+  -- Electric's special move between Thundershock and Thunderbolt: 80, 30%
+  -- paralysis.
+  DISCHARGE = {
+    name = "DISCHARGE", type = "ELECTRIC", power = 80, accuracy = 100, pp = 15,
+    effect = "EFFECT_PARALYZE_HIT", effectChance = 30,
+    category = "special", borrowAnim = "THUNDERBOLT",
+    description = "A flare of sparks<NEXT>that may paralyze.",
+  },
+  -- Grass's physical move between Seed Bomb and Power Whip: 90, a high
+  -- critical rate as Slash's.
+  LEAF_BLADE = {
+    name = "LEAF BLADE", type = "GRASS", power = 90, accuracy = 100, pp = 15,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0, highCrit = true,
+    category = "physical", borrowAnim = "RAZOR_LEAF",
+    description = "Has a high criti-<NEXT>cal hit ratio.",
+  },
+  -- Ghost's physical priority move: 40, first as Quick Attack (Crystal
+  -- gives the priority by effect).
+  SHADOW_SNEAK = {
+    name = "SHADOW SNEAK", type = "GHOST", power = 40, accuracy = 100, pp = 30,
+    effect = "EFFECT_PRIORITY_HIT", effectChance = 0,
+    category = "physical", borrowAnim = "FAINT_ATTACK",
+    description = "A shadow strike.<NEXT>Always goes first.",
+  },
+  -- Dragon's early physical move: 40 twice (Double Kick's effect).
+  DUAL_CHOP = {
+    name = "DUAL CHOP", type = "DRAGON", power = 40, accuracy = 90, pp = 15,
+    effect = "EFFECT_DOUBLE_HIT", effectChance = 0,
+    category = "physical", borrowAnim = "KARATE_CHOP",
+    description = "Chops the foe with<NEXT>brutal hits twice.",
+  },
+  -- Bug's early special move: 50, always lowers Sp. Atk.
+  STRUGGLE_BUG = {
+    name = "STRUGGLE BUG", type = "BUG", power = 50, accuracy = 100, pp = 20,
+    effect = "EFFECT_SP_ATK_DOWN_HIT", effectChance = 100,
+    category = "special", borrowAnim = "SCREECH",
+    description = "A resisting buzz.<NEXT>Lowers Sp.Atk.",
+  },
+  -- Bug's middle special move: 75, 10% confusion (Psybeam's effect).
+  SIGNAL_BEAM = {
+    name = "SIGNAL BEAM", type = "BUG", power = 75, accuracy = 100, pp = 15,
+    effect = "EFFECT_CONFUSE_HIT", effectChance = 10,
+    category = "special", borrowAnim = "PSYBEAM",
+    description = "A strange beam<NEXT>that may confuse.",
+  },
+  -- Dark's early special move: 55, always lowers Sp. Atk.
+  SNARL = {
+    name = "SNARL", type = "DARK", power = 55, accuracy = 95, pp = 15,
+    effect = "EFFECT_SP_ATK_DOWN_HIT", effectChance = 100,
+    category = "special", borrowAnim = "ROAR",
+    description = "A fierce yell that<NEXT>lowers Sp.Atk.",
+  },
+  -- Steel's early special move: 65, 30% accuracy down (Octazooka's effect).
+  MIRROR_SHOT = {
+    name = "MIRROR SHOT", type = "STEEL", power = 65, accuracy = 85, pp = 10,
+    effect = "EFFECT_ACCURACY_DOWN_HIT", effectChance = 30,
+    category = "special", borrowAnim = "FLASH",
+    description = "A flash of light<NEXT>may cut accuracy.",
+  },
+  -- Psychic's middle physical move: 70, a high critical rate as Slash's.
+  PSYCHO_CUT = {
+    name = "PSYCHO CUT", type = "PSYCHIC_TYPE", power = 70, accuracy = 100, pp = 20,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0, highCrit = true,
+    category = "physical", borrowAnim = "SLASH",
+    description = "Has a high criti-<NEXT>cal hit ratio.",
+  },
+  -- Fighting's early special move: 40, first as Mach Punch.
+  VACUUM_WAVE = {
+    name = "VACUUM WAVE", type = "FIGHTING", power = 40, accuracy = 100, pp = 30,
+    effect = "EFFECT_PRIORITY_HIT", effectChance = 0,
+    category = "special", borrowAnim = "MACH_PUNCH",
+    description = "A vacuum punch.<NEXT>Always goes first.",
+  },
+  -- Ice's spinning kicks: Triple Kick's effect, so in Crystal it lands one
+  -- to three kicks after one accuracy roll, each harder (20, 40, 60).
+  TRIPLE_AXEL = {
+    name = "TRIPLE AXEL", type = "ICE", power = 20, accuracy = 90, pp = 10,
+    effect = "EFFECT_TRIPLE_KICK", effectChance = 0,
+    category = "physical", borrowAnim = "TRIPLE_KICK",
+    description = "Spin kicks, each<NEXT>one harder.",
+  },
+  -- Ghost's strong physical move: 90 on Fly's effect, gone on the first
+  -- turn and striking on the second.  None of the moves that reach a
+  -- flying Pokemon reach it; its first turn has its own line.
+  PHANTOM_FORCE = {
+    name = "PHANTOMFORCE", type = "GHOST", power = 90, accuracy = 100, pp = 10,
+    effect = "EFFECT_FLY", effectChance = 0,
+    category = "physical", borrowAnim = "FLY",
+    chargeLine = "\nvanished at once!{PROMPT}",
+    description = "Vanishes, then<NEXT>strikes next turn.",
   },
 
   -- PR 5: a small rule each, in src/SmallRules.lua.  Where Crystal has an
@@ -323,7 +461,7 @@ Moves.LIST = {
 }
 
 -- The fields only this mod reads.
-Moves.OWN_FIELDS = { category = true, borrowAnim = true }
+Moves.OWN_FIELDS = { category = true, borrowAnim = true, chargeLine = true }
 
 -- The record the `moves` registry is given: everything but OWN_FIELDS.
 function Moves.record(id)
