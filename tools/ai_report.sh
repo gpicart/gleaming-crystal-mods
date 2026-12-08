@@ -6,6 +6,7 @@
 #
 #   tools/ai_report.sh [--ai crystal,improved,sharp] [--seed N] [--only CLASS]
 #                      [--mods "gleaming_ai ..."] [--player TEAM]
+#                      [--policy attack|setup]
 #                      [--out FILE.tsv] [--base BEFORE.tsv]
 #                      [--report-only FILE.tsv]
 #
@@ -15,6 +16,8 @@
 # --mods         this repository's mods installed for the run (default
 #                gleaming_ai alone, so Crystal's own moves and data)
 # --player       a fixed player team (AUDIT_PLAYER, see tools/ai_audit.lua)
+# --policy       how the player plays (AUDIT_POLICY): attack (default) or
+#                setup (raises Attack, Sp. Atk or Speed first)
 # --out          where the TSV goes (default /tmp/ai_report.tsv)
 # --base         a TSV from an earlier run: every number reads before -> after
 # --report-only  skip the run, report FILE.tsv
@@ -22,7 +25,7 @@
 # CRYSTAL_ROM as tools/driver.sh reads it (the first run imports it).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-AI=crystal SEED=1 ONLY="" MODS=gleaming_ai PLAYER="" OUT=/tmp/ai_report.tsv BASE="" RUN=1
+AI=crystal SEED=1 ONLY="" MODS=gleaming_ai PLAYER="" POLICY="" OUT=/tmp/ai_report.tsv BASE="" RUN=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --ai) AI="$2"; shift 2 ;;
@@ -30,16 +33,17 @@ while [ $# -gt 0 ]; do
     --only) ONLY="$2"; shift 2 ;;
     --mods) MODS="$2"; shift 2 ;;
     --player) PLAYER="$2"; shift 2 ;;
+    --policy) POLICY="$2"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
     --base) BASE="$2"; shift 2 ;;
     --report-only) OUT="$2"; RUN=0; shift 2 ;;
-    -h|--help) sed -n 2,23p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,26p "$0"; exit 0 ;;
     *) echo "ai_report: unknown option $1" >&2; exit 2 ;;
   esac
 done
 if [ "$RUN" = 1 ]; then
   log="$(mktemp)"
-  AUDIT_OUT="$OUT" AUDIT_AI="$AI" AUDIT_ONLY="$ONLY" AUDIT_PLAYER="$PLAYER" DRIVER_SEED="$SEED" \
+  AUDIT_OUT="$OUT" AUDIT_AI="$AI" AUDIT_ONLY="$ONLY" AUDIT_PLAYER="$PLAYER" AUDIT_POLICY="$POLICY" DRIVER_SEED="$SEED" \
     DRIVER_MODS="$MODS" "$ROOT/tools/driver.sh" "$ROOT/tools/ai_audit.lua" >"$log" 2>&1 || true
   grep -E "\[ai_audit\] (mods|stats|PASS|FAIL|ERROR)" "$log" || { tail -20 "$log"; rm -f "$log"; exit 1; }
   if ! grep -q "\[ai_audit\] PASS" "$log"; then rm -f "$log"; exit 1; fi

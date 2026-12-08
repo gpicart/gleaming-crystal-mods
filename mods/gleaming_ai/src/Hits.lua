@@ -26,6 +26,13 @@ end
 
 local function maxHp(mon) return mon.maxHp or (mon.stats and mon.stats.hp) or 1 end
 
+-- A bench Pokemon's volatile is never created (the party table is the
+-- save's or the trainer's own); one on the field is the battle's.
+local function vol(b, mon)
+  if mon == b.player or mon == b.enemy then return b:volatile(mon) end
+  return mon.volatile or {}
+end
+
 -- Moves that need a turn to charge: no damage this turn (Solar Beam in sun
 -- fires at once).
 function Hits.charges(b, def)
@@ -99,7 +106,7 @@ local function calcOpts(b, attacker, defender, def, p, moveType, vary)
       and heldEffect == "HELD_" .. (moveType == "PSYCHIC_TYPE" and "PSYCHIC" or moveType) .. "_BOOST" then
     itemBoost = heldParam
   end
-  local partySpecies = (b:volatile(attacker).preTransform or attacker).species
+  local partySpecies = (vol(b, attacker).preTransform or attacker).species
   local thickClub = physical and attacker.item == "THICK_CLUB"
     and (partySpecies == "CUBONE" or partySpecies == "MAROWAK")
   local lightBall = not physical and partySpecies == "PIKACHU" and attacker.item == "LIGHT_BALL"
@@ -116,7 +123,7 @@ local function calcOpts(b, attacker, defender, def, p, moveType, vary)
     critical = false,
     itemBoostPercent = itemBoost,
     attackDoubled = thickClub or lightBall,
-    metalPowder = (b:volatile(defender).preTransform or defender).species == "DITTO"
+    metalPowder = (vol(b, defender).preTransform or defender).species == "DITTO"
       and defender.item == "METAL_POWDER",
     weatherPercent = math.floor(Effects.weatherModifier(b.weather, moveType, def.effect) * 10),
     badgeTypeBoost = b:badgeTypeBoost(attacker, moveType),
@@ -150,18 +157,27 @@ local function oneHit(b, attacker, defender, def, id, roll)
   return tonumber(damage)
 end
 
+-- What Hits.damage answers before reading the formula: nil (not known
+-- ahead), 0 (no damage this turn), or true to go on.
+function Hits.early(b, defender, def, opts)
+  if not def or UNKNOWN[def.effect] then return nil end
+  if (def.power or 0) <= 0 and Effects.AFTER_ANIM[def.effect] ~= "damage" then return 0 end
+  if Hits.charges(b, def) and not (opts and opts.charged) then return 0 end
+  if def.effect == "EFFECT_DREAM_EATER" and defender.status ~= "sleep" then return 0 end
+  return true
+end
+
 -- The damage `id` does this turn, at the `roll`, counting every hit of a
 -- multi-hit move at its fewest (min) or most (max) hits.  0 for a status
 -- move, an immune target or a move that needs a charge turn; nil when it
--- cannot be read ahead.
-function Hits.damage(b, attacker, defender, id, roll)
+-- cannot be read ahead.  `opts` (SHARP's reading, src/Value.lua):
+--   def       a move record to read instead of `id`'s (an assumed move)
+--   charged   a move that charges first counts its hit as if it landed
+function Hits.damage(b, attacker, defender, id, roll, opts)
   engine()
-  local def = b:moveDef(id)
-  if not def then return nil end
-  if UNKNOWN[def.effect] then return nil end
-  if (def.power or 0) <= 0 and Effects.AFTER_ANIM[def.effect] ~= "damage" then return 0 end
-  if Hits.charges(b, def) then return 0 end
-  if def.effect == "EFFECT_DREAM_EATER" and defender.status ~= "sleep" then return 0 end
+  local def = (opts and opts.def) or b:moveDef(id)
+  local early = Hits.early(b, defender, def, opts)
+  if early ~= true then return early end
   if def.effect == "EFFECT_FALSE_SWIPE" then
     local d = oneHit(b, attacker, defender, def, id, roll)
     return d and math.min(d, math.max(0, (defender.hp or 0) - 1))

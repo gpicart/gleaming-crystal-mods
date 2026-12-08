@@ -19,10 +19,21 @@
 -- A switch the guards stop leaves the item check, as when Crystal's roll
 -- says no.  PR 2's switch when nothing works runs before this and is not
 -- held by any guard.
+--
+-- SHARP (PR 4, src/Sharp.lua) adds two things, both under the guards:
+--
+--   * Losing the race to a set-up with no answer in hand, above a third of
+--     the HP: a bench Pokemon that takes the race over comes in, whatever
+--     Crystal's roll (Gleaming #901).
+--   * Crystal's switch needs a reason: the incoming Pokemon keeps more than
+--     half its HP against the player's threat and takes it better than the
+--     one out; when Crystal's pick does not, the bench Pokemon that does
+--     comes in instead, and with none the trainer stays.
 local BASE = (...):gsub("%.Switches$", "")
 local Works = require(BASE .. ".Works")
 local Record = require(BASE .. ".Record")
 local Clauses = require(BASE .. ".Clauses")
+local Sharp = require(BASE .. ".Sharp")
 
 local Switches = {}
 
@@ -106,8 +117,9 @@ function Switches.item(b)
 end
 
 -- Answers what battle.enemy_switch_or_item expects: false, or a
--- { kind = "switch", index } or { kind = "item", item } table.
-function Switches.decide(b)
+-- { kind = "switch", index } or { kind = "item", item } table.  `sharp`:
+-- SHARP plays this battle.
+function Switches.decide(b, sharp)
   engine()
   if b.wild or not b.trainer then return false end
   local attributes = b.trainer.attributes
@@ -127,6 +139,15 @@ function Switches.decide(b)
   local trapped = Works.trapped(b)
   local held = Switches.held(b, c)
 
+  local function isBarred(index) return barred(b, r, index) end
+  if sharp and not trapped and not held then
+    local ok, index = pcall(Sharp.raceSwitch, b, isBarred)
+    if ok and index then
+      Record.noteSwitch(b, r, index)
+      return { kind = "switch", index = index }
+    end
+  end
+
   local bench = Switches.bench(b, r)
   local score, target = Ai.switchScore({
     bench = bench,
@@ -137,8 +158,14 @@ function Switches.decide(b)
     if held then
       Switches.stats[held] = Switches.stats[held] + 1
     else
-      Record.noteSwitch(b, r, target)
-      return { kind = "switch", index = target }
+      if sharp then
+        local ok, pick = pcall(Sharp.reasonedTarget, b, target, isBarred)
+        target = ok and pick or nil
+      end
+      if target then
+        Record.noteSwitch(b, r, target)
+        return { kind = "switch", index = target }
+      end
     end
   end
 

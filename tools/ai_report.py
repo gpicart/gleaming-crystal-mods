@@ -22,6 +22,11 @@ SELF_HEAL = {"REST", "RECOVER", "SOFTBOILED", "MILK_DRINK", "MORNING_SUN", "SYNT
 SACRIFICES = {"EXPLOSION", "SELFDESTRUCT"}
 HEAL_ITEMS = {"FULL_RESTORE", "MAX_POTION", "HYPER_POTION", "SUPER_POTION", "POTION", "FRESH_WATER", "SODA_POP",
               "LEMONADE", "MOOMOO_MILK", "BERRY_JUICE", "ENERGYPOWDER", "ENERGY_ROOT"}
+# What stops a Pokemon that sets up (gleaming_ai PR 4): slowing it down,
+# clearing or lowering the boost, or forcing it out.
+ANSWERS = SLEEP | PARALYSIS | {"TOXIC", "LEECH_SEED", "HAZE", "ROAR", "WHIRLWIND", "ENCORE", "PERISH_SONG",
+                               "GROWL", "CHARM", "SCARY_FACE", "STRING_SHOT", "COTTON_SPORE"}
+RACE_STATS = ("attack", "specialAttack", "speed")
 BADGES = ("0", "1-2", "3-4", "5-7", "8", "9+")
 LEVELS = ("crystal", "improved", "sharp")
 MAX_TURNS = 80
@@ -101,11 +106,19 @@ def measure(rows, level):
     # quarter of the time): not the AI's choice, not counted above.
     m["Crystal's 1/4 miss for trainers' status moves"] = sum(1 for r in M if "aimiss" in r["result"])
     m["_fail"], m["_used"] = fail, used
+    # A status move "in the set": every free choice whose Pokemon knows it
+    # (a move the mod picked on its own records no scores of the others).
+    power = {}
+    for r in M:
+        power[r["chosen"]] = r["power"]
+        for p in r["scores"].split("|"):
+            if p.count(":") == 2:
+                mid, _, pw = p.split(":")
+                power[mid] = pw
     chances, uses = C.Counter(), C.Counter()
     for r in free:
-        for p in r["scores"].split("|"):
-            mid, _, power = p.split(":")
-            if power == "0":
+        for mid in set(x for x in r["eMoves"].split(",") if x):
+            if power.get(mid) == "0":
                 chances[mid] += 1
         if r["power"] == "0":
             uses[r["chosen"]] += 1
@@ -153,6 +166,23 @@ def measure(rows, level):
             k = 1 if status else 0
         prev = key if status else None
     m["same status move 3 turns running"] = runs
+
+    # The set-up race (--policy setup): enemy decisions while the player's
+    # Pokemon is at +1 or more in Attack, Sp. Atk or Speed.
+    def boost(r):
+        top = 0
+        for part in r["pStages"].split(","):
+            if "=" in part:
+                k, v = part.split("=")
+                if k in RACE_STATS:
+                    top = max(top, int(v))
+        return top
+    facing = [r for r in D if boost(r) >= 1]
+    if facing:
+        m["decisions facing a boosted player"] = len(facing)
+        m["  answered (switch, status, Haze, Roar, stat-down)"] = sum(
+            1 for r in facing if r["act"] == "switch" or (r["act"] == "move" and r["chosen"] in ANSWERS))
+        m["  facing +6"] = sum(1 for r in facing if boost(r) >= 6)
     return m
 
 
