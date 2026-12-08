@@ -30,6 +30,9 @@ local Difficulty = {}
 Difficulty.NORMAL, Difficulty.HARD, Difficulty.ULTRA = "normal", "hard", "ultra"
 Difficulty.ORDER = { Difficulty.NORMAL, Difficulty.HARD, Difficulty.ULTRA }
 Difficulty.DEFAULT = Difficulty.NORMAL
+-- The LEVEL SCALING mode ULTRA asks gleaming_scaling for: the bosses always
+-- at the reference + 2.  Ordinary trainers keep the option's.
+Difficulty.ULTRA_SCALING = "bosses"
 
 local RANK = {}
 for i, id in ipairs(Difficulty.ORDER) do RANK[id] = i end

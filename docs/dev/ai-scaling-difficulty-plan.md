@@ -229,6 +229,16 @@ before it is coded**, with its win rates from the simulator.
    teams), the human player 33/60 (21).
 5. **Ultra.** The Pokemon added to reach six, the ties to
    `gleaming_scaling`.
+   As coded: `src/teams/ultra.lua`, reviewed by gpicart, 65 Pokemon for
+   the 27 boss teams short of six (the rival's by prefix); `Teams.fill`
+   puts them before the team's last Pokemon at its lowest level (after
+   any raise), on ULTRA only. Same rules as the written teams, checked by
+   `boss_report.sh` and `tests/teams_ultra_test.lua`. `gleaming_scaling`
+   takes `exports.request(ask)` (as `gleaming_ai` does): ULTRA asks for
+   BOSSES, so bosses are always at reference + 2; ordinary teams of three
+   were PR 2's. ULTRA, SHARP, three seeds, 147 boss battles: the bosses
+   beat the stock player 135 times (109 before), the human player 112
+   (87); Falkner and Brock still lose to the human player.
 6. **Moveset rows and closing.** The extra rows for Moveset's moves. Debug
    rows. A driver through one boss on each difficulty. README, CHANGELOG.
 
