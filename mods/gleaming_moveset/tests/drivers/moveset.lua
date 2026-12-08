@@ -3,8 +3,8 @@
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_moveset/tests/drivers/moveset.lua
 --
--- Checks: Wave Crash is in the game with a script index above 251, borrows
--- Waterfall's animation and is physical for the split; MOVESETS GLEAMING
+-- Checks: Wave Crash is in the game with a script index above 251, plays
+-- its own animation (src/Anims.lua) and is physical for the split; MOVESETS GLEAMING
 -- teaches it to Feraligatr at 54 and CRYSTAL takes it away, with no
 -- restart; a wild battle where it hits, with a quarter back, and its
 -- animation plays; a save carrying it reads back the same.  Then the same
@@ -51,8 +51,8 @@ return function(game)
   ok(wave and wave.type == "WATER" and wave.power == 120 and wave.effect == "EFFECT_RECOIL_HIT",
     "Water, 120, recoil")
   local anims = data.gen2BattleAnims and data.gen2BattleAnims.moves
-  ok(anims and anims.WAVE_CRASH ~= nil and anims.WAVE_CRASH == anims.WATERFALL,
-    "it plays Waterfall's animation (%s)", tostring(anims and anims.WAVE_CRASH))
+  ok(anims and anims.WAVE_CRASH == "gleaming_moveset:WAVE_CRASH",
+    "it plays its own animation (%s)", tostring(anims and anims.WAVE_CRASH))
   ok(split.categoryOf("WAVE_CRASH", "WATER", data.type_chart.types) == "physical", "the split has it physical")
 
   -- MOVESETS.
