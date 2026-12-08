@@ -4,7 +4,7 @@ A standalone mod for the ORIGINAL Pokemon Crystal on gen1recomp: every move is
 physical or special by itself (the Gen 4 rule), not by its type. First of a
 family of small mods that bring Gleaming Crystal's features to vanilla Crystal.
 
-Status: approved; PRs 1 and 2 merged, PR 3 (Counter, Mirror Coat) and PR 4 (AI) coded.
+Status: approved; PRs 1 to 4 merged, PR 5 (the mark) coded.
 
 ## Why another split mod
 
@@ -197,3 +197,11 @@ Water. That is the split working, not a bug. Learnsets are a later mod.
   and Special Defense boosts) is left as Crystal's. The test runs the
   engine's real `smartAiState` and its `AI_Smart` Counter / Mirror Coat
   handlers.
+- PR 5: gpicart picked mock B (own 16x8 marks) over a text label. The marks
+  are pixel rows in `src/Ui.lua`, drawn through `battle.overlay` at tile
+  (1, 11), the cell MoveInfoBox leaves free left of the PP; not on a
+  disabled move, a capture screen, or with SPLIT off. The summary / move
+  screen mark is left out: Crystal's stats screen shows no move type box,
+  and the party MOVE screen would need a patch of its own; a later PR if
+  wanted. The in-game look (2D and with Voxel) is checked in PR 6's driver
+  run on the PC.

@@ -9,6 +9,7 @@ return function(mod)
   local Damage = require(src .. "Damage")
   local Counter = require(src .. "Counter")
   local Ai = require(src .. "Ai")
+  local Ui = require(src .. "Ui")
   local Patch = require(src .. "Patch")
 
   -- SPLIT: on by default, read on every damage call.
@@ -27,6 +28,11 @@ return function(mod)
     Categories, enabled)
   -- What the trainer AI reads about the player's moves (src/Ai.lua).
   Ai.install(Patch, require("src.battle.gen2.Battle"), Categories, enabled)
+
+  -- The category mark in the battle move box (src/Ui.lua), drawn last.
+  mod.hooks:wrap("battle.overlay", Ui.hook(Categories, enabled, function()
+    return rawget(_G, "love") and love.graphics
+  end), PRIORITY)
 
   local exports = mod.exports or {}
   mod.exports = exports
