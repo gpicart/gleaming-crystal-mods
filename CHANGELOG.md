@@ -4,7 +4,7 @@ What the player notices, per release. All the mods in this repository share one 
 
 ## 1.0.0 (not released yet)
 
-The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI and Gleaming Difficulty.
+The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty and Gleaming Comforts.
 
 - Gleaming Split: damage follows each move's own category. Which Attack and Defense a move uses, its stat stages, burn, Reflect and Light Screen, Thick Club and Light Ball now go by the move (Crunch uses Attack, Shadow Ball Special Attack). The SPLIT option (on by default) turns it off without a restart.
 - Gleaming Split: Counter answers physical moves and Mirror Coat special moves by the move's category: Counter now returns a Crunch, Mirror Coat a Shadow Ball.
@@ -42,3 +42,4 @@ The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming 
 - Gleaming Difficulty: with Gleaming Scaling installed, ULTRA always raises the bosses to two levels above your team, even with LEVEL SCALING OFF. Ordinary trainers follow the option.
 - Gleaming Difficulty: with Gleaming Moveset installed (MOVESETS GLEAMING), the bosses' own teams on HARD and ULTRA use its moves, legal with its lists and on its move numbers: Gengar's Shadow Ball is special, Morty sets up Hex with Toxic and Will-O-Wisp, Pryce's Dewgong brings hail for Blizzard, Ariados lays Toxic Spikes, Gyarados and a Dragonite of Lance's use Dragon Dance, Brock's Omastar and Red's Blastoise Shell Smash, your rival's Feraligatr Wave Crash. The early leaders keep to the same move power (Whitney's Miltank alone has Play Rough). With MOVESETS CRYSTAL they use Crystal's moves.
 - Gleaming Exp: the EXP RATE option (100% by default, 75%, 50%, 25%) pays every Pokemon that share of the experience Crystal gives for a defeated Pokemon, rounded down and never less than 1, after Crystal's own boosts (traded, trainer battle, Lucky Egg, Exp. Share). The battle's line shows the new number; a change counts from the next Pokemon you defeat.
+- Gleaming Comforts: small comforts, one OPTIONS row each. REPEL AGAIN (on by default): when a Repel wears off and the bag holds one, the game asks "Use another SUPER REPEL?", naming the kind used last or else the weakest left. QUICK HEAL (off by default): a Pokemon Center's nurse heals in one press, with one line and no question. RIDE MUSIC (on by default): off keeps the map's music on the bike and on the water.
