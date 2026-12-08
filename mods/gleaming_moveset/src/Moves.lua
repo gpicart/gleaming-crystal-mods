@@ -37,6 +37,9 @@ Moves.ORDER = {
   "PHANTOM_FORCE",
   -- PR 6, Mechanics I (src/MechanicsI.lua).
   "U_TURN", "VOLT_SWITCH", "KNOCK_OFF", "TRICK", "BUG_BITE", "SUCKER_PUNCH",
+  -- Fairy (PR 8; the type is src/Fairy.lua).
+  "MOONBLAST", "PLAY_ROUGH", "DAZZLINGLEAM", "DISARM_VOICE", "DRAINING_KISS",
+  "SPIRIT_BREAK", "PIXIE_SLAP",
 }
 
 -- PR 7, Mechanics II: appended in their own block (PRs 2 to 8 each append
@@ -249,6 +252,53 @@ Moves.LIST = {
     effect = "EFFECT_TRICK_ROOM", effectChance = 0,
     category = "status", borrowAnim = "BARRIER",
     description = "Slower ones move<NEXT>first for 5 turns.",
+  },
+
+  -- Fairy (PR 8).  Ids are Gleaming Crystal's, so its lists carry over.
+  MOONBLAST = {
+    name = "MOONBLAST", type = "FAIRY", power = 95, accuracy = 100, pp = 15,
+    effect = "EFFECT_SP_ATK_DOWN_HIT", effectChance = 30,
+    category = "special", borrowAnim = "MOONLIGHT",
+    description = "Moon power. May<NEXT>lower SPCL.ATK.",
+  },
+  PLAY_ROUGH = {
+    name = "PLAY ROUGH", type = "FAIRY", power = 90, accuracy = 90, pp = 10,
+    effect = "EFFECT_ATTACK_DOWN_HIT", effectChance = 10,
+    category = "physical", borrowAnim = "FURY_SWIPES",
+    description = "Rough play. May<NEXT>lower ATTACK.",
+  },
+  DAZZLINGLEAM = {
+    name = "DAZZLINGLEAM", type = "FAIRY", power = 80, accuracy = 100, pp = 10,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0,
+    category = "special", borrowAnim = "FLASH",
+    description = "A powerful flash<NEXT>of light.",
+  },
+  -- Never misses: Swift's effect.
+  DISARM_VOICE = {
+    name = "DISARM VOICE", type = "FAIRY", power = 40, accuracy = 100, pp = 15,
+    effect = "EFFECT_ALWAYS_HIT", effectChance = 0,
+    category = "special", borrowAnim = "SWEET_KISS",
+    description = "A charming cry<NEXT>that never misses.",
+  },
+  -- Crystal's drain gives half the damage back, not three quarters.
+  DRAINING_KISS = {
+    name = "DRAININGKISS", type = "FAIRY", power = 50, accuracy = 100, pp = 10,
+    effect = "EFFECT_LEECH_HIT", effectChance = 0,
+    category = "special", borrowAnim = "GIGA_DRAIN",
+    description = "A kiss that steals<NEXT>HP from the foe.",
+  },
+  SPIRIT_BREAK = {
+    name = "SPIRIT BREAK", type = "FAIRY", power = 75, accuracy = 100, pp = 15,
+    effect = "EFFECT_SP_ATK_DOWN_HIT", effectChance = 100,
+    category = "physical", borrowAnim = "MEGA_PUNCH",
+    description = "A mighty hit that<NEXT>lowers SPCL.ATK.",
+  },
+  -- Gleaming Crystal's own: Fairy's early physical move.
+  PIXIE_SLAP = {
+    name = "PIXIE SLAP", type = "FAIRY", power = 40, accuracy = 100, pp = 30,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0,
+    category = "physical", borrowAnim = "DOUBLESLAP",
+    description = "A sparkling slap<NEXT>with fairy power.",
   },
 }
 
