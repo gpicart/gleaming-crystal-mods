@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Small comforts for the original Pokemon Crystal, each with its own row in the mod's OPTIONS group. None of them changes how a battle is fought; some show more of it.
 
-The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_comforts, 8 pull requests). Pull request 1 brought the mod, its OPTIONS group and its first three rows; pull request 2 adds AUTOSAVE; pull request 3 adds RETRY BOSSES and GIFTS TO PC; pull request 4 adds LAST ITEM, PAGE JUMP and INSTANT TEXT; pull request 6 adds EFFECTIVENESS and STAT TAGS.
+The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_comforts, 8 pull requests). Pull request 1 brought the mod, its OPTIONS group and its first three rows; pull request 2 added AUTOSAVE; pull request 3 added RETRY BOSSES and GIFTS TO PC; pull request 4 added LAST ITEM, PAGE JUMP and INSTANT TEXT; pull request 6 added EFFECTIVENESS and STAT TAGS; pull request 7 adds CATCH RATE and CAN EVOLVE.
 
 ## What it changes
 
@@ -20,6 +20,9 @@ The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming
 - **EFFECTIVENESS** (OFF by default). In battle, the move list's last column marks each move against the foe on the field: ▲ super effective, ▼ not very effective, × no effect, nothing when neutral. The move under the cursor shows its multiplier beside its PP: ×4, ×2, ×1, ×.5, ×.25 or ×0. It counts as Crystal's damage does: the foe's types as the battle has them (after Conversion or Transform), Foresight, Hidden Power's own type. A status move has no mark, except Thunder Wave, Poison Powder, Poison Gas and Toxic when Crystal would refuse them (×0). A move whose damage is fixed (Dragon Rage, Seismic Toss, Night Shade, Super Fang, Psywave, the one-hit KOs) shows only × when the type rules it out; Counter, Mirror Coat and Bide show nothing.
 - **STAT TAGS** (ON by default). The stat changes on the field as short tags, ATK, DEF, SPD, SAT (special attack), SDF (special defense), ACC and EVA, with ▲ or ▼ and how many stages: the foe's under its HP bar (up to four), yours in the FIGHT menu's left box, which Crystal leaves empty (up to four). Yours show on the FIGHT menu only: the move list covers that box, and during the battle's lines it holds the text.
 
+- **CATCH RATE** (OFF by default). In a wild battle's PACK, each ball in the BALL pocket shows its chance of a catch right now on its count's row: "12%" left of "× 5". The number is the engine's own preview of Crystal's roll: the ball's multiplier or its own rule, the wild Pokemon's HP and status, and Crystal's bugs (the Level Ball wants the wild Pokemon strictly below half your level, the Fast Ball only knows Magnemite, Grimer and Tangela, the Moon Ball never boosts). Nothing in a trainer battle, the catching tutorial or the Bug-Catching Contest, and nothing when another mod changes the catch roll: a guess would mislead. Crystal's font has no "%", so the mod draws its own.
+- **CAN EVOLVE** (ON by default). In the party list, ▲ on the row under the name of a Pokemon that can evolve now: a stone in the bag would evolve it (not while it holds an Everstone), or its next level up will, because its level, happiness or time of day is already right (an evolution cancelled with B, a happy Pichu, Eevee by day or by night, Tyrogue). Trade evolutions get no mark.
+
 Crystal's font has no ▲: the mod draws its ▼ upside down, so both marks are the same tile.
 
 Every row is read when its comfort happens, so a change counts at once, with no restart.
@@ -33,3 +36,5 @@ AUTOSAVE writes the game as SAVE would (`Game2:snapshotSave`) into the mod's own
 RETRY BOSSES keeps, while it is on, the save the engine's SAVE would write (`Game2:snapshotSave`) each time the world goes from idle to busy, as a string in memory; it never writes the save file. YES loads it as CONTINUE does, so `save.loaded` fires. GIFTS TO PC reads a full party as five only for a gift script's own question (`readvar VAR_PARTYCOUNT` followed by `ifequal 6` with a gift after it in the same list), and runs the engine's giver on a copy of the first five, then moves what it added to the box.
 
 EFFECTIVENESS and STAT TAGS wrap three draw steps of the battle screen (`BattleState:drawEnemyHud`, `drawBottom`, `drawMoveInfoBox`) rather than `battle.overlay`, so the tiles land where the screen puts its own in every layout, the wide one included. The rules are exported (`Effectiveness.of(battle, user, foe, move)`, `StatTags.list(stages, limit)`).
+
+CATCH RATE and CAN EVOLVE wrap `PackMenu:drawList` and `PartyMenu:drawPanel`, and `BattleState:openPack` to know which battle opened the pack. The ball's chance is `BattleState:catchChance` (the engine's `Catching.chance`); CAN EVOLVE asks the engine's `Evolution.checkMon`, so a mod's `evolution.check` hook is respected. Exported: `CatchRate.text(chance)`, `CanEvolve.now(data, mon, inventory, timeOfDay)`.
