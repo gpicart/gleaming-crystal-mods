@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_ui",
+  "name": "Gleaming UI",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "UI",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Gleaming Crystal's look for Pokemon Crystal, the base: every box as a white card with rounded corners (FRAME GLEAMING, or CRYSTAL for the old frame), and the pieces the other Gleaming UI mods draw with. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
