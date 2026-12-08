@@ -5,8 +5,9 @@
 --   * the options: LEVEL SCALING (OFF / BOSSES / ALL) and SCALE FROM
 --     (PARTY / PARTY+BOX), read when each team is built, so a change
 --     counts from the next battle, with no restart;
---   * the `trainer.party` hook: the team Crystal built goes up as
---     src/Scaling.lua says, before the battle reads its stats.
+--   * the `trainer.party` hook: the team Crystal built goes up, and
+--     evolves on the way, as src/Scaling.lua says, before the battle reads
+--     its stats.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Scaling = require(src .. "Scaling")
@@ -22,11 +23,13 @@ return function(mod)
   local game
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
 
-  -- A Pokemon at its new level: its experience, the level's moves unless
-  -- the trainer was given its own, and full health at the new stats.
-  local function rebuild(data, mon, level, keepMoves)
-    local def = data.pokemon and data.pokemon[mon.species]
+  -- A Pokemon at its new species and level: its experience, the level's
+  -- moves unless the trainer was given its own, and full health at the new
+  -- stats (Mon.refreshStats also renames it and gives it its new types).
+  local function rebuild(data, mon, species, level, keepMoves)
+    local def = data.pokemon and data.pokemon[species]
     if not def then return end
+    mon.species = species
     mon.level = level
     mon.experience = Mon.experienceForLevel(Mon.growthFor(data, def.growthRate), level)
     if not keepMoves then mon.moves = Mon.movesAtLevel(def, level, data.moves) end
@@ -46,7 +49,12 @@ return function(mod)
       scaleFrom = mod.options:get("scaleFrom"),
       save = save,
       rows = rows,
-      rebuild = function(mon, level, keepMoves) rebuild(data, mon, level, keepMoves) end,
+      pokemon = data.pokemon,
+      statsAt = function(mon, species, level)
+        local def = data.pokemon[species]
+        return def and def.baseStats and Mon.stats(def.baseStats, mon.dvs, level, mon.statExp)
+      end,
+      rebuild = function(mon, species, level, keepMoves) rebuild(data, mon, species, level, keepMoves) end,
     })
     return party
   end)
