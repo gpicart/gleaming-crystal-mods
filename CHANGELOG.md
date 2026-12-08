@@ -4,7 +4,7 @@ What the player notices, per release. All the mods in this repository share one 
 
 ## 1.0.0 (not released yet)
 
-The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs and Gleaming AI.
+The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI and Gleaming Difficulty.
 
 - Gleaming Split: damage follows each move's own category. Which Attack and Defense a move uses, its stat stages, burn, Reflect and Light Screen, Thick Club and Light Ball now go by the move (Crunch uses Attack, Shadow Ball Special Attack). The SPLIT option (on by default) turns it off without a restart.
 - Gleaming Split: Counter answers physical moves and Mirror Coat special moves by the move's category: Counter now returns a Crunch, Mirror Coat a Shadow Ball.
@@ -40,3 +40,4 @@ The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming 
 - Gleaming Difficulty: on HARD and ULTRA the Elite Four, Lance, Team Rocket's executives, the Kanto leaders, Blue and Red bring their own teams: the same Pokemon at the same levels, with new moves, held items and EV spreads. Every move is one the Pokemon can have in Crystal, the tactics are ones the SHARP AI plays well (sleep, paralysis, Toxic, Leech Seed, Curse, screens, healing, Haze) and nobody holds a luck item. Bruno's Onix is a Steelix; Red's six stay his own; the two executives in Mahogany keep to the early gyms' move power.
 - Gleaming Difficulty: on ULTRA every boss brings six Pokemon. A boss with fewer gets more of its own kind before its strongest one, at its team's lowest level: Falkner more birds, Whitney Teddiursa, Snubbull, Aipom and Stantler, Chuck Machoke, Heracross and two Hitmon, the lone Golbat executive a whole Team Rocket team, Blaine Arcanine, Ninetales and Flareon, your rival Sneasel and Kadabra early on. The same rules as the bosses' own teams (legal moves, the early gyms' move power, no luck items).
 - Gleaming Difficulty: with Gleaming Scaling installed, ULTRA always raises the bosses to two levels above your team, even with LEVEL SCALING OFF. Ordinary trainers follow the option.
+- Gleaming Difficulty: with Gleaming Moveset installed (MOVESETS GLEAMING), the bosses' own teams on HARD and ULTRA use its moves, legal with its lists and on its move numbers: Gengar's Shadow Ball is special, Morty sets up Hex with Toxic and Will-O-Wisp, Pryce's Dewgong brings hail for Blizzard, Ariados lays Toxic Spikes, Gyarados and a Dragonite of Lance's use Dragon Dance, Brock's Omastar and Red's Blastoise Shell Smash, your rival's Feraligatr Wave Crash. The early leaders keep to the same move power (Whitney's Miltank alone has Play Rough). With MOVESETS CRYSTAL they use Crystal's moves.

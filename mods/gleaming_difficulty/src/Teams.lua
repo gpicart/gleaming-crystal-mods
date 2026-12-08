@@ -27,6 +27,19 @@ Teams.STAGES = {
   MORTY1 = { badges = 3, cap = 80 },
 }
 
+-- Moves a boss may have over its stage's cap, as gpicart chose them:
+-- { [member id] = { [species] = { [move] = true } } }.
+Teams.CAP_EXCEPTIONS = {
+  -- Gleaming Moveset's Miltank keeps Play Rough (90) at Whitney (2026-12-08).
+  WHITNEY1 = { MILTANK = { PLAY_ROUGH = true } },
+}
+
+function Teams.overCapAllowed(memberId, species, move)
+  local byBoss = Teams.CAP_EXCEPTIONS[memberId]
+  local bySpecies = byBoss and byBoss[species]
+  return bySpecies and bySpecies[move] == true or false
+end
+
 function Teams.stage(memberId)
   if type(memberId) ~= "string" then return nil end
   for key, stage in pairs(Teams.STAGES) do
@@ -51,6 +64,44 @@ function Teams.extrasOf(memberId)
     if key:sub(-1) == "_" and memberId:sub(1, #key) == key then return list end
   end
   return nil
+end
+
+-- The moves with gleaming_moveset's lists (PR 6, src/teams/moveset.lua):
+-- keyed like Teams.EXTRAS, then by a row's species (a list of lists when a
+-- species is in the team more than once, in slot order).
+Teams.MOVESET = {}
+
+function Teams.registerMoveset(rows)
+  for key, list in pairs(rows) do Teams.MOVESET[key] = list end
+end
+
+local function movesetOf(memberId)
+  if type(memberId) ~= "string" then return nil end
+  if Teams.MOVESET[memberId] then return Teams.MOVESET[memberId] end
+  for key, list in pairs(Teams.MOVESET) do
+    if key:sub(-1) == "_" and memberId:sub(1, #key) == key then return list end
+  end
+  return nil
+end
+Teams.movesetOf = movesetOf
+
+-- A written row's moves: its own, or Moveset's when `moveset` is on.
+-- `seen` counts the species met so far in the team (shared by Teams.apply
+-- and Teams.fill), for a species that is there twice.
+function Teams.movesFor(memberId, row, moveset, seen)
+  if not moveset then return row.moves end
+  local entry = movesetOf(memberId)
+  entry = entry and entry[row.species]
+  if type(entry) ~= "table" then return row.moves end
+  if type(entry[1]) == "table" then
+    local n = 1
+    if seen then
+      n = (seen[row.species] or 0) + 1
+      seen[row.species] = n
+    end
+    return entry[n] or row.moves
+  end
+  return entry
 end
 
 function Teams.of(memberId)
@@ -78,6 +129,8 @@ Teams.evolvedFrom = evolvedFrom
 -- Replaces the team (in place) with its written rows.
 --   env.pokemon            the game's species records
 --   env.build(species, level, moves, item)   a new party Pokemon
+--   env.moveset            true: gleaming_moveset's moves (src/teams/moveset.lua)
+--   env.seen               {} shared with Teams.fill (a species twice)
 -- Returns how many Pokemon were written.
 function Teams.apply(memberId, party, env)
   local rows = type(memberId) == "string" and Teams.of(memberId)
@@ -89,7 +142,8 @@ function Teams.apply(memberId, party, env)
     lastLevel = level
     local species = row.species
     if mon and evolvedFrom(env.pokemon, row.species, mon.species) then species = mon.species end
-    local built = not (mon and mon.isEgg) and env.build(species, level, row.moves, row.item)
+    local moves = Teams.movesFor(memberId, row, env.moveset, env.seen)
+    local built = not (mon and mon.isEgg) and env.build(species, level, moves, row.item)
     if built then
       if mon then
         built.gleamingRaisedFrom = mon.gleamingRaisedFrom
@@ -118,7 +172,8 @@ function Teams.fill(memberId, party, env)
   local added = 0
   for _, row in ipairs(extras) do
     if #party + 1 >= Teams.SIX then break end
-    local built = env.build(row.species, lowest or 5, row.moves, row.item)
+    local moves = Teams.movesFor(memberId, row, env.moveset, env.seen)
+    local built = env.build(row.species, lowest or 5, moves, row.item)
     if built then
       built.gleamingTeamRow = row
       built.gleamingUltraExtra = true

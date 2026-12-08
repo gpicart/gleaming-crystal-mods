@@ -136,7 +136,10 @@ return function(game)
               if mon.gleamingTeamRow and stage then
                 for _, id in ipairs(moves) do
                   local def = data.moves[id]
-                  if def and (def.power or 0) > stage.cap then over[#over + 1] = id .. " " .. def.power end
+                  if def and (def.power or 0) > stage.cap
+                    and not (Teams.overCapAllowed and Teams.overCapAllowed(record.id, mon.species, id)) then
+                    over[#over + 1] = id .. " " .. def.power
+                  end
                 end
               end
               if mon.gleamingTeamRow then ownIllegal = ownIllegal + #bad + #over end
