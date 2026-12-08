@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Hard and Ultra for the original Pokemon Crystal: trained bosses and a sharper trainer AI. The DIFFICULTY option picks NORMAL (the default, Crystal as it is), HARD or ULTRA.
 
-**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_difficulty, 6 pull requests). For now: the option, trained bosses and the SHARP AI. Ordinary trainers, the bosses' own teams and Ultra's six Pokemon come next.
+**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_difficulty, 6 pull requests). For now: the option, trained bosses, ordinary trainers and the SHARP AI. The bosses' own teams and Ultra's six Pokemon come next.
 
 ## What it changes
 
@@ -13,6 +13,11 @@ Hard and Ultra for the original Pokemon Crystal: trained bosses and a sharper tr
 - **ULTRA** gives all of it from the first boss.
 - The bosses' Defense, Speed and Special DVs go up with their training (to 15 at the full share). Their Attack DV stays Crystal's, so every Pokemon keeps the gender Crystal gives it, and a trainer's Pokemon is never shiny.
 - **On HARD and ULTRA every trainer plays with Gleaming AI's SHARP**, whatever TRAINER AI says.
+- **Ordinary trainers are tougher on HARD and ULTRA**, from your first badge on:
+  - their Pokemon come evolved when their level is past the evolution (a Rattata at 22 is a Raticate), with Gleaming Scaling's rules;
+  - a trainer with one or two Pokemon may bring one more, from the wild Pokemon of the place you meet it, or of its own type in a gym or a building (a grunt brings one of Team Rocket's). On HARD a third of them do, always the same ones; on ULTRA all of them, up to three;
+  - a Pokemon Crystal gives its last four level-up moves gets a real set instead: its best attacks of different types, a useful status move (sleep, paralysis, Toxic, a set-up, a recovery...) and, from two badges, at most one TM. New moves keep to the early gyms' power (60 with one badge, 65 with two, 80 with three, 90 up to seven badges). Moves the game wrote for a trainer stay as they are;
+  - every Pokemon holds an item: a Berry or the booster of its best attack's type; from four badges a Gold Berry, Leftovers on a wall and Light Ball, Thick Club, Metal Powder or Stick on their own species; from six a MiracleBerry. No Quick Claw, King's Rock, BrightPowder, Focus Band or Scope Lens.
 - Your rival's first battle, in Cherrygrove, the Battle Tower and link battles stay as Crystal has them.
 - Nothing is stored: each team is worked out when the battle starts, so a changed option counts from the next battle, with no restart.
 
@@ -25,11 +30,11 @@ Hard and Ultra for the original Pokemon Crystal: trained bosses and a sharper tr
       local how = difficulty.exports.Legal.how(data.pokemon, "MACHAMP", 46, "ROCK_SLIDE")  -- nil: no rule gives it
     end
 
-A trained Pokemon carries `gleamingDifficulty`. The mod wraps `trainer.party` at priority 10, further out than Gleaming Scaling, so a raised team is trained at its new level.
+A trained Pokemon, and every Pokemon of an ordinary trainer on HARD and ULTRA, carries `gleamingDifficulty`; one added to a short team carries `gleamingCompany`, one evolved by level `gleamingEvolvedFrom`. The mod wraps `trainer.party` at priority 10, further out than Gleaming Scaling, so a raised team is trained at its new level.
 
 ## Testing it by hand
 
-`tools/boss_report.sh` builds every boss team on each DIFFICULTY on your own ROM and checks their EVs and moves; `tools/ai_report.sh --difficulty hard --mods "gleaming_ai gleaming_evs gleaming_difficulty"` plays them.
+`tools/boss_report.sh` builds every boss team on each DIFFICULTY on your own ROM and checks their EVs and moves (`--ordinary`: every other trainer's team); `tools/ai_report.sh --difficulty hard --mods "gleaming_ai gleaming_evs gleaming_difficulty"` plays them.
 
 ## Installing
 

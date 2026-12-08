@@ -32,6 +32,13 @@ def main(argv):
         problems += len(bad)
         print(f"== {level.upper()}: {len(members)} teams, {len(rs)} Pokemon")
         print("   EV totals: " + ", ".join(f"{t} x{n}" for t, n in sorted(totals.items(), key=lambda x: int(x[0] or 0))))
+        sizes = Counter()
+        for m in members:
+            sizes[sum(1 for r in rs if (r["class"], r["member"]) == m)] += 1
+        print("   team sizes: " + ", ".join(f"{k} x{n}" for k, n in sorted(sizes.items())))
+        held = Counter(r["item"] for r in rs if r["item"])
+        print(f"   held items: {sum(held.values())}/{len(rs)}"
+              + (" (" + ", ".join(f"{i} {n}" for i, n in held.most_common(8)) + ")" if held else ""))
         print(f"   EV problems: {len(bad)}")
         for r in bad:
             print(f"     {r['member']} {r['species']}: {r['evProblem']}")
