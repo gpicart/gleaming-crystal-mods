@@ -2,9 +2,9 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Level scaling for the original Pokemon Crystal: the leaders', the rival's and, if you want, every trainer's Pokemon rise to your team's level, so the game keeps up with you whatever order you play it in.
+Level scaling for the original Pokemon Crystal: the leaders', the rival's and, if you want, every trainer's and wild Pokemon rise to your team's level, so the game keeps up with you whatever order you play it in.
 
-**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_scaling, 4 pull requests). This first one raises trainers' levels; evolving on the way, wild Pokemon and trainers' items come next.
+**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_scaling, 4 pull requests). Trainers' levels, evolving on the way and wild Pokemon are in; trainers' items come next.
 
 ## What it changes
 
@@ -13,7 +13,11 @@ Level scaling for the original Pokemon Crystal: the leaders', the rival's and, i
 - **LEVEL SCALING ALL**: and every other trainer's team goes up so that its strongest Pokemon is five levels below yours.
 - **LEVEL SCALING OFF**: Crystal's levels.
 - Every Pokemon of a team goes up by the same amount, never above 100, and never down: a team already strong enough stays as Crystal has it.
-- A Pokemon the game gave its own moves keeps them; any other learns the moves of its new level, as Crystal builds a trainer's team.
+- **Evolving on the way.** A raised Pokemon evolves when its new level reaches its evolution level, even if Crystal's level was already past it (a Pidgey raised to 40 is a Pidgeot). Stone and happiness evolutions count from level 30, a baby's (Pichu, Cleffa, Igglybuff, Togepi) from 15 and trade evolutions from 37, never sooner than ten levels after the stage before (a Golbat becomes a Crobat at 32). Species with several evolutions take a fixed one: Gloom a Vileplume, Poliwhirl a Poliwrath, Eevee one of its five, always the same for the same trainer; Slowpoke becomes a Slowbro and Tyrogue goes by its stats. Never with an Everstone, and Red's and the Pokefans' Pikachu stay Pikachu.
+- **WILD SCALING ON** (OFF by default): wild Pokemon follow your level too. Each table (a route's grass or cave for the time of day, its water, a rod's list, a Headbutt tree's lists, a Rock Smash rock's list) goes up so that its highest level is ten below yours, every slot by the same amount, never down, never above 100. A wild Pokemon learns the moves of its new level, as Crystal builds any wild Pokemon.
+- **Wild evolutions.** With a raise, a rare slot evolves at its new level, by the trainers' rules (a map always gives the same evolution of a species with several): grass and cave slots 4 to 7, the third water slot, the last entry of a rod's, a tree's or a rock's list. Every other slot evolves the same way but ten levels later, so first stages still turn up in the middle of the game: on Route 29 at your level 50, Pidgey come as Pidgeotto at 39 and 40, the rare Hoppip as Jumpluff.
+- The Bug-Catching Contest's bugs go up from the top of the park's ranges and never evolve. The scripted battles go up to ten below your level, never evolved: the Rocket Hideout's Voltorb, Geodude, Koffing and Electrode, the Lake of Rage's red Gyarados, Sudowoodo, Union Cave's Lapras, Vermilion's Snorlax, Suicune, Ho-Oh, Lugia and Celebi. The catching tutorial, Raikou and Entei, and gift Pokemon keep Crystal's levels.
+- A Pokemon the game gave its own moves keeps them, evolved or not; any other learns the moves of its new species at its new level, as Crystal builds a trainer's team.
 - Your rival's first battle, in Cherrygrove, keeps Crystal's levels. The Battle Tower is left alone.
 - Nothing is stored: each team is worked out when the battle starts, so a changed option counts from the next battle, with no restart.
 
@@ -23,9 +27,10 @@ Level scaling for the original Pokemon Crystal: the leaders', the rival's and, i
     if scaling then
       local level = scaling.exports.reference()  -- the player's level, as the options read it
       local mode = scaling.exports.mode()        -- "off", "bosses" or "all"
+      local wild = scaling.exports.wild()        -- WILD SCALING on or off
     end
 
-A raised Pokemon carries `gleamingRaisedFrom`, the level Crystal gave it. The mod wraps `trainer.party` at the default priority.
+A raised Pokemon carries `gleamingRaisedFrom`, the level Crystal gave it, and an evolved one `gleamingEvolvedFrom`, the species Crystal gave it. The mod wraps `trainer.party`, `encounter.roll`, `encounter.fishing` and `script.command` (its `loadwildmon` rows) at the default priority, and two engine functions no hook reaches: `Encounter.treeSlot` (Headbutt) and `World:rockMonEncounter` (Rock Smash).
 
 ## Installing
 
@@ -35,7 +40,7 @@ From gen1recomp's mod manager, or download `gleaming_scaling-<version>.zip` from
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - Works alone. Beside Gleaming Moveset, a raised Pokemon learns Gleaming's lists when MOVESETS says so.
-- Other mods that rebuild trainers' teams through `trainer.party`: the one further in runs first; this mod raises whatever team it hands back.
+- Other mods that rebuild trainers' teams through `trainer.party`: the one further in runs first; this mod raises whatever team it hands back. The same for wild rolls: a mod that changes the species or level of an encounter further in is raised from what it hands back.
 
 ## License
 

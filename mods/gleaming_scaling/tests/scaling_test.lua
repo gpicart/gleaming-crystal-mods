@@ -1,5 +1,5 @@
--- Gleaming Scaling, PR 1 (docs/dev/ai-scaling-difficulty-plan.md): the
--- reference, the raise, the bosses, and the mod loaded by gen1recomp's own
+-- Gleaming Scaling, PRs 1 and 2 (docs/dev/ai-scaling-difficulty-plan.md):
+-- the reference, the raise, the bosses, evolving on the way, and the mod loaded by gen1recomp's own
 -- loader as if Crystal were running (tests/modkit), its `trainer.party`
 -- hook called through the engine's real hook chain.
 --
@@ -62,6 +62,70 @@ T.eq(Scaling.raiseOf(Scaling.ALL, false, 30, team), 16, "ALL: an ordinary traine
 T.eq(Scaling.raiseOf(Scaling.ALL, true, 30, team), 23, "ALL: a boss still to reference + 2")
 T.eq(Scaling.raiseOf(Scaling.BOSSES, true, 5, team), 0, "never down")
 
+-- ---------------------------------------------------------- evolving on the way
+
+-- Crystal's evolution rows, in the import's shape (RomExtractorGen2).
+local function L(level, into) return { method = "EVOLVE_LEVEL", level = level, into = into } end
+local function I(item, into) return { method = "EVOLVE_ITEM", item = item, into = into } end
+local function TR(into, item) return { method = "EVOLVE_TRADE", item = item, into = into } end
+local function H(into, time) return { method = "EVOLVE_HAPPINESS", time = time, into = into } end
+local function S(level, comparison, into)
+  return { method = "EVOLVE_STAT", level = level, comparison = comparison, into = into }
+end
+local dex = {
+  PIDGEY = { evolutions = { L(18, "PIDGEOTTO") } }, PIDGEOTTO = { evolutions = { L(36, "PIDGEOT") } }, PIDGEOT = {},
+  ZUBAT = { evolutions = { L(22, "GOLBAT") } }, GOLBAT = { evolutions = { H("CROBAT") } }, CROBAT = {},
+  GASTLY = { evolutions = { L(25, "HAUNTER") } }, HAUNTER = { evolutions = { TR("GENGAR") } }, GENGAR = {},
+  ONIX = { evolutions = { TR("STEELIX", "METAL_COAT") } }, STEELIX = {},
+  PICHU = { evolutions = { H("PIKACHU") } }, PIKACHU = { evolutions = { I("THUNDERSTONE", "RAICHU") } }, RAICHU = {},
+  ODDISH = { evolutions = { L(21, "GLOOM") } },
+  GLOOM = { evolutions = { I("LEAF_STONE", "VILEPLUME"), I("SUN_STONE", "BELLOSSOM") } },
+  VILEPLUME = {}, BELLOSSOM = {},
+  SLOWPOKE = { evolutions = { L(37, "SLOWBRO"), TR("SLOWKING", "KINGS_ROCK") } }, SLOWBRO = {}, SLOWKING = {},
+  EEVEE = { evolutions = { I("THUNDERSTONE", "JOLTEON"), I("WATER_STONE", "VAPOREON"), I("FIRE_STONE", "FLAREON"),
+    H("ESPEON", "MORNDAY"), H("UMBREON", "NITE") } },
+  JOLTEON = {}, VAPOREON = {}, FLAREON = {}, ESPEON = {}, UMBREON = {},
+  TYROGUE = { evolutions = { S(20, "ATK_GT_DEF", "HITMONLEE"), S(20, "ATK_LT_DEF", "HITMONCHAN"),
+    S(20, "ATK_EQ_DEF", "HITMONTOP") } },
+  HITMONLEE = {}, HITMONCHAN = {}, HITMONTOP = {},
+}
+local function ev(species, to, opts) return Scaling.evolve(dex, species, to, opts) end
+T.eq(ev("PIDGEY", 17), "PIDGEY", "a level row: not before its level")
+T.eq(ev("PIDGEY", 18), "PIDGEOTTO", "a level row: at its level")
+T.eq(ev("PIDGEY", 40), "PIDGEOT", "the whole chain at once")
+T.eq(ev("GOLBAT", 31), "GOLBAT", "happiness: ten levels after Golbat's own 22")
+T.eq(ev("ZUBAT", 32), "CROBAT", "and at 32 a Zubat is a Crobat")
+T.eq(ev("HAUNTER", 36), "HAUNTER", "a trade row: not before 37")
+T.eq(ev("GASTLY", 37), "GENGAR", "a trade row at 37")
+T.eq(ev("ONIX", 37), "STEELIX", "a trade with an item too")
+T.eq(ev("PICHU", 14), "PICHU", "a baby: not before 15")
+T.eq(ev("PICHU", 15), "PIKACHU", "a baby at 15")
+T.eq(ev("PICHU", 29), "PIKACHU", "Pikachu not before 30 (a stone, and 15 + 10)")
+T.eq(ev("PIKACHU", 30), "RAICHU", "a stone row at 30")
+T.eq(ev("ODDISH", 40), "VILEPLUME", "Gloom's fixed target: Vileplume (at 31)")
+T.eq(ev("ODDISH", 30), "GLOOM", "not before Gloom's 21 + 10")
+T.eq(ev("SLOWPOKE", 37), "SLOWBRO", "Slowpoke's level row comes before its trade")
+T.eq(ev("PIDGEY", 40, { item = "EVERSTONE" }), "PIDGEY", "never with an Everstone")
+T.eq(ev("PIKACHU", 80, { classId = "RED" }), "PIKACHU", "Red's Pikachu stays a Pikachu")
+T.eq(ev("PIKACHU", 40, { classId = "POKEFANM" }), "PIKACHU", "a Pokefan's too")
+T.eq(ev("PIKACHU", 40, { classId = "BLUE" }), "RAICHU", "any other Pikachu evolves")
+do
+  local seen = {}
+  for i = 0, 4 do seen[ev("EEVEE", 30, { seed = i })] = true end
+  local n = 0
+  for _ in pairs(seen) do n = n + 1 end
+  T.eq(n, 5, "Eevee: the five targets, one per seed")
+  local first = ev("EEVEE", 30, { seed = Scaling.trainerSeed("BEAUTY", "VICTORIA") })
+  T.eq(ev("EEVEE", 50, { seed = Scaling.trainerSeed("BEAUTY", "VICTORIA") }), first,
+    "the same trainer, the same Eeveelution")
+  T.eq(ev("EEVEE", 29, { seed = 0 }), "EEVEE", "not before 30")
+end
+local function stats(a, d) return { stats = function() return { attack = a, defense = d } end } end
+T.eq(ev("TYROGUE", 20, stats(30, 20)), "HITMONLEE", "Tyrogue by its stats: Attack above")
+T.eq(ev("TYROGUE", 20, stats(20, 30)), "HITMONCHAN", "Attack below")
+T.eq(ev("TYROGUE", 20, stats(25, 25)), "HITMONTOP", "equal")
+T.eq(ev("TYROGUE", 19, stats(30, 20)), "TYROGUE", "not before 20")
+
 -- ---------------------------------------------------------- the mod
 
 -- Crystal's records the hook reads, in the import's shape.
@@ -74,17 +138,21 @@ local function crystalData()
   end
   for _, id in ipairs({ "TACKLE", "SAND_ATTACK", "GUST", "QUICK_ATTACK", "WHIRLWIND", "WING_ATTACK",
     "MUD_SLAP", "ROOST_STAND_IN" }) do move(id) end
-  local function species(id, levelMoves)
+  local function species(id, levelMoves, evolutions)
     local rows = {}
     for i, r in ipairs(levelMoves) do rows[i] = { level = r[1], move = r[2] } end
     data.pokemon[id] = { id = id, name = id, types = { "NORMAL", "FLYING" }, growthRate = "MEDIUM_SLOW",
       baseStats = { hp = 40, attack = 45, defense = 40, speed = 56, specialAttack = 35, specialDefense = 35 },
-      levelMoves = rows }
+      levelMoves = rows, evolutions = evolutions or {} }
   end
   species("PIDGEY", { { 1, "TACKLE" }, { 5, "SAND_ATTACK" }, { 9, "GUST" }, { 15, "QUICK_ATTACK" },
-    { 21, "WHIRLWIND" }, { 29, "WING_ATTACK" } })
+    { 21, "WHIRLWIND" }, { 29, "WING_ATTACK" } }, { L(18, "PIDGEOTTO") })
   species("PIDGEOTTO", { { 1, "TACKLE" }, { 5, "SAND_ATTACK" }, { 9, "GUST" }, { 15, "QUICK_ATTACK" },
-    { 23, "WHIRLWIND" }, { 33, "WING_ATTACK" } })
+    { 23, "WHIRLWIND" }, { 33, "WING_ATTACK" } }, { L(36, "PIDGEOT") })
+  species("PIDGEOT", { { 1, "TACKLE" }, { 5, "SAND_ATTACK" }, { 9, "GUST" }, { 15, "QUICK_ATTACK" },
+    { 23, "WHIRLWIND" }, { 33, "WING_ATTACK" }, { 44, "MUD_SLAP" } })
+  species("PIKACHU", { { 1, "QUICK_ATTACK" } }, { I("THUNDERSTONE", "RAICHU") })
+  species("RAICHU", { { 1, "QUICK_ATTACK" } })
   data.trainers = { classes = {
     FALKNER = { index = 1, name = "FALKNER", trainers = {
       { id = "FALKNER1", name = "FALKNER", party = {
@@ -92,6 +160,10 @@ local function crystalData()
         { species = "PIDGEOTTO", level = 9, moves = { "TACKLE", "MUD_SLAP", "GUST" } } } } } },
     YOUNGSTER = { index = 2, name = "YOUNGSTER", trainers = {
       { id = "JOEY1", name = "JOEY", party = { { species = "PIDGEY", level = 4 } } } } },
+    RED = { index = 4, name = "RED", trainers = {
+      { id = "RED1", name = "RED", party = { { species = "PIKACHU", level = 30 } } } } },
+    BIRD_KEEPER = { index = 5, name = "BIRD KEEPER", trainers = {
+      { id = "ROD", name = "ROD", party = { { species = "PIDGEY", level = 7, item = "EVERSTONE" } } } } },
     RIVAL1 = { index = 3, name = "RIVAL", trainers = {
       { id = "RIVAL1_1_CHIKORITA", name = "?", party = { { species = "PIDGEY", level = 5 } } },
       { id = "RIVAL1_2_CHIKORITA", name = "?", party = { { species = "PIDGEY", level = 12 } } } } },
@@ -140,6 +212,12 @@ run.loader.events:emit("game.ready", { game = { data = data, save = save } })
 save.party = { Mon.new(data, "PIDGEY", 30), Mon.new(data, "PIDGEY", 30), Mon.new(data, "PIDGEY", 30) }
 local falkner = battle("FALKNER", "FALKNER1")
 T.eq(levels(falkner), "30,32", "BOSSES: Falkner's team up by 23, to reference + 2")
+T.eq(falkner[1].species, "PIDGEOTTO", "his Pidgey 7 raised to 30 evolved on the way")
+T.eq(falkner[1].name, "PIDGEOTTO", "and goes by its new name")
+T.eq(falkner[1].gleamingEvolvedFrom, "PIDGEY", "the species it had is kept on the Pokemon")
+T.eq(falkner[2].species, "PIDGEOTTO", "his Pidgeotto 9 at 32 stays one (Pidgeot at 36)")
+T.eq(falkner[2].gleamingEvolvedFrom, nil, "and carries no gleamingEvolvedFrom")
+T.eq(moveIds(falkner[1]), "TACKLE,MUD_SLAP", "an evolved row with its own moves keeps them")
 T.eq(moveIds(falkner[2]), "TACKLE,MUD_SLAP,GUST", "a row with its own moves keeps them")
 T.eq(falkner[2].hp, falkner[2].maxHp, "at full health")
 local want = Mon.stats(data.pokemon.PIDGEOTTO.baseStats, falkner[2].dvs, 32, falkner[2].statExp)
@@ -155,8 +233,14 @@ T.eq(levels(battle("RIVAL1", "RIVAL1_2_CHIKORITA")), "32", "his second goes up")
 setOption("levelScaling", Scaling.ALL)
 local joey = battle("YOUNGSTER", "JOEY1")
 T.eq(levels(joey), "25", "ALL: Joey's Pidgey to reference - 5")
+T.eq(joey[1].species, "PIDGEOTTO", "and evolved")
 T.eq(moveIds(joey[1]), "SAND_ATTACK,GUST,QUICK_ATTACK,WHIRLWIND",
-  "a row without moves takes its new level's (Whirlwind at 21)")
+  "a row without moves takes its new species' moves at its new level (Whirlwind at 23)")
+do
+  local rod = battle("BIRD_KEEPER", "ROD")
+  T.eq(levels(rod), "25", "ALL: Rod's Pidgey goes up")
+  T.eq(rod[1].species, "PIDGEY", "but holds an Everstone: no evolution")
+end
 T.eq(levels(battle("RIVAL1", "RIVAL1_1_CHIKORITA")), "5", "ALL: the rival's first battle still stays")
 
 setOption("levelScaling", Scaling.OFF)
@@ -169,9 +253,21 @@ setOption("scaleFrom", Scaling.BOXES)
 T.eq(exports.reference(), 40, "SCALE FROM PARTY+BOX: the reference reads the boxes (60, 30, 30)")
 T.eq(levels(battle("FALKNER", "FALKNER1")), "40,42", "and Falkner follows it")
 
+do
+  local red = battle("RED", "RED1")
+  T.eq(levels(red), "42", "Red goes up")
+  T.eq(red[1].species, "PIKACHU", "and his Pikachu stays a Pikachu")
+end
+
 save.party = { Mon.new(data, "PIDGEOTTO", 99), Mon.new(data, "PIDGEOTTO", 100), Mon.new(data, "PIDGEOTTO", 100) }
 save.boxes = {}
-T.eq(levels(battle("FALKNER", "FALKNER1")), "99,100", "never above 100 (a raise of 92)")
+do
+  local top = battle("FALKNER", "FALKNER1")
+  T.eq(levels(top), "99,100", "never above 100 (a raise of 92)")
+  T.eq(top[1].species .. "," .. top[2].species, "PIDGEOT,PIDGEOT", "and both reach Pidgeot")
+  local pidgeot = Mon.stats(data.pokemon.PIDGEOT.baseStats, top[1].dvs, 99, top[1].statExp)
+  T.eq(top[1].stats.attack, pidgeot.attack, "with Pidgeot's stats")
+end
 
 -- A team built outside the trainer table (the Battle Tower's) names no
 -- member there: left alone.

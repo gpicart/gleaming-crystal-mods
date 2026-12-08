@@ -13,7 +13,9 @@ package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
 local T = require("tests.modkit")
 local Mon = require("src.battle.gen2.Mon")
 local Protocol = require("src.link.Protocol")
+local Battle = require("src.battle.gen2.Battle")
 local Evs = require("mods.gleaming_evs.src.Evs")
+local Yields = require("mods.gleaming_evs.src.Yields")
 
 local MOD = "mods/gleaming_evs"
 
@@ -206,6 +208,131 @@ do
   T.eq(far.stats.specialAttack, lopsided.stats.specialAttack, "the stronger special stat arrives as it is")
   T.eq(far.stats.specialDefense, lopsided.stats.specialAttack,
     "the other one arrives as strong as it (one Special word): the known limit")
+end
+
+-- ---------------------------------------------------------- yields (PR 2)
+
+do
+  local n, bad = 0, {}
+  for species, y in pairs(Yields.BY_SPECIES) do
+    n = n + 1
+    local sum = 0
+    for key, v in pairs(y) do
+      if Evs.zero()[key] == nil then bad[#bad + 1] = species .. "." .. key end
+      sum = sum + v
+    end
+    if sum < 1 or sum > 3 then bad[#bad + 1] = species .. "=" .. sum end
+  end
+  T.eq(n, 251, "a yield for each of Crystal's 251 species")
+  T.eq(table.concat(bad, " "), "", "every yield is 1 to 3 EVs, in the six stats")
+  T.eq(Yields.of("PIKACHU").speed, 2, "Pikachu gives 2 Speed")
+  T.eq(Yields.of("CHANSEY").hp, 2, "Chansey gives 2 HP")
+  T.eq(Yields.of("TYRANITAR").attack, 3, "Tyranitar gives 3 Attack")
+  T.eq(Yields.of("UNOWN").attack .. "," .. Yields.of("UNOWN").specialAttack, "1,1", "Unown gives Attack and Sp. Atk")
+  T.eq(next(Yields.of("TESTMON")), nil, "a species it does not know gives nothing")
+  T.eq(exports.yield("GEODUDE").defense, 1, "yield, exported")
+end
+
+do
+  local e = evs(250, 0, 0, 0, 0, 0)
+  local g = Evs.add(e, { hp = 3 }, 1)
+  T.eq(e.hp .. "," .. g.hp, "252,2", "add: a stat stops at 252")
+  local full = evs(252, 252, 0, 0, 0, 5)
+  local g2 = Evs.add(full, { defense = 2, specialDefense = 2 }, 2)
+  T.eq(full.defense .. "," .. full.specialDefense .. "," .. Evs.total(full), "1,5,510",
+    "add: the whole stops at 510, the earlier stat first")
+  T.eq(g2.defense .. "," .. g2.specialDefense, "1,0", "add: the gains as given")
+  local p = evs(0, 0, 0, 0, 0, 0)
+  Evs.add(p, { speed = 2 }, 2)
+  T.eq(p.speed, 4, "add: Pokerus doubles")
+end
+
+-- A battle: the engine's own awardExperience and experience passes.
+data.pokemon.GEODUDE = { id = "GEODUDE", name = "GEODUDE", types = { "ROCK", "GROUND" },
+  growthRate = "MEDIUM_SLOW", dex = 74, baseExp = 86,
+  baseStats = { hp = 40, attack = 80, defense = 100, speed = 20, specialAttack = 30, specialDefense = 30 } }
+data.pokemon.SNORLAX = { id = "SNORLAX", name = "SNORLAX", types = { "NORMAL", "NORMAL" },
+  growthRate = "SLOW", dex = 143, baseExp = 154,
+  baseStats = { hp = 160, attack = 110, defense = 65, speed = 30, specialAttack = 65, specialDefense = 110 } }
+
+local function fighter(level, statExp)
+  local mon = Mon.new(data, "TESTMON", level, { dvs = DVS })
+  if statExp then mon.statExp = statExp Mon.refreshStats(mon, data) end
+  mon.hp = mon.maxHp
+  mon.moves = { { id = "TACKLE", pp = 35, maxPp = 35 } }
+  return mon
+end
+local function battleAgainst(party, species, level)
+  local foe = Mon.new(data, species, level, { dvs = DVS })
+  foe.moves = { { id = "TACKLE", pp = 35, maxPp = 35 } }
+  local bt = Battle.new({ data = data, party = party, wild = foe, random = function() return 0 end })
+  -- No ROM: the lines the experience pass prints are not needed here.
+  bt.romText = function() return "" end
+  bt.romLine = function() return "" end
+  return bt, foe
+end
+
+do
+  local a = fighter(100, nil)          -- Crystal's five zeros: converted when it gains
+  local b = fighter(100, nil)          -- took part too
+  local c = fighter(100, nil)          -- benched, holds an Exp. Share
+  c.item = "EXP_SHARE"
+  local d = fighter(100, nil)          -- benched, holds nothing
+  local bt, foe = battleAgainst({ a, b, c, d }, "GEODUDE", 10)
+  bt.participants = { [1] = true, [2] = true }
+  bt:awardExperience(foe)
+  T.check(Evs.isEvs(a.statExp), "a Pokemon on Crystal's words gains as EVs")
+  T.eq(a.statExp.defense .. "," .. b.statExp.defense, "1,1", "each participant gets the whole yield (no split)")
+  T.eq(c.statExp.defense, 1, "an Exp. Share holder gets the whole yield too (no halving)")
+  T.check(not Evs.isEvs(d.statExp) or Evs.total(d.statExp) == 0, "a Pokemon that did nothing gets nothing")
+  T.eq(Evs.total(a.statExp), 1, "only Geodude's stat: no base stats as stat experience")
+
+  -- A participant holding an Exp. Share is paid once, not twice as in Crystal.
+  a.item = "EXP_SHARE"
+  bt.participants = { [1] = true }
+  bt:awardExperience(foe)
+  T.eq(a.statExp.defense, 2, "a participant holding an Exp. Share is paid once")
+
+  -- Pokerus doubles.
+  b.pokerus = 0x14
+  bt.participants = { [2] = true }
+  local before = b.statExp.defense
+  bt:awardExperience(foe)
+  T.eq(b.statExp.defense - before, 2, "Pokerus doubles the yield")
+end
+
+do
+  -- A level 100 Pokemon grows when the battle ends, its HP rising by what its maximum rose.
+  local a = fighter(100, Evs.zero())
+  local maxBefore = a.maxHp
+  a.hp = a.maxHp - 10
+  local bt, foe = battleAgainst({ a }, "SNORLAX", 10)
+  bt.participants = { [1] = true }
+  for _ = 1, 6 do bt:awardExperience(foe) end
+  T.eq(a.statExp.hp, 12, "six Snorlax (2 HP each): 12 HP EVs")
+  T.eq(a.maxHp, maxBefore, "(the stats wait for the battle's end)")
+  bt:endBattle("win")
+  T.eq(a.maxHp, Mon.stats(base, DVS, 100, evs(12, 0, 0, 0, 0, 0)).hp, "at the end the stats are worked out again")
+  T.eq(a.maxHp - maxBefore, 3, "(12 EVs, 3 HP at level 100)")
+  T.eq(a.hp, a.maxHp - 10, "the current HP rose by what the maximum rose")
+end
+
+do
+  -- A full spread gains nothing; a link battle and the Battle Tower give nothing.
+  local a = fighter(50, evs(252, 252, 6, 0, 0, 0))
+  local bt, foe = battleAgainst({ a }, "SNORLAX", 10)
+  bt.participants = { [1] = true }
+  bt:awardExperience(foe)
+  T.eq(Evs.total(a.statExp), 510, "at 510 a battle gives nothing more")
+  local b = fighter(50, Evs.zero())
+  local bt2, foe2 = battleAgainst({ b }, "SNORLAX", 10)
+  bt2.participants = { [1] = true }
+  bt2.inBattleTowerBattle = true
+  bt2:awardExperience(foe2)
+  bt2.inBattleTowerBattle = nil
+  bt2.linkBattle = true
+  bt2:awardExperience(foe2)
+  T.eq(Evs.total(b.statExp), 0, "the Battle Tower and a link battle give no EVs")
 end
 
 run.release()
