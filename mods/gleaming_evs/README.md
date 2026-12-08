@@ -4,12 +4,15 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern effort values (EVs) for the original Pokemon Crystal: 252 a stat and 510 in all, in place of Crystal's stat experience, with Special Attack and Special Defense trained apart.
 
-**In progress.** The plan is [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests). EVs are in the stats formula, the Pokemon you already have are converted, a defeated Pokemon gives its EVs, the vitamins and Zinc give theirs, and FRESH MOCHI clears them. The stats screen comes next.
+> **On its own, this mod makes your team weaker than in Crystal.** Crystal lets every Pokemon max all its stats with stat experience, and every battle trains all of them at once. Here a Pokemon maxes two stats at most (510 EVs in all), and a battle gives only 1 to 3 EVs, so training takes far longer. Crystal's trainers do not change to make up for it. The mod is made to go with a harder game (the coming Gleaming Difficulty needs it, so that your team and the bosses follow the same 510 rule); install it alone only if you want the later games' rules and accept the weaker team.
+
+The plan was [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests).
 
 ## What changes, said plainly
 
 - **The ceiling of one stat does not move.** 252 EVs add 63 points to a stat at level 100, exactly what maxed stat experience adds in Crystal.
-- **There is a total.** Crystal lets a Pokemon max all its stats; here it maxes two, with 6 left over. A Pokemon trained everywhere is weaker than Crystal's; one trained on purpose is as strong as ever where it matters.
+- **There is a total.** Crystal lets a Pokemon max all its stats; here it maxes two, with 6 left over. A Pokemon trained everywhere is weaker than Crystal's; one trained on purpose is as strong as ever in its two stats, and weaker in the other four.
+- **Training is slower.** Crystal's stat experience gives a defeated Pokemon's whole base stats to every stat; here it gives the later games' 1 to 3 EVs in one or two stats. Without vitamins, a Pokemon needs some 250 battles to reach 510.
 - **Special Attack and Special Defense are trained apart.** Crystal's one Special DV still feeds both.
 - **DVs are not touched**: shininess, gender, Hidden Power and Unown's letter stay Crystal's.
 
@@ -66,6 +69,10 @@ Crystal's link sends five stat experience words, with one Special. A Pokemon tha
 `legal` keeps the stats listed in its second argument before the rest, then HP, Attack, Defense, Speed, Special Attack, Special Defense. `get` converts a Pokemon still on Crystal's stat experience first. A Pokemon's EVs are its `statExp` table with those six keys and no `special`: a table with `special` is Crystal's stat experience and keeps Crystal's formula, so a mod can give an enemy EVs by setting the six keys.
 
 The mod wraps four engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Mon.gainStatExp` and `Battle:awardExperience` (what a defeated Pokemon gives, once per defeated Pokemon), and `Protocol.packMon2` (what leaves for a link battle or a trade). A mod that pays experience through the `battle.exp_award` hook pays EVs the same way. The six vitamins' uses and FRESH MOCHI's are written over Crystal's in the engine's `item_effects` table when the game is ready. The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
+
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an EVs tab: **Party EVs** opens each Pokemon's six EVs (set one, max a spread of two stats, clear them) and **Fight a yield** lists, a tab a stat, the species that give it and fights one at level 2, the party keeping what it earned. The party editor's "Stat exp" row becomes "EVs" and opens the same page.
 
 ## Installing
 

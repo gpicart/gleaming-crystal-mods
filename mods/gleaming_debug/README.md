@@ -51,6 +51,7 @@ A mod that wants its own debug rows keeps them in its own folder (`src/Debug.lua
 | `number{ title, label, min, max, value, onSet }` | Opens a number page: up and down one, left and right ten; `onSet(value, ctx)` on A. |
 | `battle{ wild = { species, level, moves, shiny } }` or `battle{ trainer = { class, member } }` | A test battle from where the player stands, as the Battle page starts it: the menus close, a loss does not black out, the world is put back after it. `moves` is a list of move ids (default: the level-up ones); `class` is the class id (`"FALKNER"`) or its number. `keepParty = true` leaves the party and bag as the battle does; `onOver(outcome)` runs after it ("win" or "lose"). Answers true, or nil and why. |
 | `touch()` | Marks the save as changed by debug: the backup, once a session. Call it before changing the save. |
+| `monRow{ replaces, label, value, action }` | A row of the party editor's Pokemon page in place of the menu's own one named `replaces`, for a mod that changes what it edits (Gleaming EVs gives "EVs" for "Stat exp"). `value(mon, ctx)` and `action(mon, ctx)` get the Pokemon. |
 
 The context `ctx` an action gets: `ctx.game`, `ctx.list` (the page), `ctx.say(text)` (the page's footer for a moment) and `ctx.touch()`. A row that fails says so on the footer; the menu stays open. `list` and `number` work while the menu is open.
 
