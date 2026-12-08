@@ -6,7 +6,7 @@
 #
 #   tools/ai_report.sh [--ai crystal,improved,sharp] [--seed N] [--only CLASS]
 #                      [--mods "gleaming_ai ..."] [--player TEAM]
-#                      [--policy attack|setup]
+#                      [--policy attack|setup|human]
 #                      [--out FILE.tsv] [--base BEFORE.tsv]
 #                      [--report-only FILE.tsv]
 #
@@ -17,7 +17,8 @@
 #                gleaming_ai alone, so Crystal's own moves and data)
 # --player       a fixed player team (AUDIT_PLAYER, see tools/ai_audit.lua)
 # --policy       how the player plays (AUDIT_POLICY): attack (default) or
-#                setup (raises Attack, Sp. Atk or Speed first)
+#                setup (raises Attack, Sp. Atk or Speed first) or human
+#                (switches, heals, puts to sleep, sets up: its own team)
 # --out          where the TSV goes (default /tmp/ai_report.tsv)
 # --base         a TSV from an earlier run: every number reads before -> after
 # --report-only  skip the run, report FILE.tsv
@@ -37,7 +38,7 @@ while [ $# -gt 0 ]; do
     --out) OUT="$2"; shift 2 ;;
     --base) BASE="$2"; shift 2 ;;
     --report-only) OUT="$2"; RUN=0; shift 2 ;;
-    -h|--help) sed -n 2,26p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,27p "$0"; exit 0 ;;
     *) echo "ai_report: unknown option $1" >&2; exit 2 ;;
   esac
 done

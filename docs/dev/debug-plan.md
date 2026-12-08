@@ -10,7 +10,7 @@ for while it was open): the party and the bag; pull request 3 took the rest
 of 2, copying a trainer's team, with the battles and the switches. Pull
 request 4, the mods' own rows: `gleaming_split`'s and `gleaming_moveset`'s
 coded. Mods to come add theirs in their own plans (`gleaming_scaling`'s:
-its PR 4).
+its PR 4; `gleaming_ai`'s: its PR 5).
 
 ## Decisions taken in the brainstorm
 

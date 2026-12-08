@@ -28,7 +28,10 @@
 --                 move) or "setup" (a move that raises its own Attack, Sp.
 --                 Atk or Speed while that stage is under +6 and its HP is
 --                 above half, then its strongest move): the set-up race
---                 SHARP answers (gleaming_ai PR 4)
+--                 SHARP answers (gleaming_ai PR 4), or "human" (PR 5):
+--                 a player that switches, heals, puts to sleep and sets
+--                 up, with its own team (HUMAN_TEAMS) unless AUDIT_PLAYER
+--                 names one; see humanAct below
 --   DRIVER_SEED   the battles' random stream (default 1)
 local Mon = require("src.battle.gen2.Mon")
 local Battle = require("src.battle.gen2.Battle")
@@ -43,6 +46,38 @@ local TIERS = {
   { 35, { "QUILAVA", "PIDGEOTTO", "GRAVELER", "FLAAFFY", "WEEPINBELL", "POLIWHIRL" } },
   { 999, { "TYPHLOSION", "PIDGEOT", "GOLEM", "AMPHAROS", "VICTREEBEL", "POLIWRATH" } },
 }
+-- The human player's teams by the same tiers (--policy human): the stock
+-- species, with moves a player picks for them, a sleep or paralysis move,
+-- a set-up move and coverage on each team.
+local HUMAN_TEAMS = {
+  { 17, {
+    "CYNDAQUIL:EMBER,QUICK_ATTACK,SMOKESCREEN,TACKLE",
+    "PIDGEY:GUST,QUICK_ATTACK,SAND_ATTACK,TACKLE",
+    "GEODUDE:ROCK_THROW,MAGNITUDE,DEFENSE_CURL,TACKLE",
+    "MAREEP:THUNDERSHOCK,THUNDER_WAVE,TACKLE,GROWL",
+    "BELLSPROUT:VINE_WHIP,SLEEP_POWDER,GROWTH,WRAP",
+    "POLIWAG:WATER_GUN,HYPNOSIS,BUBBLE,POUND",
+  } },
+  { 35, {
+    "QUILAVA:FLAME_WHEEL,QUICK_ATTACK,SWIFT,SMOKESCREEN",
+    "PIDGEOTTO:WING_ATTACK,QUICK_ATTACK,STEEL_WING,SAND_ATTACK",
+    "GRAVELER:ROCK_SLIDE,MAGNITUDE,DEFENSE_CURL,ROLLOUT",
+    "FLAAFFY:THUNDERPUNCH,THUNDER_WAVE,HEADBUTT,COTTON_SPORE",
+    "WEEPINBELL:RAZOR_LEAF,SLEEP_POWDER,GROWTH,SLUDGE_BOMB",
+    "POLIWHIRL:BUBBLEBEAM,HYPNOSIS,BELLY_DRUM,BODY_SLAM",
+  } },
+  { 999, {
+    "TYPHLOSION:FLAMETHROWER,THUNDERPUNCH,EARTHQUAKE,SWIFT",
+    "PIDGEOT:WING_ATTACK,RETURN,STEEL_WING,SAND_ATTACK",
+    "GOLEM:EARTHQUAKE,ROCK_SLIDE,CURSE,BODY_SLAM",
+    "AMPHAROS:THUNDERBOLT,THUNDER_WAVE,FIRE_PUNCH,IRON_TAIL",
+    "VICTREEBEL:RAZOR_LEAF,SLEEP_POWDER,SWORDS_DANCE,SLUDGE_BOMB",
+    "POLIWRATH:SURF,HYPNOSIS,BELLY_DRUM,SUBMISSION",
+  } },
+}
+-- The human player's potions per battle, by the same tiers.
+local HUMAN_POTIONS = { { 17, "POTION", 20 }, { 35, "SUPER_POTION", 50 }, { 999, "HYPER_POTION", 200 } }
+local HUMAN_HEALS = 2
 -- Crystal's leaders' aces, as top levels: the badges a player has when it
 -- meets a trainer of that level.
 local BADGES_BY_LEVEL = { { 9, 0 }, { 16, 1 }, { 20, 2 }, { 25, 3 }, { 30, 4 }, { 33, 5 }, { 36, 6 },
@@ -195,10 +230,31 @@ return function(game)
       m.moves[#m.moves + 1] = { id = id, pp = d and d.pp or 20, maxPp = d and d.pp or 20 }
     end
   end
+  local policy = os.getenv("AUDIT_POLICY")
+  if policy == nil or policy == "" then policy = "attack" end
   local fixed = os.getenv("AUDIT_PLAYER")
   if fixed == "" then fixed = nil end
+  local function tierOf(list, level)
+    for _, tier in ipairs(list) do if level <= tier[1] then return tier end end
+    return list[#list]
+  end
   local function playerTeam(level)
     local party = {}
+    if not fixed and policy == "human" then
+      local spec = table.concat(tierOf(HUMAN_TEAMS, level)[2], ";")
+      for entry in spec:gmatch("[^;]+") do
+        local sp, moves = entry:match("^([%w_]+):(.*)$")
+        local m = assert(Mon.new(data, sp, level), "no species " .. sp)
+        local ids = {}
+        for id in moves:gmatch("[%w_]+") do
+          assert(data.moves[id], "HUMAN_TEAMS: no move " .. id)
+          ids[#ids + 1] = id
+        end
+        withMoves(m, ids)
+        party[#party + 1] = m
+      end
+      return party
+    end
     if fixed then
       for entry in fixed:gmatch("[^;]+") do
         local sp, at, moves = entry:match("^%s*([%w_]+)@?(%d*)%s*:?%s*(.*)$")
@@ -265,8 +321,6 @@ return function(game)
     })
     return ok and tonumber(d) or 0
   end
-  local policy = os.getenv("AUDIT_POLICY")
-  if policy == nil or policy == "" then policy = "attack" end
   local RAISES = {
     EFFECT_ATTACK_UP = "attack", EFFECT_ATTACK_UP_2 = "attack",
     EFFECT_SP_ATK_UP = "specialAttack", EFFECT_SP_ATK_UP_2 = "specialAttack",
@@ -292,6 +346,121 @@ return function(game)
     return bestId or (b.player.moves[1] and b.player.moves[1].id)
   end
 
+  -- ------------------------------------------------ the human player
+  -- What a player who knows the game does (--policy human), reading only
+  -- what a player sees: the trainer's Pokemon, its types, its HP and
+  -- status, and the moves it has used.  In this order, each turn:
+  --   1. a potion (HUMAN_HEALS per battle) at a third of HP or less;
+  --   2. a switch, at most twice against the same trainer Pokemon and not
+  --      two turns running, when the Pokemon out sleeps (more than one
+  --      turn left is not known: any sleep), or when a type of the
+  --      trainer's Pokemon hits it super effectively and a bench Pokemon
+  --      above half HP takes both types at neutral or better;
+  --   3. a sleep or paralysis move, once per trainer Pokemon with no status
+  --      and above half HP, when its type does not refuse it;
+  --   4. a set-up move (Attack, Sp. Atk, Speed, Curse, Belly Drum) to +2,
+  --      above two thirds of HP;
+  --   5. its strongest attack.
+  -- After a faint it sends the Pokemon that hits the trainer's hardest.
+  local SLEEPS = { EFFECT_SLEEP = true }
+  local PARALYZES = { EFFECT_PARALYZE = true }
+  local HUMAN_RAISES = { EFFECT_CURSE = "attack", EFFECT_BELLY_DRUM = "attack" }
+  for k, v in pairs(RAISES) do HUMAN_RAISES[k] = v end
+  local function typesOf(b, mon)
+    if mon == b.player or mon == b.enemy then return b:battlerTypes(mon) end
+    local def = b:speciesDef(mon)
+    return (def and def.types) or mon.types or {}
+  end
+  local function worstAgainst(b, mon, fromTypes)
+    local worst = 0
+    for _, t in ipairs(fromTypes) do
+      worst = math.max(worst, Damage.typeMultiplier(t, typesOf(b, mon), chart.matchups) or 10)
+    end
+    return worst
+  end
+  local function bestDamageFrom(b, mon)
+    local best = 0
+    for _, mv in ipairs(mon.moves or {}) do
+      if (mv.pp or 0) > 0 then
+        local def = b:moveDef(mv.id)
+        if def and (def.power or 0) > 0 then
+          local mult = Damage.typeMultiplier(def.type, typesOf(b, b.enemy), chart.matchups) or 10
+          local d = def.power * mult
+          for _, t in ipairs(typesOf(b, mon)) do if t == def.type then d = d * 1.5 end end
+          if d > best then best = d end
+        end
+      end
+    end
+    return best
+  end
+  -- The bench Pokemon to send in: above `minShare` of its HP, taking the
+  -- trainer's types at `maxTaken` or better, hitting hardest.
+  local function humanBench(b, minShare, maxTaken)
+    local pick, pickD
+    for i, m in ipairs(b.party) do
+      if m ~= b.player and (m.hp or 0) > 0 and not m.isEgg and (m.hp or 0) > maxHp(m) * minShare
+          and worstAgainst(b, m, typesOf(b, b.enemy)) <= maxTaken then
+        local d = bestDamageFrom(b, m)
+        if not pickD or d > pickD then pick, pickD = i, d end
+      end
+    end
+    return pick
+  end
+  local function humanAct(b, st)
+    local p, e = b.player, b.enemy
+    local pv = b:volatile(p)
+    local locked = pv.chargeMove or pv.recharge or pv.rampageMove or pv.rolloutLock or pv.bideTurns
+      or (b.forcedMove and b:forcedMove(p))
+    if locked then return { kind = "move", move = playerPick(b) } end
+    -- 1. a potion
+    if st.heals > 0 and (p.hp or 0) * 3 <= maxHp(p) then
+      st.heals = st.heals - 1
+      p.hp = math.min(maxHp(p), (p.hp or 0) + st.potion[3])
+      return { kind = "item", item = st.potion[2] }
+    end
+    -- 2. a switch
+    local n = st.switchesVs[e] or 0
+    if n < 2 and st.lastSwitch ~= st.turn and not (b.trapped and b:trapped(p)) then
+      local index
+      if p.status == "sleep" then
+        index = humanBench(b, 0.5, 10)
+      elseif worstAgainst(b, p, typesOf(b, e)) > 10 then
+        index = humanBench(b, 0.5, 10)
+      end
+      if index then
+        st.switchesVs[e] = n + 1
+        st.lastSwitch = st.turn + 1
+        return { kind = "switch", index = index }
+      end
+    end
+    -- 3. sleep or paralysis
+    if not e.status and (e.hp or 0) * 2 > maxHp(e) and not st.statused[e] then
+      for _, mv in ipairs(p.moves or {}) do
+        local def = (mv.pp or 0) > 0 and b:moveDef(mv.id)
+        if def and (SLEEPS[def.effect] or PARALYZES[def.effect])
+            and Damage.typeMultiplier(def.type, typesOf(b, e), chart.matchups) ~= 0
+            and not (PARALYZES[def.effect] and def.type == "ELECTRIC"
+              and worstAgainst(b, e, { "ELECTRIC" }) == 0) then
+          st.statused[e] = true
+          return { kind = "move", move = mv.id }
+        end
+      end
+    end
+    -- 4. a set-up move
+    if (p.hp or 0) * 3 > maxHp(p) * 2 then
+      for _, mv in ipairs(p.moves or {}) do
+        local def = (mv.pp or 0) > 0 and b:moveDef(mv.id)
+        local stat = def and HUMAN_RAISES[def.effect]
+        if stat and ((b.stages.player or {})[stat] or 0) < 2 then return { kind = "move", move = mv.id } end
+      end
+    end
+    -- 5. the strongest attack
+    return { kind = "move", move = playerPick(b) }
+  end
+  local function humanReplacement(b)
+    return humanBench(b, 0, 40) or Battle.firstHealthy(b.party)
+  end
+
   local out = assert(io.open(os.getenv("AUDIT_OUT") or "/tmp/ai_report.tsv", "w"))
   local function row(t)
     for i = 1, #t do t[i] = tostring(t[i] == nil and "" or t[i]) end
@@ -299,7 +468,8 @@ return function(game)
   end
   row({ "ai", "badges", "class", "member", "boss", "turn", "act", "eSpecies", "eLevel", "eHp", "eStatus", "eItem",
     "pSpecies", "pHp", "pStatus", "pAlive", "eAlive", "chosen", "effect", "power", "score", "tied", "scores",
-    "koMoves", "result", "eStages", "pStages", "weather", "flags", "eMoves", "pMove", "pTeam", "eTeam" })
+    "koMoves", "result", "eStages", "pStages", "weather", "flags", "eMoves", "pMove", "pTeam", "eTeam",
+    "pAct", "pBenchAsleep", "pSleptBefore", "fresh", "baited" })
 
   local battles, errors = 0, 0
   local function fight(level, classId, record)
@@ -318,9 +488,25 @@ return function(game)
     local boss = BOSSES[classId] and 1 or 0
     local member = tostring(record.id or record.member)
     local turn = 0
+    -- The human player's memory of this battle, and what the report reads
+    -- about the battle's past: the player's Pokemon put to sleep, the
+    -- trainer's replacement on its first turn, the Pokemon that made
+    -- Sucker Punch fail.
+    local st = { heals = HUMAN_HEALS, potion = tierOf(HUMAN_POTIONS, top), switchesVs = {}, statused = {} }
+    local sleptOnce, baited, fresh = {}, {}, false
     while not b.over and turn < MAX_TURNS do
       if aliveCount(b.party) == 0 or aliveCount(b.enemyParty) == 0 then break end
       turn = turn + 1
+      -- The human player's action first: a potion is applied before the
+      -- trainer chooses (as the game's bag does), so the snapshot reads
+      -- the healed HP.
+      local action
+      if policy == "human" then
+        st.turn = turn
+        action = humanAct(b, st)
+      else
+        action = { kind = "move", move = playerPick(b) }
+      end
       local e, p = b.enemy, b.player
       local em, kos = {}, {}
       for _, mv in ipairs(e.moves or {}) do
@@ -331,9 +517,19 @@ return function(game)
         eItem = e.item or "", pSpecies = p.species, pHp = pctHp(p), pStatus = p.status or "",
         pAlive = aliveCount(b.party), eAlive = aliveCount(b.enemyParty), eStages = stagesStr(b, "enemy"),
         pStages = stagesStr(b, "player"), weather = b.weather or "" }
+      -- The player's bench asleep (the sleep clause), and whether the one
+      -- out was asleep before and woke.
+      local benchAsleep = 0
+      for _, m in ipairs(b.party) do
+        if m ~= p and (m.hp or 0) > 0 and m.status == "sleep" then benchAsleep = benchAsleep + 1 end
+      end
+      local sleptBefore = (sleptOnce[p] and p.status ~= "sleep") and 1 or 0
+      local wasBaited = baited[p] and 1 or 0
+      local isFresh = fresh and 1 or 0
+      fresh = false
       last, acted, chosenMove, aiMissed, rollMissed = nil, nil, nil, false, false
-      local pMove = playerPick(b)
-      local okTurn, events = pcall(b.takeTurn, b, { kind = "move", move = pMove })
+      local pMove = action.kind == "move" and action.move or action.kind
+      local okTurn, events = pcall(b.takeTurn, b, action)
       if not okTurn then
         errors = errors + 1
         say("ERROR %s %s %s: %s", level, classId, member, tostring(events))
@@ -354,6 +550,9 @@ return function(game)
         end
       end
       if aiMissed then result.failed, result.aimiss = nil, true end
+      -- The trainer's Pokemon fell this turn (on a replacement's first turn:
+      -- the pick was a poor one).
+      if (e.hp or 0) <= 0 then result.fell = true end
       if rollMissed and result.failed and not result.immune then result.failed, result.missed = nil, true end
       local rs = {}
       for k in pairs(result) do rs[#rs + 1] = k end
@@ -381,16 +580,20 @@ return function(game)
       row({ level, badges, classId, member, boss, turn, act, snap.eSpecies, snap.eLevel, snap.eHp, snap.eStatus,
         snap.eItem, snap.pSpecies, snap.pHp, snap.pStatus, snap.pAlive, snap.eAlive, chosen, effect, power, score,
         tied, scores, table.concat(kos, ","), table.concat(rs, ","), snap.eStages, snap.pStages, snap.weather,
-        last and last.flags or "", table.concat(em, ","), pMove or "", #b.party, #b.enemyParty })
+        last and last.flags or "", table.concat(em, ","), pMove or "", #b.party, #b.enemyParty,
+        action.kind, benchAsleep, sleptBefore, isFresh, wasBaited })
+      for _, m in ipairs(b.party) do if m.status == "sleep" then sleptOnce[m] = true end end
+      if chosen == "SUCKER_PUNCH" and result.failed then baited[p] = true end
       if b.pendingSwitch and not b.over then
-        local idx = Battle.firstHealthy(b.party)
+        local idx = policy == "human" and humanReplacement(b) or Battle.firstHealthy(b.party)
         if not idx then break end
         pcall(b.forcedReplacement, b, "player", idx)
       end
+      if (e.hp or 0) <= 0 and b.enemy ~= e and (b.enemy.hp or 0) > 0 then fresh = true end
     end
     row({ level, badges, classId, member, boss, turn, "END", "", "", "", "", "", "", "", "",
       aliveCount(b.party), aliveCount(b.enemyParty), "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-      #b.party, #b.enemyParty })
+      #b.party, #b.enemyParty, "", "", "", "", "" })
   end
 
   local saved = { party = save.party, badges = save.player.badges, kanto = save.player.kantoBadges }
@@ -459,6 +662,12 @@ return function(game)
           table.sort(sp)
           say("stats %s: SHARP %s", level, table.concat(sp, ", "))
           for k in pairs(stats.sharp) do stats.sharp[k] = 0 end
+        end
+        if stats.replaced then
+          local rp = stats.replaced
+          say("stats %s: replacements after a faint: IMPROVED %d, SHARP %d, other than the engine's %d", level,
+            rp.improved or 0, rp.sharp or 0, rp.changed or 0)
+          rp.improved, rp.sharp, rp.changed = 0, 0, 0
         end
       end
     end

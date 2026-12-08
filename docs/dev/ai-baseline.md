@@ -13,7 +13,7 @@ The baseline for `gleaming_ai` ([plan](ai-scaling-difficulty-plan.md), PR 1): wh
 - **The player**: six Pokemon at the trainer's top level (Cyndaquil, Pidgey, Geodude, Mareep, Bellsprout and Poliwag, evolved by tier), with the moves Crystal gives them at that level and no stat experience. It always uses its strongest move and never switches or heals. Badges follow the trainer's level.
 - **One row per enemy decision**: what it did, the score each of its moves got, the knock-outs it had at the lowest roll, what its move did.
 
-The player is a punching bag on purpose: six Pokemon against teams of one to six. "AI wins" is low for that reason and is not the measure; the measure is what the AI chooses. A player that sets up came in PR 4 (`--policy setup`); one that switches and heals comes in PR 5.
+The player is a punching bag on purpose: six Pokemon against teams of one to six. "AI wins" is low for that reason and is not the measure; the measure is what the AI chooses. A player that sets up came in PR 4 (`--policy setup`); one that switches, heals, puts to sleep and sets up in PR 5 (`--policy human`).
 
 The report's lines:
 
@@ -137,7 +137,7 @@ SHARP only (`mods/gleaming_ai/src/Value.lua`, `Sharp.lua`, and SHARP's half of `
 - **Switching with a reason.** Crystal's switch goes ahead only to a Pokemon that keeps more than half its HP against the player's threat and takes it better than the one out; when Crystal's pick does not, the one that does, the least hurt first; with none, the trainer stays.
 - **Sucker Punch** (Gleaming Moveset's) is not used again against a Pokemon that made it fail, while another attack does damage.
 
-Deviations from the plan: the replacement after a faint is still Crystal's (the first able Pokemon in the party: gen1recomp has no hook for it, and a wrap of the engine's method is out of bounds); Agility and the other Speed boosts are never worth the turn by this count (moving first is worth a hit, not two).
+Deviations from the plan: the replacement after a faint is still Crystal's (the first able Pokemon in the party: gen1recomp has no hook for it; PR 5 wraps the engine's method); Agility and the other Speed boosts are never worth the turn by this count (moving first is worth a hit, not two).
 
 The simulator got a second player, `--policy setup` (`AUDIT_POLICY`): a fixed team that raises its Attack, Sp. Atk or Speed while above half HP and under +6, then attacks (Scizor and Marowak with Swords Dance, Venusaur with Growth, Dragonite with Agility). The report counts the enemy's decisions against a boosted player and how many answered it (a switch, a sleep, paralysis, Toxic, Leech Seed, Haze, Roar, Encore, Perish Song or a stat-down of the raised stat). A status move "in the set" now counts every free choice whose Pokemon knows it (SHARP's own picks record no scores of the other moves).
 
@@ -179,6 +179,55 @@ Set-up player, CRYSTAL / IMPROVED / SHARP:
 - The Self-Destructs and Explosions above half HP against the set-up player are PR 3's "cornered" rule: a boosted Pokemon knocks the trainer's out before it moves.
 - The two stalled battles are the stock player's: a Flaaffy or Weepinbell using Growl or a powder every turn, against a Steelix or an Onix whose attacks ran out of PP after Growl took its Attack to -6. SHARP's longer battles reach the 80 turns.
 - With Gleaming Split and Gleaming Moveset installed (seed 1, set-up player): coin flips 21.5% -> 4.1%, answers 163 -> 298, battles at +6 1337 -> 1162, AI wins 35 -> 47. Sucker Punch failed into a set-up move five times: four were its first use against that Pokemon, and the fifth was an Ariados whose only other attack, Poison Jab, cannot touch Scizor, so it stayed (the rule is in `tests/sharp_test.lua`).
+
+## PR 5: the human player and closing
+
+**The replacement after a faint** (IMPROVED and SHARP, `mods/gleaming_ai/src/Replace.lua`). gen1recomp sends the party's first able Pokemon and has no hook for the choice, so `Battle:forcedReplacement` is wrapped (`src/Patch.lua`, permission `engine_internals`, as the other mods of this repository do) and, on the enemy's side, handed another index:
+
+- IMPROVED: the bench Pokemon whose working attacks hit the player's Pokemon hardest by type, then the one that takes its types best (the pick PR 2 makes when nothing works); the party's order on a tie.
+- SHARP: by the damage race. Against a player at +2 or more, a Pokemon that takes the race over (PR 4's rule); otherwise one that wins it (knocks the player's out in fewer hits than it takes, or as many moving first), the quickest knock-out first; with none, the one the player's threat hurts least.
+- CRYSTAL, wild battles, the Battle Tower and link battles keep the engine's pick, and so does the replacement when both Pokemon fainted together (the trainer would be choosing after seeing the player's).
+
+**Gleaming Split's categories** are read through its `exports` (`src/Category.lua`) in the three rules that ask a move's kind: Counter and Mirror Coat against the player's last move, Swagger (only against a special attacker), Reflect and Light Screen. The damage itself already followed the split: `src/Hits.lua` goes through the `battle.damage` hook. Gleaming Moveset needed nothing new: its moves' damage goes through the same hook, their effects are Crystal's (Will-O-Wisp is `EFFECT_BURN`, the fangs and recoil moves are Crystal's hits) or are left to Crystal's scoring (Trick Room, Toxic Spikes, Hail, Trick), and Sucker Punch has had its own rule since PR 4.
+
+**Debug rows** (`src/Debug.lua`, `src/Log.lua`): with Gleaming Debug installed, an AI tab on its Mods page: Last battle (every decision of the last trainer battle, the turn, the Pokemon, what it did and the rules that decided it, read from the layers' counters before and after each call), What it did (the counters since the game started, a tab per layer) and Fight a boss. The same log is `exports.log()`. Driver: `mods/gleaming_ai/tests/drivers/debug.lua`.
+
+**The human player**, `--policy human` (`AUDIT_POLICY`): the stock species with moves a player picks (a sleep or paralysis move, a set-up move and coverage on each team, `HUMAN_TEAMS` in `tools/ai_audit.lua`), reading only what a player sees. Each turn: a potion at a third of HP or less (two per battle, by tier); a switch when its Pokemon sleeps or is weak to a type of the trainer's and a bench Pokemon above half HP takes both types at neutral or better (twice per trainer Pokemon at most, never two turns running); a sleep or paralysis move once per trainer Pokemon; a set-up move to +2 above two thirds of HP; else its strongest attack. After a faint it sends the Pokemon that hits hardest. The potion is applied before the trainer chooses, as the game's bag does. New report lines: the player's switches and potions, sleep moves while a benched Pokemon of the player's sleeps (the sleep clause) and into one that slept before, a replacement's first turn (how many fell on it), Sucker Punch used, failed and used again on the Pokemon that made it fail.
+
+Human player, CRYSTAL / IMPROVED / SHARP, PR 4 -> PR 5 (the mod of PR 4 measured with this simulator):
+
+| Measure | 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| Replacements that fell on their first turn (of ~715) | 117 / 97 -> 76 / 100 -> 73 | 119 / 103 -> 100 / 95 -> 79 | 114 / 106 -> 86 / 100 -> 82 |
+| Trainer switches | 22 / 37 -> 16 / 33 -> 18 | 39 / 38 -> 14 / 31 -> 19 | 25 / 33 -> 13 / 21 -> 16 |
+| KO not taken | 24.5% / 5.2% -> 1.8% / 3.3% -> 4.7% | 28.9% / 3.6% -> 7.3% / 4.2% -> 4.4% | 29.7% / 7.8% -> 5.1% / 4.5% -> 2.3% |
+| Attack-vs-status coin flips | 38.5% / 33.4% -> 34.0% / 2.7% -> 3.2% | 38.7% / 32.8% -> 33.2% / 2.7% -> 2.9% | 38.5% / 32.4% -> 33.0% / 2.9% |
+| Self-Destruct / Explosion above half HP | 74 / 15 -> 12 / 22 -> 6 | 75 / 17 -> 8 / 27 -> 10 | 70 / 18 -> 6 / 22 -> 9 |
+| Sleep while a benched player Pokemon sleeps | 13 / 1 / 1 | 12 / 5 -> 0 / 1 -> 4 | 12 / 3 -> 2 / 0 -> 1 |
+| Sleep into a Pokemon that slept before | 3 / 0 / 0 -> 1 | 0 / 5 -> 0 / 1 -> 7 | 3 / 5 -> 2 / 0 -> 2 |
+| Decisions facing a boosted player | 300 / 321 -> 338 / 350 -> 439 | 319 / 323 -> 371 / 403 -> 398 | 275 / 310 -> 319 / 366 -> 435 |
+| of them answered | 9 / 15 -> 11 / 16 -> 27 | 12 / 9 -> 10 / 20 -> 23 | 6 / 10 -> 13 / 16 -> 28 |
+| Switch loops (the turn after a switch, 3+ against one Pokemon) | 0 | 0 | 0 |
+| Stalled battles | 0 | 0 | 0 |
+| AI wins | 3 / 2 / 5 | 4 / 5 -> 4 / 7 -> 6 | 2 / 3 / 7 -> 3 |
+| Player knock-outs per battle | 0.42 / 0.38 -> 0.41 / 0.53 -> 0.6 | 0.39 / 0.44 -> 0.42 / 0.56 -> 0.58 | 0.36 / 0.38 -> 0.39 / 0.53 -> 0.5 |
+
+Stock player, same order:
+
+| Measure | 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| Replacements that fell on their first turn | 96 / 70 -> 60 / 71 -> 55 | 95 / 63 -> 57 / 74 -> 63 | 107 / 70 -> 60 / 67 -> 64 |
+| Trainer switches | 18 / 21 -> 11 / 20 -> 12 | 18 / 21 -> 10 / 18 -> 10 | 19 / 24 -> 12 / 24 -> 20 |
+| KO not taken | 24.3% / 2.5% -> 2.4% / 1.8% -> 2.4% | 24.6% / 3.2% -> 4.3% / 2.7% -> 2.2% | 26.1% / 3.2% -> 3.7% / 2.6% -> 2.1% |
+| AI wins | 11 / 19 -> 23 / 25 -> 32 | 9 / 15 -> 21 / 21 -> 27 | 11 / 12 -> 22 / 30 -> 32 |
+| Player knock-outs per battle | 1.39 / 1.5 -> 1.59 / 1.86 -> 1.9 | 1.4 / 1.54 -> 1.55 / 1.77 -> 1.87 | 1.4 / 1.46 -> 1.6 / 1.91 -> 1.86 |
+
+- The replacement is the change that shows: fewer trainer Pokemon fall before they act, and fewer switches are needed afterwards (a Pokemon that suits the battle is already out). Against the stock player the AI wins about a third more battles.
+- The human player is strong on purpose (it plays its matchups, heals and sleeps): the AI rarely wins against it, and what is measured is what the AI chooses.
+- The sleep clause holds: every sleep move against a benched sleeper or into a Pokemon that slept before, on all three seeds, is Psychic Greg's lone Drowzee, whose only working move is Hypnosis (Dream Eater on an awake target and Disable with nothing to disable are set aside, and it has no bench). The clauses give way when nothing else works, by design.
+- The switch guards hold against a player that switches: no switch the turn after a switch, never three against one Pokemon.
+- KO not taken moves with the small count (a few hundred knock-outs in hand); the misses left are the simulator's damage reading against the mod's (Dragon Rage and Sonic Boom read as their power, Double Kick as one hit, Hyper Beam's recharge cut).
+- With Gleaming Split and Gleaming Moveset (seed 1, human player): Sucker Punch used / failed / used again on the Pokemon that made it fail: CRYSTAL 42 / 8 / 10, IMPROVED 27 / 5 / 5, SHARP 6 / 1 / 0. The PR 4 rule, measured in a battle at last.
 
 ## What PRs 2 to 4 fix
 

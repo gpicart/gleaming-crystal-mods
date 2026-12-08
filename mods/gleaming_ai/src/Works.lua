@@ -12,6 +12,8 @@
 -- Where a move needs the player to have moved (Disable, Spite, Encore,
 -- Mimic, Mirror Move), it is dismissed only when the enemy should move
 -- first: from behind, the player's move of this turn is what it answers.
+local Category = require((...):gsub("%.Works$", "") .. ".Category")
+
 local Works = {}
 
 local ENGINE_DAMAGE = "src.battle.gen2.Damage"
@@ -158,7 +160,7 @@ local function counterRule(c)
   if not lastDef or (lastDef.power or 0) <= 0 or Effects.COUNTER[lastDef.effect] then
     return "counter"
   end
-  local physical = Damage.isPhysical(lastDef.type, c.b.data.type_chart.types)
+  local physical = Category.physical(c.b, last, lastDef)
   if physical ~= (Effects.COUNTER[c.def.effect] == "physical") then return "counter" end
 end
 RULES.EFFECT_COUNTER, RULES.EFFECT_MIRROR_COAT = counterRule, counterRule
@@ -417,6 +419,14 @@ function Works.stuckSwitch(b, skip)
   engine()
   if Works.locked(b) or Works.trapped(b) then return nil end
   if not Works.nothingWorks(b, b.enemy) then return nil end
+  return Works.bestBench(b, skip)
+end
+
+-- The same pick among the bench (every live Pokemon but the one on the
+-- field), whatever the one on the field can do: also the replacement after
+-- a faint on IMPROVED (src/Replace.lua).
+function Works.bestBench(b, skip)
+  engine()
   local playerTypes = b:battlerTypes(b.player) or {}
   local matchups = b.matchupsAgainst and b:matchupsAgainst(b.player)
     or b.data.type_chart.matchups
