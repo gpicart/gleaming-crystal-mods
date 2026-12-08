@@ -14,9 +14,13 @@
 --     evolves by level, a short one gets company, and its Pokemon get
 --     better moves and held items.
 --
+--   * with gleaming_moveset installed (MOVESETS on GLEAMING) the written
+--     boss teams take its moves (src/teams/moveset.lua, PR 6);
+--   * the debug menu's Difficulty tab when gleaming_debug is installed.
+--
 -- Needs gleaming_ai and gleaming_evs (their `exports`, looked up when they
 -- are first used).  Optional: gleaming_split (a move's category, for the
--- side a spread follows).
+-- side a spread follows), gleaming_moveset, gleaming_scaling, gleaming_debug.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Difficulty = require(src .. "Difficulty")
@@ -26,6 +30,7 @@ return function(mod)
   Teams.register(require(src .. "teams.johto"))
   Teams.register(require(src .. "teams.league"))
   Teams.registerExtras(require(src .. "teams.ultra"))
+  Teams.registerMoveset(require(src .. "teams.moveset"))
 
   mod.options:define({
     { key = "difficulty", type = "choice", label = "DIFFICULTY", default = Difficulty.DEFAULT,
@@ -34,7 +39,7 @@ return function(mod)
   local function difficulty() return Difficulty.normalize(mod.options:get("difficulty")) end
 
   local game
-  local ordinary
+  local ordinary, movesetOn
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
 
   local function exportsOf(id)
@@ -125,6 +130,14 @@ return function(mod)
     })
   end
 
+  -- gleaming_moveset installed with MOVESETS on GLEAMING: the bosses'
+  -- written teams take src/teams/moveset.lua's moves (PR 6).
+  function movesetOn()
+    local moveset = exportsOf("gleaming_moveset")
+    if not (moveset and moveset.mode) then return false end
+    return moveset.mode() ~= "CRYSTAL"
+  end
+
   -- Further out than gleaming_scaling (default priority 0): its raise and
   -- evolutions come first.
   Difficulty.PRIORITY = 10
@@ -142,6 +155,8 @@ return function(mod)
     if Difficulty.raised(difficulty()) and not Difficulty.untouched(memberId) then
       local env = {
         pokemon = data.pokemon,
+        moveset = movesetOn(),
+        seen = {},
         build = function(species, level, moves, item)
           local list = {}
           for _, id in ipairs(moves or {}) do
@@ -170,6 +185,24 @@ return function(mod)
     return party
   end, Difficulty.PRIORITY)
 
+  -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+  -- development tool, is installed.  Asked when the game is ready, when
+  -- every mod has run: no manifest entry names it, so a player's launcher
+  -- never lists it.
+  mod.events:on("game.ready", function()
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, {
+        Trainers = require("src.world.gen2.Trainers"),
+        Runtime = require("src.mods.Runtime"),
+        isBoss = Difficulty.isBoss,
+        badges = function() return Difficulty.badges(game and game.save) end,
+        share = function() return Difficulty.share(difficulty(), Difficulty.badges(game and game.save)) end,
+        movesetOn = movesetOn,
+      })
+    end
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Difficulty = Difficulty
@@ -182,6 +215,8 @@ return function(mod)
   exports.Legal = require(src .. "Legal")
   -- The hand-written boss teams and the early bosses' stages (src/Teams.lua).
   exports.Teams = Teams
+  -- Are the bosses on gleaming_moveset's moves now (src/teams/moveset.lua)?
+  exports.movesetOn = function() return movesetOn() end
   -- The share of the full spread (thirds) a boss gets now.
   exports.share = function()
     return Difficulty.share(difficulty(), Difficulty.badges(game and game.save))

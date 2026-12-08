@@ -241,6 +241,20 @@ before it is coded**, with its win rates from the simulator.
    (87); Falkner and Brock still lose to the human player.
 6. **Moveset rows and closing.** The extra rows for Moveset's moves. Debug
    rows. A driver through one boss on each difficulty. README, CHANGELOG.
+   As coded: with Moveset's lists, 74 Pokemon of the written teams (the
+   rival's three counted) had a move no rule gave them, and the split made
+   Gen 2's by-type sets wrong, so `src/teams/moveset.lua` (reviewed by
+   gpicart) gives every boss team Moveset's moves, keyed like Ultra's
+   extras and then by species; `Teams.movesFor` picks them when
+   `gleaming_moveset` is installed with MOVESETS GLEAMING. Same rules,
+   checked by `boss_report.sh` with Moveset in `--mods` and
+   `tests/teams_moveset_test.lua`; one exception to a stage cap, chosen by
+   gpicart: Whitney's Miltank has Play Rough (`Teams.CAP_EXCEPTIONS`).
+   SHARP, the human player, three seeds, Moveset installed: HARD's bosses
+   win 90 of 147 either way, ULTRA's 128 (112 with Crystal's moves). The
+   debug menu's Difficulty tab (Boss spread, Boss moves, Preview a boss
+   with Fight) and `tests/drivers/difficulty.lua` (Whitney on each
+   DIFFICULTY, MOVESETS both ways, the tab by the pad).
 
 ## Order
 

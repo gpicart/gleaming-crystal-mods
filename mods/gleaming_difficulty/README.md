@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Hard and Ultra for the original Pokemon Crystal: trained bosses and a sharper trainer AI. The DIFFICULTY option picks NORMAL (the default, Crystal as it is), HARD or ULTRA.
 
-**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_difficulty, 6 pull requests). For now: the option, trained bosses, ordinary trainers, the SHARP AI, every boss's own team and ULTRA's six Pokemon. Debug rows and a driver come next.
+**Version 1.0.0.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_difficulty, 6 pull requests).
 
 ## What it changes
 
@@ -13,6 +13,7 @@ Hard and Ultra for the original Pokemon Crystal: trained bosses and a sharper tr
 - **Bosses bring their own teams** on HARD and ULTRA (`src/teams/`): the Elite Four, Lance, Team Rocket's executives, the Kanto leaders, Blue and Red keep Crystal's Pokemon and levels with new moves, a held item each and their own EV spread. Every move is one that Pokemon can have in Crystal; the tactics are the ones the SHARP AI plays well (sleep, paralysis, Toxic, Leech Seed, Curse, screens, healing, Haze), with no evasion, Spikes, Baton Pass or trapping, and no luck items. Bruno's Onix is a Steelix; Red's six never change. The executives met in Mahogany keep to the early gyms' move power (80).
 - **HARD** grows with your badges: a third of the training for Falkner and Bugsy, two thirds for Whitney, all of it from Morty on.
 - **ULTRA** gives all of it from the first boss, and **every boss brings six Pokemon** (`src/teams/ultra.lua`): a boss with fewer gets more of its own kind before its strongest one, at its team's lowest level, with the same rules as its own team. The lone Golbat executive in the Radio Tower brings a whole Team Rocket team; your rival brings Sneasel and Kadabra early on.
+- **With Gleaming Moveset installed** (MOVESETS GLEAMING) the bosses' own teams use its moves (`src/teams/moveset.lua`): every move legal with Moveset's lists, picked for Gleaming Split's categories and on Moveset's numbers, under the same early power caps. Gengar's Shadow Ball is special, Morty sets up Hex with Toxic and Will-O-Wisp, Pryce's Dewgong brings hail for Blizzard, Ariados lays Toxic Spikes, Gyarados and a Dragonite of Lance's use Dragon Dance, Brock's Omastar and Red's Blastoise Shell Smash, your rival's Feraligatr Wave Crash in Kanto. Species, levels, items and EVs stay. The one move over its stage's power is Whitney's Miltank's Play Rough. With MOVESETS CRYSTAL, Crystal's moves come back.
 - **ULTRA with Gleaming Scaling installed** always raises the bosses to two levels above your team, even with LEVEL SCALING OFF (ordinary trainers follow the option).
 - The bosses' Defense, Speed and Special DVs go up with their training (to 15 at the full share). Their Attack DV stays Crystal's, so every Pokemon keeps the gender Crystal gives it, and a trainer's Pokemon is never shiny.
 - **On HARD and ULTRA every trainer plays with Gleaming AI's SHARP**, whatever TRAINER AI says.
@@ -31,13 +32,16 @@ Hard and Ultra for the original Pokemon Crystal: trained bosses and a sharper tr
       local level = difficulty.exports.difficulty()  -- "normal", "hard" or "ultra"
       local share = difficulty.exports.share()       -- thirds of the full spread a boss gets now
       local how = difficulty.exports.Legal.how(data.pokemon, "MACHAMP", 46, "ROCK_SLIDE")  -- nil: no rule gives it
+      local gleamed = difficulty.exports.movesetOn()  -- the bosses on Gleaming Moveset's moves now
     end
 
 A trained Pokemon, and every Pokemon of an ordinary trainer on HARD and ULTRA, carries `gleamingDifficulty`; one added to a short team carries `gleamingCompany`, a boss's extra on ULTRA `gleamingUltraExtra`, one evolved by level `gleamingEvolvedFrom`. The mod wraps `trainer.party` at priority 10, further out than Gleaming Scaling, so a raised team is trained at its new level.
 
 ## Testing it by hand
 
-`tools/boss_report.sh` builds every boss team on each DIFFICULTY on your own ROM and checks their EVs and moves (`--ordinary`: every other trainer's team); `tools/ai_report.sh --difficulty hard --mods "gleaming_ai gleaming_evs gleaming_difficulty"` plays them.
+`tools/boss_report.sh` builds every boss team on each DIFFICULTY on your own ROM and checks their EVs and moves (`--ordinary`: every other trainer's team; `--mods "gleaming_ai gleaming_evs gleaming_split gleaming_moveset gleaming_difficulty"`: against Moveset's lists); `tools/ai_report.sh --difficulty hard --mods "gleaming_ai gleaming_evs gleaming_difficulty"` plays them. `tests/drivers/difficulty.lua` (run with `tools/driver.sh`) fights Whitney on each DIFFICULTY and drives the debug rows.
+
+With Gleaming Debug installed, the debug menu's Mods page has a **Difficulty** tab: DIFFICULTY, the share of the spread a boss gets now (Boss spread), whose moves the bosses use (Boss moves: Crystal or Gleaming), and **Preview a boss**, every boss's team as the battle would bring it now (level, held item, moves, EV total) with Fight.
 
 ## Installing
 
@@ -47,7 +51,7 @@ From gen1recomp's mod manager, or download `gleaming_difficulty-<version>.zip` f
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - Needs Gleaming AI and Gleaming EVs.
-- Beside Gleaming Scaling, bosses are trained at their raised level, and on ULTRA it always raises them (its `request`). Beside Gleaming Split, the side a Pokemon trains follows its moves' own categories.
+- Beside Gleaming Scaling, bosses are trained at their raised level, and on ULTRA it always raises them (its `request`). Beside Gleaming Split, the side a Pokemon trains follows its moves' own categories. Beside Gleaming Moveset, the bosses' own teams take its moves. Beside Gleaming Debug, the Difficulty tab.
 
 ## License
 
