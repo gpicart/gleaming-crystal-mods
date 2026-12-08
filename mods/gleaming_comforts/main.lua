@@ -30,15 +30,27 @@
 --   * EFFECTIVENESS and STAT TAGS: marks and tags drawn on the battle
 --     screen where Crystal leaves it empty (src/BattleMarks.lua);
 --   * CATCH RATE and CAN EVOLVE: a ball's chance in the battle pack, a mark
---     in the party list (src/MenuMarks.lua).
+--     in the party list (src/MenuMarks.lua);
+--   * RUN: movement.speed halves a step on foot while B is held, or always
+--     with B held to walk (src/Run.lua);
+--   * FREE HMS: fieldmove.eligibility lets the machine in the bag stand in
+--     when nobody in the party knows the move, and ui.party.submenu offers
+--     FLY and FLASH in every Pokemon's menu (src/FreeHms.lua);
+--   * the locks: with another mod that runs (gen2run, Run Forrest, Running
+--     Shoes) or that frees the field moves (Modern Field Moves) installed, our
+--     row shows OFF, cannot be changed and does nothing, so two mods never
+--     answer the same press.
 --
 -- Every engine function changed here goes through src/Patch.lua (permission
--- engine_internals): no public hook reaches them.
+-- engine_internals): no public hook reaches them.  RUN and FREE HMS use
+-- public hooks only.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Patch = require(src .. "Patch")
   local RepelAgain = require(src .. "RepelAgain")
   local QuickHeal = require(src .. "QuickHeal")
+  local Run = require(src .. "Run")
+  local FreeHms = require(src .. "FreeHms")
   local Retry = require(src .. "Retry")
   local GiftsToPc = require(src .. "GiftsToPc")
   local Autosave = require(src .. "Autosave")
@@ -47,7 +59,7 @@ return function(mod)
   local BattleMarks = require(src .. "BattleMarks")
   local MenuMarks = require(src .. "MenuMarks")
 
-  mod.options:define({
+  local schema = mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
     { key = "quickHeal", type = "toggle", label = "QUICK HEAL", default = false },
     { key = "rideMusic", type = "toggle", label = "RIDE MUSIC", default = true },
@@ -59,14 +71,50 @@ return function(mod)
     { key = "statTags", type = "toggle", label = "STAT TAGS", default = true },
     { key = "catchRate", type = "toggle", label = "CATCH RATE", default = false },
     { key = "canEvolve", type = "toggle", label = "CAN EVOLVE", default = true },
+    { key = "run", type = "choice", label = "RUN", default = Run.HOLD, choices = Run.CHOICES },
+    { key = "freeHms", type = "toggle", label = "FREE HMS", default = false },
     { key = "retryBosses", type = "toggle", label = "RETRY BOSSES", default = false },
     { key = "giftsToPc", type = "toggle", label = "GIFTS TO PC", default = true },
   })
 
-  local function on(key) return mod.options:get(key) == true end
+  -- The rows another installed mod has taken over: key -> that mod's id.
+  local locked = {}
+
+  local function on(key) return not locked[key] and mod.options:get(key) == true end
 
   local game
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
+
+  -- ------------------------------------------------------------------ LOCKS
+
+  local function firstInstalled(ids)
+    for _, id in ipairs(ids) do
+      if mod.find and mod.find(id) then return id end
+    end
+    return nil
+  end
+
+  -- A locked row keeps the player's stored value (for the day the other mod
+  -- goes) but shows "OFF: OTHER MOD", with one choice that writes that same
+  -- value back.
+  local function lockRow(key, by)
+    locked[key] = by
+    for _, row in ipairs(schema) do
+      if row.key == key then
+        local stored = mod.options:get(key)
+        row.type, row.choices = "choice", { { "OFF: OTHER MOD", stored } }
+        row.lockedBy = by
+      end
+    end
+  end
+
+  -- Every mod has run by the time the game is ready, so mod.find sees them.
+  local function applyLocks()
+    local runBy, hmsBy = firstInstalled(Run.OTHERS), firstInstalled(FreeHms.OTHERS)
+    if runBy and not locked.run then lockRow("run", runBy) end
+    if hmsBy and not locked.freeHms then lockRow("freeHms", hmsBy) end
+  end
+  mod.events:on("game.ready", applyLocks)
 
   -- ------------------------------------------------------------ REPEL AGAIN
 
@@ -139,6 +187,35 @@ return function(mod)
   Patch.wrap(Music, "playMap", "gleaming_comforts.music", function(original, data, mapId, onBike, surfing, ...)
     if surfing and not on("rideMusic") then surfing = false end
     return original(data, mapId, onBike, surfing, ...)
+  end)
+
+  -- -------------------------------------------------------------------- RUN
+
+  mod.hooks:wrap("movement.speed", function(next, frames, ctx)
+    frames = next(frames, ctx)
+    if locked.run then return frames end
+    return Run.frames(mod.options:get("run"), frames, ctx)
+  end)
+
+  -- --------------------------------------------------------------- FREE HMS
+
+  local FieldMoves = require("src.world.gen2.FieldMoves")
+
+  mod.hooks:wrap("fieldmove.eligibility", function(next, moveId, ctx)
+    local known = next(moveId, ctx)
+    if known ~= nil or not on("freeHms") then return known end
+    local save = (ctx and ctx.save) or (game and game.save)
+    return FreeHms.user(nil, moveId, save, (ctx and ctx.party) or (save and save.party))
+  end)
+
+  mod.hooks:wrap("ui.party.submenu", function(next, g, items, mon, ctx)
+    items = next(g, items, mon, ctx)
+    if not on("freeHms") or (ctx and ctx.battle) then return items end
+    local owner = g or game
+    local save = owner and owner.save
+    local data = owner and owner.data
+    local function hasBadge(id) return FieldMoves.hasBadge(save, FieldMoves.BADGE[id]) end
+    return FreeHms.submenu(items, mon, save, hasBadge, data and data.moves)
   end)
 
   -- ----------------------------------------------------------- RETRY BOSSES
@@ -415,6 +492,12 @@ return function(mod)
   mod.exports = exports
   exports.RepelAgain = RepelAgain
   exports.QuickHeal = QuickHeal
+  exports.Run = Run
+  exports.FreeHms = FreeHms
+  -- The rows another mod has taken over (key -> its id), after the game is
+  -- ready; `applyLocks` again for the tests.
+  exports.locked = function() return locked end
+  exports.applyLocks = applyLocks
   exports.Retry = Retry
   exports.GiftsToPc = GiftsToPc
   exports.Autosave = Autosave

@@ -14,6 +14,10 @@ local T = require("tests.modkit")
 local World = require("src.world.gen2.World")
 local RepelAgain = require("mods.gleaming_comforts.src.RepelAgain")
 local QuickHeal = require("mods.gleaming_comforts.src.QuickHeal")
+local Run = require("mods.gleaming_comforts.src.Run")
+local FreeHms = require("mods.gleaming_comforts.src.FreeHms")
+local Runtime = require("src.mods.Runtime")
+local FieldMoves = require("src.world.gen2.FieldMoves")
 local Retry = require("mods.gleaming_comforts.src.Retry")
 local GiftsToPc = require("mods.gleaming_comforts.src.GiftsToPc")
 local Autosave = require("mods.gleaming_comforts.src.Autosave")
@@ -123,6 +127,70 @@ do
   T.eq(odd.x[2].id, 7, "untouched")
 end
 
+-- ------------------------------------------------------------------ RUN rules
+
+do
+  local function input(b) return { isDown = function(_, btn) return b and btn == "b" end } end
+  T.eq(Run.frames(Run.OFF, 16, { input = input(true) }), 16, "OFF: Crystal's pace, B or not")
+  T.eq(Run.frames(Run.HOLD, 16, { input = input(true) }), 8, "HOLD B: B held runs, a step in half the frames")
+  T.eq(Run.frames(Run.HOLD, 16, { input = input(false) }), 16, "HOLD B: B up walks")
+  T.eq(Run.frames(Run.ALWAYS, 16, { input = input(false) }), 8, "ALWAYS: runs with B up")
+  T.eq(Run.frames(Run.ALWAYS, 16, { input = input(true) }), 16, "ALWAYS: B held walks")
+  T.eq(Run.frames(Run.HOLD, 8, { input = input(true), onBike = true }), 8, "never on the bike")
+  T.eq(Run.frames(Run.ALWAYS, 16, { input = input(false), surfing = true }), 16, "never on the water")
+  T.eq(Run.frames(Run.ALWAYS, 4, { input = input(false), downhill = true }), 4, "nor downhill on the Cycling Road")
+  T.eq(Run.frames(Run.ALWAYS, 1, {}), 1, "never under one frame")
+  T.eq(Run.frames(Run.HOLD, 16, {}), 16, "no input: walks")
+end
+
+-- ------------------------------------------------------------- FREE HMS rules
+
+do
+  local lead = { species = "SENTRET", moves = { { id = "TACKLE" } } }
+  local egg = { species = "TOGEPI", isEgg = true, moves = {} }
+  local save = { inventory = { HM_CUT = 1, TM_ROCK_SMASH = 1, HM_FLY = 0 }, party = { egg, lead } }
+  T.eq(FreeHms.user(nil, "CUT", save), lead, "the machine in the bag: the first Pokemon that is not an Egg uses it")
+  T.eq(FreeHms.user(nil, "ROCK_SMASH", save), lead, "ROCK SMASH with its TM")
+  T.eq(FreeHms.user(nil, "MOVE_CUT", save), lead, "a move id with the MOVE_ prefix")
+  T.eq(FreeHms.user(nil, "FLY", save), nil, "a count of 0 is no machine")
+  T.eq(FreeHms.user(nil, "SURF", save), nil, "no machine, nobody")
+  T.eq(FreeHms.user(nil, "HEADBUTT", { inventory = { TM_HEADBUTT = 1 }, party = { lead } }), nil,
+    "HEADBUTT still needs a Pokemon that knows it")
+  local knower = { species = "FARFETCH_D" }
+  T.eq(FreeHms.user(knower, "CUT", save), knower, "a Pokemon that knows it comes first")
+  T.eq(FreeHms.user(nil, "CUT", { inventory = { HM_CUT = 1 }, party = { egg } }), nil, "only Eggs: nobody")
+
+  local function rows(list)
+    local out = {}
+    for _, r in ipairs(list) do out[#out + 1] = r.id end
+    return table.concat(out, " ")
+  end
+  local base = { { id = "STATS" }, { id = "SWITCH" }, { id = "MOVE" }, { id = "ITEM" }, { id = "CANCEL" } }
+  local bag = { inventory = { HM_FLY = 1, HM_FLASH = 1 } }
+  local all = function() return true end
+  T.eq(rows(FreeHms.submenu(base, lead, bag, all)), "FLY FLASH STATS SWITCH MOVE ITEM CANCEL",
+    "FLY and FLASH in the menu, before STATS")
+  T.eq(rows(base), "STATS SWITCH MOVE ITEM CANCEL", "the engine's list is not changed in place")
+  T.eq(rows(FreeHms.submenu(base, lead, bag, function(id) return id == "FLASH" end)),
+    "FLASH STATS SWITCH MOVE ITEM CANCEL", "only with the badge")
+  T.eq(rows(FreeHms.submenu(base, lead, { inventory = { HM_FLY = 1 } }, all)),
+    "FLY STATS SWITCH MOVE ITEM CANCEL", "only with the machine")
+  local own = { { id = "CUT", fieldMove = true }, { id = "SURF", fieldMove = true }, { id = "STATS" },
+    { id = "SWITCH" }, { id = "MOVE" }, { id = "ITEM" }, { id = "CANCEL" } }
+  T.eq(rows(FreeHms.submenu(own, lead, bag, all)), "CUT FLY SURF FLASH STATS SWITCH MOVE ITEM",
+    "in Crystal's order among the Pokemon's own; CANCEL gives way at eight rows")
+  local flyer = { moves = { { id = "FLY" } } }
+  local hasFly = { { id = "FLY", fieldMove = true }, { id = "STATS" }, { id = "SWITCH" }, { id = "MOVE" },
+    { id = "ITEM" }, { id = "CANCEL" } }
+  T.eq(rows(FreeHms.submenu(hasFly, flyer, bag, all)), "FLY FLASH STATS SWITCH MOVE ITEM CANCEL",
+    "a Pokemon that knows FLY keeps its own row, once")
+  local full = { { id = "CUT", fieldMove = true }, { id = "SURF", fieldMove = true },
+    { id = "STRENGTH", fieldMove = true }, { id = "WHIRLPOOL", fieldMove = true }, { id = "STATS" }, { id = "SWITCH" },
+    { id = "MOVE" }, { id = "ITEM" } }
+  T.eq(rows(FreeHms.submenu(full, lead, bag, all)), rows(full), "a full menu takes nothing more")
+  T.eq(rows(FreeHms.submenu(base, egg, bag, all)), rows(base), "an Egg's menu: nothing")
+end
+
 -- ---------------------------------------------------------- the mod, loaded
 
 local data = T.fixtures.fresh()
@@ -165,6 +233,8 @@ do
   T.eq(seen["STAT TAGS"], true, "STAT TAGS starts ON")
   T.eq(seen["CATCH RATE"], false, "CATCH RATE starts OFF (it tells the player more)")
   T.eq(seen["CAN EVOLVE"], true, "CAN EVOLVE starts ON")
+  T.eq(seen["RUN"], "hold", "RUN starts on HOLD B (B does nothing on Crystal's map)")
+  T.eq(seen["FREE HMS"], false, "FREE HMS starts OFF (it changes what the game asks of the party)")
   T.eq(seen["RETRY BOSSES"], false, "RETRY BOSSES starts OFF (it changes what a loss costs)")
   T.eq(seen["GIFTS TO PC"], true, "GIFTS TO PC starts ON")
 end
@@ -425,7 +495,6 @@ do
   local g = { phase = "play", world = world, save = live, overworld = overworld,
     stack = { top = function() return overworld end } }
   function g:snapshotSave() self.save.position = { map = world.map.id }; return self.save end
-  local Runtime = require("src.mods.Runtime")
   local function frames(n) for _ = 1, n do Runtime.call("core.update", function() end, g, 1 / 60) end end
 
   loader.events:emit("map.entered", {})
@@ -522,6 +591,85 @@ do
   normal.player.id = 4321
   T.eq(titleRows(), "CONTINUE NEW GAME OPTION", "another game in the slot: Crystal's menu")
   Save.load, Save.migrate, Save.normalize = load, migrate, normalize
+end
+
+-- RUN, through the engine's movement.speed chain.
+do
+  local held = false
+  local ctx = { input = { isDown = function(_, b) return held and b == "b" end } }
+  local function step() return Runtime.call("movement.speed", function(f) return f end, 16, ctx) end
+  held = true
+  T.eq(step(), 8, "RUN on HOLD B by default: B held runs")
+  held = false
+  T.eq(step(), 16, "B up walks")
+  setOption("run", Run.ALWAYS)
+  T.eq(step(), 8, "ALWAYS: runs")
+  setOption("run", Run.OFF)
+  held = true
+  T.eq(step(), 16, "OFF: Crystal's pace")
+  setOption("run", nil)
+end
+
+-- FREE HMS, through the engine's own CheckPartyMove and its OW paths.
+do
+  local lead = { species = "CHIKORITA", moves = { { id = "TACKLE" } } }
+  local hmSave = { inventory = { HM_CUT = 1, HM_FLY = 1, HM_FLASH = 1 }, party = { lead },
+    player = { badges = { HIVE = true, ZEPHYR = true } } }
+  T.eq(FieldMoves.partyMoveUser(hmSave.party, "CUT", { save = hmSave }), nil, "FREE HMS off by default: nobody")
+  setOption("freeHms", true)
+  T.eq(FieldMoves.partyMoveUser(hmSave.party, "CUT", { save = hmSave }), lead, "on: the lead uses the machine")
+  T.eq(FieldMoves.partyMoveUser(hmSave.party, "SURF", { save = hmSave }), nil, "no HM_SURF in the bag: nobody")
+  local cut = FieldMoves.tryCutOW({ party = hmSave.party, save = hmSave })
+  T.check(cut.ok ~= false or cut.text ~= FieldMoves.TEXT.CAN_CUT, "a tree: the badge and the machine are enough")
+  hmSave.player.badges.HIVE = nil
+  cut = FieldMoves.tryCutOW({ party = hmSave.party, save = hmSave })
+  T.eq(cut.text, FieldMoves.TEXT.CAN_CUT, "without the badge Crystal still says no")
+  local items = { { id = "STATS" }, { id = "SWITCH" }, { id = "MOVE" }, { id = "ITEM" }, { id = "CANCEL" } }
+  local g = { save = hmSave, data = data }
+  local function menu(ctx)
+    local out = {}
+    for _, r in ipairs(Runtime.call("ui.party.submenu", function(_, list) return list end, g, items, lead, ctx)) do
+      out[#out + 1] = r.id
+    end
+    return table.concat(out, " ")
+  end
+  T.eq(menu({ battle = false }), "FLASH STATS SWITCH MOVE ITEM CANCEL", "the menu: FLASH (ZEPHYR), no FLY (no STORM)")
+  T.eq(menu({ battle = true }), "STATS SWITCH MOVE ITEM CANCEL", "nothing added in battle")
+  setOption("freeHms", false)
+  T.eq(menu({ battle = false }), "STATS SWITCH MOVE ITEM CANCEL", "FREE HMS off: Crystal's menu")
+end
+
+run.release()
+
+-- ------------------------------------------------------------------- LOCKS
+
+do
+  local FIX = MOD .. "/tests/fixtures/"
+  local locked = T.sdk.loadMods({ MOD, FIX .. "gen2run", FIX .. "surf_without_hm_red" },
+    { data = T.fixtures.fresh(), generation = 2 })
+  local l = locked.loader
+  T.eq(l.mods.gen2run and l.mods.gen2run.state, "loaded", "a stand-in for gen2run loaded")
+  l.modOptions = l.modOptions or {}
+  l.modOptions.gleaming_comforts = { run = Run.ALWAYS, freeHms = true }
+  l.events:emit("game.ready", { game = { data = locked.data, save = { inventory = { HM_CUT = 1 }, party = {} } } })
+  local ex = l.exports.gleaming_comforts
+  T.eq(ex.locked().run, "gen2run", "RUN locked by gen2run")
+  T.eq(ex.locked().freeHms, "surf_without_hm_red", "FREE HMS locked by Modern Field Moves")
+  local shown = {}
+  for _, row in ipairs(l.optionSchemas.gleaming_comforts) do
+    if row.key == "run" or row.key == "freeHms" then
+      shown[#shown + 1] = row.key .. "=" .. row.type .. ":" .. row.choices[1][1] .. "/" .. tostring(row.choices[1][2])
+        .. "/" .. #row.choices
+    end
+  end
+  T.eq(table.concat(shown, " "), "run=choice:OFF: OTHER MOD/always/1 freeHms=choice:OFF: OTHER MOD/true/1",
+    "both rows show OFF, one choice, the player's own value kept")
+  local ctx = { input = { isDown = function() return false end } }
+  T.eq(Runtime.call("movement.speed", function(f) return f end, 16, ctx), 16, "RUN does nothing while locked")
+  local lead = { moves = {} }
+  T.eq(FieldMoves.partyMoveUser({ lead }, "CUT", { save = { inventory = { HM_CUT = 1 } } }), nil,
+    "FREE HMS does nothing while locked")
+  locked.release()
 end
 
 T.finish("gleaming_comforts")
