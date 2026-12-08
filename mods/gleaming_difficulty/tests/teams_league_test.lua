@@ -90,7 +90,9 @@ local mon = { species = "XATU", level = 42,
 local got
 Difficulty.trainTeam("WILL", "WILL1", { mon }, {
   difficulty = "hard", badges = 1,
-  base = function() return { hp = 65, attack = 75, defense = 70, speed = 95, specialAttack = 95, specialDefense = 70 } end,
+  base = function()
+    return { hp = 65, attack = 75, defense = 70, speed = 95, specialAttack = 95, specialDefense = 70 }
+  end,
   categoryOf = function() return "special" end,
   moves = { PSYCHIC_M = { power = 90 } },
   setEvs = function(_, evs) got = evs end,

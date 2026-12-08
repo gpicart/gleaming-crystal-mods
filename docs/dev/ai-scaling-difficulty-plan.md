@@ -211,6 +211,13 @@ before it is coded**, with its win rates from the simulator.
 3. **Boss teams, wave 1**: the eight Johto leaders and the rival.
 4. **Boss teams, wave 2**: the Elite Four, the Champion, the Rocket
    executives, the Kanto leaders and Red.
+   As coded: `src/Teams.lua` (shared with wave 1) and
+   `src/teams/league.lua`, 20 teams and 86 Pokemon, reviewed by gpicart
+   (Bruno's Onix became Steelix; Crystal's species and levels otherwise).
+   A written row's spread is the one the share scales; `boss_report.sh`
+   fails on a move no rule gives in a written row. HARD, SHARP, three
+   seeds: these bosses beat the stock player 43/60 (32 with Crystal's
+   teams), the human player 33/60 (21).
 5. **Ultra.** The Pokemon added to reach six, the ties to
    `gleaming_scaling`.
 6. **Moveset rows and closing.** The extra rows for Moveset's moves. Debug
