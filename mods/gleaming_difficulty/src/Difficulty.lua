@@ -230,7 +230,8 @@ function Difficulty.trainTeam(classId, memberId, party, env)
       local base = env.base(mon.species) or {}
       local side = Difficulty.side(mon.moves, base, env.categoryOf, env.moves)
       local full, first = Difficulty.fullSpread(base, side)
-      if type(mon.teamEvs) == "table" then full, first = Difficulty.ownSpread(mon.teamEvs) end
+      local row = mon.gleamingTeamRow
+      if type(row) == "table" and type(row.evs) == "table" then full, first = Difficulty.ownSpread(row.evs) end
       Difficulty.raiseDVs(mon.dvs, share)
       mon.hp = nil
       env.setEvs(mon, Difficulty.atShare(full, share), first)

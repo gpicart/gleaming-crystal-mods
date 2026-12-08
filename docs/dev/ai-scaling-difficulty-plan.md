@@ -185,6 +185,29 @@ before it is coded**, with its win rates from the simulator.
 2. **Ordinary trainers.** Held items by class, a third Pokemon for short
    teams, unevolved Pokemon evolved by level, better moves from the legal
    list.
+   As coded (`src/Trainers.lua`): every trainer that is not a boss, from
+   one badge on (Sprout Tower and Routes 29 to 31 stay Crystal's).
+   Evolving by level with gleaming_scaling's rules (`src/Evolve.lua`, a
+   copy kept in step). Company as in Gleaming (`src/Company.lua`): HARD a
+   hashed third of the one- and two-Pokemon teams get one more, ULTRA all
+   of them up to three; from the map's wild table, Team Rocket's species
+   for grunts and scientists, else a wild species of the team's main type;
+   at the team's lowest level, first in the party; never the Kimono Girls.
+   Sets (`src/Sets.lua`) only for rows Crystal fills from the level-up
+   list (a row given moves keeps them): the line's level-up moves and, from
+   two badges, ONE TM attack (no TM status moves, no HMs); new moves under
+   the stage cap, 90 from four badges, free from eight; best attack, best
+   of another type, a third type when worth half, one status move from a
+   fixed list (sleep, paralysis, confusion, Toxic, Leech Seed, set-up,
+   recovery, screens), then its old moves with Spite, Disable and the
+   stat-drops last; no luck moves (evasion, accuracy drops, OHKO). Items
+   (`src/Items.lua`) on bare slots: a Berry or its best attack's booster
+   (a hash: a third Berries), Gold Berry, Leftovers on a wall (once a
+   team) and the species items from four badges, MiracleBerry from six,
+   Mint Berry with Rest; never Quick Claw, King's Rock, BrightPowder,
+   Focus Band, Scope Lens or Lucky Punch. `tools/boss_report.sh
+   --ordinary` builds the 493 ordinary teams: no move outside Crystal's
+   rules that Crystal's own rows do not already have.
 3. **Boss teams, wave 1**: the eight Johto leaders and the rival.
 4. **Boss teams, wave 2**: the Elite Four, the Champion, the Rocket
    executives, the Kanto leaders and Red.
