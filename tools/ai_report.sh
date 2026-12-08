@@ -41,7 +41,7 @@ while [ $# -gt 0 ]; do
     --out) OUT="$2"; shift 2 ;;
     --base) BASE="$2"; shift 2 ;;
     --report-only) OUT="$2"; RUN=0; shift 2 ;;
-    -h|--help) sed -n 2,29p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,28p "$0"; exit 0 ;;
     *) echo "ai_report: unknown option $1" >&2; exit 2 ;;
   esac
 done
