@@ -54,6 +54,7 @@ through `mod.find("gleaming_debug").exports`:
 | `number{ title, min, max, value, onSet }` | Opens a number page. |
 | `battle{ wild = {species, level, moves}, party = ... }` | Starts a test battle and puts the party back after it. |
 | `touch()` | Marks the save as changed by debug (makes the backup once). |
+| `monRow{ replaces, label, value, action }` | A row of the party editor's Pokemon page in place of the menu's own one named `replaces`, for a mod that changes what it edits (Gleaming EVs gives "EVs" for "Stat exp"). `value(mon, ctx)` and `action(mon, ctx)` get the Pokemon. |
 
 A mod that wants rows:
 

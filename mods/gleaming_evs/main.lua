@@ -11,7 +11,12 @@
 --     stats are worked out again when the battle ends (src/Gain.lua);
 --   * the vitamins give EVs, Calcium to Special Attack, and the new Zinc
 --     to Special Defense, sold beside Calcium (src/Vitamins.lua);
---   * the exports other mods use: MAX, TOTAL, get, set, legal.
+--   * FRESH MOCHI clears a Pokemon's EVs, sold after the vitamins
+--     (src/Clear.lua);
+--   * the stats screen shows them: the total on the blue page, SELECT for
+--     the six (src/Summary.lua);
+--   * the exports other mods use: MAX, TOTAL, get, set, legal, yield;
+--   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Evs = require(src .. "Evs")
@@ -21,6 +26,7 @@ return function(mod)
 
   require(src .. "Stats").install(Patch, Mon, Evs)
   require(src .. "Link").install(Patch, require("src.link.Protocol"), Evs)
+  require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"), Evs)
 
   -- The vitamins: ZINC as an item, CALCIUM's words, the six uses.
   local Vitamins = require(src .. "Vitamins")
@@ -32,12 +38,29 @@ return function(mod)
   mod.content.items:patch(Vitamins.TEMPLATE, { description = Vitamins.DESCRIPTION.CALCIUM })
   Vitamins.installRecords(ItemEffects, vitamins)
 
+  -- FRESH MOCHI: clears the six EVs, sold after the vitamins.
+  local Clear = require(src .. "Clear")
+  mod.content.items:register(Clear.ID, Clear.item(calcium))
+  local clear = { [Clear.ID] = Clear.record({ Evs = Evs, Mon = Mon, Saves = Saves, ItemEffects = ItemEffects }) }
+  Vitamins.installRecords(ItemEffects, clear)
+
   local game
   local function dataOf() return game and game.data end
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     Vitamins.installRecords(ItemEffects, vitamins, dataOf())
     Vitamins.stockMarts(dataOf())
+    Vitamins.installRecords(ItemEffects, clear, dataOf())
+    Clear.stockMarts(dataOf())
+    -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+    -- development tool, is installed.  No manifest entry names it, so a
+    -- player's launcher never lists it.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, { Evs = Evs, Yields = require(src .. "Yields"),
+        get = function(mon, data) return mod.exports.get(mon, data) end,
+        set = function(mon, evs, first, data) return mod.exports.set(mon, evs, first, data) end })
+    end
   end)
 
   local Yields = require(src .. "Yields")

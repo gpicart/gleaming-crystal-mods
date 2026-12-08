@@ -203,6 +203,20 @@ function Party.first(save, index)
   return true
 end
 
+-- A Pokemon page's rows with the rows other mods give in place of the
+-- menu's own (the API's monRow, `given` by the replaced label).
+function Party.giveRows(rows, given, mon)
+  for i, row in ipairs(rows) do
+    local g = given and given[row.label]
+    if g then
+      rows[i] = { label = g.label, colour = g.colour,
+        value = g.value and function(ctx) return g.value(mon, ctx) end,
+        action = g.action and function(ctx) return g.action(mon, ctx) end }
+    end
+  end
+  return rows
+end
+
 -- ------------------------------------------------------------ the pages
 
 -- The species list (Kanto and Johto tabs); `onPick(species, ctx)` on A.
@@ -410,7 +424,7 @@ function Party.register(api, deps)
           for k, m in ipairs(game.save.party) do if m == mon then i = k end end
           if i and edit(c, function() return Party.remove(game.save, i) end) then c.close() end
         end }
-        return rows
+        return Party.giveRows(rows, deps.monRows and deps.monRows(), mon)
       end,
     })
   end

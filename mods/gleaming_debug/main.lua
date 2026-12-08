@@ -27,6 +27,7 @@ return function(mod)
   deps.Mon = require("src.battle.gen2.Mon")
   deps.Trainers = require("src.world.gen2.Trainers")
   deps.BattleCore = require("src.battle.gen2.Battle")
+  deps.monRows = function() return Debug.monRows end
   deps.Party.register(exports, deps)
   deps.Items.register(exports, deps)
   deps.Battle.register(exports, deps)
