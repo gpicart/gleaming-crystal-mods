@@ -146,13 +146,8 @@ for id in pairs(Moves.LIST) do T.check(seen[id], "every record is in ORDER: " ..
 
 -- Every list row names a move the game has (Crystal's or this mod's) and a
 -- level the game reaches, never above 65 (plan, "The lists").
-for species, rows in pairs(Lists.LEVEL_ADD) do
-  for _, row in ipairs(rows) do
-    T.check(crystalMoves[row.move] ~= nil or Moves.LIST[row.move] ~= nil,
-      species .. " learns a move the game has: " .. tostring(row.move))
-    T.check(row.level >= 1 and row.level <= 65, species .. ": level 1 to 65: " .. tostring(row.level))
-  end
-end
+-- (tests/lists_test.lua checks every row.)
+T.check(Lists.LEVEL.FERALIGATR ~= nil, "Feraligatr has a list of its own")
 
 -- ------------------------------------------------------------- the loader
 
@@ -198,11 +193,11 @@ do
   loader.events:emit("game.ready", { game = { data = data } })
   T.eq(levelOf("FERALIGATR", "WAVE_CRASH"), 54, "GLEAMING: Feraligatr learns Wave Crash at 54")
   local rows = data.pokemon.FERALIGATR.levelMoves
-  T.eq(#rows, 12, "one row more than Crystal's 11")
+  T.eq(#rows, #Lists.LEVEL.FERALIGATR, "Gleaming's whole list")
   for i = 2, #rows do
     T.check(rows[i - 1].level <= rows[i].level, "the list stays in level order at row " .. i)
   end
-  T.eq(rows[11].move, "WAVE_CRASH", "between Screech (47) and Hydro Pump (58)")
+  T.eq(levelOf("FERALIGATR", "HYDRO_PUMP"), nil, "Crystal's Hydro Pump is not in it")
 
   local function setOption(value)
     loader.modOptions = loader.modOptions or {}
@@ -215,7 +210,8 @@ do
   T.eq(levelOf("FERALIGATR", "HYDRO_PUMP"), 58, "Hydro Pump still at 58")
   setOption("GLEAMING")
   setOption("GLEAMING")
-  T.eq(#data.pokemon.FERALIGATR.levelMoves, 12, "GLEAMING again, Wave Crash once (switching twice adds nothing)")
+  T.eq(#data.pokemon.FERALIGATR.levelMoves, #Lists.LEVEL.FERALIGATR,
+    "GLEAMING again, the same list (switching twice adds nothing)")
   loader.events:emit("mod.options_changed", { mod = "other_mod", key = "movesets", value = "CRYSTAL" })
   T.eq(levelOf("FERALIGATR", "WAVE_CRASH"), 54, "another mod's option of the same name changes nothing")
   run.release()

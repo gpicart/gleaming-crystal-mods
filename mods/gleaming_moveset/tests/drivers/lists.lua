@@ -1,11 +1,11 @@
--- Gleaming Moveset in the real game, PR 9 (plan, "The lists"): Kanto's
--- level-up lists and the evolution moves, Crystal from the player's own ROM.
+-- Gleaming Moveset in the real game, PRs 9 and 10 (plan, "The lists"): the
+-- level-up lists of Crystal's 251 and the evolution moves, Crystal from the player's own ROM.
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_moveset/tests/drivers/lists.lua
 --
--- Checks: every Kanto list of the mod is the game's list with MOVESETS
--- GLEAMING, every row names a move of the game, Ditto and the lines held
--- for review keep Crystal's; a Pokemon the game makes knows Gleaming's
+-- Checks: every list of the mod is the game's list with MOVESETS
+-- GLEAMING, every row names a move of the game, Ditto, Unown, Wobbuffet
+-- and Smeargle keep Crystal's; the review's Electabuzz; a Pokemon the game makes knows Gleaming's
 -- moves; CRYSTAL gives Crystal's lists back with no restart; an Ekans
 -- evolving into Arbok on the evolution screen learns Crunch, Fire Fang and
 -- Thunder Fang.  Screenshots in SHOT_DIR.
@@ -13,7 +13,6 @@ local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
 local Screens = require("src.ui.Screens")
 local Lists = require("mods.gleaming_moveset.src.Lists")
-local Hold = require("mods.gleaming_moveset.src.lists.Hold")
 
 return function(game)
   local out = os.getenv("POKEPORT_SHOT_DIR") or "/tmp/gleaming-mods-shots"
@@ -53,12 +52,13 @@ return function(game)
     end
     if match then same = same + 1 end
   end
-  ok(total >= 140 and same == total, "%d of %d lists are the game's", same, total)
+  ok(total == 247 and same == total, "%d of %d lists are the game's", same, total)
   ok(#unknown == 0, "every row names a move of the game (%s)", table.concat(unknown, " "))
-  local heldOk = true
-  for species in pairs(Hold.SPECIES) do heldOk = heldOk and Lists.LEVEL[species] == nil end
-  ok(heldOk and crystalDitto >= 1, "Ditto and the %d held species keep Crystal's lists", (function()
-    local n = 0 for _ in pairs(Hold.SPECIES) do n = n + 1 end return n end)())
+  local keep = true
+  for _, species in ipairs({ "DITTO", "UNOWN", "WOBBUFFET", "SMEARGLE" }) do
+    keep = keep and Lists.LEVEL[species] == nil and #data.pokemon[species].levelMoves >= 1
+  end
+  ok(keep and crystalDitto >= 1, "Ditto, Unown, Wobbuffet and Smeargle keep Crystal's lists")
 
   local function knows(mon, id)
     for _, m in ipairs(mon.moves) do if m.id == id then return true end end
@@ -67,6 +67,11 @@ return function(game)
   local pika = Mon.new(data, "PIKACHU", 50)
   ok(knows(pika, "THUNDER") and knows(pika, "WILD_CHARGE"),
     "a level 50 Pikachu the game makes knows Thunder and Wild Charge")
+  local buzz = Mon.new(data, "ELECTABUZZ", 55)
+  ok(knows(buzz, "THUNDER") and knows(buzz, "FIRE_PUNCH"), "a level 55 Electabuzz knows Thunder (the review)")
+  local gator = Mon.new(data, "FERALIGATR", 60)
+  ok(knows(gator, "CLOSE_COMBAT") and knows(gator, "WAVE_CRASH"),
+    "a level 60 Feraligatr knows Close Combat and Wave Crash")
   local clef = Mon.new(data, "CLEFABLE", 44)
   ok(knows(clef, "MOONBLAST") and knows(clef, "HEAL_BELL"), "a level 44 Clefable knows Moonblast and Heal Bell")
 

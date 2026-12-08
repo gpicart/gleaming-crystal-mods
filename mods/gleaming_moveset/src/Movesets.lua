@@ -13,20 +13,6 @@ local function copyRows(rows)
   return out
 end
 
--- Crystal's rows with `extra` added, sorted by level; a row of the same
--- level keeps Crystal's first (the cart learns them in list order).
-local function withRows(crystal, extra)
-  local out = copyRows(crystal)
-  for _, row in ipairs(extra) do
-    local at = #out + 1
-    for i, have in ipairs(out) do
-      if have.level > row.level then at = i break end
-    end
-    table.insert(out, at, { level = row.level, move = row.move })
-  end
-  return out
-end
-
 -- Lists' { level, move } rows as the game's records.
 local function asRecords(rows)
   local out = {}
@@ -49,17 +35,6 @@ function Movesets.new(data, Lists)
           def.levelMoves = copyRows(self.crystal[species])
         else
           def.levelMoves = asRecords(rows)
-        end
-      end
-    end
-    for species, rows in pairs(Lists.LEVEL_ADD) do
-      local def = pokemon[species]
-      if type(def) == "table" then
-        if self.crystal[species] == nil then self.crystal[species] = copyRows(def.levelMoves) end
-        if mode == Movesets.CRYSTAL then
-          def.levelMoves = copyRows(self.crystal[species])
-        else
-          def.levelMoves = withRows(self.crystal[species], rows)
         end
       end
     end

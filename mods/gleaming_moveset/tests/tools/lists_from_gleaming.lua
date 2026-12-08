@@ -8,8 +8,10 @@
 -- Run from the repository's root with .upstream/ in place (tools/upstream.sh):
 -- Crystal's species and move names come from gen1recomp's manifest.  The
 -- few moves Gleaming renamed or merged get Crystal's name (RENAME, and
--- BY_SPECIES where the merged move was two or three of Crystal's).  Species
--- in HOLD keep Crystal's list until their review (plan, PR 10).
+-- MERGED where the merged move was two or three of Crystal's).  Ditto,
+-- Unown, Wobbuffet and Smeargle keep Crystal's lists (KEEP).  The lines
+-- Gleaming wrote for a last stage Crystal lacks get the changes of their
+-- review (src/lists/Review.lua, plan PR 10).
 local GLEAMING, FIRST, LAST, NAME = arg[1], tonumber(arg[2]), tonumber(arg[3]), arg[4]
 assert(GLEAMING and FIRST and LAST and NAME, "usage: lists_from_gleaming.lua <gleaming-crystal> <first> <last> <NAME>")
 package.path = GLEAMING .. "/?.lua;.upstream/?.lua;./?.lua;" .. package.path
@@ -17,7 +19,7 @@ package.path = GLEAMING .. "/?.lua;.upstream/?.lua;./?.lua;" .. package.path
 local Learnsets = require("cart.runtime.Learnsets")
 local Json = require("src.link.Json")
 local Moves = require("mods.gleaming_moveset.src.Moves")
-local Hold = require("mods.gleaming_moveset.src.lists.Hold")
+local Review = require("mods.gleaming_moveset.src.lists.Review")
 
 local f = assert(io.open(".upstream/tools/rom_manifest_crystal.json", "r"))
 local manifest = Json.decode(f:read("*a"))
@@ -30,15 +32,21 @@ for _, id in ipairs(Moves.ORDER) do known[id] = true end
 -- Gleaming's id -> Crystal's, the same move under another name.
 local RENAME = {
   FEINT_ATTACK = "FAINT_ATTACK", BUBBLE_BEAM = "BUBBLEBEAM", SOLAR_BEAM = "SOLARBEAM",
-  SONIC_BOOM = "SONICBOOM", FRESH_SNACK = "SOFTBOILED",
+  SONIC_BOOM = "SONICBOOM", DOUBLE_SLAP = "DOUBLESLAP",
 }
+-- Crystal's lists stay (the plan: their moves are their gimmick).
+local KEEP = { DITTO = true, UNOWN = true, WOBBUFFET = true, SMEARGLE = true }
 -- Gleaming's merged moves -> the one of Crystal's that fits the species.
 local MERGED = {
   FURY_STRIKES = { default = "FURY_ATTACK",
-    MANKEY = "FURY_SWIPES", PRIMEAPE = "FURY_SWIPES", MEOWTH = "FURY_SWIPES", PERSIAN = "FURY_SWIPES" },
+    MANKEY = "FURY_SWIPES", PRIMEAPE = "FURY_SWIPES", MEOWTH = "FURY_SWIPES", PERSIAN = "FURY_SWIPES",
+    SENTRET = "FURY_SWIPES", FURRET = "FURY_SWIPES", AIPOM = "FURY_SWIPES", SNEASEL = "FURY_SWIPES",
+    TEDDIURSA = "FURY_SWIPES", URSARING = "FURY_SWIPES" },
   HEALINGLIGHT = { default = "SYNTHESIS",
     CLEFAIRY = "MOONLIGHT", CLEFABLE = "MOONLIGHT", JIGGLYPUFF = "MOONLIGHT", WIGGLYTUFF = "MOONLIGHT",
-    BUTTERFREE = "MORNING_SUN" },
+    BUTTERFREE = "MORNING_SUN", CLEFFA = "MOONLIGHT", IGGLYBUFF = "MOONLIGHT", UMBREON = "MOONLIGHT",
+    ESPEON = "MORNING_SUN" },
+  FRESH_SNACK = { default = "SOFTBOILED", MILTANK = "MILK_DRINK" },
 }
 
 local function crystalName(species, move)
@@ -80,7 +88,18 @@ local lines = {
 local evolveOut = {}
 for i = FIRST, LAST do
   local species = manifest.constants.speciesOrder[i]
-  local list = not Hold.SPECIES[species] and Learnsets.listFor(species, nil)
+  local list = not KEEP[species] and Learnsets.listFor(species, nil)
+  local review = list and Review.LEVEL[species]
+  if review then
+    for _, row in ipairs(list) do row.level = review.move and review.move[row.move] or row.level end
+    for _, add in ipairs(review.add or {}) do list[#list + 1] = { level = add[1], move = add[2], first = true } end
+    -- Level order; an added level-1 row goes first, as an evolution move.
+    for k, row in ipairs(list) do row.i = row.first and 0 or k end
+    table.sort(list, function(a, b)
+      if a.level ~= b.level then return a.level < b.level end
+      return a.i < b.i
+    end)
+  end
   if list then
     local rows = {}
     for _, row in ipairs(list) do
@@ -94,9 +113,15 @@ for i = FIRST, LAST do
       lines[#lines + 1] = "      " .. table.concat(rows, ", ", k, math.min(k + 3, #rows)) .. ","
     end
     lines[#lines + 1] = "    },"
-    if evolve[species] then
+    local evolves = evolve[species] or Review.EVOLVE[species]
+    if evolve[species] and Review.EVOLVE[species] then
+      evolves = {}
+      for _, move in ipairs(evolve[species]) do evolves[#evolves + 1] = move end
+      for _, move in ipairs(Review.EVOLVE[species]) do evolves[#evolves + 1] = move end
+    end
+    if evolves then
       local moves = {}
-      for _, move in ipairs(evolve[species]) do moves[#moves + 1] = ("%q"):format(crystalName(species, move)) end
+      for _, move in ipairs(evolves) do moves[#moves + 1] = ("%q"):format(crystalName(species, move)) end
       evolveOut[#evolveOut + 1] = "    " .. species .. " = { " .. table.concat(moves, ", ") .. " },"
     end
   end
