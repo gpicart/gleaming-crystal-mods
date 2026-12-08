@@ -4,10 +4,22 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM and tutor lists written by role, and the newer moves those lists need. Needs [Gleaming Split](../gleaming_split/README.md).
 
-**Work in progress, not released yet.** The plan is [docs/dev/moveset-plan.md](../../docs/dev/moveset-plan.md). What it does so far:
+**Version 1.0.0.** The plan is [docs/dev/moveset-plan.md](../../docs/dev/moveset-plan.md).
+
+## What it changes
+
+- **94 new moves**: Gleaming Crystal's own (Wave Crash, Liquidation, Triple Axel, Phantom Force, Pixie Slap...) and the later games' moves its lists use (Close Combat, U-turn, Knock Off, Dragon Dance, Scald, Stone Edge...). Each has its type, category, power, accuracy, PP, description and its own animation made of Crystal's pieces. The few with new mechanics (switching out, knocking items off, Hail, Toxic Spikes, Trick Room) work as in the later games, and trainers know how to use them.
+- **The Fairy type** and seven Fairy moves; Clefairy's, Jigglypuff's, Togepi's, Snubbull's and Marill's lines and Mr. Mime are Fairy or part Fairy.
+- **Gleaming Crystal's lists** for 247 of the 251 Pokemon: level-up (never above level 65, with evolution moves), egg, TM, HM and tutor lists, written by role.
+- **40 of Crystal's own moves on their modern numbers** (Flamethrower 90, Leech Life 80, Tackle 40...), since the lists were written for them.
+- **55 new TMs, TM51 to TM105**, sold in the marts or found where Gleaming Crystal has them, and **five new move tutors**.
+- **The MOVESETS option**: `GLEAMING` (default) or `CRYSTAL`, which gives back every one of Crystal's lists and numbers, at once and with no restart. The new moves, the Fairy type, the TMs and the tutors stay either way.
+
+## In detail
+
 
 - **Wave Crash**, the first new move: Water, physical, 120 power, 100 accuracy, 10 PP; the user takes a quarter of the damage back (Crystal's recoil). It has its own animation (see Animations below).
-- **Sixteen more of Gleaming Crystal's own moves**, each on an effect Crystal already has and with its own animation. No Pokemon learns them yet; the lists come in later versions.
+- **Sixteen more of Gleaming Crystal's own moves**, each on an effect Crystal already has and with its own animation.
 
   | Move | Type | Category | Power | Acc. | PP | Effect |
   |---|---|---|---|---|---|---|
@@ -38,7 +50,7 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   - **Hex** (Ghost, 65) doubles against a target with a status, **Venoshock** (Poison, 65) against a poisoned one, **Acrobatics** (Flying, 55) when the user holds no item; **Gyro Ball** (Steel) is stronger the slower the user is, up to 150.
   - **Hurricane** (Flying, special, 110, 70 accuracy): may confuse; like Thunder, never misses in rain and is less accurate in sun, and it reaches a target up with Fly.
   - Trainers know these rules: they do not throw Will-O-Wisp at a Fire type or set up with every stat at the top, and the smarter ones save Hex for a target with a status, Gyro Ball for when they are slower, and Hurricane for the rain.
-- **Six moves with rules of their own** (no list teaches them yet; the lists come later). Each has its own animation.
+- **Six moves with rules of their own**, each with its own animation.
   - **U-turn** (Bug, physical, 70) and **Volt Switch** (Electric, special, 70): hit, then the user goes back if someone can take its place. Yours is replaced by your first able Pokemon in party order (there is no menu in the middle of a turn); a trainer sends in one that resists your Pokemon if it has one. No switch if the target fainted, the hit missed or did not affect, or the user is wild.
   - **Knock Off** (Dark, physical, 65): knocks away the target's held item, and hits 1.5 times as hard while it holds one. Not through a Substitute; Mail stays.
   - **Trick** (Psychic, status): swaps held items with the target. Fails if neither holds anything, against a Substitute, or with Mail.
@@ -62,8 +74,6 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   | Draining Kiss | special | 50 | 100 | 10 | heals three quarters of the damage |
   | Spirit Break | physical | 75 | 100 | 15 | lowers special attack |
   | Pixie Slap | physical | 40 | 100 | 30 | none; Gleaming Crystal's own early Fairy move |
-
-  No Pokemon learns them yet: the lists that teach them come next.
 - **40 moves from the later games** that the lists use, each with its modern type, power, accuracy, PP, category and added effect, built on effects Crystal already has: Aerial Ace and Aura Sphere never miss; Aqua Jet, Bullet Punch and Ice Shard go first; Icicle Spear and Rock Blast hit two to five times; Drain Punch drains; Giga Impact needs a turn to recharge; Night Slash, Shadow Claw and Stone Edge land critical hits more often. Two are simpler than in the later games: Roost heals half without losing the Flying type, and Brave Bird gives back a quarter of the damage, as Crystal's recoil does. Each has its own animation. The full list: Aerial Ace, Air Slash, Aqua Jet, Aqua Tail, Astonish, Aura Sphere, Brave Bird, Bug Buzz, Bulldoze, Bullet Punch, Dark Pulse, Dragon Claw, Dragon Pulse, Drain Punch, Earth Power, Energy Ball, Extrasensory, Flash Cannon, Focus Blast, Giga Impact, Gunk Shot, Hyper Voice, Ice Shard, Icicle Crash, Icicle Spear, Iron Head, Night Slash, Poison Jab, Power Gem, Power Whip, Rock Blast, Roost, Scald, Seed Bomb, Shadow Claw, Stone Edge, Water Pulse, Wild Charge, X-Scissor, Zen Headbutt.
 - **MOVESETS** option: `GLEAMING` (default) or `CRYSTAL`. With `GLEAMING`, the Pokemon learn Gleaming Crystal's lists; with `CRYSTAL`, every list is Crystal's own. It takes effect at once, no restart. The new moves exist either way.
 - **Level-up lists** (with `GLEAMING`): 247 of Crystal's 251 Pokemon learn Gleaming Crystal's lists, written by role, never above level 65: Pikachu gets Volt Switch, Nasty Plot and Wild Charge, Clefairy Moonblast and Calm Mind, Charizard Air Slash and Hurricane, Feraligatr Liquidation, Wave Crash and Close Combat. Wild Pokemon and trainers without moves of their own learn from them too. Ditto, Unown, Wobbuffet and Smeargle keep Crystal's lists: their moves are their gimmick. Twenty lines that go one stage further in the later games (Magneton, Electabuzz, Rhydon, Sneasel, Togetic, Porygon2 and others) were reviewed for the stage that is the last one here: Electabuzz, which leans special in Crystal, learns Thunderbolt at 40 and Thunder at 55.
@@ -112,7 +122,7 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   - Violet: Aerial Ace, Acrobatics. Azalea: Leech Life, X-Scissor, False Swipe, Venoshock. Goldenrod Dept. Store 5F: Fire Fang, Ice Fang, Thunder Fang, Hone Claws, Calm Mind, Swords Dance, Light Screen, Reflect, Safeguard, Substitute, Thunder Wave, Bulldoze. Ecruteak: Shadow Claw, Will-O-Wisp, Flame Charge. Olivine: Water Pulse, Flash Cannon, Gyro Ball. Cianwood: Drain Punch, Bulk Up. Mahogany, once Team Rocket's shop is gone: Ice Beam, Thunderbolt, Flamethrower, Hail. Blackthorn: Dragon Claw, Dragon Pulse, Roost.
   - Viridian: U-turn, Explosion. Pewter: Rock Slide, Stone Edge. Cerulean: Scald. Vermilion: Wild Charge, Volt Switch. Lavender: Dark Pulse. Celadon Dept. Store 3F: Energy Ball, Giga Impact. Fuchsia: Poison Jab. Saffron: Dazzling Gleam, Focus Blast.
   - In balls: Mud Shot in Union Cave, Snarl in Ilex Forest, Psycho Cut at the Ruins of Alph, Liquidation in the Whirl Islands, Triple Axel in the Ice Path, Play Rough on Route 38. Given once: Discharge by the Olivine Lighthouse's keeper, Foul Play by the Radio Tower's producer once Team Rocket is gone, Phantom Force by a medium in Lavender Town. These nine are also sold at Celadon Dept. Store 3F, so none is a one-time TM.
-- **Five new move tutors**, free and as often as you like: Signal Beam in Azalea Town, Vacuum Wave in Cianwood City, Draco Meteor and Dual Chop in Blackthorn City, Lava Plume on Cinnabar Island. They teach through Crystal's tutor screen (the party with ABLE / NOT ABLE). Every move tutor, Crystal's own in Goldenrod too, wears Gleaming Crystal's tutor clothes, a mortarboard and a gown in purple, so a tutor is known from far away. Who learns the five moves is Gleaming Crystal's lists, with either MOVESETS.
+- **Five new move tutors**, free and as often as you like: Signal Beam in Azalea Town, Vacuum Wave in Cianwood City, Draco Meteor and Dual Chop in Blackthorn City, Lava Plume on Cinnabar Island. They teach through Crystal's tutor screen (the party with ABLE / NOT ABLE). Every move tutor, Crystal's own in Goldenrod too, wears Gleaming Crystal's tutor clothes, a mortarboard and a gown in purple, so a tutor is known from far away. (Crystal's Goldenrod tutor teaches nothing on gen1recomp v0.4.7, whose tutor routine is still a stub; his three moves are TMs here anyway, at Mahogany.) Who learns the five moves is Gleaming Crystal's lists, with either MOVESETS.
 
 - **Who learns each TM, HM and tutor move** (with `GLEAMING`): every list is written whole, following the newest game each Pokemon is in, and no Pokemon loses a TM, HM or tutor move Crystal gives it (Totodile gains Liquidation, Azumarill Play Rough, Gengar Phantom Force, Scizor U-turn, Dragonite Dragon Claw...). Discharge was never a TM in any game: here every Electric type, the Porygon line and Mew learn it. With `CRYSTAL`, Crystal's 50 TMs, its HMs and its tutor moves are taught as in Crystal; the 55 new TMs keep their lists either way.
 
@@ -135,7 +145,7 @@ From gen1recomp's mod manager, or download `gleaming_moveset-<version>.zip` and 
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
-- Asks for gen1recomp's `engine_internals` permission: the Pokedex type wheel, one of Crystal's move effects that no Crystal move uses (lowering special attack after a hit) the TM/HM pocket's size, order and three-digit rows, and the tutors' sprite and its colour have no hook.
+- Asks for gen1recomp's `engine_internals` permission, for what has no hook: the Pokedex type wheel; one of Crystal's move effects that no Crystal move uses (lowering Special Attack after a hit); hail, Toxic Spikes and Trick Room's end of turn; the moves that act after they hit, Triple Axel's kicks, Flare Blitz's thaw, Draining Kiss's drain and Phantom Force's first line; the moves learned on evolving; the TM/HM pocket's size, order and three-digit rows; and the tutors' sprite and its colour.
 - Another mod that also adds a Fairy type, or changes the same species' types, conflicts with this one.
 - Needs Gleaming Split 1.0.0 or newer: the lists are written for moves that are physical or special by themselves. With SPLIT turned off, the new moves follow their type like Crystal's.
 
