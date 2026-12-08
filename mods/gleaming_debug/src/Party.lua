@@ -24,6 +24,9 @@
 --   Happiness   0 to 255
 --   First / Remove   to the front of the party / out of it (never the last)
 --
+-- After the Pokemon, "Add a Pokemon" and "Copy a trainer's team" (the
+-- party becomes that battle's team, src/Battle.lua).
+--
 -- Every change backs the save up first (ctx.touch).  The pages are the
 -- debug mod's own list and number pages, opened through its API like any
 -- other mod's.
@@ -202,6 +205,28 @@ end
 
 -- ------------------------------------------------------------ the pages
 
+-- The species list (Kanto and Johto tabs); `onPick(species, ctx)` on A.
+-- The battle's wild tab picks its species here too.
+function Party.pickSpecies(api, deps, ctx, onPick, title)
+  local Names = deps.Names
+  local data = ctx.game.data
+  local all = Party.speciesRows(data.pokemon, Names)
+  api.list({
+    title = title, tabs = { "Kanto", "Johto" }, hint = "A Pick   SEL Region   B Back",
+    rows = function(tab)
+      local rows = {}
+      for _, s in ipairs(all) do
+        if (tab == 1) == (s.dex <= Party.KANTO_LAST) then
+          rows[#rows + 1] = { species = s.species, label = s.name, value = string.format("#%03d", s.dex) }
+        end
+      end
+      return rows
+    end,
+    onPick = function(row, pctx) onPick(row.species, pctx) end,
+  })
+end
+
+
 function Party.register(api, deps)
   local Names, List = deps.Names, deps.List
   local function Mon() return deps.Mon or require("src.battle.gen2.Mon") end
@@ -251,23 +276,7 @@ function Party.register(api, deps)
     })
   end
 
-  local function pickSpecies(ctx, onPick, title)
-    local data = ctx.game.data
-    local all = Party.speciesRows(data.pokemon, Names)
-    api.list({
-      title = title, tabs = { "Kanto", "Johto" }, hint = "A Pick   SEL Region   B Back",
-      rows = function(tab)
-        local rows = {}
-        for _, s in ipairs(all) do
-          if (tab == 1) == (s.dex <= Party.KANTO_LAST) then
-            rows[#rows + 1] = { species = s.species, label = s.name, value = string.format("#%03d", s.dex) }
-          end
-        end
-        return rows
-      end,
-      onPick = function(row, pctx) onPick(row.species, pctx) end,
-    })
-  end
+  local function pickSpecies(ctx, onPick, title) return Party.pickSpecies(api, deps, ctx, onPick, title) end
 
   local function pickItem(ctx, mon)
     local data = ctx.game.data
@@ -428,6 +437,10 @@ function Party.register(api, deps)
               end
             end, "Add a Pok\xc3\xa9mon")
           end }
+        end
+        if deps.Battle and deps.Battle.openCopy then
+          rows[#rows + 1] = { label = "Copy a trainer's team", dim = true,
+            action = function(c) deps.Battle.openCopy(c) end }
         end
         return rows
       end,
