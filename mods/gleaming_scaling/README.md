@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Level scaling for the original Pokemon Crystal: the leaders', the rival's and, if you want, every trainer's Pokemon rise to your team's level, so the game keeps up with you whatever order you play it in.
 
-**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_scaling, 4 pull requests). This first one raises trainers' levels; evolving on the way, wild Pokemon and trainers' items come next.
+**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_scaling, 4 pull requests). Trainers' levels and evolving on the way are in; wild Pokemon and trainers' items come next.
 
 ## What it changes
 
@@ -13,7 +13,8 @@ Level scaling for the original Pokemon Crystal: the leaders', the rival's and, i
 - **LEVEL SCALING ALL**: and every other trainer's team goes up so that its strongest Pokemon is five levels below yours.
 - **LEVEL SCALING OFF**: Crystal's levels.
 - Every Pokemon of a team goes up by the same amount, never above 100, and never down: a team already strong enough stays as Crystal has it.
-- A Pokemon the game gave its own moves keeps them; any other learns the moves of its new level, as Crystal builds a trainer's team.
+- **Evolving on the way.** A raised Pokemon evolves when its new level reaches its evolution level, even if Crystal's level was already past it (a Pidgey raised to 40 is a Pidgeot). Stone and happiness evolutions count from level 30, a baby's (Pichu, Cleffa, Igglybuff, Togepi) from 15 and trade evolutions from 37, never sooner than ten levels after the stage before (a Golbat becomes a Crobat at 32). Species with several evolutions take a fixed one: Gloom a Vileplume, Poliwhirl a Poliwrath, Eevee one of its five, always the same for the same trainer; Slowpoke becomes a Slowbro and Tyrogue goes by its stats. Never with an Everstone, and Red's and the Pokefans' Pikachu stay Pikachu.
+- A Pokemon the game gave its own moves keeps them, evolved or not; any other learns the moves of its new species at its new level, as Crystal builds a trainer's team.
 - Your rival's first battle, in Cherrygrove, keeps Crystal's levels. The Battle Tower is left alone.
 - Nothing is stored: each team is worked out when the battle starts, so a changed option counts from the next battle, with no restart.
 
@@ -25,7 +26,7 @@ Level scaling for the original Pokemon Crystal: the leaders', the rival's and, i
       local mode = scaling.exports.mode()        -- "off", "bosses" or "all"
     end
 
-A raised Pokemon carries `gleamingRaisedFrom`, the level Crystal gave it. The mod wraps `trainer.party` at the default priority.
+A raised Pokemon carries `gleamingRaisedFrom`, the level Crystal gave it, and an evolved one `gleamingEvolvedFrom`, the species Crystal gave it. The mod wraps `trainer.party` at the default priority.
 
 ## Installing
 

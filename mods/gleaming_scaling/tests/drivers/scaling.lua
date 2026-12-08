@@ -1,4 +1,4 @@
--- Gleaming Scaling PR 1 in the real game: Crystal from the player's own
+-- Gleaming Scaling PRs 1 and 2 in the real game: Crystal from the player's own
 -- ROM, the mod loaded by gen1recomp's loader, trainer battles opened from
 -- the game's own trainer table.
 --
@@ -9,10 +9,17 @@
 -- Youngster to 25 with his new level's moves; the rival's Cherrygrove
 -- battle keeps Crystal's levels; his second battle goes up; OFF gives
 -- Crystal's levels back; SCALE FROM PARTY+BOX reads a boxed level 60.
+-- PR 2: Falkner's Pidgey and Joey's Rattata evolve on the way (Joey's with
+-- Raticate's moves); at reference 60 Bugsy's three evolve (Scyther a
+-- Scizor); and every trainer of Crystal's table at
+-- reference 100 under ALL builds with real species (Red's and the
+-- Pokefans' Pikachu kept), printed as a summary.
 -- Screenshots of the battles in SHOT_DIR (scaling-*.png).
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
 local Trainers = require("src.world.gen2.Trainers")
+local Runtime = require("src.mods.Runtime")
+local Scaling = require("mods.gleaming_scaling.src.Scaling")
 
 return function(game)
   local out = os.getenv("POKEPORT_SHOT_DIR") or "/tmp/gleaming-mods-shots"
@@ -117,6 +124,7 @@ return function(game)
     local raise = falkner[1].level - row.party[1].level
     ok(raise > 0 and falkner[#falkner].level - row.party[#row.party].level == raise,
       "every Pokemon up by the same amount (%d)", raise)
+    ok(falkner[1].species == "PIDGEOTTO", "Falkner's Pidgey evolved on the way (%s)", tostring(falkner[1].species))
     ok(falkner[#falkner].hp == falkner[#falkner].maxHp, "at full health (%d/%d)",
       falkner[#falkner].hp or -1, falkner[#falkner].maxHp or -1)
     local given = {}
@@ -133,6 +141,7 @@ return function(game)
   joey = fight("YOUNGSTER", "JOEY1", "joey-all")
   if joey then
     ok(levels(joey) == "25", "ALL: Joey's Rattata at reference - 5 (%s)", levels(joey))
+    ok(joey[1].species == "RATICATE", "and evolved into Raticate (%s)", tostring(joey[1].species))
     local def = data.pokemon[joey[1].species]
     local want = {}
     for i, m in ipairs(Mon.movesAtLevel(def, 25, data.moves)) do want[i] = m.id end
@@ -161,5 +170,58 @@ return function(game)
     ok(falkner[#falkner].level == 42, "SCALE FROM PARTY+BOX: reference 40 (60, 30, 30), Falkner to 42 (%s)",
       levels(falkner))
   end
+
+  -- Reference 60: Bugsy and Red.
+  save.boxes = {}
+  setOption("scaleFrom", "party")
+  setOption("levelScaling", "bosses")
+  for _, mon in ipairs(save.party) do
+    mon.level = 60
+    Mon.refreshStats(mon, data)
+  end
+  local bugsy = fight("BUGSY", "BUGSY1", "bugsy-evolved")
+  if bugsy then
+    local names = {}
+    for i, mon in ipairs(bugsy) do names[i] = mon.species end
+    local got = table.concat(names, ",")
+    ok(got == "BUTTERFREE,BEEDRILL,SCIZOR", "Bugsy's team evolved: %s (%s)", got, levels(bugsy))
+  end
+
+  -- Every trainer in Crystal's table, reference 100, ALL: built through the
+  -- hook with no battle.  Each evolution printed once.
+  setOption("levelScaling", "all")
+  for _, mon in ipairs(save.party) do mon.level = 100 end
+  local teams, evolved, bad, seen, kept = 0, 0, 0, {}, 0
+  for classId, class in pairs(data.trainers.classes) do
+    for i, member in pairs(class.trainers or {}) do
+      local rec = Trainers.lookup(data.trainers, class.index, i)
+      local party = rec and Trainers.party(data, rec)
+      if party and #party > 0 then
+        party = Runtime.call("trainer.party", function(_, _, p) return p end, classId, member.id, party) or party
+        teams = teams + 1
+        for _, mon in ipairs(party) do
+          if not data.pokemon[mon.species] or mon.name ~= data.pokemon[mon.species].name then bad = bad + 1 end
+          local keep = Scaling.NEVER_EVOLVE[classId]
+          if keep and mon.gleamingRaisedFrom then
+            if keep[mon.gleamingEvolvedFrom or ""] then bad = bad + 1 end
+            if keep[mon.species] then kept = kept + 1 end
+          end
+          if mon.gleamingEvolvedFrom then
+            evolved = evolved + 1
+            local key = mon.gleamingEvolvedFrom .. " -> " .. mon.species
+            seen[key] = (seen[key] or 0) + 1
+          end
+        end
+      end
+    end
+  end
+  local keys = {}
+  for k in pairs(seen) do keys[#keys + 1] = k end
+  table.sort(keys)
+  for _, k in ipairs(keys) do print(("[scaling] evolved %s x%d"):format(k, seen[k])) end
+  ok(teams > 400 and evolved > 0, "all of Crystal's trainers at reference 100: %d teams, %d Pokemon evolved",
+    teams, evolved)
+  ok(kept > 0, "Red's and the Pokefans' raised Pikachu stay Pikachu (%d kept)", kept)
+  ok(bad == 0, "every raised Pokemon is a real species with its own name (%d wrong)", bad)
   finish()
 end
