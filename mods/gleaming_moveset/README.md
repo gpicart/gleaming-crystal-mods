@@ -19,6 +19,20 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
 - **Toxic Spikes** (Poison, 20 PP): up to two layers on the foe's side. A mon that walks in on one layer is poisoned, on two badly poisoned. Flying-types float over them, Steel-types and a side under Safeguard are not poisoned, and a Poison-type that walks in takes them all away. Rapid Spin blows them away too. It plays Spikes' animation for now.
 - **Trick Room** (Psychic, 5 PP, goes last): for five turns, the turn it is used included, the slower mon moves first among moves of the same priority. Quick Claw still works. Using it again while it lasts ends it. It plays Barrier's animation for now.
 - Trainers use these three where they help: hail when it only hurts the other side, Toxic Spikes while you have Pokemon left to send in (never a third layer), Trick Room when their mon is the slower one.
+- **The Fairy type.** Fairy hits Fighting, Dragon and Dark for double and Fire, Poison and Steel for half; Poison and Steel hit it for double, Fighting, Bug and Dark for half, and Dragon does not affect it. No other matchup of Crystal changes. Clefairy, Clefable, Cleffa, Togepi, Snubbull and Granbull are Fairy; Jigglypuff, Wigglytuff and Igglybuff Normal/Fairy; Togetic Fairy/Flying; Marill and Azumarill Water/Fairy; Mr. Mime Psychic/Fairy. Charm, Sweet Kiss and Moonlight are Fairy moves. The summary and the battle print FAIRY like any other type, and the Pokedex search has it last on its type wheel, after STEEL.
+- **Seven Fairy moves**, each playing a Crystal move's animation until it has its own:
+
+  | Move | Category | Power | Accuracy | PP | Effect |
+  |---|---|---|---|---|---|
+  | Moonblast | special | 95 | 100 | 15 | 30% chance to lower special attack |
+  | Play Rough | physical | 90 | 90 | 10 | 10% chance to lower attack |
+  | Dazzling Gleam | special | 80 | 100 | 10 | none |
+  | Disarming Voice | special | 40 | never misses | 15 | none |
+  | Draining Kiss | special | 50 | 100 | 10 | heals half the damage (Crystal's drain) |
+  | Spirit Break | physical | 75 | 100 | 15 | lowers special attack |
+  | Pixie Slap | physical | 40 | 100 | 30 | none; Gleaming Crystal's own early Fairy move |
+
+  No Pokemon learns them yet: the lists that teach them come next.
 - **MOVESETS** option: `GLEAMING` (default) or `CRYSTAL`. With `GLEAMING`, Feraligatr learns Wave Crash at level 54; with `CRYSTAL`, every list is Crystal's own. It takes effect at once, no restart. The new moves exist either way.
 
 - **Crystal's own moves on modern numbers** (with `GLEAMING`): the lists were written for the later games' numbers, so 40 of Crystal's moves take them.
@@ -58,7 +72,7 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
 
 New moves are saved by name, like every move of gen1recomp, so a save made with this mod loads back the same, whatever other mods are installed.
 
-If you remove the mod, the save still loads and nothing crashes, but a Pokemon that knows a new move keeps it as an empty slot: the move shows its name with no type or power, and choosing it in battle only says it has no move to use. Teach the Pokemon another move over it (or install the mod again) to get the slot back.
+If you remove the mod, the save still loads and nothing crashes, but a Pokemon that knows a new move keeps it as an empty slot: the move shows its name with no type or power, and choosing it in battle only says it has no move to use. Teach the Pokemon another move over it (or install the mod again) to get the slot back. Fairy Pokemon go back to their Crystal types.
 
 ## Installing
 
@@ -67,6 +81,8 @@ From gen1recomp's mod manager, or download `gleaming_moveset-<version>.zip` and 
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Asks for gen1recomp's `engine_internals` permission: the Pokedex type wheel and one of Crystal's move effects that no Crystal move uses (lowering special attack after a hit) have no hook.
+- Another mod that also adds a Fairy type, or changes the same species' types, conflicts with this one.
 - Needs Gleaming Split 1.0.0 or newer: the lists are written for moves that are physical or special by themselves. With SPLIT turned off, the new moves follow their type like Crystal's.
 
 ## License
