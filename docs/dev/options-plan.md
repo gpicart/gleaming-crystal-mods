@@ -57,10 +57,12 @@ mods here do, and keep their values in the save.
   is refused. The cap is the level of the strongest Pokemon of the next gym
   leader to beat: Johto in the gyms' order, then the Champion with eight
   badges, then the weakest Kanto leader left, then Red with sixteen, then
-  none. The team is read as the battle would bring it, so
-  `gleaming_scaling` and `gleaming_difficulty` are respected without
-  depending on them. The Day-Care is not capped. The cap is shown on the
-  row's description ("Now: Lv 20").
+  none. The team is read as Crystal writes it (the owner's choice in pull
+  request 3: a team raised by `gleaming_scaling` sits at the player's level
+  plus two, so a cap read from it would rise with the player and never
+  stop anything; `gleaming_difficulty` changes no levels). The Day-Care is
+  not capped. The cap is shown on the row's value ("ON  LV 20"): option
+  rows have no description.
 
 Everything starts as Crystal. A changed row counts from the next battle.
 
