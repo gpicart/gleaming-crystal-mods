@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern effort values (EVs) for the original Pokemon Crystal: 252 a stat and 510 in all, in place of Crystal's stat experience, with Special Attack and Special Defense trained apart.
 
-**In progress.** The plan is [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests). EVs are in the stats formula, the Pokemon you already have are converted, a defeated Pokemon gives its EVs, the vitamins and Zinc give theirs, and the stats screen shows them. A way to clear EVs comes next.
+**In progress.** The plan is [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests). EVs are in the stats formula, the Pokemon you already have are converted, a defeated Pokemon gives its EVs, the vitamins and Zinc give theirs, FRESH MOCHI clears them, and the stats screen shows them. The closing pull request comes next.
 
 ## What changes, said plainly
 
@@ -29,6 +29,13 @@ Modern effort values (EVs) for the original Pokemon Crystal: 252 a stat and 510 
 - HP UP, PROTEIN, IRON and CARBOS train what they did. **CALCIUM** trains Special Attack only, and **ZINC**, a new item, trains Special Defense.
 - ZINC costs ¥9800 like the others and is sold right after CALCIUM wherever Crystal sells it: Goldenrod Dept. Store 4F and Celadon Dept. Store 5F.
 - As in Crystal, the stats are worked out again at once and the Pokemon's current HP does not go up.
+
+## Clearing EVs: FRESH MOCHI
+
+- Every battle gives EVs, wanted or not, and Crystal has no berries that take them away. **FRESH MOCHI** (the later games' Fresh-Start Mochi, in Crystal's twelve letters) puts all six EVs of one Pokemon back to 0.
+- ¥5000, sold right after ZINC at Goldenrod Dept. Store 4F and Celadon Dept. Store 5F.
+- The stats are worked out again at once; the current HP only drops if it is over the new maximum.
+- A Pokemon with no EVs refuses it ("It won't have any effect.") and it stays in the pack. Not on an Egg.
 
 ## The stats screen
 
@@ -62,7 +69,7 @@ Crystal's link sends five stat experience words, with one Special. A Pokemon tha
 
 `legal` keeps the stats listed in its second argument before the rest, then HP, Attack, Defense, Speed, Special Attack, Special Defense. `get` converts a Pokemon still on Crystal's stat experience first. A Pokemon's EVs are its `statExp` table with those six keys and no `special`: a table with `special` is Crystal's stat experience and keeps Crystal's formula, so a mod can give an enemy EVs by setting the six keys.
 
-The mod wraps six engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Mon.gainStatExp` and `Battle:awardExperience` (what a defeated Pokemon gives, once per defeated Pokemon), `Protocol.packMon2` (what leaves for a link battle or a trade), and the stats screen's `SummaryMenu.bluePlacements` and `SummaryMenu.update` (the total and SELECT). A mod that pays experience through the `battle.exp_award` hook pays EVs the same way. The six vitamins' uses are written over Crystal's in the engine's `item_effects` table when the game is ready. The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
+The mod wraps six engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Mon.gainStatExp` and `Battle:awardExperience` (what a defeated Pokemon gives, once per defeated Pokemon), `Protocol.packMon2` (what leaves for a link battle or a trade), and the stats screen's `SummaryMenu.bluePlacements` and `SummaryMenu.update` (the total and SELECT). A mod that pays experience through the `battle.exp_award` hook pays EVs the same way. The six vitamins' uses and FRESH MOCHI's are written over Crystal's in the engine's `item_effects` table when the game is ready. The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
 
 ## Installing
 

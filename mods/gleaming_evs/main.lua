@@ -11,6 +11,8 @@
 --     stats are worked out again when the battle ends (src/Gain.lua);
 --   * the vitamins give EVs, Calcium to Special Attack, and the new Zinc
 --     to Special Defense, sold beside Calcium (src/Vitamins.lua);
+--   * FRESH MOCHI clears a Pokemon's EVs, sold after the vitamins
+--     (src/Clear.lua);
 --   * the stats screen shows them: the total on the blue page, SELECT for
 --     the six (src/Summary.lua);
 --   * the exports other mods use: MAX, TOTAL, get, set, legal.
@@ -35,12 +37,20 @@ return function(mod)
   mod.content.items:patch(Vitamins.TEMPLATE, { description = Vitamins.DESCRIPTION.CALCIUM })
   Vitamins.installRecords(ItemEffects, vitamins)
 
+  -- FRESH MOCHI: clears the six EVs, sold after the vitamins.
+  local Clear = require(src .. "Clear")
+  mod.content.items:register(Clear.ID, Clear.item(calcium))
+  local clear = { [Clear.ID] = Clear.record({ Evs = Evs, Mon = Mon, Saves = Saves, ItemEffects = ItemEffects }) }
+  Vitamins.installRecords(ItemEffects, clear)
+
   local game
   local function dataOf() return game and game.data end
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     Vitamins.installRecords(ItemEffects, vitamins, dataOf())
     Vitamins.stockMarts(dataOf())
+    Vitamins.installRecords(ItemEffects, clear, dataOf())
+    Clear.stockMarts(dataOf())
   end)
 
   local Yields = require(src .. "Yields")
