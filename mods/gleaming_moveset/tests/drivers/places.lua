@@ -152,7 +152,8 @@ return function(game)
   local before = count("TM_" .. ball.move)
   talkTo(ball.map, "ball:" .. ball.move, function() return count("TM_" .. ball.move) > before end)
   ok(count("TM_" .. ball.move) == before + 1 and world.events:get(flag),
-    "the %s ball gives its TM and hides (%d, flag %s)", ball.move, count("TM_" .. ball.move), tostring(world.events:get(flag)))
+    "the %s ball gives its TM and hides (%d, flag %s)", ball.move, count("TM_" .. ball.move),
+    tostring(world.events:get(flag)))
 
   -- The lighthouse keeper: Discharge once.
   local keeper = Places.GIFTS[1]

@@ -45,8 +45,14 @@ for _, shop in ipairs(Places.SHOPS) do
     where[move] = shop.town
   end
 end
-for _, b in ipairs(Places.BALLS) do T.check(where[b.move] == nil, b.move .. " placed once (ball)") where[b.move] = b.map end
-for _, g in ipairs(Places.GIFTS) do T.check(where[g.move] == nil, g.move .. " placed once (gift)") where[g.move] = g.map end
+for _, b in ipairs(Places.BALLS) do
+  T.check(where[b.move] == nil, b.move .. " placed once (ball)")
+  where[b.move] = b.map
+end
+for _, g in ipairs(Places.GIFTS) do
+  T.check(where[g.move] == nil, g.move .. " placed once (gift)")
+  where[g.move] = g.map
+end
 T.eq(#Places.BALLS + #Places.GIFTS, 9, "six balls and three gifts")
 local shelves = Places.shelves()
 for _, move in ipairs(Places.found()) do
@@ -174,7 +180,7 @@ T.check(same and #data.gen2Marts.lists[26] == martSize, "applying twice adds not
 local pixels = {}
 local function newImageData(w, h)
   local img = { w = w, h = h }
-  function img:setPixel(x, y, r, g, b) pixels[#pixels + 1] = { x, y, r } end
+  img.setPixel = function(_, x, y, r) pixels[#pixels + 1] = { x, y, r } end
   return img
 end
 local sheet = TutorSprite.bake(newImageData)
