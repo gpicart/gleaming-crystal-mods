@@ -96,8 +96,10 @@ local hpBefore = mon.hp
 local r = ItemEffects.useOnMon("CALCIUM", mon, data)
 T.check(r.used, "CALCIUM is used")
 T.check(Evs.isEvs(mon.statExp), "the Pokemon is converted to EVs first")
-T.eq(mon.statExp.specialAttack .. "," .. mon.statExp.specialDefense, "10,0", "CALCIUM: 10 Special Attack, no Special Defense")
-T.check(type(r.text) == "string" and r.text:find("SPCL.ATK", 1, true) ~= nil, "the line says SPCL.ATK (" .. tostring(r.text) .. ")")
+T.eq(mon.statExp.specialAttack .. "," .. mon.statExp.specialDefense, "10,0",
+  "CALCIUM: 10 Special Attack, no Special Defense")
+T.check(type(r.text) == "string" and r.text:find("SPCL.ATK", 1, true) ~= nil,
+  "the line says SPCL.ATK (" .. tostring(r.text) .. ")")
 T.eq(mon.stats.specialAttack, Mon.stats(base, DVS, 100, evs(0, 0, 0, 0, 10, 0)).specialAttack,
   "the stats are worked out again")
 T.eq(mon.hp, hpBefore, "current HP is not raised (Crystal's VitaminEffect)")
