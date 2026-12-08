@@ -91,8 +91,10 @@ for _, id in ipairs(Moves.ORDER) do
     T.check(type(m.name) == "string" and #m.name <= 12 and m.name == m.name:upper(),
       id .. ": name in capitals, at most 12 characters: " .. tostring(m.name))
     T.check(crystalTypes[m.type] ~= nil, id .. ": a Crystal type: " .. tostring(m.type))
-    T.check(crystalEffects[m.effect] or EngineBattle.MOVE_EFFECT_RECORDS[m.effect],
-      id .. ": one of Crystal's move effects, or one the engine has a record for: " .. tostring(m.effect))
+    T.check(crystalEffects[m.effect] or Moves.OWN_EFFECTS[m.effect] ~= nil
+      or EngineBattle.MOVE_EFFECT_RECORDS[m.effect] ~= nil,
+      id .. ": one of Crystal's move effects, this mod's own, or one the engine has a record for: "
+      .. tostring(m.effect))
     T.check(m.category == "physical" or m.category == "special" or m.category == "status",
       id .. ": a category for the split")
     T.check((m.category == "status") == (m.power == 0), id .. ": status moves, and only they, have no power")

@@ -46,10 +46,13 @@ local function crystalData()
       effectChance = 0, effectChanceRaw = 0 }
   end
   move("TACKLE", "NORMAL", 35, "EFFECT_NORMAL_HIT")
-  -- One Crystal move per effect the new moves stand on, as the game has.
+  -- One Crystal move per Crystal effect the new moves stand on, as the
+  -- game has.
+  local crystalEffects = {}
+  for _, id in ipairs(manifest.constants.moveEffectOrder) do crystalEffects[id] = true end
   for _, id in ipairs(Moves.ORDER) do
     local effect = Moves.LIST[id].effect
-    if not data.moves["STAND_IN_" .. effect] and effect ~= "EFFECT_SP_ATK_UP_2" then
+    if crystalEffects[effect] and not data.moves["STAND_IN_" .. effect] and effect ~= "EFFECT_SP_ATK_UP_2" then
       move("STAND_IN_" .. effect, "NORMAL", 0, effect)
     end
   end
