@@ -39,18 +39,24 @@ local function testData()
   move("QUICK_ATTACK", "NORMAL", 40, "EFFECT_PRIORITY_HIT")
   move("SPLASH", "NORMAL", 0, "EFFECT_SPLASH")
   move("TAKE_DOWN", "NORMAL", 90, "EFFECT_RECOIL_HIT")
-  -- Crystal moves on the effects the other new moves stand on (the
-  -- registry knows an effect from the moves that carry it).
-  move("IRON_TAIL", "STEEL", 100, "EFFECT_DEFENSE_DOWN_HIT")
-  move("ICY_WIND", "ICE", 55, "EFFECT_SPEED_DOWN_HIT")
-  move("DOUBLE_KICK", "FIGHTING", 30, "EFFECT_DOUBLE_HIT")
-  move("OCTAZOOKA", "WATER", 65, "EFFECT_ACCURACY_DOWN_HIT")
-  move("TRIPLE_KICK", "FIGHTING", 10, "EFFECT_TRIPLE_KICK")
-  move("FLY", "FLYING", 70, "EFFECT_FLY")
-  move("FLAMETHROWER", "FIRE", 95, "EFFECT_BURN_HIT")
-  move("SLUDGE_BOMB", "POISON", 90, "EFFECT_POISON_HIT")
-  move("THUNDERBOLT", "ELECTRIC", 95, "EFFECT_PARALYZE_HIT")
-  move("PSYBEAM", "PSYCHIC_TYPE", 65, "EFFECT_CONFUSE_HIT")
+  -- One Crystal move per Crystal effect the other new moves stand on, as
+  -- the game has them all (Nasty Plot's unused EFFECT_SP_ATK_UP_2 is the
+  -- mod's own marker).
+  do
+    local f = assert(io.open(ENGINE .. "/tools/rom_manifest_crystal.json", "r"))
+    local manifest = require("src.link.Json").decode(f:read("*a"))
+    f:close()
+    local crystalEffects, used = {}, {}
+    for _, id in ipairs(manifest.constants.moveEffectOrder) do crystalEffects[id] = true end
+    for _, m in pairs(data.moves) do if type(m) == "table" then used[m.effect] = true end end
+    for _, record in pairs(require("mods.gleaming_moveset.src.Moves").LIST) do
+      local effect = record.effect
+      if crystalEffects[effect] and not used[effect] and effect ~= "EFFECT_SP_ATK_UP_2" then
+        used[effect] = true
+        move("STAND_IN_" .. effect, "NORMAL", 0, effect)
+      end
+    end
+  end
   data.pokemon = {
     growthRates = { GROWTH_MEDIUM_FAST = { numerator = 1, denominator = 1,
       squared = 0, linear = 0, constant = 0 } },

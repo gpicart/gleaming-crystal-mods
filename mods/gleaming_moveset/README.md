@@ -28,6 +28,16 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   | Triple Axel | Ice | physical | 20 | 90 | 10 | Triple Kick's rule: one to three kicks, each harder (20, 40, 60) |
   | Phantom Force | Ghost | physical | 90 | 100 | 10 | vanishes on the first turn, strikes on the second; nothing reaches it in between, not even Gust or Thunder |
 
+- **Moves with a small rule each** (from the later games; each plays a Crystal move's animation until it has its own):
+  - **Fire Fang, Ice Fang, Thunder Fang** (65 power, 95 accuracy): a 10% burn, freeze or paralysis and a separate 10% flinch.
+  - **Draco Meteor** (Dragon, special, 130) lowers the user's Special Attack two stages; **Close Combat** (Fighting, physical, 120) its Defense and Special Defense one each; **Flame Charge** (Fire, physical, 50) raises its Speed one.
+  - **Calm Mind** (Special Attack and Special Defense), **Bulk Up** (Attack and Defense), **Dragon Dance** (Attack and Speed), **Hone Claws** (Attack and accuracy), **Nasty Plot** (Special Attack +2) and **Shell Smash** (Attack, Special Attack and Speed +2, Defense and Special Defense -1). A stat already at the top does not stop the others from rising.
+  - **Flare Blitz** (Fire, physical, 120): a quarter of the damage back (Crystal's recoil), a 10% burn, and a frozen user thaws out to use it.
+  - **Will-O-Wisp** (Fire, 85 accuracy) burns the target; never a Fire type.
+  - **Foul Play** (Dark, physical, 95) hits with the target's own Attack and its stages; **Psystrike** (Psychic, special, 100) hits the target's Defense.
+  - **Hex** (Ghost, 65) doubles against a target with a status, **Venoshock** (Poison, 65) against a poisoned one, **Acrobatics** (Flying, 55) when the user holds no item; **Gyro Ball** (Steel) is stronger the slower the user is, up to 150.
+  - **Hurricane** (Flying, special, 110, 70 accuracy): may confuse; like Thunder, never misses in rain and is less accurate in sun, and it reaches a target up with Fly.
+  - Trainers know these rules: they do not throw Will-O-Wisp at a Fire type or set up with every stat at the top, and the smarter ones save Hex for a target with a status, Gyro Ball for when they are slower, and Hurricane for the rain.
 - **Six moves with rules of their own** (no list teaches them yet; the lists come later). Each plays a Crystal move's animation until it has its own.
   - **U-turn** (Bug, physical, 70) and **Volt Switch** (Electric, special, 70): hit, then the user goes back if someone can take its place. Yours is replaced by your first able Pokemon in party order (there is no menu in the middle of a turn); a trainer sends in one that resists your Pokemon if it has one. No switch if the target fainted, the hit missed or did not affect, or the user is wild.
   - **Knock Off** (Dark, physical, 65): knocks away the target's held item, and hits 1.5 times as hard while it holds one. Not through a Substitute; Mail stays.
