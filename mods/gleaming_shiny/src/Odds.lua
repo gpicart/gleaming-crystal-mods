@@ -55,13 +55,13 @@ end
 
 -- Gives `mon` Crystal's shiny DVs, in place (a roamer's slot holds the same
 -- table), and works its stats, gender and Unown letter out again.  A
--- Pokemon at full health stays at full health.  Answers false when the
+-- Pokemon at full health stays at full health; an Egg keeps its zero HP.  Answers false when the
 -- species can take no shiny DVs (an Unown with neither I nor V unlocked).
 function Odds.makeShiny(mon, data, random, unlocked)
   if type(mon) ~= "table" then return false end
   local choices = Odds.attackChoices(mon.species, unlocked)
   if #choices == 0 then return false end
-  local full = mon.hp == nil or mon.maxHp == nil or mon.hp >= mon.maxHp
+  local full = not mon.isEgg and (mon.hp == nil or mon.maxHp == nil or mon.hp >= mon.maxHp)
   local dvs = mon.dvs or {}
   mon.dvs = dvs
   dvs.attack = choices[random(#choices)]

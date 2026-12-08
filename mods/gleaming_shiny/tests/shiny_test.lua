@@ -1,5 +1,5 @@
--- Gleaming Shiny PR 1 (docs/dev/options-plan.md): SHINY ODDS on wild
--- Pokemon.  The rule on its own (the odds hold over many rolls, a forced
+-- Gleaming Shiny (docs/dev/options-plan.md): SHINY ODDS on wild Pokemon
+-- (PR 1), gifts and Eggs (PR 2).  The rule on its own (the odds hold over many rolls, a forced
 -- shiny has Crystal's shiny DVs), then the mod loaded by gen1recomp's own
 -- loader (tests/modkit) with wild battles built by the engine's real
 -- Battle.new, which announces `battle.started` as the game does.
@@ -52,15 +52,19 @@ local data = T.fixtures.fresh()
 data.moves.TACKLE = data.moves.TACKLE or { id = "TACKLE", index = 33, name = "TACKLE", type = "NORMAL",
   power = 35, accuracy = 95, accuracyRaw = 242, pp = 35, effect = "EFFECT_NORMAL_HIT",
   effectChance = 0, effectChanceRaw = 0 }
+local nextIndex = 200
 local function species(id, genderRatio, stats)
   local s = stats or 60
-  data.pokemon[id] = { id = id, name = id, index = 200 + (#id % 50), types = { "NORMAL", "NORMAL" },
+  nextIndex = nextIndex + 1
+  data.pokemon[id] = { id = id, name = id, index = nextIndex, types = { "NORMAL", "NORMAL" },
+    eggGroups = { "GROUND", "GROUND" }, eggSteps = 20, eggMoves = {},
     growthRate = "MEDIUM_FAST", genderRatio = genderRatio or 127,
     baseStats = { hp = s, attack = s, defense = s, speed = s, specialAttack = s, specialDefense = s },
     levelMoves = { { level = 1, move = "TACKLE" } }, evolutions = {} }
 end
 species("SENTRET"); species("RAIKOU", 0xff, 100); species("GYARADOS"); species("RATTATA")
 species("UNOWN", 0xff); species("MARILL", 31)
+species("EEVEE", 31); species("TOGEPI", 31); species("SPEAROW")
 
 -- A non-shiny Pokemon with a given set of DVs.
 local function plain(id, level)
@@ -237,6 +241,68 @@ do
   end
   T.check(shinies > n / 16 * 0.75 and shinies < n / 16 * 1.25,
     ("1/16: %d shinies in %d wild battles (%d expected)"):format(shinies, n, n / 16))
+end
+
+-- ---------------------------------------------------------- gifts and Eggs
+
+local World = require("src.world.gen2.World")
+local Breeding = require("src.core.gen2.Breeding")
+-- What World:givePoke and World:giveEgg read of the world: the game.
+local world = setmetatable({ game = { data = data, save = save } }, { __index = World })
+local function index(id) return data.pokemon[id].index end
+
+setOdds(Odds.ALWAYS)
+do
+  save.party = {}
+  local mon = world:givePoke(index("EEVEE"), 5, 0)
+  T.check(mon and mon.shiny and isCrystalShiny(mon), "ALWAYS: a gift (givepoke) is shiny, with Crystal's DVs")
+  T.eq(save.party[1], mon, "and is the one in the party")
+  T.eq(mon.hp, mon.maxHp, "at full health")
+  local kenya = world:givePoke(index("SPEAROW"), 10, 0, { nickname = "KENYA", otName = "RANDY" })
+  T.check(kenya and not kenya.shiny, "a gift carrying another trainer's name (Kenya) is left alone")
+end
+do
+  save.party = {}
+  T.check(world:giveEgg(index("TOGEPI"), 5), "giveegg gives the Togepi Egg")
+  local egg = save.party[1]
+  T.check(egg and egg.isEgg and egg.shiny and isCrystalShiny(egg), "ALWAYS: a gift Egg is shiny, with Crystal's DVs")
+  T.eq(egg.hp, 0, "and still carried at zero HP")
+  for _ = 2, 6 do world:giveEgg(index("TOGEPI"), 5) end
+  T.check(not world:giveEgg(index("TOGEPI"), 5), "a full party still refuses the Egg")
+  T.eq(#save.party, 6, "nothing added past six")
+end
+-- The Day-Care: the Egg Crystal builds when the pair becomes compatible is
+-- rolled there; collecting it moves that same record, and it hatches with
+-- its DVs.
+do
+  save.party = {}
+  save.dayCare = nil
+  local dc = Breeding.dayCare(save)
+  dc.man.mon = Mon.new(data, "EEVEE", 20, { dvs = { attack = 1, defense = 4, speed = 5, special = 9 } })
+  dc.lady.mon = Mon.new(data, "EEVEE", 20, { dvs = { attack = 9, defense = 3, speed = 1, special = 2 } })
+  dc.man.mon.gender, dc.lady.mon.gender = "male", "female"
+  local ok = Breeding.initBreeding(data, save, {})
+  T.check(ok and dc.egg, "the pair is compatible and Crystal built the Egg")
+  T.check(dc.egg and dc.egg.shiny and isCrystalShiny(dc.egg), "ALWAYS: the Day-Care's Egg is shiny when built")
+  if dc.egg then
+    local dvs = dc.egg.dvs
+    dc.hasEgg = true
+    local got, egg = Breeding.collectEgg(data, save, {})
+    T.check(got and egg and egg.dvs.attack == dvs.attack and isCrystalShiny(egg), "collected with the same DVs")
+    egg.eggSteps = 0
+    local hatched = Breeding.hatch(data, save, 1, nil, {})
+    T.check(hatched and hatched.shiny and isCrystalShiny(hatched), "and it hatches shiny")
+  end
+end
+setOdds(Odds.CRYSTAL)
+do
+  save.party = {}
+  local plainCount = 0
+  for _ = 1, 6 do
+    local mon = world:givePoke(index("EEVEE"), 5, 0)
+    if mon and not Mon.vanillaShiny(mon.dvs) then plainCount = plainCount + 1 end
+  end
+  T.check(plainCount >= 5, "CRYSTAL: gifts keep Crystal's own odds")
 end
 
 run.release()

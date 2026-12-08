@@ -4,15 +4,17 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Shiny odds for the original Pokemon Crystal: the SHINY ODDS option makes shiny Pokemon as common as you want, from Crystal's own 1 in 8192 to every one.
 
-The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_shiny, 2 pull requests). This is pull request 1: the option and wild Pokemon. Gifts and Eggs come in pull request 2.
+The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_shiny, 2 pull requests, both done).
 
 ## What it changes
 
 - **SHINY ODDS**: CRYSTAL, 1/4096, 1/2048, 1/1024, 1/512 (the default), 1/256, 1/128, 1/64, 1/32, 1/16, 1/8, 1/4, 1/2 or ALWAYS, in the OPTIONS menu. CRYSTAL leaves the game as it is.
 - It is an extra roll on top of Crystal's own, made only when Crystal's said no: at 1/512 a wild Pokemon is shiny a little more often than 1 in 512 (Crystal's 1 in 8192 counts too).
 - **Wild Pokemon**: grass, caves, water, the rods, Headbutt trees, Rock Smash rocks, the Bug-Catching Contest and the scripted wild battles (Sudowoodo, Snorlax, Lapras, Suicune, Ho-Oh, Lugia, Celebi...). The roll is made once, when the Pokemon appears.
+- **Gifts**: the Pokemon people give you (your starter, Dratini, Tyrogue, Bill's Eevee...) are rolled once, when you receive them.
+- **Eggs**: the Togepi Egg is rolled when you receive it, and a Day-Care Egg when the Day-Care couple has it (Crystal decides an Egg's DVs then, and it hatches with them). A shiny Egg hatches shiny. In Crystal an Egg from a shiny parent is already shiny more often; the mod's roll comes on top of that.
 - **Raikou and Entei** are rolled once, the first time you meet each, when Crystal makes them; after that they come back as they were, shiny or not.
-- **Left as Crystal has them**: trainers' Pokemon, the Battle Tower's, a trade's, a link opponent's, the catching tutorial's Rattata and the red Gyarados (shiny already).
+- **Left as Crystal has them**: trainers' Pokemon, the Battle Tower's, a trade's, a link opponent's, a Pokemon another trainer gives you as their own (Kenya the Spearow, Shuckie the Shuckle: they keep that trainer's name, like a trade), the Odd Egg (it has its own shiny odds), the catching tutorial's Rattata and the red Gyarados (shiny already).
 - A change counts from the next Pokemon, with no restart.
 
 ## Crystal's shiny DVs
@@ -31,7 +33,11 @@ In Crystal a shiny is its DVs: Defense, Speed and Special 10, and Attack one of 
       local made = shiny.exports.apply(mon) -- the rule on a Pokemon you create for the player: true if it made it shiny
     end
 
-The mod listens to `battle.started` (the wild Pokemon, before the battle shows it) and `roamer.encountered` (a first meeting with a roaming beast). It does not wrap `shiny.roll`: the engine asks that hook every time a Pokemon is drawn, so a roll there would change its answer from one screen to the next.
+The mod listens to `battle.started` (the wild Pokemon, before the battle shows it), `roamer.encountered` (a first meeting with a roaming beast) and `breeding.egg_created` (the Day-Care's Egg). For gifts it wraps the engine's `World:givePoke` and `World:giveEgg` (permission `engine_internals`): the public `pokemon.before_give` comes before the Pokemon exists and hands over no DVs. It does not wrap `shiny.roll`: the engine asks that hook every time a Pokemon is drawn, so a roll there would change its answer from one screen to the next.
+
+## Debug rows
+
+With Gleaming Debug installed (a development tool, never in a Release), its Mods page has a Shiny tab: SHINY ODDS, the chance now (Crystal's and the mod's roll together: 1 in 482 at 1/512), **Fight a wild** (any species at level 5, through the game's wild battle, so it takes the roll), **Gift a Pokemon** and **Gift an Egg** (any species, through Crystal's own `givepoke` and `giveegg`, saying whether it came out shiny).
 
 ## Installing
 
