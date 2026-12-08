@@ -161,6 +161,8 @@ do
   T.eq(seen["INSTANT TEXT"], false, "INSTANT TEXT starts OFF")
   T.eq(seen["EFFECTIVENESS"], false, "EFFECTIVENESS starts OFF (it tells the player more)")
   T.eq(seen["STAT TAGS"], true, "STAT TAGS starts ON")
+  T.eq(seen["CATCH RATE"], false, "CATCH RATE starts OFF (it tells the player more)")
+  T.eq(seen["CAN EVOLVE"], true, "CAN EVOLVE starts ON")
 end
 
 local save = { inventory = { REPEL = 2, SUPER_REPEL = 1 }, repelSteps = 0 }

@@ -1,0 +1,94 @@
+-- The menus' wave-2 comforts, drawn in Crystal's font where its screens leave
+-- room:
+--
+--   * CATCH RATE: in a wild battle's BALL pocket, each ball's chance on its
+--     quantity row, left of the "×": "12%" (cols LIST_X+3 to +6).
+--   * CAN EVOLVE: in the party list, ▲ on the row under the name (col 4),
+--     the row that holds the level, for a Pokemon that can evolve now.
+--
+-- Drawn by wrapping the screens' own draw steps (PackMenu:drawList,
+-- PartyMenu:drawPanel).  The pack does not know the battle under it, so
+-- BattleState:openPack is wrapped too, to remember which battle opened it.
+local Chrome = require("src.ui.gen2.Chrome")
+local here = (...):gsub("MenuMarks$", "")
+local CatchRate = require(here .. "CatchRate")
+local CanEvolve = require(here .. "CanEvolve")
+local BattleMarks = require(here .. "BattleMarks")
+
+local MenuMarks = {}
+
+-- PackMenu's own layout (src/ui/gen2/PackMenu.lua, locals there): five
+-- entries on screen, two rows apart (engine/items/pack.asm's menu header).
+MenuMarks.VISIBLE_ROWS = 5
+MenuMarks.LIST_SPACING = 2
+
+-- The battle whose PACK is open, if it is a wild one a ball can be thrown in.
+local opened = setmetatable({}, { __mode = "v" })
+
+function MenuMarks.catchScreen(pack)
+  if not (pack and pack.battle) or pack.tutorial then return nil end
+  local screen = opened.screen
+  local battle = screen and screen.battle
+  if not (battle and battle.wild and battle.enemy) or screen.tutorial or screen.contest then return nil end
+  if not screen.catchChance then return nil end
+  return screen
+end
+
+local function timeOfDay()
+  local ok, Palettes = pcall(require, "src.world.gen2.Palettes")
+  if ok and Palettes and Palettes.clockDaytime then return Palettes.clockDaytime() end
+  return nil
+end
+
+function MenuMarks.install(Patch, on)
+  local TAG = "gleaming_comforts.menus"
+  local BattleState = require("src.ui.gen2.BattleState")
+  local PackMenu = require("src.ui.gen2.PackMenu")
+  local PartyMenu = require("src.ui.gen2.PartyMenu")
+
+  Patch.wrap(BattleState, "openPack", TAG, function(original, self, ...)
+    opened.screen = self
+    return original(self, ...)
+  end)
+
+  Patch.wrap(PackMenu, "drawList", TAG, function(original, self, listX, listY, ...)
+    local result = original(self, listX, listY, ...)
+    if not on("catchRate") then return result end
+    local pocket = self:pocket()
+    if not (pocket and pocket.id == "BALL") then return result end
+    local screen = MenuMarks.catchScreen(self)
+    if not screen then return result end
+    local palette = Chrome.DEFAULT_BOX_PALETTE
+    local ink
+    local okPal, GbcPalette = pcall(require, "src.render.GbcPalette")
+    if okPal and GbcPalette.available() then ink = Chrome.throughPalette(palette)[4] end
+    for row = 1, MenuMarks.VISIBLE_ROWS do
+      local entry = self.rows[row + (self.scroll or 0)]
+      if entry and entry.id and entry.showCount then
+        local text = CatchRate.text(screen:catchChance(entry.id))
+        if text then
+          local ty = listY + (row - 1) * MenuMarks.LIST_SPACING + 1
+          Chrome.printThrough(text, listX + 3, ty, palette)
+          CatchRate.drawPercent(listX + 6, ty, ink)
+        end
+      end
+    end
+    return result
+  end)
+
+  Patch.wrap(PartyMenu, "drawPanel", TAG, function(original, self, ...)
+    local result = original(self, ...)
+    if not on("canEvolve") then return result end
+    local data = self.game and self.game.data
+    local inventory = self.save and self.save.inventory
+    local time = timeOfDay()
+    for i, mon in ipairs(self.party or {}) do
+      if CanEvolve.now(data, mon, inventory, time) then
+        BattleMarks.drawMark("up", 4, 2 + (i - 1) * 2)
+      end
+    end
+    return result
+  end)
+end
+
+return MenuMarks
