@@ -61,7 +61,7 @@ def measure(rows, level):
     acts = C.Counter(r["act"] for r in D)
     m["switches"], m["items"] = acts["switch"], acts["item"]
     M = [r for r in D if r["act"] == "move" and r["chosen"]]
-    free = [r for r in M if "|" in r["scores"]]
+    free = [r for r in M if "|" in r["scores"] or r["flags"] == "hook"]
     m["free choices"] = len(free)
     m["non-damaging %"] = pct(sum(1 for r in free if r["power"] == "0"), len(free))
     mixed = 0
