@@ -104,7 +104,7 @@ Wave 1:
 | GIFTS TO PC | A gift Pokemon or Egg received with a full party goes to the box, with a line saying where | ON |
 | RIDE MUSIC | OFF keeps the map's music on the bike and on the water | ON |
 | PAGE JUMP | Left and right jump a page in the marts' lists and the item PC | ON |
-| TEXT SPEED | Adds INSTANT to Crystal's three speeds | (Crystal's) |
+| INSTANT TEXT | Every page of text printed whole at once (a row of its own: Crystal's TEXT SPEED and the save keep their three speeds) | OFF |
 | RUN | OFF, HOLD B, ALWAYS (B walks): on foot at twice the pace, with the walking frames. Not on the bike or the water | HOLD B |
 | FREE HMS | A field move works with its badge and its machine in the bag even if nobody in the party can learn it: the seven HMs, and Rock Smash with its TM. Headbutt, Dig, Teleport and Sweet Scent still need the Pokemon | OFF |
 
@@ -145,11 +145,11 @@ where the table says so, each in one file with its reason.
 | QUICK HEAL | the nurse's script (`script.started` / wrap) |
 | AUTOSAVE | `map.entered`, `battle.ended`, the mod's storage, `ui.title_menu.items` |
 | RETRY BOSSES | `trainer.before_battle` (snapshot), `world.blacked_out` / the battle's end |
-| LAST ITEM | `item.use`, `battle.menu_auxiliary` (SELECT; a wrap if the hook is START only) |
+| LAST ITEM | the Gen 2 battle screen's `useItem` and `update` (wraps: `battle.menu_auxiliary` is START only) |
 | GIFTS TO PC | `pokemon.before_give`, the give command (wrap) |
 | RIDE MUSIC | `World:playBikeMusic` and the surf song (wrap) |
-| PAGE JUMP | `ui.list_menu` |
-| TEXT SPEED | the OPTIONS row and `Typer` (wrap) |
+| PAGE JUMP | `MartMenu:updateBuy`, `ItemPcMenu:update` (wraps: Gen 2's `ui.list_menu` only covers script menus) |
+| INSTANT TEXT | `TextBox:update` and the Gen 2 `Typer:delay` (wraps) |
 | RUN | `movement.speed` |
 | FREE HMS | `fieldmove.eligibility` |
 | Wave 2 | `battle.overlay`, the bag in battle, `ui.party.submenu` / the party list's draw (wrap) |
@@ -187,7 +187,7 @@ gleaming_comforts:
 1. Skeleton, the OPTIONS group, REPEL AGAIN, QUICK HEAL, RIDE MUSIC.
 2. AUTOSAVE.
 3. RETRY BOSSES and GIFTS TO PC.
-4. LAST ITEM, PAGE JUMP, TEXT SPEED INSTANT.
+4. LAST ITEM, PAGE JUMP, INSTANT TEXT.
 5. RUN and FREE HMS, with the two locks.
 6. EFFECTIVENESS and STAT TAGS (mock-up first).
 7. CATCH RATE and CAN EVOLVE (mock-up first).

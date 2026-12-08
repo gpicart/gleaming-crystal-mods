@@ -144,13 +144,18 @@ local function setOption(key, value)
   loader.modOptions.gleaming_comforts[key] = value
 end
 
--- The OPTIONS group: the rows and their defaults (docs/dev/options-plan.md).
+-- The OPTIONS group: the rows of pull requests 1 and 6, Crystal's own comforts on.
+-- Each row is looked up by itself, so the other pull requests' rows can come
+-- in any order.
 do
   local rows = loader.optionSchemas and loader.optionSchemas.gleaming_comforts or {}
   local seen = {}
-  for _, row in ipairs(rows) do seen[#seen + 1] = row.label .. "=" .. tostring(row.default) end
-  T.eq(table.concat(seen, " "), "REPEL AGAIN=true QUICK HEAL=false RIDE MUSIC=true EFFECTIVENESS=false STAT TAGS=true",
-    "the rows and their defaults (QUICK HEAL off: it skips what the player reads)")
+  for _, row in ipairs(rows) do seen[row.label] = row.default end
+  T.eq(seen["REPEL AGAIN"], true, "REPEL AGAIN starts ON")
+  T.eq(seen["QUICK HEAL"], false, "QUICK HEAL starts OFF (it skips what the player reads)")
+  T.eq(seen["RIDE MUSIC"], true, "RIDE MUSIC starts ON")
+  T.eq(seen["EFFECTIVENESS"], false, "EFFECTIVENESS starts OFF (it tells the player more)")
+  T.eq(seen["STAT TAGS"], true, "STAT TAGS starts ON")
 end
 
 local save = { inventory = { REPEL = 2, SUPER_REPEL = 1 }, repelSteps = 0 }
