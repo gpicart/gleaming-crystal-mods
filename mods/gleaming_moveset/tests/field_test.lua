@@ -61,6 +61,19 @@ local function gameData()
   move("WATERFALL", "WATER", 80, "EFFECT_NORMAL_HIT")
   move("TAKE_DOWN", "NORMAL", 90, "EFFECT_RECOIL_HIT")
   move("DYNAMICPUNCH", "FIGHTING", 100, "EFFECT_CONFUSE_HIT", 50)
+  -- One Crystal move per Crystal effect the other new moves stand on, as
+  -- the game has them all (Nasty Plot's unused EFFECT_SP_ATK_UP_2 is the
+  -- mod's own marker).
+  local crystalEffects, used = {}, {}
+  for _, id in ipairs(manifest.constants.moveEffectOrder) do crystalEffects[id] = true end
+  for _, m in pairs(data.moves) do if type(m) == "table" then used[m.effect] = true end end
+  for _, record in pairs(require("mods.gleaming_moveset.src.Moves").LIST) do
+    local effect = record.effect
+    if crystalEffects[effect] and not used[effect] and effect ~= "EFFECT_SP_ATK_UP_2" then
+      used[effect] = true
+      move("STAND_IN_" .. effect, "NORMAL", 0, effect)
+    end
+  end
   for _, m in pairs(data.moves) do
     if type(m) == "table" then m.accuracyRaw = math.floor(m.accuracy * 255 / 100) end
   end

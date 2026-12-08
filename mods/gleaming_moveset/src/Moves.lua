@@ -15,14 +15,19 @@
 --                Crystal's own (the summary's move screen and the TM shop
 --                print it at column 1).
 -- Names are in capitals and at most 12 characters, as Crystal's are.
--- `effect` is one of Crystal's move effects (its moveEffectOrder), or one
--- of this mod's own (Moves.OWN_EFFECTS), registered in `move_effects`.
+-- `effect` is one of Crystal's move effects (its moveEffectOrder), one of
+-- this mod's own (Moves.OWN_EFFECTS), registered in `move_effects`, or one
+-- the engine already has a `move_effects` record for (EFFECT_BURN).
 local Moves = {}
 
 -- In the order they were added; the registry gives each one a script index
 -- above Crystal's 251 in this order.
-Moves.ORDER = {
-  "WAVE_CRASH",
+Moves.ORDER = { "WAVE_CRASH",
+  -- PR 5: the moves with a small rule each (src/SmallRules.lua).
+  "FIRE_FANG", "ICE_FANG", "THUNDER_FANG", "DRACO_METEOR", "CLOSE_COMBAT",
+  "CALM_MIND", "BULK_UP", "DRAGON_DANCE", "HONE_CLAWS", "SHELL_SMASH",
+  "FLAME_CHARGE", "FLARE_BLITZ", "FOUL_PLAY", "WILL_O_WISP", "HEX",
+  "VENOSHOCK", "ACROBATICS", "GYRO_BALL", "PSYSTRIKE", "HURRICANE", "NASTY_PLOT",
   -- PR 6, Mechanics I (src/MechanicsI.lua).
   "U_TURN", "VOLT_SWITCH", "KNOCK_OFF", "TRICK", "BUG_BITE", "SUCKER_PUNCH",
   -- Fairy (PR 8; the type is src/Fairy.lua).
@@ -50,6 +55,158 @@ Moves.LIST = {
     effect = "EFFECT_RECOIL_HIT", effectChance = 0,
     category = "physical", borrowAnim = "WATERFALL",
     description = "A wave charge that<NEXT>also hurts user.",
+  },
+
+  -- PR 5: a small rule each, in src/SmallRules.lua.  Where Crystal has an
+  -- effect for part of the move, the record carries it and the rule adds
+  -- the rest.
+
+  -- Gleaming's three fangs (65, 95, 15): Crystal's status effect at 10%,
+  -- and a flinch at another 10% (SmallRules.FLINCH).
+  FIRE_FANG = {
+    name = "FIRE FANG", type = "FIRE", power = 65, accuracy = 95, pp = 15,
+    effect = "EFFECT_BURN_HIT", effectChance = 10,
+    category = "physical", borrowAnim = "FIRE_PUNCH",
+    description = "A fiery bite. May<NEXT>burn or flinch.",
+  },
+  ICE_FANG = {
+    name = "ICE FANG", type = "ICE", power = 65, accuracy = 95, pp = 15,
+    effect = "EFFECT_FREEZE_HIT", effectChance = 10,
+    category = "physical", borrowAnim = "ICE_PUNCH",
+    description = "An icy bite. May<NEXT>freeze or flinch.",
+  },
+  THUNDER_FANG = {
+    name = "THUNDER FANG", type = "ELECTRIC", power = 65, accuracy = 95, pp = 15,
+    effect = "EFFECT_PARALYZE_HIT", effectChance = 10,
+    category = "physical", borrowAnim = "THUNDERPUNCH",
+    description = "A shocking bite.<NEXT>May stun/flinch.",
+  },
+  -- The user's own stats fall after the hit (SmallRules.SELF).
+  DRACO_METEOR = {
+    name = "DRACO METEOR", type = "DRAGON", power = 130, accuracy = 90, pp = 5,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0,
+    category = "special", borrowAnim = "OUTRAGE",
+    description = "Comets that sharp-<NEXT>ly cut own SP.ATK",
+  },
+  CLOSE_COMBAT = {
+    name = "CLOSE COMBAT", type = "FIGHTING", power = 120, accuracy = 100, pp = 5,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0,
+    category = "physical", borrowAnim = "CROSS_CHOP",
+    description = "All-out fight that<NEXT>lowers own guard.",
+  },
+  -- Two or more stats at once: Crystal's one-stat effect for the first,
+  -- the rest after it (SmallRules.SELF).
+  CALM_MIND = {
+    name = "CALM MIND", type = "PSYCHIC_TYPE", power = 0, accuracy = 100, pp = 20,
+    effect = "EFFECT_SP_ATK_UP", effectChance = 0,
+    category = "status", borrowAnim = "MEDITATE",
+    description = "Raises SPCL.ATK<NEXT>and SPCL.DEF.",
+  },
+  BULK_UP = {
+    name = "BULK UP", type = "FIGHTING", power = 0, accuracy = 100, pp = 20,
+    effect = "EFFECT_ATTACK_UP", effectChance = 0,
+    category = "status", borrowAnim = "HARDEN",
+    description = "Raises ATTACK and<NEXT>DEFENSE.",
+  },
+  DRAGON_DANCE = {
+    name = "DRAGON DANCE", type = "DRAGON", power = 0, accuracy = 100, pp = 20,
+    effect = "EFFECT_ATTACK_UP", effectChance = 0,
+    category = "status", borrowAnim = "AGILITY",
+    description = "Raises ATTACK and<NEXT>SPEED.",
+  },
+  HONE_CLAWS = {
+    name = "HONE CLAWS", type = "DARK", power = 0, accuracy = 100, pp = 15,
+    effect = "EFFECT_ATTACK_UP", effectChance = 0,
+    category = "status", borrowAnim = "SHARPEN",
+    description = "Raises ATTACK and<NEXT>accuracy.",
+  },
+  SHELL_SMASH = {
+    name = "SHELL SMASH", type = "NORMAL", power = 0, accuracy = 100, pp = 15,
+    effect = "EFFECT_ATTACK_UP_2", effectChance = 0,
+    category = "status", borrowAnim = "WITHDRAW",
+    description = "Sharply raises 3<NEXT>stats, drops 2.",
+  },
+  -- Crystal has the effect's name but no move on it and no rule for it,
+  -- so the whole +2 is SmallRules.SELF's.
+  NASTY_PLOT = {
+    name = "NASTY PLOT", type = "DARK", power = 0, accuracy = 100, pp = 20,
+    effect = "EFFECT_SP_ATK_UP_2", effectChance = 0,
+    category = "status", borrowAnim = "AMNESIA",
+    description = "Sharply raises<NEXT>user's SPCL.ATK.",
+  },
+  -- The user's Speed rises after every hit (SmallRules.SELF).
+  FLAME_CHARGE = {
+    name = "FLAME CHARGE", type = "FIRE", power = 50, accuracy = 100, pp = 20,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0,
+    category = "physical", borrowAnim = "FLAME_WHEEL",
+    description = "A fiery charge<NEXT>that ups SPEED.",
+  },
+  -- Crystal's recoil (a quarter, the plan's proposed simplification), a
+  -- burn at 10% and it thaws the user (SmallRules.BURN, THAWS_USER).
+  FLARE_BLITZ = {
+    name = "FLARE BLITZ", type = "FIRE", power = 120, accuracy = 100, pp = 15,
+    effect = "EFFECT_RECOIL_HIT", effectChance = 10,
+    category = "physical", borrowAnim = "SACRED_FIRE",
+    description = "A fiery tackle<NEXT>that hurts user.",
+  },
+  -- Gleaming's Foul Play (95, 100, 15): the target's own Attack and its
+  -- stages (SmallRules.damage).
+  FOUL_PLAY = {
+    name = "FOUL PLAY", type = "DARK", power = 95, accuracy = 100, pp = 15,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0,
+    category = "physical", borrowAnim = "FAINT_ATTACK",
+    description = "Uses the foe's own<NEXT>ATTACK to hit it.",
+  },
+  -- A burn, as Crystal's sleep and paralysis moves land theirs: the
+  -- engine's EFFECT_BURN record, which no Crystal move uses.  Fire types
+  -- are not burned.
+  WILL_O_WISP = {
+    name = "WILL-O-WISP", type = "FIRE", power = 0, accuracy = 85, pp = 15,
+    effect = "EFFECT_BURN", effectChance = 0,
+    category = "status", borrowAnim = "CONFUSE_RAY",
+    description = "Sinister flames<NEXT>that burn the foe.",
+  },
+  -- Twice the power in one case each (SmallRules.damage).
+  HEX = {
+    name = "HEX", type = "GHOST", power = 65, accuracy = 100, pp = 10,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0,
+    category = "special", borrowAnim = "NIGHT_SHADE",
+    description = "Doubly strong if<NEXT>foe has a status.",
+  },
+  VENOSHOCK = {
+    name = "VENOSHOCK", type = "POISON", power = 65, accuracy = 100, pp = 10,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0,
+    category = "special", borrowAnim = "SLUDGE",
+    description = "Doubly strong if<NEXT>foe is poisoned.",
+  },
+  ACROBATICS = {
+    name = "ACROBATICS", type = "FLYING", power = 55, accuracy = 100, pp = 15,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0,
+    category = "physical", borrowAnim = "WING_ATTACK",
+    description = "Doubly strong if<NEXT>user holds none.",
+  },
+  -- Power from the two Speeds, 1 to 150; the stored 1 prints as "---", as
+  -- Flail's and Reversal's do (SmallRules.damage).
+  GYRO_BALL = {
+    name = "GYRO BALL", type = "STEEL", power = 1, accuracy = 100, pp = 5,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0,
+    category = "physical", borrowAnim = "RAPID_SPIN",
+    description = "Stronger the<NEXT>slower the user.",
+  },
+  -- Special, against the target's Defense (SmallRules.damage).
+  PSYSTRIKE = {
+    name = "PSYSTRIKE", type = "PSYCHIC_TYPE", power = 100, accuracy = 100, pp = 10,
+    effect = "EFFECT_NORMAL_HIT", effectChance = 0,
+    category = "special", borrowAnim = "PSYCHIC_M",
+    description = "Psychic wave that<NEXT>hits DEFENSE.",
+  },
+  -- Confuses at 30%; Thunder's weather rule (sure in rain, half in sun) and
+  -- it reaches a target up in the air (SmallRules.accuracy).
+  HURRICANE = {
+    name = "HURRICANE", type = "FLYING", power = 110, accuracy = 70, pp = 10,
+    effect = "EFFECT_CONFUSE_HIT", effectChance = 30,
+    category = "special", borrowAnim = "GUST",
+    description = "A wind storm. May<NEXT>cause confusion.",
   },
 
   -- PR 6, Mechanics I: the numbers of the later games; the rules are in

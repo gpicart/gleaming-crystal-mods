@@ -13,6 +13,7 @@ package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
 local T = require("tests.modkit")
 local Json = require("src.link.Json")
 local SaveSerializer = require("src.core.SaveSerializer")
+local EngineBattle = require("src.battle.gen2.Battle")
 local Moves = require("mods.gleaming_moveset.src.Moves")
 local Lists = require("mods.gleaming_moveset.src.Lists")
 local Fairy = require("mods.gleaming_moveset.src.Fairy")
@@ -46,6 +47,23 @@ local function crystalData()
     data.moves[id] = { id = id, index = index, name = id, type = type_, power = power,
       accuracy = 100, accuracyRaw = 255, pp = 15, effect = effect,
       effectChance = 0, effectChanceRaw = 0 }
+  end
+  -- Every type Crystal has, and one Crystal move per effect the new moves
+  -- stand on (the game has them all; the fixture only what is asked).
+  data.type_chart = data.type_chart or {}
+  data.type_chart.types = data.type_chart.types or {}
+  for name, index in pairs(crystalTypes) do
+    data.type_chart.types[name] = data.type_chart.types[name] or { index = index, name = name }
+  end
+  local used = {}
+  for _, id in ipairs(Moves.ORDER) do
+    local effect = Moves.LIST[id].effect
+    if crystalEffects[effect] and effect ~= "EFFECT_SP_ATK_UP_2" and not used[effect] then
+      used[effect] = true
+      local stand = "STAND_IN_" .. effect
+      data.moves[stand] = { id = stand, index = 0, name = stand, type = "NORMAL", power = 0,
+        accuracy = 100, accuracyRaw = 255, pp = 10, effect = effect, effectChance = 0, effectChanceRaw = 0 }
+    end
   end
   move("TAKE_DOWN", crystalMoves.TAKE_DOWN, "NORMAL", 90, "EFFECT_RECOIL_HIT")
   move("WATERFALL", crystalMoves.WATERFALL, "WATER", 80, "EFFECT_NORMAL_HIT")
@@ -81,8 +99,10 @@ for _, id in ipairs(Moves.ORDER) do
       id .. ": name in capitals, at most 12 characters: " .. tostring(m.name))
     T.check(crystalTypes[m.type] ~= nil or m.type == Fairy.ID,
       id .. ": a Crystal type or Fairy: " .. tostring(m.type))
-    T.check(crystalEffects[m.effect] or Moves.OWN_EFFECTS[m.effect] ~= nil,
-      id .. ": one of Crystal's move effects or this mod's own: " .. tostring(m.effect))
+    T.check(crystalEffects[m.effect] or Moves.OWN_EFFECTS[m.effect] ~= nil
+      or EngineBattle.MOVE_EFFECT_RECORDS[m.effect] ~= nil,
+      id .. ": one of Crystal's move effects, this mod's own, or one the engine has a record for: "
+      .. tostring(m.effect))
     T.check(m.category == "physical" or m.category == "special" or m.category == "status",
       id .. ": a category for the split")
     T.check((m.category == "status") == (m.power == 0), id .. ": status moves, and only they, have no power")
