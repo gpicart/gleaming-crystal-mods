@@ -194,6 +194,11 @@ function List:close()
   local stack = self.game and self.game.stack
   if stack and stack.top and stack:top() == self then stack:pop() end
   if self.onClose then self.onClose() end
+  -- The page under it shows what this one changed.
+  local under = stack and stack.top and stack:top()
+  if under and under ~= self and under.screenId == self.screenId and under.refresh and not under.done then
+    under:refresh()
+  end
 end
 
 -- One input step; `pressed(key)` answers whether a key was pressed.

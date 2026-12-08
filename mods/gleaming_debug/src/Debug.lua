@@ -12,7 +12,7 @@
 --               (the exports other mods find with mod.find("gleaming_debug"))
 --
 -- A row's action gets a context: { game, list (the page it is on), say(text,
--- colour) (the page's footer for a moment), touch() }.
+-- colour) (the page's footer for a moment), touch(), close() (the page) }.
 local MODULE = ...
 local BASE = (MODULE or "src.Debug"):gsub("Debug$", "")
 local List = require(BASE .. "List")
@@ -60,6 +60,7 @@ local function context(game, list)
     list = list,
     say = function(text, colour) if list then list:say(text, colour) end end,
     touch = function() return Debug.touch(game) end,
+    close = function() if list then list:close() end end,
   }
 end
 Debug.context = context
@@ -67,7 +68,8 @@ Debug.context = context
 local function valueOf(v, ctx)
   if type(v) == "function" then
     local ok, out = pcall(v, ctx)
-    return ok and out or "?"
+    if not ok then return "?" end
+    return out
   end
   return v
 end
@@ -398,7 +400,9 @@ function Debug.api()
       onSet = opts.onSet and function(v, l)
         -- The number page has closed: the context's page is the one under it.
         local under = game.stack.top and game.stack:top() or nil
-        opts.onSet(v, context(game, under and under.say and under or l))
+        under = under and under.say and under or nil
+        opts.onSet(v, context(game, under or l))
+        if under and under.refresh and not under.done then under:refresh() end
       end,
     })
     game.stack:push(list)

@@ -86,34 +86,35 @@ local function labels(page)
   return table.concat(out, ",")
 end
 
--- Another mod's root row (order 20: between the warp and the heal).
+-- Another mod's root row (order 25: after the menu's own Party row).
 local touched
-api.addRow({ order = 20, label = "Party", value = function() return "2 mons" end,
+api.addRow({ order = 25, label = "Tools", value = function() return "2 mons" end,
   action = function(ctx) touched = ctx.touch() ctx.say("party opened") end })
 api.addRow({ order = 99, label = "Broken", action = function() error("oops") end })
 
 items[4].onSelect(game)
 local root = top()
 check(root and root.rows, "the root page is up")
-check(labels(root) == "Warp to map,Party,Heal party,Mods,Broken", "the root's rows in order (%s)", labels(root))
+check(labels(root) == "Warp to map,Party,Tools,Items,Money,Badges,Heal party,Mods,Broken",
+  "the root's rows in order (%s)", labels(root))
 check(root.rows[1].value == "NEW BARK TOWN", "the warp shows where the player is (%s)", tostring(root.rows[1].value))
-check(root.rows[2].value == "2 mons", "another mod's value")
-check(root.rows[3].value == "2 Pok\xc3\xa9mon", "the heal counts the party (%s)", tostring(root.rows[3].value))
-check(root.rows[4].value == "2 installed", "the Mods row counts the other mods (%s)", tostring(root.rows[4].value))
+check(root.rows[3].value == "2 mons", "another mod's value")
+check(root.rows[7].value == "2 Pok\xc3\xa9mon", "the heal counts the party (%s)", tostring(root.rows[7].value))
+check(root.rows[8].value == "2 installed", "the Mods row counts the other mods (%s)", tostring(root.rows[8].value))
 
 -- The heal: the backup first, then the party.
-press("down") press("down")
+root.index = 7
 press("a")
 check(healed == 1 and party[2].hp == 20, "Heal party heals")
 check(files["saves/crystal/slot1.lua.pre-debug"] == "return {}", "the first change backed the save up")
 check(root.note == "Party healed", "the footer says so")
 files["saves/crystal/slot1.lua"] = "return { changed = true }"
-press("up")
+root.index = 3
 press("a")
 check(touched == "done", "a later touch does not copy again (%s)", tostring(touched))
 check(files["saves/crystal/slot1.lua.pre-debug"] == "return {}", "the backup stays the first one")
 check(root.note == "party opened", "ctx.say writes the footer")
-for _ = 1, 3 do press("down") end
+root.index = 9
 press("a")
 check(root.note and root.note:find("Failed", 1, true), "a failing row says so, the menu stays (%s)",
   tostring(root.note))
@@ -143,7 +144,7 @@ Warp.landingFor = landingFor
 -- The Mods page: a tab per mod with something to show.
 items[4].onSelect(game)
 root = top()
-root.index = 4
+root.index = 8
 press("a")
 local mods = top()
 check(mods.title == "Mods" and #mods.tabs == 1 and mods.tabs[1] == "Split", "one tab: Split (%s)",

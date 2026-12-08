@@ -11,6 +11,10 @@ A debug menu for the original Pokemon Crystal, to test the mods of this reposito
 DEBUG is the last row of the START menu. It opens the menu's root page:
 
 - **Warp to map**: every map of the game, a tab per region (Johto, Kanto, Other; SELECT steps through them), towns and routes first. A place with several maps opens them. The player lands at the map's fly spot, or beside its first door, on foot and facing down. The menus close on the warp.
+- **Party**: a page per Pokemon. Species (any, Kanto and Johto tabs; the moves become the new species' level-up moves), level (1 to 100, the stats and experience follow, the moves stay), the four moves (what the species learns, or any move the game has on the All tab, new moves of other mods included; Remove empties a slot), "Level-up moves" to reset them, held item, shiny (Crystal's shininess is the DVs, so this changes them), the four DVs (HP follows them), the five stat experience values, happiness, move to first, remove. "Add a Pokemon" adds one at level 5.
+- **Items**: a tab a pocket (Items, Balls, Key, TM/HM) with every item the game has and how many the bag holds; A sets the count (a key item or a TM is on or off). The TM/HM tab starts with "Give every TM and HM", new TMs of other mods included. The game's own bag does the adding, so a full pocket says so.
+- **Money**: 0 to 999999, a thousand at a time (left and right: a hundred thousand).
+- **Badges**: the sixteen, each on or off, or all at once.
 - **Heal party**: as a Pokemon Center does.
 - **Mods**: a tab for every other installed mod with something to change. Its toggle and choice options (SPLIT, MOVESETS) change in place with A, as the mod manager's options screen would change them, and the rows the mod added itself come after them.
 
@@ -36,7 +40,7 @@ A mod that wants its own debug rows lists `gleaming_debug` under `optional_depen
 
 | Call | What it does |
 | --- | --- |
-| `addRow{ order, label, value, action }` | A row on the root page, sorted by `order` (the warp is 10, the heal 90, the Mods page 95). `value` is text or a function answering it; `action(ctx)` runs on A. |
+| `addRow{ order, label, value, action }` | A row on the root page, sorted by `order` (the warp is 10, the party 20, the items 30, the money 40, the badges 45, the heal 90, the Mods page 95). `value` is text or a function answering it; `action(ctx)` runs on A. |
 | `addPage{ id, title, rows }` | The mod's tab on the Mods page, after its options. `id` is the mod's id; `rows` is a list or a function(ctx) answering one. |
 | `list{ title, tabs, rows, onPick }` | Opens a list page. `rows` is a list or a function(tab, ctx); `onPick(row, ctx, index)` runs on A (a row with its own `action` runs that instead). |
 | `number{ title, label, min, max, value, onSet }` | Opens a number page: up and down one, left and right ten; `onSet(value, ctx)` on A. |

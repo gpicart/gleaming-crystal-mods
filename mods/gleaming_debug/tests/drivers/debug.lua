@@ -12,6 +12,7 @@
 -- (debug-*.png in SHOT_DIR).
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
+local Names = require("mods.gleaming_debug.src.Names")
 
 return function(game)
   local out = os.getenv("POKEPORT_SHOT_DIR") or "/tmp/gleaming-mods-shots"
@@ -34,6 +35,20 @@ return function(game)
   local function tapWait(btn, n)
     U.tap(game, btn)
     U.wait(n or 6)
+  end
+  -- Moves the cursor of the page on top to the row `label` with the pad.
+  local function goTo(label)
+    local page = top()
+    local want
+    for i, r in ipairs(page.rows or {}) do if r.label == label then want = i end end
+    if not want then return false end
+    for _ = 1, 300 do
+      if page.index == want then return true end
+      local far = math.abs(want - page.index) > 8
+      if page.index < want then tapWait(far and "right" or "down", 2)
+      else tapWait(far and "left" or "up", 2) end
+    end
+    return page.index == want
   end
 
   U.wait(60)
@@ -74,11 +89,12 @@ return function(game)
   tapWait("a", 10)
   local root = top()
   if not ok(root and root.screenId == "GleamingDebugList", "the debug menu is open") then return finish() end
-  ok(labels(root) == "Warp to map, Heal party, Mods", "the root's rows (%s)", labels(root))
+  ok(labels(root) == "Warp to map, Party, Items, Money, Badges, Heal party, Mods", "the root's rows (%s)",
+    labels(root))
   ok(U.shot(game, out .. "/debug-1-root.png"), "shot debug-1-root.png")
 
   -- The heal.
-  tapWait("down")
+  goTo("Heal party")
   tapWait("a", 10)
   ok(a.hp == a.maxHp and b.hp == b.maxHp, "Heal party heals (%d/%d, %d/%d)", a.hp, a.maxHp, b.hp, b.maxHp)
   ok(root.note == "Party healed", "the footer says Party healed")
@@ -86,8 +102,72 @@ return function(game)
   ok(path and fs.read(path .. Backup.SUFFIX) == savedBody, "the first change copied the save beside its slot (%s)",
     tostring(path) .. Backup.SUFFIX)
 
+  -- The party: Cyndaquil's page, its level from the number page, a new
+  -- move from the All tab.
+  goTo("Party")
+  tapWait("a", 10)
+  ok(top().title == "Party" and top().rows[1].label == "Cyndaquil", "the party's page (%s)", labels(top()))
+  ok(U.shot(game, out .. "/debug-8-party.png"), "shot debug-8-party.png")
+  tapWait("a", 10)
+  local monPage = top()
+  ok(monPage.title == "Cyndaquil", "Cyndaquil's page")
+  ok(U.shot(game, out .. "/debug-8-mon.png"), "shot debug-8-mon.png")
+  goTo("Level")
+  tapWait("a", 10)
+  ok(U.shot(game, out .. "/debug-8-level.png"), "shot debug-8-level.png")
+  tapWait("right") tapWait("right") tapWait("up")
+  tapWait("a", 10)
+  ok(a.level == 33 and a.hp == a.maxHp and top() == monPage, "Level 33 from its page (%d)", a.level)
+  goTo("Move 1")
+  tapWait("a", 10)
+  local moves = top()
+  ok(moves.title == "Move 1", "Move 1's list")
+  tapWait("select")
+  local newMove = loader.mods.gleaming_moveset and loader.mods.gleaming_moveset.state == "loaded" and "Wave Crash"
+    or "Hydro Pump"
+  ok(goTo(newMove), "the All tab has %s", newMove)
+  ok(U.shot(game, out .. "/debug-8-moves.png"), "shot debug-8-moves.png")
+  tapWait("a", 10)
+  ok(top() == monPage and Names.move(data, a.moves[1].id) == newMove, "Cyndaquil learned %s (%s)", newMove,
+    tostring(a.moves[1].id))
+  goTo("Shiny")
+  tapWait("a", 10)
+  ok(a.shiny == true, "Shiny on")
+  ok(U.shot(game, out .. "/debug-8-mon-after.png"), "shot debug-8-mon-after.png")
+  tapWait("b", 10) tapWait("b", 10)
+
+  -- The bag: every TM and HM, five Rare Candies.
+  goTo("Items")
+  tapWait("a", 10)
+  local bag = top()
+  ok(bag.title == "Items" and #bag.tabs == 4, "the bag's page")
+  ok(goTo("Rare Candy"), "Rare Candy is a row")
+  tapWait("a", 10)
+  for _ = 1, 4 do tapWait("up") end
+  tapWait("a", 10)
+  ok((game.save.inventory.RARE_CANDY or 0) == 5, "five Rare Candies (%s)", tostring(game.save.inventory.RARE_CANDY))
+  ok(U.shot(game, out .. "/debug-9-items.png"), "shot debug-9-items.png")
+  for _ = 1, 3 do tapWait("select") end
+  ok(bag.tabs[bag.tab] == "TM/HM" and bag.rows[1].label == "Give every TM and HM", "TM/HM starts with every TM")
+  tapWait("a", 10)
+  local tmCount = 0
+  for id, n in pairs(game.save.inventory) do
+    local def = data.items[id]
+    if def and def.pocket == "TM_HM" and n > 0 then tmCount = tmCount + 1 end
+  end
+  ok(tmCount >= 57, "every TM and HM is in the bag (%d)", tmCount)
+  ok(U.shot(game, out .. "/debug-9-tms.png"), "shot debug-9-tms.png")
+  tapWait("b", 10)
+  goTo("Badges")
+  tapWait("a", 10)
+  tapWait("a", 10)
+  ok(game.save.player.badges.RISING == true and game.save.player.kantoBadges.EARTH == true, "All badges")
+  ok(U.shot(game, out .. "/debug-9-badges.png"), "shot debug-9-badges.png")
+  tapWait("b", 10)
+  ok(U.shot(game, out .. "/debug-9-root-after.png"), "shot debug-9-root-after.png")
+
   -- The Mods page.
-  tapWait("down")
+  goTo("Mods")
   tapWait("a", 10)
   local mods = top()
   ok(mods ~= root and mods.title == "Mods", "the Mods page is open")
@@ -118,7 +198,7 @@ return function(game)
   ok(top() == root, "B goes back to the root")
 
   -- The warp's page, Kanto's tab, then Goldenrod City.
-  root.index = 1
+  goTo("Warp to map")
   tapWait("a", 10)
   local warp = top()
   ok(warp and warp.title == "Warp" and #warp.tabs == 3, "the warp's page with three tabs")
