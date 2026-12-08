@@ -438,7 +438,7 @@ Moves.LIST = {
     category = "special", borrowAnim = "SWEET_KISS",
     description = "A charming cry<NEXT>that never misses.",
   },
-  -- Crystal's drain gives half the damage back, not three quarters.
+  -- Three quarters of the damage back, as in the later games (src/Drain.lua).
   DRAINING_KISS = {
     name = "DRAININGKISS", type = "FAIRY", power = 50, accuracy = 100, pp = 10,
     effect = "EFFECT_LEECH_HIT", effectChance = 0,

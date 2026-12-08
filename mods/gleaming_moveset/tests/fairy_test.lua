@@ -210,4 +210,30 @@ T.eq(count, 1, "a second load does not add FAIRY twice")
 T.eq(wheel(#PokedexMenu.SEARCH_TYPES), " FAIRY  ", "nor wraps the name twice")
 again.release()
 
+-- ------------------------------------------------------- Draining Kiss
+
+do
+  local Drain = require("mods.gleaming_moveset.src.Drain")
+  local Patch = require("mods.gleaming_moveset.src.Patch")
+  T.eq(Drain.amount("DRAINING_KISS", 100), 75, "Draining Kiss: three quarters of 100")
+  T.eq(Drain.amount("DRAINING_KISS", 1), 1, "at least 1")
+  T.eq(Drain.amount("GIGA_DRAIN", 100), nil, "Giga Drain is not answered here")
+  -- On stand-ins shaped as the engine's: useMove heals through drainAmount.
+  local FakeEffects = { drainAmount = function(dealt) return math.max(1, math.floor(dealt / 2)) end }
+  local FakeBattle = {}
+  function FakeBattle.useMove(_, _, _, moveId)
+    if moveId == "BOOM" then error("boom", 0) end
+    return FakeEffects.drainAmount(100), moveId
+  end
+  Drain.install(Patch, FakeBattle, FakeEffects)
+  local healed, id = FakeBattle.useMove({}, {}, {}, "DRAINING_KISS")
+  T.eq(healed, 75, "used in battle, Draining Kiss heals 75 of 100")
+  T.eq(id, "DRAINING_KISS", "useMove's results come back")
+  T.eq(FakeBattle.useMove({}, {}, {}, "GIGA_DRAIN"), 50, "Giga Drain keeps Crystal's half")
+  T.eq(FakeEffects.drainAmount(100), 50, "outside a move, Crystal's half")
+  T.check(not pcall(FakeBattle.useMove, {}, {}, {}, "BOOM"), "an error in a move still raises")
+  T.eq(FakeBattle.useMove({}, {}, {}, "GIGA_DRAIN"), 50, "and leaves no move noted behind")
+  T.check(not Drain.install(Patch, FakeBattle, FakeEffects), "installing twice wraps nothing again")
+end
+
 T.finish("gleaming_moveset fairy")

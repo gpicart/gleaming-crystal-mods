@@ -26,6 +26,7 @@ return function(mod)
   local Modern = require(src .. "ModernNumbers")
   local Fairy = require(src .. "Fairy")
   local Effects = require(src .. "Effects")
+  local Drain = require(src .. "Drain")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
@@ -66,6 +67,7 @@ return function(mod)
   -- an effect only new moves use (EFFECT_SP_ATK_DOWN_HIT) is put there the
   -- same way, and src/Effects.lua makes the engine run it.
   Effects.install(require("src.battle.gen2.Effects"))
+  Drain.install(Patch, require("src.battle.gen2.Battle"), require("src.battle.gen2.Effects"))
   for _, id in ipairs(Moves.ORDER) do
     local effect = Moves.LIST[id].effect
     if not Moves.OWN_EFFECTS[effect] and mod.content.move_effects:get(effect) == nil then
