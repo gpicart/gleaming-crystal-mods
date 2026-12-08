@@ -43,9 +43,23 @@ written by hand.
   Johto. The category of a move is a fact about the later games; the table is
   typed by hand and lists only the moves whose category differs from what
   their type implies. A test fails on any entry that agrees with the type.
-- Repository content in English.
 - License: GPLv3 with gen1recomp's Section 7 terms, as Gleaming Crystal.
-- Commits as gpicart (noreply address).
+- This repository follows the public rules of `gpicart/gleaming-crystal`
+  from its first commit, because it goes public soon:
+  - English everywhere: code, comments, docs, commits, pull requests.
+  - The public name is gpicart. Commits carry the GitHub no-reply address as
+    author and committer; no private name or address anywhere in the tree.
+  - No ROM and nothing extracted from one: no ROM, save, state, cartridge,
+    cache or game data. The player supplies their own Crystal ROM.
+  - No file over 1 MiB, and no screenshots or mock-ups in the repository
+    (mocks are shown to gpicart outside it).
+  - `main` takes squash merges only, one commit per pull request.
+  - A feature starts with a plan in `docs/dev/`; what the player sees goes
+    in `CHANGELOG.md` and the mod's README in the same pull request.
+  - README: gen1recomp's required credit sentence verbatim, what the license
+    does not cover (Pokemon Crystal is its owner's), and the "Use of AI"
+    section.
+  - Releases are created as drafts; gpicart publishes them.
 
 ## The mod
 
@@ -80,7 +94,11 @@ change plus tests.
 
 1. **Skeleton and the table.** Repository files (shared root + the mod's
    folder), manifest, license, README stub, `tools/upstream.sh` (pinned engine checkout, as in Gleaming), test
-   runner on LuaJIT, CI. `Categories.lua` with all 251 moves resolved
+   runner on LuaJIT, CI. `CONTRIBUTING.md` and the two checks carried over
+   from Gleaming Crystal and run on every pull request:
+   `tools/public_check.sh` (English scan, nickname, ROM or extracted data by
+   path, files over 1 MiB) and `tools/identity_check.sh` (commit author and
+   committer, pull request text). `Categories.lua` with all 251 moves resolved
    (differences listed, the rest by type, status moves marked). Tests: every
    id exists in Crystal's move data, no redundant entry, every move resolves.
    No gameplay change yet.
