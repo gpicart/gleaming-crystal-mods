@@ -109,6 +109,7 @@ Wave 1:
 | INSTANT TEXT | Every page of text printed whole at once (a row of its own: Crystal's TEXT SPEED and the save keep their three speeds) | OFF |
 | RUN | OFF, HOLD B, ALWAYS (B walks): on foot at twice the pace, with the walking frames. Not on the bike or the water | HOLD B |
 | FREE HMS | A field move works with its badge and its machine in the bag even if nobody in the party can learn it: the seven HMs, and Rock Smash with its TM. Headbutt, Dig, Teleport and Sweet Scent still need the Pokemon | OFF |
+| UNLIMITED TMS | A TM stays in the bag after it teaches its move, as an HM does (added after the plan, at the owner's request; locks with `infinite_tms`) | OFF |
 
 Wave 2 (mock-up first):
 

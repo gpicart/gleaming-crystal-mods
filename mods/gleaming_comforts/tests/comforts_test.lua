@@ -230,6 +230,7 @@ do
   T.eq(seen["PAGE JUMP"], true, "PAGE JUMP starts ON")
   T.eq(seen["INSTANT TEXT"], false, "INSTANT TEXT starts OFF")
   T.eq(seen["EFFECTIVENESS"], false, "EFFECTIVENESS starts OFF (it tells the player more)")
+  T.eq(seen["UNLIMITED TMS"], false, "UNLIMITED TMS starts OFF (it changes what a TM costs)")
   T.eq(seen["STAT TAGS"], true, "STAT TAGS starts ON")
   T.eq(seen["CATCH RATE"], false, "CATCH RATE starts OFF (it tells the player more)")
   T.eq(seen["CAN EVOLVE"], true, "CAN EVOLVE starts ON")
@@ -639,36 +640,60 @@ do
   T.eq(menu({ battle = false }), "STATS SWITCH MOVE ITEM CANCEL", "FREE HMS off: Crystal's menu")
 end
 
+-- UNLIMITED TMS, through the engine's own Game2:consumeItem (the PACK calls
+-- it after a TM taught its move).
+do
+  local UnlimitedTms = require("mods.gleaming_comforts.src.UnlimitedTms")
+  T.check(UnlimitedTms.isTm("TM_DYNAMICPUNCH") and UnlimitedTms.isTm("TM_DRAGON_DANCE"),
+    "a TM: Crystal's TM_*, and a mod's added the same way")
+  T.check(not UnlimitedTms.isTm("HM_CUT") and not UnlimitedTms.isTm("POTION") and not UnlimitedTms.isTm(nil),
+    "not an HM, an item or nothing")
+  local Game2 = require("src.core.Game2")
+  local g = { save = { inventory = { TM_DYNAMICPUNCH = 1, POTION = 2 } } }
+  Game2.consumeItem(g, "TM_DYNAMICPUNCH")
+  T.eq(g.save.inventory.TM_DYNAMICPUNCH, nil, "UNLIMITED TMS off by default: the TM is used up, as in Crystal")
+  g.save.inventory.TM_DYNAMICPUNCH = 1
+  setOption("unlimitedTms", true)
+  Game2.consumeItem(g, "TM_DYNAMICPUNCH")
+  T.eq(g.save.inventory.TM_DYNAMICPUNCH, 1, "on: the TM stays in the bag")
+  Game2.consumeItem(g, "POTION")
+  T.eq(g.save.inventory.POTION, 1, "and any other item is still used up")
+  setOption("unlimitedTms", nil)
+end
+
 run.release()
 
 -- ------------------------------------------------------------------- LOCKS
 
 do
   local FIX = MOD .. "/tests/fixtures/"
-  local locked = T.sdk.loadMods({ MOD, FIX .. "gen2run", FIX .. "surf_without_hm_red" },
+  local locked = T.sdk.loadMods({ MOD, FIX .. "gen2run", FIX .. "surf_without_hm_red", FIX .. "infinite_tms" },
     { data = T.fixtures.fresh(), generation = 2 })
   local l = locked.loader
   T.eq(l.mods.gen2run and l.mods.gen2run.state, "loaded", "a stand-in for gen2run loaded")
   l.modOptions = l.modOptions or {}
-  l.modOptions.gleaming_comforts = { run = Run.ALWAYS, freeHms = true }
+  l.modOptions.gleaming_comforts = { run = Run.ALWAYS, freeHms = true, unlimitedTms = true }
   l.events:emit("game.ready", { game = { data = locked.data, save = { inventory = { HM_CUT = 1 }, party = {} } } })
   local ex = l.exports.gleaming_comforts
   T.eq(ex.locked().run, "gen2run", "RUN locked by gen2run")
   T.eq(ex.locked().freeHms, "surf_without_hm_red", "FREE HMS locked by Modern Field Moves")
+  T.eq(ex.locked().unlimitedTms, "infinite_tms", "UNLIMITED TMS locked by Infinite TMs")
   local shown = {}
   for _, row in ipairs(l.optionSchemas.gleaming_comforts) do
-    if row.key == "run" or row.key == "freeHms" then
+    if row.key == "run" or row.key == "freeHms" or row.key == "unlimitedTms" then
       shown[#shown + 1] = row.key .. "=" .. row.type .. ":" .. row.choices[1][1] .. "/" .. tostring(row.choices[1][2])
         .. "/" .. #row.choices
     end
   end
-  T.eq(table.concat(shown, " "), "run=choice:OFF: OTHER MOD/always/1 freeHms=choice:OFF: OTHER MOD/true/1",
-    "both rows show OFF, one choice, the player's own value kept")
+  T.eq(table.concat(shown, " "), "run=choice:OFF: OTHER MOD/always/1 freeHms=choice:OFF: OTHER MOD/true/1"
+    .. " unlimitedTms=choice:OFF: OTHER MOD/true/1", "the three rows show OFF, one choice, the player's own value kept")
   local ctx = { input = { isDown = function() return false end } }
   T.eq(Runtime.call("movement.speed", function(f) return f end, 16, ctx), 16, "RUN does nothing while locked")
   local lead = { moves = {} }
   T.eq(FieldMoves.partyMoveUser({ lead }, "CUT", { save = { inventory = { HM_CUT = 1 } } }), nil,
     "FREE HMS does nothing while locked")
+  -- UNLIMITED TMS's wrap of Game2:consumeItem is the first load's (a wrap is
+  -- put on once per process), so its lock is the driver's to check.
   locked.release()
 end
 

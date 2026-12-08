@@ -36,10 +36,12 @@
 --   * FREE HMS: fieldmove.eligibility lets the machine in the bag stand in
 --     when nobody in the party knows the move, and ui.party.submenu offers
 --     FLY and FLASH in every Pokemon's menu (src/FreeHms.lua);
+--   * UNLIMITED TMS: Game2:consumeItem keeps a TM in the bag after it taught
+--     its move (src/UnlimitedTms.lua);
 --   * the locks: with another mod that runs (gen2run, Run Forrest, Running
---     Shoes) or that frees the field moves (Modern Field Moves) installed, our
---     row shows OFF, cannot be changed and does nothing, so two mods never
---     answer the same press.
+--     Shoes), frees the field moves (Modern Field Moves) or keeps the TMs
+--     (Infinite TMs) installed, our row shows OFF, cannot be changed and does
+--     nothing, so two mods never answer the same press.
 --
 -- Every engine function changed here goes through src/Patch.lua (permission
 -- engine_internals): no public hook reaches them.  RUN and FREE HMS use
@@ -51,6 +53,7 @@ return function(mod)
   local QuickHeal = require(src .. "QuickHeal")
   local Run = require(src .. "Run")
   local FreeHms = require(src .. "FreeHms")
+  local UnlimitedTms = require(src .. "UnlimitedTms")
   local Retry = require(src .. "Retry")
   local GiftsToPc = require(src .. "GiftsToPc")
   local Autosave = require(src .. "Autosave")
@@ -73,6 +76,7 @@ return function(mod)
     { key = "canEvolve", type = "toggle", label = "CAN EVOLVE", default = true },
     { key = "run", type = "choice", label = "RUN", default = Run.HOLD, choices = Run.CHOICES },
     { key = "freeHms", type = "toggle", label = "FREE HMS", default = false },
+    { key = "unlimitedTms", type = "toggle", label = "UNLIMITED TMS", default = false },
     { key = "retryBosses", type = "toggle", label = "RETRY BOSSES", default = false },
     { key = "giftsToPc", type = "toggle", label = "GIFTS TO PC", default = true },
   })
@@ -113,6 +117,8 @@ return function(mod)
     local runBy, hmsBy = firstInstalled(Run.OTHERS), firstInstalled(FreeHms.OTHERS)
     if runBy and not locked.run then lockRow("run", runBy) end
     if hmsBy and not locked.freeHms then lockRow("freeHms", hmsBy) end
+    local tmsBy = firstInstalled(UnlimitedTms.OTHERS)
+    if tmsBy and not locked.unlimitedTms then lockRow("unlimitedTms", tmsBy) end
   end
   mod.events:on("game.ready", applyLocks)
 
@@ -488,12 +494,23 @@ return function(mod)
   -- Drawn in the pack's and the party list's draw steps (src/MenuMarks.lua).
   MenuMarks.install(Patch, on)
 
+  -- ---------------------------------------------------------- UNLIMITED TMS
+
+  -- Game2:consumeItem is the one place a taught TM leaves the bag; no public
+  -- hook reaches it.
+  local Game2 = require("src.core.Game2")
+  Patch.wrap(Game2, "consumeItem", "gleaming_comforts.tms", function(original, self, itemId, ...)
+    if UnlimitedTms.isTm(itemId) and on("unlimitedTms") then return end
+    return original(self, itemId, ...)
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.RepelAgain = RepelAgain
   exports.QuickHeal = QuickHeal
   exports.Run = Run
   exports.FreeHms = FreeHms
+  exports.UnlimitedTms = UnlimitedTms
   -- The rows another mod has taken over (key -> its id), after the game is
   -- ready; `applyLocks` again for the tests.
   exports.locked = function() return locked end
