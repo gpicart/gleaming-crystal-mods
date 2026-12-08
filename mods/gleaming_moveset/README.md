@@ -100,6 +100,8 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
 
   Only numbers change: Growth still raises Special Attack alone, Rapid Spin does not raise Speed, Low Kick is not by weight, and the healing moves keep Crystal's PP. With `CRYSTAL`, every move has Crystal's numbers again. A Pokemon's PP follow at the next full heal.
 
+- **Egg lists** (with `GLEAMING`): Gleaming Crystal's egg moves for every line that can breed. Each line keeps Crystal's egg moves and gains the ones the later games give it, plus moves Gleaming's level-up lists took out that it can learn no other way (Bulbasaur Ancient Power, Squirtle Close Combat, Growlithe Dragon Dance, Marill Play Rough, Larvitar Close Combat...). The special attackers lose Crystal's weak physical egg moves: Cyndaquil's list becomes Extrasensory, Flare Blitz and Calm Mind; Magby keeps Flare Blitz as its one physical move; Natu, Yanma and Houndour are cut the same way, and Yanma gets Baton Pass. With `CRYSTAL`, every egg list is Crystal's again. The legendaries cannot breed, so they have none.
+
 ## Saves
 
 New moves are saved by name, like every move of gen1recomp, so a save made with this mod loads back the same, whatever other mods are installed.
