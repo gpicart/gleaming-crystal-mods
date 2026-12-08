@@ -1,0 +1,10 @@
+{
+  "id": "gleaming_split",
+  "name": "Gleaming Split (test stand-in)",
+  "version": "1.0.0",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "games": ["crystal"],
+  "description": "A stand-in for Gleaming Split in gleaming_moveset's tests: only the exports it reads."
+}

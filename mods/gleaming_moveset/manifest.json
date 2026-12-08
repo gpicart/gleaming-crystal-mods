@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_moveset",
+  "name": "Gleaming Moveset",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": ["gleaming_split@>=1.0.0#gpicart/gleaming-crystal-mods"],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": [],
+  "description": "Gleaming Crystal's movesets for Pokemon Crystal: new level-up, egg, TM and tutor lists written by role, and the newer moves they need. Needs Gleaming Split. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

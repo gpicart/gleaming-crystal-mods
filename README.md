@@ -13,6 +13,7 @@ This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Ninten
 | Mod | What it does | Status |
 | --- | --- | --- |
 | [Gleaming Split](mods/gleaming_split/README.md) (`gleaming_split`) | Every move is physical or special by itself, not by its type, as in the later games. | 1.0.0 ([plan](docs/dev/split-plan.md)) |
+| [Gleaming Moveset](mods/gleaming_moveset/README.md) (`gleaming_moveset`) | Gleaming Crystal's movesets and the newer moves they need. Needs Gleaming Split. | in progress ([plan](docs/dev/moveset-plan.md)) |
 
 Each mod is its own entry in the mod index and its own zip in a Release (`<id>-<version>.zip`). All the mods here share one version number.
 
