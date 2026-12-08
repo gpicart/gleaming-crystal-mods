@@ -13,6 +13,8 @@
 --     to Special Defense, sold beside Calcium (src/Vitamins.lua);
 --   * FRESH MOCHI clears a Pokemon's EVs, sold after the vitamins
 --     (src/Clear.lua);
+--   * the stats screen shows them: the total on the blue page, SELECT for
+--     the six (src/Summary.lua);
 --   * the exports other mods use: MAX, TOTAL, get, set, legal, yield;
 --   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua).
 return function(mod)
@@ -24,6 +26,7 @@ return function(mod)
 
   require(src .. "Stats").install(Patch, Mon, Evs)
   require(src .. "Link").install(Patch, require("src.link.Protocol"), Evs)
+  require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"), Evs)
 
   -- The vitamins: ZINC as an item, CALCIUM's words, the six uses.
   local Vitamins = require(src .. "Vitamins")

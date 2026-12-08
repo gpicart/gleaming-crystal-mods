@@ -40,6 +40,10 @@ The plan was [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests
 - The stats are worked out again at once; the current HP only drops if it is over the new maximum.
 - A Pokemon with no EVs refuses it ("It won't have any effect.") and it stays in the pack. Not on an Egg.
 
+## The stats screen
+
+The blue page (ID and OT) shows the total under OT: `EVs 310/510`. Press SELECT on the blue page and the five stats on the right give way to the six EVs, one a row: HP, ATK, DEF, SPATK, SPDEF, SPEED. SELECT again brings the stats back. The view stays while you walk your party with up and down, until you close the screen. Eggs show none. SELECT on the green page still opens the move detail, as before.
+
 ## A game already started
 
 The mod converts your Pokemon (party, boxes, the Day-Care) when you load a save, and whatever joins later when you save:
@@ -68,7 +72,7 @@ Crystal's link sends five stat experience words, with one Special. A Pokemon tha
 
 `legal` keeps the stats listed in its second argument before the rest, then HP, Attack, Defense, Speed, Special Attack, Special Defense. `get` converts a Pokemon still on Crystal's stat experience first. A Pokemon's EVs are its `statExp` table with those six keys and no `special`: a table with `special` is Crystal's stat experience and keeps Crystal's formula, so a mod can give an enemy EVs by setting the six keys.
 
-The mod wraps four engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Mon.gainStatExp` and `Battle:awardExperience` (what a defeated Pokemon gives, once per defeated Pokemon), and `Protocol.packMon2` (what leaves for a link battle or a trade). A mod that pays experience through the `battle.exp_award` hook pays EVs the same way. The six vitamins' uses and FRESH MOCHI's are written over Crystal's in the engine's `item_effects` table when the game is ready. The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
+The mod wraps six engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Mon.gainStatExp` and `Battle:awardExperience` (what a defeated Pokemon gives, once per defeated Pokemon), `Protocol.packMon2` (what leaves for a link battle or a trade), and the stats screen's `SummaryMenu.bluePlacements` and `SummaryMenu.update` (the total and SELECT). A mod that pays experience through the `battle.exp_award` hook pays EVs the same way. The six vitamins' uses and FRESH MOCHI's are written over Crystal's in the engine's `item_effects` table when the game is ready. The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
 
 ## In the debug menu
 
