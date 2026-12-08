@@ -126,7 +126,8 @@ return function(mod)
       end })
   end
 
-  -- The lists.
+  -- The lists.  Evolution moves are taught on evolving (src/Movesets.lua).
+  Movesets.installEvolution(Patch, require("src.core.gen2.Evolution"), Lists, mode)
   local switcher
   mod.events:on("game.ready", function(payload)
     local game = payload and payload.game
