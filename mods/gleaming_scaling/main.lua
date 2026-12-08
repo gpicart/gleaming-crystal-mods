@@ -8,6 +8,8 @@
 --   * the `trainer.party` hook: the team Crystal built goes up, and
 --     evolves on the way, as src/Scaling.lua says, before the battle reads
 --     its stats;
+--   * the trainer's bag: a raised team's potions go up with it, on
+--     `battle.started`;
 --   * WILD SCALING (OFF / ON): the wild rolls go up as they are rolled
 --     (`encounter.roll`, `encounter.fishing`, `script.command`'s
 --     `loadwildmon`), and Headbutt's and Rock Smash's, which no hook
@@ -63,6 +65,17 @@ return function(mod)
       rebuild = function(mon, species, level, keepMoves) rebuild(data, mon, species, level, keepMoves) end,
     })
     return party
+  end)
+
+  -- The trainer's bag (PR 4): when the battle opens, after `trainer.party`
+  -- raised the team, its potions follow the team's new level
+  -- (Scaling.liftBag).  `trainer.items` is the battle's own copy
+  -- (Trainers.lookup builds one per battle), so the class keeps Crystal's.
+  mod.events:on("battle.started", function(payload)
+    if type(payload) ~= "table" or payload.kind ~= "trainer" then return end
+    local b, trainer = payload.battle, payload.trainer
+    if type(b) ~= "table" or type(trainer) ~= "table" then return end
+    Scaling.liftBag(trainer.items, b.enemyParty)
   end)
 
   -- ---------------------------------------------------------- wild (PR 3)
@@ -178,6 +191,24 @@ return function(mod)
       return temp.species
     end
     return result
+  end)
+
+  -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+  -- development tool, is installed.  Asked when the game is ready, when
+  -- every mod has run: no manifest entry names it, so a player's launcher
+  -- never lists it.
+  mod.events:on("game.ready", function()
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, {
+        Scaling = Scaling,
+        Trainers = require("src.world.gen2.Trainers"),
+        Runtime = require("src.mods.Runtime"),
+        reference = function(scaleFrom) return Scaling.reference(game and game.save, scaleFrom) end,
+        mode = function() return mod.options:get("levelScaling") end,
+        scaleFrom = function() return mod.options:get("scaleFrom") end,
+      })
+    end
   end)
 
   local exports = mod.exports or {}

@@ -356,11 +356,90 @@ function Scaling.trainerParty(classId, memberId, party, env)
         stats = env.statsAt and function(s) return env.statsAt(mon, s, to) end,
       })
       env.rebuild(mon, species, to, keepMoves)
+      mon.item = Scaling.heldItem(mon.item, to)
       mon.gleamingRaisedFrom = from
       if species ~= before then mon.gleamingEvolvedFrom = before end
     end
   end
   return raise
+end
+
+-- ------------------------------------------------------------ bags (PR 4)
+--
+-- A trainer's bag follows a raised team (Gleaming Crystal's rule, for the
+-- original game).  In Crystal only the bosses carry one: the two
+-- TRNATTR_ITEM slots of data/trainers/attributes.asm that AI_TryItem
+-- reaches for (Pryce a Hyper Potion, Will a Max Potion, Red two Full
+-- Restores); no ordinary class has any.
+--   * Only when LEVEL SCALING raised the team.  A team left at Crystal's
+--     levels keeps Crystal's bag.
+--   * A potion goes up to the step of the team's highest level: a Super
+--     Potion from 20, a Hyper Potion from 40, a Max Potion from 55, a Full
+--     Restore from 60.  Never down; Full Heal, Dire Hit and the rest stay.
+--   * An empty bag stays empty (giving one is the difficulty mod's).
+--   * A raised Pokemon's Berry (the Pokefans') is a Gold Berry from 30.
+Scaling.POTIONS = { "POTION", "SUPER_POTION", "HYPER_POTION", "MAX_POTION", "FULL_RESTORE" }
+local POTION_RANK = {}
+for i, id in ipairs(Scaling.POTIONS) do POTION_RANK[id] = i end
+Scaling.POTION_BANDS = {
+  { level = 60, item = "FULL_RESTORE" },
+  { level = 55, item = "MAX_POTION" },
+  { level = 40, item = "HYPER_POTION" },
+  { level = 20, item = "SUPER_POTION" },
+}
+Scaling.BERRY, Scaling.GOLD_BERRY, Scaling.GOLD_BERRY_LEVEL = "BERRY", "GOLD_BERRY", 30
+
+-- The potion of a team topping out at `level`.
+function Scaling.potionFor(level)
+  level = tonumber(level) or 0
+  for _, band in ipairs(Scaling.POTION_BANDS) do
+    if level >= band.level then return band.item end
+  end
+  return "POTION"
+end
+
+-- An item of the bag for a team topping out at `level`: a potion lifted to
+-- its step, never down; anything else as it is.
+function Scaling.bagItem(id, level)
+  local have = POTION_RANK[id]
+  if not have then return id end
+  local want = Scaling.potionFor(level)
+  return POTION_RANK[want] > have and want or id
+end
+
+-- A raised Pokemon's held item at its new level.
+function Scaling.heldItem(id, level)
+  if id == Scaling.BERRY and (tonumber(level) or 0) >= Scaling.GOLD_BERRY_LEVEL then return Scaling.GOLD_BERRY end
+  return id
+end
+
+-- Was the team raised?  (Scaling.trainerParty marks each Pokemon it raised.)
+function Scaling.raised(party)
+  for _, mon in ipairs(type(party) == "table" and party or {}) do
+    if type(mon) == "table" and mon.gleamingRaisedFrom then return true end
+  end
+  return false
+end
+
+local function topLevel(party)
+  local top = 0
+  for _, mon in ipairs(party or {}) do
+    if type(mon) == "table" then top = math.max(top, tonumber(mon.level) or 0) end
+  end
+  return top
+end
+Scaling.topLevel = topLevel
+
+-- The bag of a battle's trainer (a list of item ids, the battle's own copy)
+-- after a raised team: changed in place.  Answers how many items changed.
+function Scaling.liftBag(items, party)
+  if type(items) ~= "table" or not Scaling.raised(party) then return 0 end
+  local top, n = topLevel(party), 0
+  for i, id in ipairs(items) do
+    local lifted = Scaling.bagItem(id, top)
+    if lifted ~= id then items[i] = lifted; n = n + 1 end
+  end
+  return n
 end
 
 -- ------------------------------------------------------------ wild (PR 3)

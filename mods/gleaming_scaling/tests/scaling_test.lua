@@ -277,5 +277,52 @@ do
   T.eq(levels(out), "10", "a Battle Tower team is left alone")
 end
 
+-- ---------------------------------------------------------- bags (PR 4)
+
+T.eq(Scaling.potionFor(19), "POTION", "under 20: a Potion")
+T.eq(Scaling.potionFor(20), "SUPER_POTION", "from 20 a Super Potion")
+T.eq(Scaling.potionFor(40), "HYPER_POTION", "from 40 a Hyper Potion")
+T.eq(Scaling.potionFor(55), "MAX_POTION", "from 55 a Max Potion")
+T.eq(Scaling.potionFor(60), "FULL_RESTORE", "from 60 a Full Restore")
+T.eq(Scaling.bagItem("HYPER_POTION", 60), "FULL_RESTORE", "Pryce's Hyper Potion at 60")
+T.eq(Scaling.bagItem("MAX_POTION", 45), "MAX_POTION", "never down")
+T.eq(Scaling.bagItem("FULL_HEAL", 90), "FULL_HEAL", "Full Heal stays")
+T.eq(Scaling.bagItem("DIRE_HIT", 90), "DIRE_HIT", "Dire Hit stays")
+T.eq(Scaling.heldItem("BERRY", 30), "GOLD_BERRY", "a Berry is a Gold Berry from 30")
+T.eq(Scaling.heldItem("BERRY", 29), "BERRY", "not before")
+do
+  local items = { "HYPER_POTION", "FULL_HEAL" }
+  T.eq(Scaling.liftBag(items, { { level = 31 } }), 0, "a team Crystal's levels: the bag stays")
+  T.eq(items[1], "HYPER_POTION", "Hyper Potion kept")
+  T.eq(Scaling.liftBag(items, { { level = 58, gleamingRaisedFrom = 27 }, { level = 60, gleamingRaisedFrom = 29 } }), 1,
+    "a raised team: one item changed")
+  T.eq(table.concat(items, ","), "FULL_RESTORE,FULL_HEAL", "the potion, by the team's highest level")
+  local empty = {}
+  Scaling.liftBag(empty, { { level = 60, gleamingRaisedFrom = 9 } })
+  T.eq(#empty, 0, "an empty bag stays empty")
+end
+
+-- Through the mod: `battle.started` after the hook raised the team.
+data.trainers.classes.FALKNER.trainers[1].party[1].item = "BERRY"
+do
+  setOption("scaleFrom", Scaling.PARTY)
+  save.party = { Mon.new(data, "PIDGEOT", 58), Mon.new(data, "PIDGEOT", 58), Mon.new(data, "PIDGEOT", 58) }
+  local raisedTeam = battle("FALKNER", "FALKNER1")
+  T.eq(levels(raisedTeam), "58,60", "Falkner raised to 60")
+  T.eq(raisedTeam[1].item, "GOLD_BERRY", "his raised Pokemon's Berry is a Gold Berry")
+  local trainer = { classId = "FALKNER", memberId = "FALKNER1", items = { "HYPER_POTION", "FULL_HEAL" },
+    party = raisedTeam }
+  Runtime.emit("battle.started", { kind = "trainer", trainer = trainer, battle = { enemyParty = raisedTeam } })
+  T.eq(table.concat(trainer.items, ","), "FULL_RESTORE,FULL_HEAL", "battle.started: the potion follows the team")
+  setOption("levelScaling", Scaling.OFF)
+  local plain = battle("FALKNER", "FALKNER1")
+  local t2 = { classId = "FALKNER", memberId = "FALKNER1", items = { "HYPER_POTION" }, party = plain }
+  Runtime.emit("battle.started", { kind = "trainer", trainer = t2, battle = { enemyParty = plain } })
+  T.eq(t2.items[1], "HYPER_POTION", "OFF: Crystal's bag")
+  T.eq(plain[1].item, "BERRY", "and Crystal's Berry")
+  setOption("levelScaling", Scaling.BOSSES)
+end
+data.trainers.classes.FALKNER.trainers[1].party[1].item = nil
+
 run.release()
 T.finish("gleaming_scaling")
