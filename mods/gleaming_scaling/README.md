@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Level scaling for the original Pokemon Crystal: the leaders', the rival's and, if you want, every trainer's and wild Pokemon rise to your team's level, so the game keeps up with you whatever order you play it in.
 
-**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_scaling, 4 pull requests). Trainers' levels, evolving on the way and wild Pokemon are in; trainers' items come next.
+The plan was [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_scaling, 4 pull requests, all in).
 
 ## What it changes
 
@@ -17,6 +17,7 @@ Level scaling for the original Pokemon Crystal: the leaders', the rival's and, i
 - **WILD SCALING ON** (OFF by default): wild Pokemon follow your level too. Each table (a route's grass or cave for the time of day, its water, a rod's list, a Headbutt tree's lists, a Rock Smash rock's list) goes up so that its highest level is ten below yours, every slot by the same amount, never down, never above 100. A wild Pokemon learns the moves of its new level, as Crystal builds any wild Pokemon.
 - **Wild evolutions.** With a raise, a rare slot evolves at its new level, by the trainers' rules (a map always gives the same evolution of a species with several): grass and cave slots 4 to 7, the third water slot, the last entry of a rod's, a tree's or a rock's list. Every other slot evolves the same way but ten levels later, so first stages still turn up in the middle of the game: on Route 29 at your level 50, Pidgey come as Pidgeotto at 39 and 40, the rare Hoppip as Jumpluff.
 - The Bug-Catching Contest's bugs go up from the top of the park's ranges and never evolve. The scripted battles go up to ten below your level, never evolved: the Rocket Hideout's Voltorb, Geodude, Koffing and Electrode, the Lake of Rage's red Gyarados, Sudowoodo, Union Cave's Lapras, Vermilion's Snorlax, Suicune, Ho-Oh, Lugia and Celebi. The catching tutorial, Raikou and Entei, and gift Pokemon keep Crystal's levels.
+- **Trainers' bags.** In Crystal only the bosses carry items (Pryce and Jasmine a Hyper Potion, the Elite Four Max Potions, Red and Blue Full Restores). When a team goes up, its potions go up with it to the step of its strongest Pokemon: a Super Potion from level 20, a Hyper Potion from 40, a Max Potion from 55, a Full Restore from 60, never a weaker one than Crystal gives. Full Heal, Dire Hit and the rest stay; a trainer with no items still has none. A raised Pokemon's Berry (the Pokefans') is a Gold Berry from level 30. A team left at Crystal's levels keeps Crystal's items.
 - A Pokemon the game gave its own moves keeps them, evolved or not; any other learns the moves of its new species at its new level, as Crystal builds a trainer's team.
 - Your rival's first battle, in Cherrygrove, keeps Crystal's levels. The Battle Tower is left alone.
 - Nothing is stored: each team is worked out when the battle starts, so a changed option counts from the next battle, with no restart.
@@ -30,7 +31,11 @@ Level scaling for the original Pokemon Crystal: the leaders', the rival's and, i
       local wild = scaling.exports.wild()        -- WILD SCALING on or off
     end
 
-A raised Pokemon carries `gleamingRaisedFrom`, the level Crystal gave it, and an evolved one `gleamingEvolvedFrom`, the species Crystal gave it. The mod wraps `trainer.party`, `encounter.roll`, `encounter.fishing` and `script.command` (its `loadwildmon` rows) at the default priority, and two engine functions no hook reaches: `Encounter.treeSlot` (Headbutt) and `World:rockMonEncounter` (Rock Smash).
+A raised Pokemon carries `gleamingRaisedFrom`, the level Crystal gave it, and an evolved one `gleamingEvolvedFrom`, the species Crystal gave it. The mod listens to `battle.started` (the trainer's bag) and wraps `trainer.party`, `encounter.roll`, `encounter.fishing` and `script.command` (its `loadwildmon` rows) at the default priority, and two engine functions no hook reaches: `Encounter.treeSlot` (Headbutt) and `World:rockMonEncounter` (Rock Smash).
+
+## Testing it by hand
+
+With Gleaming Debug installed (a development tool, never in a Release), its Mods page has a Scaling tab: the three options, the level teams follow now (the party's, and the party and boxes' in brackets), **Preview a team** (every class on a Bosses and a Trainers tab with how many levels it goes up; a team shows Crystal's Pokemon next to the ones the battle would bring, its bag, and Fight) and **Wild here** (the map's grass by time of day and its water, Crystal's slots next to WILD SCALING's, even with it off; A fights a slot as WILD SCALING would roll it).
 
 ## Installing
 

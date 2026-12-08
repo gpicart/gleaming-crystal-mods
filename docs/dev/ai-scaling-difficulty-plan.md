@@ -116,6 +116,12 @@ of a team by the same amount, at most 100, never down.
 4. **Trainers' bags and closing.** A raised team's potions go up with it.
    Debug rows (the reference, a test battle against any trainer). A driver
    through the game. README, CHANGELOG.
+   As coded: in Crystal only 20 boss classes carry items, so the bags are
+   the bosses'; a potion goes up to its team's step (Super 20, Hyper 40,
+   Max 55, Full Restore 60), never down, only when the team was raised;
+   empty bags stay empty (the difficulty mod's). A raised Berry is a Gold
+   Berry from 30. Debug: the Scaling tab (reference, Preview a team with
+   its bag and Fight, Wild here).
 
 ## gleaming_evs
 
