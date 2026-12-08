@@ -336,6 +336,24 @@ do
   dealt, _, battle = punch("QUICK_ATTACK")
   T.eq(battle.firstMover, "enemy", "at equal priority the faster Quick Attack goes first")
   T.eq(dealt, 0, "and Sucker Punch fails, the foe having moved")
+
+  -- Under Trick Room (PR 7) priority still comes first.
+  local function roomPunch(foeMove)
+    local a = mon("FAST", { "SUCKER_PUNCH" })
+    local foe = mon("SLOW", { foeMove })
+    local room = newBattle({ a }, { foe }, true)
+    foe.maxHp, foe.hp = 999, 999
+    room:useMove(a, foe, "TRICK_ROOM")
+    room:takeEvents()
+    room:takeTurn({ kind = "move", move = "SUCKER_PUNCH" })
+    return 999 - foe.hp, room
+  end
+  dealt, battle = roomPunch("TACKLE")
+  T.check(dealt > 0 and battle.firstMover == "player",
+    "under Trick Room the faster Sucker Punch still beats a Tackle (+1 over 0)")
+  dealt, battle = roomPunch("QUICK_ATTACK")
+  T.eq(battle.firstMover, "enemy", "and at equal priority Trick Room lets the slower Quick Attack go first")
+  T.eq(dealt, 0, "so Sucker Punch fails")
 end
 
 -- ------------------------------------------------------------------- AI

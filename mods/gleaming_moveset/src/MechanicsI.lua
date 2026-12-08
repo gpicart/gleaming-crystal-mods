@@ -53,6 +53,8 @@ local E = MechanicsI.EFFECTS
 
 -- Sucker Punch's priority, Quick Attack's in Crystal.
 MechanicsI.SUCKER_PUNCH_PRIORITY = 1
+-- Where the battle.turn_order wrap sits in the chain (higher is outer).
+MechanicsI.TURN_ORDER_PRIORITY = 100
 -- Knock Off's power against a target holding an item it can lose: 65 x 1.5.
 MechanicsI.KNOCK_OFF_POWER = { 3, 2 }
 
@@ -480,7 +482,9 @@ function MechanicsI.registerContent(mod, split)
 end
 
 function MechanicsI.install(mod)
-  mod.hooks:wrap("battle.turn_order", MechanicsI.turnOrder)
+  -- Outside Trick Room's wrap (src/TrickRoom.lua): priority is settled
+  -- here first, and Trick Room only ever sees moves of equal priority.
+  mod.hooks:wrap("battle.turn_order", MechanicsI.turnOrder, MechanicsI.TURN_ORDER_PRIORITY)
   mod.events:on("battle.started", function(payload)
     local battle = payload and payload.battle
     if battle then

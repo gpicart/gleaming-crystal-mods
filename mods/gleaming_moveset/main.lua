@@ -47,6 +47,31 @@ return function(mod)
   end
   if next(borrowed) then mod.content.battle_anims:patch("moves", borrowed) end
 
+  -- PR 7, Mechanics II: Hail, Toxic Spikes and Trick Room, each in its own
+  -- module (effect, texts, the engine seams it needs, its AI layer).
+  do
+    local Patch = require(src .. "Patch")
+    local Battle = require("src.battle.gen2.Battle")
+    local mechanics = {}
+    for _, name in ipairs({ "Hail", "ToxicSpikes", "TrickRoom" }) do
+      local module = require(src .. name)
+      module.install(mod, Patch, Battle)
+      mechanics[#mechanics + 1] = module
+    end
+    -- The trainer AI's view carries no battle; the one being fought is
+    -- kept here from battle.started to battle.ended.
+    local current
+    mod.events:on("battle.started", function(payload) current = payload and payload.battle end)
+    mod.events:on("battle.ended", function(payload)
+      if payload and payload.battle == current then current = nil end
+    end)
+    mod.content.ai_classes:register("GLEAMING_MOVESET_FIELD", { kind = "layer",
+      score = function(view, def, score)
+        for _, module in ipairs(mechanics) do score = module.score(view, def, score, current) end
+        return score
+      end })
+  end
+
   -- The lists.
   local switcher
   mod.events:on("game.ready", function(payload)
