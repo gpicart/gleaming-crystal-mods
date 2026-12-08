@@ -1,0 +1,230 @@
+# gleaming_moveset: plan
+
+A standalone mod for the ORIGINAL Pokemon Crystal on gen1recomp: Gleaming
+Crystal's movesets (own level-up, egg, TM and tutor lists for every species,
+written by role) and the moves those lists need, the Fairy type included.
+Second mod of this repository, after `gleaming_split`.
+
+Status: proposed. Merging this pull request is gpicart's OK to start coding.
+
+## What was measured
+
+Gleaming Crystal's level-up lists (`cart/runtime/learnsets/` at `bdac178`)
+against Crystal's 251 moves (gen1recomp v0.4.7, `rom_manifest_crystal.json`):
+
+| | moves | rows |
+| --- | --- | --- |
+| All rows | 362 | 2293 |
+| Moves Crystal has | 161 | 1504 |
+| Gleaming's own new moves (Wave Crash, the fangs, Draco Meteor...) | 23 | 84 |
+| Modern moves Gleaming took for granted (Knock Off, Close Combat, U-turn...) | 70 | 552 |
+| Crystal moves under another name or merged (Healinglight, Fresh Snack...) | 8 | 53 |
+
+So "the new moves" are about 93, not 23, and they are 28% of the rows.
+Crystal has no Fairy type, no regional forms and none of the species after
+its 251; 18 form lines and every later evolution drop out.
+
+gpicart chose the complete scope: all 93 moves, the Fairy type, new TMs and
+tutors, and an own animation for every new move.
+
+## The mod
+
+- Id `gleaming_moveset`, folder `mods/gleaming_moveset/`, games `["crystal"]`,
+  `game_version` `>=0.4.7`, license and README rules as `gleaming_split`.
+- **Depends on `gleaming_split`** (`dependencies`, not optional). The lists
+  are written by role and make no sense when Waterfall is special. Each new
+  move's category is handed to the split through its `exports.register`.
+- One option, `MOVESETS`: `GLEAMING` (default) or `CRYSTAL`. It switches the
+  lists (level-up, egg, TM and tutor compatibility). The new moves, the Fairy
+  type and the new TM items exist either way, so a save never holds a move
+  the game does not know while the mod is installed.
+- Saves keep moves by string id (engine docs, "Mod script indices"), so going
+  past 251 moves breaks nothing. What a save does after the mod is removed is
+  checked in PR 1 and written in the README.
+
+## Rules
+
+- Never touch the engine: registries first (`moves`, `move_effects`,
+  `type_chart`, `battle_anims`, `rom_text`, `ai_classes`, `pokemon`, `items`,
+  `marts`), hooks next, `Patch.wrap` only where neither reaches.
+- Clean room. Nothing comes from a ROM and nothing from Polished Crystal's
+  data or code:
+  - A move's numbers, type and category are facts about the later games,
+    typed by hand. Where Gleaming chose its own numbers, those are ours.
+  - The lists are Gleaming's own work and are carried over as they are.
+    Gleaming's TM compatibility is stored as differences against a ROM's
+    lists, so it cannot be carried: here every TM and tutor list is written
+    whole, drafted from the public learnsets of the later games and reviewed
+    by hand.
+  - Gleaming's 23 animations are scripts made of Polished's pieces and are
+    not copied. Every animation here is composed again from Crystal's own
+    objects, graphics, background effects and sounds, by name through the
+    `battle_anims` registry.
+- Anything the player sees on a screen or a map (the Fairy type's name and
+  colour, a new person, an item ball) is shown to gpicart as a picture before
+  it is coded. Every animation is shown as a gif before its PR merges.
+- The repository's rules (CONTRIBUTING.md): English, no-reply commits, one
+  squashed commit per PR, tests in `mods/gleaming_moveset/tests/`, CHANGELOG
+  and README in the same PR as what the player sees.
+
+## The moves, by what each one costs
+
+The exact rows are fixed in each PR; this is the estimate the PR list is
+sized by.
+
+**Data only (about 60).** One record on an effect Crystal already has, plus
+the split's category and a description:
+Wave Crash, Liquidation, Lava Plume, Mud Shot, Poison Fang, Discharge,
+Shadow Sneak, Dual Chop, Struggle Bug, Snarl, Signal Beam, Mirror Shot,
+Vacuum Wave, Triple Axel, Leaf Blade, Psycho Cut, Aerial Ace, Air Slash,
+Aqua Jet, Aqua Tail, Astonish, Aura Sphere, Brave Bird, Bug Buzz, Bulldoze,
+Bullet Punch, Dark Pulse, Dragon Claw, Dragon Pulse, Drain Punch, Earth
+Power, Energy Ball, Extrasensory, Flash Cannon, Focus Blast, Giga Impact,
+Gunk Shot, Hyper Voice, Ice Shard, Icicle Crash, Icicle Spear, Iron Head,
+Nasty Plot, Night Slash, Poison Jab, Power Gem, Power Whip, Rock Blast,
+Roost, Scald, Seed Bomb, Shadow Claw, Stone Edge, Water Pulse, Wild Charge,
+X-Scissor, Zen Headbutt, Phantom Force (Fly's effect and its own charge
+line). High critical moves join the engine's `highCriticalMoves` table.
+
+**A small rule each (about 20).** The effect is close to one Crystal has:
+the three fangs (status and flinch), Draco Meteor and Close Combat (the
+user's own stats fall), Calm Mind, Bulk Up, Dragon Dance, Hone Claws and
+Shell Smash (several stats at once), Flame Charge, Flare Blitz, Foul Play,
+Will-O-Wisp, Hex, Venoshock, Acrobatics, Gyro Ball, Psystrike, Hurricane
+(never misses in rain).
+
+**New mechanics (9).** U-turn and Volt Switch (hit, then switch), Knock Off,
+Trick, Bug Bite, Sucker Punch, Hail, Toxic Spikes, Trick Room.
+
+**Fairy (7).** Moonblast, Play Rough, Dazzling Gleam, Disarm Voice, Draining
+Kiss, Spirit Break, Pixie Slap: data only once the type exists.
+
+**Crystal names for Gleaming's merged moves.** Healinglight becomes Morning
+Sun, Synthesis or Moonlight by line; Fresh Snack becomes Softboiled or Milk
+Drink; Fury Strikes becomes Fury Attack or Fury Swipes; the rest are
+spelling (Faint Attack, Bubblebeam, Solarbeam, Sonicboom, Doubleslap).
+
+Simplifications proposed, to keep the rules small (say no to any of them):
+
+- Roost heals half and does not take the Flying type away for the turn.
+- Wave Crash, Brave Bird, Wild Charge and Flare Blitz use Crystal's recoil
+  (a quarter), not a third.
+- Knock Off removes the item for the battle and has no power bonus.
+
+## Crystal's own moves
+
+Gleaming's lists were balanced on modern numbers. In Crystal, Leech Life has
+20 power, Giga Drain 60 and Dig 60, so a list that counts on them is weak.
+PR 4 updates the numbers of the Crystal moves the lists rely on, from a table
+gpicart approves first (only the moves that change, old and new numbers side
+by side). They follow `MOVESETS`: `CRYSTAL` gives the original numbers back.
+
+## The Fairy type
+
+- `type_chart`: the type and its rows (strong against Fighting, Dragon and
+  Dark; weak to Poison and Steel; immune to Dragon; resisted by Fire, Poison
+  and Steel). No other row of Crystal's chart changes.
+- Species: Clefairy, Clefable, Cleffa, Togepi, Snubbull and Granbull become
+  Fairy; Jigglypuff, Wigglytuff and Igglybuff Normal/Fairy; Togetic
+  Fairy/Flying; Marill and Azumarill Water/Fairy; Mr. Mime Psychic/Fairy.
+- Crystal moves that became Fairy later: Charm, Sweet Kiss, Moonlight.
+- Screens that print or filter by type (summary, Pokedex entry and its type
+  search, the battle move box) are found and listed in the PR; the name and
+  colour are shown as a picture first.
+- It lives in its own module of this mod, with no code of the lists reaching
+  into it, so it can become its own mod later if that is ever wanted.
+
+## The lists
+
+- **Level-up**: Gleaming's lists for Crystal's 251 species; no row above
+  level 65; Ditto, Unown, Wobbuffet and Smeargle keep Crystal's. A line whose
+  last stage Crystal lacks (Yanma, Aipom, Murkrow, Misdreavus, Gligar,
+  Sneasel, Togetic, Piloswine, Porygon2, Tangela, Lickitung, Rhydon,
+  Electabuzz, Magmar, Magneton, Scyther, Ursaring, Stantler and others) was
+  written for that stage's role: each is reviewed so the list fits the stage
+  that is now the last one. gpicart sees those rewritten lists as a table
+  before the PR.
+- **Egg**: Gleaming's `Eggs.lua` rows, kept to Crystal's species and written
+  whole (Crystal's egg moves stay, ours are added, the drops are kept).
+- **TMs**: Crystal's TM01 to TM50 and the HMs keep their numbers and moves.
+  New TMs from TM51 on teach the moves that are TMs in Gleaming and not in
+  Crystal; the list (number, move, where it is found) is a table gpicart
+  approves before PR 12. Compatibility of old and new TMs is written whole.
+- **Tutors**: Crystal's three stay. The five new tutors (Signal Beam in
+  Azalea, Vacuum Wave in Cianwood, Dual Chop and Draco Meteor in Blackthorn,
+  Lava Plume on Cinnabar) are people on the map, shown as pictures first.
+- **Trainers and wild Pokemon** that have no moves of their own in Crystal's
+  data read the level-up lists, so they follow `MOVESETS` too. Trainers with
+  written movesets are not touched.
+
+## Animations
+
+No move is ever without one: from the PR that adds it, a new move plays the
+animation of the Crystal move nearest to it (a borrowed script, by name).
+PRs 14 to 16 then replace all 93 with their own scripts composed of
+Crystal's pieces, in three waves, each with a gif per move for gpicart.
+Gifs are recorded with a driver on gpicart's computer and his own ROM.
+
+## The trainer AI
+
+A move on an effect Crystal has is already scored by Crystal's AI. Every new
+effect gets its scoring in the same PR, as a layer through `ai_classes`
+(never use Trick Room when slower turns hurt, switch moves when a switch is
+good, Sucker Punch against attackers, set-up when it is safe), and a test
+that the AI does not pick the move where it does nothing.
+
+## PRs
+
+1. **Skeleton and one move end to end.** Manifest, dependency on the split,
+   `MOVESETS`, CI. Wave Crash as the pilot: record, category, description,
+   borrowed animation, one species learning it, a save round trip, and what
+   happens to that save without the mod.
+2. **Data-only moves, ours** (about 16).
+3. **Data-only moves, modern** (about 42).
+4. **Crystal's own moves on modern numbers** (table approved first).
+5. **Small-rule moves** and their AI.
+6. **Mechanics I**: U-turn, Volt Switch, Knock Off, Trick, Bug Bite, Sucker
+   Punch, and their AI.
+7. **Mechanics II**: Hail, Toxic Spikes, Trick Room, their texts and AI.
+8. **The Fairy type** (picture first) and its seven moves.
+9. **Level-up lists, Kanto's 151.**
+10. **Level-up lists, Johto's 100**, and the review of the lines cut short.
+11. **Egg lists.**
+12. **New TMs**: items and compatibility (table approved first).
+13. **Where the TMs are and the five tutors** (pictures first).
+14. **Own animations, wave 1**: Gleaming's 23, composed again.
+15. **Own animations, wave 2.**
+16. **Own animations, wave 3.**
+17. **Closing**: README, CHANGELOG, a full driver pass on gpicart's computer,
+   and the release together with `gleaming_split`.
+
+PRs 2 to 8 depend only on PR 1 and can be coded in parallel; 9 to 11 need
+the moves; 12 and 13 need 9 and 10; the animations can start after PR 3.
+
+## Risks
+
+- **The engine may not let a registered TM past TM50 work** (the TM pocket
+  and the species' `tmhm` list are read in several places). PR 12 starts
+  with that check; if it fails, the way around is chosen with gpicart
+  before anything else of that PR is coded.
+- **A registered effect may not reach every place Crystal dispatches by
+  effect** (the AI's scoring, the charge turn, the fail texts). Each
+  mechanic PR lists the places it found.
+- **Composing 93 animations from Crystal's pieces** is the largest part of
+  the work and the one where the result is a matter of taste; the gifs are
+  the control.
+- **Balance**: trainers and wild Pokemon get stronger lists. This is wanted,
+  and it is said in the README.
+
+## Tests
+
+Per PR, in `mods/gleaming_moveset/tests/`, on LuaJIT against the real engine
+modules: every row of every list names a move the game has and a species
+Crystal has; no level above 65; every new move has a category, a
+description that fits the box, and an animation; each rule and mechanic
+through the engine's own battle code; the AI's choices; the type chart.
+Drivers on gpicart's computer for what needs the ROM.
+
+## Changes while coding
+
+(none yet)
