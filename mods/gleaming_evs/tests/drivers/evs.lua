@@ -8,8 +8,10 @@
 -- on Crystal's stat experience is converted by the game's own save (the
 -- start menu's SAVE path, Game2:writeSave), a lightly trained one keeping
 -- exactly its stats and a maxed one cut to 510; a trainer battle fights
--- with the converted stats.  A screenshot of the battle in SHOT_DIR
--- (evs-battle.png).
+-- with the converted stats; a wild Geodude defeated in a real battle gives
+-- its yield (1 Defense) and a level 100 Pokemon's Defense rises when the
+-- battle ends.  Screenshots of both battles in SHOT_DIR (evs-battle.png,
+-- evs-wild.png).
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
 local Trainers = require("src.world.gen2.Trainers")
@@ -111,6 +113,46 @@ return function(game)
       end
       ok(game.stack:top() ~= screen, "the battle ended")
     end
+  end
+
+  -- PR 2: a wild Geodude defeated in a real battle.  Typhlosion is at level
+  -- 100 with 3 Defense EVs, so the one Geodude gives is the fourth: one more
+  -- point of Defense, seen only when the battle is over.
+  local lead = Mon.new(data, "TYPHLOSION", 100, { dvs = dvs })
+  Mon.stampOT(save, lead)
+  lead.statExp = { hp = 0, attack = 0, defense = 3, speed = 0, specialAttack = 0, specialDefense = 0 }
+  lead.moves = { { id = "EARTHQUAKE", pp = 10, maxPp = 10 } }
+  Mon.refreshStats(lead, data)
+  lead.hp = lead.maxHp
+  save.party = { lead }
+  local defBefore = lead.stats.defense
+  local foe = Mon.new(data, "GEODUDE", 2, { wild = true })
+  ok(world:startBattle({ wild = foe }), "a wild Geodude battle starts")
+  local wild
+  for _ = 1, 600 do
+    U.wait(1)
+    local top = game.stack:top()
+    if top and top.battle then wild = top break end
+  end
+  if ok(wild ~= nil, "the wild battle opened") then
+    local shot = false
+    for _ = 1, 3000 do
+      if game.stack:top() ~= wild then break end
+      if wild.phase == "menu" and not shot then
+        U.wait(10)
+        U.shot(game, out .. "/evs-wild.png")
+        shot = true
+      end
+      U.tap(game, "a")
+      U.wait(2)
+    end
+    ok(game.stack:top() ~= wild, "the wild battle ended (%s)", tostring(wild.battle and wild.battle.outcome))
+    ok(foe.hp == 0 or (wild.battle and wild.battle.outcome == "win"), "Geodude was defeated")
+    ok(line(lead.statExp) == "0/0/4/0/0/0", "Geodude gave 1 Defense EV (%s)", line(lead.statExp))
+    ok(lead.stats.defense == defBefore + 1, "Defense rose when the battle ended: %d -> %d", defBefore,
+      lead.stats.defense)
+    ok(lead.stats.defense == Mon.stats(data.pokemon.TYPHLOSION.baseStats, dvs, 100, lead.statExp).defense,
+      "the stats are the EV formula's")
   end
   finish()
 end

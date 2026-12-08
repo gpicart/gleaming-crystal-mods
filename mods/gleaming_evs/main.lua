@@ -7,6 +7,8 @@
 --     when a save is loaded or written (src/Saves.lua);
 --   * what leaves for a link battle or a trade carries Crystal's words worth
 --     the same stats (src/Link.lua);
+--   * a defeated Pokemon gives its species' yield (src/Yields.lua) and the
+--     stats are worked out again when the battle ends (src/Gain.lua);
 --   * the exports other mods use: MAX, TOTAL, get, set, legal.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
@@ -21,6 +23,18 @@ return function(mod)
   local game
   local function dataOf() return game and game.data end
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
+
+  local Yields = require(src .. "Yields")
+  local Gain = require(src .. "Gain")
+  Gain.install(Patch, Mon, require("src.battle.gen2.Battle"), Evs, Yields, Saves, dataOf)
+  -- Raised by the battle (Battle:endBattle) and again by its screen
+  -- (BattleState:completeBattle); the first one settles, the second finds
+  -- nothing left.
+  mod.events:on("battle.ended", function(payload)
+    local battle = payload and payload.battle
+    local data = battle and (battle.data or (battle.battle and battle.battle.data)) or dataOf()
+    Gain.settle(Mon, data)
+  end)
   mod.events:on("save.loaded", function(payload)
     Saves.convertAll(Evs, Mon, payload and payload.save, dataOf())
   end)
@@ -61,4 +75,8 @@ return function(mod)
   -- mon.statExp and the stats formula reads it as EVs.
   exports.legal = function(evs, first) return Evs.legal(evs, first) end
   exports.isEvs = Evs.isEvs
+
+  -- What a species gives when defeated (src/Yields.lua), as a new table
+  -- with six keys.
+  exports.yield = function(species) return Evs.copy(Yields.of(species)) end
 end
