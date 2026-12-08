@@ -22,7 +22,9 @@
 --   * INSTANT TEXT: every page of text is printed whole at once, in the
 --     map's boxes and in the menus' and the battle's (gen2 Typer);
 --   * EFFECTIVENESS and STAT TAGS: marks and tags drawn on the battle
---     screen where Crystal leaves it empty (src/BattleMarks.lua).
+--     screen where Crystal leaves it empty (src/BattleMarks.lua);
+--   * CATCH RATE and CAN EVOLVE: a ball's chance in the battle pack, a mark
+--     in the party list (src/MenuMarks.lua);
 --   * RUN: movement.speed halves a step on foot while B is held, or always
 --     with B held to walk (src/Run.lua);
 --   * FREE HMS: fieldmove.eligibility lets the machine in the bag stand in
@@ -47,6 +49,7 @@ return function(mod)
   local LastItem = require(src .. "LastItem")
   local PageJump = require(src .. "PageJump")
   local BattleMarks = require(src .. "BattleMarks")
+  local MenuMarks = require(src .. "MenuMarks")
 
   local schema = mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
@@ -58,6 +61,8 @@ return function(mod)
     { key = "instantText", type = "toggle", label = "INSTANT TEXT", default = false },
     { key = "effectiveness", type = "toggle", label = "EFFECTIVENESS", default = false },
     { key = "statTags", type = "toggle", label = "STAT TAGS", default = true },
+    { key = "catchRate", type = "toggle", label = "CATCH RATE", default = false },
+    { key = "canEvolve", type = "toggle", label = "CAN EVOLVE", default = true },
     { key = "run", type = "choice", label = "RUN", default = Run.HOLD, choices = Run.CHOICES },
     { key = "freeHms", type = "toggle", label = "FREE HMS", default = false },
   })
@@ -362,6 +367,11 @@ return function(mod)
   -- Drawn in the battle screen's own draw steps (src/BattleMarks.lua).
   BattleMarks.install(Patch, on)
 
+  -- ----------------------------------------------- CATCH RATE and CAN EVOLVE
+
+  -- Drawn in the pack's and the party list's draw steps (src/MenuMarks.lua).
+  MenuMarks.install(Patch, on)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.RepelAgain = RepelAgain
@@ -387,6 +397,8 @@ return function(mod)
   exports.Effectiveness = require(src .. "Effectiveness")
   exports.StatTags = require(src .. "StatTags")
   exports.BattleMarks = BattleMarks
+  exports.CatchRate = require(src .. "CatchRate")
+  exports.CanEvolve = require(src .. "CanEvolve")
   -- Whether the nurse's short list is in place (the tests, the debug tab).
   exports.quickHealReady = function() return installQuickHeal(game) end
 end
