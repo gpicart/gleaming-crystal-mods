@@ -1,0 +1,10 @@
+{
+  "id": "surf_without_hm_red",
+  "name": "Stand-in for surf_without_hm_red",
+  "version": "1.0.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "games": ["crystal"],
+  "description": "A test stand-in with the id of another author's mod: it does nothing, it is only there to be found."
+}

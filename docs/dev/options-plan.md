@@ -122,8 +122,9 @@ changes what a loss costs, what the game asks of the party or what the
 player knows is off. RUN starts on HOLD B because B does nothing on
 Crystal's map.
 
-With `gen2run` or `modern-field-moves` installed, RUN or FREE HMS shows as
-locked on OFF and the other mod's rule plays, so two mods never answer the
+With `gen2run` (or the two other running mods for Crystal, `rby_run_forrest`
+and `running_shoes`) or `modern-field-moves` (id `surf_without_hm_red`)
+installed, RUN or FREE HMS shows as locked on OFF and the other mod's rule plays, so two mods never answer the
 same press.
 
 Left out, each for its reason: REMATCH and DAY LENGTH (mods of their own,
