@@ -16,7 +16,9 @@
 #     is gpicart;
 #   * a ROM, save, state, cartridge or extracted data by path;
 #   * a file over 1 MiB;
-#   * tools/release.sh not building every mod's zip.  --no-release skips it.
+#   * tools/release.sh not building every mod's zip: the released ones by
+#     the plain build, the development-only ones (the debug menu) by --dev
+#     and never by the plain build.  --no-release skips it.
 set -euo pipefail
 TOOLS="$(cd "$(dirname "$0")" && pwd)"
 RELEASE=1
@@ -59,14 +61,23 @@ if [ -n "$big" ]; then echo "$big"; FAIL=1; else echo "none"; fi
 
 echo "== tools/release.sh"
 if [ "$RELEASE" = 1 ]; then
-  if tools/release.sh --github "$WORK/dist" >"$WORK/release.log" 2>&1; then
+  if tools/release.sh --github "$WORK/dist" >"$WORK/release.log" 2>&1 \
+      && tools/release.sh --dev "$WORK/dev" >>"$WORK/release.log" 2>&1; then
     missing=""
     for m in mods/*/manifest.json; do
       id="$(basename "$(dirname "$m")")"
-      ls "$WORK/dist/$id"-*.zip >/dev/null 2>&1 || missing="$missing $id"
+      ls "$WORK/dist/$id"-*.zip >/dev/null 2>&1 || ls "$WORK/dev/$id"-*.zip >/dev/null 2>&1 \
+        || missing="$missing $id"
+    done
+    leaked=""
+    for z in "$WORK"/dev/*.zip; do
+      [ -e "$z" ] || continue
+      id="$(basename "$z" | sed 's/-[0-9][^-]*\.zip$//')"
+      ls "$WORK/dist/$id"-*.zip >/dev/null 2>&1 && leaked="$leaked $id"
     done
     if [ -n "$missing" ]; then echo "no zip for:$missing"; FAIL=1
-    else echo "ok: $(cd "$WORK/dist" && ls *.zip | tr '\n' ' ')"; fi
+    elif [ -n "$leaked" ]; then echo "development-only mod in the Release:$leaked"; FAIL=1
+    else echo "ok: $(cd "$WORK/dist" && ls *.zip | tr '\n' ' ')+ dev: $(cd "$WORK/dev" && ls *.zip | tr '\n' ' ')"; fi
   else
     echo "release.sh failed:"; tail -20 "$WORK/release.log"; FAIL=1
   fi

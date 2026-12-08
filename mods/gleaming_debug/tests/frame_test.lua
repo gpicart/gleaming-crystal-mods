@@ -1,0 +1,136 @@
+-- The menu's frame: the small font, the list page (keys, scroll, tabs,
+-- layout), the number page.
+package.path = "./?.lua;" .. package.path
+local SmallFont = require("mods.gleaming_debug.src.SmallFont")
+local Look = require("mods.gleaming_debug.src.Look")
+local List = require("mods.gleaming_debug.src.List")
+local Number = require("mods.gleaming_debug.src.Number")
+
+local failures, checks = 0, 0
+local function check(ok, fmt, ...)
+  checks = checks + 1
+  if not ok then
+    failures = failures + 1
+    io.stderr:write("FAIL: " .. fmt:format(...) .. "\n")
+  end
+end
+
+-- The font: every glyph is HEIGHT rows of one width; widths add up.
+for c, g in pairs(SmallFont.GLYPHS) do
+  check(#g == SmallFont.HEIGHT, "glyph %q has %d rows", c, #g)
+  for i = 2, #g do check(#g[i] == #g[1], "glyph %q row %d width", c, i) end
+end
+check(SmallFont.width("A") == 4, "A is 4 wide")
+check(SmallFont.width("AA") == 9, "AA is 4 + 1 + 4")
+check(SmallFont.width("") == 0, "empty is 0 wide")
+for _, text in ipairs({ "DEBUG", "DEV MOD", "Warp to map", "Heal party", "Mods", "Pok\xc3\xa9mon",
+    "A Open   B Back", "A Go   SEL Region   B Back", "Up/Dn 1  L/R 10  A OK  B Back" }) do
+  local missing = false
+  for c in SmallFont.chars(text) do
+    if c ~= " " and not SmallFont.GLYPHS[c] then missing = true end
+  end
+  check(not missing, "the font has every letter of %q", text)
+end
+local fitted = Look.fit("Goldenrod Dept Store Rooftop", 50)
+check(SmallFont.width(fitted) <= 50 and fitted:sub(-2) == "..", "fit cuts with '..' (%s)", fitted)
+check(Look.fit("Mods", 50) == "Mods", "fit keeps a short text")
+
+-- Keys on a list of 30 rows, 9 in view.
+local _, view = List.area(false)
+check(view == 9, "nine rows in view without tabs (%d)", view)
+local _, viewTabs = List.area(true)
+check(viewTabs == 8, "eight rows in view with tabs (%d)", viewTabs)
+local i, s = List.move(1, 0, 30, 9, "up")
+check(i == 1 and s == 0, "up at the top stays")
+i, s = List.move(9, 0, 30, 9, "down")
+check(i == 10 and s == 1, "down past the view scrolls one (%d, %d)", i, s)
+i, s = List.move(1, 0, 30, 9, "right")
+check(i == 10 and s == 9, "right turns a page (%d, %d)", i, s)
+i, s = List.move(28, 21, 30, 9, "right")
+check(i == 30 and s == 21, "right on the last page lands on the last row (%d, %d)", i, s)
+i, s = List.move(5, 0, 30, 9, "left")
+check(i == 1 and s == 0, "left on the first page lands on the first row (%d, %d)", i, s)
+i, s = List.move(1, 0, 0, 9, "down")
+check(i == 1 and s == 0, "an empty list does not move")
+
+-- A page: A runs the row, B closes, SELECT steps the tab, the footer note.
+local stack = { items = {} }
+function stack.push(_, x) stack.items[#stack.items + 1] = x end
+function stack.pop(_) stack.items[#stack.items] = nil end
+function stack.top(_) return stack.items[#stack.items] end
+local game = { stack = stack }
+local ran, tabs = {}, {}
+local closed = false
+local page = List.new(game, {
+  title = "Test",
+  tabs = { "One", "Two", "Three" },
+  onTab = function(t) tabs[#tabs + 1] = t end,
+  onClose = function() closed = true end,
+  rows = function(l)
+    local rows = {}
+    for k = 1, 12 do
+      rows[k] = { label = "Row " .. k .. " of tab " .. l.tab, value = k,
+        action = function(me) ran[#ran + 1] = l.tab * 100 + k me:say("done") end }
+    end
+    return rows
+  end,
+})
+stack:push(page)
+local function press(key) page:step(function(k) return k == key end) end
+press("down") press("down")
+press("a")
+check(ran[1] == 103, "A runs the picked row (%s)", tostring(ran[1]))
+check(page.note == "done", "the row's note shows on the footer")
+press("select")
+check(page.tab == 2 and tabs[1] == 2 and page.index == 1, "SELECT steps to the next tab, cursor on top")
+press("select") press("select")
+check(page.tab == 1, "SELECT wraps to the first tab")
+for _ = 1, 120 do page:update(0) end
+check(page.note == nil, "the note goes after a moment")
+press("b")
+check(closed and stack:top() == nil, "B closes the page")
+
+-- The layout: bar, badge, rows in view, scroll arrows.
+local layout = List.layout({ title = "Warp", tabs = { "Johto", "Kanto" }, tab = 1, index = 1, scroll = 0,
+  hint = "A Go", rows = (function() local r = {} for k = 1, 20 do r[k] = { label = "L" .. k, value = "v" } end
+    return r end)() })
+local texts, down = {}, false
+for _, d in ipairs(layout) do
+  if d.small then texts[d.small] = true end
+  if d.glyph == Look.DOWN then down = true end
+end
+check(texts.DEBUG and texts["DEV MOD"] and texts.Warp, "the bar says DEBUG, the page and DEV MOD")
+check(texts.L1 and texts.L8 and not texts.L9, "eight rows show under the tabs")
+check(down, "a down arrow when rows are below")
+check(texts["A Go"], "the footer shows the keys")
+local empty = List.layout({ rows = {}, index = 1, empty = "No other mod has options" })
+local said = false
+for _, d in ipairs(empty) do if d.small == "No other mod has options" then said = true end end
+check(said, "an empty page says so")
+for _, d in ipairs(layout) do
+  if d.small then check(d.x >= 0 and d.x + SmallFont.width(d.small) <= 160, "%q fits the screen", d.small) end
+end
+
+-- The number page.
+check(Number.press(5, "up", { min = 1, max = 100 }) == 6, "up adds one")
+check(Number.press(100, "up", { min = 1, max = 100 }) == 1, "up at max wraps to min")
+check(Number.press(1, "down", { min = 1, max = 100 }) == 100, "down at min wraps to max")
+check(Number.press(95, "right", { min = 1, max = 100 }) == 100, "right stops at max")
+check(Number.press(5, "left", { min = 1, max = 100 }) == 1, "left stops at min")
+local set
+local num = Number.open(game, { title = "Level", min = 1, max = 100, value = 50, onSet = function(v) set = v end })
+local function npress(key) num:step(function(k) return k == key end) end
+npress("right") npress("up")
+check(num.value() == 61, "the value moves (%d)", num.value())
+npress("a")
+check(set == 61 and stack:top() == nil, "A sets and closes")
+set = nil
+num = Number.open(game, { min = 1, max = 100, value = 7, onSet = function(v) set = v end })
+npress("up") npress("b")
+check(set == nil and stack:top() == nil, "B closes without setting")
+
+if failures > 0 then
+  io.stderr:write(("%d of %d checks failed\n"):format(failures, checks))
+  os.exit(1)
+end
+print(("frame: %d checks passed"):format(checks))

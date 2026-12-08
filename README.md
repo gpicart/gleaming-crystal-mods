@@ -14,7 +14,7 @@ This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Ninten
 | --- | --- | --- |
 | [Gleaming Split](mods/gleaming_split/README.md) (`gleaming_split`) | Every move is physical or special by itself, not by its type, as in the later games. | 1.0.0 ([plan](docs/dev/split-plan.md)) |
 | [Gleaming Moveset](mods/gleaming_moveset/README.md) (`gleaming_moveset`) | Gleaming Crystal's movesets, 94 newer moves, the Fairy type, 55 new TMs and five tutors. Needs Gleaming Split. | 1.0.0 ([plan](docs/dev/moveset-plan.md)) |
-| Gleaming Debug (`gleaming_debug`) | A debug menu to test the other mods by hand. Development only, not in a Release. | planned ([plan](docs/dev/debug-plan.md)) |
+| [Gleaming Debug](mods/gleaming_debug/README.md) (`gleaming_debug`) | A debug menu to test the other mods by hand. Development only, not in a Release. | in progress ([plan](docs/dev/debug-plan.md)) |
 
 Each mod is its own entry in the mod index and its own zip in a Release (`<id>-<version>.zip`). All the mods here share one version number.
 
