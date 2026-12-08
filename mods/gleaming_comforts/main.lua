@@ -10,7 +10,9 @@
 --     (src/QuickHeal.lua), and the `modcommand` it asks the option with;
 --   * RIDE MUSIC: with it OFF, World:playBikeMusic plays nothing new and
 --     Music.playMap is told the player is not surfing, so the map's own
---     music keeps playing.
+--     music keeps playing;
+--   * EFFECTIVENESS and STAT TAGS: marks and tags drawn on the battle
+--     screen where Crystal leaves it empty (src/BattleMarks.lua).
 --
 -- Every engine function changed here goes through src/Patch.lua (permission
 -- engine_internals): no public hook reaches them.
@@ -19,11 +21,14 @@ return function(mod)
   local Patch = require(src .. "Patch")
   local RepelAgain = require(src .. "RepelAgain")
   local QuickHeal = require(src .. "QuickHeal")
+  local BattleMarks = require(src .. "BattleMarks")
 
   mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
     { key = "quickHeal", type = "toggle", label = "QUICK HEAL", default = false },
     { key = "rideMusic", type = "toggle", label = "RIDE MUSIC", default = true },
+    { key = "effectiveness", type = "toggle", label = "EFFECTIVENESS", default = false },
+    { key = "statTags", type = "toggle", label = "STAT TAGS", default = true },
   })
 
   local function on(key) return mod.options:get(key) == true end
@@ -104,10 +109,18 @@ return function(mod)
     return original(data, mapId, onBike, surfing, ...)
   end)
 
+  -- ------------------------------------------ EFFECTIVENESS and STAT TAGS
+
+  -- Drawn in the battle screen's own draw steps (src/BattleMarks.lua).
+  BattleMarks.install(Patch, on)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.RepelAgain = RepelAgain
   exports.QuickHeal = QuickHeal
+  exports.Effectiveness = require(src .. "Effectiveness")
+  exports.StatTags = require(src .. "StatTags")
+  exports.BattleMarks = BattleMarks
   -- Whether the nurse's short list is in place (the tests, the debug tab).
   exports.quickHealReady = function() return installQuickHeal(game) end
 end

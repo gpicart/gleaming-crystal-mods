@@ -144,12 +144,12 @@ local function setOption(key, value)
   loader.modOptions.gleaming_comforts[key] = value
 end
 
--- The OPTIONS group: three rows, Crystal's own comforts on.
+-- The OPTIONS group: the rows and their defaults (docs/dev/options-plan.md).
 do
   local rows = loader.optionSchemas and loader.optionSchemas.gleaming_comforts or {}
   local seen = {}
   for _, row in ipairs(rows) do seen[#seen + 1] = row.label .. "=" .. tostring(row.default) end
-  T.eq(table.concat(seen, " "), "REPEL AGAIN=true QUICK HEAL=false RIDE MUSIC=true",
+  T.eq(table.concat(seen, " "), "REPEL AGAIN=true QUICK HEAL=false RIDE MUSIC=true EFFECTIVENESS=false STAT TAGS=true",
     "the rows and their defaults (QUICK HEAL off: it skips what the player reads)")
 end
 
