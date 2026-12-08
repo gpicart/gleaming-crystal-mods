@@ -26,8 +26,8 @@ Status: plan. Nothing coded yet.
 - This repository already draws on Crystal's screens: `gleaming_comforts`
   (EFFECTIVENESS, STAT TAGS, CATCH RATE, CAN EVOLVE, in Crystal's font at
   tile coordinates), `gleaming_evs` (the stats screen) and
-  `gleaming_split` (the category mark). A new screen has to take those
-  over, or they land in the wrong place.
+  `gleaming_split` (the category mark). On a new screen they have to be
+  drawn another way, or they land in the wrong place.
 - The mod index has `pokegear_menu`, a START menu as a three by three
   grid. Ours is made anyway, as RUN and FREE HMS were, and stands down
   when that mod is installed.
@@ -41,7 +41,7 @@ everything gives no choice at all. Five mods split by area of the game:
 | Mod | What it changes | Depends on |
 | --- | --- | --- |
 | `gleaming_ui` | Every box as a card, the speaker's tab, the yes/no highlight; the small font and the shared pieces for the others | nothing |
-| `gleaming_battle` | The battle HUD as cards, the move box, the weather chip, the stat pills | `gleaming_ui` |
+| `gleaming_battle` | The 3D battle's HUD as cards, the move box, the weather chip | `gleaming_ui`; the voxel mod to show anything |
 | `gleaming_menus` | START as a phone, the bag, the marts, OPTIONS, saving and the title menu | `gleaming_ui` |
 | `gleaming_party` | The party menu, the summary, the screens that learn and forget moves | `gleaming_ui` |
 | `gleaming_pokegear` | The Pokegear as an app: clock home, phone, map, radio | `gleaming_ui` |
@@ -57,29 +57,31 @@ own group, on by default. The base has FRAME: GLEAMING or CRYSTAL.
 
 ## The other mods' marks
 
-The rule: the mod that owns a feature keeps deciding whether it is on and
-what it says; the UI mod that owns the screen draws it.
+The rule: the mod that owns a feature keeps drawing it, and asks whether
+the UI mod that owns the screen is installed (`mod.find` at `game.ready`)
+to choose how.
 
-- `gleaming_comforts` exports, for each of its four rows, whether it is on
-  and the value to show (the effectiveness of a move, the stat stages, a
-  ball's catch chance, who can evolve). It skips its own drawing on a
-  screen a UI mod has taken (asked through `mod.find` at `game.ready`).
-- `gleaming_battle` draws EFFECTIVENESS and STAT TAGS as coloured pills;
-  `gleaming_menus` draws CATCH RATE in the bag; `gleaming_party` draws
-  CAN EVOLVE as a badge, the EVs of `gleaming_evs` on the summary's stats
-  and the category of `gleaming_split` on the moves.
-- All of these are optional dependencies: without the other mod the place
-  stays empty.
+- `gleaming_comforts` draws its four rows as today on Crystal's screens.
+  With `gleaming_battle` it draws EFFECTIVENESS and STAT TAGS as coloured
+  pills at the places that mod's layout exports; with `gleaming_menus`,
+  CATCH RATE on the bag's card; with `gleaming_party`, CAN EVOLVE as a
+  badge on the party's row.
+- `gleaming_evs` and `gleaming_split` do the same on the summary (the EVs
+  on the Stats tab, the category on a move's row) and in the move box.
+- The pills, badges and small font come from `gleaming_ui`'s exports, so
+  the marks match the screen. Each UI mod exports where its screen leaves
+  room for them. All of these are optional dependencies, in both
+  directions: nothing breaks when one side is missing.
 
-## Decisions to confirm
+## Decisions taken
 
-1. **Battle cards in 2D.** Gleaming shows the cards only in the 3D battle
-   and keeps the classic HUD on the flat screen. On Crystal most players
-   are on the flat screen, so the cards are proposed there too, decided on
-   a mock painted over the real battle.
+1. **Battle cards in 3D.** As in Gleaming: the cards replace the HUD of
+   the 3D battle (Gmarc's Voxel Gen 2 mod, the recommended way to play)
+   and the flat screen keeps Crystal's HUD. `gleaming_battle` does nothing
+   without the voxel mod, and its README says so.
 2. **Item icons.** Crystal has no item icons and Polished's cannot be
-   shipped. Proposed: about twelve drawings of our own, one per kind of
-   item (ball, medicine, berry, machine, key item, mail and so on).
+   shipped: a few drawings of our own, one per kind of item (ball,
+   medicine, berry, machine, key item, mail and so on).
 3. **The Pokegear's home.** Without the Agenda the dock has three apps
    (map, phone, radio). The clock card stays as it is in Gleaming.
 
@@ -98,25 +100,27 @@ CHANGELOG.
 3. Closing: README, index listing, debug rows, docs.
 
 **gleaming_battle (4)**
-1. The two cards on the flat screen (name, level, HP, experience,
-   status badge, a trainer's balls). In 3D with the voxel mod too.
+1. The two cards in the 3D battle (name, level, HP, experience, status
+   badge, a trainer's balls), over the voxel mod's HUD.
 2. The move box (type, PP, and the category with `gleaming_split`) and
    the weather chip.
-3. The comforts' marks as pills (EFFECTIVENESS, STAT TAGS) and the
-   hand-over with `gleaming_comforts`.
+3. The places for the other mods' marks, exported; `gleaming_comforts`
+   draws EFFECTIVENESS and STAT TAGS as pills when this mod is there.
 4. The level-up box with the gains, closing.
 
 **gleaming_menus (7)**
 1. START as a phone (PHONE or LIST), with the icon order kept.
 2. The bag as cards, with the item drawings.
-3. The bag's grid view, CATCH RATE in the bag.
+3. The bag's grid view; `gleaming_comforts` draws CATCH RATE on the
+   card.
 4. The marts: the buy list and the "how many" panel.
 5. OPTIONS, with every mod's rows.
 6. Saving and the title menu with the file card.
 7. Closing.
 
 **gleaming_party (5)**
-1. The party menu (list and the picked Pokemon's card), CAN EVOLVE.
+1. The party menu (list and the picked Pokemon's card);
+   `gleaming_comforts` draws CAN EVOLVE as a badge.
 2. The summary: Info and Stats (Crystal's DVs and stat experience, or
    `gleaming_evs`'s EVs).
 3. The summary: Moves, with the category.
@@ -131,7 +135,7 @@ CHANGELOG.
 5. Closing.
 
 Order: `gleaming_ui` first, alone. Then `gleaming_battle` (it settles the
-hand-over with `gleaming_comforts`), and after its first pull request the
+way the other mods' marks are drawn), and after its first pull request the
 other three can run in parallel, since they share nothing but the base.
 
 ## Left out
