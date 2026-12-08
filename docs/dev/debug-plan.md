@@ -7,8 +7,9 @@ with them: every mod adds its own debug rows.
 
 Status: pull requests 1 to 3 coded. Pull request 1 took most of 2 (asked
 for while it was open): the party and the bag; pull request 3 took the rest
-of 2, copying a trainer's team, with the battles and the switches. Next:
-each mod's own rows (4).
+of 2, copying a trainer's team, with the battles and the switches. Pull
+request 4, the mods' own rows: `gleaming_split`'s coded; `gleaming_moveset`'s
+next.
 
 ## Decisions taken in the brainstorm
 
@@ -55,7 +56,9 @@ through `mod.find("gleaming_debug").exports`:
 
 A mod that wants rows:
 
-- lists `gleaming_debug` under `optional_dependencies`, so it loads after it;
+- does not name `gleaming_debug` in its manifest (not even under
+  `optional_dependencies`: the launcher would list it to players, who cannot
+  get it), and adds its rows on `game.ready`, when every mod has run;
 - keeps its rows in its own folder (`src/Debug.lua`), and calls them only
   when `mod.find("gleaming_debug")` answers;
 - tests them with a small fake of this API in its own `tests/`, since a mod's

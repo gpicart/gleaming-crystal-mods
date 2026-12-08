@@ -14,6 +14,7 @@ This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Ninten
 | --- | --- | --- |
 | [Gleaming Split](mods/gleaming_split/README.md) (`gleaming_split`) | Every move is physical or special by itself, not by its type, as in the later games. | 1.0.0 ([plan](docs/dev/split-plan.md)) |
 | [Gleaming Moveset](mods/gleaming_moveset/README.md) (`gleaming_moveset`) | Gleaming Crystal's movesets, 94 newer moves, the Fairy type, 55 new TMs and five tutors. Needs Gleaming Split. | 1.0.0 ([plan](docs/dev/moveset-plan.md)) |
+| [Gleaming Scaling](mods/gleaming_scaling/README.md) (`gleaming_scaling`) | Trainers' Pokemon rise to your team's level: the bosses, or every trainer. | in progress ([plan](docs/dev/ai-scaling-difficulty-plan.md)) |
 | [Gleaming AI](mods/gleaming_ai/README.md) (`gleaming_ai`) | A trainer AI that plays better. The TRAINER AI option picks CRYSTAL, IMPROVED or SHARP. | in progress ([plan](docs/dev/ai-scaling-difficulty-plan.md)) |
 | [Gleaming Debug](mods/gleaming_debug/README.md) (`gleaming_debug`) | A debug menu to test the other mods by hand. Development only, not in a Release. | in progress ([plan](docs/dev/debug-plan.md)) |
 

@@ -4,7 +4,7 @@ What the player notices, per release. All the mods in this repository share one 
 
 ## 1.0.0 (not released yet)
 
-The first release: Gleaming Split and Gleaming Moveset.
+The first release: Gleaming Split, Gleaming Moveset and Gleaming Scaling.
 
 - Gleaming Split: damage follows each move's own category. Which Attack and Defense a move uses, its stat stages, burn, Reflect and Light Screen, Thick Club and Light Ball now go by the move (Crunch uses Attack, Shadow Ball Special Attack). The SPLIT option (on by default) turns it off without a restart.
 - Gleaming Split: Counter answers physical moves and Mirror Coat special moves by the move's category: Counter now returns a Crunch, Mirror Coat a Shadow Ball.
@@ -21,3 +21,4 @@ The first release: Gleaming Split and Gleaming Moveset.
 - Gleaming Moveset: 55 new TMs, TM51 to TM105 (Flamethrower, Thunderbolt and Ice Beam among them, Dragon Claw, Calm Mind, Scald, U-turn, Stone Edge, Play Rough...), after TM50 in a TM/HM pocket with room for all. Most are sold in the marts, each in the town whose leader is of its type; nine lie where Gleaming Crystal has them (balls in Union Cave, Ilex Forest, the Ruins of Alph, the Whirl Islands, the Ice Path and Route 38; gifts at the Olivine Lighthouse, the Radio Tower and Lavender Town), and Celadon's TM floor sells those nine too. With MOVESETS GLEAMING every TM, HM and tutor list is Gleaming's, and no Pokemon loses one Crystal gives it.
 - Gleaming Moveset: five new free move tutors: Signal Beam in Azalea, Vacuum Wave in Cianwood, Draco Meteor and Dual Chop in Blackthorn, Lava Plume on Cinnabar. Every move tutor wears Gleaming Crystal's purple tutor clothes.
 - Gleaming AI: the TRAINER AI option (CRYSTAL, IMPROVED by default, SHARP). With IMPROVED or SHARP, trainers no longer waste a turn on a move that cannot work as the battle stands, such as an attack your Pokemon is immune to or a status on a Pokemon that already has one, and a trainer whose Pokemon has nothing that would work sends in one that has. Wild Pokemon, the Battle Tower and link battles keep Crystal's AI.
+- Gleaming Scaling: LEVEL SCALING (BOSSES by default, ALL or OFF) raises trainers' teams to your level, the mean of your three highest (SCALE FROM PARTY+BOX counts your boxes too). Bosses (the leaders, the Elite Four, the Champion, Red, your rival, Team Rocket's executives) bring their strongest Pokemon two levels above yours; with ALL every other trainer brings it five below. Every Pokemon of a team goes up by the same amount, never down, and learns its new level's moves unless the game gave it its own. Your rival's first battle and the Battle Tower keep Crystal's levels.
