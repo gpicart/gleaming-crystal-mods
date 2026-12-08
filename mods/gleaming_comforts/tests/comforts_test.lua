@@ -18,6 +18,8 @@ local Run = require("mods.gleaming_comforts.src.Run")
 local FreeHms = require("mods.gleaming_comforts.src.FreeHms")
 local Runtime = require("src.mods.Runtime")
 local FieldMoves = require("src.world.gen2.FieldMoves")
+local Retry = require("mods.gleaming_comforts.src.Retry")
+local GiftsToPc = require("mods.gleaming_comforts.src.GiftsToPc")
 local Autosave = require("mods.gleaming_comforts.src.Autosave")
 
 local MOD = "mods/gleaming_comforts"
@@ -233,6 +235,8 @@ do
   T.eq(seen["CAN EVOLVE"], true, "CAN EVOLVE starts ON")
   T.eq(seen["RUN"], "hold", "RUN starts on HOLD B (B does nothing on Crystal's map)")
   T.eq(seen["FREE HMS"], false, "FREE HMS starts OFF (it changes what the game asks of the party)")
+  T.eq(seen["RETRY BOSSES"], false, "RETRY BOSSES starts OFF (it changes what a loss costs)")
+  T.eq(seen["GIFTS TO PC"], true, "GIFTS TO PC starts ON")
 end
 
 local save = { inventory = { REPEL = 2, SUPER_REPEL = 1 }, repelSteps = 0 }
@@ -339,6 +343,99 @@ do
   T.check(not called, "and the map's song is not stopped")
   Music.stop = stop
   setOption("rideMusic", true)
+end
+
+-- -------------------------------------------------------- RETRY BOSSES rules
+
+do
+  T.check(Retry.isBoss({ classId = "FALKNER" }), "a Gym Leader is a boss")
+  T.check(Retry.isBoss({ classId = "RIVAL2" }) and Retry.isBoss({ class = "RED" }), "the rival and Red too")
+  T.check(not Retry.isBoss({ classId = "YOUNGSTER" }), "a Youngster is not")
+  T.check(not Retry.isBoss({ classId = "EXECUTIVEM" }), "nor a Rocket Executive")
+  local function lost(fields)
+    local battle = { outcome = "lose", trainer = { classId = "WHITNEY" } }
+    for k, v in pairs(fields or {}) do battle[k] = v end
+    return { battle = battle }
+  end
+  T.check(Retry.eligible(lost(), {}), "a loss to Whitney offers the retry")
+  T.check(not Retry.eligible(lost({ outcome = "win" }), {}), "a win does not")
+  T.check(not Retry.eligible(lost({ inBattleTowerBattle = true }), {}), "nor the Battle Tower")
+  T.check(not Retry.eligible(lost({ linkBattle = true }), {}), "nor a link battle")
+  T.check(not Retry.eligible(lost({ wild = true, trainer = false }), {}), "nor a wild battle")
+  local state = lost()
+  state.contest = true
+  T.check(not Retry.eligible(state, {}), "nor the Bug-Catching Contest")
+  T.check(Retry.excludedMap("BATTLE_TOWER_1F") and not Retry.excludedMap("VIOLET_GYM"),
+    "the Battle Tower keeps no point")
+  Retry.reset()
+  Retry.state.point, Retry.state.pointMap = "return {}", "VIOLET_GYM"
+  T.eq(Retry.pointFor("VIOLET_GYM"), "return {}", "the point on the map of the loss")
+  T.eq(Retry.pointFor("ROUTE_32"), nil, "none on another map")
+  Retry.step({}, false)
+  T.eq(Retry.state.point, nil, "the row off drops the point")
+end
+
+-- --------------------------------------------------------- GIFTS TO PC rules
+
+do
+  local specials = { [5] = "GiveOddEgg", [6] = "GiveShuckle" }
+  local function specialName(id) return specials[id] end
+  local function gate(rest)
+    local list = { { op = "readvar", var = 1 }, { op = "ifequal", value = 6, script = "x:full" } }
+    for _, row in ipairs(rest) do list[#list + 1] = row end
+    return list
+  end
+  T.check(GiftsToPc.isGate(gate({ { op = "writetext" }, { op = "givepoke", trainer = 0 } }), 1, specialName),
+    "the party question in front of a givepoke")
+  T.check(GiftsToPc.isGate(gate({ { op = "giveegg", args = { 175, 5 } } }), 1, specialName), "and of a giveegg")
+  T.check(GiftsToPc.isGate(gate({ { op = "special", id = 5 } }), 1, specialName), "and of the Odd Egg")
+  T.check(not GiftsToPc.isGate(gate({ { op = "givepoke", trainer = 1 }, { op = "givepokemail" } }), 1,
+    specialName), "not Kenya's (a gift with its OT and a letter)")
+  T.check(not GiftsToPc.isGate(gate({ { op = "end" }, { op = "givepoke", trainer = 0 } }), 1, specialName),
+    "not a gift after the list ends")
+  T.check(not GiftsToPc.isGate(gate({ { op = "special", id = 6 } }), 1, specialName), "not a question with no gift")
+  T.check(not GiftsToPc.isGate({ { op = "readvar", var = 1 }, { op = "ifless", value = 6 },
+    { op = "givepoke", trainer = 0 } }, 1, specialName), "only `ifequal 6`")
+
+  local Boxes = require("src.core.gen2.Boxes")
+  local function mon(species) return { species = species, hp = 1, maxHp = 20, moves = {} } end
+  local gsave = { party = {}, currentBox = 2, boxes = {} }
+  for k = 1, 6 do gsave.party[k] = mon("RATTATA" .. k) end
+  local party = gsave.party
+  T.check(GiftsToPc.applies(gsave), "six in the party, room in the box")
+  local results, sent = GiftsToPc.withRoom(gsave, {}, function(x)
+    T.eq(#gsave.party, 5, "the giver sees a party of five")
+    gsave.party[#gsave.party + 1] = mon("EEVEE")
+    return x, "two"
+  end, "one")
+  T.eq(results[1] .. results[2], "onetwo", "the giver's own results come back")
+  T.check(gsave.party == party and #party == 6, "the party is the same six")
+  T.eq(Boxes.box(gsave, 2)[1].species, "EEVEE", "the gift at the head of the current box")
+  T.eq(Boxes.box(gsave, 2)[1].hp, 20, "boxed whole")
+  T.eq(#sent, 1, "and named as sent")
+  gsave.party = { mon("A") }
+  T.check(not GiftsToPc.applies(gsave), "room in the party: nothing to do")
+  gsave.party = party
+  for k = #Boxes.box(gsave, 2) + 1, Boxes.MONS_PER_BOX do Boxes.box(gsave, 2)[k] = mon("PIDGEY") end
+  T.check(not GiftsToPc.applies(gsave), "the current box full: Crystal's refusal")
+  T.eq(GiftsToPc.name({ pokemon = { EEVEE = { name = "EEVEE" } } }, { species = "EEVEE" }), "EEVEE",
+    "the line names the species")
+  T.eq(GiftsToPc.name({}, { species = "EEVEE", nickname = "VEE" }), "VEE", "or the nickname")
+end
+
+-- GIFTS TO PC through the engine's World:readVar: the gift script's question.
+do
+  local gsave = { party = {}, boxes = {} }
+  for k = 1, 6 do gsave.party[k] = { species = "RATTATA", hp = 1 } end
+  local list = { { op = "readvar", var = 1 }, { op = "ifequal", value = 6 }, { op = "givepoke", trainer = 0 } }
+  local w = { game = { save = gsave }, vm = { cmdList = list, cmdIndex = 1 }, scriptVars = {}, constants = {} }
+  T.eq(World.readVar(w, 1), 5, "a gift's question: a full party reads five")
+  w.vm.cmdList = { { op = "readvar", var = 1 }, { op = "ifequal", value = 6 }, { op = "end" } }
+  T.eq(World.readVar(w, 1), 6, "any other question: six")
+  w.vm.cmdList = list
+  setOption("giftsToPc", false)
+  T.eq(World.readVar(w, 1), 6, "GIFTS TO PC off: six")
+  setOption("giftsToPc", true)
 end
 
 -- ------------------------------------------------------------- AUTOSAVE rules
