@@ -11,6 +11,12 @@
 --   * RIDE MUSIC: with it OFF, World:playBikeMusic plays nothing new and
 --     Music.playMap is told the player is not surfing, so the map's own
 --     music keeps playing;
+--   * RETRY BOSSES: the point before a scene is kept on every logic step
+--     (World:tickFrameClocks), and BattleState:completeBattle asks
+--     "Try again?" after a lost boss battle (src/Retry.lua);
+--   * GIFTS TO PC: World:readVar answers a gift script's party question,
+--     and World:givePoke, World:giveEgg and the GiveShuckle / GiveOddEgg
+--     specials give to the box (src/GiftsToPc.lua);
 --   * AUTOSAVE: two autosaves in the mod's storage after a map change or a
 --     battle (src/Autosave.lua, written from the `core.update` hook), and
 --     the title's AUTOSAVE row (`ui.title_menu.items`) when one is newer
@@ -35,6 +41,8 @@ return function(mod)
   local Patch = require(src .. "Patch")
   local RepelAgain = require(src .. "RepelAgain")
   local QuickHeal = require(src .. "QuickHeal")
+  local Retry = require(src .. "Retry")
+  local GiftsToPc = require(src .. "GiftsToPc")
   local Autosave = require(src .. "Autosave")
   local LastItem = require(src .. "LastItem")
   local PageJump = require(src .. "PageJump")
@@ -53,6 +61,8 @@ return function(mod)
     { key = "statTags", type = "toggle", label = "STAT TAGS", default = true },
     { key = "catchRate", type = "toggle", label = "CATCH RATE", default = false },
     { key = "canEvolve", type = "toggle", label = "CAN EVOLVE", default = true },
+    { key = "retryBosses", type = "toggle", label = "RETRY BOSSES", default = false },
+    { key = "giftsToPc", type = "toggle", label = "GIFTS TO PC", default = true },
   })
 
   local function on(key) return mod.options:get(key) == true end
@@ -133,6 +143,26 @@ return function(mod)
     return original(data, mapId, onBike, surfing, ...)
   end)
 
+  -- ----------------------------------------------------------- RETRY BOSSES
+
+  -- Points are per game: a new save or a CONTINUE starts without one.
+  mod.events:on("save.loaded", function() Retry.state.point, Retry.state.wasIdle = nil, false end)
+  mod.events:on("map.entered", function() Retry.state.wasIdle = false end)
+
+  -- The step listener, and the GIFTS TO PC line once the world is idle.
+  local pendingLines = {}
+  Patch.wrap(World, "tickFrameClocks", "gleaming_comforts.step", function(original, self, ...)
+    local r = original(self, ...)
+    local g = self.game
+    if g and g.world == self then
+      Retry.step(g, on("retryBosses"))
+      if #pendingLines > 0 and not Retry.busy(g) and not (self.player and self.player.moving) then
+        local line = table.remove(pendingLines, 1)
+        self:showText(line())
+      end
+    end
+    return r
+  end)
   -- --------------------------------------------------------------- AUTOSAVE
 
   local auto = Autosave.new({
@@ -203,6 +233,93 @@ return function(mod)
   -- -------------------------------------------------------------- LAST ITEM
 
   local BattleState = require("src.ui.gen2.BattleState")
+  local TextBox = require("src.render.TextBox")
+  Patch.wrap(BattleState, "completeBattle", "gleaming_comforts.retry", function(original, self, ...)
+    local g = self.game
+    local world = g and g.world
+    local mapId = world and world.map and world.map.id
+    local point = on("retryBosses") and Retry.pointFor(mapId)
+    if not (point and Retry.eligible(self, g and g.save)) then return original(self, ...) end
+    -- The question over the faded screen: the battle stays in its fade-out
+    -- (no update runs under the box), and NO finishes it as Crystal does.
+    local args = { n = select("#", ...), ... }
+    g.stack:push(TextBox.new(g, Retry.QUESTION, nil, { choice = function(yes)
+      if yes then
+        local loaded, save = Retry.load(g, point)
+        if loaded then
+          local at = save.position
+          Retry.state.recheck = type(at) == "table" and at.map and { map = at.map, x = at.x, y = at.y } or nil
+          return
+        end
+      end
+      original(self, unpack(args, 1, args.n))
+    end }))
+  end)
+
+  -- ------------------------------------------------------------ GIFTS TO PC
+
+  local function nameOf(world)
+    local order = world and world.constants and world.constants.specialOrder
+    return function(id)
+      return type(order) == "table" and order[(tonumber(id) or -1) + 1] or nil
+    end
+  end
+
+  -- The gift script's party question: a full party reads as five.
+  Patch.wrap(World, "readVar", "gleaming_comforts.gifts", function(original, self, varId, ...)
+    local value = original(self, varId, ...)
+    if varId ~= GiftsToPc.VAR_PARTYCOUNT or not on("giftsToPc") then return value end
+    local g = self.game
+    local vm = self.vm
+    if value >= GiftsToPc.PARTY_LENGTH and GiftsToPc.applies(g and g.save)
+        and vm and GiftsToPc.isGate(vm.cmdList, vm.cmdIndex, nameOf(self)) then
+      return GiftsToPc.PARTY_LENGTH - 1
+    end
+    return value
+  end)
+
+  local function lineFor(data, world, mon)
+    local ok, text = pcall(world.romLine, world, GiftsToPc.LINE, GiftsToPc.name(data, mon))
+    return ok and text or (GiftsToPc.name(data, mon) .. " was\nsent to BILL's PC.")
+  end
+
+  -- `world` the World, `fn` the engine's giver: the gift goes to the box when
+  -- the party is full, and its line waits for the script to end.
+  local function give(world, fn, ...)
+    local g = world and world.game
+    if not (on("giftsToPc") and g and g.save) then return fn(...) end
+    local results, sent = GiftsToPc.withRoom(g.save, g.data, fn, ...)
+    for _, mon in ipairs(sent or {}) do
+      pendingLines[#pendingLines + 1] = function() return lineFor(g.data, world, mon) end
+    end
+    return unpack(results, 1, table.maxn(results))
+  end
+
+  Patch.wrap(World, "givePoke", "gleaming_comforts.gifts", function(original, self, ...)
+    return give(self, function(...) return original(self, ...) end, ...)
+  end)
+  Patch.wrap(World, "giveEgg", "gleaming_comforts.gifts", function(original, self, ...)
+    return give(self, function(...) return original(self, ...) end, ...)
+  end)
+  -- Kirk's Shuckie and the Odd Egg: the specials' dispatch table is rebuilt
+  -- when a specials module merges in, so the wraps are put back on
+  -- game.ready (Patch.wrap does nothing on a table already wrapped).
+  local Vm = require("src.script.gen2.Vm")
+  local function wrapSpecials()
+    for _, special in ipairs({ "GiveShuckle", "GiveOddEgg" }) do
+      if type(Vm.SPECIALS[special]) == "function" then
+        Patch.wrap(Vm.SPECIALS, special, "gleaming_comforts.gifts", function(original, vm, ...)
+          local world = game and game.world
+          if not world then return original(vm, ...) end
+          return give(world, function(...) return original(vm, ...) end, ...)
+        end)
+      end
+    end
+  end
+  wrapSpecials()
+  mod.events:on("game.ready", wrapSpecials)
+
+  -- -------------------------------------------------------------- LAST ITEM
 
   -- Every item the battle's PACK hands to BattleState:useItem (and SELECT
   -- below) is the one SELECT repeats next, kept in the save.  The catch
@@ -268,7 +385,6 @@ return function(mod)
 
   -- The map's text boxes: the engine's own no-delay switch (the Hall of
   -- Fame's), only for the frame, so the row counts at once both ways.
-  local TextBox = require("src.render.TextBox")
   local function letterDelayBack(self, ...)
     self.noLetterDelay = nil
     return ...
@@ -301,6 +417,8 @@ return function(mod)
   mod.exports = exports
   exports.RepelAgain = RepelAgain
   exports.QuickHeal = QuickHeal
+  exports.Retry = Retry
+  exports.GiftsToPc = GiftsToPc
   exports.Autosave = Autosave
   -- The autosave's state (writes, the last stamp) and "write one now" (the
   -- tests, the debug tab).
