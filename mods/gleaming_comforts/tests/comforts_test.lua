@@ -14,6 +14,7 @@ local T = require("tests.modkit")
 local World = require("src.world.gen2.World")
 local RepelAgain = require("mods.gleaming_comforts.src.RepelAgain")
 local QuickHeal = require("mods.gleaming_comforts.src.QuickHeal")
+local Autosave = require("mods.gleaming_comforts.src.Autosave")
 
 local MOD = "mods/gleaming_comforts"
 
@@ -149,7 +150,7 @@ do
   local rows = loader.optionSchemas and loader.optionSchemas.gleaming_comforts or {}
   local seen = {}
   for _, row in ipairs(rows) do seen[#seen + 1] = row.label .. "=" .. tostring(row.default) end
-  T.eq(table.concat(seen, " "), "REPEL AGAIN=true QUICK HEAL=false RIDE MUSIC=true",
+  T.eq(table.concat(seen, " "), "REPEL AGAIN=true QUICK HEAL=false RIDE MUSIC=true AUTOSAVE=true",
     "the rows and their defaults (QUICK HEAL off: it skips what the player reads)")
 end
 
@@ -257,6 +258,162 @@ do
   T.check(not called, "and the map's song is not stopped")
   Music.stop = stop
   setOption("rideMusic", true)
+end
+
+-- ------------------------------------------------------------- AUTOSAVE rules
+
+do
+  local slot = { player = { name = "KRIS", id = 1234 }, savedAt = 100, meta = { savedAt = 120 } }
+  T.eq(Autosave.savedAt(slot), 120, "the later of savedAt and meta.savedAt")
+  local a = { stamp = { time = 130, player = "KRIS", id = 1234 }, save = {} }
+  local b = { stamp = { time = 110, player = "KRIS", id = 1234 }, save = {} }
+  T.eq(Autosave.newest(a, b), a, "the newer of two")
+  T.eq(Autosave.newest(nil, b), b, "one of two")
+  T.eq(Autosave.newest(nil, nil), nil, "none")
+  T.check(Autosave.offer(a, slot), "newer than the save, same game: offered")
+  T.check(not Autosave.offer(b, slot), "older than the save: not offered")
+  T.check(not Autosave.offer({ stamp = { time = 130, player = "KRIS", id = 99 }, save = {} }, slot),
+    "another game's (another ID): not offered")
+  T.check(Autosave.excludedMap("BATTLE_TOWER_BATTLE_ROOM") and Autosave.excludedMap("TRADE_CENTER"),
+    "the tower's rooms and the link rooms are left out")
+  T.check(not Autosave.excludedMap("BATTLE_TOWER_OUTSIDE") and not Autosave.excludedMap("ROUTE_29"),
+    "outside the tower and a route are not")
+  local items = { { label = "CONTINUE", value = "continue" }, { label = "NEW GAME", value = "new" } }
+  local rows = Autosave.withRow(items)
+  T.eq(rows[2].value .. "," .. rows[2].label .. "," .. #items, Autosave.ROW .. ",AUTOSAVE,2",
+    "the AUTOSAVE row goes under CONTINUE, in a new list")
+end
+
+-- ------------------------------------------------------------- AUTOSAVE in play
+
+-- A storage in memory, addressed by playthrough as the engine's is.
+local function memStorage()
+  local st = { files = {}, writes = 0 }
+  local Ser = require("src.core.SaveSerializer")
+  local function path(g, key) return g.save.meta.playthroughId .. "/" .. key end
+  function st:write(g, key, value)
+    self.files[path(g, key)] = Ser.encode(value)
+    self.writes = self.writes + 1
+    return true
+  end
+  function st:read(g, key)
+    local raw = self.files[path(g, key)]
+    if not raw then return nil, "not_found" end
+    return Ser.decode(raw)
+  end
+  return st
+end
+
+do
+  local auto = exports.autosave
+  local storage = memStorage()
+  auto.storage = storage
+  auto:reset()
+  local overworld = {}
+  local world = { map = { id = "ROUTE_29" }, player = {}, settledNow = true }
+  function world:acceptsMenuInput() return self.settledNow end
+  local live = { version = "crystal", player = { name = "KRIS", id = 1234 }, money = 3000,
+    meta = { playthroughId = "pt1", savedAt = 50 }, savedAt = 50 }
+  local g = { phase = "play", world = world, save = live, overworld = overworld,
+    stack = { top = function() return overworld end } }
+  function g:snapshotSave() self.save.position = { map = world.map.id }; return self.save end
+  local Runtime = require("src.mods.Runtime")
+  local function frames(n) for _ = 1, n do Runtime.call("core.update", function() end, g, 1 / 60) end end
+
+  loader.events:emit("map.entered", {})
+  world.settledNow = false
+  frames(5)
+  T.eq(storage.writes, 0, "armed by a map change, nothing written while the world is busy")
+  world.settledNow = true
+  frames(1)
+  T.eq(storage.writes, 1, "written on the first settled frame")
+  T.eq(auto.last.key, "autosave-a", "into autosave-a")
+  frames(5)
+  T.eq(storage.writes, 1, "once")
+
+  live.money = 3100
+  loader.events:emit("map.entered", {})
+  frames(10)
+  T.eq(storage.writes, 1, "a map change right after an autosave waits for the gap")
+  frames(Autosave.GAP)
+  T.eq(storage.writes, 2, "and is written once the gap has passed")
+  T.eq(auto.last.key, "autosave-b", "into the other key")
+
+  loader.events:emit("battle.ended", {})
+  frames(1)
+  T.eq(storage.writes, 2, "a battle's end with nothing changed: not written again")
+  live.money = 3500
+  loader.events:emit("battle.ended", {})
+  frames(1)
+  T.eq(storage.writes, 3, "a battle's end does not wait for the gap")
+  T.eq(auto.last.key, "autosave-a", "and replaces the older of the two")
+
+  live.money = 3600
+  setOption("autosave", false)
+  loader.events:emit("battle.ended", {})
+  frames(1)
+  T.eq(storage.writes, 3, "AUTOSAVE off: nothing written")
+  setOption("autosave", true)
+  world.map.id = "BATTLE_TOWER_BATTLE_ROOM"
+  loader.events:emit("battle.ended", {})
+  frames(1)
+  T.eq(storage.writes, 3, "in the Battle Tower's room: nothing written")
+  world.map.id = "ROUTE_29"
+
+  -- A new session reads which key is older from the storage itself.
+  loader.events:emit("save.loaded", {})
+  T.eq(auto:nextKey(g), "autosave-b", "after a load, the older key is found in the storage")
+
+  -- The title.
+  local Save = require("src.core.gen2.Save")
+  local load, migrate, normalize = Save.load, Save.migrate, Save.normalize
+  local normal = { version = "crystal", player = { name = "KRIS", id = 1234 }, money = 3000,
+    meta = { playthroughId = "pt1", savedAt = 50 }, savedAt = 50 }
+  Save.load = function() return normal end
+  Save.migrate, Save.normalize = function() end, function() end
+  local vanilla = function(_, items) return items end
+  local function titleRows()
+    local items = { { label = "CONTINUE", value = "continue" }, { label = "NEW GAME", value = "new" },
+      { label = "OPTION", value = "option" } }
+    local out = Runtime.call("ui.title_menu.items", vanilla, { data = data }, items)
+    local labels = {}
+    for _, item in ipairs(out) do labels[#labels + 1] = item.label end
+    return table.concat(labels, " ")
+  end
+  T.eq(titleRows(), "CONTINUE AUTOSAVE NEW GAME OPTION", "an autosave newer than the save: the AUTOSAVE row")
+
+  local MainMenu = require("src.ui.gen2.MainMenu")
+  local continued
+  local menu = setmetatable({ save = normal, phase = "menu",
+    onContinue = function(s) continued = s end,
+    game = { input = { wasPressed = function(_, b) return b == "a" end } } }, MainMenu)
+  menu.list = { update = function() end }
+  menu:choose(Autosave.ROW)
+  T.eq(menu.phase, "confirm", "the row opens the save panel")
+  T.eq(menu.save.money, 3500, "showing the autosave")
+  menu.confirmDelay = 0
+  menu:update(0)
+  T.eq(continued and continued.money, 3500, "A continues from the autosave")
+
+  menu = setmetatable({ save = normal, phase = "menu", onContinue = function() end,
+    game = { input = { wasPressed = function(_, b) return b == "b" end } } }, MainMenu)
+  menu.list = { update = function() end }
+  menu:choose(Autosave.ROW)
+  menu.confirmDelay = 0
+  menu:update(0)
+  T.eq(menu.phase .. "," .. tostring(menu.save.money), "menu,3000", "B backs out to the slot's save")
+  menu:choose("continue")
+  T.eq(menu.save, normal, "CONTINUE is the slot's save")
+
+  normal.savedAt = os.time() + 60
+  T.eq(titleRows(), "CONTINUE NEW GAME OPTION", "the save newer than both autosaves: Crystal's menu")
+  normal.savedAt = 50
+  setOption("autosave", false)
+  T.eq(titleRows(), "CONTINUE NEW GAME OPTION", "AUTOSAVE off: Crystal's menu")
+  setOption("autosave", true)
+  normal.player.id = 4321
+  T.eq(titleRows(), "CONTINUE NEW GAME OPTION", "another game in the slot: Crystal's menu")
+  Save.load, Save.migrate, Save.normalize = load, migrate, normalize
 end
 
 T.finish("gleaming_comforts")

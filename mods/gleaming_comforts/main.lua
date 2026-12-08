@@ -10,7 +10,11 @@
 --     (src/QuickHeal.lua), and the `modcommand` it asks the option with;
 --   * RIDE MUSIC: with it OFF, World:playBikeMusic plays nothing new and
 --     Music.playMap is told the player is not surfing, so the map's own
---     music keeps playing.
+--     music keeps playing;
+--   * AUTOSAVE: two autosaves in the mod's storage after a map change or a
+--     battle (src/Autosave.lua, written from the `core.update` hook), and
+--     the title's AUTOSAVE row (`ui.title_menu.items`) when one is newer
+--     than the save; the row's choice is a wrap of MainMenu:choose.
 --
 -- Every engine function changed here goes through src/Patch.lua (permission
 -- engine_internals): no public hook reaches them.
@@ -19,11 +23,13 @@ return function(mod)
   local Patch = require(src .. "Patch")
   local RepelAgain = require(src .. "RepelAgain")
   local QuickHeal = require(src .. "QuickHeal")
+  local Autosave = require(src .. "Autosave")
 
   mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
     { key = "quickHeal", type = "toggle", label = "QUICK HEAL", default = false },
     { key = "rideMusic", type = "toggle", label = "RIDE MUSIC", default = true },
+    { key = "autosave", type = "toggle", label = "AUTOSAVE", default = true },
   })
 
   local function on(key) return mod.options:get(key) == true end
@@ -104,10 +110,85 @@ return function(mod)
     return original(data, mapId, onBike, surfing, ...)
   end)
 
+  -- --------------------------------------------------------------- AUTOSAVE
+
+  local auto = Autosave.new({
+    storage = mod.storage,
+    enabled = function() return on("autosave") end,
+    log = function(fmt, ...) print("[gleaming_comforts] " .. fmt:format(...)) end,
+  })
+  mod.events:on("map.entered", function() auto:arm("map") end)
+  mod.events:on("battle.ended", function() auto:arm("battle") end)
+  mod.events:on("save.loaded", function() auto:reset() end)
+  mod.events:on("save.created", function() auto:reset() end)
+
+  -- Once a frame, after the game's own update.
+  mod.hooks:wrap("core.update", function(nextFn, g, dt)
+    local result = nextFn(g, dt)
+    local ok, err = pcall(auto.tick, auto, g)
+    if not ok then auto.log("autosave: %s", tostring(err)) end
+    return result
+  end)
+
+  -- The title: an AUTOSAVE row under CONTINUE when an autosave is newer
+  -- than the save.  The entry found is kept for the row's choice.
+  local offered
+  mod.hooks:wrap("ui.title_menu.items", function(nextFn, g, items)
+    items = nextFn(g, items)
+    offered = nil
+    if type(items) ~= "table" or not on("autosave") then return items end
+    local hasContinue = false
+    for _, item in ipairs(items) do
+      if type(item) == "table" and item.value == "continue" then hasContinue = true end
+    end
+    if not hasContinue then return items end
+    local Save = require("src.core.gen2.Save")
+    local okL, save = pcall(Save.load, nil, g and g.data)
+    local entry = okL and auto:newerFor(save) or nil
+    if not entry then return items end
+    offered = { entry = entry, data = g and g.data }
+    return (Autosave.withRow(items))
+  end)
+
+  -- The row's choice: the save panel shows the autosave, and A continues
+  -- from it (MainMenu:update hands self.save to CONTINUE).  Backing out
+  -- puts the slot's save back.
+  local MainMenu = require("src.ui.gen2.MainMenu")
+  Patch.wrap(MainMenu, "choose", "gleaming_comforts.autosave", function(original, self, value, ...)
+    if self.autosaveNormal then
+      self.save, self.autosaveNormal = self.autosaveNormal, nil
+    end
+    if value == Autosave.ROW then
+      if not offered then return end
+      if not offered.ready then
+        offered.ready = Autosave.prepare(offered.entry.save, offered.data)
+      end
+      self.autosaveNormal = self.save
+      self.save = offered.ready
+      return original(self, "continue", ...)
+    end
+    return original(self, value, ...)
+  end)
+  Patch.wrap(MainMenu, "update", "gleaming_comforts.autosave", function(original, self, ...)
+    local result = original(self, ...)
+    if self.phase == "menu" and self.autosaveNormal then
+      self.save, self.autosaveNormal = self.autosaveNormal, nil
+    end
+    return result
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.RepelAgain = RepelAgain
   exports.QuickHeal = QuickHeal
+  exports.Autosave = Autosave
+  -- The autosave's state (writes, the last stamp) and "write one now" (the
+  -- tests, the debug tab).
+  exports.autosave = auto
+  exports.autosaveNow = function(g)
+    g = g or game
+    return auto:allowed(g) and auto:write(g) or false
+  end
   -- Whether the nurse's short list is in place (the tests, the debug tab).
   exports.quickHealReady = function() return installQuickHeal(game) end
 end
