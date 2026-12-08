@@ -93,9 +93,11 @@ return function(game)
   for id, list in pairs(crystal) do
     local now = pokemon[id].tmhm
     for i = 1, #list do if now[i] ~= list[i] then same = false end end
-    for i = #list + 1, #now do if not has(Machines.NEW, now[i]) then same = false end end
+    for i = #list + 1, #now do
+      if not (has(Machines.NEW, now[i]) or has(Machines.TUTORS, now[i])) then same = false end
+    end
   end
-  ok(same, "CRYSTAL: Crystal's own lists first, as the game had them, then only the new TMs")
+  ok(same, "CRYSTAL: Crystal's own lists first, as the game had them, then only the new TMs and tutor moves")
   setMovesets("GLEAMING")
 
   -- The pocket: every Crystal TM and HM, and the 55.

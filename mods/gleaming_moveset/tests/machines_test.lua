@@ -67,7 +67,8 @@ for _, move in ipairs({ "ICE_BEAM", "THUNDERBOLT", "FLAMETHROWER" }) do
   T.check(seen[move], "Crystal's tutor move " .. move .. " is a TM")
 end
 for move, list in pairs(Machines.WHO) do
-  T.check(seen[move] or has(Machines.CRYSTAL, move), "WHO only lists the game's machines: " .. move)
+  T.check(seen[move] or has(Machines.CRYSTAL, move) or has(Machines.TUTORS, move),
+    "WHO only lists the game's machines and tutor moves: " .. move)
   local inList = {}
   local last = 0
   for _, species in ipairs(words(list)) do
@@ -81,12 +82,23 @@ for move, list in pairs(Machines.WHO) do
 end
 for _, move in ipairs(Machines.CRYSTAL) do T.check(Machines.WHO[move] ~= nil, "a list for " .. move) end
 for _, move in ipairs(Machines.NEW) do T.check(Machines.WHO[move] ~= nil, "a list for " .. move) end
+-- The five new tutor moves (PR 13): moves of the mod, never a TM.
+T.eq(#Machines.TUTORS, 5, "five new tutor moves")
+for _, move in ipairs(Machines.TUTORS) do
+  T.check(Machines.WHO[move] ~= nil, "a list for tutor move " .. move)
+  T.check(Moves.LIST[move] ~= nil, move .. " is a move of the mod")
+  T.check(not has(Machines.NEW, move) and not has(Machines.CRYSTAL, move), move .. " is not a TM")
+end
 -- Facts the lists must keep.
 local function learns(species, move) return has(words(Machines.WHO[move]), species) end
 T.check(learns("MEW", "PLAY_ROUGH") and learns("MEW", "DISCHARGE"), "Mew learns every TM, Discharge too")
 T.check(learns("TOTODILE", "SURF") and learns("LAPRAS", "WATERFALL"), "the HMs keep Crystal's")
 T.check(learns("PIKACHU", "THUNDERBOLT") and learns("AMPHAROS", "DISCHARGE"), "Electric types")
 T.check(not learns("SMEARGLE", "TOXIC") and not learns("DITTO", "TOXIC"), "Smeargle and Ditto learn no TM")
+T.check(learns("DRAGONITE", "DRACO_METEOR") and not learns("EXEGGUTOR", "DRACO_METEOR"),
+  "Draco Meteor: the Dragons, not Exeggutor (its Alolan form is not in Crystal)")
+T.check(learns("TYPHLOSION", "LAVA_PLUME") and learns("MACHAMP", "DUAL_CHOP")
+  and learns("HITMONCHAN", "VACUUM_WAVE") and learns("AMPHAROS", "SIGNAL_BEAM"), "the tutors' lists")
 T.check(learns("UNOWN", "HIDDEN_POWER") and #words(Machines.WHO.HIDDEN_POWER) > 200, "Hidden Power")
 T.check(learns("AZUMARILL", "PLAY_ROUGH") and learns("AZUMARILL", "LIQUIDATION"),
   "Azumarill's physical set is reachable")
