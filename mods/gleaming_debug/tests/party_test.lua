@@ -200,13 +200,13 @@ do
   local seen
   local given = { ["Stat exp"] = { label = "EVs", value = function(m) return m.level .. "/510" end,
     action = function(m, c) seen = { m, c } end } }
-  local mon = { level = 7 }
-  Party.giveRows(rows, given, mon)
+  local pmon = { level = 7 }
+  Party.giveRows(rows, given, pmon)
   check(rows[1].label == "DVs", "a row nobody gives stays")
   check(rows[2].label == "EVs" and rows[2].value("ctx") == "7/510", "the given row, its value on the Pokemon")
   rows[2].action("ctx")
-  check(seen and seen[1] == mon and seen[2] == "ctx", "its action gets the Pokemon and the page")
-  check(#Party.giveRows({ { label = "A" } }, nil, mon) == 1, "no rows given: as before")
+  check(seen and seen[1] == pmon and seen[2] == "ctx", "its action gets the Pokemon and the page")
+  check(#Party.giveRows({ { label = "A" } }, nil, pmon) == 1, "no rows given: as before")
 end
 
 if failures > 0 then

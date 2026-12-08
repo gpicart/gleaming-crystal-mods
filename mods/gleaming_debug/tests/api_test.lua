@@ -194,10 +194,9 @@ local none, reason = api.list({})
 check(none == nil and reason, "list needs the menu open")
 
 -- monRow: a mod's row in place of one of the party editor's.
-local Debug = api.Debug
 api.monRow({ replaces = "Stat exp", label = "EVs", value = function() return "1" end })
 api.monRow({ replaces = "Stat exp", label = "EVs", value = function() return "2" end })
-check(Debug.monRows["Stat exp"].value() == "2", "a second monRow for the same row replaces the first")
+check(api.Debug.monRows["Stat exp"].value() == "2", "a second monRow for the same row replaces the first")
 check(not pcall(api.monRow, { label = "EVs" }), "monRow needs the row it replaces")
 
 if failures > 0 then
