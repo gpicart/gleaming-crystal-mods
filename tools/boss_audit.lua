@@ -1,0 +1,150 @@
+-- The boss teams' driver (docs/dev/ai-scaling-difficulty-plan.md,
+-- gleaming_difficulty PR 1), run by tools/boss_report.sh through
+-- tools/driver.sh on the player's own Crystal ROM.
+--
+-- Every boss team of the game (the leaders, the Elite Four, the Champion,
+-- Red, the rival, the Rocket executives), built as a battle builds it:
+-- Crystal's roster through the `trainer.party` hook, so the installed
+-- mods' changes count (gleaming_difficulty's spreads, gleaming_scaling's
+-- levels).  One TSV row a Pokemon: species, level, item, moves, EVs, DVs,
+-- stats, the moves no rule of Crystal gives it, and what is wrong with its
+-- EVs.
+--
+-- Environment:
+--   BOSS_OUT         the TSV (default /tmp/boss_report.tsv)
+--   BOSS_DIFFICULTY  DIFFICULTY values to build, a comma list of normal,
+--                    hard, ultra (default all three)
+--   BOSS_BADGES      the player's badges for every team (default: guessed
+--                    from the team's top level, as tools/ai_audit.lua does)
+--   BOSS_ONLY        a Lua pattern on the class id
+local Trainers = require("src.world.gen2.Trainers")
+local Runtime = require("src.mods.Runtime")
+
+local BADGES_BY_LEVEL = { { 9, 0 }, { 16, 1 }, { 20, 2 }, { 25, 3 }, { 30, 4 }, { 33, 5 }, { 36, 6 },
+  { 40, 7 }, { 47, 8 }, { 52, 10 }, { 58, 13 } }
+local function badgesFor(level)
+  for _, r in ipairs(BADGES_BY_LEVEL) do if level <= r[1] then return r[2] end end
+  return 16
+end
+local EV_KEYS = { "hp", "attack", "defense", "speed", "specialAttack", "specialDefense" }
+
+return function(game)
+  local function say(fmt, ...) print("[boss_audit] " .. fmt:format(...)) end
+  local data, save = game.data, game.save
+  local loader = game.mods
+  local exports = loader and loader.exports or {}
+  local difficulty = exports.gleaming_difficulty
+  if not difficulty then
+    say("ERROR gleaming_difficulty is not installed")
+    love.event.quit(1)
+    return
+  end
+  local Difficulty, Legal = difficulty.Difficulty, difficulty.Legal
+  local installed = {}
+  for id, entry in pairs(loader.mods or {}) do
+    if type(entry) == "table" and entry.state == "loaded" then installed[#installed + 1] = id end
+  end
+  table.sort(installed)
+  say("mods loaded: %s", table.concat(installed, ", "))
+
+  local function setDifficulty(value)
+    loader.modOptions = loader.modOptions or {}
+    loader.modOptions.gleaming_difficulty = loader.modOptions.gleaming_difficulty or {}
+    loader.modOptions.gleaming_difficulty.difficulty = value
+    return difficulty.difficulty() == value
+  end
+  local Battle = require("src.battle.gen2.Battle")
+  local function setBadges(n)
+    local johto, kanto = {}, {}
+    for i, name in ipairs(Battle.JOHTO_BADGE_ORDER) do if i <= n then johto[name] = true end end
+    for i, name in ipairs(Battle.KANTO_BADGE_ORDER) do if i + 8 <= n then kanto[name] = true end end
+    save.player.badges, save.player.kantoBadges = johto, kanto
+  end
+  local saved = { badges = save.player.badges, kanto = save.player.kantoBadges }
+
+  local outPath = os.getenv("BOSS_OUT") or "/tmp/boss_report.tsv"
+  local out = assert(io.open(outPath, "w"))
+  local function row(t)
+    for i = 1, #t do t[i] = tostring(t[i] == nil and "" or t[i]) end
+    out:write(table.concat(t, "\t"), "\n")
+  end
+  row({ "difficulty", "badges", "class", "member", "slot", "species", "level", "item", "moves", "evs", "evTotal",
+    "dvs", "stats", "illegal", "evProblem" })
+
+  local fixedBadges = tonumber(os.getenv("BOSS_BADGES") or "")
+  local only = os.getenv("BOSS_ONLY")
+  if only == "" then only = nil end
+  local levels = {}
+  for l in (os.getenv("BOSS_DIFFICULTY") or "normal,hard,ultra"):gmatch("[^,%s]+") do levels[#levels + 1] = l end
+
+  local ids = {}
+  for classId in pairs(data.trainers.classes) do
+    if Difficulty.isBoss(classId) and (not only or classId:find(only)) then ids[#ids + 1] = classId end
+  end
+  table.sort(ids)
+
+  local ok, teams, mons, evProblems, illegal = true, 0, 0, 0, 0
+  for _, level in ipairs(levels) do
+    if not setDifficulty(level) then
+      say("ERROR DIFFICULTY %s did not take", level)
+      ok = false
+    else
+      for _, classId in ipairs(ids) do
+        local class = data.trainers.classes[classId]
+        local members = {}
+        for m in pairs(class.trainers or {}) do members[#members + 1] = m end
+        table.sort(members, function(a, c) return tostring(a) < tostring(c) end)
+        for _, m in ipairs(members) do
+          local record = Trainers.lookup(data.trainers, class.index, m)
+          if record then
+            local top = 0
+            for _, r in ipairs(record.roster or {}) do top = math.max(top, r.level or 0) end
+            local badges = fixedBadges or badgesFor(top)
+            setBadges(badges)
+            local party = Trainers.party(data, record)
+            party = Runtime.call("trainer.party", function(_, _, p) return p end, classId, record.id, party) or party
+            teams = teams + 1
+            for slot, mon in ipairs(party) do
+              mons = mons + 1
+              local moves = {}
+              for _, mv in ipairs(mon.moves or {}) do moves[#moves + 1] = mv.id end
+              local evs, evTotal = {}, 0
+              local statExp = mon.statExp or {}
+              if statExp.special ~= nil then
+                evs = { "statexp " .. (statExp.hp or 0) .. "/" .. (statExp.attack or 0) .. "/" .. (statExp.defense or 0)
+                  .. "/" .. (statExp.speed or 0) .. "/" .. (statExp.special or 0) }
+              else
+                for _, k in ipairs(EV_KEYS) do
+                  evs[#evs + 1] = tostring(statExp[k] or 0)
+                  evTotal = evTotal + (statExp[k] or 0)
+                end
+              end
+              local dvs = mon.dvs or {}
+              local stats = mon.stats or {}
+              local bad = Legal.illegal(data.pokemon, mon)
+              local problem = Legal.evProblem(statExp)
+              if problem then evProblems = evProblems + 1 end
+              illegal = illegal + #bad
+              local function slash(t, keys)
+                local parts = {}
+                for i, k in ipairs(keys) do parts[i] = tostring(t[k] or "") end
+                return table.concat(parts, "/")
+              end
+              row({ level, badges, classId, record.id, slot, mon.species, mon.level, mon.item or "",
+                table.concat(moves, ","), table.concat(evs, "/"), evTotal,
+                slash(dvs, { "attack", "defense", "speed", "special" }),
+                slash(stats, { "hp", "attack", "defense", "speed", "specialAttack", "specialDefense" }),
+                table.concat(bad, ","), problem or "" })
+            end
+          end
+        end
+      end
+      say("DIFFICULTY %s done: %d teams so far", level, teams)
+    end
+  end
+  out:close()
+  save.player.badges, save.player.kantoBadges = saved.badges, saved.kanto
+  say("%d teams, %d Pokemon, %d illegal moves, %d EV problems", teams, mons, illegal, evProblems)
+  if ok and evProblems == 0 then say("PASS") else say("FAIL") end
+  love.event.quit((ok and evProblems == 0) and 0 or 1)
+end
