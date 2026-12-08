@@ -36,7 +36,18 @@ local palettes = set(C.battleAnimObPaletteOrder)
 
 -- ------------------------------------------------------------- the names
 
-T.eq(#Anims.ORDER, 54, "wave 1 (Wave Crash and Gleaming Crystal's 23) and wave 2 (30)")
+T.eq(#Anims.ORDER, 94, "wave 1 (Wave Crash and Gleaming Crystal's 23), wave 2 (30) and wave 3 (40)")
+local Wave3 = require("mods.gleaming_moveset.src.anims.Wave3")
+T.eq(#Wave3.ORDER, 40, "wave 3 is the forty modern moves")
+local modern = {}
+for i = #Moves.ORDER - 39, #Moves.ORDER do modern[Moves.ORDER[i]] = true end
+for _, id in ipairs(Wave3.ORDER) do
+  T.check(modern[id], id .. " is one of the modern block (wave 3)")
+  T.check(Wave3.SCRIPTS[id] ~= nil, id .. " has its wave 3 script")
+end
+for name in pairs(Wave3.TINTS) do
+  T.check(Anims.TINTS[name] == Wave3.TINTS[name], name .. ": wave 3's copy is the one installed")
+end
 local seen = {}
 for _, id in ipairs(Anims.ORDER) do
   T.check(Moves.LIST[id] ~= nil, id .. " is one of the mod's moves")
@@ -156,7 +167,8 @@ do
   local done, missing = Anims.install(data)
   T.eq(data.gen2BattleAnims.moves.WAVE_CRASH, "borrowed", "Wave Crash keeps the borrowed one")
   T.eq(missing.WAVE_CRASH, "obj:HYDRO_PUMP", "and says what was missing")
-  T.eq(#done, #Anims.ORDER - 2, "the others still get theirs (Liquidation needs Hydro Pump too)")
+  T.eq(#done, #Anims.ORDER - 4,
+  "the others still get theirs (Liquidation, Aqua Jet, Earth Power need Hydro Pump too)")
   local none = Anims.install({})
   T.eq(#none, 0, "no data, nothing done")
 end
