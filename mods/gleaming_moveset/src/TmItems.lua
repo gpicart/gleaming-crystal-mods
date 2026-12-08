@@ -15,7 +15,8 @@
 --     digits have room.
 --   * Who learns them: MOVESETS writes each species' `tmhm` list (what the
 --     pack's teaching and the party's ABLE read) when the game is ready and
---     when the option changes.
+--     when the option changes.  The five new tutor moves (Machines.TUTORS)
+--     go in the same list: the tutor's screen reads it too.
 local TmItems = {}
 
 TmItems.GLEAMING, TmItems.CRYSTAL = "GLEAMING", "CRYSTAL"
@@ -149,9 +150,12 @@ function TmItems.new(data, Machines)
   local self = { crystal = {}, mode = nil }
   local all = {}
   for _, m in ipairs(Machines.CRYSTAL) do all[#all + 1] = m end
-  for _, m in ipairs(Machines.NEW) do all[#all + 1] = m end
+  local new = {}
+  for _, m in ipairs(Machines.NEW) do new[#new + 1] = m end
+  for _, m in ipairs(Machines.TUTORS or {}) do new[#new + 1] = m end
+  for _, m in ipairs(new) do all[#all + 1] = m end
   local gleaming = bySpecies(Machines, all)
-  local newOnly = bySpecies(Machines, Machines.NEW)
+  local newOnly = bySpecies(Machines, new)
 
   function self.apply(mode)
     local pokemon = data and data.pokemon
