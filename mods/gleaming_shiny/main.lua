@@ -5,12 +5,19 @@
 --   * the option: SHINY ODDS, read when each Pokemon is created, so a
 --     change counts from the next one, with no restart;
 --   * wild Pokemon: on `battle.started`, the wild Pokemon Crystal just built
---     takes the extra roll (src/Odds.lua) before the battle shows it.
+--     takes the extra roll (src/Odds.lua) before the battle shows it;
+--   * gifts, gift Eggs and the Day-Care's Eggs (src/Gifts.lua);
+--   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua).
+--
+-- Every engine function changed here goes through src/Patch.lua (permission
+-- engine_internals), only where no public hook hands over the Pokemon.
 --
 -- Left as Crystal has them: trainers' Pokemon, the Battle Tower's, a
--- trade's, a link opponent's, the catching tutorial's Rattata and the red
--- Gyarados (already shiny).  A roaming beast (Raikou, Entei) rolls once, at
--- its first meeting, when Crystal rolls its DVs; later meetings keep them.
+-- trade's, a link opponent's, a gift carrying another trainer's name (Kenya
+-- the Spearow, Shuckie), the Odd Egg (its own odds), the catching
+-- tutorial's Rattata and the red Gyarados (already shiny).  A roaming beast
+-- (Raikou, Entei) rolls once, at its first meeting, when Crystal rolls its
+-- DVs; later meetings keep them.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Odds = require(src .. "Odds")
@@ -29,7 +36,16 @@ return function(mod)
   end
 
   local game
-  mod.events:on("game.ready", function(payload) game = payload and payload.game end)
+  mod.events:on("game.ready", function(payload)
+    game = payload and payload.game
+    -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+    -- development tool, is installed.  No manifest entry names it, so a
+    -- player's launcher never lists it.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, { Odds = Odds, odds = denominator })
+    end
+  end)
 
   local function random(n)
     if rawget(_G, "love") and love.math and love.math.random then return love.math.random(n) end
@@ -89,6 +105,10 @@ return function(mod)
       met.slot.hp = math.min(Roamers.MAX_STORED_HP, mon.maxHp or 0)
     end
   end)
+
+  -- Gifts, gift Eggs and the Day-Care's Eggs.
+  require(src .. "Gifts").install(require(src .. "Patch"), require("src.world.gen2.World"), mod.events,
+    function(mon) return Odds.apply(mon, context()) end)
 
   local exports = mod.exports or {}
   mod.exports = exports

@@ -4,7 +4,7 @@ What the player notices, per release. All the mods in this repository share one 
 
 ## 1.0.0 (not released yet)
 
-The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty and Gleaming Comforts.
+The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty, Gleaming Shiny and Gleaming Comforts.
 
 - Gleaming Split: damage follows each move's own category. Which Attack and Defense a move uses, its stat stages, burn, Reflect and Light Screen, Thick Club and Light Ball now go by the move (Crunch uses Attack, Shadow Ball Special Attack). The SPLIT option (on by default) turns it off without a restart.
 - Gleaming Split: Counter answers physical moves and Mirror Coat special moves by the move's category: Counter now returns a Crunch, Mirror Coat a Shadow Ball.
@@ -45,3 +45,4 @@ The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming 
 - Gleaming Exp: the EXP SHARE option. HELD (the default) is Crystal's Exp. Share item. PARTY pays every Pokemon of the party: those that fought get their whole amount with no split, the rest half, with one line for all of them ("The rest of your team gained EXP. Points!"), and the item does nothing. REDUCED gives the rest a quarter. The rest earn stat experience too (with Gleaming EVs, their EVs whole).
 - Gleaming Comforts: small comforts, one OPTIONS row each. REPEL AGAIN (on by default): when a Repel wears off and the bag holds one, the game asks "Use another SUPER REPEL?", naming the kind used last or else the weakest left. QUICK HEAL (off by default): a Pokemon Center's nurse heals in one press, with one line and no question. RIDE MUSIC (on by default): off keeps the map's music on the bike and on the water.
 - Gleaming Shiny: the SHINY ODDS option (CRYSTAL, 1/4096 to 1/2, ALWAYS; 1/512 by default) adds a roll on top of Crystal's own for every wild Pokemon, including the rods, Headbutt, Rock Smash, the Bug-Catching Contest and the scripted wild battles; Raikou and Entei are rolled once, the first time you meet them. A shiny it makes has Crystal's shiny DVs, so it stays shiny in a trade and on a link; like any shiny in Crystal, a species that is one female in eight is then always male. Trainers', the Battle Tower's and traded Pokemon, the catching tutorial and the red Gyarados are left as they are.
+- Gleaming Shiny: SHINY ODDS also rolls gifts and Eggs: your starter, Bill's Eevee, Dratini, Tyrogue, the Togepi Egg and every Day-Care Egg (rolled when the couple has it, so it hatches as it was rolled). A shiny Egg hatches shiny. Kenya the Spearow and Shuckie, another trainer's Pokemon, and the Odd Egg keep Crystal's odds.
