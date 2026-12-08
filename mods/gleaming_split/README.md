@@ -4,15 +4,25 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The physical/special split for the original Pokemon Crystal: every move is physical or special by itself, as in the fourth generation and later, instead of by its type. Crunch hits with Attack, Shadow Ball with Special Attack.
 
-**Status: in development.** Nothing changes in a battle yet. The plan is [docs/dev/split-plan.md](../../docs/dev/split-plan.md).
+**Status: in development.** The damage already follows the move's category; Counter, Mirror Coat, the AI and the category mark come next. The plan is [docs/dev/split-plan.md](../../docs/dev/split-plan.md).
 
 ## What it will change
 
-- The damage formula, Reflect and Light Screen, and Thick Club and Light Ball follow the move's category.
+- The damage formula (which Attack and Defense, stat stages, burn, badge boosts), Reflect and Light Screen, and Thick Club and Light Ball follow the move's category. The two items keep Crystal's rule: Thick Club doubles Attack, so it helps Cubone's and Marowak's physical moves; Light Ball doubles Special Attack, so it helps Pikachu's special moves (Swift yes, Thunderpunch no). *(done)*
 - Counter answers physical moves and Mirror Coat special moves, by category.
 - What the trainer AI reads about your moves follows the category too.
 - The battle move box and the summary show each move's category.
-- On by default; an option turns it off.
+- On by default; the SPLIT option turns it off, effective on the next hit, no restart. *(done)*
+
+## For other mods
+
+    local split = mod.find("gleaming_split")
+    if split and split.exports.enabled() then
+      local category = split.exports.categoryOf(moveId, moveType, types)  -- "physical", "special" or "status"
+    end
+    split.exports.register("MY_NEW_MOVE", "special")  -- a move your mod adds
+
+It wraps `battle.damage` at priority 1000, so a mod further in already sees the move's category in `c.opts.types`.
 
 ## The move table
 

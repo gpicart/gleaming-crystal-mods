@@ -4,7 +4,7 @@ A standalone mod for the ORIGINAL Pokemon Crystal on gen1recomp: every move is
 physical or special by itself (the Gen 4 rule), not by its type. First of a
 family of small mods that bring Gleaming Crystal's features to vanilla Crystal.
 
-Status: approved; PR 1 (skeleton and the table) coded.
+Status: approved; PR 1 merged, PR 2 (damage) coded.
 
 ## Why another split mod
 
@@ -171,3 +171,13 @@ Water. That is the split working, not a bug. Learnsets are a later mod.
   part never runs in CI.
 - PR 1: lint is plain `luacheck .` (no ceiling file: the tree starts at zero
   warnings).
+- PR 2: the public API is `mod.find("gleaming_split").exports`
+  (gen1recomp's way to reach another mod), not `require`:
+  `categoryOf(moveId, moveType, types)`, `enabled()`, `register`. The
+  move's type is passed in because the table only knows the moves that
+  differ; PR 4 may add a lookup by id alone once it reads the move data.
+- PR 2: Thick Club and Light Ball keep Crystal's rule (Attack / Special
+  Attack), applied by the move's category, not the later games' (where
+  Light Ball doubles both). The hook sits at priority 1000 (outermost).
+- PR 2: tests drive gen1recomp's own `Hooks` and gen2 `Damage.calc` with a
+  stand-in battle (`tests/FakeMod.lua`); the in-game check is PR 6's driver.
