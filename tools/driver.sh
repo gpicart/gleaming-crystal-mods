@@ -18,6 +18,8 @@
 #   SHOT_DIR         where the driver writes screenshots (default
 #                    /tmp/gleaming-mods-shots).
 #   DRIVER_SPEED     logic steps per drawn frame (default 10).
+#   DRIVER_MODS      only these of this repository's mods, a space list of
+#                    ids (default all of them; "none" for none).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/.upstream"
@@ -50,7 +52,11 @@ install_mod() {
   (cd "$src" && tar -c --exclude=./tests .) | tar -x -C "$DIR/mods/$id"
   installed+=("$id")
 }
-for m in "$ROOT"/mods/*/; do install_mod "${m%/}"; done
+for m in "$ROOT"/mods/*/; do
+  id="$(basename "$m")"
+  if [ -n "${DRIVER_MODS:-}" ] && [[ " $DRIVER_MODS " != *" $id "* ]]; then continue; fi
+  install_mod "${m%/}"
+done
 for m in "$@"; do install_mod "$(cd "$m" && pwd)"; done
 echo "mods installed for the run: ${installed[*]}"
 

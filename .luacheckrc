@@ -7,3 +7,4 @@ max_cyclomatic_complexity = 25
 exclude_files = { ".upstream/**" }
 -- The tests are scripts read top to bottom.
 files["mods/*/tests/**"] = { max_cyclomatic_complexity = false }
+files["tools/*.lua"] = { max_cyclomatic_complexity = false }
