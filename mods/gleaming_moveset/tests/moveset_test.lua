@@ -36,6 +36,12 @@ local crystalTypes = manifest.constants.types
 local function crystalData()
   local data = T.fixtures.fresh()
   data.moves.generation, data.moves.source = 2, "ROM:Moves"
+  -- Crystal's types: the fixture is Red's chart, with no Dark or Steel.
+  data.type_chart = data.type_chart or {}
+  data.type_chart.types = data.type_chart.types or {}
+  for name, index in pairs(crystalTypes) do
+    data.type_chart.types[name] = data.type_chart.types[name] or { index = index, name = name }
+  end
   local function move(id, index, type_, power, effect)
     data.moves[id] = { id = id, index = index, name = id, type = type_, power = power,
       accuracy = 100, accuracyRaw = 255, pp = 15, effect = effect,

@@ -5,6 +5,7 @@
 --   * every new move goes into the engine's `moves` registry (a script
 --     index above Crystal's 251; saves keep it by its string id), its
 --     category to Gleaming Split, and an animation into `battle_anims`;
+--   * the effects Crystal lacks go into `move_effects` (src/MechanicsI.lua);
 --   * MOVESETS picks the lists and the numbers of Crystal's own moves
 --     (src/ModernNumbers.lua), in the game's data, when the game is ready
 --     and again whenever the option is changed (no restart).
@@ -16,6 +17,7 @@ return function(mod)
   local Patch = require(src .. "Patch")
   local SmallRules = require(src .. "SmallRules")
   local SmallRulesAi = require(src .. "SmallRulesAi")
+  local MechanicsI = require(src .. "MechanicsI")
   local Modern = require(src .. "ModernNumbers")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
@@ -41,6 +43,10 @@ return function(mod)
       mod.content.move_effects:register(effect, { kind = "full" })
     end
   end
+  -- The rules Crystal has no effect for (src/MechanicsI.lua): their
+  -- effects and lines first, as the moves name them.
+  MechanicsI.registerContent(mod, split.exports)
+  MechanicsI.install(mod)
 
   -- The moves.  The animation is borrowed from a Crystal move by name: the
   -- pool's key for that move is read from the registry (the player's own
@@ -121,4 +127,5 @@ return function(mod)
   mod.exports = exports
   exports.mode = mode
   exports.Moves = Moves
+  exports.MechanicsI = MechanicsI
 end
