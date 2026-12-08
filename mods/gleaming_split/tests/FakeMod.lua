@@ -13,7 +13,24 @@ function FakeMod.new()
     path = "mods/gleaming_split",
     exports = {},
     hooks = Hooks.new(),
+    handlers = {},
   }
+  -- Events: on() keeps the handlers, emit() (the tests') runs them.
+  mod.events = {
+    on = function(_, name, fn)
+      mod.handlers[name] = mod.handlers[name] or {}
+      table.insert(mod.handlers[name], fn)
+    end,
+  }
+  function mod.emit(name, payload)
+    for _, fn in ipairs(mod.handlers[name] or {}) do fn(payload) end
+  end
+  -- Another mod, as the loader's mod.find answers it: set mod.others[id].
+  mod.others = {}
+  function mod.find(id)
+    local exports = mod.others[id]
+    return exports and { id = id, version = "1.0.0", exports = exports } or nil
+  end
   mod.options = {
     define = function(_, rows) schema = rows return rows end,
     get = function(_, key)
