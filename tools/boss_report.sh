@@ -4,7 +4,8 @@
 # DIFFICULTY with tools/boss_audit.lua, on the real game through
 # tools/driver.sh, and prints tools/boss_report.py's summary: spreads,
 # the moves no rule of Crystal gives a Pokemon, and EV problems (510 in all,
-# 252 a stat).  It fails on an EV problem.
+# 252 a stat).  It fails on an EV problem, or on a move no rule gives in
+# a hand-written team (src/Teams.lua).
 #
 #   tools/boss_report.sh [--difficulty normal,hard,ultra] [--badges N]
 #                        [--only CLASS] [--mods "gleaming_difficulty ..."]

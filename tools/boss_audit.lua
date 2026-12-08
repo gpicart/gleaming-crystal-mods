@@ -86,7 +86,7 @@ return function(game)
   end
   table.sort(ids)
 
-  local ok, teams, mons, evProblems, illegal = true, 0, 0, 0, 0
+  local ok, teams, mons, evProblems, illegal, ownIllegal = true, 0, 0, 0, 0, 0
   for _, level in ipairs(levels) do
     if not setDifficulty(level) then
       say("ERROR DIFFICULTY %s did not take", level)
@@ -128,6 +128,8 @@ return function(game)
               local problem = Legal.evProblem(statExp)
               if problem then evProblems = evProblems + 1 end
               illegal = illegal + #bad
+              -- A hand-written row (src/Teams.lua) must be legal: Crystal's own teams may not be.
+              if mon.gleamingTeamRow then ownIllegal = ownIllegal + #bad end
               local function slash(t, keys)
                 local parts = {}
                 for i, k in ipairs(keys) do parts[i] = tostring(t[k] or "") end
@@ -147,7 +149,9 @@ return function(game)
   end
   out:close()
   save.player.badges, save.player.kantoBadges = saved.badges, saved.kanto
-  say("%d teams, %d Pokemon, %d illegal moves, %d EV problems", teams, mons, illegal, evProblems)
-  if ok and evProblems == 0 then say("PASS") else say("FAIL") end
-  love.event.quit((ok and evProblems == 0) and 0 or 1)
+  say("%d teams, %d Pokemon, %d illegal moves (%d in written teams), %d EV problems", teams, mons, illegal,
+    ownIllegal, evProblems)
+  local pass = ok and evProblems == 0 and ownIllegal == 0
+  say(pass and "PASS" or "FAIL")
+  love.event.quit(pass and 0 or 1)
 end

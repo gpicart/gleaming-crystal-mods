@@ -20,6 +20,8 @@ return function(mod)
   local Difficulty = require(src .. "Difficulty")
   local Trainers = require(src .. "Trainers")
   local Mon = require("src.battle.gen2.Mon")
+  local Teams = require(src .. "Teams")
+  Teams.register(require(src .. "teams.league"))
 
   mod.options:define({
     { key = "difficulty", type = "choice", label = "DIFFICULTY", default = Difficulty.DEFAULT,
@@ -115,6 +117,21 @@ return function(mod)
     end
     local evs = exportsOf("gleaming_evs")
     if not (evs and evs.set) then return party end
+    -- A boss's own team (src/Teams.lua, PRs 3 and 4) on Hard and Ultra.
+    if Difficulty.raised(difficulty()) and not Difficulty.untouched(memberId) then
+      Teams.apply(memberId, party, {
+        pokemon = data.pokemon,
+        build = function(species, level, moves, item)
+          local list = {}
+          for _, id in ipairs(moves or {}) do
+            local def = data.moves and data.moves[id]
+            list[#list + 1] = { id = id, pp = def and def.pp or 0, maxPp = def and def.pp or 0 }
+          end
+          return Mon.new(data, species, level, { moves = list, item = item,
+            dvs = { attack = 9, defense = 8, speed = 8, special = 8 } })
+        end,
+      })
+    end
     Difficulty.trainTeam(classId, memberId, party, {
       difficulty = difficulty(),
       badges = Difficulty.badges(game.save),
