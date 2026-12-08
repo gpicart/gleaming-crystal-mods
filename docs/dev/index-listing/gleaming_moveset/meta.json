@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_moveset",
+  "title": "Gleaming Moveset",
+  "author": "gpicart",
+  "summary": "Gleaming Crystal's movesets for Pokemon Crystal: level-up, egg, TM and tutor lists written by role, and the newer moves they need.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "battle", "movesets", "new moves"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

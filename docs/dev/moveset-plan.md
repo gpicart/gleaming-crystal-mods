@@ -227,4 +227,7 @@ Drivers on gpicart's computer for what needs the ROM.
 
 ## Changes while coding
 
-(none yet)
+- PR 1: MOVESETS is applied to the game's data when the game is ready and again when the option changes (`mod.options_changed`), so it needs no restart; Crystal's list of each touched species is kept the first time.
+- PR 1: until PRs 9 and 10 bring whole lists, `Lists.LEVEL_ADD` adds rows to Crystal's lists (Feraligatr, Wave Crash at 54).
+- PR 1: Wave Crash uses Crystal's recoil (a quarter) for now, pending the answer on the proposed simplification.
+- PR 1, measured: without the mod a save keeps the new move's id; it loads, the summary and battle open, the slot shows the name with no type, and using it says the Pokemon has no move to use (README, "Saves").
