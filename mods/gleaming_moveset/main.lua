@@ -7,7 +7,9 @@
 --     category to Gleaming Split, and an animation into `battle_anims`;
 --   * the small rules a record cannot carry (src/Rules.lua): high critical
 --     moves join Crystal's table, and a two-turn move's own first line;
---   * MOVESETS picks the lists, in the game's data, when the game is ready
+--   * the effects Crystal lacks go into `move_effects` (src/MechanicsI.lua);
+--   * MOVESETS picks the lists and the numbers of Crystal's own moves
+--     (src/ModernNumbers.lua), in the game's data, when the game is ready
 --     and again whenever the option is changed (no restart).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
@@ -16,6 +18,8 @@ return function(mod)
   local Movesets = require(src .. "Movesets")
   local Rules = require(src .. "Rules")
   local Patch = require(src .. "Patch")
+  local MechanicsI = require(src .. "MechanicsI")
+  local Modern = require(src .. "ModernNumbers")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
@@ -30,6 +34,11 @@ return function(mod)
   local function mode()
     return mod.options:get("movesets") == Movesets.CRYSTAL and Movesets.CRYSTAL or Movesets.GLEAMING
   end
+
+  -- The rules Crystal has no effect for (src/MechanicsI.lua): their
+  -- effects and lines first, as the moves name them.
+  MechanicsI.registerContent(mod, split.exports)
+  MechanicsI.install(mod)
 
   -- The moves.  The animation is borrowed from a Crystal move by name: the
   -- pool's key for that move is read from the registry (the player's own
@@ -92,9 +101,24 @@ return function(mod)
     end
   end)
 
+  -- Crystal's own moves on modern numbers (PR 4), switched with MOVESETS
+  -- like the lists: CRYSTAL gives Crystal's numbers back.
+  local modern
+  mod.events:on("game.ready", function(payload)
+    local game = payload and payload.game
+    modern = Modern.new(game and game.data)
+    modern.apply(mode())
+  end)
+  mod.events:on("mod.options_changed", function(payload)
+    if modern and payload and payload.mod == "gleaming_moveset" and payload.key == "movesets" then
+      modern.apply(mode())
+    end
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.mode = mode
   exports.Moves = Moves
   exports.Rules = Rules
+  exports.MechanicsI = MechanicsI
 end

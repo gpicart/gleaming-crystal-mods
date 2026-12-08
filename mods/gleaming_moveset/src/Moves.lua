@@ -35,6 +35,8 @@ Moves.ORDER = {
   "LEAF_BLADE", "SHADOW_SNEAK", "DUAL_CHOP", "STRUGGLE_BUG", "SIGNAL_BEAM",
   "SNARL", "MIRROR_SHOT", "PSYCHO_CUT", "VACUUM_WAVE", "TRIPLE_AXEL",
   "PHANTOM_FORCE",
+  -- PR 6, Mechanics I (src/MechanicsI.lua).
+  "U_TURN", "VOLT_SWITCH", "KNOCK_OFF", "TRICK", "BUG_BITE", "SUCKER_PUNCH",
 }
 
 -- PR 7, Mechanics II: appended in their own block (PRs 2 to 8 each append
@@ -44,6 +46,8 @@ for _, id in ipairs({ "HAIL", "TOXIC_SPIKES", "TRICK_ROOM" }) do Moves.ORDER[#Mo
 -- The effects this mod adds, by the module that runs each one.
 Moves.OWN_EFFECTS = {
   EFFECT_HAIL = "Hail", EFFECT_TOXIC_SPIKES = "ToxicSpikes", EFFECT_TRICK_ROOM = "TrickRoom",
+  EFFECT_SWITCH_HIT = "MechanicsI", EFFECT_KNOCK_OFF = "MechanicsI", EFFECT_TRICK = "MechanicsI",
+  EFFECT_BUG_BITE = "MechanicsI", EFFECT_SUCKER_PUNCH = "MechanicsI",
 }
 
 Moves.LIST = {
@@ -180,6 +184,45 @@ Moves.LIST = {
     category = "physical", borrowAnim = "FLY",
     chargeLine = "\nvanished at once!{PROMPT}",
     description = "Vanishes, then<NEXT>strikes next turn.",
+  },
+
+  -- PR 6, Mechanics I: the numbers of the later games; the rules are in
+  -- src/MechanicsI.lua.
+  U_TURN = {
+    name = "U-TURN", type = "BUG", power = 70, accuracy = 100, pp = 20,
+    effect = "EFFECT_SWITCH_HIT", effectChance = 0,
+    category = "physical", borrowAnim = "QUICK_ATTACK",
+    description = "Hits, then the<NEXT>user switches out.",
+  },
+  VOLT_SWITCH = {
+    name = "VOLT SWITCH", type = "ELECTRIC", power = 70, accuracy = 100, pp = 20,
+    effect = "EFFECT_SWITCH_HIT", effectChance = 0,
+    category = "special", borrowAnim = "SPARK",
+    description = "Hits, then the<NEXT>user switches out.",
+  },
+  KNOCK_OFF = {
+    name = "KNOCK OFF", type = "DARK", power = 65, accuracy = 100, pp = 20,
+    effect = "EFFECT_KNOCK_OFF", effectChance = 0,
+    category = "physical", borrowAnim = "DOUBLESLAP",
+    description = "Knocks away the<NEXT>foe's held item.",
+  },
+  TRICK = {
+    name = "TRICK", type = "PSYCHIC_TYPE", power = 0, accuracy = 100, pp = 10,
+    effect = "EFFECT_TRICK", effectChance = 0,
+    category = "status", borrowAnim = "KINESIS",
+    description = "Swaps held items<NEXT>with the foe.",
+  },
+  BUG_BITE = {
+    name = "BUG BITE", type = "BUG", power = 60, accuracy = 100, pp = 20,
+    effect = "EFFECT_BUG_BITE", effectChance = 0,
+    category = "physical", borrowAnim = "BITE",
+    description = "Bites and eats the<NEXT>foe's held BERRY.",
+  },
+  SUCKER_PUNCH = {
+    name = "SUCKER PUNCH", type = "DARK", power = 70, accuracy = 100, pp = 5,
+    effect = "EFFECT_SUCKER_PUNCH", effectChance = 0,
+    category = "physical", borrowAnim = "FAINT_ATTACK",
+    description = "Strikes first if<NEXT>the foe attacks.",
   },
 
   -- PR 7, Mechanics II (src/Hail.lua, src/ToxicSpikes.lua, src/TrickRoom.lua).

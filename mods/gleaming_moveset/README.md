@@ -28,11 +28,52 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   | Triple Axel | Ice | physical | 20 | 90 | 10 | Triple Kick's rule: one to three kicks, each harder (20, 40, 60) |
   | Phantom Force | Ghost | physical | 90 | 100 | 10 | vanishes on the first turn, strikes on the second; nothing reaches it in between, not even Gust or Thunder |
 
+- **Six moves with rules of their own** (no list teaches them yet; the lists come later). Each plays a Crystal move's animation until it has its own.
+  - **U-turn** (Bug, physical, 70) and **Volt Switch** (Electric, special, 70): hit, then the user goes back if someone can take its place. Yours is replaced by your first able Pokemon in party order (there is no menu in the middle of a turn); a trainer sends in one that resists your Pokemon if it has one. No switch if the target fainted, the hit missed or did not affect, or the user is wild.
+  - **Knock Off** (Dark, physical, 65): knocks away the target's held item, and hits 1.5 times as hard while it holds one. Not through a Substitute; Mail stays.
+  - **Trick** (Psychic, status): swaps held items with the target. Fails if neither holds anything, against a Substitute, or with Mail.
+  - **Bug Bite** (Bug, physical, 60): eats the target's Berry and gets what it does (HP, a cure, PP). Berry Juice is not a Berry.
+  - **Sucker Punch** (Dark, physical, 70, 5 PP): moves first (like Quick Attack), but fails unless the target picked an attack this turn and has not moved yet.
+  - Items your Pokemon lose to Knock Off or Trick are back when the battle ends. Your own Trick on a wild Pokemon is a real trade. A Berry eaten by Bug Bite is gone, as one its holder eats.
+  - Trainers know when these are worth it: a Trick that would fail is never used, Knock Off and Bug Bite are favoured against an item or a Berry, Sucker Punch after an attack, and U-turn when your Pokemon have the upper hand.
 - **Hail** (Ice, 10 PP): a fourth weather beside rain, sun and sandstorm. For five turns every mon that is not Ice-type loses a sixteenth of its max HP at the end of each turn, and Blizzard never misses. Rain Dance, Sunny Day and Sandstorm replace it, and it replaces them. It plays Blizzard's animation for now.
 - **Toxic Spikes** (Poison, 20 PP): up to two layers on the foe's side. A mon that walks in on one layer is poisoned, on two badly poisoned. Flying-types float over them, Steel-types and a side under Safeguard are not poisoned, and a Poison-type that walks in takes them all away. Rapid Spin blows them away too. It plays Spikes' animation for now.
 - **Trick Room** (Psychic, 5 PP, goes last): for five turns, the turn it is used included, the slower mon moves first among moves of the same priority. Quick Claw still works. Using it again while it lasts ends it. It plays Barrier's animation for now.
 - Trainers use these three where they help: hail when it only hurts the other side, Toxic Spikes while you have Pokemon left to send in (never a third layer), Trick Room when their mon is the slower one.
 - **MOVESETS** option: `GLEAMING` (default) or `CRYSTAL`. With `GLEAMING`, Feraligatr learns Wave Crash at level 54; with `CRYSTAL`, every list is Crystal's own. It takes effect at once, no restart. The new moves exist either way.
+
+- **Crystal's own moves on modern numbers** (with `GLEAMING`): the lists were written for the later games' numbers, so 40 of Crystal's moves take them.
+
+  | Move | Now |
+  | --- | --- |
+  | Tackle | 40 power, 100% |
+  | Vine Whip | 45 power, 25 PP |
+  | Leech Life | 80 power, 10 PP |
+  | Lick | 30 power |
+  | Rock Smash | 40 power |
+  | Rapid Spin | 50 power |
+  | Fire Spin | 35 power, 85% |
+  | Giga Drain | 75 power, 10 PP |
+  | Dig | 80 power |
+  | Pin Missile | 25 power, 95% |
+  | Crabhammer | 100 power, 90% |
+  | Hi Jump Kick | 130 power, 10 PP |
+  | Outrage, Thrash, Petal Dance | 120 power, 10 PP |
+  | Zap Cannon | 120 power |
+  | Flamethrower, Ice Beam, Thunderbolt, Surf | 90 power |
+  | Fire Blast, Blizzard, Thunder, Hydro Pump | 110 power |
+  | Disable, Glare, Scary Face | 100% |
+  | Toxic, Wrap, Thunder Wave | 90% |
+  | Swagger | 85% |
+  | Absorb | 25 PP |
+  | Mega Drain | 15 PP |
+  | Swords Dance, Barrier, Growth | 20 PP |
+  | Waterfall | may make the foe flinch (20%) |
+  | Crunch | may lower Defense (20%) instead of Special Defense |
+  | Acid | may lower Special Defense (10%) instead of Defense |
+  | String Shot | lowers Speed by two stages |
+
+  Only numbers change: Growth still raises Special Attack alone, Rapid Spin does not raise Speed, Low Kick is not by weight, and the healing moves keep Crystal's PP. With `CRYSTAL`, every move has Crystal's numbers again. A Pokemon's PP follow at the next full heal.
 
 ## Saves
 
