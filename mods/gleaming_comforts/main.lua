@@ -20,7 +20,9 @@
 --   * PAGE JUMP: left and right move a page in the marts' BUY list and the
 --     item PC (src/PageJump.lua);
 --   * INSTANT TEXT: every page of text is printed whole at once, in the
---     map's boxes and in the menus' and the battle's (gen2 Typer).
+--     map's boxes and in the menus' and the battle's (gen2 Typer);
+--   * EFFECTIVENESS and STAT TAGS: marks and tags drawn on the battle
+--     screen where Crystal leaves it empty (src/BattleMarks.lua).
 --
 -- Every engine function changed here goes through src/Patch.lua (permission
 -- engine_internals): no public hook reaches them.
@@ -32,6 +34,7 @@ return function(mod)
   local Autosave = require(src .. "Autosave")
   local LastItem = require(src .. "LastItem")
   local PageJump = require(src .. "PageJump")
+  local BattleMarks = require(src .. "BattleMarks")
 
   mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
@@ -41,6 +44,8 @@ return function(mod)
     { key = "lastItem", type = "toggle", label = "LAST ITEM", default = true },
     { key = "pageJump", type = "toggle", label = "PAGE JUMP", default = true },
     { key = "instantText", type = "toggle", label = "INSTANT TEXT", default = false },
+    { key = "effectiveness", type = "toggle", label = "EFFECTIVENESS", default = false },
+    { key = "statTags", type = "toggle", label = "STAT TAGS", default = true },
   })
 
   local function on(key) return mod.options:get(key) == true end
@@ -275,6 +280,10 @@ return function(mod)
     if self.speed == nil and not self.instant and on("instantText") then return 0 end
     return original(self, ...)
   end)
+  -- ------------------------------------------ EFFECTIVENESS and STAT TAGS
+
+  -- Drawn in the battle screen's own draw steps (src/BattleMarks.lua).
+  BattleMarks.install(Patch, on)
 
   local exports = mod.exports or {}
   mod.exports = exports
@@ -292,6 +301,9 @@ return function(mod)
   exports.PageJump = PageJump
   -- The item SELECT repeats in a battle, or nil.
   exports.lastBattleItem = function() return mod.save:get("lastBattleItem") end
+  exports.Effectiveness = require(src .. "Effectiveness")
+  exports.StatTags = require(src .. "StatTags")
+  exports.BattleMarks = BattleMarks
   -- Whether the nurse's short list is in place (the tests, the debug tab).
   exports.quickHealReady = function() return installQuickHeal(game) end
 end
