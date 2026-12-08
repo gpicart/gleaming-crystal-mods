@@ -2,7 +2,7 @@
 # The checks this repository makes on its own tree, on every pull request,
 # because it is public: carried over from gpicart/gleaming-crystal.
 #
-#   tools/public_check.sh [<repository>]    (default: this one)
+#   tools/public_check.sh [--no-release] [<repository>]    (default: this one)
 #
 # What is checked is the files git would commit: the tracked ones and the
 # untracked ones not ignored (git ls-files --cached --others
@@ -15,9 +15,12 @@
 #   * the author's nickname, as a whole word in any case: the public name
 #     is gpicart;
 #   * a ROM, save, state, cartridge or extracted data by path;
-#   * a file over 1 MiB.
+#   * a file over 1 MiB;
+#   * tools/release.sh not building every mod's zip.  --no-release skips it.
 set -euo pipefail
 TOOLS="$(cd "$(dirname "$0")" && pwd)"
+RELEASE=1
+if [ "${1:-}" = "--no-release" ]; then RELEASE=0; shift; fi
 REPO="${1:-$TOOLS/..}"
 REPO="$(cd "$REPO" && git rev-parse --show-toplevel)"
 cd "$REPO"
@@ -53,6 +56,23 @@ if [ -n "$hits" ]; then echo "$hits"; FAIL=1; else echo "none"; fi
 echo "== Files over 1 MiB"
 big="$(cd "$TREE" && find . -type f -size +1024k | sed 's|^\./||')"
 if [ -n "$big" ]; then echo "$big"; FAIL=1; else echo "none"; fi
+
+echo "== tools/release.sh"
+if [ "$RELEASE" = 1 ]; then
+  if tools/release.sh --github "$WORK/dist" >"$WORK/release.log" 2>&1; then
+    missing=""
+    for m in mods/*/manifest.json; do
+      id="$(basename "$(dirname "$m")")"
+      ls "$WORK/dist/$id"-*.zip >/dev/null 2>&1 || missing="$missing $id"
+    done
+    if [ -n "$missing" ]; then echo "no zip for:$missing"; FAIL=1
+    else echo "ok: $(cd "$WORK/dist" && ls *.zip | tr '\n' ' ')"; fi
+  else
+    echo "release.sh failed:"; tail -20 "$WORK/release.log"; FAIL=1
+  fi
+else
+  echo "skipped (--no-release)"
+fi
 
 if [ "$FAIL" = 1 ]; then
   echo "public_check: FAILED" >&2
