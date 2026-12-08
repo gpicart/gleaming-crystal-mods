@@ -13,8 +13,9 @@
 --     most one strong physical move).
 --
 -- Written for Crystal: Gleaming's merged moves are Crystal's own again
--- (Healing Light is Moonlight, Feint Attack Faint Attack, Fury Strikes Fury
--- Swipes, Bubble Beam BUBBLEBEAM); a stage Crystal lacks is left out of its
+-- (Healing Light is Moonlight for the night lines, Nidoran, Vulpix and
+-- Sneasel, and Synthesis for Paras; Feint Attack is Faint Attack, Fury
+-- Strikes Fury Swipes, Bubble Beam BUBBLEBEAM); a stage Crystal lacks is left out of its
 -- row; a move a row adds that Crystal's list already has, or drops that
 -- Crystal's list never had, is not written.  The legendaries' rows are not
 -- here: they cannot breed, and nothing in Crystal teaches an egg move any
@@ -40,7 +41,7 @@ EggLists.LINES = {
   { "VULPIX NINETALES", add = "MOONBLAST", ours = "MOONLIGHT NIGHT_SHADE" },
   { "ZUBAT GOLBAT CROBAT", add = "CURSE", ours = "AIR_SLASH HAZE" },
   { "ODDISH GLOOM VILEPLUME BELLOSSOM", add = "LEECH_SEED", ours = "HEAL_BELL PLAY_ROUGH" },
-  { "PARAS PARASECT", add = "BUG_BITE ENDURE", ours = "MOONLIGHT" },
+  { "PARAS PARASECT", add = "BUG_BITE ENDURE", ours = "SYNTHESIS" },
   { "VENONAT VENOMOTH", add = "BUG_BITE VENOSHOCK" },
   { "DIGLETT DUGTRIO", add = "HONE_CLAWS THRASH", ours = "MAGNITUDE" },
   { "MEOWTH PERSIAN", add = "CURSE DOUBLE_EDGE", ours = "BUBBLEBEAM COUNTER NASTY_PLOT POWER_GEM" },
