@@ -6,8 +6,8 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
 
 **Work in progress, not released yet.** The plan is [docs/dev/moveset-plan.md](../../docs/dev/moveset-plan.md). What it does so far:
 
-- **Wave Crash**, the first new move: Water, physical, 120 power, 100 accuracy, 10 PP; the user takes a quarter of the damage back (Crystal's recoil). It plays Waterfall's animation until it has its own.
-- **Sixteen more of Gleaming Crystal's own moves**, each on an effect Crystal already has and with a Crystal move's animation until it has its own. No Pokemon learns them yet; the lists come in later versions.
+- **Wave Crash**, the first new move: Water, physical, 120 power, 100 accuracy, 10 PP; the user takes a quarter of the damage back (Crystal's recoil). It has its own animation (see Animations below).
+- **Sixteen more of Gleaming Crystal's own moves**, each on an effect Crystal already has and with its own animation. No Pokemon learns them yet; the lists come in later versions.
 
   | Move | Type | Category | Power | Acc. | PP | Effect |
   |---|---|---|---|---|---|---|
@@ -28,7 +28,7 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   | Triple Axel | Ice | physical | 20 | 90 | 10 | three kicks, each harder (20, 40, 60); every kick rolls its own accuracy and the move stops at the first miss |
   | Phantom Force | Ghost | physical | 90 | 100 | 10 | vanishes on the first turn, strikes on the second; nothing reaches it in between, not even Gust or Thunder |
 
-- **Moves with a small rule each** (from the later games; each plays a Crystal move's animation until it has its own):
+- **Moves with a small rule each** (from the later games; the three fangs, Draco Meteor and Foul Play have their own animation, the others play a Crystal move's until they get theirs):
   - **Fire Fang, Ice Fang, Thunder Fang** (65 power, 95 accuracy): a 10% burn, freeze or paralysis and a separate 10% flinch.
   - **Draco Meteor** (Dragon, special, 130) lowers the user's Special Attack two stages; **Close Combat** (Fighting, physical, 120) its Defense and Special Defense one each; **Flame Charge** (Fire, physical, 50) raises its Speed one.
   - **Calm Mind** (Special Attack and Special Defense), **Bulk Up** (Attack and Defense), **Dragon Dance** (Attack and Speed), **Hone Claws** (Attack and accuracy), **Nasty Plot** (Special Attack +2) and **Shell Smash** (Attack, Special Attack and Speed +2, Defense and Special Defense -1). A stat already at the top does not stop the others from rising.
@@ -51,7 +51,7 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
 - **Trick Room** (Psychic, 5 PP, goes last): for five turns, the turn it is used included, the slower mon moves first among moves of the same priority. Quick Claw still works. Using it again while it lasts ends it. It plays Barrier's animation for now.
 - Trainers use these three where they help: hail when it only hurts the other side, Toxic Spikes while you have Pokemon left to send in (never a third layer), Trick Room when their mon is the slower one.
 - **The Fairy type.** Fairy hits Fighting, Dragon and Dark for double and Fire, Poison and Steel for half; Poison and Steel hit it for double, Fighting, Bug and Dark for half, and Dragon does not affect it. No other matchup of Crystal changes. Clefairy, Clefable, Cleffa, Togepi, Snubbull and Granbull are Fairy; Jigglypuff, Wigglytuff and Igglybuff Normal/Fairy; Togetic Fairy/Flying; Marill and Azumarill Water/Fairy; Mr. Mime Psychic/Fairy. Charm, Sweet Kiss and Moonlight are Fairy moves. The summary and the battle print FAIRY like any other type, and the Pokedex search has it last on its type wheel, after STEEL.
-- **Seven Fairy moves**, each playing a Crystal move's animation until it has its own:
+- **Seven Fairy moves** (Spirit Break and Pixie Slap have their own animation, the others play a Crystal move's until they get theirs):
 
   | Move | Category | Power | Accuracy | PP | Effect |
   |---|---|---|---|---|---|
@@ -109,6 +109,12 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   TM51 Dragon Claw, TM52 Calm Mind, TM53 Hail, TM54 Bulk Up, TM55 Venoshock, TM56 Hone Claws, TM57 Ice Beam, TM58 Light Screen, TM59 Safeguard, TM60 Bulldoze, TM61 Thunderbolt, TM62 Reflect, TM63 Flash Cannon, TM64 Flamethrower, TM65 Aerial Ace, TM66 Substitute, TM67 Flame Charge, TM68 Rock Slide, TM69 Dazzling Gleam, TM70 Leech Life, TM71 Roost, TM72 Focus Blast, TM73 Energy Ball, TM74 False Swipe, TM75 Scald, TM76 X-Scissor, TM77 Wild Charge, TM78 Dark Pulse, TM79 Dragon Pulse, TM80 Drain Punch, TM81 Will-O-Wisp, TM82 Acrobatics, TM83 Water Pulse, TM84 Explosion, TM85 Shadow Claw, TM86 Poison Jab, TM87 Giga Impact, TM88 U-turn, TM89 Stone Edge, TM90 Volt Switch, TM91 Thunder Wave, TM92 Gyro Ball, TM93 Swords Dance, TM94 Liquidation, TM95 Mud Shot, TM96 Snarl, TM97 Psycho Cut, TM98 Phantom Force, TM99 Thunder Fang, TM100 Triple Axel, TM101 Foul Play, TM102 Play Rough, TM103 Fire Fang, TM104 Ice Fang, TM105 Discharge.
 
 - **Who learns each TM, HM and tutor move** (with `GLEAMING`): every list is written whole, following the newest game each Pokemon is in, and no Pokemon loses a TM, HM or tutor move Crystal gives it (Totodile gains Liquidation, Azumarill Play Rough, Gengar Phantom Force, Scizor U-turn, Dragonite Dragon Claw...). Discharge was never a TM in any game: here every Electric type, the Porygon line and Mew learn it. With `CRYSTAL`, Crystal's 50 TMs, its HMs and its tutor moves are taught as in Crystal; the 55 new TMs keep their lists either way.
+
+## Animations
+
+Every new move plays an animation from the first version that has it. Until a move has its own, it borrows the one of the Crystal move nearest to it. The own ones play out as in Gleaming Crystal, but are made only of Crystal's own animation pieces (its objects, sheets, screen effects and sounds, some objects in another of Crystal's palettes), taken from your own imported game, so they look like the rest of the game's.
+
+So far 24 have their own: Wave Crash, Liquidation, Lava Plume, Mud Shot, Poison Fang, Discharge, Leaf Blade, Shadow Sneak, Dual Chop, Struggle Bug, Signal Beam, Snarl, Mirror Shot, Psycho Cut, Vacuum Wave, Triple Axel, Phantom Force (it fades into the dark on the first turn), Fire Fang, Ice Fang, Thunder Fang, Draco Meteor, Foul Play, Spirit Break and Pixie Slap. The rest come in two more waves.
 
 ## Saves
 

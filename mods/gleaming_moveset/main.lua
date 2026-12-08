@@ -33,6 +33,7 @@ return function(mod)
   local Machines = require(src .. "Machines")
   local TmItems = require(src .. "TmItems")
   local EggLists = require(src .. "EggLists")
+  local Anims = require(src .. "Anims")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
@@ -136,6 +137,14 @@ return function(mod)
       end })
   end
 
+  -- The own animations (PR 14 on): composed of Crystal's pieces by name,
+  -- so they are written once the game's data is there; a move whose
+  -- pieces the data lacks keeps the borrowed one.
+  mod.events:on("game.ready", function(payload)
+    local game = payload and payload.game
+    Anims.install(game and game.data)
+  end)
+
   -- The lists.  Evolution moves are taught on evolving (src/Movesets.lua).
   Movesets.installEvolution(Patch, require("src.core.gen2.Evolution"), Lists, mode)
   local switcher
@@ -201,4 +210,5 @@ return function(mod)
   exports.Rules = Rules
   exports.MechanicsI = MechanicsI
   exports.Machines = Machines
+  exports.Anims = Anims
 end
