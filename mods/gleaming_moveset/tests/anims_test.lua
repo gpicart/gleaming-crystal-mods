@@ -36,7 +36,7 @@ local palettes = set(C.battleAnimObPaletteOrder)
 
 -- ------------------------------------------------------------- the names
 
-T.eq(#Anims.ORDER, 24, "wave 1 is Wave Crash and Gleaming Crystal's 23")
+T.eq(#Anims.ORDER, 54, "wave 1 (Wave Crash and Gleaming Crystal's 23) and wave 2 (30)")
 local seen = {}
 for _, id in ipairs(Anims.ORDER) do
   T.check(Moves.LIST[id] ~= nil, id .. " is one of the mod's moves")

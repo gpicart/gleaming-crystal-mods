@@ -1007,4 +1007,15 @@ function Anims.install(data)
   return done, missing
 end
 
+local PREFIX = ((...) or "src.Anims"):match("^(.-)[^%.]+$")
+-- The later waves (PRs 15 and 16), each in a file of its own.
+function Anims.addWave(wave)
+  for name, tint in pairs(wave.TINTS or {}) do Anims.TINTS[name] = tint end
+  for id, fn in pairs(wave.SCRIPTS or {}) do S[id] = fn end
+  for id, fn in pairs(wave.SUBS or {}) do SUBS[id] = fn end
+  for _, id in ipairs(wave.ORDER or {}) do Anims.ORDER[#Anims.ORDER + 1] = id end
+end
+Anims.newBuilder = new
+Anims.addWave(require(PREFIX .. "anims.Wave2"))
+
 return Anims

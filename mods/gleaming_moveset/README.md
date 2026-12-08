@@ -28,7 +28,7 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   | Triple Axel | Ice | physical | 20 | 90 | 10 | three kicks, each harder (20, 40, 60); every kick rolls its own accuracy and the move stops at the first miss |
   | Phantom Force | Ghost | physical | 90 | 100 | 10 | vanishes on the first turn, strikes on the second; nothing reaches it in between, not even Gust or Thunder |
 
-- **Moves with a small rule each** (from the later games; the three fangs, Draco Meteor and Foul Play have their own animation, the others play a Crystal move's until they get theirs):
+- **Moves with a small rule each** (from the later games; each has its own animation):
   - **Fire Fang, Ice Fang, Thunder Fang** (65 power, 95 accuracy): a 10% burn, freeze or paralysis and a separate 10% flinch.
   - **Draco Meteor** (Dragon, special, 130) lowers the user's Special Attack two stages; **Close Combat** (Fighting, physical, 120) its Defense and Special Defense one each; **Flame Charge** (Fire, physical, 50) raises its Speed one.
   - **Calm Mind** (Special Attack and Special Defense), **Bulk Up** (Attack and Defense), **Dragon Dance** (Attack and Speed), **Hone Claws** (Attack and accuracy), **Nasty Plot** (Special Attack +2) and **Shell Smash** (Attack, Special Attack and Speed +2, Defense and Special Defense -1). A stat already at the top does not stop the others from rising.
@@ -38,7 +38,7 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   - **Hex** (Ghost, 65) doubles against a target with a status, **Venoshock** (Poison, 65) against a poisoned one, **Acrobatics** (Flying, 55) when the user holds no item; **Gyro Ball** (Steel) is stronger the slower the user is, up to 150.
   - **Hurricane** (Flying, special, 110, 70 accuracy): may confuse; like Thunder, never misses in rain and is less accurate in sun, and it reaches a target up with Fly.
   - Trainers know these rules: they do not throw Will-O-Wisp at a Fire type or set up with every stat at the top, and the smarter ones save Hex for a target with a status, Gyro Ball for when they are slower, and Hurricane for the rain.
-- **Six moves with rules of their own** (no list teaches them yet; the lists come later). Each plays a Crystal move's animation until it has its own.
+- **Six moves with rules of their own** (no list teaches them yet; the lists come later). Each has its own animation.
   - **U-turn** (Bug, physical, 70) and **Volt Switch** (Electric, special, 70): hit, then the user goes back if someone can take its place. Yours is replaced by your first able Pokemon in party order (there is no menu in the middle of a turn); a trainer sends in one that resists your Pokemon if it has one. No switch if the target fainted, the hit missed or did not affect, or the user is wild.
   - **Knock Off** (Dark, physical, 65): knocks away the target's held item, and hits 1.5 times as hard while it holds one. Not through a Substitute; Mail stays.
   - **Trick** (Psychic, status): swaps held items with the target. Fails if neither holds anything, against a Substitute, or with Mail.
@@ -46,12 +46,12 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   - **Sucker Punch** (Dark, physical, 70, 5 PP): moves first (like Quick Attack), but fails unless the target picked an attack this turn and has not moved yet.
   - Items your Pokemon lose to Knock Off or Trick are back when the battle ends. Your own Trick on a wild Pokemon is a real trade. A Berry eaten by Bug Bite is gone, as one its holder eats.
   - Trainers know when these are worth it: a Trick that would fail is never used, Knock Off and Bug Bite are favoured against an item or a Berry, Sucker Punch after an attack, and U-turn when your Pokemon have the upper hand.
-- **Hail** (Ice, 10 PP): a fourth weather beside rain, sun and sandstorm. For five turns every mon that is not Ice-type loses a sixteenth of its max HP at the end of each turn, and Blizzard never misses. Rain Dance, Sunny Day and Sandstorm replace it, and it replaces them. It plays Blizzard's animation for now.
-- **Toxic Spikes** (Poison, 20 PP): up to two layers on the foe's side. A mon that walks in on one layer is poisoned, on two badly poisoned. Flying-types float over them, Steel-types and a side under Safeguard are not poisoned, and a Poison-type that walks in takes them all away. Rapid Spin blows them away too. It plays Spikes' animation for now.
-- **Trick Room** (Psychic, 5 PP, goes last): for five turns, the turn it is used included, the slower mon moves first among moves of the same priority. Quick Claw still works. Using it again while it lasts ends it. It plays Barrier's animation for now.
+- **Hail** (Ice, 10 PP): a fourth weather beside rain, sun and sandstorm. For five turns every mon that is not Ice-type loses a sixteenth of its max HP at the end of each turn, and Blizzard never misses. Rain Dance, Sunny Day and Sandstorm replace it, and it replaces them. It has its own animation: hailstones falling on a white screen.
+- **Toxic Spikes** (Poison, 20 PP): up to two layers on the foe's side. A mon that walks in on one layer is poisoned, on two badly poisoned. Flying-types float over them, Steel-types and a side under Safeguard are not poisoned, and a Poison-type that walks in takes them all away. Rapid Spin blows them away too. Its animation throws Spikes' spikes and poison bubbles rise on the foe.
+- **Trick Room** (Psychic, 5 PP, goes last): for five turns, the turn it is used included, the slower mon moves first among moves of the same priority. Quick Claw still works. Using it again while it lasts ends it. Its animation warps the screen while red panels flicker all over it.
 - Trainers use these three where they help: hail when it only hurts the other side, Toxic Spikes while you have Pokemon left to send in (never a third layer), Trick Room when their mon is the slower one.
 - **The Fairy type.** Fairy hits Fighting, Dragon and Dark for double and Fire, Poison and Steel for half; Poison and Steel hit it for double, Fighting, Bug and Dark for half, and Dragon does not affect it. No other matchup of Crystal changes. Clefairy, Clefable, Cleffa, Togepi, Snubbull and Granbull are Fairy; Jigglypuff, Wigglytuff and Igglybuff Normal/Fairy; Togetic Fairy/Flying; Marill and Azumarill Water/Fairy; Mr. Mime Psychic/Fairy. Charm, Sweet Kiss and Moonlight are Fairy moves. The summary and the battle print FAIRY like any other type, and the Pokedex search has it last on its type wheel, after STEEL.
-- **Seven Fairy moves** (Spirit Break and Pixie Slap have their own animation, the others play a Crystal move's until they get theirs):
+- **Seven Fairy moves**, each with its own animation:
 
   | Move | Category | Power | Accuracy | PP | Effect |
   |---|---|---|---|---|---|
@@ -114,7 +114,7 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
 
 Every new move plays an animation from the first version that has it. Until a move has its own, it borrows the one of the Crystal move nearest to it. The own ones play out as in Gleaming Crystal, but are made only of Crystal's own animation pieces (its objects, sheets, screen effects and sounds, some objects in another of Crystal's palettes), taken from your own imported game, so they look like the rest of the game's.
 
-So far 24 have their own: Wave Crash, Liquidation, Lava Plume, Mud Shot, Poison Fang, Discharge, Leaf Blade, Shadow Sneak, Dual Chop, Struggle Bug, Signal Beam, Snarl, Mirror Shot, Psycho Cut, Vacuum Wave, Triple Axel, Phantom Force (it fades into the dark on the first turn), Fire Fang, Ice Fang, Thunder Fang, Draco Meteor, Foul Play, Spirit Break and Pixie Slap. The rest come in two more waves.
+So far 54 have their own: Wave Crash, Liquidation, Lava Plume, Mud Shot, Poison Fang, Discharge, Leaf Blade, Shadow Sneak, Dual Chop, Struggle Bug, Signal Beam, Snarl, Mirror Shot, Psycho Cut, Vacuum Wave, Triple Axel, Phantom Force (it fades into the dark on the first turn), Fire Fang, Ice Fang, Thunder Fang, Draco Meteor, Foul Play, Spirit Break and Pixie Slap; then every move with a small rule (Close Combat, Calm Mind, Bulk Up, Dragon Dance, Hone Claws, Shell Smash, Flame Charge, Flare Blitz, Will-O-Wisp, Hex, Venoshock, Acrobatics, Gyro Ball, Psystrike, Hurricane, Nasty Plot), U-turn, Volt Switch, Knock Off, Trick, Bug Bite, Sucker Punch, Hail, Toxic Spikes, Trick Room and the other Fairy moves (Moonblast, Play Rough, Dazzling Gleam, Disarming Voice, Draining Kiss). Draining Kiss has no animation in Gleaming Crystal: its own is a kiss on the foe and red orbs of strength flowing back to the user. The 40 moves from the later games come in one more wave.
 
 ## Saves
 
