@@ -22,8 +22,23 @@ return function(mod)
   -- The menu's own rows, added through the same API as any other mod's.
   local deps = { Names = require(src .. "Names"), List = require(src .. "List") }
   deps.Items = require(src .. "Items")
-  require(src .. "Party").register(exports, deps)
+  deps.Party = require(src .. "Party")
+  deps.Battle = require(src .. "Battle")
+  deps.Mon = require("src.battle.gen2.Mon")
+  deps.Trainers = require("src.world.gen2.Trainers")
+  deps.BattleCore = require("src.battle.gen2.Battle")
+  deps.Party.register(exports, deps)
   deps.Items.register(exports, deps)
+  deps.Battle.register(exports, deps)
+  deps.Battle.log = Debug.log
+  Debug.battleFn = function(game, opts) return deps.Battle.fromApi(game, opts, deps) end
+
+  -- The switches: off at every start.
+  local Switches = require(src .. "Switches")
+  Switches.reset()
+  Switches.install(mod, require("src.world.gen2.World"), require(src .. "Patch"),
+    function() return Debug.game and Debug.game.world end)
+  Switches.register(exports, deps)
   exports.Debug = Debug
   mod.log:info("DEBUG is at the end of START; the first debug change backs the save up (.pre-debug)")
 end

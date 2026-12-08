@@ -5,9 +5,10 @@ warp, edit the party, give items, start a chosen battle, flip the other mods'
 switches. It exists to test the mods of this repository by hand, and it grows
 with them: every mod adds its own debug rows.
 
-Status: pull request 1 coded, with most of pull request 2 in it (asked for
-while it was open): the party and the bag. Left of 2: copying a trainer's
-team. Pull request 3 next.
+Status: pull requests 1 to 3 coded. Pull request 1 took most of 2 (asked
+for while it was open): the party and the bag; pull request 3 took the rest
+of 2, copying a trainer's team, with the battles and the switches. Next:
+each mod's own rows (4).
 
 ## Decisions taken in the brainstorm
 

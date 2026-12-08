@@ -9,6 +9,7 @@
 --   the save    the first debug change of a session copies the slot's file
 --               beside it (src/Backup.lua)
 --   the API     Debug.api(): addRow, addPage, list, number, battle, touch
+--   the switches src/Switches.lua; the battles src/Battle.lua
 --               (the exports other mods find with mod.find("gleaming_debug"))
 --
 -- A row's action gets a context: { game, list (the page it is on), say(text,
@@ -409,9 +410,17 @@ function Debug.api()
     return list
   end
 
-  -- Test battles come with the plan's pull request 3.
-  function api.battle(_opts)
-    return nil, "test battles are not in this version of the debug mod yet"
+  -- A test battle (src/Battle.lua): { wild = { species, level, moves (ids),
+  -- shiny } } or { trainer = { class (id or index), member } }, with
+  -- keepParty (the party and bag stay as the battle leaves them) and
+  -- onOver(outcome).  The menus close; the money, the flags and (unless
+  -- keepParty) the party come back after it.
+  function api.battle(opts)
+    local game, why = needGame()
+    if not game then return nil, why end
+    if not Debug.battleFn then return nil, "no battle module" end
+    Debug.touch(game)
+    return Debug.battleFn(game, opts)
   end
 
   function api.touch()

@@ -5,7 +5,7 @@
 -- TM01, HM05).  Pure.
 local Names = {}
 
-Names.KEEP = { HP = true, PP = true, X = true, TM = true, HM = true, EXP = true, SS = true }
+Names.KEEP = { HP = true, PP = true, X = true, TM = true, HM = true, EXP = true, SS = true, PKMN = true }
 
 local function word(w)
   if Names.KEEP[w] or w:match("^[TH]M%d+$") or not w:match("%a") then return w end

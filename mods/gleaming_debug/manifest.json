@@ -14,5 +14,5 @@
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "A debug menu for testing mods by hand on Pokemon Crystal: warp to any map, heal the party, change the installed mods' options. A development tool: it changes the save (a .pre-debug copy is kept). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "A debug menu for testing mods by hand on Pokemon Crystal: warp to any map, edit the party and the bag, fight any trainer or a chosen wild Pokemon, switch off wild encounters, walls and trainers' sight, change the installed mods' options. A development tool: it changes the save (a .pre-debug copy is kept). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

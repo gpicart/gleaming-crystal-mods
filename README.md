@@ -15,6 +15,7 @@ This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Ninten
 | [Gleaming Split](mods/gleaming_split/README.md) (`gleaming_split`) | Every move is physical or special by itself, not by its type, as in the later games. | 1.0.0 ([plan](docs/dev/split-plan.md)) |
 | [Gleaming Moveset](mods/gleaming_moveset/README.md) (`gleaming_moveset`) | Gleaming Crystal's movesets, 94 newer moves, the Fairy type, 55 new TMs and five tutors. Needs Gleaming Split. | 1.0.0 ([plan](docs/dev/moveset-plan.md)) |
 | [Gleaming Scaling](mods/gleaming_scaling/README.md) (`gleaming_scaling`) | Trainers' Pokemon rise to your team's level: the bosses, or every trainer. | in progress ([plan](docs/dev/ai-scaling-difficulty-plan.md)) |
+| [Gleaming AI](mods/gleaming_ai/README.md) (`gleaming_ai`) | A trainer AI that plays better. The TRAINER AI option picks CRYSTAL, IMPROVED or SHARP. | in progress ([plan](docs/dev/ai-scaling-difficulty-plan.md)) |
 | [Gleaming Debug](mods/gleaming_debug/README.md) (`gleaming_debug`) | A debug menu to test the other mods by hand. Development only, not in a Release. | in progress ([plan](docs/dev/debug-plan.md)) |
 
 Each mod is its own entry in the mod index and its own zip in a Release (`<id>-<version>.zip`). All the mods here share one version number.
@@ -50,7 +51,7 @@ The license covers only this project's own code, tests, tools and documents. It 
 ## For developers
 
 - `mods/<id>/`: one folder per mod, with its manifest, code, README and tests.
-- `tools/`: `upstream.sh` (checks out the pinned gen1recomp in `.upstream/`), `public_check.sh` and `identity_check.sh` (the checks every pull request runs), `release.sh` (the Release zips; [docs/dev/releasing.md](docs/dev/releasing.md)), `driver.sh` (runs a mod's game driver on the real game with your own ROM).
+- `tools/`: `upstream.sh` (checks out the pinned gen1recomp in `.upstream/`), `public_check.sh` and `identity_check.sh` (the checks every pull request runs), `release.sh` (the Release zips; [docs/dev/releasing.md](docs/dev/releasing.md)), `driver.sh` (runs a mod's game driver on the real game with your own ROM), `ai_report.sh` (the trainer AI simulator: every trainer of the game against a stock team, [docs/dev/ai-baseline.md](docs/dev/ai-baseline.md)).
 - `scripts/test.sh`: runs every mod's tests on LuaJIT, after `tools/upstream.sh`.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the rules a pull request follows and the checks to run before one.
 - `docs/dev/`: plans and engineering notes.

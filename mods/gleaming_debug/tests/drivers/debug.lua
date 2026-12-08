@@ -89,8 +89,8 @@ return function(game)
   tapWait("a", 10)
   local root = top()
   if not ok(root and root.screenId == "GleamingDebugList", "the debug menu is open") then return finish() end
-  ok(labels(root) == "Warp to map, Party, Items, Money, Badges, Heal party, Mods", "the root's rows (%s)",
-    labels(root))
+  ok(labels(root) == "Warp to map, Party, Items, Money, Badges, Battle, Switches, Heal party, Mods",
+    "the root's rows (%s)", labels(root))
   ok(U.shot(game, out .. "/debug-1-root.png"), "shot debug-1-root.png")
 
   -- The heal.
