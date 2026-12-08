@@ -460,6 +460,122 @@ Moves.LIST = {
   },
 }
 
+-- The modern moves Gleaming Crystal's lists take for granted (plan, PR 3):
+-- data only, each on an effect one of Crystal's own moves already uses (so
+-- the engine models it).  Nasty Plot waits for PR 5: no Crystal move
+-- raises SPCL.ATK two stages, and the engine has no rule for that effect.
+-- Numbers are the later games' (Roost and Brave Bird with the plan's
+-- simplifications: no type lost, a quarter of recoil).  Kept in a block of their own and appended to ORDER,
+-- so the other move PRs never touch the same lines.
+local MODERN_ORDER = {
+  "AERIAL_ACE", "AIR_SLASH", "AQUA_JET", "AQUA_TAIL", "ASTONISH", "AURA_SPHERE",
+  "BRAVE_BIRD", "BUG_BUZZ", "BULLDOZE", "BULLET_PUNCH", "DARK_PULSE", "DRAGON_CLAW",
+  "DRAGON_PULSE", "DRAIN_PUNCH", "EARTH_POWER", "ENERGY_BALL", "EXTRASENSORY",
+  "FLASH_CANNON", "FOCUS_BLAST", "GIGA_IMPACT", "GUNK_SHOT", "HYPER_VOICE", "ICE_SHARD",
+  "ICICLE_CRASH", "ICICLE_SPEAR", "IRON_HEAD", "NIGHT_SLASH", "POISON_JAB",
+  "POWER_GEM", "POWER_WHIP", "ROCK_BLAST", "ROOST", "SCALD", "SEED_BOMB", "SHADOW_CLAW",
+  "STONE_EDGE", "WATER_PULSE", "WILD_CHARGE", "X_SCISSOR", "ZEN_HEADBUTT",
+}
+
+-- name, type, power, accuracy, pp, effect, effectChance, category,
+-- borrowAnim, description; then the record's extra fields, if any.
+local function move(name, type_, power, accuracy, pp, effect, chance, category, anim, description, extra)
+  local m = { name = name, type = type_, power = power, accuracy = accuracy, pp = pp,
+    effect = effect, effectChance = chance, category = category, borrowAnim = anim,
+    description = description }
+  for key, value in pairs(extra or {}) do m[key] = value end
+  return m
+end
+local HIGH_CRIT = { highCrit = true }
+
+local MODERN = {
+  AERIAL_ACE = move("AERIAL ACE", "FLYING", 60, 100, 20, "EFFECT_ALWAYS_HIT", 0, "physical",
+    "WING_ATTACK", "A swift strike<NEXT>that never misses."),
+  AIR_SLASH = move("AIR SLASH", "FLYING", 75, 95, 15, "EFFECT_FLINCH_HIT", 30, "special",
+    "GUST", "A blade of air.<NEXT>May cause flinch."),
+  AQUA_JET = move("AQUA JET", "WATER", 40, 100, 20, "EFFECT_PRIORITY_HIT", 0, "physical",
+    "WATERFALL", "A watery dash that<NEXT>always goes first."),
+  AQUA_TAIL = move("AQUA TAIL", "WATER", 90, 90, 10, "EFFECT_NORMAL_HIT", 0, "physical",
+    "CRABHAMMER", "Swings a tail like<NEXT>a raging wave."),
+  ASTONISH = move("ASTONISH", "GHOST", 30, 100, 15, "EFFECT_FLINCH_HIT", 30, "physical",
+    "LICK", "A sudden scare.<NEXT>May cause flinch."),
+  AURA_SPHERE = move("AURA SPHERE", "FIGHTING", 80, 100, 20, "EFFECT_ALWAYS_HIT", 0, "special",
+    "ZAP_CANNON", "A blast of aura<NEXT>that never misses."),
+  BRAVE_BIRD = move("BRAVE BIRD", "FLYING", 120, 100, 15, "EFFECT_RECOIL_HIT", 0, "physical",
+    "DRILL_PECK", "A reckless dive<NEXT>that hurts user."),
+  BUG_BUZZ = move("BUG BUZZ", "BUG", 90, 100, 10, "EFFECT_SP_DEF_DOWN_HIT", 10, "special",
+    "SUPERSONIC", "A loud buzz. May<NEXT>lower SPCL.DEF."),
+  BULLDOZE = move("BULLDOZE", "GROUND", 60, 100, 20, "EFFECT_SPEED_DOWN_HIT", 100, "physical",
+    "MAGNITUDE", "Stomps the ground.<NEXT>Lowers SPEED."),
+  BULLET_PUNCH = move("BULLET PUNCH", "STEEL", 40, 100, 30, "EFFECT_PRIORITY_HIT", 0, "physical",
+    "MACH_PUNCH", "A steel jab that<NEXT>always goes first."),
+  DARK_PULSE = move("DARK PULSE", "DARK", 80, 100, 15, "EFFECT_FLINCH_HIT", 20, "special",
+    "NIGHT_SHADE", "A wave of malice.<NEXT>May cause flinch."),
+  DRAGON_CLAW = move("DRAGON CLAW", "DRAGON", 80, 100, 15, "EFFECT_NORMAL_HIT", 0, "physical",
+    "SLASH", "Rakes the foe with<NEXT>sharp claws."),
+  DRAGON_PULSE = move("DRAGON PULSE", "DRAGON", 85, 100, 10, "EFFECT_NORMAL_HIT", 0, "special",
+    "DRAGONBREATH", "A shock wave shot<NEXT>from the mouth."),
+  DRAIN_PUNCH = move("DRAIN PUNCH", "FIGHTING", 75, 100, 10, "EFFECT_LEECH_HIT", 0, "physical",
+    "MEGA_DRAIN", "Punches and drains<NEXT>half the damage."),
+  EARTH_POWER = move("EARTH POWER", "GROUND", 90, 100, 10, "EFFECT_SP_DEF_DOWN_HIT", 10, "special",
+    "EARTHQUAKE", "The ground erupts.<NEXT>May lower SPCL.DEF"),
+  ENERGY_BALL = move("ENERGY BALL", "GRASS", 90, 100, 10, "EFFECT_SP_DEF_DOWN_HIT", 10, "special",
+    "SHADOW_BALL", "A ball of energy.<NEXT>May lower SPCL.DEF"),
+  EXTRASENSORY = move("EXTRASENSORY", "PSYCHIC_TYPE", 80, 100, 20, "EFFECT_FLINCH_HIT", 10, "special",
+    "PSYCHIC_M", "An odd power hits.<NEXT>May cause flinch."),
+  FLASH_CANNON = move("FLASH CANNON", "STEEL", 80, 100, 10, "EFFECT_SP_DEF_DOWN_HIT", 10, "special",
+    "HYPER_BEAM", "A beam of light.<NEXT>May lower SPCL.DEF"),
+  FOCUS_BLAST = move("FOCUS BLAST", "FIGHTING", 120, 70, 5, "EFFECT_SP_DEF_DOWN_HIT", 10, "special",
+    "DYNAMICPUNCH", "All its power in<NEXT>one wild shot."),
+  GIGA_IMPACT = move("GIGA IMPACT", "NORMAL", 150, 90, 5, "EFFECT_HYPER_BEAM", 0, "physical",
+    "DOUBLE_EDGE", "A full-body ram.<NEXT>User must rest."),
+  GUNK_SHOT = move("GUNK SHOT", "POISON", 120, 80, 5, "EFFECT_POISON_HIT", 30, "physical",
+    "SLUDGE", "Hurls filthy junk.<NEXT>May poison."),
+  HYPER_VOICE = move("HYPER VOICE", "NORMAL", 90, 100, 10, "EFFECT_NORMAL_HIT", 0, "special",
+    "SCREECH", "A shout loud<NEXT>enough to hurt."),
+  ICE_SHARD = move("ICE SHARD", "ICE", 40, 100, 30, "EFFECT_PRIORITY_HIT", 0, "physical",
+    "POWDER_SNOW", "Flings ice that<NEXT>always goes first."),
+  ICICLE_CRASH = move("ICICLE CRASH", "ICE", 85, 90, 10, "EFFECT_FLINCH_HIT", 30, "physical",
+    "ICE_PUNCH", "Drops big icicles.<NEXT>May cause flinch."),
+  ICICLE_SPEAR = move("ICICLE SPEAR", "ICE", 25, 100, 30, "EFFECT_MULTI_HIT", 0, "physical",
+    "SPIKE_CANNON", "Fires icicles 2-5<NEXT>times in a row."),
+  IRON_HEAD = move("IRON HEAD", "STEEL", 80, 100, 15, "EFFECT_FLINCH_HIT", 30, "physical",
+    "IRON_TAIL", "A steel-hard head-<NEXT>butt. May flinch."),
+  NIGHT_SLASH = move("NIGHT SLASH", "DARK", 70, 100, 15, "EFFECT_NORMAL_HIT", 0, "physical",
+    "SLASH", "A sneaky slash.<NEXT>High critical hit.", HIGH_CRIT),
+  POISON_JAB = move("POISON JAB", "POISON", 80, 100, 20, "EFFECT_POISON_HIT", 30, "physical",
+    "POISON_STING", "A toxic stab.<NEXT>May poison."),
+  POWER_GEM = move("POWER GEM", "ROCK", 80, 100, 20, "EFFECT_NORMAL_HIT", 0, "special",
+    "ANCIENTPOWER", "A ray of light<NEXT>from shining gems."),
+  POWER_WHIP = move("POWER WHIP", "GRASS", 120, 85, 10, "EFFECT_NORMAL_HIT", 0, "physical",
+    "VINE_WHIP", "Lashes hard with<NEXT>vines or tentacles"),
+  ROCK_BLAST = move("ROCK BLAST", "ROCK", 25, 90, 10, "EFFECT_MULTI_HIT", 0, "physical",
+    "ROCK_THROW", "Hurls rocks 2-5<NEXT>times in a row."),
+  ROOST = move("ROOST", "FLYING", 0, 100, 10, "EFFECT_HEAL", 0, "status",
+    "RECOVER", "Lands to rest and<NEXT>heals half max HP."),
+  SCALD = move("SCALD", "WATER", 80, 100, 15, "EFFECT_BURN_HIT", 30, "special",
+    "WATER_GUN", "Boiling water.<NEXT>May cause a burn."),
+  SEED_BOMB = move("SEED BOMB", "GRASS", 80, 100, 15, "EFFECT_NORMAL_HIT", 0, "physical",
+    "EGG_BOMB", "Rains hard-shelled<NEXT>seeds on the foe."),
+  SHADOW_CLAW = move("SHADOW CLAW", "GHOST", 70, 100, 15, "EFFECT_NORMAL_HIT", 0, "physical",
+    "FURY_SWIPES", "A claw of shadow.<NEXT>High critical hit.", HIGH_CRIT),
+  STONE_EDGE = move("STONE EDGE", "ROCK", 100, 80, 5, "EFFECT_NORMAL_HIT", 0, "physical",
+    "ROCK_SLIDE", "Stabs with sharp<NEXT>stones. High crit.", HIGH_CRIT),
+  WATER_PULSE = move("WATER PULSE", "WATER", 60, 100, 20, "EFFECT_CONFUSE_HIT", 20, "special",
+    "BUBBLEBEAM", "A pulsing blast.<NEXT>May confuse."),
+  WILD_CHARGE = move("WILD CHARGE", "ELECTRIC", 90, 100, 15, "EFFECT_RECOIL_HIT", 0, "physical",
+    "SPARK", "An electric charge<NEXT>that hurts user."),
+  X_SCISSOR = move("X-SCISSOR", "BUG", 80, 100, 15, "EFFECT_NORMAL_HIT", 0, "physical",
+    "FURY_CUTTER", "Slashes in an X<NEXT>with scythes."),
+  ZEN_HEADBUTT = move("ZEN HEADBUTT", "PSYCHIC_TYPE", 80, 90, 15, "EFFECT_FLINCH_HIT", 20, "physical",
+    "HEADBUTT", "A mind-powered<NEXT>headbutt. Flinch."),
+}
+
+for _, id in ipairs(MODERN_ORDER) do
+  Moves.ORDER[#Moves.ORDER + 1] = id
+  Moves.LIST[id] = MODERN[id]
+end
+
 -- The fields only this mod reads.
 Moves.OWN_FIELDS = { category = true, borrowAnim = true, chargeLine = true }
 
