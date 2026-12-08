@@ -57,6 +57,10 @@ return function(game)
   lead.item = nil
   local second = Mon.new(data, "SNORLAX", 50)
   second.item = nil
+  -- No damage from ours while the field runs out: with the roller at 0
+  -- every hit is a critical one, and a Gleaming list's Crunch knocked the
+  -- foe out on turn 6, before Trick Room's last end of turn.
+  second.moves = { { id = "DEFENSE_CURL", pp = 40, maxPp = 40 } }
   game.save.party = { lead, second }
   local foe = Mon.new(data, "SNORLAX", 50, { wild = true })
   foe.moves = { { id = "TOXIC_SPIKES", pp = 20, maxPp = 20 } }
