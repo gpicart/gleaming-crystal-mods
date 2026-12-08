@@ -28,6 +28,10 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   | Triple Axel | Ice | physical | 20 | 90 | 10 | Triple Kick's rule: one to three kicks, each harder (20, 40, 60) |
   | Phantom Force | Ghost | physical | 90 | 100 | 10 | vanishes on the first turn, strikes on the second; nothing reaches it in between, not even Gust or Thunder |
 
+- **Hail** (Ice, 10 PP): a fourth weather beside rain, sun and sandstorm. For five turns every mon that is not Ice-type loses a sixteenth of its max HP at the end of each turn, and Blizzard never misses. Rain Dance, Sunny Day and Sandstorm replace it, and it replaces them. It plays Blizzard's animation for now.
+- **Toxic Spikes** (Poison, 20 PP): up to two layers on the foe's side. A mon that walks in on one layer is poisoned, on two badly poisoned. Flying-types float over them, Steel-types and a side under Safeguard are not poisoned, and a Poison-type that walks in takes them all away. Rapid Spin blows them away too. It plays Spikes' animation for now.
+- **Trick Room** (Psychic, 5 PP, goes last): for five turns, the turn it is used included, the slower mon moves first among moves of the same priority. Quick Claw still works. Using it again while it lasts ends it. It plays Barrier's animation for now.
+- Trainers use these three where they help: hail when it only hurts the other side, Toxic Spikes while you have Pokemon left to send in (never a third layer), Trick Room when their mon is the slower one.
 - **MOVESETS** option: `GLEAMING` (default) or `CRYSTAL`. With `GLEAMING`, Feraligatr learns Wave Crash at level 54; with `CRYSTAL`, every list is Crystal's own. It takes effect at once, no restart. The new moves exist either way.
 
 ## Saves

@@ -15,7 +15,8 @@
 --                Crystal's own (the summary's move screen and the TM shop
 --                print it at column 1).
 -- Names are in capitals and at most 12 characters, as Crystal's are.
--- `effect` is one of Crystal's move effects (its moveEffectOrder).
+-- `effect` is one of Crystal's move effects (its moveEffectOrder), or one
+-- of this mod's own (Moves.OWN_EFFECTS), registered in `move_effects`.
 -- Two more fields of this mod's own carry the small rules a record cannot:
 --   highCrit     the engine's own field (Gen 1 reads it, Gen 2 does not):
 --                src/Rules.lua puts the move in Crystal's table of high
@@ -34,6 +35,15 @@ Moves.ORDER = {
   "LEAF_BLADE", "SHADOW_SNEAK", "DUAL_CHOP", "STRUGGLE_BUG", "SIGNAL_BEAM",
   "SNARL", "MIRROR_SHOT", "PSYCHO_CUT", "VACUUM_WAVE", "TRIPLE_AXEL",
   "PHANTOM_FORCE",
+}
+
+-- PR 7, Mechanics II: appended in their own block (PRs 2 to 8 each append
+-- theirs; the order only sets the script index).
+for _, id in ipairs({ "HAIL", "TOXIC_SPIKES", "TRICK_ROOM" }) do Moves.ORDER[#Moves.ORDER + 1] = id end
+
+-- The effects this mod adds, by the module that runs each one.
+Moves.OWN_EFFECTS = {
+  EFFECT_HAIL = "Hail", EFFECT_TOXIC_SPIKES = "ToxicSpikes", EFFECT_TRICK_ROOM = "TrickRoom",
 }
 
 Moves.LIST = {
@@ -170,6 +180,32 @@ Moves.LIST = {
     category = "physical", borrowAnim = "FLY",
     chargeLine = "\nvanished at once!{PROMPT}",
     description = "Vanishes, then<NEXT>strikes next turn.",
+  },
+
+  -- PR 7, Mechanics II (src/Hail.lua, src/ToxicSpikes.lua, src/TrickRoom.lua).
+  -- Advance's weather: five turns, a sixteenth of max HP off every mon that
+  -- is not Ice-type at the end of each one, and Blizzard never misses.
+  HAIL = {
+    name = "HAIL", type = "ICE", power = 0, accuracy = 100, pp = 10,
+    effect = "EFFECT_HAIL", effectChance = 0,
+    category = "status", borrowAnim = "BLIZZARD",
+    description = "A hailstorm that<NEXT>lasts five turns.",
+  },
+  -- Diamond and Pearl's: up to two layers on the foe's side; one poisons
+  -- what walks in, two badly poison it.
+  TOXIC_SPIKES = {
+    name = "TOXIC SPIKES", type = "POISON", power = 0, accuracy = 100, pp = 20,
+    effect = "EFFECT_TOXIC_SPIKES", effectChance = 0,
+    category = "status", borrowAnim = "SPIKES",
+    description = "Spikes that poison<NEXT>foes switching in.",
+  },
+  -- Diamond and Pearl's: for five turns the slower mon moves first.
+  -- Priority -7, so it goes last.
+  TRICK_ROOM = {
+    name = "TRICK ROOM", type = "PSYCHIC_TYPE", power = 0, accuracy = 100, pp = 5,
+    effect = "EFFECT_TRICK_ROOM", effectChance = 0,
+    category = "status", borrowAnim = "BARRIER",
+    description = "Slower ones move<NEXT>first for 5 turns.",
   },
 }
 
