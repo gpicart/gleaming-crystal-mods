@@ -1,6 +1,7 @@
--- Gleaming Moveset, PR 9 (docs/dev/moveset-plan.md, "The lists"): Kanto's
--- level-up lists, MOVESETS switching them whole, and evolution moves taught
--- on evolving through the engine's own Evolution.learnedOnEvolve.
+-- Gleaming Moveset, PRs 9 and 10 (docs/dev/moveset-plan.md, "The lists"):
+-- the level-up lists of Crystal's 251, the review of the lines cut short,
+-- MOVESETS switching them whole, and evolution moves taught on evolving
+-- through the engine's own Evolution.learnedOnEvolve.
 --
 -- No ROM: species and move names come from gen1recomp's manifest
 -- (constants, not ROM data); Crystal's own lists are stand-ins.
@@ -13,8 +14,7 @@ local Json = require("src.link.Json")
 local Evolution = require("src.core.gen2.Evolution")
 local Moves = require("mods.gleaming_moveset.src.Moves")
 local Lists = require("mods.gleaming_moveset.src.Lists")
-local Hold = require("mods.gleaming_moveset.src.lists.Hold")
-local Kanto = require("mods.gleaming_moveset.src.lists.Kanto")
+local Review = require("mods.gleaming_moveset.src.lists.Review")
 local Movesets = require("mods.gleaming_moveset.src.Movesets")
 local Patch = require("mods.gleaming_moveset.src.Patch")
 
@@ -30,17 +30,17 @@ for i, id in ipairs(manifest.constants.speciesOrder) do dex[id] = i end
 
 -- ------------------------------------------------------------- the data
 
--- Every Kanto species has Gleaming's list, but Ditto and the lines held for
--- review (PR 10).
+-- Every species of Crystal's 251 has Gleaming's list but the four whose
+-- moves are their gimmick.
+local KEEP = { DITTO = true, UNOWN = true, WOBBUFFET = true, SMEARGLE = true }
 local count = 0
-for i = 1, 151 do
+for i = 1, 251 do
   local species = manifest.constants.speciesOrder[i]
-  local held = Hold.SPECIES[species] or species == "DITTO"
-  T.eq(Kanto.LEVEL[species] ~= nil, not held,
-    species .. (held and " keeps Crystal's list for now" or " has Gleaming's list"))
-  if not held then count = count + 1 end
+  T.eq(Lists.LEVEL[species] ~= nil, not KEEP[species],
+    species .. (KEEP[species] and " keeps Crystal's list" or " has Gleaming's list"))
+  if Lists.LEVEL[species] then count = count + 1 end
 end
-T.eq(count, 140, "140 of Kanto's 151 (Ditto and ten held for review keep Crystal's)")
+T.eq(count, 247, "247 of Crystal's 251")
 
 for species, rows in pairs(Lists.LEVEL) do
   T.check(dex[species] ~= nil, species .. " is one of Crystal's species")
@@ -62,7 +62,7 @@ for species, moves in pairs(Lists.EVOLVE) do
   end
 end
 T.eq(Lists.EVOLVE.CHARIZARD and #Lists.EVOLVE.CHARIZARD, 7, "Charizard gets its seven evolution moves")
-T.eq(Lists.LEVEL.DITTO, nil, "Ditto keeps Crystal's list")
+
 
 -- The merged moves under Crystal's names (tools/lists_from_gleaming.lua).
 local function has(species, move)
@@ -76,6 +76,25 @@ T.check(has("CHANSEY", "SOFTBOILED"), "Chansey's snack is Softboiled")
 T.check(has("SPEAROW", "FURY_ATTACK") and has("BEEDRILL", "FURY_ATTACK"),
   "Fury Strikes is Fury Attack for beaks and stingers")
 T.check(has("VENUSAUR", "SOLARBEAM") and has("MEOWTH", "FAINT_ATTACK"), "renamed moves carry Crystal's ids")
+T.check(has("MILTANK", "MILK_DRINK") and has("ESPEON", "MORNING_SUN") and has("UMBREON", "MOONLIGHT"),
+  "Johto's merged moves: Milk Drink, Morning Sun, Moonlight")
+T.check(has("SENTRET", "FURY_SWIPES") and has("SKARMORY", "FURY_ATTACK") and has("AIPOM", "DOUBLESLAP"),
+  "Fury Swipes, Fury Attack, DoubleSlap")
+T.eq(has("FERALIGATR", "WAVE_CRASH"), 54, "Feraligatr's Wave Crash at 54")
+
+-- The review (PR 10), as approved.
+T.eq(has("ELECTABUZZ", "THUNDERBOLT"), 40, "Electabuzz: Thunderbolt at 40")
+T.eq(has("ELECTABUZZ", "THUNDER"), 55, "Thunder at 55")
+T.eq(has("ELECTABUZZ", "WILD_CHARGE"), 43, "Wild Charge moved to 43")
+T.eq(has("ELECTABUZZ", "CROSS_CHOP"), 46, "Cross Chop moved to 46")
+for species, moves in pairs(Review.EVOLVE) do
+  for _, move in ipairs(moves) do
+    local found = false
+    for _, m in ipairs(Lists.EVOLVE[species] or {}) do found = found or m == move end
+    T.check(found, species .. " is taught " .. move .. " on evolving (review)")
+  end
+end
+T.eq(Lists.LEVEL.RHYDON[1][2], "IRON_HEAD", "Rhydon's evolution move comes first")
 
 -- ------------------------------------------------------- the switcher
 
@@ -92,7 +111,7 @@ do
   T.eq(rows[#rows].move, "THUNDER", "ending on Thunder at 50")
   T.eq(rows[#rows].level, 50, "at 50")
   T.eq(#data.pokemon.DITTO.levelMoves, 1, "Ditto is left alone")
-  T.eq(#data.pokemon.FERALIGATR.levelMoves, 3, "Feraligatr still gets Wave Crash added")
+  T.eq(#data.pokemon.FERALIGATR.levelMoves, #Lists.LEVEL.FERALIGATR, "Feraligatr gets its whole list")
   rows[1].move = "CHANGED"
   switcher.apply(Movesets.GLEAMING)
   T.eq(data.pokemon.PIKACHU.levelMoves[1].move, "THUNDERSHOCK", "applying again writes a fresh copy")

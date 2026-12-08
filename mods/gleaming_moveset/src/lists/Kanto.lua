@@ -329,6 +329,18 @@ return {
       { 22, "RAIN_DANCE" }, { 26, "SCALD" }, { 30, "AMNESIA" }, { 35, "SURF" },
       { 40, "PSYCHIC_M" }, { 45, "ICE_BEAM" }, { 50, "HYDRO_PUMP" }, { 55, "CALM_MIND" },
     },
+    MANKEY = {
+      { 1, "SCRATCH" }, { 1, "LEER" }, { 1, "LOW_KICK" }, { 4, "FOCUS_ENERGY" },
+      { 8, "KARATE_CHOP" }, { 12, "FURY_SWIPES" }, { 15, "SEISMIC_TOSS" }, { 19, "SCREECH" },
+      { 22, "ROCK_SMASH" }, { 26, "BULK_UP" }, { 30, "KNOCK_OFF" }, { 34, "U_TURN" },
+      { 38, "ROCK_SLIDE" }, { 45, "OUTRAGE" }, { 50, "CLOSE_COMBAT" },
+    },
+    PRIMEAPE = {
+      { 1, "SCRATCH" }, { 1, "LEER" }, { 1, "LOW_KICK" }, { 4, "FOCUS_ENERGY" },
+      { 8, "KARATE_CHOP" }, { 12, "FURY_SWIPES" }, { 15, "SEISMIC_TOSS" }, { 19, "SCREECH" },
+      { 22, "ROCK_SMASH" }, { 26, "BULK_UP" }, { 30, "KNOCK_OFF" }, { 34, "U_TURN" },
+      { 38, "ROCK_SLIDE" }, { 45, "OUTRAGE" }, { 50, "CLOSE_COMBAT" },
+    },
     GROWLITHE = {
       { 1, "BITE" }, { 1, "ROAR" }, { 1, "GROWL" }, { 6, "EMBER" },
       { 9, "LEER" }, { 12, "FLAME_CHARGE" }, { 16, "FIRE_FANG" }, { 20, "TAKE_DOWN" },
@@ -461,6 +473,18 @@ return {
       { 9, "CONFUSION" }, { 12, "DISABLE" }, { 15, "WATER_PULSE" }, { 20, "HEADBUTT" },
       { 23, "ZEN_HEADBUTT" }, { 27, "AMNESIA" }, { 31, "SURF" }, { 35, "RECOVER" },
       { 39, "PSYCHIC_M" }, { 45, "TOXIC" },
+    },
+    MAGNEMITE = {
+      { 1, "TACKLE" }, { 1, "SUPERSONIC" }, { 4, "THUNDERSHOCK" }, { 8, "THUNDER_WAVE" },
+      { 11, "LIGHT_SCREEN" }, { 15, "MIRROR_SHOT" }, { 18, "SCREECH" }, { 22, "VOLT_SWITCH" },
+      { 26, "DISCHARGE" }, { 30, "AGILITY" }, { 34, "TRI_ATTACK" }, { 39, "THUNDERBOLT" },
+      { 44, "FLASH_CANNON" }, { 50, "ZAP_CANNON" },
+    },
+    MAGNETON = {
+      { 1, "TACKLE" }, { 1, "SUPERSONIC" }, { 4, "THUNDERSHOCK" }, { 8, "THUNDER_WAVE" },
+      { 11, "LIGHT_SCREEN" }, { 15, "MIRROR_SHOT" }, { 18, "SCREECH" }, { 22, "VOLT_SWITCH" },
+      { 26, "DISCHARGE" }, { 30, "AGILITY" }, { 34, "TRI_ATTACK" }, { 39, "THUNDERBOLT" },
+      { 44, "FLASH_CANNON" }, { 50, "ZAP_CANNON" },
     },
     FARFETCH_D = {
       { 1, "PECK" }, { 1, "LEER" }, { 5, "FURY_ATTACK" }, { 9, "AERIAL_ACE" },
@@ -613,6 +637,12 @@ return {
       { 25, "COUNTER" }, { 29, "BULK_UP" }, { 33, "THUNDERPUNCH" }, { 37, "ICE_PUNCH" },
       { 41, "FIRE_PUNCH" }, { 45, "CLOSE_COMBAT" }, { 50, "DYNAMICPUNCH" },
     },
+    LICKITUNG = {
+      { 1, "LICK" }, { 1, "TACKLE" }, { 5, "SUPERSONIC" }, { 9, "DEFENSE_CURL" },
+      { 13, "KNOCK_OFF" }, { 17, "ROLLOUT" }, { 21, "STOMP" }, { 25, "DISABLE" },
+      { 29, "BODY_SLAM" }, { 33, "AMNESIA" }, { 37, "SCREECH" }, { 41, "TOXIC" },
+      { 45, "POWER_WHIP" }, { 49, "REST" }, { 53, "SLEEP_TALK" },
+    },
     KOFFING = {
       { 1, "TACKLE" }, { 1, "SMOKESCREEN" }, { 4, "ACID" }, { 8, "HAZE" },
       { 12, "VENOSHOCK" }, { 16, "TOXIC" }, { 18, "SCREECH" }, { 20, "GYRO_BALL" },
@@ -625,11 +655,31 @@ return {
       { 26, "SLUDGE_BOMB" }, { 30, "WILL_O_WISP" }, { 34, "DESTINY_BOND" }, { 38, "PAIN_SPLIT" },
       { 42, "FLAMETHROWER" }, { 50, "EXPLOSION" },
     },
+    RHYHORN = {
+      { 1, "TACKLE" }, { 1, "MUD_SLAP" }, { 1, "LEER" }, { 4, "HORN_ATTACK" },
+      { 8, "ROCK_THROW" }, { 12, "SCARY_FACE" }, { 16, "BULLDOZE" }, { 20, "ROCK_SLIDE" },
+      { 24, "TAKE_DOWN" }, { 28, "DIG" }, { 32, "ROCK_BLAST" }, { 36, "POISON_JAB" },
+      { 40, "CRUNCH" }, { 45, "EARTHQUAKE" }, { 50, "STONE_EDGE" }, { 55, "MEGAHORN" },
+      { 60, "DOUBLE_EDGE" },
+    },
+    RHYDON = {
+      { 1, "IRON_HEAD" }, { 1, "TACKLE" }, { 1, "MUD_SLAP" }, { 1, "LEER" },
+      { 4, "HORN_ATTACK" }, { 8, "ROCK_THROW" }, { 12, "SCARY_FACE" }, { 16, "BULLDOZE" },
+      { 20, "ROCK_SLIDE" }, { 24, "TAKE_DOWN" }, { 28, "DIG" }, { 32, "ROCK_BLAST" },
+      { 36, "POISON_JAB" }, { 40, "CRUNCH" }, { 45, "EARTHQUAKE" }, { 50, "STONE_EDGE" },
+      { 55, "MEGAHORN" }, { 60, "DOUBLE_EDGE" },
+    },
     CHANSEY = {
       { 1, "TACKLE" }, { 1, "DEFENSE_CURL" }, { 4, "GROWL" }, { 8, "SWEET_KISS" },
       { 12, "ROLLOUT" }, { 16, "DISARM_VOICE" }, { 20, "SING" }, { 24, "LIGHT_SCREEN" },
       { 28, "SWIFT" }, { 32, "HEAL_BELL" }, { 36, "TRI_ATTACK" }, { 40, "THUNDER_WAVE" },
       { 44, "HYPER_VOICE" }, { 48, "TOXIC" }, { 52, "SOFTBOILED" },
+    },
+    TANGELA = {
+      { 1, "WRAP" }, { 4, "SLEEP_POWDER" }, { 7, "VINE_WHIP" }, { 10, "ABSORB" },
+      { 14, "POISONPOWDER" }, { 17, "MEGA_DRAIN" }, { 20, "KNOCK_OFF" }, { 24, "ANCIENTPOWER" },
+      { 28, "STUN_SPORE" }, { 32, "GIGA_DRAIN" }, { 36, "LEECH_SEED" }, { 40, "ENERGY_BALL" },
+      { 44, "SLUDGE_BOMB" }, { 48, "POWER_WHIP" }, { 52, "SYNTHESIS" },
     },
     KANGASKHAN = {
       { 1, "TACKLE" }, { 1, "LEER" }, { 4, "GROWL" }, { 8, "BITE" },
@@ -690,6 +740,19 @@ return {
       { 12, "ICY_WIND" }, { 16, "PSYBEAM" }, { 20, "DRAINING_KISS" }, { 24, "ICE_PUNCH" },
       { 28, "AURORA_BEAM" }, { 32, "MEAN_LOOK" }, { 36, "PSYCHIC_M" }, { 40, "NASTY_PLOT" },
       { 44, "ICE_BEAM" }, { 48, "FOCUS_BLAST" },
+    },
+    ELECTABUZZ = {
+      { 1, "QUICK_ATTACK" }, { 1, "LEER" }, { 4, "THUNDERSHOCK" }, { 8, "LOW_KICK" },
+      { 11, "SPARK" }, { 15, "KARATE_CHOP" }, { 19, "THUNDER_WAVE" }, { 22, "LIGHT_SCREEN" },
+      { 26, "THUNDERPUNCH" }, { 30, "SCREECH" }, { 33, "BULK_UP" }, { 36, "ICE_PUNCH" },
+      { 40, "THUNDERBOLT" }, { 43, "WILD_CHARGE" }, { 46, "CROSS_CHOP" }, { 50, "FIRE_PUNCH" },
+      { 55, "THUNDER" },
+    },
+    MAGMAR = {
+      { 1, "LEER" }, { 1, "EMBER" }, { 4, "SMOKESCREEN" }, { 8, "VACUUM_WAVE" },
+      { 12, "FIRE_SPIN" }, { 15, "CONFUSE_RAY" }, { 19, "SWIFT" }, { 22, "LAVA_PLUME" },
+      { 26, "SUNNY_DAY" }, { 30, "AURA_SPHERE" }, { 34, "FLAMETHROWER" }, { 38, "WILL_O_WISP" },
+      { 42, "THUNDERBOLT" }, { 46, "FIRE_BLAST" }, { 50, "FOCUS_BLAST" },
     },
     PINSIR = {
       { 1, "FOCUS_ENERGY" }, { 1, "FURY_ATTACK" }, { 4, "BUG_BITE" }, { 8, "SEISMIC_TOSS" },
@@ -851,6 +914,7 @@ return {
     EXEGGUTOR = { "STOMP" },
     HITMONLEE = { "DOUBLE_KICK" },
     HITMONCHAN = { "MACH_PUNCH" },
+    RHYDON = { "IRON_HEAD" },
     GYARADOS = { "BITE", "AQUA_JET" },
     DRAGONITE = { "WING_ATTACK", "FIRE_PUNCH" },
   },
