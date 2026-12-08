@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern effort values (EVs) for the original Pokemon Crystal: 252 a stat and 510 in all, in place of Crystal's stat experience, with Special Attack and Special Defense trained apart.
 
-**In progress.** The plan is [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests). This first one puts EVs in the stats formula and converts the Pokemon you already have. What a defeated Pokemon gives, the vitamins, Zinc, the stats screen and a way to clear EVs come next; until then your Pokemon keep the EVs they were converted to and gain none.
+**In progress.** The plan is [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests). EVs are in the stats formula, the Pokemon you already have are converted, and a defeated Pokemon gives its EVs. The vitamins, Zinc, the stats screen and a way to clear EVs come next.
 
 ## What changes, said plainly
 
@@ -12,6 +12,15 @@ Modern effort values (EVs) for the original Pokemon Crystal: 252 a stat and 510 
 - **There is a total.** Crystal lets a Pokemon max all its stats; here it maxes two, with 6 left over. A Pokemon trained everywhere is weaker than Crystal's; one trained on purpose is as strong as ever where it matters.
 - **Special Attack and Special Defense are trained apart.** Crystal's one Special DV still feeds both.
 - **DVs are not touched**: shininess, gender, Hidden Power and Unown's letter stay Crystal's.
+
+## Gaining EVs
+
+- **A defeated Pokemon gives 1 to 3 EVs** in the stats its species is known for, the later games' own yields (Geodude 1 Defense, Pikachu 2 Speed, Snorlax 2 HP, Tyranitar 3 Attack), not its whole base stats as Crystal's stat experience did.
+- **Every Pokemon that took part gets the whole yield**, and so does every Pokemon holding an Exp. Share: nothing is divided or halved. A Pokemon that took part and holds an Exp. Share is paid once.
+- **Pokerus doubles it.**
+- **252 a stat, 510 in all**: once a Pokemon is there, battles give it nothing more.
+- **Stats grow when the battle ends**, not only on a level-up, so a level 100 Pokemon keeps training. Its current HP rise by what its maximum rose.
+- Link battles and the Battle Tower give no EVs, as they give no experience in Crystal.
 
 ## A game already started
 
@@ -36,11 +45,12 @@ Crystal's link sends five stat experience words, with one Special. A Pokemon tha
       local spread = e.get(mon)             -- { hp, attack, defense, speed, specialAttack, specialDefense }, a copy
       e.set(mon, spread, { "attack", "speed" })  -- made legal, stats worked out again
       local legal = e.legal(spread, { "specialAttack", "speed" })  -- cut to 252 a stat and 510 in all
+      local y = e.yield("GEODUDE")          -- what a species gives: { defense = 1, the rest 0 }
     end
 
 `legal` keeps the stats listed in its second argument before the rest, then HP, Attack, Defense, Speed, Special Attack, Special Defense. `get` converts a Pokemon still on Crystal's stat experience first. A Pokemon's EVs are its `statExp` table with those six keys and no `special`: a table with `special` is Crystal's stat experience and keeps Crystal's formula, so a mod can give an enemy EVs by setting the six keys.
 
-The mod wraps three engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Protocol.packMon2` (what leaves for a link battle or a trade) and nothing else yet. The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
+The mod wraps four engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Mon.gainStatExp` and `Battle:awardExperience` (what a defeated Pokemon gives, once per defeated Pokemon), and `Protocol.packMon2` (what leaves for a link battle or a trade). A mod that pays experience through the `battle.exp_award` hook pays EVs the same way. The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
 
 ## Installing
 
