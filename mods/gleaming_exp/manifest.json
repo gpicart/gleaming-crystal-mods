@@ -15,6 +15,6 @@
   "dependencies": [],
   "optional_dependencies": [],
   "conflicts": [],
-  "permissions": [],
-  "description": "How fast your team grows in Pokemon Crystal: an experience rate of 100%, 75%, 50% or 25%, and an Exp. Share for the whole party (the rest get half, or a quarter). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "permissions": ["engine_internals"],
+  "description": "How fast your team grows in Pokemon Crystal: an experience rate of 100%, 75%, 50% or 25%, an Exp. Share for the whole party (the rest get half, or a quarter), and a level cap at the next leader's strongest Pokemon. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }
