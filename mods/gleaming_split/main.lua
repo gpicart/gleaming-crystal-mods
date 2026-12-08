@@ -7,6 +7,8 @@ return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Categories = require(src .. "Categories")
   local Damage = require(src .. "Damage")
+  local Counter = require(src .. "Counter")
+  local Patch = require(src .. "Patch")
 
   -- SPLIT: on by default, read on every damage call.
   mod.options:define({
@@ -18,6 +20,10 @@ return function(mod)
   -- opts with the move's category already in place.
   local PRIORITY = 1000
   mod.hooks:wrap("battle.damage", Damage.hook(Categories, enabled), PRIORITY)
+
+  -- Counter and Mirror Coat: no hook reaches them (src/Counter.lua).
+  Counter.install(Patch, require("src.battle.gen2.Battle"), require("src.battle.gen2.Damage"),
+    Categories, enabled)
 
   local exports = mod.exports or {}
   mod.exports = exports

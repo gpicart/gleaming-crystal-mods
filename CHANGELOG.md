@@ -5,3 +5,4 @@ What the player notices, per release. All the mods in this repository share one 
 ## Unreleased
 
 - Gleaming Split: damage follows each move's own category. Which Attack and Defense a move uses, its stat stages, burn, Reflect and Light Screen, Thick Club and Light Ball now go by the move (Crunch uses Attack, Shadow Ball Special Attack). The SPLIT option (on by default) turns it off without a restart.
+- Gleaming Split: Counter answers physical moves and Mirror Coat special moves by the move's category: Counter now returns a Crunch, Mirror Coat a Shadow Ball.

@@ -4,7 +4,7 @@ A standalone mod for the ORIGINAL Pokemon Crystal on gen1recomp: every move is
 physical or special by itself (the Gen 4 rule), not by its type. First of a
 family of small mods that bring Gleaming Crystal's features to vanilla Crystal.
 
-Status: approved; PR 1 merged, PR 2 (damage) coded.
+Status: approved; PRs 1 and 2 merged, PR 3 (Counter, Mirror Coat) coded.
 
 ## Why another split mod
 
@@ -181,3 +181,13 @@ Water. That is the split working, not a bug. Learnsets are a later mod.
   Light Ball doubles both). The hook sits at priority 1000 (outermost).
 - PR 2: tests drive gen1recomp's own `Hooks` and gen2 `Damage.calc` with a
   stand-in battle (`tests/FakeMod.lua`); the in-game check is PR 6's driver.
+- PR 3: the seam exists. `Battle.dealDamage` is wrapped to record the
+  hit's `kind` by category. Crystal's Counter rule (`MoveRules.lua`, which
+  wraps `Battle.useMove` when the engine loads) asks `Damage.isPhysical`
+  with the last move's type only; an outer `Battle.useMove` wrapper swaps
+  `Damage.isPhysical` for one call (the first that asks about that type),
+  only for Counter/Mirror Coat after a move whose category differs, and
+  always puts it back (also on error). A small `src/Patch.lua` checks each
+  target and refuses a second identical wrapper. The test runs on the
+  engine's real gen2 `Battle` in the fixture shape of the engine's own
+  `gen2_crystal_move_rules_test.lua`.
