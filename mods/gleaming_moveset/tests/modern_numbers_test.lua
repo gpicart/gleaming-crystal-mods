@@ -12,7 +12,7 @@ package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
 local T = require("tests.modkit")
 local Json = require("src.link.Json")
 local Mon = require("src.battle.gen2.Mon")
-local Modern = require("mods.gleaming_moveset.src.Modern")
+local Modern = require("mods.gleaming_moveset.src.ModernNumbers")
 
 local MOD = "mods/gleaming_moveset"
 local SPLIT = "mods/gleaming_moveset/tests/fixtures/gleaming_split"
@@ -159,4 +159,4 @@ do
   T.check(not Modern.new(nil).apply("GLEAMING"), "no data, nothing done")
 end
 
-T.finish("gleaming_moveset modern")
+T.finish("gleaming_moveset modern numbers")

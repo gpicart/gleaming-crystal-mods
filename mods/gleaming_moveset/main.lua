@@ -6,14 +6,14 @@
 --     index above Crystal's 251; saves keep it by its string id), its
 --     category to Gleaming Split, and an animation into `battle_anims`;
 --   * MOVESETS picks the lists and the numbers of Crystal's own moves
---     (src/Modern.lua), in the game's data, when the game is ready
+--     (src/ModernNumbers.lua), in the game's data, when the game is ready
 --     and again whenever the option is changed (no restart).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Moves = require(src .. "Moves")
   local Lists = require(src .. "Lists")
   local Movesets = require(src .. "Movesets")
-  local Modern = require(src .. "Modern")
+  local Modern = require(src .. "ModernNumbers")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
