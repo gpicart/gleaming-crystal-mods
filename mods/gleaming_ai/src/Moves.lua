@@ -13,7 +13,7 @@ local Works = require(BASE .. ".Works")
 
 local Moves = {}
 
--- Inside the chain: the later layers (PRs 3 and 4) wrap above this one.
+-- Outside PR 3's hooks (src/Choices.lua, priority 50): this one runs first.
 Moves.PRIORITY = 100
 
 -- What the last battles did, for the tests and the simulator.

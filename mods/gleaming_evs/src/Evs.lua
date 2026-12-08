@@ -143,6 +143,25 @@ function Evs.toStatExp(evs)
     special = math.max(f.specialAttack, f.specialDefense) }
 end
 
+-- Adds a yield (src/Yields.lua) to a table of EVs in place, `times` over
+-- (2 with Pokerus), each stat stopped at 252 and the whole at 510: the stats
+-- are taken in Evs.ORDER, so when 510 is reached mid-yield the earlier stats
+-- get their part first.  Returns what each stat actually gained (six keys).
+function Evs.add(evs, yield, times)
+  times = math.max(1, math.floor(tonumber(times) or 1))
+  local left = Evs.TOTAL - Evs.total(evs)
+  local gains = {}
+  for _, key in ipairs(Evs.ORDER) do
+    local have = clampStat(evs[key])
+    local want = math.max(0, int(yield and yield[key])) * times
+    local gain = math.max(0, math.min(want, Evs.MAX - have, left))
+    evs[key] = have + gain
+    left = left - gain
+    gains[key] = gain
+  end
+  return gains
+end
+
 function Evs.copy(evs)
   local out = {}
   for _, key in ipairs(Evs.ORDER) do out[key] = clampStat(evs and evs[key]) end

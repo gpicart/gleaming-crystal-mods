@@ -29,6 +29,7 @@ local Mon = require("src.battle.gen2.Mon")
 local Battle = require("src.battle.gen2.Battle")
 local Damage = require("src.battle.gen2.Damage")
 local EngineAi = require("src.battle.gen2.Ai")
+local Effects = require("src.battle.gen2.Effects")
 local Trainers = require("src.world.gen2.Trainers")
 
 -- The player's stock team by the trainer's top level.
@@ -123,9 +124,37 @@ return function(game)
     if r and inTry then acted = { kind = "switch" } end
     return r
   end
+  -- A free choice that never reached Crystal's scoring is recorded too: a
+  -- class with no AI flags picks at random among every usable move (all
+  -- tied), and a move a mod's hook returned on its own is the only one
+  -- (gleaming_ai's knock-out, PR 3).  A locked move (a charge, a rampage,
+  -- Encore, Bide, a recharge) is no choice.
+  local vanillaEnemyMove, vanillaRan = Battle.vanillaEnemyMove, false
+  Battle.vanillaEnemyMove = function(self)
+    vanillaRan = true
+    return vanillaEnemyMove(self)
+  end
+  local function lockedNow(self)
+    local state = self:volatile(self.enemy)
+    return state.chargeMove ~= nil or state.recharge ~= nil or state.bideTurns ~= nil
+      or (self.forcedMove and self:forcedMove(self.enemy) ~= nil)
+  end
   Battle.enemyMove = function(self)
+    local locked = lockedNow(self)
+    local usable = {}
+    for _, m in ipairs(self:usableMoves(self.enemy)) do usable[#usable + 1] = m.id end
+    vanillaRan = false
     local id = enemyMove(self)
     chosenMove = id
+    if not last and not locked and id then
+      local scores = {}
+      if vanillaRan then
+        for i in ipairs(usable) do scores[i] = 0 end
+        last = { id = id, scores = scores, moves = usable, flags = 0 }
+      else
+        last = { id = id, scores = { 0 }, moves = { id }, flags = "hook" }
+      end
+    end
     return id
   end
   -- Crystal's own handicap: a trainer's status and stat-down moves miss a
@@ -212,6 +241,10 @@ return function(game)
     -- Dream Eater misses an awake target; Future Sight lands two turns on.
     if def.effect == "EFFECT_DREAM_EATER" and defender.status ~= "sleep" then return 0 end
     if def.effect == "EFFECT_FUTURE_SIGHT" then return 0 end
+    -- A move that charges first (Dig, Fly, Sky Attack...) hits next turn.
+    if Effects.CHARGE[def.effect] and not (def.effect == "EFFECT_SOLARBEAM" and b.weather == "sun") then
+      return 0
+    end
     local aTypes, dTypes = b:battlerTypes(attacker), b:battlerTypes(defender)
     if Damage.typeMultiplier(def.type, dTypes, chart.matchups) == 0 then return 0 end
     local aSide = attacker == b.player and "player" or "enemy"
@@ -388,6 +421,19 @@ return function(game)
         say("stats %s: %d switches because nothing worked; moves set aside: %s", level,
           stats.stuckSwitches or 0, #parts > 0 and table.concat(parts, ", ") or "none")
         stats.stuckSwitches, stats.dismissed = 0, {}
+        if stats.notNow then
+          local nn = {}
+          for reason, n in pairs(stats.notNow) do nn[#nn + 1] = reason .. " " .. n end
+          table.sort(nn)
+          local held = {}
+          for reason, n in pairs(stats.held or {}) do held[#held + 1] = reason .. " " .. n end
+          table.sort(held)
+          say("stats %s: %d knock-outs taken first; not for now: %s; switches held: %s", level,
+            stats.finished or 0, #nn > 0 and table.concat(nn, ", ") or "none",
+            #held > 0 and table.concat(held, ", ") or "none")
+          stats.finished, stats.notNow = 0, {}
+          for k in pairs(stats.held or {}) do stats.held[k] = 0 end
+        end
       end
     end
   end
