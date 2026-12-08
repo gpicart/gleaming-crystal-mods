@@ -215,8 +215,18 @@ return function(game)
         U.wait(15)
       end
       ok(seen(n, "Try again?"), "lost to Falkner: \"Try again?\"")
-      U.wait(20)
+      U.wait(60)
       shot("comforts-debug-4-retry.png")
+      tapWait("a", 30)  -- YES
+      tapWait("a", 30)
+      for _ = 1, 40 do
+        if top() == nil and not game.world.battleActive then break end
+        tapWait("b", 10)
+      end
+      U.wait(60)
+      ok(game.phase == "play" and game.world and game.world.map and top() == nil,
+        "YES puts the game back on the map (%s)", tostring(game.world and game.world.map and game.world.map.id))
+      shot("comforts-debug-5-back.png")
     end
   else
     print("[comforts-debug] (RETRY BOSSES not in this build: boss loss not checked)")
