@@ -2,7 +2,7 @@
 
 What the player notices, per release. All the mods in this repository share one version number; each line names its mod.
 
-## 1.0.0 (not released yet)
+## 1.0.0 (2026-12-08)
 
 The first release: Gleaming Split.
 
