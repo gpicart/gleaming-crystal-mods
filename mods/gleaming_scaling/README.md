@@ -1,0 +1,42 @@
+# Gleaming Scaling
+
+A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+
+Level scaling for the original Pokemon Crystal: the leaders', the rival's and, if you want, every trainer's Pokemon rise to your team's level, so the game keeps up with you whatever order you play it in.
+
+**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_scaling, 4 pull requests). This first one raises trainers' levels; evolving on the way, wild Pokemon and trainers' items come next.
+
+## What it changes
+
+- **Your level.** The mean of the three highest levels in your party (eggs left out, fainted Pokemon counted). With SCALE FROM PARTY+BOX, your boxes count too.
+- **LEVEL SCALING BOSSES** (the default): a boss's team goes up so that its strongest Pokemon is two levels above yours. Bosses are the Johto and Kanto leaders, the Elite Four, the Champion, Red, your rival and Team Rocket's executives.
+- **LEVEL SCALING ALL**: and every other trainer's team goes up so that its strongest Pokemon is five levels below yours.
+- **LEVEL SCALING OFF**: Crystal's levels.
+- Every Pokemon of a team goes up by the same amount, never above 100, and never down: a team already strong enough stays as Crystal has it.
+- A Pokemon the game gave its own moves keeps them; any other learns the moves of its new level, as Crystal builds a trainer's team.
+- Your rival's first battle, in Cherrygrove, keeps Crystal's levels. The Battle Tower is left alone.
+- Nothing is stored: each team is worked out when the battle starts, so a changed option counts from the next battle, with no restart.
+
+## For other mods
+
+    local scaling = mod.find("gleaming_scaling")
+    if scaling then
+      local level = scaling.exports.reference()  -- the player's level, as the options read it
+      local mode = scaling.exports.mode()        -- "off", "bosses" or "all"
+    end
+
+A raised Pokemon carries `gleamingRaisedFrom`, the level Crystal gave it. The mod wraps `trainer.party` at the default priority.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_scaling-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+
+## Compatibility
+
+- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Works alone. Beside Gleaming Moveset, a raised Pokemon learns Gleaming's lists when MOVESETS says so.
+- Other mods that rebuild trainers' teams through `trainer.party`: the one further in runs first; this mod raises whatever team it hands back.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
