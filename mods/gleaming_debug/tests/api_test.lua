@@ -95,15 +95,16 @@ api.addRow({ order = 99, label = "Broken", action = function() error("oops") end
 items[4].onSelect(game)
 local root = top()
 check(root and root.rows, "the root page is up")
-check(labels(root) == "Warp to map,Party,Tools,Items,Money,Badges,Heal party,Mods,Broken",
+check(labels(root) == "Warp to map,Party,Tools,Items,Money,Badges,Battle,Switches,Heal party,Mods,Broken",
   "the root's rows in order (%s)", labels(root))
 check(root.rows[1].value == "NEW BARK TOWN", "the warp shows where the player is (%s)", tostring(root.rows[1].value))
 check(root.rows[3].value == "2 mons", "another mod's value")
-check(root.rows[7].value == "2 Pok\xc3\xa9mon", "the heal counts the party (%s)", tostring(root.rows[7].value))
-check(root.rows[8].value == "2 installed", "the Mods row counts the other mods (%s)", tostring(root.rows[8].value))
+check(root.rows[9].value == "2 Pok\xc3\xa9mon", "the heal counts the party (%s)", tostring(root.rows[9].value))
+check(root.rows[10].value == "2 installed", "the Mods row counts the other mods (%s)", tostring(root.rows[10].value))
+check(root.rows[8].value == "0 on", "no switch is on at the start (%s)", tostring(root.rows[8].value))
 
 -- The heal: the backup first, then the party.
-root.index = 7
+root.index = 9
 press("a")
 check(healed == 1 and party[2].hp == 20, "Heal party heals")
 check(files["saves/crystal/slot1.lua.pre-debug"] == "return {}", "the first change backed the save up")
@@ -114,7 +115,7 @@ press("a")
 check(touched == "done", "a later touch does not copy again (%s)", tostring(touched))
 check(files["saves/crystal/slot1.lua.pre-debug"] == "return {}", "the backup stays the first one")
 check(root.note == "party opened", "ctx.say writes the footer")
-root.index = 9
+root.index = 11
 press("a")
 check(root.note and root.note:find("Failed", 1, true), "a failing row says so, the menu stays (%s)",
   tostring(root.note))
@@ -144,7 +145,7 @@ Warp.landingFor = landingFor
 -- The Mods page: a tab per mod with something to show.
 items[4].onSelect(game)
 root = top()
-root.index = 8
+root.index = 10
 press("a")
 local mods = top()
 check(mods.title == "Mods" and #mods.tabs == 1 and mods.tabs[1] == "Split", "one tab: Split (%s)",
@@ -185,7 +186,7 @@ press("up")
 press("a")
 check(value == 6 and top() == root and root.note == "set", "onSet gets the value and the page under it")
 local ok, why = api.battle({ wild = { species = "PIKACHU", level = 5 } })
-check(ok == nil and type(why) == "string", "battle answers why it cannot yet")
+check(ok == nil and type(why) == "string", "battle answers why it cannot fight here (%s)", tostring(why))
 
 -- Without an open menu, list and number say why.
 Debug.game = nil
