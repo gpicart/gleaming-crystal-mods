@@ -25,7 +25,7 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   | Mirror Shot | Steel | special | 65 | 85 | 10 | 30% accuracy down |
   | Psycho Cut | Psychic | physical | 70 | 100 | 20 | high critical ratio, as Slash |
   | Vacuum Wave | Fighting | special | 40 | 100 | 30 | goes first, as Mach Punch |
-  | Triple Axel | Ice | physical | 20 | 90 | 10 | Triple Kick's rule: one to three kicks, each harder (20, 40, 60) |
+  | Triple Axel | Ice | physical | 20 | 90 | 10 | three kicks, each harder (20, 40, 60); every kick rolls its own accuracy and the move stops at the first miss |
   | Phantom Force | Ghost | physical | 90 | 100 | 10 | vanishes on the first turn, strikes on the second; nothing reaches it in between, not even Gust or Thunder |
 
 - **Moves with a small rule each** (from the later games; each plays a Crystal move's animation until it has its own):

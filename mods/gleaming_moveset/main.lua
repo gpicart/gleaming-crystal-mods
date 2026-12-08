@@ -86,6 +86,7 @@ return function(mod)
   -- table is part of the game's data, so it is filled when the game is
   -- ready, whatever MOVESETS says (the moves exist either way).
   Rules.installChargeLines(Patch, require("src.battle.gen2.Effects"), mod.content.rom_text, Moves)
+  Rules.installEveryKick(Patch, require("src.battle.gen2.Battle"), Moves)
   -- The small rules (src/SmallRules.lua): the damage and accuracy hooks
   -- sit inside the split's (priority 1000), so they see the move's category
   -- already in place; the AI layers are new ids in `ai_classes`.

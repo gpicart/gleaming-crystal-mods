@@ -14,6 +14,14 @@
 --     reaches the line, so the engine's Effects.chargeText is wrapped
 --     (permission engine_internals); every other move gets the engine's own
 --     answer, untouched.
+--
+--   * Every kick rolls its own accuracy (a record's `everyKickRolls`): on
+--     Triple Kick's effect Crystal rolls once and then picks one to three
+--     kicks at random.  Gleaming's Triple Axel kicks three times, each kick
+--     after the first rolling the move's accuracy again, and stops at the
+--     first miss (20, 40, 60).  No hook reaches the kick count or the loop,
+--     so Battle.useMove, hitOnce and hitTimesText are wrapped for those
+--     moves only; the kicks still go through the engine's own hit.
 local Rules = {}
 
 -- The ROM-text label of a move's first-turn line.
@@ -63,6 +71,65 @@ function Rules.installChargeLines(Patch, Effects, romText, Moves)
     charge.text = saved
     if not ok then error(text, 0) end
     return text
+  end)
+  return count
+end
+
+-- The kicks: three, the first through the engine's own accuracy check and
+-- each later one through a roll of its own.  Answers the number of moves.
+function Rules.installEveryKick(Patch, Battle, Moves)
+  local ids, count = {}, 0
+  for _, id in ipairs(Moves.ORDER) do
+    if Moves.LIST[id].everyKickRolls then ids[id], count = true, count + 1 end
+  end
+  if count == 0 then return 0 end
+  local TAG = "gleaming_moveset:everyKick"
+
+  -- The run of one use: the count of kicks Crystal would roll is three.
+  Patch.wrap(Battle, "useMove", TAG, function(original, self, attacker, defender, moveId, ...)
+    if not ids[moveId] then return original(self, attacker, defender, moveId, ...) end
+    local outer, random = self.kickRun, self.random
+    local run = { kicks = 0, landed = 0, counted = false }
+    self.kickRun = run
+    self.random = function(n)
+      -- Triple Kick's count is the one roll out of three before any kick.
+      if n == 3 and not run.counted and run.kicks == 0 then
+        run.counted = true
+        return 2
+      end
+      if random then return random(n) end
+      if rawget(_G, "love") and love.math and love.math.random then return love.math.random(n) - 1 end
+      return math.random(n) - 1
+    end
+    local results = { pcall(original, self, attacker, defender, moveId, ...) }
+    self.random, self.kickRun = random, outer
+    if not results[1] then error(results[2], 0) end
+    return unpack(results, 2, table.maxn(results))
+  end)
+
+  -- Each kick after the first rolls the move's accuracy; after a miss the
+  -- rest do nothing.
+  Patch.wrap(Battle, "hitOnce", TAG, function(original, self, attacker, defender, def, opts)
+    local run = self.kickRun
+    if not (run and def and ids[(opts and opts.moveId) or def.id]) then
+      return original(self, attacker, defender, def, opts)
+    end
+    run.kicks = run.kicks + 1
+    if run.stopped or (run.kicks > 1 and not self:accuracyRoll(def, attacker, defender)) then
+      run.stopped = true
+      return 0, run.info
+    end
+    local amount, info = original(self, attacker, defender, def, opts)
+    if not (info and info.effectiveness == 0) then run.landed = run.landed + 1 end
+    run.info = info
+    return amount, info
+  end)
+
+  -- "Hit 2 times!" counts the kicks that landed, not the ones skipped.
+  Patch.wrap(Battle, "hitTimesText", TAG, function(original, self, attacker, landed)
+    local run = self.kickRun
+    if run and run.kicks > 0 then landed = run.landed end
+    return original(self, attacker, landed)
   end)
   return count
 end
