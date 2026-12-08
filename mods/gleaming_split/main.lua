@@ -8,6 +8,7 @@ return function(mod)
   local Categories = require(src .. "Categories")
   local Damage = require(src .. "Damage")
   local Counter = require(src .. "Counter")
+  local Ai = require(src .. "Ai")
   local Patch = require(src .. "Patch")
 
   -- SPLIT: on by default, read on every damage call.
@@ -24,6 +25,8 @@ return function(mod)
   -- Counter and Mirror Coat: no hook reaches them (src/Counter.lua).
   Counter.install(Patch, require("src.battle.gen2.Battle"), require("src.battle.gen2.Damage"),
     Categories, enabled)
+  -- What the trainer AI reads about the player's moves (src/Ai.lua).
+  Ai.install(Patch, require("src.battle.gen2.Battle"), Categories, enabled)
 
   local exports = mod.exports or {}
   mod.exports = exports

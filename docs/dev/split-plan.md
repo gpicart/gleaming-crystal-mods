@@ -4,7 +4,7 @@ A standalone mod for the ORIGINAL Pokemon Crystal on gen1recomp: every move is
 physical or special by itself (the Gen 4 rule), not by its type. First of a
 family of small mods that bring Gleaming Crystal's features to vanilla Crystal.
 
-Status: approved; PRs 1 and 2 merged, PR 3 (Counter, Mirror Coat) coded.
+Status: approved; PRs 1 and 2 merged, PR 3 (Counter, Mirror Coat) and PR 4 (AI) coded.
 
 ## Why another split mod
 
@@ -191,3 +191,9 @@ Water. That is the split working, not a bug. Learnsets are a later mod.
   target and refuses a second identical wrapper. The test runs on the
   engine's real gen2 `Battle` in the fixture shape of the engine's own
   `gen2_crystal_move_rules_test.lua`.
+- PR 4: `Battle:smartAiState` is wrapped; `playerPhysicalMoves`,
+  `playerSpecialMoves` and `playerLastMoveSpecial` are counted again by
+  category. `playerSpecialType` (asks about the player's TYPES, for Curse
+  and Special Defense boosts) is left as Crystal's. The test runs the
+  engine's real `smartAiState` and its `AI_Smart` Counter / Mirror Coat
+  handlers.
