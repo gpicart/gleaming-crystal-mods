@@ -42,6 +42,23 @@ local function crystalData()
   end
   move("TAKE_DOWN", crystalMoves.TAKE_DOWN, "NORMAL", 90, "EFFECT_RECOIL_HIT")
   move("WATERFALL", crystalMoves.WATERFALL, "WATER", 80, "EFFECT_NORMAL_HIT")
+  -- One Crystal move per effect the new moves use (the registry knows an
+  -- effect from the moves that carry it), and Crystal's types and its table
+  -- of high critical moves, as the import writes them.
+  local stand = { EFFECT_DEFENSE_DOWN_HIT = "CRUNCH", EFFECT_BURN_HIT = "FLAMETHROWER",
+    EFFECT_SPEED_DOWN_HIT = "ICY_WIND", EFFECT_POISON_HIT = "SLUDGE_BOMB",
+    EFFECT_PARALYZE_HIT = "THUNDERBOLT", EFFECT_PRIORITY_HIT = "QUICK_ATTACK",
+    EFFECT_DOUBLE_HIT = "DOUBLE_KICK",
+    EFFECT_CONFUSE_HIT = "PSYBEAM", EFFECT_ACCURACY_DOWN_HIT = "OCTAZOOKA",
+    EFFECT_TRIPLE_KICK = "TRIPLE_KICK", EFFECT_FLY = "FLY" }
+  for effect, id in pairs(stand) do
+    if not data.moves[id] then move(id, crystalMoves[id] or 0, "NORMAL", 50, effect) end
+  end
+  data.type_chart.types = data.type_chart.types or {}
+  for id in pairs(crystalTypes) do
+    data.type_chart.types[id] = data.type_chart.types[id] or { name = id }
+  end
+  data.type_chart.battleRules = { highCriticalMoves = { SLASH = true, KARATE_CHOP = true } }
   local levels = {
     { 1, "SCRATCH" }, { 1, "LEER" }, { 1, "RAGE" }, { 1, "WATER_GUN" }, { 7, "RAGE" },
     { 13, "WATER_GUN" }, { 21, "BITE" }, { 28, "SCARY_FACE" }, { 38, "SLASH" },
