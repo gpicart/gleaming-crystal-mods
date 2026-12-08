@@ -40,7 +40,7 @@ return function(game)
     love.event.quit(1)
     return
   end
-  local Difficulty, Legal = difficulty.Difficulty, difficulty.Legal
+  local Difficulty, Legal, Teams = difficulty.Difficulty, difficulty.Legal, difficulty.Teams
   local installed = {}
   for id, entry in pairs(loader.mods or {}) do
     if type(entry) == "table" and entry.state == "loaded" then installed[#installed + 1] = id end
@@ -70,7 +70,7 @@ return function(game)
     out:write(table.concat(t, "\t"), "\n")
   end
   row({ "difficulty", "badges", "class", "member", "slot", "species", "level", "item", "moves", "evs", "evTotal",
-    "dvs", "stats", "illegal", "evProblem" })
+    "dvs", "stats", "illegal", "evProblem", "written", "overCap" })
 
   local fixedBadges = tonumber(os.getenv("BOSS_BADGES") or "")
   -- BOSS_ORDINARY=1: the ordinary trainers instead (gleaming_difficulty PR 2).
@@ -102,7 +102,9 @@ return function(game)
           if record then
             local top = 0
             for _, r in ipairs(record.roster or {}) do top = math.max(top, r.level or 0) end
-            local badges = fixedBadges or badgesFor(top)
+            -- A written team's stage (src/Teams.lua): its badges and power cap.
+            local stage = Teams and Teams.stage and Teams.stage(record.id)
+            local badges = fixedBadges or (stage and stage.badges) or badgesFor(top)
             setBadges(badges)
             local party = Trainers.party(data, record)
             party = Runtime.call("trainer.party", function(_, _, p) return p end, classId, record.id, party) or party
@@ -129,7 +131,15 @@ return function(game)
               if problem then evProblems = evProblems + 1 end
               illegal = illegal + #bad
               -- A hand-written row (src/Teams.lua) must be legal: Crystal's own teams may not be.
-              if mon.gleamingTeamRow then ownIllegal = ownIllegal + #bad end
+              -- and under its stage's power cap.
+              local over = {}
+              if mon.gleamingTeamRow and stage then
+                for _, id in ipairs(moves) do
+                  local def = data.moves[id]
+                  if def and (def.power or 0) > stage.cap then over[#over + 1] = id .. " " .. def.power end
+                end
+              end
+              if mon.gleamingTeamRow then ownIllegal = ownIllegal + #bad + #over end
               local function slash(t, keys)
                 local parts = {}
                 for i, k in ipairs(keys) do parts[i] = tostring(t[k] or "") end
@@ -139,7 +149,8 @@ return function(game)
                 table.concat(moves, ","), table.concat(evs, "/"), evTotal,
                 slash(dvs, { "attack", "defense", "speed", "special" }),
                 slash(stats, { "hp", "attack", "defense", "speed", "specialAttack", "specialDefense" }),
-                table.concat(bad, ","), problem or "" })
+                table.concat(bad, ","), problem or "", mon.gleamingTeamRow and 1 or 0,
+                table.concat(over, ",") })
             end
           end
         end
@@ -149,8 +160,8 @@ return function(game)
   end
   out:close()
   save.player.badges, save.player.kantoBadges = saved.badges, saved.kanto
-  say("%d teams, %d Pokemon, %d illegal moves (%d in written teams), %d EV problems", teams, mons, illegal,
-    ownIllegal, evProblems)
+  say("%d teams, %d Pokemon, %d illegal moves (%d illegal or over the cap in written teams), %d EV problems",
+    teams, mons, illegal, ownIllegal, evProblems)
   local pass = ok and evProblems == 0 and ownIllegal == 0
   say(pass and "PASS" or "FAIL")
   love.event.quit(pass and 0 or 1)

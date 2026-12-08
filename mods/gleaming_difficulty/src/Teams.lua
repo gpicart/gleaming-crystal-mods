@@ -13,6 +13,28 @@ function Teams.register(rows)
   Teams.WAVES[#Teams.WAVES + 1] = rows
 end
 
+-- The early bosses' stage (gpicart): the player's badges when they are met
+-- and the most power a move of their written team may have (60 until
+-- Bugsy, 65 for Whitney, 80 for Morty, free from Chuck on).  A key is a
+-- member id, or the prefix of the rival's three teams.  tools/boss_audit.lua
+-- builds these teams at these badges and fails a move over the cap.
+Teams.STAGES = {
+  FALKNER1 = { badges = 0, cap = 60 },
+  RIVAL1_2_ = { badges = 1, cap = 60 },
+  BUGSY1 = { badges = 1, cap = 60 },
+  WHITNEY1 = { badges = 2, cap = 65 },
+  RIVAL1_3_ = { badges = 3, cap = 80 },
+  MORTY1 = { badges = 3, cap = 80 },
+}
+
+function Teams.stage(memberId)
+  if type(memberId) ~= "string" then return nil end
+  for key, stage in pairs(Teams.STAGES) do
+    if memberId == key or (key:sub(-1) == "_" and memberId:sub(1, #key) == key) then return stage end
+  end
+  return nil
+end
+
 function Teams.of(memberId)
   for i = #Teams.WAVES, 1, -1 do
     local rows = Teams.WAVES[i][memberId]
@@ -49,7 +71,7 @@ function Teams.apply(memberId, party, env)
     lastLevel = level
     local species = row.species
     if mon and evolvedFrom(env.pokemon, row.species, mon.species) then species = mon.species end
-    local built = env.build(species, level, row.moves, row.item)
+    local built = not (mon and mon.isEgg) and env.build(species, level, row.moves, row.item)
     if built then
       if mon then
         built.gleamingRaisedFrom = mon.gleamingRaisedFrom

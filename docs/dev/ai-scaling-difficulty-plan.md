@@ -209,6 +209,15 @@ before it is coded**, with its win rates from the simulator.
    --ordinary` builds the 493 ordinary teams: no move outside Crystal's
    rules that Crystal's own rows do not already have.
 3. **Boss teams, wave 1**: the eight Johto leaders and the rival.
+   As coded: `src/teams/johto.lua`, 26 teams (the rival's six battles
+   after Cherrygrove, once per starter) and 113 Pokemon, reviewed by
+   gpicart. Crystal's levels and team sizes; new species only Bugsy's
+   Butterfree and Beedrill and Jasmine's Magneton and Skarmory. The early
+   bosses' badges and power cap are `Teams.STAGES`; `boss_report.sh` fails
+   on a written move over the cap. No move SHARP does not weigh (Protect,
+   Mean Look, Mind Reader). HARD, five seeds: these bosses beat the stock
+   player 107/130 (72 with Crystal's teams), the human player 83/130 (27);
+   the rival from the Goldenrod Underground on wins nearly every time.
 4. **Boss teams, wave 2**: the Elite Four, the Champion, the Rocket
    executives, the Kanto leaders and Red.
    As coded: `src/Teams.lua` (shared with wave 1) and

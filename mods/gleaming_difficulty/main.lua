@@ -21,6 +21,7 @@ return function(mod)
   local Trainers = require(src .. "Trainers")
   local Mon = require("src.battle.gen2.Mon")
   local Teams = require(src .. "Teams")
+  Teams.register(require(src .. "teams.johto"))
   Teams.register(require(src .. "teams.league"))
 
   mod.options:define({
@@ -156,6 +157,8 @@ return function(mod)
   exports.Trainers = Trainers
   -- Is a move legal for a species at a level (src/Legal.lua)?
   exports.Legal = require(src .. "Legal")
+  -- The hand-written boss teams and the early bosses' stages (src/Teams.lua).
+  exports.Teams = Teams
   -- The share of the full spread (thirds) a boss gets now.
   exports.share = function()
     return Difficulty.share(difficulty(), Difficulty.badges(game and game.save))

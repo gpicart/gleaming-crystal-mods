@@ -4,11 +4,12 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Hard and Ultra for the original Pokemon Crystal: trained bosses and a sharper trainer AI. The DIFFICULTY option picks NORMAL (the default, Crystal as it is), HARD or ULTRA.
 
-**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_difficulty, 6 pull requests). For now: the option, trained bosses, ordinary trainers, the SHARP AI and the own teams of the Elite Four, the Champion, Team Rocket's executives, the Kanto leaders and Red. The Johto leaders' and the rival's own teams and Ultra's six Pokemon come next.
+**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_difficulty, 6 pull requests). For now: the option, trained bosses, ordinary trainers, the SHARP AI and every boss's own team. Ultra's six Pokemon come next.
 
 ## What it changes
 
 - **Bosses are trained.** The Johto and Kanto leaders, the Elite Four, the Champion, Red, your rival and Team Rocket's executives bring Pokemon with EVs, as a player's are trained: 510 in all, 252 a stat at most. Each Pokemon puts them where it is strong: the side it attacks with, then Speed if it is fast or HP if it is not.
+- **The Johto leaders and your rival bring their own teams** on HARD and ULTRA (`src/teams/johto.lua`): Crystal's levels and team sizes, new moves and a held item each. The early leaders keep to the move power you can have by then (60 to Bugsy, 65 for Whitney, 80 for Morty, the rival's battles before them too), every leader keeps the Pokemon it is known for, and your rival keeps all of his. Bugsy's cocoons come evolved; Jasmine brings a Magneton and a Skarmory.
 - **Bosses bring their own teams** on HARD and ULTRA (`src/teams/`): the Elite Four, Lance, Team Rocket's executives, the Kanto leaders, Blue and Red keep Crystal's Pokemon and levels with new moves, a held item each and their own EV spread. Every move is one that Pokemon can have in Crystal; the tactics are the ones the SHARP AI plays well (sleep, paralysis, Toxic, Leech Seed, Curse, screens, healing, Haze), with no evasion, Spikes, Baton Pass or trapping, and no luck items. Bruno's Onix is a Steelix; Red's six never change. The executives met in Mahogany keep to the early gyms' move power (80).
 - **HARD** grows with your badges: a third of the training for Falkner and Bugsy, two thirds for Whitney, all of it from Morty on.
 - **ULTRA** gives all of it from the first boss.
