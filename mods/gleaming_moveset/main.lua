@@ -5,13 +5,15 @@
 --   * every new move goes into the engine's `moves` registry (a script
 --     index above Crystal's 251; saves keep it by its string id), its
 --     category to Gleaming Split, and an animation into `battle_anims`;
---   * MOVESETS picks the lists, in the game's data, when the game is ready
+--   * MOVESETS picks the lists and the numbers of Crystal's own moves
+--     (src/ModernNumbers.lua), in the game's data, when the game is ready
 --     and again whenever the option is changed (no restart).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Moves = require(src .. "Moves")
   local Lists = require(src .. "Lists")
   local Movesets = require(src .. "Movesets")
+  local Modern = require(src .. "ModernNumbers")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
@@ -75,6 +77,20 @@ return function(mod)
   mod.events:on("mod.options_changed", function(payload)
     if switcher and payload and payload.mod == "gleaming_moveset" and payload.key == "movesets" then
       switcher.apply(mode())
+    end
+  end)
+
+  -- Crystal's own moves on modern numbers (PR 4), switched with MOVESETS
+  -- like the lists: CRYSTAL gives Crystal's numbers back.
+  local modern
+  mod.events:on("game.ready", function(payload)
+    local game = payload and payload.game
+    modern = Modern.new(game and game.data)
+    modern.apply(mode())
+  end)
+  mod.events:on("mod.options_changed", function(payload)
+    if modern and payload and payload.mod == "gleaming_moveset" and payload.key == "movesets" then
+      modern.apply(mode())
     end
   end)
 
