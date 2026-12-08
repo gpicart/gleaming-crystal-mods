@@ -41,7 +41,7 @@ if [ "$RUN" = 1 ]; then
   log="$(mktemp)"
   AUDIT_OUT="$OUT" AUDIT_AI="$AI" AUDIT_ONLY="$ONLY" AUDIT_PLAYER="$PLAYER" DRIVER_SEED="$SEED" \
     DRIVER_MODS="$MODS" "$ROOT/tools/driver.sh" "$ROOT/tools/ai_audit.lua" >"$log" 2>&1 || true
-  grep -E "\[ai_audit\] (mods|PASS|FAIL|ERROR)" "$log" || { tail -20 "$log"; rm -f "$log"; exit 1; }
+  grep -E "\[ai_audit\] (mods|stats|PASS|FAIL|ERROR)" "$log" || { tail -20 "$log"; rm -f "$log"; exit 1; }
   if ! grep -q "\[ai_audit\] PASS" "$log"; then rm -f "$log"; exit 1; fi
   rm -f "$log"
 fi
