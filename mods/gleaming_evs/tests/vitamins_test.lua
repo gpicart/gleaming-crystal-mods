@@ -75,12 +75,13 @@ T.eq(data.items.CALCIUM.description, Vitamins.DESCRIPTION.CALCIUM, "CALCIUM's wo
 
 local save = { party = {} }
 run.loader.events:emit("game.ready", { game = { data = data, save = save } })
-T.eq(table.concat(data.gen2Marts.lists[2], ","), "PROTEIN,IRON,CARBOS,CALCIUM,ZINC,HP_UP",
+T.eq(table.concat(data.gen2Marts.lists[2], ","), "PROTEIN,IRON,CARBOS,CALCIUM,ZINC,FRESH_MOCHI,HP_UP",
   "ZINC is sold right after CALCIUM")
-T.eq(table.concat(data.gen2Marts.lists[3], ","), "PROTEIN,IRON,CARBOS,CALCIUM,ZINC", "in both vitamin marts")
+T.eq(table.concat(data.gen2Marts.lists[3], ","), "PROTEIN,IRON,CARBOS,CALCIUM,ZINC,FRESH_MOCHI",
+  "in both vitamin marts")
 T.eq(table.concat(data.gen2Marts.lists[1], ","), "POTION,ANTIDOTE", "and nowhere else")
 run.loader.events:emit("game.ready", { game = { data = data, save = save } })
-T.eq(#data.gen2Marts.lists[2], 6, "a second ready adds no second ZINC")
+T.eq(#data.gen2Marts.lists[2], 7, "a second ready adds no second ZINC")
 
 for id in pairs(Vitamins.STAT) do
   T.eq(ItemEffects.partyAction(id, data), "vitamin", id .. " is used as a vitamin")
