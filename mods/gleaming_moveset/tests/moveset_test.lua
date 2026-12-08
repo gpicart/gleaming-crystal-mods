@@ -15,6 +15,7 @@ local Json = require("src.link.Json")
 local SaveSerializer = require("src.core.SaveSerializer")
 local Moves = require("mods.gleaming_moveset.src.Moves")
 local Lists = require("mods.gleaming_moveset.src.Lists")
+local Fairy = require("mods.gleaming_moveset.src.Fairy")
 
 local MOD = "mods/gleaming_moveset"
 local SPLIT = "mods/gleaming_moveset/tests/fixtures/gleaming_split"
@@ -78,7 +79,8 @@ for _, id in ipairs(Moves.ORDER) do
     T.check(crystalMoves[id] == nil, id .. " is not one of Crystal's moves")
     T.check(type(m.name) == "string" and #m.name <= 12 and m.name == m.name:upper(),
       id .. ": name in capitals, at most 12 characters: " .. tostring(m.name))
-    T.check(crystalTypes[m.type] ~= nil, id .. ": a Crystal type: " .. tostring(m.type))
+    T.check(crystalTypes[m.type] ~= nil or m.type == Fairy.ID,
+      id .. ": a Crystal type or Fairy: " .. tostring(m.type))
     T.check(crystalEffects[m.effect] or Moves.OWN_EFFECTS[m.effect] ~= nil,
       id .. ": one of Crystal's move effects or this mod's own: " .. tostring(m.effect))
     T.check(m.category == "physical" or m.category == "special" or m.category == "status",
