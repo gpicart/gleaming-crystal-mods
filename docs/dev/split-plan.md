@@ -124,7 +124,8 @@ change plus tests.
    and on the summary's move page. Checked in 2D and with Gmarc's Voxel Gen 2
    mod on.
 6. **Release.** README (what changes, install, compatibility, credits,
-   license, use of AI), CHANGELOG 1.0.0, `tools/release.sh`, drivers on the
+   license, use of AI), CHANGELOG 1.0.0, `tools/release.sh` (packs the
+   committed bytes, so a Windows checkout gives the same zip hash), drivers on the
    PC with a real Crystal ROM (battle with a moved move, Counter, a screen,
    the icon; alone, with Voxel, and with Modern Johto to see the conflict
    message; and the launcher's update button on a repository with more than
