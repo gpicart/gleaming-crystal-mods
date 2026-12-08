@@ -1,0 +1,143 @@
+# gleaming_split: plan
+
+A standalone mod for the ORIGINAL Pokemon Crystal on gen1recomp: every move is
+physical or special by itself (the Gen 4 rule), not by its type. First of a
+family of small mods that bring Gleaming Crystal's features to vanilla Crystal.
+
+Status: waiting for gpicart's OK. Nothing is coded.
+
+## Why another split mod
+
+Modern Johto (MadeinTaly, MIT) already ships a split for Gen 2. It changes the
+damage formula and the screens, and its README says Counter and Mirror Coat
+still follow the type. This mod exists only if it is complete:
+
+| Where Crystal decides by type (gen1recomp v0.4.7) | Modern Johto | gleaming_split |
+| --- | --- | --- |
+| Damage formula: which Attack/Defense, stages (`gen2/Damage.calc`) | yes | yes |
+| Reflect / Light Screen (`Battle.lua`, `screen`) | yes | yes |
+| Thick Club / Light Ball doubling (`attackDoubled`) | no | yes |
+| Counter / Mirror Coat (`dealDamage` `kind`, `MoveRules.lua`) | no | yes |
+| What the trainer AI reads (special/physical counts, last move) | no | yes |
+| The player sees the category (battle move box, summary) | no | yes |
+| Default | off | on |
+
+It declares a conflict with `modern_johto` so the two never both rewrite the
+same damage call.
+
+## What comes from Gleaming and what is new
+
+Gleaming's own split is 68 lines (`cart/runtime/MoveSplit.lua`): a
+`battle.damage` hook that hands the formula a copy of `types` where the move's
+type carries the move's category, and asks the screen again. That idea is
+reused. Everything else in Gleaming (Counter, AI, icons) lives in layers tied
+to Polished Crystal's data and is rewritten here for Crystal's own engine
+paths. Gleaming's categories come from the Polished ROM; here they are a table
+written by hand.
+
+## Rules
+
+- Never touch the engine. Public hooks first; `Patch.wrap` (permission
+  `engine_internals`) only where no hook exists.
+- Clean room: no ROM data, no Polished code or tables, nothing from Modern
+  Johto. The category of a move is a fact about the later games; the table is
+  typed by hand and lists only the moves whose category differs from what
+  their type implies. A test fails on any entry that agrees with the type.
+- Repository content in English.
+- License: GPLv3 with gen1recomp's Section 7 terms, as Gleaming Crystal.
+- Commits as gpicart (noreply address).
+
+## The mod
+
+- Repository: `gpicart/gleaming-crystal-mods`, one repository for the whole
+  family, one folder per mod (`mods/gleaming_split/`). Each mod is its own
+  entry in the mod index and its own zip in the Release
+  (`gleaming_split-<version>.zip`), so a player installs only the ones they
+  want. The launcher takes the version from the Release tag, so every mod in
+  the repository carries the same version number and every Release ships
+  every mod's zip (same layout as `ElvieBlooms/recomp_achievements`, which
+  lists two mods from one repository).
+- `manifest.json`: id `gleaming_split`, name "Gleaming Split", `api` 2,
+  `games: ["crystal"]`, `game_version: ">=0.4.7"` (no upper bound),
+  `profile: "content"`, category `MECHANIC`, `permissions:
+  ["engine_internals"]`, `conflicts: ["modern_johto"]`, no dependencies.
+- Option `SPLIT` on/off (default on), read per battle, so turning it off gives
+  Crystal's own numbers back without a restart.
+- Public API for later mods of the family (AI, move info):
+  `require("gleaming_split").categoryOf(moveId)` returns `"physical"`,
+  `"special"` or `"status"`, and `.enabled()`.
+- Layout: `mods/gleaming_split/` holds `manifest.json`, `main.lua`,
+  `src/Categories.lua` (the table), `src/Damage.lua`, `src/Counter.lua`,
+  `src/Ai.lua`, `src/Ui.lua`, `README.md`, `mod.card` and `tests/`. Shared at
+  the repository root: `tools/`, `docs/`, `README.md`, `CHANGELOG.md`,
+  `LICENSE.md`, CI.
+
+Gold and Silver are left out on purpose for now: the family targets Crystal
+and every extra game doubles the driver runs. Opening it later is a manifest
+change plus tests.
+
+## PRs
+
+1. **Skeleton and the table.** Repository files (shared root + the mod's
+   folder), manifest, license, README stub, `tools/upstream.sh` (pinned engine checkout, as in Gleaming), test
+   runner on LuaJIT, CI. `Categories.lua` with all 251 moves resolved
+   (differences listed, the rest by type, status moves marked). Tests: every
+   id exists in Crystal's move data, no redundant entry, every move resolves.
+   No gameplay change yet.
+2. **Damage.** `battle.damage` hook: category, Reflect/Light Screen, Thick
+   Club and Light Ball recomputed from the move's category. Tests drive the
+   real hook chain with lopsided attackers (Attack 200 / Sp. Atk 20) and check
+   which stat, which stage, which screen and which item answered. Option
+   on/off.
+3. **Counter and Mirror Coat.** The recorded hit kind and the "was the last
+   move physical" test follow the move's category. Starts with a short spike:
+   `Battle.dealDamage` is wrappable (Gleaming does it); the check in
+   `MoveRules.lua` calls `Damage.isPhysical` with the type only, so it needs a
+   scoped wrap. If no clean seam exists, the PR says so and stops there.
+   Tests: Counter answers Crunch-like physical Dark moves, Mirror Coat answers
+   special Ghost moves, both fail on the other side.
+4. **AI awareness.** The context the trainer AI reads (how many special or
+   physical attacks the player showed, whether the last one was special) is
+   rebuilt from the move's category. Only the facts change, no new tactics:
+   Crystal's AI stays Crystal's. Tests on the AI context, plus Counter/Mirror
+   Coat scoring.
+5. **The player sees it.** A mock goes to gpicart first. Then: category mark
+   in the battle move box (drawn over `MoveInfoBox` through `battle.overlay`)
+   and on the summary's move page. Checked in 2D and with Gmarc's Voxel Gen 2
+   mod on.
+6. **Release.** README (what changes, install, compatibility, credits,
+   license, use of AI), CHANGELOG 1.0.0, `tools/release.sh`, drivers on the
+   PC with a real Crystal ROM (battle with a moved move, Counter, a screen,
+   the icon; alone, with Voxel, and with Modern Johto to see the conflict
+   message; and the launcher's update button on a repository with more than
+   one mod, read in code only so far), draft Release, mod index listing
+   files.
+
+PRs 2 to 4 are independent after PR 1 and can be coded in parallel.
+
+## Compatibility
+
+- Other mods that wrap `battle.damage`: this mod only swaps the `types` copy
+  and three opts fields, then calls the next hook, with an explicit priority.
+- Mods that add moves: unknown ids fall back to the type rule; a mod can
+  register a category through the API.
+- Gmarc's Voxel Gen 2: nothing in battle logic; only PR 5's drawing needs a
+  look in 3D.
+- Gleaming Crystal itself: not meant to load together (Gleaming has its own
+  split); `games`/cart sealing already keeps them apart.
+
+## Known balance note
+
+Vanilla Crystal's learnsets were built for the type rule: Gengar has no
+special Ghost attack, Sneasel gains real STAB, Gyarados loses its physical
+Water. That is the split working, not a bug. Learnsets are a later mod.
+
+## Tests
+
+- Unit (LuaJIT, in CI): table, hook chain, Counter, AI context, option off
+  gives byte-identical vanilla results.
+- Drivers on the PC with the real ROM for PRs 5 and 6.
+
+## Changes while coding
+
+(empty)
