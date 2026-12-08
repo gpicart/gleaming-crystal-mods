@@ -59,7 +59,7 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
   | Play Rough | physical | 90 | 90 | 10 | 10% chance to lower attack |
   | Dazzling Gleam | special | 80 | 100 | 10 | none |
   | Disarming Voice | special | 40 | never misses | 15 | none |
-  | Draining Kiss | special | 50 | 100 | 10 | heals half the damage (Crystal's drain) |
+  | Draining Kiss | special | 50 | 100 | 10 | heals three quarters of the damage |
   | Spirit Break | physical | 75 | 100 | 15 | lowers special attack |
   | Pixie Slap | physical | 40 | 100 | 30 | none; Gleaming Crystal's own early Fairy move |
 

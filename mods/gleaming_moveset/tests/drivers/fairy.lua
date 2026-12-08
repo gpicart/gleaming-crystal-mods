@@ -7,7 +7,7 @@
 -- summary, its move screen and the battle's TYPE/ box print FAIRY; in a
 -- battle Moonblast is super effective on Dragonite, Dragonite's
 -- Dragonbreath does not affect Clefable, Spirit Break lowers special attack
--- and Draining Kiss heals; the Pokedex SEARCH wheel finds the Fairy
+-- and Draining Kiss gives back three quarters of the damage; the Pokedex SEARCH wheel finds the Fairy
 -- species.  Screenshots in SHOT_DIR.
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
@@ -86,7 +86,8 @@ return function(game)
   U.wait(10)
 
   -- A battle against Dragonite.
-  local foe = Mon.new(data, "DRAGONITE", 50, { wild = true })
+  -- Level 70, so a critical Moonblast never knocks it out mid-check.
+  local foe = Mon.new(data, "DRAGONITE", 70, { wild = true })
   foe.item = nil
   foe.moves = { { id = "DRAGONBREATH", pp = 20, maxPp = 20 } }
   ok(world:startBattle({ wild = foe }), "a wild battle starts")
@@ -150,10 +151,15 @@ return function(game)
   heal()
 
   battle.player.hp = math.floor(battle.player.maxHp / 2)
-  local hpBefore = battle.player.hp
+  local hpBefore, foeBefore = battle.player.hp, battle.enemy.hp
+  battle.enemy.moves = { { id = "SPLASH", pp = 40, maxPp = 40 } }
   text = select(2, turn(3, "DRAINING_KISS"))
   print("[fairy] Draining Kiss: " .. text)
-  ok(battle.player.hp > hpBefore, "Draining Kiss heals Clefable (%d -> %d)", hpBefore, battle.player.hp)
+  local drained = foeBefore - battle.enemy.hp
+  local want = math.min(math.max(1, math.floor(drained * 3 / 4)), battle.player.maxHp - hpBefore)
+  ok(drained > 0 and battle.player.hp - hpBefore == want,
+    "Draining Kiss gives back three quarters (%d dealt, %d -> %d, want +%d)", drained, hpBefore,
+    battle.player.hp, want)
   battle.emit = emit
 
   battle.over, battle.outcome = true, "run"
