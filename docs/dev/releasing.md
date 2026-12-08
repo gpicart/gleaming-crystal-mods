@@ -1,0 +1,33 @@
+# Releasing
+
+Every mod in this repository shares one version number: the launcher reads
+a mod's version from the Release tag (`ModUpdate`), and every Release
+carries every mod's zip, named `<id>-<version>.zip`.
+
+1. A pull request sets the new version in every `mods/*/manifest.json` and
+   turns the CHANGELOG's "Unreleased" heading into the version with the
+   publishing day's date. `tools/release.sh` refuses to build when two
+   manifests disagree.
+2. Before it merges: the tests and checks (CONTRIBUTING.md), and the
+   drivers of the mods that changed (`mods/<id>/tests/drivers/*.lua`), on a
+   computer with LOVE and the player's own Crystal ROM:
+
+       CRYSTAL_ROM=<rom> tools/driver.sh mods/<id>/tests/drivers/<x>.lua [<other mod folder>]
+
+   `tools/driver.sh` copies every `mods/<id>/` into `.upstream/mods/` for
+   the run and takes them out after; another author's mod (Gmarc's Voxel
+   Mod) is unpacked from its own Release and passed as an extra folder.
+3. After the merge, from a fresh clone of `main`:
+
+       tools/release.sh --github dist/
+
+   It writes each `<id>-<version>.zip`, its `.sha256`, and
+   `dist/index-listing/mods/gpicart@<id>/` for the mod index. The zips are
+   built from the commit with `core.autocrlf` off, so a Windows clone gives
+   the same content.
+4. A Release is created as a **draft**: tag `v<version>` on the merge
+   commit, not a pre-release, every zip and `.sha256` as assets, the
+   CHANGELOG section as the notes. The owner publishes it.
+5. For a mod new to the index, or when its entry changes, a pull request to
+   the mod index sends `index-listing/mods/gpicart@<id>/`. The fixed fields
+   and description live in `docs/dev/index-listing/<id>/`.

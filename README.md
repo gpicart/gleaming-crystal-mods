@@ -12,9 +12,13 @@ This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Ninten
 
 | Mod | What it does | Status |
 | --- | --- | --- |
-| [Gleaming Split](mods/gleaming_split/README.md) (`gleaming_split`) | Every move is physical or special by itself, not by its type, as in the later games. | In development ([plan](docs/dev/split-plan.md)) |
+| [Gleaming Split](mods/gleaming_split/README.md) (`gleaming_split`) | Every move is physical or special by itself, not by its type, as in the later games. | 1.0.0 ([plan](docs/dev/split-plan.md)) |
 
 Each mod is its own entry in the mod index and its own zip in a Release (`<id>-<version>.zip`). All the mods here share one version number.
+
+## Installing
+
+From gen1recomp's mod manager, or by hand: download `<id>-<version>.zip` from the [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder, so that `mods/<id>/manifest.json` exists. Each mod needs your own Pokemon Crystal ROM, imported by gen1recomp as usual.
 
 ## Use of AI
 
@@ -43,7 +47,7 @@ The license covers only this project's own code, tests, tools and documents. It 
 ## For developers
 
 - `mods/<id>/`: one folder per mod, with its manifest, code, README and tests.
-- `tools/`: `upstream.sh` (checks out the pinned gen1recomp in `.upstream/`), `public_check.sh` and `identity_check.sh` (the checks every pull request runs).
+- `tools/`: `upstream.sh` (checks out the pinned gen1recomp in `.upstream/`), `public_check.sh` and `identity_check.sh` (the checks every pull request runs), `release.sh` (the Release zips; [docs/dev/releasing.md](docs/dev/releasing.md)), `driver.sh` (runs a mod's game driver on the real game with your own ROM).
 - `scripts/test.sh`: runs every mod's tests on LuaJIT, after `tools/upstream.sh`.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the rules a pull request follows and the checks to run before one.
 - `docs/dev/`: plans and engineering notes.

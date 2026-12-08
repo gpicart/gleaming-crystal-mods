@@ -4,7 +4,7 @@ A standalone mod for the ORIGINAL Pokemon Crystal on gen1recomp: every move is
 physical or special by itself (the Gen 4 rule), not by its type. First of a
 family of small mods that bring Gleaming Crystal's features to vanilla Crystal.
 
-Status: approved; PRs 1 to 4 merged, PR 5 (the mark) coded.
+Status: approved; PRs 1 to 5 merged, PR 6 (release) coded.
 
 ## Why another split mod
 
@@ -205,3 +205,19 @@ Water. That is the split working, not a bug. Learnsets are a later mod.
   and the party MOVE screen would need a patch of its own; a later PR if
   wanted. The in-game look (2D and with Voxel) is checked in PR 6's driver
   run on the PC.
+- PR 6: `tools/release.sh` builds every mod's zip (folder at the root,
+  tests out, LICENSE in) and, with `--github`, the index entry from
+  `docs/dev/index-listing/<id>/`; it refuses mods with different versions.
+  `public_check.sh` runs it again. `docs/dev/releasing.md` lists the steps.
+  `mod.card` dropped: no such file in gen1recomp's mod format (the label
+  belongs to carts). The index entry validates against the index's
+  `schema/mod.schema.json` (2026-12-08).
+- PR 6 drivers (2026-12-08, cloud, LOVE + xvfb, Crystal 1.1 ROM):
+  `mods/gleaming_split/tests/drivers/split.lua` passes alone and with
+  Gmarc's Voxel Mod 1.0.19 loaded: the mod loads, the battle's own
+  `hitOnce` uses Attack for Crunch and Sp. Atk for Shadow Ball, Counter
+  returns a Crunch, the AI counts Crunch as physical, and the move box shows
+  the three marks. With Voxel the battle screen is drawn as in 2D, so the
+  mark sits the same. Not run: Modern Johto beside it (the conflict is
+  declared in the manifest; the launcher's message was not seen), and the
+  update button on a repository with two mods (code read only).
