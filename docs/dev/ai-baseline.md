@@ -64,3 +64,36 @@ Over the three seeds together:
 - **Heals and switches are rare and seldom wrong**: about a dozen of each per run, a few with a knock-out in hand; no switch loops, no stalled battle.
 
 The TSVs of these runs are not kept in the repository (they are game data); run the report again to get them.
+
+## What PRs 2 to 4 fix
+
+gpicart's pick (2026-12-08): every defect above, and the lessons of Gleaming Crystal's own AI work written again on Crystal's AI. Each rule is checked against this baseline. A rule that the stock player cannot provoke (it never switches, heals or sets up) is measured in PR 5 with the human player.
+
+**PR 2, moves that cannot work** (IMPROVED and SHARP):
+
+- An attack the target is immune to is dismissed (Magnitude, Dig and Earthquake into Flying, Thunder Wave into Ground, Ghost moves into Normal).
+- A move that fails in this state is dismissed: Teleport against a trainer, Disable and Spite with no last move, Psych Up with nothing to copy, Foresight already in place or useless, Focus Energy a second time, Snore and Sleep Talk awake, a status on a target that already has one, a screen or Safeguard already up, Belly Drum at half HP or less.
+- Counter and Mirror Coat read the move the player used last turn.
+- When every move of the active Pokemon is dismissed, it switches to a bench Pokemon with a move that can work, whatever the class's switch style (Gleaming #753).
+
+**PR 3, finish first and the clauses** (IMPROVED and SHARP):
+
+- A sure knock-out is taken, by every trainer, not only by the classes that run AGGRESSIVE.
+- No potion and no switch with a knock-out in hand (Gleaming's AiFinishFirst, #820).
+- A sleep clause: one sleeping Pokemon of the player's at a time, and a sleep move once per target (#824, #826).
+- No hammering a move that failed twice in a row (#824).
+- Toxic and Leech Seed only when the battle lasts long enough to pay.
+- Self-Destruct and Explosion only when cornered: a third of HP or less, knocked out first anyway, or nothing else works, and worth it (Gleaming's AiSacrifice, #782). Destiny Bond only when moving first and about to fall.
+- Self-healing moves not above three quarters of HP; Rest only when it saves the Pokemon.
+- No status or stat-down move at a quarter of HP or less when an attack does more.
+- Evasion boosts encouraged up to +2 and dismissed from +4; a Pokemon with +2 in a stat is not switched out for nothing (#782).
+- No switch loops: a Pokemon switched in stays a turn, one switched out does not come back for three, at most two voluntary switches per player Pokemon (#787, #831).
+
+**PR 4, SHARP** (Gleaming's Hard and Ultra AI, AiSharp and AiValue):
+
+- No coin flips where one branch plays better: status and set-up moves are weighed by what they are worth in the damage race (a stat-down or a defensive boost only when it changes how many hits a knock-out takes).
+- Sleep and paralysis valued by the matchup, not by a fixed chance; Swagger only with a reason.
+- Losing the race to a set-up: from +1 the AI hits hardest, uses Roar, Haze or a stat-down, or switches to a Pokemon that knocks out the boosted one in two hits and survives (#901). Sucker Punch is not used again after the player baited it with a status move.
+- Switching with a reason: the incoming Pokemon must take the player's shown moves well and keep more than half its HP.
+
+The README says that the AI is better and what it takes into account, never these tactics.
