@@ -14,6 +14,7 @@
 # --badges       the player's badges for every team (default: guessed from
 #                each team's top level)
 # --only         a Lua pattern on the trainer class id
+# --ordinary     the ordinary trainers' teams instead of the bosses'
 # --mods         this repository's mods installed for the run (default
 #                gleaming_ai gleaming_evs gleaming_difficulty)
 # --out          where the TSV goes (default /tmp/boss_report.tsv)
@@ -24,7 +25,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LEVELS=normal,hard,ultra BADGES="" ONLY="" MODS="gleaming_ai gleaming_evs gleaming_difficulty"
-OUT=/tmp/boss_report.tsv RUN=1 TEAMS=""
+OUT=/tmp/boss_report.tsv RUN=1 TEAMS="" ORDINARY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --difficulty) LEVELS="$2"; shift 2 ;;
@@ -34,14 +35,15 @@ while [ $# -gt 0 ]; do
     --out) OUT="$2"; shift 2 ;;
     --report-only) OUT="$2"; RUN=0; shift 2 ;;
     --teams) TEAMS=--teams; shift ;;
-    -h|--help) sed -n 2,22p "$0"; exit 0 ;;
+    --ordinary) ORDINARY=1; shift ;;
+    -h|--help) sed -n 2,23p "$0"; exit 0 ;;
     *) echo "boss_report: unknown option $1" >&2; exit 2 ;;
   esac
 done
 rc=0
 if [ "$RUN" = 1 ]; then
   log="$(mktemp)"
-  BOSS_OUT="$OUT" BOSS_DIFFICULTY="$LEVELS" BOSS_BADGES="$BADGES" BOSS_ONLY="$ONLY" \
+  BOSS_OUT="$OUT" BOSS_DIFFICULTY="$LEVELS" BOSS_BADGES="$BADGES" BOSS_ONLY="$ONLY" BOSS_ORDINARY="$ORDINARY" \
     DRIVER_MODS="$MODS" "$ROOT/tools/driver.sh" "$ROOT/tools/boss_audit.lua" >"$log" 2>&1 || true
   grep -E "\[boss_audit\]" "$log" || { tail -20 "$log"; rm -f "$log"; exit 1; }
   grep -q "\[boss_audit\] PASS" "$log" || rc=1

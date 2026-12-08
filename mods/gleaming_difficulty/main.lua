@@ -7,7 +7,10 @@
 --   * the `trainer.party` hook: a boss's team is trained as src/Difficulty.lua
 --     says, after any level scaling (it wraps further out than
 --     gleaming_scaling, so it trains the team at its raised level);
---   * on Hard and Ultra every trainer plays with gleaming_ai's SHARP.
+--   * on Hard and Ultra every trainer plays with gleaming_ai's SHARP;
+--   * on Hard and Ultra an ordinary trainer's team (src/Trainers.lua, PR 2)
+--     evolves by level, a short one gets company, and its Pokemon get
+--     better moves and held items.
 --
 -- Needs gleaming_ai and gleaming_evs (their `exports`, looked up when they
 -- are first used).  Optional: gleaming_split (a move's category, for the
@@ -15,6 +18,8 @@
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Difficulty = require(src .. "Difficulty")
+  local Trainers = require(src .. "Trainers")
+  local Mon = require("src.battle.gen2.Mon")
 
   mod.options:define({
     { key = "difficulty", type = "choice", label = "DIFFICULTY", default = Difficulty.DEFAULT,
@@ -23,6 +28,7 @@ return function(mod)
   local function difficulty() return Difficulty.normalize(mod.options:get("difficulty")) end
 
   local game
+  local ordinary
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
 
   local function exportsOf(id)
@@ -61,14 +67,54 @@ return function(mod)
     return record and record.category or nil
   end
 
+  -- A Pokemon at a new species (same level): its experience, the level's
+  -- moves unless the trainer was given its own, its stats.
+  local function rebuild(data, mon, species, level, keepMoves)
+    local def = data.pokemon and data.pokemon[species]
+    if not def then return end
+    mon.species = species
+    mon.level = level
+    mon.experience = Mon.experienceForLevel(Mon.growthFor(data, def.growthRate), level)
+    if not keepMoves then mon.moves = Mon.movesAtLevel(def, level, data.moves) end
+    mon.hp = nil
+    Mon.refreshStats(mon, data)
+  end
+
+  -- An ordinary trainer's team on Hard and Ultra (src/Trainers.lua).
+  function ordinary(data, classId, memberId, party)
+    local world = game and game.world
+    Trainers.team(classId, memberId, party, {
+      difficulty = difficulty(),
+      badges = Difficulty.badges(game.save),
+      data = data,
+      mapId = world and world.map and world.map.id,
+      categoryOf = categoryOf,
+      statsAt = function(mon, species, level)
+        local def = data.pokemon[species]
+        return def and def.baseStats and Mon.stats(def.baseStats, mon.dvs, level, mon.statExp)
+      end,
+      newMon = function(species, level)
+        -- Crystal's DVs for a trainer's Pokemon (Trainers.party).
+        return Mon.new(data, species, level, { dvs = { attack = 9, defense = 8, speed = 8, special = 8 } })
+      end,
+      rebuild = function(mon, species, level, keepMoves) rebuild(data, mon, species, level, keepMoves) end,
+      restat = function(mon) mon.hp = nil Mon.refreshStats(mon, data) end,
+    })
+  end
+
   -- Further out than gleaming_scaling (default priority 0): its raise and
   -- evolutions come first.
   Difficulty.PRIORITY = 10
   mod.hooks:wrap("trainer.party", function(nextFn, classId, memberId, party)
     party = nextFn(classId, memberId, party)
     local data = game and game.data
+    if not (data and type(party) == "table") then return party end
+    if not Difficulty.isBoss(classId) then
+      ordinary(data, classId, memberId, party)
+      return party
+    end
     local evs = exportsOf("gleaming_evs")
-    if not (data and evs and evs.set and type(party) == "table") then return party end
+    if not (evs and evs.set) then return party end
     Difficulty.trainTeam(classId, memberId, party, {
       difficulty = difficulty(),
       badges = Difficulty.badges(game.save),
@@ -90,6 +136,7 @@ return function(mod)
   -- The option as it stands now.
   exports.difficulty = difficulty
   exports.isBoss = Difficulty.isBoss
+  exports.Trainers = Trainers
   -- Is a move legal for a species at a level (src/Legal.lua)?
   exports.Legal = require(src .. "Legal")
   -- The share of the full spread (thirds) a boss gets now.

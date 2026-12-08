@@ -17,6 +17,7 @@
 --   BOSS_BADGES      the player's badges for every team (default: guessed
 --                    from the team's top level, as tools/ai_audit.lua does)
 --   BOSS_ONLY        a Lua pattern on the class id
+--   BOSS_ORDINARY    1: every ordinary trainer's team instead of the bosses'
 local Trainers = require("src.world.gen2.Trainers")
 local Runtime = require("src.mods.Runtime")
 
@@ -72,6 +73,8 @@ return function(game)
     "dvs", "stats", "illegal", "evProblem" })
 
   local fixedBadges = tonumber(os.getenv("BOSS_BADGES") or "")
+  -- BOSS_ORDINARY=1: the ordinary trainers instead (gleaming_difficulty PR 2).
+  local ordinary = os.getenv("BOSS_ORDINARY") == "1"
   local only = os.getenv("BOSS_ONLY")
   if only == "" then only = nil end
   local levels = {}
@@ -79,7 +82,7 @@ return function(game)
 
   local ids = {}
   for classId in pairs(data.trainers.classes) do
-    if Difficulty.isBoss(classId) and (not only or classId:find(only)) then ids[#ids + 1] = classId end
+    if Difficulty.isBoss(classId) == not ordinary and (not only or classId:find(only)) then ids[#ids + 1] = classId end
   end
   table.sort(ids)
 
