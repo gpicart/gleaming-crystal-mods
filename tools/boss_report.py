@@ -2,7 +2,8 @@
 
     python3 tools/boss_report.py FILE.tsv [--teams]
 
-Per DIFFICULTY: teams, Pokemon, the EV totals seen, EV problems, and the
+Per DIFFICULTY: teams, Pokemon, the EV totals seen, EV problems, the written
+teams' illegal or over-cap moves (src/Teams.lua: they fail the report), and the
 moves no rule of Crystal gives a Pokemon (the same list on every
 DIFFICULTY while the teams are Crystal's).  --teams prints every Pokemon.
 """
@@ -46,6 +47,13 @@ def main(argv):
         print(f"   moves no rule gives: {sum(len(r['illegal'].split(',')) for r in illegal)}")
         for r in illegal:
             print(f"     {r['member']} {r['species']} {r['level']}: {r['illegal']}")
+        written = [r for r in rs if r.get("written") == "1"]
+        wbad = [r for r in written if r["illegal"] or r.get("overCap")]
+        problems += sum(len(r["illegal"].split(",")) if r["illegal"] else 0 for r in wbad)
+        problems += sum(len(r["overCap"].split(",")) if r.get("overCap") else 0 for r in wbad)
+        print(f"   written Pokemon (src/teams/): {len(written)}, illegal or over the stage's cap: {len(wbad)}")
+        for r in wbad:
+            print(f"     {r['member']} {r['species']} {r['level']}: {r['illegal']} {r.get('overCap', '')}")
         if teams:
             for r in rs:
                 print(f"     {r['badges']:>2} {r['member']:<22} {r['species']:<11} {r['level']:>3} "

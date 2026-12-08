@@ -228,18 +228,20 @@ local function mon(species, level, moves)
     dvs = { attack = 9, defense = 8, speed = 8, special = 8, hp = 8 },
     statExp = { hp = 0, attack = 0, defense = 0, speed = 0, special = 0 } }
 end
+-- Member ids with no written team (src/teams/: tests/teams_*_test.lua), so
+-- these checks see PR 1's spread rule alone.
 local function battle(classId, memberId, party)
   return mod.hooks:call("trainer.party", function(_, _, p) return p end, classId, memberId, party)
 end
 
 mod.options:set("difficulty", "normal")
 setCalls = {}
-local team = battle("FALKNER", "FALKNER1", { mon("PIDGEOTTO", 9, { "TACKLE", "GROWL" }) })
+local team = battle("FALKNER", "FALKNER0", { mon("PIDGEOTTO", 9, { "TACKLE", "GROWL" }) })
 eq(#setCalls, 0, "Normal: a boss is left as Crystal built it")
 eq(team[1].dvs.defense, 8, "its DVs too")
 
 mod.options:set("difficulty", "hard")
-team = battle("FALKNER", "FALKNER1", { mon("PIDGEOTTO", 9, { "TACKLE", "GROWL" }) })
+team = battle("FALKNER", "FALKNER0", { mon("PIDGEOTTO", 9, { "TACKLE", "GROWL" }) })
 eq(#setCalls, 1, "Hard: the boss's Pokemon is trained")
 eq(spreadText(team[1].statExp), "84/84/2/0/0/0", "no badge: a third (a slow Pidgeotto: 252 Attack, 252 HP, 6 Defense)")
 eq(team[1].dvs.defense, 10, "and a third of the DVs")
@@ -249,7 +251,7 @@ check(setCalls[1].data == data, "gleaming_evs is handed the game's data")
 
 save.player.badges = { ZEPHYR = true, HIVE = true, PLAIN = true }
 setCalls = {}
-team = battle("BUGSY", "BUGSY1", { mon("CHARMELEON", 20, { "EMBER", "FLAMETHROWER", "TACKLE" }) })
+team = battle("BUGSY", "BUGSY0", { mon("CHARMELEON", 20, { "EMBER", "FLAMETHROWER", "TACKLE" }) })
 eq(spreadText(team[1].statExp), "6/0/0/252/252/0", "three badges on Hard: the whole spread, Sp. Atk and Speed")
 eq(table.concat(setCalls[1].first, ","), "specialAttack,speed,hp", "with its order for gleaming_evs' legal cut")
 eq(team[1].dvs.speed .. "/" .. team[1].dvs.attack, "15/9", "DVs: Speed 15, Attack 9")
@@ -264,14 +266,14 @@ eq(#setCalls, 0, "a Battle Tower team is left alone")
 do
   local egg = mon("PIDGEOTTO", 5, { "TACKLE" })
   egg.isEgg = true
-  battle("FALKNER", "FALKNER1", { egg })
+  battle("FALKNER", "FALKNER0", { egg })
   eq(#setCalls, 0, "an egg is not trained")
 end
 
 save.player.badges = {}
 mod.options:set("difficulty", "ultra")
 setCalls = {}
-team = battle("RIVAL2", "RIVAL2_1_CHIKORITA",
+team = battle("RIVAL2", "RIVAL2_0_CHIKORITA",
   { mon("PIDGEOTTO", 30, { "TACKLE" }), mon("CHARMELEON", 30, { "EMBER" }) })
 eq(#setCalls, 2, "Ultra: every Pokemon of the team")
 eq(total(team[1].statExp), 510, "the whole spread with no badge")
@@ -287,7 +289,7 @@ do
   end, 0)
   local evsSet = fakeEvs.set
   fakeEvs.set = function(m, ...) seen = m.level return evsSet(m, ...) end
-  battle("FALKNER", "FALKNER1", { mon("PIDGEOTTO", 9, { "TACKLE" }) })
+  battle("FALKNER", "FALKNER0", { mon("PIDGEOTTO", 9, { "TACKLE" }) })
   eq(seen, 40, "trained after gleaming_scaling's raise")
   fakeEvs.set = evsSet
 end
@@ -298,7 +300,7 @@ do
   dofile("mods/gleaming_difficulty/main.lua")(m2)
   m2.events:emit("game.ready", { game = { data = data, save = save } })
   m2.options:set("difficulty", "ultra")
-  local t = m2.hooks:call("trainer.party", function(_, _, p) return p end, "KAREN", "KAREN1",
+  local t = m2.hooks:call("trainer.party", function(_, _, p) return p end, "KAREN", "KAREN0",
     { mon("CHARMELEON", 45, { "BITE", "TACKLE", "EMBER" }) })
   eq(t[1].statExp.attack, 252, "with gleaming_split Bite is physical: Attack")
 end
@@ -309,7 +311,7 @@ do
   dofile("mods/gleaming_difficulty/main.lua")(m3)
   m3.events:emit("game.ready", { game = { data = data, save = save } })
   m3.options:set("difficulty", "ultra")
-  local t = m3.hooks:call("trainer.party", function(_, _, p) return p end, "FALKNER", "FALKNER1",
+  local t = m3.hooks:call("trainer.party", function(_, _, p) return p end, "FALKNER", "FALKNER0",
     { mon("PIDGEOTTO", 9, { "TACKLE" }) })
   eq(t[1].statExp.special, 0, "without gleaming_evs the team is Crystal's")
 end
