@@ -13,6 +13,7 @@ local T = require("tests.modkit")
 local Battle = require("src.battle.gen2.Battle")
 local Mon = require("src.battle.gen2.Mon")
 local Rate = require("mods.gleaming_exp.src.Rate")
+local Share = require("mods.gleaming_exp.src.Share")
 
 local MOD = "mods/gleaming_exp"
 
@@ -78,15 +79,24 @@ local perfect = { attack = 15, defense = 15, speed = 15, special = 15 }
 perfect.hp = Mon.hpDV(perfect)
 local PLAYER_ID = 31337
 
+local function setShare(value)
+  run.loader.modOptions = run.loader.modOptions or {}
+  run.loader.modOptions.gleaming_exp = run.loader.modOptions.gleaming_exp or {}
+  run.loader.modOptions.gleaming_exp.expShare = value
+end
+
 -- One KO of a wild Pidgey 14 against a fresh battle.  `spec` rows:
--- { otId =, item =, participant = }.  Returns what each party member
--- gained and the battle's "gained N EXP. Points" lines.
+-- { otId =, item =, participant =, hp =, level =, egg = }.  Returns what
+-- each party member gained, the battle's "gained N EXP. Points" amounts and
+-- the texts of every event, in order.
 local function award(spec)
   local party, participants = {}, {}
   for i, s in ipairs(spec) do
-    local mon = Mon.new(data, "MACHOP", 20, { dvs = perfect })
+    local mon = Mon.new(data, "MACHOP", s.level or 20, { dvs = perfect })
     mon.otId = s.otId or PLAYER_ID
     mon.item = s.item
+    if s.hp then mon.hp = s.hp end
+    if s.egg then mon.isEgg = true end
     party[i] = mon
     if s.participant then participants[i] = true end
   end
@@ -98,12 +108,13 @@ local function award(spec)
   local before = {}
   for i, mon in ipairs(party) do before[i] = mon.experience end
   battle:awardExperience(wild)
-  local gained, lines = {}, {}
+  local gained, lines, texts = {}, {}, {}
   for i, mon in ipairs(party) do gained[i] = mon.experience - before[i] end
   for _, event in ipairs(battle:takeEvents()) do
     if event.kind == "experience" then lines[#lines + 1] = event.amount end
+    texts[#texts + 1] = event.kind .. ":" .. tostring(event.text)
   end
-  return gained, lines
+  return gained, lines, texts
 end
 
 -- Pidgey 14: floor(55 * 14 / 7) = 110 in Crystal.
@@ -140,6 +151,124 @@ end
 
 setRate(100)
 T.eq(award(solo)[1], 110, "back to 100%: Crystal's amount, from the next Pokemon defeated")
+
+-- ---------------------------------------------------------- EXP SHARE
+
+T.eq(Share.normalize(nil), "held", "EXP SHARE: no value is HELD")
+T.eq(Share.normalize("PARTY"), "party", "a label reads as its value")
+T.eq(Share.cut(110, 1 / 2), 55, "half")
+T.eq(Share.cut(110, 1 / 4), 27, "a quarter, floored")
+T.eq(Share.cut(1, 1 / 4), 1, "never below 1")
+T.eq(Share.cut(0, 1 / 2), 0, "nothing stays nothing")
+do
+  local labels = {}
+  for i, c in ipairs(Share.choices()) do labels[i] = c[1] .. "=" .. c[2] end
+  T.eq(table.concat(labels, ","), "HELD=held,PARTY=party,REDUCED=reduced", "the row's three choices, HELD first")
+end
+T.eq(exports.share(), "held", "EXP SHARE is HELD by default")
+
+local function restLines(texts)
+  local n = 0
+  for _, t in ipairs(texts) do
+    if t:find("rest of your", 1, true) then n = n + 1 end
+  end
+  return n
+end
+
+setRate(100)
+setShare("held")
+do
+  local gained, _, texts = award({ { participant = true }, { item = "EXP_SHARE" }, {} })
+  T.eq(gained[1], 54, "HELD: Crystal's halved pool (54), the fighter")
+  T.eq(gained[2], 54, "HELD: the holder")
+  T.eq(gained[3], 0, "HELD: the rest get nothing")
+  T.eq(restLines(texts), 0, "HELD: no line for the rest")
+end
+
+setShare("party")
+do
+  local gained, lines, texts = award({ { participant = true }, {}, {} })
+  T.eq(gained[1], 110, "PARTY: the fighter gets the whole amount")
+  T.eq(gained[2], 55, "PARTY: the rest get half")
+  T.eq(gained[3], 55, "PARTY: all of the rest")
+  T.eq(#lines, 1, "PARTY: one gained line, the fighter's")
+  T.eq(restLines(texts), 1, "PARTY: one line for the rest")
+  local fighterAt, restAt
+  for i, t in ipairs(texts) do
+    if t:find("^experience:") and not fighterAt then fighterAt = i end
+    if t:find("rest of your", 1, true) then restAt = i end
+  end
+  T.check(fighterAt and restAt and fighterAt < restAt, "PARTY: the fighter's line comes first")
+
+  gained = award({ { participant = true }, { participant = true }, {} })
+  T.eq(gained[1], 110, "PARTY: two fighters, no split: the first")
+  T.eq(gained[2], 110, "PARTY: and the second")
+  T.eq(gained[3], 55, "PARTY: the rest half")
+
+  gained = award({ { participant = true }, { item = "EXP_SHARE" } })
+  T.eq(gained[1], 110, "PARTY: the Exp. Share does nothing, the fighter is not taxed")
+  T.eq(gained[2], 55, "PARTY: the holder is one of the rest")
+
+  gained = award({ { participant = true, item = "EXP_SHARE" } })
+  T.eq(gained[1], 110, "PARTY: a fighter holding the Share is paid once")
+
+  local _
+  gained, _, texts = award({ { participant = true }, { hp = 0 }, { egg = true } })
+  T.eq(gained[2], 0, "PARTY: a fainted Pokemon gets nothing")
+  T.eq(gained[3], 0, "PARTY: an Egg gets nothing")
+  T.eq(restLines(texts), 0, "PARTY: no rest line when none of the rest can be paid")
+
+  _, _, texts = award({ { participant = true }, { level = 100 } })
+  T.eq(restLines(texts), 0, "PARTY: no rest line for a rest at level 100")
+
+  gained = award({ { participant = true, otId = 48926 }, { otId = 48926 } })
+  T.eq(gained[1], 165, "PARTY: a traded fighter keeps its boost")
+  T.eq(gained[2], 82, "PARTY: a traded rest gets half of its boosted amount")
+end
+
+setShare("reduced")
+do
+  local gained, _, texts = award({ { participant = true }, {}, { item = "EXP_SHARE" } })
+  T.eq(gained[1], 110, "REDUCED: the fighter gets the whole amount")
+  T.eq(gained[2], 27, "REDUCED: the rest a quarter")
+  T.eq(gained[3], 27, "REDUCED: the holder too")
+  T.eq(restLines(texts), 1, "REDUCED: one line for the rest")
+end
+
+setShare("party")
+setRate(50)
+do
+  local gained = award({ { participant = true }, {} })
+  T.eq(gained[1], 55, "PARTY + 50%: the fighter")
+  T.eq(gained[2], 27, "PARTY + 50%: half, then 50% (55 -> 27)")
+end
+setRate(100)
+
+-- Stat experience follows the same recipients: the rest get it whole.
+do
+  local party = {}
+  for i = 1, 2 do
+    party[i] = Mon.new(data, "MACHOP", 20, { dvs = perfect })
+    party[i].otId = PLAYER_ID
+  end
+  local wild = Mon.new(data, "PIDGEY", 14, { dvs = perfect })
+  local battle = Battle.new({ data = data, party = party, wild = wild,
+    save = { player = { id = PLAYER_ID, badges = {} } },
+    random = function(n) return (n or 1) > 1 and 1 or 0 end })
+  battle.participants = { [1] = true }
+  local function total(mon)
+    local n = 0
+    for _, v in pairs(mon.statExp or {}) do n = n + v end
+    return n
+  end
+  local a, b = total(party[1]), total(party[2])
+  battle:awardExperience(wild)
+  T.check(total(party[2]) - b > 0, "PARTY: the rest earn stat experience")
+  T.eq(total(party[2]) - b, total(party[1]) - a, "PARTY: the same stat experience as the fighter")
+end
+
+setShare("held")
+T.eq(award({ { participant = true }, {} })[2], 0, "back to HELD: Crystal's award from the next Pokemon defeated")
 
 run.release()
 T.finish("gleaming_exp")
