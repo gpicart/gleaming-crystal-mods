@@ -13,7 +13,9 @@
 --   * MOVESETS picks the lists (level-up, and egg in src/EggLists.lua) and
 --     the numbers of Crystal's own moves (src/ModernNumbers.lua), in the
 --     game's data, when the game is ready and again whenever the option is
---     changed (no restart).
+--     changed (no restart);
+--   * the new TMs, TM51 to TM105 (src/TmItems.lua), and who learns every
+--     TM, HM and tutor move (src/Machines.lua), switched with MOVESETS too.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Moves = require(src .. "Moves")
@@ -28,6 +30,8 @@ return function(mod)
   local Fairy = require(src .. "Fairy")
   local Effects = require(src .. "Effects")
   local Drain = require(src .. "Drain")
+  local Machines = require(src .. "Machines")
+  local TmItems = require(src .. "TmItems")
   local EggLists = require(src .. "EggLists")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
@@ -85,6 +89,12 @@ return function(mod)
     if key then borrowed[id] = key end
   end
   if next(borrowed) then mod.content.battle_anims:patch("moves", borrowed) end
+
+  -- The new TMs (PR 12, src/TmItems.lua): TM51 to TM105 as items, and the
+  -- pack's room, order and three-digit rows for them.
+  TmItems.register(mod.content, Machines)
+  TmItems.installPack(Patch, require("src.inventory.Bag"), require("src.ui.gen2.PackMenu"),
+    require("src.ui.gen2.Chrome"), Machines)
 
   -- The rules.  The lines are in place from the start; the high critical
   -- table is part of the game's data, so it is filled when the game is
@@ -168,10 +178,26 @@ return function(mod)
     end
   end)
 
+  -- Who learns every TM, HM and tutor move (PR 12, src/Machines.lua),
+  -- switched with MOVESETS: CRYSTAL gives Crystal's lists back, and the new
+  -- TMs keep theirs either way.
+  local machines
+  mod.events:on("game.ready", function(payload)
+    local game = payload and payload.game
+    machines = TmItems.new(game and game.data, Machines)
+    machines.apply(mode())
+  end)
+  mod.events:on("mod.options_changed", function(payload)
+    if machines and payload and payload.mod == "gleaming_moveset" and payload.key == "movesets" then
+      machines.apply(mode())
+    end
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.mode = mode
   exports.Moves = Moves
   exports.Rules = Rules
   exports.MechanicsI = MechanicsI
+  exports.Machines = Machines
 end
