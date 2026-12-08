@@ -6,6 +6,8 @@
 --     index above Crystal's 251; saves keep it by its string id), its
 --     category to Gleaming Split, and an animation into `battle_anims`;
 --   * the effects Crystal lacks go into `move_effects` (src/MechanicsI.lua);
+--   * the Fairy type (src/Fairy.lua): its chart rows, the species and
+--     Crystal moves that are Fairy, and its place in the Pokedex search;
 --   * MOVESETS picks the lists and the numbers of Crystal's own moves
 --     (src/ModernNumbers.lua), in the game's data, when the game is ready
 --     and again whenever the option is changed (no restart).
@@ -19,6 +21,8 @@ return function(mod)
   local SmallRulesAi = require(src .. "SmallRulesAi")
   local MechanicsI = require(src .. "MechanicsI")
   local Modern = require(src .. "ModernNumbers")
+  local Fairy = require(src .. "Fairy")
+  local Effects = require(src .. "Effects")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
@@ -47,10 +51,24 @@ return function(mod)
   -- effects and lines first, as the moves name them.
   MechanicsI.registerContent(mod, split.exports)
   MechanicsI.install(mod)
+  -- The Fairy type, before the moves that are of it.
+  Fairy.register(mod.content)
+  Fairy.installSearch(Patch, require("src.ui.gen2.PokedexMenu"))
 
   -- The moves.  The animation is borrowed from a Crystal move by name: the
   -- pool's key for that move is read from the registry (the player's own
   -- imported data), never written here.
+  -- Crystal's effects are in the `move_effects` registry only when one of
+  -- Crystal's moves uses them (gen1recomp's Battle.registerMoveEffectsInto);
+  -- an effect only new moves use (EFFECT_SP_ATK_DOWN_HIT) is put there the
+  -- same way, and src/Effects.lua makes the engine run it.
+  Effects.install(require("src.battle.gen2.Effects"))
+  for _, id in ipairs(Moves.ORDER) do
+    local effect = Moves.LIST[id].effect
+    if not Moves.OWN_EFFECTS[effect] and mod.content.move_effects:get(effect) == nil then
+      mod.content.move_effects:register(effect, { kind = "full" })
+    end
+  end
   local anims = mod.content.battle_anims:get("moves")
   local borrowed = {}
   for _, id in ipairs(Moves.ORDER) do
@@ -65,10 +83,10 @@ return function(mod)
   -- sit inside the split's (priority 1000), so they see the move's category
   -- already in place; the AI layers are new ids in `ai_classes`.
   local Battle = require("src.battle.gen2.Battle")
-  local Effects = require("src.battle.gen2.Effects")
-  SmallRules.install(Patch, Battle, Effects)
+  local EngineEffects = require("src.battle.gen2.Effects")
+  SmallRules.install(Patch, Battle, EngineEffects)
   mod.hooks:wrap("battle.damage", SmallRules.damageHook(), 500)
-  mod.hooks:wrap("battle.accuracy", SmallRules.accuracyHook(Effects), 500)
+  mod.hooks:wrap("battle.accuracy", SmallRules.accuracyHook(EngineEffects), 500)
   for id, record in pairs(SmallRulesAi.LAYERS) do
     mod.content.ai_classes:register(id, record)
   end
