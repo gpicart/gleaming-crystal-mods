@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_evs",
+  "title": "Gleaming EVs",
+  "author": "gpicart",
+  "summary": "Modern EVs for Pokemon Crystal: 252 a stat and 510 in all in place of stat experience, Special Attack and Special Defense trained apart.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "battle", "evs", "training"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

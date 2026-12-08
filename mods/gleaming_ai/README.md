@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A trainer AI for the original Pokemon Crystal that plays better, from Gleaming Crystal.
 
-**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md). For now the mod has its option and nothing else: every trainer still plays as in Crystal. What Crystal's AI does today is measured in [docs/dev/ai-baseline.md](../../docs/dev/ai-baseline.md).
+**In progress.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md). For now IMPROVED and SHARP play the same: trainers no longer waste a turn on a move that cannot work as the battle stands (an attack your Pokemon is immune to, a status on a Pokemon that already has one, something already in place), and a trainer whose Pokemon has nothing that would work sends in one that has. What Crystal's AI does, and what each step changes, is measured in [docs/dev/ai-baseline.md](../../docs/dev/ai-baseline.md).
 
 ## The option
 

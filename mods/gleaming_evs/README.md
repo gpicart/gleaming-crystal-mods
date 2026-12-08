@@ -1,0 +1,57 @@
+# Gleaming EVs
+
+A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+
+Modern effort values (EVs) for the original Pokemon Crystal: 252 a stat and 510 in all, in place of Crystal's stat experience, with Special Attack and Special Defense trained apart.
+
+**In progress.** The plan is [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests). This first one puts EVs in the stats formula and converts the Pokemon you already have. What a defeated Pokemon gives, the vitamins, Zinc, the stats screen and a way to clear EVs come next; until then your Pokemon keep the EVs they were converted to and gain none.
+
+## What changes, said plainly
+
+- **The ceiling of one stat does not move.** 252 EVs add 63 points to a stat at level 100, exactly what maxed stat experience adds in Crystal.
+- **There is a total.** Crystal lets a Pokemon max all its stats; here it maxes two, with 6 left over. A Pokemon trained everywhere is weaker than Crystal's; one trained on purpose is as strong as ever where it matters.
+- **Special Attack and Special Defense are trained apart.** Crystal's one Special DV still feeds both.
+- **DVs are not touched**: shininess, gender, Hidden Power and Unown's letter stay Crystal's.
+
+## A game already started
+
+The mod converts your Pokemon (party, boxes, the Day-Care) when you load a save, and whatever joins later when you save:
+
+- each stat's EVs are the square root of its stat experience, rounded up, up to 252: the number Crystal's formula already used, so the stats do not move;
+- the Special stat experience goes to both Special Attack and Special Defense;
+- if the six pass 510 they are cut down in proportion to exactly 510, and the stats are worked out again (a Pokemon trained everywhere gets a little weaker).
+
+Removing the mod later: Crystal reads the EVs as very little stat experience. Nothing breaks, the Pokemon are only untrained.
+
+## Link battles and trades
+
+Crystal's link sends five stat experience words, with one Special. A Pokemon that leaves for a link battle or a trade is sent as Crystal's stat experience worth the same stats, with its stronger special stat for the shared Special: the other side sees it as strong as it is, except that its weaker special stat arrives as strong as the stronger one. A traded Pokemon that arrives is converted like any other, so its two special stats both come in at the stronger one (cut to 510 if needed). Enemy trainers', the Battle Tower's and link opponents' Pokemon keep Crystal's stats.
+
+## For other mods
+
+    local evs = mod.find("gleaming_evs")
+    if evs then
+      local e = evs.exports
+      e.MAX, e.TOTAL                        -- 252, 510
+      local spread = e.get(mon)             -- { hp, attack, defense, speed, specialAttack, specialDefense }, a copy
+      e.set(mon, spread, { "attack", "speed" })  -- made legal, stats worked out again
+      local legal = e.legal(spread, { "specialAttack", "speed" })  -- cut to 252 a stat and 510 in all
+    end
+
+`legal` keeps the stats listed in its second argument before the rest, then HP, Attack, Defense, Speed, Special Attack, Special Defense. `get` converts a Pokemon still on Crystal's stat experience first. A Pokemon's EVs are its `statExp` table with those six keys and no `special`: a table with `special` is Crystal's stat experience and keeps Crystal's formula, so a mod can give an enemy EVs by setting the six keys.
+
+The mod wraps three engine functions (permission `engine_internals`): `Mon.stats` (the formula), `Protocol.packMon2` (what leaves for a link battle or a trade) and nothing else yet. The link wrap makes the engine log one `undeclared network require: src.link.Protocol` line when the mod loads; the mod uses no network.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_evs-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+
+## Compatibility
+
+- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Works alone, and beside the other Gleaming mods.
+- A mod that writes Crystal's stat experience into your Pokemon: the next save converts it.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).

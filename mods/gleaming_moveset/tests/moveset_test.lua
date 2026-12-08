@@ -241,6 +241,22 @@ do
   run.release()
 end
 
+-- The debug menu's Moveset tab: added when the game is ready, and only
+-- with gleaming_debug installed (a stand-in here); the rows themselves are
+-- debug_test.lua's.
+do
+  local DEBUG = "mods/gleaming_moveset/tests/fixtures/gleaming_debug"
+  local run = load({ SPLIT, DEBUG, MOD })
+  T.eq(run.loader.mods.gleaming_moveset.state, "loaded", "loads beside the debug mod")
+  local api = run.loader.exports.gleaming_debug
+  T.eq(api.pages.gleaming_moveset, nil, "no tab before the game is ready")
+  run.loader.events:emit("game.ready", { game = { data = run.data } })
+  local page = api.pages.gleaming_moveset
+  T.check(page ~= nil and page.title == "Moveset", "the Moveset tab when the game is ready")
+  T.eq(page and #page.rows, 3, "three rows")
+  run.release()
+end
+
 -- ---------------------------------------------------------------- the save
 
 -- Saves keep moves by string id (gen1recomp, "Mod script indices"), so the

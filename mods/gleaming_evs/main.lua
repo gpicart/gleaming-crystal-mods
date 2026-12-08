@@ -1,0 +1,64 @@
+-- Gleaming EVs: modern effort values for Pokemon Crystal
+-- (docs/dev/evs-plan.md).  Installing the mod is the switch: no option.
+--
+-- This file only puts the pieces in place:
+--   * the stats formula reads EVs (src/Stats.lua);
+--   * the player's Pokemon are converted from Crystal's stat experience
+--     when a save is loaded or written (src/Saves.lua);
+--   * what leaves for a link battle or a trade carries Crystal's words worth
+--     the same stats (src/Link.lua);
+--   * the exports other mods use: MAX, TOTAL, get, set, legal.
+return function(mod)
+  local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  local Evs = require(src .. "Evs")
+  local Patch = require(src .. "Patch")
+  local Saves = require(src .. "Saves")
+  local Mon = require("src.battle.gen2.Mon")
+
+  require(src .. "Stats").install(Patch, Mon, Evs)
+  require(src .. "Link").install(Patch, require("src.link.Protocol"), Evs)
+
+  local game
+  local function dataOf() return game and game.data end
+  mod.events:on("game.ready", function(payload) game = payload and payload.game end)
+  mod.events:on("save.loaded", function(payload)
+    Saves.convertAll(Evs, Mon, payload and payload.save, dataOf())
+  end)
+  mod.events:on("save.writing", function(payload)
+    Saves.convertAll(Evs, Mon, payload and payload.save, dataOf())
+  end)
+
+  local exports = mod.exports or {}
+  mod.exports = exports
+  exports.MAX = Evs.MAX
+  exports.TOTAL = Evs.TOTAL
+  exports.ORDER = Evs.ORDER
+  exports.Evs = Evs
+
+  -- The six EVs of a Pokemon, as a new table.  A Pokemon still on Crystal's
+  -- stat experience is converted first (its own table is rewritten).
+  -- `data` is the game's, to work its stats out again; the game's own when
+  -- left out.
+  exports.get = function(mon, data)
+    if type(mon) ~= "table" then return Evs.zero() end
+    Saves.convert(Evs, Mon, mon, data or dataOf())
+    return Evs.copy(mon.statExp)
+  end
+
+  -- Writes six EVs, made legal (Evs.legal: 252 a stat, 510 in all, the
+  -- stats in `first` kept before the rest), and works the stats out again.
+  -- Returns what was written.
+  exports.set = function(mon, evs, first, data)
+    if type(mon) ~= "table" then return nil end
+    mon.statExp = Evs.legal(evs, first)
+    data = data or dataOf()
+    if data then Mon.refreshStats(mon, data) end
+    return Evs.copy(mon.statExp)
+  end
+
+  -- A spread cut to 252 a stat and 510 in all, the stats in `first` (a list
+  -- of keys) kept before the rest.  For a boss's Pokemon: set it on
+  -- mon.statExp and the stats formula reads it as EVs.
+  exports.legal = function(evs, first) return Evs.legal(evs, first) end
+  exports.isEvs = Evs.isEvs
+end
