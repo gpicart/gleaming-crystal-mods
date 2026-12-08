@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_debug",
+  "name": "Gleaming Debug",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "TOOLS",
+  "games": ["crystal"],
+  "priority": 50,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "A debug menu for testing mods by hand on Pokemon Crystal: warp to any map, heal the party, change the installed mods' options. A development tool: it changes the save (a .pre-debug copy is kept). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

@@ -1,0 +1,161 @@
+-- Gleaming Debug in the real game (plan, PR 1): Crystal from the player's
+-- own ROM, the mods loaded by gen1recomp's loader, the menu opened from
+-- START with the pad.
+--
+--   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_debug/tests/drivers/debug.lua
+--
+-- Checks: the mod loaded; DEBUG is the last row of START and opens the
+-- menu; the root's rows; the warp's page and its tabs; a warp lands the
+-- player on Goldenrod City with the menus closed; the heal heals; the
+-- first change backed the save up (.pre-debug); the Mods page lists the
+-- other mods' options and A changes them.  Screenshots of every page
+-- (debug-*.png in SHOT_DIR).
+local U = require("tests.drivers.util")
+local Mon = require("src.battle.gen2.Mon")
+
+return function(game)
+  local out = os.getenv("POKEPORT_SHOT_DIR") or "/tmp/gleaming-mods-shots"
+  local fails = 0
+  local function ok(cond, fmt, ...)
+    if not cond then fails = fails + 1 end
+    print("[debug] " .. (cond and "PASS " or "FAIL ") .. fmt:format(...))
+    return cond
+  end
+  local function finish()
+    print("[debug] " .. (fails == 0 and "PASS all claims" or (fails .. " claims failed")) .. " -- shots in " .. out)
+    love.event.quit(fails == 0 and 0 or 1)
+  end
+  local function top() return game.stack:top() end
+  local function labels(page)
+    local t = {}
+    for i, r in ipairs(page and page.rows or {}) do t[i] = tostring(r.label) end
+    return table.concat(t, ", ")
+  end
+  local function tapWait(btn, n)
+    U.tap(game, btn)
+    U.wait(n or 6)
+  end
+
+  U.wait(60)
+  local loader = game.mods
+  local entry = loader and loader.mods and loader.mods.gleaming_debug
+  ok(entry ~= nil and entry.state == "loaded", "the mod loaded (%s%s)", tostring(entry and entry.state),
+    entry and entry.error and (": " .. tostring(entry.error)) or "")
+  local exports = loader and loader.exports and loader.exports.gleaming_debug
+  if not ok(exports and exports.addRow, "its exports answer") then return finish() end
+  local world, data = game.world, game.data
+  if not ok(world and world.map, "the Crystal world booted") then return finish() end
+
+  -- A saved game, with no backup yet (the run's own identity).
+  local Backup = require("mods.gleaming_debug.src.Backup")
+  local saved = require("src.core.gen2.Save").save(game.save)
+  local path, fs = Backup.slot(game.save)  -- the first save makes the slot
+  ok(saved ~= false and path and fs.getInfo(path) ~= nil, "the game is saved (%s)", tostring(path))
+  if path and fs.getInfo(path .. Backup.SUFFIX) then fs.remove(path .. Backup.SUFFIX) end
+  local savedBody = path and fs.read(path)
+
+  -- A hurt party of two.
+  local a, b = Mon.new(data, "CYNDAQUIL", 12), Mon.new(data, "PIDGEY", 8)
+  a.hp, b.hp = 3, 0
+  game.save.party = { a, b }
+
+  -- START, up wraps to the last row: DEBUG.
+  for _ = 1, 30 do
+    if top() and top().items then break end
+    tapWait("start", 10)
+  end
+  local menu = top()
+  if not ok(menu and menu.items, "START is open") then return finish() end
+  local last = menu.items[#menu.items]
+  ok(last and last.label == "DEBUG", "DEBUG is the last row of START (%s)", tostring(last and last.label))
+  ok(U.shot(game, out .. "/debug-0-start.png"), "shot debug-0-start.png")
+  tapWait("up", 8)
+  ok(U.shot(game, out .. "/debug-0-start-cursor.png"), "shot debug-0-start-cursor.png")
+  tapWait("a", 10)
+  local root = top()
+  if not ok(root and root.screenId == "GleamingDebugList", "the debug menu is open") then return finish() end
+  ok(labels(root) == "Warp to map, Heal party, Mods", "the root's rows (%s)", labels(root))
+  ok(U.shot(game, out .. "/debug-1-root.png"), "shot debug-1-root.png")
+
+  -- The heal.
+  tapWait("down")
+  tapWait("a", 10)
+  ok(a.hp == a.maxHp and b.hp == b.maxHp, "Heal party heals (%d/%d, %d/%d)", a.hp, a.maxHp, b.hp, b.maxHp)
+  ok(root.note == "Party healed", "the footer says Party healed")
+  ok(U.shot(game, out .. "/debug-2-healed.png"), "shot debug-2-healed.png")
+  ok(path and fs.read(path .. Backup.SUFFIX) == savedBody, "the first change copied the save beside its slot (%s)",
+    tostring(path) .. Backup.SUFFIX)
+
+  -- The Mods page.
+  tapWait("down")
+  tapWait("a", 10)
+  local mods = top()
+  ok(mods ~= root and mods.title == "Mods", "the Mods page is open")
+  print("[debug] mod tabs: " .. table.concat(mods.tabs or {}, ", ") .. " -- rows: " .. labels(mods))
+  ok(U.shot(game, out .. "/debug-3-mods.png"), "shot debug-3-mods.png")
+  local split = loader.mods.gleaming_split
+  if split and split.state == "loaded" then
+    for _ = 1, #(mods.tabs or {}) do
+      if mods.tabs[mods.tab] == "Split" then break end
+      tapWait("select")
+    end
+    local row = mods.rows[1]
+    ok(row and row.label == "SPLIT" and row.value == "On", "SPLIT shows On (%s %s)", tostring(row and row.label),
+      tostring(row and row.value))
+    tapWait("a")
+    ok(loader.exports.gleaming_split.enabled() == false, "A turns SPLIT off in the mod itself")
+    ok(U.shot(game, out .. "/debug-3-mods-split-off.png"), "shot debug-3-mods-split-off.png")
+    tapWait("a")
+    ok(loader.exports.gleaming_split.enabled() == true, "and on again")
+    if mods.tabs and #mods.tabs > 1 then
+      local was = mods.tab
+      tapWait("select")
+      ok(mods.tab ~= was, "SELECT goes to the next mod (%s: %s)", tostring(mods.tabs[mods.tab]), labels(mods))
+      ok(U.shot(game, out .. "/debug-3-mods-tab2.png"), "shot debug-3-mods-tab2.png")
+    end
+  end
+  tapWait("b", 10)
+  ok(top() == root, "B goes back to the root")
+
+  -- The warp's page, Kanto's tab, then Goldenrod City.
+  root.index = 1
+  tapWait("a", 10)
+  local warp = top()
+  ok(warp and warp.title == "Warp" and #warp.tabs == 3, "the warp's page with three tabs")
+  ok(#warp.rows > 20 and warp.rows[1].label == "NEW BARK TOWN", "Johto has its places, New Bark Town first "
+    .. "(%d rows, %s)", #warp.rows, tostring(warp.rows[1] and warp.rows[1].label))
+  ok(U.shot(game, out .. "/debug-4-warp-johto.png"), "shot debug-4-warp-johto.png")
+  tapWait("select")
+  ok(warp.tab == 2 and #warp.rows > 10, "Kanto's tab (%d rows)", #warp.rows)
+  ok(U.shot(game, out .. "/debug-4-warp-kanto.png"), "shot debug-4-warp-kanto.png")
+  tapWait("select")
+  ok(warp.tab == 3 and #warp.rows > 0, "Other's tab (%d rows)", #warp.rows)
+  ok(U.shot(game, out .. "/debug-4-warp-other.png"), "shot debug-4-warp-other.png")
+  tapWait("select")
+  local target
+  for i, row in ipairs(warp.rows) do
+    if row.label == "GOLDENROD CITY" then target = i end
+  end
+  if not ok(target, "Goldenrod City is a row (%s)", labels(warp):sub(1, 200)) then return finish() end
+  for _ = 1, 60 do
+    if warp.index == target then break end
+    tapWait("down", 2)
+  end
+  ok(U.shot(game, out .. "/debug-5-warp-goldenrod.png"), "shot debug-5-warp-goldenrod.png")
+  tapWait("a", 10)
+  local maps = top()
+  ok(maps and maps.title == "GOLDENROD CITY", "Goldenrod's maps (%s)", labels(maps):sub(1, 120))
+  ok(maps.rows[1] and maps.rows[1].label == "Goldenrod City", "the city first")
+  ok(U.shot(game, out .. "/debug-6-goldenrod-maps.png"), "shot debug-6-goldenrod-maps.png")
+  tapWait("a", 10)
+  for _ = 1, 600 do
+    if world.map and world.map.id == "GOLDENROD_CITY" and top() == game.overworld then break end
+    U.wait(2)
+  end
+  U.wait(60)
+  ok(world.map and world.map.id == "GOLDENROD_CITY", "warped to Goldenrod City (%s)",
+    tostring(world.map and world.map.id))
+  ok(top() == game.overworld or not (top() and top().screenId == "GleamingDebugList"), "the menus closed")
+  ok(U.shot(game, out .. "/debug-7-landed.png"), "shot debug-7-landed.png")
+  finish()
+end

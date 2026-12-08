@@ -28,6 +28,11 @@ carries every mod's zip, named `<id>-<version>.zip`.
 4. A Release is created as a **draft**: tag `v<version>` on the merge
    commit, not a pre-release, every zip and `.sha256` as assets, the
    CHANGELOG section as the notes. The owner publishes it.
+
+The debug menu (`gleaming_debug`) is a development tool and is never part
+of a Release: `tools/release.sh` skips it and it has no index entry.
+`tools/release.sh --dev dist-dev/` builds its zip alone, the same way, to
+install by hand.
 5. For a mod new to the index, or when its entry changes, a pull request to
    the mod index sends `index-listing/mods/gpicart@<id>/`. The fixed fields
    and description live in `docs/dev/index-listing/<id>/`.

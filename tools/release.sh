@@ -9,6 +9,12 @@
 #                                     release's manifest values
 #
 #   tools/release.sh [--github] [<out dir>]     (default: dist/)
+#   tools/release.sh --dev [<out dir>]          the development-only mods
+#
+# Development-only mods (DEV_ONLY below: gleaming_debug, the debug menu)
+# are never part of a Release and have no index entry: the plain build
+# skips them, and --dev builds their zips alone, the same way, for testing
+# by hand.
 #
 # All the mods here share one version (the launcher reads it from the
 # Release tag): every manifest must carry the same one, or nothing is built.
@@ -23,7 +29,10 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GITHUB=0
-if [ "${1:-}" = "--github" ]; then GITHUB=1; shift; fi
+DEV=0
+DEV_ONLY="gleaming_debug"
+if [ "${1:-}" = "--github" ]; then GITHUB=1; shift
+elif [ "${1:-}" = "--dev" ]; then DEV=1; shift; fi
 OUT="${1:-$ROOT/dist}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
@@ -39,14 +48,18 @@ PARTS=(mods LICENSE.md)
 if git cat-file -e HEAD:docs/dev/index-listing 2>/dev/null; then PARTS+=(docs/dev/index-listing); fi
 git -c core.autocrlf=false archive --format=tar HEAD "${PARTS[@]}" | tar -x -C "$WORK"
 
-python3 -I - "$WORK" "$OUT" "$STAMP" "$GITHUB" <<'PY'
+python3 -I - "$WORK" "$OUT" "$STAMP" "$GITHUB" "$DEV" "$DEV_ONLY" <<'PY'
 import hashlib, json, os, shutil, sys, time, zipfile
 work, out, stamp, github = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4] == "1"
+dev, dev_only = sys.argv[5] == "1", set(sys.argv[6].split())
 when = time.gmtime(max(stamp, 315532800))[:6]   # zip dates start in 1980
 mods_dir = os.path.join(work, "mods")
 ids = sorted(d for d in os.listdir(mods_dir) if os.path.isfile(os.path.join(mods_dir, d, "manifest.json")))
+for i in sorted(set(ids) - dev_only if dev else set(ids) & dev_only):
+    print(f"  skipped {i} ({'released' if dev else 'development only'})")
+ids = [i for i in ids if (i in dev_only) == dev]
 if not ids:
-    sys.exit("error: no mod in mods/")
+    sys.exit("error: no mod in mods/" + (" is development only" if dev else ""))
 manifests = {i: json.load(open(os.path.join(mods_dir, i, "manifest.json"), encoding="utf-8")) for i in ids}
 versions = {m["version"] for m in manifests.values()}
 if len(versions) != 1:
@@ -99,6 +112,6 @@ for i in ids:
             fh.write("\n")
         shutil.copyfile(os.path.join(tpl, "description.md"), os.path.join(dest, "description.md"))
         print(f"  {dest}/")
-print(f"release {version}: {len(ids)} mod(s)")
+print(f"{'development build' if dev else 'release'} {version}: {len(ids)} mod(s)")
 PY
 echo "from $COMMIT"

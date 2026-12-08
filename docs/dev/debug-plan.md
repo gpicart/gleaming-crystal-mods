@@ -5,7 +5,7 @@ warp, edit the party, give items, start a chosen battle, flip the other mods'
 switches. It exists to test the mods of this repository by hand, and it grows
 with them: every mod adds its own debug rows.
 
-Status: plan, waiting for approval.
+Status: pull request 1 (the frame) coded; 2 and 3 next.
 
 ## Decisions taken in the brainstorm
 
