@@ -3,8 +3,8 @@
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_moveset/tests/drivers/modern.lua
 --
--- Checks: every move of the PR is in the game above index 251, plays the
--- animation of the Crystal move it borrows (to its end) and is the split's
+-- Checks: every move of the PR is in the game above index 251, plays its
+-- own animation (plan PR 16) to its end and is the split's
 -- category; the high critical-hit table has the three; then, in a wild
 -- battle, what each kind of move does through the engine's own battle code:
 -- priority, two to five hits, draining, healing, a stat drop, recharge.
@@ -57,12 +57,12 @@ return function(game)
   for _, id in ipairs(PR3) do
     local m, got = Moves.LIST[id], data.moves[id]
     if not (got and got.index > 251 and got.effect == m.effect and got.power == m.power
-        and anims[id] ~= nil and anims[id] == anims[m.borrowAnim]
+        and anims[id] == "gleaming_moveset:" .. id
         and split.categoryOf(id, got.type, data.type_chart.types) == m.category) then
       missing[#missing + 1] = id
     end
   end
-  ok(#missing == 0, "all %d moves: in the game, borrowed animation, split category (wrong: %s)",
+  ok(#missing == 0, "all %d moves: in the game, own animation, split category (wrong: %s)",
     #PR3, table.concat(missing, " "))
   local crit = data.type_chart.battleRules.highCriticalMoves
   ok(crit.NIGHT_SLASH and crit.SHADOW_CLAW and crit.STONE_EDGE and crit.SLASH and not crit.AERIAL_ACE,

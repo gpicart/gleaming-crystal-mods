@@ -1017,5 +1017,6 @@ function Anims.addWave(wave)
 end
 Anims.newBuilder = new
 Anims.addWave(require(PREFIX .. "anims.Wave2"))
+Anims.addWave(require(PREFIX .. "anims.Wave3"))
 
 return Anims
