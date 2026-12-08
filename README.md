@@ -1,3 +1,51 @@
 # Gleaming Crystal Mods
 
-Small standalone mods for the original Pokemon Crystal on [gen1recomp](https://github.com/bryanthaboi/gen1recomp), each one installable on its own. Work in progress.
+A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+
+Small standalone mods for the original Pokemon Crystal on gen1recomp, each one installable on its own. They bring features of [Gleaming Crystal](https://github.com/gpicart/gleaming-crystal) to the original game, one feature per mod.
+
+> **About AI.** I make these mods with the help of AI (Claude, by Anthropic), which writes most of the code under my direction. The design and every decision are mine. More in [Use of AI](#use-of-ai).
+
+This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Nintendo, Creatures Inc. or GAME FREAK inc.
+
+## The mods
+
+| Mod | What it does | Status |
+| --- | --- | --- |
+| [Gleaming Split](mods/gleaming_split/README.md) (`gleaming_split`) | Every move is physical or special by itself, not by its type, as in the later games. | In development ([plan](docs/dev/split-plan.md)) |
+
+Each mod is its own entry in the mod index and its own zip in a Release (`<id>-<version>.zip`). All the mods here share one version number.
+
+## Use of AI
+
+I build these mods with Claude (Anthropic) as a coding assistant. The design, the testing and every decision are mine; the commits and pull requests that Claude wrote carry a `Co-Authored-By: Claude` line.
+
+This covers only this project's own work: the mods' code, their tests, their tools and their docs. The work this project builds on is its authors' own and is not part of it: Pokemon Crystal, pokecrystal by pret, gen1recomp by BOIS CLUB GAMES, LLC, and the other third-party work it uses. Problems found here are this project's, not theirs.
+
+## License
+
+The mods run inside gen1recomp and hook into its code, so they are works based on gen1recomp and are licensed the same way: **GPLv3 with gen1recomp's Additional Terms** (Section 7). See [LICENSE.md](LICENSE.md). The terms are gen1recomp's, unchanged, with my copyright line added above BOIS CLUB GAMES'.
+
+In short (the license file is what counts):
+
+- You may use, change and share these mods, and use parts of them in other projects, as long as what you share stays under GPLv3 with the same Additional Terms, with its source.
+- Anything based on them must keep the license and the copyright notices, and must credit gen1recomp visibly in its README and in-app credits, with the line: "Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)".
+- The license gives no right to the names or logos of BOIS CLUB GAMES, LLC.
+
+### What the license does not cover
+
+The license covers only this project's own code, tests, tools and documents. It does not cover, and this repository does not include:
+
+- **Pokemon Crystal**: its code, names, text, graphics, music and data. Pokemon and all related names and content are the property of Nintendo, Creatures Inc. and GAME FREAK inc. The player supplies a ROM they own, and gen1recomp imports it on their computer. Facts about the games that the mods use (such as which later games' category a move has) are written here by hand, never read out of a ROM.
+- **gen1recomp** itself, which is not in this repository and keeps its own license, including its proprietary Launcher.
+- **Other mods** these can work beside: their files are never copied here.
+
+## For developers
+
+- `mods/<id>/`: one folder per mod, with its manifest, code, README and tests.
+- `tools/`: `upstream.sh` (checks out the pinned gen1recomp in `.upstream/`), `public_check.sh` and `identity_check.sh` (the checks every pull request runs).
+- `scripts/test.sh`: runs every mod's tests on LuaJIT, after `tools/upstream.sh`.
+- [CONTRIBUTING.md](CONTRIBUTING.md): the rules a pull request follows and the checks to run before one.
+- `docs/dev/`: plans and engineering notes.
+
+gen1recomp itself is not in this repository. The mods are pinned to its release v0.4.7 (commit `b4bb287`) for tests, and `tools/upstream.sh` checks out that commit unchanged. Newer releases are accepted too, with no upper bound.

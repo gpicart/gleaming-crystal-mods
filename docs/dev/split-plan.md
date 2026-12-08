@@ -4,7 +4,7 @@ A standalone mod for the ORIGINAL Pokemon Crystal on gen1recomp: every move is
 physical or special by itself (the Gen 4 rule), not by its type. First of a
 family of small mods that bring Gleaming Crystal's features to vanilla Crystal.
 
-Status: waiting for gpicart's OK. Nothing is coded.
+Status: approved; PR 1 (skeleton and the table) coded.
 
 ## Why another split mod
 
@@ -159,4 +159,15 @@ Water. That is the split working, not a bug. Learnsets are a later mod.
 
 ## Changes while coding
 
-(empty)
+- PR 1: the manifest's category is `GAMEPLAY` (the value gen1recomp's docs
+  show) instead of `MECHANIC`. Version `0.1.0` until the release PR sets
+  `1.0.0`. `mod.card` is left for the release PR, which packs the zip.
+- PR 1: the table lists 35 moves that change category, each with its
+  Crystal type written by hand (so CI can prove no entry is redundant
+  without a ROM), and 93 status moves. The test reads gen1recomp's own
+  Crystal manifest (`moveOrder`, type ids) from `.upstream/`. With
+  `CRYSTAL_DATA` pointing at the player's imported `moves.lua`, it also
+  checks the hand-written types and that status moves have power 0; that
+  part never runs in CI.
+- PR 1: lint is plain `luacheck .` (no ceiling file: the tree starts at zero
+  warnings).

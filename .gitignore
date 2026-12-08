@@ -1,0 +1,16 @@
+# gen1recomp at the pinned commit (tools/upstream.sh); never committed (no trailing slash, so a symlink is ignored too).
+.upstream
+
+# ROMs and anything extracted from them; never committed.
+*.gb
+*.gbc
+*.sav
+data/generated/
+baseroms/
+mod_cache/
+
+__pycache__/
+*.pyc
+
+# The Release files.
+dist/
