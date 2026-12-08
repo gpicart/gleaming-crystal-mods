@@ -167,7 +167,8 @@ do
   local done, missing = Anims.install(data)
   T.eq(data.gen2BattleAnims.moves.WAVE_CRASH, "borrowed", "Wave Crash keeps the borrowed one")
   T.eq(missing.WAVE_CRASH, "obj:HYDRO_PUMP", "and says what was missing")
-  T.eq(#done, #Anims.ORDER - 4, "the others still get theirs (Liquidation, Aqua Jet and Earth Power need Hydro Pump too)")
+  T.eq(#done, #Anims.ORDER - 4,
+  "the others still get theirs (Liquidation, Aqua Jet, Earth Power need Hydro Pump too)")
   local none = Anims.install({})
   T.eq(#none, 0, "no data, nothing done")
 end

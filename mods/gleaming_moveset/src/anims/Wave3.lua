@@ -325,7 +325,8 @@ S.BULLDOZE = function(b)
   for _ = 1, 3 do
     b:bg("SHAKE_SCREEN_X", 0xe, 4, 0)
     b:sound("Strength", 1)
-    for _, r in ipairs({ { 128, 64, 0x40 }, { 120, 68, 0x30 }, { 152, 68, 0x30 }, { 144, 64, 0x40 }, { 136, 68, 0x30 } }) do
+    for _, r in ipairs({ { 128, 64, 0x40 }, { 120, 68, 0x30 }, { 152, 68, 0x30 },
+        { 144, 64, 0x40 }, { 136, 68, 0x30 } }) do
       b:obj("SMALL_ROCK", r[1], r[2], r[3])
       b:wait(2)
     end
