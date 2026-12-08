@@ -15,12 +15,14 @@ These mods are developed here, in the open: every change is a pull request to `m
 
 ## Layout
 
-One folder per mod, `mods/<id>/`: `manifest.json`, `main.lua`, `src/`, `README.md` and `tests/`. A mod's tests are `mods/<id>/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
+One folder per mod, `mods/<id>/`: `manifest.json`, `main.lua`, `src/`, `README.md` and `tests/`. A mod's tests are `mods/<id>/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`. A mod's tests only use its own folder and the engine, never another mod's.
+
+On a pull request the CI runs only the tests of the mods it touches (`scripts/test.sh --changed`); a change to the shared test setup (`scripts/test.sh`, `tools/upstream.sh`, `ci.yml`, `.luacheckrc`) runs them all, and a docs-only change runs none. Every push to `main` runs them all.
 
 ## Before a pull request
 
     tools/upstream.sh                      # gen1recomp at the pinned commit, in .upstream/
-    scripts/test.sh                        # every mod's tests; no ROM needed
+    scripts/test.sh --changed origin/main  # the tests of the mods you touched; no ROM needed
     luacheck .                             # .luacheckrc
     tools/public_check.sh                  # English, names, ROM data, file sizes
     tools/identity_check.sh origin/main..HEAD
