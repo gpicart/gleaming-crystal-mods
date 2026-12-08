@@ -12,6 +12,9 @@ return function(mod)
   local Moves = require(src .. "Moves")
   local Lists = require(src .. "Lists")
   local Movesets = require(src .. "Movesets")
+  local Patch = require(src .. "Patch")
+  local SmallRules = require(src .. "SmallRules")
+  local SmallRulesAi = require(src .. "SmallRulesAi")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
@@ -27,6 +30,16 @@ return function(mod)
     return mod.options:get("movesets") == Movesets.CRYSTAL and Movesets.CRYSTAL or Movesets.GLEAMING
   end
 
+  -- Effects no Crystal move uses get no marker from the engine (it marks
+  -- the ones the game's moves name), so a move standing on one names it
+  -- here first: a bare "full" record, the engine's own no-op marker.  What
+  -- the move does is SmallRules' (Nasty Plot's EFFECT_SP_ATK_UP_2).
+  for _, effect in ipairs(SmallRules.UNUSED_EFFECTS) do
+    if mod.content.move_effects:get(effect) == nil then
+      mod.content.move_effects:register(effect, { kind = "full" })
+    end
+  end
+
   -- The moves.  The animation is borrowed from a Crystal move by name: the
   -- pool's key for that move is read from the registry (the player's own
   -- imported data), never written here.
@@ -39,6 +52,18 @@ return function(mod)
     if key then borrowed[id] = key end
   end
   if next(borrowed) then mod.content.battle_anims:patch("moves", borrowed) end
+
+  -- The small rules (src/SmallRules.lua): the damage and accuracy hooks
+  -- sit inside the split's (priority 1000), so they see the move's category
+  -- already in place; the AI layers are new ids in `ai_classes`.
+  local Battle = require("src.battle.gen2.Battle")
+  local Effects = require("src.battle.gen2.Effects")
+  SmallRules.install(Patch, Battle, Effects)
+  mod.hooks:wrap("battle.damage", SmallRules.damageHook(), 500)
+  mod.hooks:wrap("battle.accuracy", SmallRules.accuracyHook(Effects), 500)
+  for id, record in pairs(SmallRulesAi.LAYERS) do
+    mod.content.ai_classes:register(id, record)
+  end
 
   -- The lists.
   local switcher

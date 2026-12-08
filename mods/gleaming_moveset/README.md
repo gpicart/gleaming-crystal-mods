@@ -7,6 +7,16 @@ Gleaming Crystal's movesets for the original Pokemon Crystal: level-up, egg, TM 
 **Work in progress, not released yet.** The plan is [docs/dev/moveset-plan.md](../../docs/dev/moveset-plan.md). What it does so far:
 
 - **Wave Crash**, the first new move: Water, physical, 120 power, 100 accuracy, 10 PP; the user takes a quarter of the damage back (Crystal's recoil). It plays Waterfall's animation until it has its own.
+- **Moves with a small rule each** (from the later games; each plays a Crystal move's animation until it has its own):
+  - **Fire Fang, Ice Fang, Thunder Fang** (65 power, 95 accuracy): a 10% burn, freeze or paralysis and a separate 10% flinch.
+  - **Draco Meteor** (Dragon, special, 130) lowers the user's Special Attack two stages; **Close Combat** (Fighting, physical, 120) its Defense and Special Defense one each; **Flame Charge** (Fire, physical, 50) raises its Speed one.
+  - **Calm Mind** (Special Attack and Special Defense), **Bulk Up** (Attack and Defense), **Dragon Dance** (Attack and Speed), **Hone Claws** (Attack and accuracy), **Nasty Plot** (Special Attack +2) and **Shell Smash** (Attack, Special Attack and Speed +2, Defense and Special Defense -1). A stat already at the top does not stop the others from rising.
+  - **Flare Blitz** (Fire, physical, 120): a quarter of the damage back (Crystal's recoil), a 10% burn, and a frozen user thaws out to use it.
+  - **Will-O-Wisp** (Fire, 85 accuracy) burns the target; never a Fire type.
+  - **Foul Play** (Dark, physical, 95) hits with the target's own Attack and its stages; **Psystrike** (Psychic, special, 100) hits the target's Defense.
+  - **Hex** (Ghost, 65) doubles against a target with a status, **Venoshock** (Poison, 65) against a poisoned one, **Acrobatics** (Flying, 55) when the user holds no item; **Gyro Ball** (Steel) is stronger the slower the user is, up to 150.
+  - **Hurricane** (Flying, special, 110, 70 accuracy): may confuse; like Thunder, never misses in rain and is less accurate in sun, and it reaches a target up with Fly.
+  - Trainers know these rules: they do not throw Will-O-Wisp at a Fire type or set up with every stat at the top, and the smarter ones save Hex for a target with a status, Gyro Ball for when they are slower, and Hurricane for the rain.
 - **MOVESETS** option: `GLEAMING` (default) or `CRYSTAL`. With `GLEAMING`, Feraligatr learns Wave Crash at level 54; with `CRYSTAL`, every list is Crystal's own. It takes effect at once, no restart. The new moves exist either way.
 
 ## Saves
