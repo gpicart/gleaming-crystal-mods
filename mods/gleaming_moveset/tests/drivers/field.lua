@@ -44,8 +44,8 @@ return function(game)
     ok(m and m.index > 251, "%s is a move of the game (index %s)", id, tostring(m and m.index))
   end
   local anims = data.gen2BattleAnims and data.gen2BattleAnims.moves
-  ok(anims and anims.HAIL == anims.BLIZZARD and anims.TOXIC_SPIKES == anims.SPIKES
-    and anims.TRICK_ROOM == anims.BARRIER, "they borrow Blizzard's, Spikes' and Barrier's animations")
+  ok(anims and anims.HAIL == "gleaming_moveset:HAIL" and anims.TOXIC_SPIKES == "gleaming_moveset:TOXIC_SPIKES"
+    and anims.TRICK_ROOM == "gleaming_moveset:TRICK_ROOM", "they play their own animations (wave 2)")
 
   local lead = Mon.new(data, "JYNX", 50)
   lead.moves = {

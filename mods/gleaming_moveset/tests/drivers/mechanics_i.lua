@@ -4,7 +4,7 @@
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_moveset/tests/drivers/mechanics_i.lua
 --
--- Checks: the six moves are in the game, borrow their Crystal animations and
+-- Checks: the six moves are in the game, play their own animations (wave 2) and
 -- have their categories.  A trainer battle: Knock Off both ways (the
 -- trainer's Berry goes, the player's Leftovers go and come back after the
 -- battle), U-turn sends in the next Pokemon and the trainer's move lands on
@@ -51,7 +51,7 @@ return function(game)
   for id, w in pairs(want) do
     local m = data.moves[id]
     ok(m and m.index > 251, "%s is a move of the game (index %s)", id, tostring(m and m.index))
-    ok(anims[id] ~= nil and anims[id] == anims[w[1]], "%s plays %s's animation", id, w[1])
+    ok(anims[id] == "gleaming_moveset:" .. id, "%s plays its own animation (wave 2)", id)
     ok(m and split.categoryOf(id, m.type, data.type_chart.types) == w[2], "%s is %s", id, w[2])
   end
 
