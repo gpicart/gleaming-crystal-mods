@@ -1,0 +1,120 @@
+-- Gleaming Menus PR 5 in the real game: OPTIONS with every mod's rows.
+--
+--   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_menus/tests/drivers/options.lua
+--
+-- OPTIONS opens drawn as Gleaming's list with the Gleaming pages first;
+-- the Comfort page shows gleaming_comforts' rows, a switch steps the
+-- mod's own option (the same value its Mods page shows); OPTIONS CRYSTAL
+-- gives Crystal's screen back, the pages still there.  Shots in SHOT_DIR
+-- (options-<n>-<name>.png).
+local U = require("tests.drivers.util")
+
+return function(game)
+  local out = os.getenv("POKEPORT_SHOT_DIR") or "/tmp/gleaming-mods-shots"
+  local fails = 0
+  local function ok(cond, fmt, ...)
+    if not cond then fails = fails + 1 end
+    print("[options] " .. (cond and "PASS " or "FAIL ") .. fmt:format(...))
+    return cond
+  end
+  local function finish()
+    print("[options] " .. (fails == 0 and "PASS all claims" or (fails .. " claims failed")) .. " -- shots in " .. out)
+    love.event.quit(fails == 0 and 0 or 1)
+  end
+  local n = 0
+  local function shot(name)
+    n = n + 1
+    U.wait(20)
+    U.shot(game, ("%s/options-%d-%s.png"):format(out, n, name))
+  end
+
+  U.wait(60)
+  local loader = game.mods
+  local menus = loader.exports.gleaming_menus
+  local OptionsView = menus and menus.OptionsView
+  if not ok(menus and menus.optionsOn and menus.optionsOn() == true, "OPTIONS is GLEAMING by default") then
+    return finish()
+  end
+  game.world:warpToMapId("ROUTE_29", 50, 8, "left")
+  U.wait(200)
+  local overworld = game.stack:top()
+
+  game:showOptions()
+  U.wait(40)
+  local menu = game.stack:top()
+  local rows = menu and menu:visible() or {}
+  ok(rows[1] and rows[1].section == "Gleaming", "the Gleaming pages first (%s)", tostring(rows[1] and rows[1].label))
+  local before = menus.optionsDrawn()
+  U.wait(10)
+  ok(menus.optionsDrawn() > before, "drawn as Gleaming's list")
+  shot("top")
+  for _ = 1, 6 do U.tap(game, "down") U.wait(6) end
+  shot("top-scrolled")
+  for _ = 1, 6 do U.tap(game, "up") U.wait(6) end
+
+  -- The pages: each opens on A.
+  local function open(id)
+    for i, row in ipairs(menu:visible()) do
+      if row.id == id then
+        menu.index = i
+        menu:ensureVisible()
+        U.wait(5)
+        U.tap(game, "a") U.wait(30)
+        return game.stack:top() ~= menu and game.stack:top() or nil
+      end
+    end
+    return nil
+  end
+  local function back(page)
+    U.tap(game, "b") U.wait(20)
+    return game.stack:top() ~= page
+  end
+  for _, id in ipairs({ "gleaming.rules", "gleaming.exp", "gleaming.comfort", "gleaming.look" }) do
+    local page = open(id)
+    if ok(page ~= nil, "%s opens", id) then
+      -- Every row's description fits the footer in the real small font.
+      local long = {}
+      for _, row in ipairs(page.rows) do
+        local d = OptionsView.describe(row, page)
+        if not d.desc or not OptionsView.footer(d.desc, d.default).fits then long[#long + 1] = row.label end
+      end
+      ok(#long == 0, "%s: every row described in two lines (%s)", id, table.concat(long, ", "))
+      shot(id:gsub("gleaming%.", ""))
+      if id == "gleaming.comfort" then
+        loader.modOptions.gleaming_comforts = loader.modOptions.gleaming_comforts or {}
+        loader.modOptions.gleaming_comforts.repelAgain = true
+        local was = true
+        local row = page:row()
+        ok(row and row.gleamingMod == "gleaming_comforts", "the first row is Comforts' (%s)",
+          tostring(row and row.label))
+        U.tap(game, "right") U.wait(10)
+        local now = loader.modOptions.gleaming_comforts.repelAgain
+        ok(now == (was == false), "right steps REPEL AGAIN (%s -> %s)", tostring(was), tostring(now))
+        shot("comfort-changed")
+      end
+      ok(back(page), "B goes back")
+    end
+  end
+
+  loader.modOptions.gleaming_menus = loader.modOptions.gleaming_menus or {}
+  loader.modOptions.gleaming_menus.options = "crystal"
+  U.wait(10)
+  local drawn = menus.optionsDrawn()
+  U.wait(10)
+  ok(menus.optionsDrawn() == drawn, "OPTIONS CRYSTAL: Crystal's screen")
+  shot("crystal")
+  loader.modOptions.gleaming_menus.options = "gleaming"
+  for _ = 1, 10 do
+    if game.stack:top() == overworld then break end
+    U.tap(game, "b") U.wait(20)
+  end
+  -- Left: the step is kept, where the Mods page keeps it.
+  local saved = game.options and game.options.modOptions and game.options.modOptions.gleaming_comforts
+  local kept = game.save.options and game.save.options.modOptions and game.save.options.modOptions.gleaming_comforts
+  ok(loader.modOptions.gleaming_comforts.repelAgain == false and saved and saved.repelAgain == false
+    and kept and kept.repelAgain == false, "after leaving, REPEL AGAIN stays off (loader, options, save)")
+  loader.modOptions.gleaming_comforts.repelAgain = true
+  if saved then saved.repelAgain = true end
+  if kept then kept.repelAgain = true end
+  finish()
+end

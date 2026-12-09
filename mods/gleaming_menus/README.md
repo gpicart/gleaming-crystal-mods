@@ -35,6 +35,11 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - SELL is the bag's cards with what the clerk pays for one on a tag, and the same panel;
   - the top menu reads Buy, Sell and Quit, and the clerks name the item in mixed case with its plural ("3 Potions will be ¥900." for Crystal's "3 POTION(S)"); the rest of their words are Crystal's. With CRYSTAL the mart is Crystal's, with its CANCEL row.
 
+- **OPTIONS** GLEAMING (the default) or CRYSTAL, on the same page:
+  - every mod's rows are in OPTIONS too, on pages as in Gleaming Crystal: a **Gleaming** section first with **Rules** (Gleaming Difficulty, AI, Scaling, Split, Moveset), **Exp.** (Gleaming Exp and Shiny), **Comfort** (Gleaming Comforts) and **Look** (the Gleaming UI mods), a header over each mod's rows; then Crystal's own rows; then a page for each other mod with options. A page shows only when one of its mods is installed. The rows are the same ones as on each mod's page under START > MODS and change the same values; a row another mod holds shows a lock;
+  - with GLEAMING every OPTIONS screen is Gleaming's list: a dark bar with the screen's tile, a tile before each row of the top level, the labels in sentence case ("Repel again", "Exp. rate"; Crystal's own rows keep their capitals), On and Off as a green switch, orange arrows on the picked value, an orange dot when a value is not its default, and under the list what the row does with "Default: X";
+  - with CRYSTAL the screen is Crystal's OPTION screen, with the pages still there.
+
 ## Installing
 
 From gen1recomp's mod manager, or download `gleaming_menus-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
@@ -46,6 +51,7 @@ From gen1recomp's mod manager, or download `gleaming_menus-<version>.zip` and `g
 - With `pokegear_menu` (another author's START grid) installed the phone stands down: the START MENU row shows "LIST: OTHER MOD".
 - If the phone ever fails to draw, START is Crystal's list for the rest of the session and the log says why; the same for the bag.
 - The mart changes the engine's mart screen (`src/ui/gen2/MartMenu.lua`: its buy list, its row count without CANCEL, its quantity box, the quantity's ceiling) the same way; Gleaming Comforts' PAGE JUMP still turns pages of its buy list.
+- OPTIONS adds its pages through the engine's `ui.options.rows` hook and draws the engine's OPTIONS screen (`src/ui/gen2/OptionsMenu.lua`: its panel, its scroll, its top level's order) through `engine_internals`; the rows are built by the engine's own mod manager (`ManagerState`), so a value set on a page is the one the Mods page shows and the mod hears `mod.options_changed`. If OPTIONS ever fails to draw, it is Crystal's for the rest of the session.
 - The bag changes the engine's PACK screen (`src/ui/gen2/PackMenu.lua`: its panel, its row count without CANCEL) through `engine_internals`; the model, the actions and the sounds stay Crystal's.
 - Another mod can put a short tag on an item's card and cell: `exports.addTag(function(id, menu) return text or nil end)` (Gleaming Comforts' CATCH RATE uses it). Gleaming Moveset's TMs 51 to 105 show on cards like the others.
 
