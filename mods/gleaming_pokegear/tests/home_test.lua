@@ -154,6 +154,9 @@ local function engine()
   function Pokegear.updatePhone() end
   function Pokegear.updatePhoneSubmenu() end
   function Pokegear.drawPhone() end
+  function Pokegear.mapCursorIndex() return nil end
+  function Pokegear.moveMapCursor() end
+  function Pokegear.drawMap() end
   local e = {
     Pokegear = Pokegear,
     Chrome = { printThrough = function() end },

@@ -11,8 +11,12 @@
 --
 -- PR 2: the phone as a card (src/Phone.lua, src/PhoneView.lua,
 -- src/PhoneBook.lua): the numbers held with their sprites, class, place and
--- marks, SELECT for a number's card.  The map and the radio keep Crystal's
--- look under the bar until their own pull requests.
+-- marks, SELECT for a number's card.
+--
+-- PR 3: the map with a free cursor (src/Map.lua, src/MapView.lua,
+-- src/MapCells.lua): a square at a time, every road, town and place named
+-- in a bar under the map, START for the next place on a shared square.
+-- The radio keeps Crystal's look under the bar until its own pull request.
 --
 -- The phone's rules (src/Book.lua): PHONE BOOK NO LIMIT (every contact
 -- fits, Crystal keeps ten) and PHONE OFFERS KEEP (rematches and kept items
@@ -44,6 +48,8 @@ return function(mod)
   -- What the driver reads (a mod's love.graphics is its own copy).
   exports.drawn = function() return Gear.drawn end
   exports.phoneDrawn = function() return Gear.Phone.drawn or 0 end
+  exports.mapDrawn = function() return Gear.Map.drawn or 0 end
+  exports.Map = function() return Gear.Map end
   exports.failed = function() return Gear.failed end
 
   local function unlimited() return mod.options:get("book") ~= "crystal" end
