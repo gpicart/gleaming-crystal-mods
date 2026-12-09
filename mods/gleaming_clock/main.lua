@@ -11,6 +11,8 @@
 --     about daylight saving (src/NewGame.lua);
 --   * the bed in the player's room sleeps until morning, day or night
 --     (src/Bed.lua);
+--   * the slow dusk: the half hour before morning, day and night moves the
+--     map's colours a step at a time (src/Dusk.lua);
 --   * the exports other mods read: `day()` is "today" for every Gleaming
 --     event mod.
 return function(mod)
@@ -107,11 +109,15 @@ return function(mod)
     return nil
   end)
 
+  local Patch = require(src .. "Patch")
   require(src .. "Engine").install({
     GameClock = GameClock,
-    Patch = require(src .. "Patch"),
+    Patch = Patch,
     game = function() return game end,
   })
+  -- The slow dusk: the map's colours move toward the next part of the day
+  -- in the half hour before it (src/Dusk.lua).
+  require(src .. "Dusk").install(Patch)
 
   local function save()
     local s = game and game.save
