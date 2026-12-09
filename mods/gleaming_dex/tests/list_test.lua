@@ -198,9 +198,9 @@ do
   local m = setmetatable({ view = "list" }, { __index = PokedexMenu })
   m:drawPanel()
   T.eq(drew .. "/" .. drawnByEngine, "1/0", "GLEAMING: the mod draws the list")
-  m.view = "entry"
+  m.view = "option"
   m:drawPanel()
-  T.eq(drew .. "/" .. drawnByEngine, "1/1", "the entry stays Crystal's (PR 2)")
+  T.eq(drew .. "/" .. drawnByEngine, "1/1", "the option screen stays Crystal's (PR 4)")
   m.view = "list"
   on = false
   m:drawPanel()
