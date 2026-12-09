@@ -147,6 +147,19 @@ function Home.bar()
   }
 end
 
+-- Another app on the dock (exports.addApp): the buttons spread again, the
+-- same gap each, centred on the card (36 pixels apart for three, 30 for
+-- four or more).
+function Home.addToDock(id)
+  for _, c in ipairs(Home.DOCK) do if c == id then return false end end
+  Home.DOCK[#Home.DOCK + 1] = id
+  local n = #Home.DOCK
+  local gap = n <= 3 and 36 or 30
+  local x0 = math.floor((160 - (n - 1) * gap - Home.DOCK_SIZE) / 2)
+  for i = 1, n do Home.DOCK_X[i] = x0 + (i - 1) * gap end
+  return true
+end
+
 -- The owned apps in the dock's order.
 function Home.owned(owned)
   local out = {}
