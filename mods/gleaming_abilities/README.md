@@ -16,6 +16,7 @@ The later games' abilities for the original Pokemon Crystal: each of the 251 Pok
 
 - **The summary's ABILITY page.** Crystal's summary gets a fourth page, orange, after the blue one, with its own square beside the other three: the ability's name, a line saying what it does, HIDDEN when it is the hidden one, and "Not in effect yet." while its rule is still to come. Left and right go round the four pages; A turns the page on the first three and closes on the fourth, as on Crystal's last page. With Gleaming Party's GLEAMING summary the page is not added: its Stats page shows the ability under the stats instead, in Gleaming Crystal's look. ABILITIES OFF gives Crystal's three pages back.
 - **The battle's line.** When an ability does something, the text box says so first ("GYARADOS's Intimidate!", "Enemy SNUBBULL's Intimidate!"), then its effect in Crystal's own words. An ability that only changes a number says nothing, as in the later games.
+- **With Gleaming Battle's cards** (BATTLE HUD GLEAMING), the line also hangs a purple tab with the ability's name on that Pokemon's card while it and its effect are read, and START's INFO panel writes each Pokemon's ability on its card: yours always, the foe's once it has shown in that battle ("Ability ?" until then). See [Gleaming Battle](../gleaming_battle/README.md).
 
 ## Which rules work
 
@@ -121,12 +122,16 @@ A Pokemon keeps a **slot**, not a name: the first or second ordinary ability, or
 - **The slot is kept** in the save, in the boxes, at the Day-Care (which rebuilds the Pokemon when you take it back) and through evolution and hatching.
 - **Hidden abilities**: a wild Pokemon, a gift and an Egg roll their slot when they are made: the hidden one one time in twenty (when the species has one), else the first or second evenly. An Egg whose mother has her hidden ability gets it six times in ten (beside a Ditto, the other parent passes it). An item to get one comes later in the plan.
 
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the party editor's Pokemon page has an **Ability** row after Shiny: the ability now ("(H)" for the hidden one); A opens the species' slots (the one it has in green, an ability whose rule is still to come in grey) and A writes the picked one. The Mods page has an **Abilities** tab: the option, **Lead's ability** (the same slots for your first Pokemon), **Fight an ability** (every ability some species has, in two tabs, A-M and N-Z, each with the first species that has it; A fights it wild at your lead's level, in that slot, and your party stays as the battle leaves it) and **Coded** (how many of the 132 have their rule).
+
 ## Removing the mod
 
 The slot is one field on the Pokemon that nothing else reads. The save is Crystal's.
 
 ## For other mods
 
-`mod.find("gleaming_abilities").exports`: `on()`, `of(mon)` (the ability's id and slot), `list(species)` (the three slots), `name(id)`, `text(id)`, `works(id)` (whether its rule is coded yet), `setSlot(mon, slot)`, `active(battle, mon)` (its ability in this battle, after Transform, Imposter, Mold Breaker and Neutralizing Gas; nil with ABILITIES OFF), `weather(battle)` (the weather as abilities see it: none under Cloud Nine), `indirectOk(battle, mon)` (false for a Magic Guard Pokemon), `onShown(fn)` (fn(battle, mon, id) as an ability's line is queued, for a HUD that draws it its own way), `flags(move)` and `hasFlag(move, mark)` (a move's marks), `addFlags(moveId, marks)` (marks for a mod's own moves).
+`mod.find("gleaming_abilities").exports`: `on()`, `of(mon)` (the ability's id and slot), `list(species)` (the three slots), `name(id)`, `text(id)`, `works(id)` (whether its rule is coded yet), `setSlot(mon, slot)`, `active(battle, mon)` (its ability in this battle, after Transform, Imposter, Mold Breaker and Neutralizing Gas; nil with ABILITIES OFF), `weather(battle)` (the weather as abilities see it: none under Cloud Nine), `indirectOk(battle, mon)` (false for a Magic Guard Pokemon), `onShown(fn)` (fn(battle, mon, id) as an ability's line is queued, for a HUD that draws it its own way; the line's message event also carries `ability` and `abilitySide`), `flags(move)` and `hasFlag(move, mark)` (a move's marks), `addFlags(moveId, marks)` (marks for a mod's own moves).
 
 The marks are contact, sound, punch, bite, pulse, powder and ball, as the later games give them, for Crystal's 251 moves and Gleaming Moveset's 94. A mod that adds other moves gives them their marks with `addFlags`.
