@@ -119,7 +119,8 @@ return function(game)
   ok(label(away) == "Face a tree!", "away from a tree: %s", label(away))
   away:close()
   area:close()
-  if ok(standFacing("ROUTE_29", function(c) return Permissions.isHeadbuttTree(c) end), "a Headbutt tree on Route 29") then
+  local function isTree(c) return Permissions.isHeadbuttTree(c) end
+  if ok(standFacing("ROUTE_29", isTree), "a Headbutt tree on Route 29") then
     area = ex.open(game, "ROUTE_29")
     local card = cardOf(area, "headbutt")
     ok(label(card) == "Need Headbutt!", "nobody knows Headbutt: %s", label(card))
