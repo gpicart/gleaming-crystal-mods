@@ -5,6 +5,7 @@ Gleaming Crystal's Pokegear for the original Pokemon Crystal, as an app.
 - The map with a free cursor: a square at a time, every road, town and place named in a bar under the map, START for the next place on a shared square; MAP GLEAMING draws the map anew (white roads, town nodes, place icons, rounded coasts).
 - The radio as a dial: a dot for each station heard here, up and down from station to station, the station's name, icon, host and frequency.
 - PHONE BOOK NO LIMIT (default): the phone holds every number in the game, not ten.
+- EXTRA STATIONS ON (default): Chill Channel and Battle Channel on the radio, playing Crystal's calm and battle themes in a shuffled list.
 - PHONE OFFERS KEEP (default): rematches and gifts wait past midnight instead of being dropped.
 - POKEGEAR CRYSTAL gives Crystal's own Pokegear back. It changes at once, with no restart.
 - Needs Gleaming UI.
