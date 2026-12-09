@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_dexnav",
+  "title": "Gleaming DexNav",
+  "author": "gpicart",
+  "summary": "Gleaming Crystal's DexNav for Pokemon Crystal: what lives where you stand, by way of meeting it, with each species' share and levels. Needs Gleaming UI.",
+  "categories": ["UI"],
+  "tags": ["crystal", "ui", "dexnav", "encounters", "pokedex"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
