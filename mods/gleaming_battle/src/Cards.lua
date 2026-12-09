@@ -1,0 +1,175 @@
+-- The battle's HUD as cards (docs/dev/ui-plan.md, gleaming_battle PR 1),
+-- ported from Gleaming Crystal's own (gpicart/gleaming-crystal,
+-- cart/runtime/ui/BattleCards.lua).
+--
+-- A card for each Pokemon: a navy bar with the name, the gender and the
+-- shiny star; under it the level and the HP bar, and on the player's card
+-- the HP numbers and a thin line of experience.  The status is a badge
+-- hanging over the card's top right corner.  Before a trainer's first
+-- send-out a short card holds the six balls.
+--
+-- Pure: every function answers a draw list in GB pixels, in gleaming_ui's
+-- format (its Draw.list draws it), built with gleaming_ui's pieces handed in
+-- as `kit` ({ Draw, Palette, SmallFont }).  Three entries are drawn by the
+-- battle itself, as { call = ... } entries:
+--   { call = "text", text, x, y, ink }   the game's 8x8 font, `ink` on the
+--                                        bar's navy (the name, the gender)
+--   { call = "balls", side, x, y }       a trainer's six balls, in the
+--                                        game's own ball tiles
+local Cards = {}
+
+Cards.W = 104
+Cards.ENEMY_H = 24
+Cards.PLAYER_H = 32
+Cards.BALLS_H = 14
+Cards.BAR_H = 12
+Cards.RADIUS = 4
+-- Crystal's HP bar is 48 pixels long (HpBar.LENGTH_PX).
+Cards.HP_PX = 48
+-- How far the status badge rises over the card's top edge.
+Cards.BADGE_RISE = 8
+-- The frame's side margin and the gap over the bottom zone (the menu and
+-- the message box, 48 pixels), in GB pixels.
+Cards.MARGIN = 4
+Cards.GAP = 6
+Cards.BOTTOM_H = 48
+-- Where a card is drawn on its own canvas: room for the badge over its top
+-- and the shadow under it.
+Cards.CAPTURE_X, Cards.CAPTURE_Y = 8, 12
+
+local STAR = { "...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", "##...##" }
+local BALL = { ".#####.", "#rrrrr#", "#rrrrr#", "#######", "#wwwww#", "#wwwww#", ".#####." }
+Cards.STAR, Cards.BALL = STAR, BALL
+
+-- The game's font is eight pixels a character.
+function Cards.measure(text)
+  local n = 0
+  for _ in tostring(text or ""):gmatch("[%z\1-\127\194-\244][\128-\191]*") do n = n + 1 end
+  return n * 8
+end
+
+local function body(kit, out, x, y, h)
+  local C = kit.Palette.COL
+  kit.Draw.card(out, x, y, Cards.W, h)
+  -- The bar: rounded on top, square where it meets the body.
+  out[#out + 1] = { rect = C.outline, x = x, y = y, w = Cards.W, h = Cards.BAR_H, r = Cards.RADIUS }
+  out[#out + 1] = { rect = C.outline, x = x, y = y + Cards.BAR_H - 5, w = Cards.W, h = 5 }
+end
+
+-- The name, gender and star on the bar.
+local function title(kit, out, m, x, y)
+  local C = kit.Palette.COL
+  local name = tostring(m.name or "?")
+  out[#out + 1] = { call = "text", text = name, x = x + 5, y = y + 2, ink = C.white }
+  local nx = x + 5 + Cards.measure(name)
+  local mark, colour = kit.Draw.gender(m.gender)
+  if mark then
+    out[#out + 1] = { call = "text", text = mark, x = nx, y = y + 2, ink = colour, gender = m.gender }
+    nx = nx + 8
+  end
+  if m.shiny then
+    out[#out + 1] = { glyph = STAR, x = nx + 1, y = y + 2, colour = C.gold, star = true }
+  end
+end
+
+-- The status badge over the card's top right corner, with a rim of the
+-- card's white round it; nothing for no status.
+function Cards.badge(kit, out, key, x, y)
+  if not key then return out end
+  local C = kit.Palette.COL
+  local right = x + Cards.W - 4
+  local by = y - Cards.BADGE_RISE
+  local w = kit.Draw.badgeWidth(key)
+  out[#out + 1] = { rect = C.paper, x = right - w - 1, y = by - 1, w = w + 2, h = kit.Draw.BADGE_H + 2, r = 4,
+    rim = key }
+  kit.Draw.badge(out, key, right, by)
+  return out
+end
+
+local function level(kit, out, m, x, y)
+  if m.showLevel == false then return x end
+  local text = "Lv" .. tostring(math.floor(tonumber(m.level) or 1))
+  out[#out + 1] = { small = text, x = x, y = y, colour = kit.Palette.COL.ink }
+  return x + kit.SmallFont.width(text) + 4
+end
+
+-- `m` = { name, level, gender ("male", "female" or nil), shiny, status (the
+-- badge's key: "PSN", "FNT"...), caught, pixels (the HP bar's fill, of
+-- Crystal's 48, as the battle animates it), showLevel }.  (x, y) is
+-- the card's top left.
+function Cards.enemy(kit, m, x, y)
+  local out = {}
+  body(kit, out, x, y, Cards.ENEMY_H)
+  title(kit, out, m, x, y)
+  local by = y + 15
+  local lx = x + 5
+  if m.caught then
+    local C = kit.Palette.COL
+    out[#out + 1] = { glyph = BALL, x = lx, y = by - 1, colour = C.ink, inks = { r = C.red, w = C.white },
+      caught = true }
+    lx = lx + 10
+  end
+  lx = level(kit, out, m, lx, by - 1)
+  kit.Draw.hpBar(out, lx, by, x + Cards.W - 6 - lx, m.pixels or 0, Cards.HP_PX)
+  Cards.badge(kit, out, m.status, x, y)
+  return out
+end
+
+-- `m` adds hp and maxHp (the numbers) and exp (0-1, the line's fill).
+function Cards.player(kit, m, x, y)
+  local out = {}
+  local C = kit.Palette.COL
+  local h = Cards.PLAYER_H
+  body(kit, out, x, y, h)
+  title(kit, out, m, x, y)
+  local by = y + 15
+  local lx = level(kit, out, m, x + 5, by - 1)
+  local nums = ("%d/%d"):format(math.floor(m.hp or 0), math.floor(m.maxHp or 0))
+  local nw = kit.SmallFont.width(nums)
+  kit.Draw.hpBar(out, lx, by, x + Cards.W - 5 - nw - 4 - lx, m.pixels or 0, Cards.HP_PX)
+  out[#out + 1] = { small = nums, x = x + Cards.W - 5 - nw, y = by - 1, colour = C.ink, nums = true }
+  -- The experience along the bottom.
+  local ew = Cards.W - 11
+  out[#out + 1] = { rect = C.rule, x = x + 5, y = y + h - 8, w = ew, h = 2 }
+  local fill = math.floor(ew * math.max(0, math.min(1, m.exp or 0)) + 0.5)
+  if fill > 0 then out[#out + 1] = { rect = C.exp, x = x + 5, y = y + h - 8, w = fill, h = 2, exp = fill } end
+  Cards.badge(kit, out, m.status, x, y)
+  return out
+end
+
+-- A trainer's party before the first send-out: a short card with the six
+-- balls, centred.
+function Cards.balls(kit, side, x, y)
+  local out = {}
+  kit.Draw.card(out, x, y, Cards.W, Cards.BALLS_H)
+  out[#out + 1] = { call = "balls", side = side, x = x + math.floor((Cards.W - 48) / 2), y = y + 3 }
+  return out
+end
+
+-- Where the cards go in the voxel mod's HUD frame, `w` x `h` GB pixels
+-- (its layout's rectangle, which already keeps a margin over and under):
+-- the enemy's at the top left, its badge with room above it; the player's
+-- at the right, just over the bottom zone (the menu and the messages),
+-- away from the enemy Pokemon.
+function Cards.layout(w, h)
+  local m = Cards.MARGIN
+  return {
+    enemy = { x = m, y = Cards.BADGE_RISE },
+    player = { x = w - m - Cards.W, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H },
+  }
+end
+
+-- The engine's status ids (Battle.STATUSES) to the badge's keys, FNT at 0
+-- HP.  `label` is the HUD's own tag for a status a mod added (three
+-- letters at most), used when the id is not one of Crystal's.
+function Cards.statusKey(kit, status, hp, label)
+  local key = kit.Draw.statusKey(status, hp)
+  if key then return key end
+  if status and type(label) == "string" then
+    label = label:gsub("%s+", ""):upper()
+    if label ~= "" and #label <= 3 then return label end
+  end
+  return nil
+end
+
+return Cards

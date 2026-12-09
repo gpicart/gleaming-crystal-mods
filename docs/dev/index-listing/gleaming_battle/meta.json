@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_battle",
+  "title": "Gleaming Battle",
+  "author": "gpicart",
+  "summary": "Gleaming Crystal's battle HUD for Pokemon Crystal, in the 3D battle of Gmarc's Gen 2 Voxel Mod: a card for each Pokemon. Needs Gleaming UI.",
+  "categories": ["UI"],
+  "tags": ["crystal", "ui", "battle", "hud", "3d"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
