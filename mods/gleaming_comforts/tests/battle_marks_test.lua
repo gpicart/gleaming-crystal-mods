@@ -160,4 +160,29 @@ do
   T.check(exports.Effectiveness ~= nil and exports.StatTags ~= nil, "the rules are exported")
 end
 
+-- ------------------------------------- Gleaming Battle draws the move box
+
+do
+  -- The wraps over a stand-in screen class: the marks' calls are counted,
+  -- Crystal's own draw steps do nothing.
+  local real = package.loaded["src.ui.gen2.BattleState"]
+  local Fake = { drawEnemyHud = function() end, drawBottom = function() end, drawMoveInfoBox = function() end }
+  package.loaded["src.ui.gen2.BattleState"] = Fake
+  package.loaded["mods.gleaming_comforts.src.BattleMarks"] = nil
+  local BattleMarks = require("mods.gleaming_comforts.src.BattleMarks")
+  local Patch = require("mods.gleaming_comforts.src.Patch")
+  local asked = 0
+  local function rows() asked = asked + 1; return {} end
+  local elsewhere = false
+  BattleMarks.install(Patch, function() return true end, function() return elsewhere end)
+  BattleMarks.moveRows = rows
+  local screen = { phase = "moves", bottomUIVisible = function() return true end }
+  Fake.drawBottom(screen, 0)
+  T.eq(asked, 1, "the move list's marks drawn in Crystal's box")
+  elsewhere = true
+  Fake.drawBottom(screen, 0)
+  T.eq(asked, 1, "none while Gleaming Battle draws the move box")
+  package.loaded["src.ui.gen2.BattleState"] = real
+end
+
 T.finish("gleaming_comforts battle marks")

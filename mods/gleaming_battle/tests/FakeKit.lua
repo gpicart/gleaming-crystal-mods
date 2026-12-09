@@ -9,7 +9,9 @@ K.Palette = {
     paper = { 255, 255, 255 }, outline = { 32, 36, 56 }, ink = { 24, 24, 32 }, white = { 248, 248, 248 },
     gold = { 255, 200, 64 }, red = { 224, 72, 56 }, rule = { 200, 208, 220 }, exp = { 64, 144, 248 },
     male = { 64, 136, 232 }, female = { 232, 88, 112 },
+    picked = { 255, 232, 160 }, grey = { 120, 128, 144 }, shadow = { 150, 156, 176 },
   },
+  type = function(t) return { t = tostring(t) } end,
 }
 
 K.SmallFont = { width = function(text) return #tostring(text) * 4 end }
@@ -36,6 +38,10 @@ K.Draw = {
   statusKey = function(status, hp)
     if hp ~= nil and hp <= 0 then return "FNT" end
     return status and STATUS[tostring(status):lower()] or nil
+  end,
+  typePill = function(out, t, x, y)
+    out[#out + 1] = { pill = tostring(t), x = x, y = y }
+    return #tostring(t) * 4 + 8
   end,
   list = function(list) K.drawn[#K.drawn + 1] = list end,
 }
