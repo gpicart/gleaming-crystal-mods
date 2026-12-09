@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's Pokegear for the original Pokemon Crystal, as an app. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear, 5 pull requests: the frame and the home, the phone, then the map, so far).
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear, 5 pull requests, all in: the frame and the home, the phone, the map, the radio and the closing one; Chill and Battle Channel came as an extra).
 
 ## What it changes
 
@@ -29,6 +29,10 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear,
 - The Fly map and the town map on the wall are not changed.
 - With CRYSTAL the Pokegear is Crystal's own.
 
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Pokegear tab: the mod's options, then **Pokegear** (opens it over the menu, as START does), **All cards** (the map, phone and radio cards, and the EXPN card for Kanto's Poke Flute station), **Every number** (every number of the game in the phone, to see PHONE BOOK NO LIMIT), **Offers waiting** (every rematch and gift waiting, to see the phone's marks and PHONE OFFERS) and **Station** (the song on Chill or Battle Channel; A plays the next).
+
 ## Installing
 
 From gen1recomp's mod manager, or download `gleaming_pokegear-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
@@ -36,8 +40,8 @@ From gen1recomp's mod manager, or download `gleaming_pokegear-<version>.zip` and
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
-- It changes the engine's Pokegear screen (`src/ui/gen2/Pokegear.lua`: `update`, `drawClock`, `drawStrip`, `drawModeArrow`, for the phone `phoneSelection`, `updatePhone`, `updatePhoneSubmenu`, `drawPhone`, and for the map `mapCursorIndex`, `moveMapCursor`, `drawMap`; permission `engine_internals`). If anything goes wrong while drawing, Crystal's Pokegear takes over for the rest of the session and the mod logs why.
-- Another mod that redraws the Pokegear's clock card, strip, phone or map card would clash with this one.
+- It changes the engine's Pokegear screen (`src/ui/gen2/Pokegear.lua`: `update`, `drawClock`, `drawStrip`, `drawModeArrow`, for the phone `phoneSelection`, `updatePhone`, `updatePhoneSubmenu`, `drawPhone`, for the map `mapCursorIndex`, `moveMapCursor`, `drawMap`, for the radio `drawRadio`, `stations`, `tuneRadio`; the engine's `Phone.state`, `Apricorns.dailyReset`, `Music.update`, `Music.duckForFanfare` and the `music.select` hook; permission `engine_internals`). If anything goes wrong while drawing, Crystal's Pokegear takes over for the rest of the session and the mod logs why.
+- Another mod that redraws the Pokegear's clock card, strip, phone, map or radio card would clash with this one, and so would one that adds radio stations at 11.5 or 14.5 (EXTRA STATIONS OFF leaves those knobs to it).
 
 ## License
 
