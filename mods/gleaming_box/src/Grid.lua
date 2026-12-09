@@ -198,6 +198,82 @@ function Grid.move(save, Boxes, Mail, from, to, data)
   return true, { area = to.area, box = to.box, slot = #dst }
 end
 
+-- ------------------------------------------------------------ the modes
+
+-- SELECT's three modes (Gleaming Crystal's): MENU opens a Pokemon's menu
+-- on A, SWAP picks it up at once, ITEM picks up its held item.
+Grid.MENU, Grid.SWAP, Grid.ITEM = 0, 1, 2
+Grid.MODES = 3
+
+-- SELECT: the next mode.  Not while something is in hand.
+function Grid.nextMode(state)
+  if state.held or state.heldItem then return false end
+  state.mode = ((state.mode or Grid.MENU) + 1) % Grid.MODES
+  return true
+end
+
+-- The menu's WITHDRAW and DEPOSIT: to the end of the party, to the end of
+-- the box shown.
+function Grid.withdrawTo(save)
+  return { area = "party", slot = #((save and save.party) or {}) + 1 }
+end
+function Grid.depositTo(state, Boxes, save)
+  return { area = "box", box = state.box, slot = #Boxes.box(save, state.box) + 1 }
+end
+
+-- ------------------------------------------------------------ items
+
+local function holds(mon)
+  return mon and mon.item and mon.item ~= "" and mon.item ~= "NO_ITEM" and mon.item ~= 0
+end
+Grid.holds = holds
+
+-- Can the item held by the Pokemon at `from` go to the Pokemon at `to`?
+-- Returns true, or false and a reason: "egg" (an Egg holds nothing), "mail"
+-- (a letter only moves through the party's MAIL), "none" (nothing there).
+function Grid.canMoveItem(save, Boxes, Mail, from, to)
+  local a = Grid.monAt(save, Boxes, from)
+  local b = to and Grid.monAt(save, Boxes, to)
+  if not (a and holds(a)) then return false, "none" end
+  if Mail.isMail(a.item) then return false, "mail" end
+  if not b then return false, "none" end
+  if b.isEgg then return false, "egg" end
+  if holds(b) and Mail.isMail(b.item) then return false, "mail" end
+  return true
+end
+
+-- The item of the Pokemon at `from` onto the Pokemon at `to`; theirs (if
+-- any) goes back the other way.
+function Grid.moveItem(save, Boxes, Mail, from, to)
+  local ok, why = Grid.canMoveItem(save, Boxes, Mail, from, to)
+  if not ok then return false, why end
+  local a, b = Grid.monAt(save, Boxes, from), Grid.monAt(save, Boxes, to)
+  a.item, b.item = b.item, a.item
+  return true
+end
+
+-- A in ITEM mode: picks up the item, or puts it down.  Returns "picked",
+-- "placed", "back", "empty" (no item there) or "refused" and the reason.
+function Grid.actItem(state, save, Boxes, Mail)
+  local here = Grid.at(state)
+  if here.area == "name" then return "empty" end
+  if not state.heldItem then
+    local mon = Grid.monAt(save, Boxes, here)
+    if not holds(mon) then return "empty" end
+    if Mail.isMail(mon.item) then return "refused", "mail" end
+    state.heldItem = here
+    return "picked"
+  end
+  if Grid.same(state.heldItem, here) then
+    state.heldItem = nil
+    return "back"
+  end
+  local ok, why = Grid.moveItem(save, Boxes, Mail, state.heldItem, here)
+  if not ok then return "refused", why end
+  state.heldItem = nil
+  return "placed"
+end
+
 -- ------------------------------------------------------------ the state
 
 -- A new screen state over `save`: the box shown is Crystal's current one,
@@ -205,7 +281,7 @@ end
 function Grid.new(save, opts)
   opts = opts or {}
   local box = (save and save.currentBox) or 1
-  local s = { box = box, held = nil, nameCol = 1 }
+  local s = { box = box, held = nil, heldItem = nil, nameCol = 1, mode = opts.mode or Grid.MENU }
   s.cursor = opts.party and { area = "party", slot = 1 } or { area = "box", slot = 1 }
   return s
 end
@@ -257,10 +333,10 @@ function Grid.act(state, save, Boxes, Mail, data)
   return "placed", result
 end
 
--- B: puts the held Pokemon back.  Returns true when there was one.
+-- B: puts the held Pokemon (or item) back.  Returns true when there was one.
 function Grid.cancel(state)
-  if not state.held then return false end
-  state.held = nil
+  if not (state.held or state.heldItem) then return false end
+  state.held, state.heldItem = nil, nil
   return true
 end
 
