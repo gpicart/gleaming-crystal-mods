@@ -152,14 +152,20 @@ do
   }
   local menu = { items = items, game = { data = { moves = { DYNAMICPUNCH = { description = "Hits hard." } } } } }
   local card = BagView.card(menu, { id = "POTION", name = "POTION", count = 3, showCount = true }, "ITEM")
-  T.eq(card.name .. " " .. card.right, "POTION \xc3\x973", "an item's card: its name and quantity")
+  T.eq(card.name .. " " .. card.right, "Potion \xc3\x973", "an item's card: its name and quantity")
   T.eq(card.lines[1], "Restores HP by 20.", "and its description")
   card = BagView.card(menu, { id = "TM_01", name = "TM01", teaches = "DYNAMICPUNCH", tmhmLabel = "01", count = 1 },
     "TM_HM")
-  T.eq(card.name .. " " .. card.right, "DYNAMICPUNCH TM01", "a TM's card: the move and the machine")
+  T.eq(card.name .. " " .. card.right, "Dynamicpunch TM01", "a TM's card: the move and the machine")
   T.eq(card.lines[1], "Hits hard.", "and the move's description")
   card = BagView.card(menu, { id = "BICYCLE", name = "BICYCLE", count = 1, showCount = false }, "KEY_ITEM")
   T.eq(card.right, nil, "no quantity on a key item")
+  local Text = require("mods.gleaming_menus.src.Text")
+  for _, c in ipairs({ { "SUPER POTION", "Super Potion" }, { "KING'S ROCK", "King's Rock" }, { "HP UP", "HP Up" },
+    { "POK\195\169 BALL", "Pok\195\169 Ball" }, { "EXP.SHARE", "EXP.Share" }, { "TM01", "TM01" },
+    { "Chris", "Chris" }, { "S.S.TICKET", "S.S.Ticket" } }) do
+    T.eq(Text.mixedCase(c[1]), c[2], c[1] .. " in mixed case")
+  end
 
   local rows = {}
   for i = 1, 8 do rows[i] = { id = "POTION", name = "R" .. i } end
@@ -207,7 +213,7 @@ if ok then
   T.check(G.n > 0 and crystalDrawn == 0, "GLEAMING: the cards are drawn, not Crystal's panel")
   T.eq(Pack.drawn, 1, "one bag drawn")
   local seen = table.concat(texts, "|")
-  T.check(seen:find("POTION", 1, true) and seen:find("ANTIDOTE", 1, true) and true or false,
+  T.check(seen:find("Potion", 1, true) and seen:find("Antidote", 1, true) and true or false,
     "each item's name on its card")
   T.check(boxes == 0, "no message box while none is up")
   menu.message = { "Hi" }
