@@ -90,6 +90,9 @@ do
   T.eq(x .. "," .. y .. "," .. w .. "," .. h, "117,70,36,12", "YES on Crystal's YES/NO box at (14, 7)")
   T.eq(Speaker.highlightRow({ firstItem = 2, index = 1 }), 2, "YES picked: the first row")
   T.eq(Speaker.highlightRow({ firstItem = 2, index = 2 }), 4, "NO picked: two rows down")
+  T.eq(Speaker.label("CANCEL"), "Cancel", "a label in mixed case")
+  T.eq(Speaker.label("PC"), "PC", "PC stays in capitals")
+  T.eq(Speaker.label("Yes"), "Yes", "a mixed-case label is left alone")
   T.check(SmallFont.width("PKMN TRAINER RED") <= Speaker.MAX_WIDTH, "Crystal's longest trainer tab fits")
   T.eq(Speaker.current({ gleamingSpeaker = "ELM" }), "ELM", "one name for the whole box")
   T.eq(Speaker.current({ gleamingSpeakerAt = { "ELM", false }, pageIndex = 2 }), nil, "a page without one")
@@ -148,9 +151,11 @@ do
     Font = { drawBox = function() order[#order + 1] = "card" end },
     UIVisibility = { bottomVisible = function() return true end },
   }
+  local shown
   function engine.ChoiceBox.draw(self)
     engine.Font.drawBox(self.tx, self.ty, self.tw, self.th)
     order[#order + 1] = "labels"
+    shown = table.concat(self.labels or {}, "/")
   end
   Speaker.install(Patch, engine, function() return tab end, function() return frame end)
 
@@ -169,7 +174,7 @@ do
   T.check(not has(Palette.COL.bar), "SPEAKER TAB off: none")
   tab = true
 
-  local choice = { tx = 14, ty = 7, tw = 6, th = 5, firstItem = 1, index = 2 }
+  local choice = { tx = 14, ty = 7, tw = 6, th = 5, firstItem = 1, index = 2, labels = { "YES", "NO" } }
   G.color = { 0, 0, 0, 1 }
   reset(); order = {}
   local seen
@@ -186,10 +191,13 @@ do
   for _, r in ipairs(G.rects) do hy = math.min(hy, r.y) end
   T.eq(hy, (7 + 3) * 8 - 2, "on NO when NO is picked")
   T.check(G.color[1] == 0 and G.color[4] == 1, "the labels' colour comes back")
+  T.eq(shown, "Yes/No", "the labels in mixed case")
+  T.eq(table.concat(choice.labels, "/"), "YES/NO", "the box keeps its own labels")
   frame = false
   reset()
   engine.ChoiceBox.draw(choice)
   T.check(not has(Palette.COL.picked), "FRAME CRYSTAL: no highlight")
+  T.eq(shown, "YES/NO", "FRAME CRYSTAL: Crystal's capitals")
   reset()
   engine.Font.drawBox(0, 0, 5, 5)
   T.check(not has(Palette.COL.picked), "a box outside YES/NO gets none")

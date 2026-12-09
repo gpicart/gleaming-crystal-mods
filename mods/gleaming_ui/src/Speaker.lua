@@ -122,6 +122,27 @@ function Speaker.highlightRow(box)
   return (box.firstItem or 1) + ((box.index == 1) and 0 or 2)
 end
 
+-- Words that stay in capitals in a choice's label.
+Speaker.KEEP = { PC = true, HP = true, PP = true, PKMN = true }
+
+-- A choice's label in mixed case, as Gleaming writes it: "YES" -> "Yes",
+-- "CANCEL" -> "Cancel".  A label that has lower case already is left alone.
+function Speaker.label(text)
+  if type(text) ~= "string" or text:gsub("\195\169", ""):find("%l") then return text end
+  return (text:gsub("[%a\128-\255']+", function(word)
+    if Speaker.KEEP[word] then return word end
+    return word:sub(1, 1) .. word:sub(2):lower()
+  end))
+end
+
+-- The labels of a choice box in mixed case: a copy, the box keeps its own.
+function Speaker.labels(labels)
+  if type(labels) ~= "table" then return labels end
+  local out = {}
+  for i, l in ipairs(labels) do out[i] = Speaker.label(l) end
+  return out
+end
+
 -- The name over `box` now (its page), or nil.
 function Speaker.current(box)
   local at = box.gleamingSpeakerAt
@@ -255,6 +276,7 @@ function Speaker.install(Patch, engine, tabOn, highlightOn)
     return a, b
   end)
 
+  -- With FRAME GLEAMING the labels are in mixed case ("Yes"/"No") too.
   -- The highlight goes between the box and its labels: ChoiceBox.draw draws
   -- its box first, so the highlight rides on that Font.drawBox call (after
   -- the card, which wraps Font.drawBox under this).
@@ -272,8 +294,11 @@ function Speaker.install(Patch, engine, tabOn, highlightOn)
     afterBox = function()
       Speaker.drawHighlight(Speaker.highlightRect(self.tx, self.ty, self.tw, row))
     end
+    local own = self.labels
+    self.labels = Speaker.labels(own)
     local ok, a, b = pcall(choiceDraw, self, ...)
     afterBox = nil
+    self.labels = own
     if not ok then error(a, 0) end
     return a, b
   end)

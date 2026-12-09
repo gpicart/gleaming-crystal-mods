@@ -14,7 +14,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_ui, 3 pul
 - A screen that tints its boxes keeps its colour: a box over the Pokegear stays on the Pokegear's cream paper. With the OPTION screen's grey colour modes the card takes the screen's own shades.
 - With CRYSTAL the boxes are Crystal's, in whichever frame the OPTION screen's FRAME picked. The change shows at once, with no restart.
 - The battle's HP boxes are not framed boxes and do not change here.
-- With GLEAMING the picked answer of a YES/NO box sits on a soft yellow highlight, under Crystal's cursor.
+- With GLEAMING the picked answer of a YES/NO box sits on a soft yellow highlight, under Crystal's cursor, and the answers are written in mixed case (Yes and No, Heal and Cancel), like Gleaming.
 - **SPEAKER TAB** (on by default): who speaks shows on a small dark tab over the dialogue box's top edge. About 290 of Crystal's lines start with a name and a colon ("ELM: ", "BUENA: ", your own name): the name moves to the tab and leaves the line, page by page, so a page where no one is named has no tab. A trainer who talks to you shows their class and name (YOUNGSTER MIKEY). Everyone else, Crystal never names, so they get no tab. Off, the names stay in the text as in Crystal. The tab shows with either FRAME.
 
 ## For other mods

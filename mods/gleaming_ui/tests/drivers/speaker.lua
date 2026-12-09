@@ -195,6 +195,8 @@ return function(game)
     Speaker.highlights = 0
     U.wait(20)
     ok((Speaker.highlights or 0) > 0 and choice.index == 1, "YES highlighted (%d draws)", Speaker.highlights or 0)
+    ok(Speaker.label(choice.labels[1]) == "Yes" and choice.labels[1] == "YES",
+       "labels drawn as %q, the box keeps %q", Speaker.label(choice.labels[1]), tostring(choice.labels[1]))
     shot("yes")
     U.tap(game, "down")
     U.wait(30)
