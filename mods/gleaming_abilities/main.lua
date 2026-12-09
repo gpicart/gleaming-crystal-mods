@@ -11,8 +11,9 @@
 --     rebuilds one (src/Saves.lua);
 --   * the exports other mods use: on, of, list, name, text, works, setSlot.
 --
--- No rule works yet: the battle's rules come in waves, the battle's line
--- and the summary's row in pull request 2.
+-- Pull request 2 adds the battle's line (src/Announce.lua), the summary's
+-- ABILITY page (src/SummaryPage.lua) and the first rules
+-- (src/FirstRules.lua); the rest come in waves.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Abilities = require(src .. "Abilities")
@@ -20,6 +21,9 @@ return function(mod)
   local Slot = require(src .. "Slot")
   local Saves = require(src .. "Saves")
   local Patch = require(src .. "Patch")
+  local Announce = require(src .. "Announce")
+  local FirstRules = require(src .. "FirstRules")
+  local SummaryPage = require(src .. "SummaryPage")
   local Mon = require("src.battle.gen2.Mon")
 
   mod.options:define({
@@ -59,4 +63,31 @@ return function(mod)
 
   -- Writes a Pokemon's slot (1, 2 or 3).  False for anything else.
   exports.setSlot = function(mon, slot) return Slot.set(mon, slot) end
+
+  -- Its ability in this battle: what a rule wrote on the battler for this
+  -- battle (Trace and the like, from the waves), else its own.  Nil with
+  -- ABILITIES OFF.
+  exports.active = function(_battle, mon)
+    if not exports.on() or type(mon) ~= "table" then return nil end
+    local v = type(mon.volatile) == "table" and mon.volatile.gleamingAbility or nil
+    if v ~= nil then return v or nil end
+    return (exports.of(mon))
+  end
+
+  -- fn(battle, mon, id) when an ability's line is queued in battle.
+  exports.onShown = function(fn) Announce.onShown(fn) end
+  exports.shown = function() return Announce.shown end
+  exports.summaryDrawn = function() return SummaryPage.drawn end
+
+  -- The battle's line and the first rules (pull request 2).
+  Announce.register(mod.content.rom_text)
+  for _, id in ipairs(FirstRules.WORKS) do Abilities.WORKS[id] = true end
+  FirstRules.install(mod.events, mod.hooks, exports.on, exports.active, Announce, Abilities.name)
+
+  -- The summary's ABILITY page, on Crystal's screen.
+  SummaryPage.install(Patch, require("src.ui.gen2.SummaryMenu"), require("src.ui.gen2.Chrome"),
+    require("src.render.Font"), exports, function()
+      local party = mod.find and mod.find("gleaming_party")
+      return party and party.exports or nil
+    end)
 end
