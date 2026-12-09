@@ -18,8 +18,11 @@
 --     so a raised outbreak evolves like any other slot), and Oak's Pokemon
 --     Talk naming it once a day (the radio's printLine, through
 --     src/Patch.lua: no hook hands over a radio line).
+--   * DAILY WEATHER (src/Weather.lua): three routes a day in rain or harsh
+--     sunlight, drawn over the overworld (`render.hud`) and every battle
+--     there starting in it (`battle.started`).
 --
--- The other events (the weather, the alpha, the wandering trainer, the
+-- The other events (the alpha, the wandering trainer, the
 -- Champion's challenger, the missions, the market and the daily gift) come
 -- in the plan's later pull requests.
 return function(mod)
@@ -28,6 +31,7 @@ return function(mod)
   local Rows = require(src .. "Rows")
   local Outbreak = require(src .. "Outbreak")
   local Patch = require(src .. "Patch")
+  local Weather = require(src .. "Weather")
 
   mod.options:define(Rows.schema())
 
@@ -135,6 +139,58 @@ return function(mod)
     end)
   end
 
+  -- ------------------------------------------------------- DAILY WEATHER
+
+  local function weatherToday()
+    if not on("weather") or not (game and game.save) then return {} end
+    return Weather.pick(outbreakPools(), today(), trainerId(), hofEntered())
+  end
+  -- Today's weather where the player stands, or nil.
+  local function weatherHere()
+    local map = game and game.world and game.world.map
+    return map and map.id and weatherToday()[map.id] or nil
+  end
+
+  -- The engine raises battle.started from Battle.new, before the screen
+  -- has queued the send-outs, and the screen raises its own after them: the
+  -- weather's line, queued at the first, is moved behind the send-outs at
+  -- the second ("Go! CYNDAQUIL!" then "A downpour started!"), as Gleaming
+  -- Abilities does with its entry lines.
+  mod.events:on("battle.started", function(payload)
+    if type(payload) ~= "table" then return end
+    local b = payload.battle
+    if type(b) == "table" and type(b.pushAll) == "function" and type(b.battle) == "table"
+        and b.battle.gleamingDailyWeatherLine and type(b.battle.takeEvents) == "function" then
+      b.battle.gleamingDailyWeatherLine = nil
+      local queued = b.battle:takeEvents()
+      if #queued > 0 then b:pushAll(queued) end
+      return
+    end
+    if payload.kind ~= "wild" and payload.kind ~= "trainer" then return end
+    if type(b) ~= "table" or type(b.emit) ~= "function" or b.gleamingDailyWeather then return end
+    b.gleamingDailyWeather = true
+    if b.link or b.battleTower then return end
+    local kind = weatherHere()
+    if not kind then return end
+    local okE, Effects = pcall(require, "src.battle.gen2.Effects")
+    local okT, text = false, nil
+    if okE and Effects.weatherText then okT, text = pcall(Effects.weatherText, game.data, "start", kind) end
+    if not okT or type(text) ~= "string" then text = Weather.FALLBACK[kind] end
+    if Weather.startBattle(b, kind, text) then b.gleamingDailyWeatherLine = true end
+  end)
+
+  mod.hooks:wrap("render.hud", function(nextFn, g, vp)
+    local r = nextFn(g, vp)
+    local world = g and g.world
+    if world and world.map and g.stack and g.stack:top() == nil then
+      local kind = weatherHere()
+      if kind and rawget(_G, "love") then
+        Weather.draw(love.graphics, vp, kind, love.timer and love.timer.getTime() or 0)
+      end
+    end
+    return r
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Today = Today
@@ -163,6 +219,11 @@ return function(mod)
     return o ~= nil and mod.save ~= nil and mod.save:get("outbreakTold") == o.day
   end
   exports.Outbreak = Outbreak
+  -- Today's weather: { [map] = "rain" | "sun" } ({} with DAILY WEATHER
+  -- OFF), and the one where the player stands.
+  exports.weather = weatherToday
+  exports.weatherHere = weatherHere
+  exports.Weather = Weather
   -- Look for a new day now (the events call it before they read the day).
   exports.check = check
 end
