@@ -94,6 +94,12 @@ do
     end
     T.check(whole, id .. "'s bottle has a colour for every pixel")
   end
+  for _, c in ipairs({ { "RED_APRICORN", "apricorn" }, { "BLK_APRICORN", "apricorn" }, { "MINT_BERRY", "berry" },
+    { "GOLD_BERRY", "berry" } }) do
+    local icon = ItemIcons.lookup(c[1], { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY" })
+    T.eq(icon.key .. " " .. icon.kind, c[1] .. " " .. c[2], c[1] .. " has its own colours")
+  end
+  T.eq(ItemIcons.lookup("BERRY_JUICE", { pocket = "ITEM" }).key, "berry", "Berry Juice keeps the berry drawing")
   T.eq(ItemIcons.lookup("ETHER", { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY" }).key, "medicine",
     "the other medicine keeps the medicine drawing")
   T.eq(ItemIcons.lookup("MODS_BALL", { pocket = "BALL" }).key, "ball", "another mod's ball: the plain ball")

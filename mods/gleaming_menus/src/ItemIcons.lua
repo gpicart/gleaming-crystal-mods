@@ -9,8 +9,8 @@
 --
 -- A drawing may carry a `palette` (a character to { r, g, b }) for drawings
 -- in colour: the TM/HM disc, and the balls, each in its own colours
--- (ItemIcons.BALLS) and the potions and status heals (ItemIcons.BOTTLES), on
--- a slate tile.  '#' is white in every drawing.
+-- (ItemIcons.BALLS), the potions and status heals (ItemIcons.BOTTLES), the
+-- Apricorns and Berries (ItemIcons.FRUITS), on a slate tile.  '#' is white in every drawing.
 --
 -- An item's kind comes from Crystal's own item data (pocket, field menu,
 -- held effect) and its id, ItemIcons.kind; an item another mod adds can
@@ -624,6 +624,114 @@ ItemIcons.BOTTLES = {
   }, rows = HEAL },
 }
 
+-- Crystal's Apricorns and Berries, each fruit in its own colours.
+local APRICORN = {
+  "................",
+  ".......kk.......",
+  "......kGGk......",
+  "...kkkkGGkkkk...",
+  "..kAAAAkkAAAAk..",
+  ".kASSAAAAAAAAAk.",
+  ".kASAAAAAAAAAAk.",
+  ".kAAAAAAAAAAAAk.",
+  ".kAAAAAAAAAAAAk.",
+  ".kAAAAAAAAAAAdk.",
+  ".kAAAAAAAAAAAdk.",
+  "..kAAAAAAAAAdk..",
+  "..kdAAAAAAAddk..",
+  "...kkddddddkk...",
+  ".....kkkkkk.....",
+  "................",
+}
+local BERRY = {
+  "................",
+  ".......kk.......",
+  "..kkk.kGGk.kkk..",
+  ".kGGGkkGGkkGGGk.",
+  "..kkGGGkkGGGkk..",
+  "...kkkkkkkkkk...",
+  "..kBBBBBBBBBBk..",
+  ".kBSSBBBBBBBBBk.",
+  ".kBSBBBBdBBBBBk.",
+  ".kBBBBBBBBBdBBk.",
+  ".kBBBdBBBBBBBBk.",
+  ".kBBBBBBBdBBBDk.",
+  "..kBBBBBBBBBDk..",
+  "...kDBBBBBBDk...",
+  "....kkkkkkkk....",
+  "................",
+}
+ItemIcons.FRUITS = {
+  BLK_APRICORN = { palette = {
+    A = { 72, 72, 84 }, G = { 64, 160, 72 }, S = { 163, 163, 169 },
+    d = { 51, 51, 60 }, k = { 40, 40, 48 },
+  }, rows = APRICORN },
+  BLU_APRICORN = { palette = {
+    A = { 64, 112, 216 }, G = { 64, 160, 72 }, S = { 159, 183, 235 },
+    d = { 46, 80, 155 }, k = { 40, 40, 48 },
+  }, rows = APRICORN },
+  GRN_APRICORN = { palette = {
+    A = { 88, 184, 72 }, G = { 64, 160, 72 }, S = { 171, 219, 163 },
+    d = { 63, 132, 51 }, k = { 40, 40, 48 },
+  }, rows = APRICORN },
+  PNK_APRICORN = { palette = {
+    A = { 240, 128, 176 }, G = { 64, 160, 72 }, S = { 247, 191, 215 },
+    d = { 172, 92, 126 }, k = { 40, 40, 48 },
+  }, rows = APRICORN },
+  RED_APRICORN = { palette = {
+    A = { 224, 64, 56 }, G = { 64, 160, 72 }, S = { 239, 159, 155 },
+    d = { 161, 46, 40 }, k = { 40, 40, 48 },
+  }, rows = APRICORN },
+  WHT_APRICORN = { palette = {
+    A = { 232, 232, 240 }, G = { 64, 160, 72 }, S = { 243, 243, 247 },
+    d = { 167, 167, 172 }, k = { 40, 40, 48 },
+  }, rows = APRICORN },
+  YLW_APRICORN = { palette = {
+    A = { 248, 208, 48 }, G = { 64, 160, 72 }, S = { 251, 231, 151 },
+    d = { 178, 149, 34 }, k = { 40, 40, 48 },
+  }, rows = APRICORN },
+  BERRY = { palette = {
+    B = { 224, 64, 64 }, D = { 161, 46, 46 }, G = { 64, 160, 72 },
+    S = { 239, 159, 159 }, d = { 123, 35, 35 }, k = { 40, 40, 48 },
+  }, rows = BERRY },
+  GOLD_BERRY = { palette = {
+    B = { 232, 168, 32 }, D = { 167, 120, 23 }, G = { 64, 160, 72 },
+    S = { 243, 211, 143 }, d = { 127, 92, 17 }, k = { 40, 40, 48 },
+  }, rows = BERRY },
+  BITTER_BERRY = { palette = {
+    B = { 136, 176, 64 }, D = { 97, 126, 46 }, G = { 64, 160, 72 },
+    S = { 195, 215, 159 }, d = { 74, 96, 35 }, k = { 40, 40, 48 },
+  }, rows = BERRY },
+  BURNT_BERRY = { palette = {
+    B = { 232, 112, 40 }, D = { 167, 80, 28 }, G = { 64, 160, 72 },
+    S = { 243, 183, 147 }, d = { 127, 61, 22 }, k = { 40, 40, 48 },
+  }, rows = BERRY },
+  ICE_BERRY = { palette = {
+    B = { 120, 192, 240 }, D = { 86, 138, 172 }, G = { 64, 160, 72 },
+    S = { 187, 223, 247 }, d = { 66, 105, 132 }, k = { 40, 40, 48 },
+  }, rows = BERRY },
+  MINT_BERRY = { palette = {
+    B = { 72, 208, 168 }, D = { 51, 149, 120 }, G = { 64, 160, 72 },
+    S = { 163, 231, 211 }, d = { 39, 114, 92 }, k = { 40, 40, 48 },
+  }, rows = BERRY },
+  MIRACLEBERRY = { palette = {
+    B = { 248, 136, 184 }, D = { 178, 97, 132 }, G = { 64, 160, 72 },
+    S = { 251, 195, 219 }, d = { 136, 74, 101 }, k = { 40, 40, 48 },
+  }, rows = BERRY },
+  MYSTERYBERRY = { palette = {
+    B = { 200, 72, 160 }, D = { 144, 51, 115 }, G = { 64, 160, 72 },
+    S = { 227, 163, 207 }, d = { 110, 39, 88 }, k = { 40, 40, 48 },
+  }, rows = BERRY },
+  PRZCUREBERRY = { palette = {
+    B = { 248, 224, 72 }, D = { 178, 161, 51 }, G = { 64, 160, 72 },
+    S = { 251, 239, 163 }, d = { 136, 123, 39 }, k = { 40, 40, 48 },
+  }, rows = BERRY },
+  PSNCUREBERRY = { palette = {
+    B = { 144, 88, 192 }, D = { 103, 63, 138 }, G = { 64, 160, 72 },
+    S = { 199, 171, 223 }, d = { 79, 48, 105 }, k = { 40, 40, 48 },
+  }, rows = BERRY },
+}
+
 -- Ids of the ITEM pocket that are not what their data says.
 ItemIcons.BY_ID = {
   -- Battle items (no field use, no held effect).
@@ -666,12 +774,14 @@ function ItemIcons.kind(id, def)
 end
 
 -- The tile of item `id`: { key (the drawing's cache key), kind, colour,
--- rows, palette (or nil) }.  A ball, potion or status heal Crystal has
+-- rows, palette (or nil) }.  A ball, potion, status heal, Apricorn or Berry
+-- Crystal has
 -- gets its own drawing, on the slate tile.
 function ItemIcons.lookup(id, def)
   local kind = ItemIcons.kind(id, def)
   local own = (kind == "ball" and ItemIcons.BALLS[tostring(id)])
     or (kind == "medicine" and ItemIcons.BOTTLES[tostring(id)])
+    or ((kind == "berry" or kind == "apricorn") and ItemIcons.FRUITS[tostring(id)])
   if own then
     return { key = tostring(id), kind = kind, colour = ItemIcons.BALL_TILE, rows = own.rows, palette = own.palette }
   end
