@@ -87,5 +87,12 @@ return function(mod)
     end
     installed = true
     log("party menu: Gleaming's (the list and the card)")
+    -- The debug menu's Party tab, only when gleaming_debug, a development
+    -- tool, is installed.  Asked here, when every mod has run: no manifest
+    -- entry names it, so a player's launcher never lists it.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports)
+    end
   end)
 end

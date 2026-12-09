@@ -11,9 +11,9 @@ cards, BAG) and PR 3 (the bag's grid, CATCH RATE tags) and PR 4 (the marts, MART
 gleaming_pokegear PR 1 (the title bar and the clock home with its dock,
 POKEGEAR) and PR 2 (the phone list and a number's card, PHONE BOOK NO
 LIMIT, PHONE OFFERS KEEP) in;
-gleaming_party PR 1 (the party menu, PARTY MENU), PR 2 (the summary's
-Info and Stats, SUMMARY), PR 3 (the summary's Moves) and PR 4 (the move
-lists) in.
+gleaming_party done (PR 1 the party menu, PARTY MENU; PR 2 the summary's
+Info and Stats, SUMMARY; PR 3 the summary's Moves; PR 4 the move lists;
+PR 5 closing).
 
 ## What exists today
 
