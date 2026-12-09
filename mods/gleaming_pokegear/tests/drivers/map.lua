@@ -8,7 +8,8 @@
 -- Route 35's squares with the same name; left over the sea empties the
 -- bar; a held direction repeats and stops at the edge; a fresh press
 -- against the right edge pages to the phone; B goes home; POKEGEAR CRYSTAL
--- draws Crystal's card.  Shots in SHOT_DIR (map-<n>-<what>.png).
+-- draws Crystal's card; MAP GLEAMING the map's own drawing, MAP CRYSTAL
+-- Crystal's tiles.  Shots in SHOT_DIR (map-<n>-<what>.png).
 local U = require("tests.drivers.util")
 local EngineFlags = require("src.core.gen2.EngineFlags")
 
@@ -103,6 +104,13 @@ return function(game)
     ok(stack() == "1/2", "Goldenrod's square has two places (%s)", tostring(stack()))
     ok(gear.gleamingMapView.region == "Johto", "Johto in the title bar")
     shot("goldenrod")
+    ok(Map.artDrawn == true, "MAP GLEAMING: the map's own drawing")
+    loader.modOptions.gleaming_pokegear = loader.modOptions.gleaming_pokegear or {}
+    loader.modOptions.gleaming_pokegear.map = "crystal"
+    drawnOnce()
+    ok(Map.artDrawn == false, "MAP CRYSTAL: Crystal's drawing under the same cursor")
+    shot("crystal-art")
+    loader.modOptions.gleaming_pokegear.map = "gleaming"
     press("start")
     ok(name() == "Radio Tower", "START: the Radio Tower (%s)", name())
     shot("radio-tower")

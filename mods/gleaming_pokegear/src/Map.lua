@@ -18,6 +18,7 @@
 local base = tostring(...):gsub("Map$", "")
 local MapCells = require(base .. "MapCells")
 local MapView = require(base .. "MapView")
+local MapArt = require(base .. "MapArt")
 local Phone = require(base .. "Phone")
 
 local Map = {}
@@ -25,8 +26,8 @@ Map.drawn = 0
 
 local function strip(key) return (tostring(key):gsub("^LANDMARK_", "")) end
 
-function Map.install(Patch, engine, kit, active, fail, ctx)
-  local Pokegear = engine.Pokegear
+function Map.install(Patch, engine, kit, active, fail, ctx, artOn)
+  local Pokegear, Assets = engine.Pokegear, engine.Assets
   local function width(text) return kit.SmallFont.width(text) end
 
   local function onMap(gear)
@@ -155,6 +156,41 @@ function Map.install(Patch, engine, kit, active, fail, ctx)
     end
   end)
 
+  -- The map's own drawing (src/MapArt.lua), once per region: Crystal's
+  -- tile sheet read through the engine's Assets, the landmarks' keys by
+  -- square.
+  local arts = setmetatable({}, { __mode = "k" })
+  local function art(gear, region)
+    local map = gear.gfx and gear.gfx.maps and gear.gfx.maps[region]
+    if not (map and Assets and gear.gfx.tiles) then return nil end
+    if arts[map] ~= nil then return arts[map] or nil end
+    arts[map] = false
+    local sheet = Assets.imageData(gear.gfx.tiles)
+    local wide = gear.gfx.tilesWide or 16
+    local function shade(t, px, py)
+      local r = sheet:getPixel((t % wide) * 8 + px, math.floor(t / wide) * 8 + py)
+      return math.floor((1 - r) * 3 + 0.5)
+    end
+    local t = cellTable(gear, region)
+    local function keyAt(x, y)
+      local row = t and t.cells[y]
+      return row and row[x] and row[x][1]
+    end
+    local px = MapArt.pixels(map, shade, gear.gfx.palMap, keyAt)
+    local data = love.image.newImageData(MapArt.PX_W, MapArt.PX_H)
+    for y = 1, MapArt.PX_H do
+      for x = 1, MapArt.PX_W do
+        local c = MapArt.COLOURS[px[y][x]]
+        data:setPixel(x - 1, y - 1, c[1] / 255, c[2] / 255, c[3] / 255, 1)
+      end
+    end
+    local image = love.graphics.newImage(data)
+    image:setFilter("nearest", "nearest")
+    arts[map] = image
+    return image
+  end
+  Map.art = art
+
   local function drawCard(self)
     local G = love.graphics
     local region = self:region()
@@ -171,10 +207,17 @@ function Map.install(Patch, engine, kit, active, fail, ctx)
         cells[i] = map and map[i] or nil
       end
     end
+    local picture = artOn() and art(self, region)
     G.push()
     Map.pushed = true
     G.translate(0, MapView.MAP_DY)
-    self:drawTilemap(cells)
+    if picture then
+      G.setColor(1, 1, 1, 1)
+      G.draw(picture, MapCells.COL0 * 8, MapCells.ROW0 * 8)
+    else
+      self:drawTilemap(cells)
+    end
+    Map.artDrawn = picture and true or false
     local player = self:playerLandmark()
     if player and player.x and player.y then self:drawPlayerIcon(player.x, player.y) end
     local c = cell(self)

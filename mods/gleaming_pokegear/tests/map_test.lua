@@ -54,6 +54,37 @@ do
   T.eq(MapCells.tile(tilemap(), 3, 5), 0x1a, "the tile under a square")
 end
 
+-- ------------------------------------------------------- the drawing
+
+do
+  local MapArt = require("mods.gleaming_pokegear.src.MapArt")
+  -- Land ($11, palette 2, shade 1) everywhere but a sea row at the bottom
+  -- ($18), the road and the west town of tilemap() above, a cave east.
+  local m = tilemap()
+  for x = 0, 17 do m[(13 + MapArt.ROW0) * 20 + x + MapArt.COL0 + 1] = 0x18 end
+  m[(5 + MapArt.ROW0) * 20 + 9 + MapArt.COL0 + 1] = 0x0c
+  local palMap = {}
+  for t = 0, 63 do palMap[t + 1] = 2 end
+  local function shade(t) return t == 0x18 and 2 or 1 end
+  local px = MapArt.pixels(m, shade, palMap, function(x, y) return x == 9 and y == 5 and "DARK_CAVE" or nil end)
+  T.eq(#px, 112, "112 rows")
+  T.eq(#px[1], 144, "144 columns")
+  T.eq(px[1][1], 1, "land")
+  T.check(px[112][1] == 4 or px[112][1] == 5, "sea at the bottom")
+  T.eq(px[13 * 8][1], 2, "the land's rim over the sea")
+  T.eq(px[5 * 8 + 5][5 * 8 + 1], 6, "the road white in the middle")
+  T.eq(px[5 * 8 + 1][5 * 8 + 1], 7, "with a dark edge")
+  T.eq(px[5 * 8 + 1][2 * 8 + 4], 7, "the town's node outlined")
+  T.eq(px[5 * 8 + 5][2 * 8 + 4], 8, "and pink")
+  T.eq(px[5 * 8 + 4][9 * 8 + 4], 7, "the cave's dark mouth")
+  T.eq(MapArt.kind(0x0a, "DARK_CAVE"), "town", "a town square is a town")
+  T.eq(MapArt.kind(0x0e, "ILEX_FOREST"), "forest", "a forest")
+  T.eq(MapArt.kind(0x0e, "LAKE_OF_RAGE"), "lake", "the lake")
+  T.eq(MapArt.kind(0x0d, "SPROUT_TOWER"), "place", "anything else a place")
+  local cls = { { 1, 1, 1 }, { 1, 4, 1 }, { 1, 1, 1 } }
+  T.eq(MapArt.smooth(cls)[2][2], 1, "a lone sea pixel in the land is smoothed away")
+end
+
 -- ---------------------------------------------------------- the cursor
 
 do
