@@ -164,7 +164,8 @@ do
   T.eq(player.x .. "," .. player.y, at(L.player), "the player's at its own")
   T.eq(enemy.s, 3, "drawn at the mod's whole scale")
   local list = enemy.canvas.lists[1]
-  T.check(find(list, function(d) return d.call == "text" and d.text == "PIDGEY" end) ~= nil, "the enemy's name")
+  T.check(find(list, function(d) return d.call == "text" and d.text == "Pidgey" end) ~= nil,
+    "the enemy's name, in mixed case")
   T.check(find(list, function(d) return d.gender == "male" end) ~= nil, "its gender")
   local plist = player.canvas.lists[1]
   T.eq(find(plist, function(d) return d.nums end).small, "12/25", "the player's HP numbers")
@@ -224,6 +225,13 @@ do
   T.eq(#G.draws, 0, "the mod's HUD from then on")
   T.eq(Hud3d.install({ require = function() return {} end }, kit, function() return true end), false,
     "a voxel mod with no GoldBattleHud.draw: not installed")
+end
+
+do
+  local s = { game = { data = { pokemon = { PIDGEY = { name = "PIDGEY" } } } } }
+  T.eq(Hud3d.speciesCase(s, { species = "PIDGEY" }, "PIDGEY"), "Pidgey", "a species' own name in mixed case")
+  T.eq(Hud3d.speciesCase(s, { species = "PIDGEY", nickname = "BIRDY" }, "BIRDY"), "BIRDY",
+    "a nickname as the player wrote it")
 end
 
 T.finish("gleaming_battle cards")
