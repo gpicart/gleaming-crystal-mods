@@ -71,16 +71,19 @@ end
 
 -- `on(key)` reads a row of the mod's options at draw time;
 -- `elsewhere(screen)`, when given, says another mod draws the move box now
--- (Gleaming Battle's card, with the marks on it): no marks in Crystal's.
-function BattleMarks.install(Patch, on, elsewhere)
+-- (Gleaming Battle's card, with the marks on it): no marks in Crystal's;
+-- `cards(screen)` says it draws the HP boxes as cards with the stat tags
+-- on them: no tags of Crystal's.
+function BattleMarks.install(Patch, on, elsewhere, cards)
   local function mine(screen) return not (elsewhere and elsewhere(screen)) end
+  local function tags(screen) return on("statTags") and not (cards and cards(screen)) end
   local BattleState = require("src.ui.gen2.BattleState")
   local TAG = "gleaming_comforts.battle"
 
   -- The foe's tags, under its HUD, while its HUD is up.
   Patch.wrap(BattleState, "drawEnemyHud", TAG, function(original, self, ...)
     local result = original(self, ...)
-    if on("statTags") and not self.captureScreen and self:statusHUDVisible() and self.showEnemyHud
+    if tags(self) and not self.captureScreen and self:statusHUDVisible() and self.showEnemyHud
         and not self:hudCleared("enemy") then
       local battle = fighters(self)
       if battle then
@@ -102,7 +105,7 @@ function BattleMarks.install(Patch, on, elsewhere)
       for i, multiplier in pairs(BattleMarks.moveRows(self)) do
         BattleMarks.drawMark(Effectiveness.mark(multiplier), 18, 13 + (i - 1), palette)
       end
-    elseif self.phase == "menu" and on("statTags") and not self.contest
+    elseif self.phase == "menu" and tags(self) and not self.contest
         and #(self:messageLines() or {}) == 0 then
       local battle = fighters(self)
       if battle then

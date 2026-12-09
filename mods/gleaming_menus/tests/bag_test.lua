@@ -110,16 +110,20 @@ do
     end
     T.check(whole, id .. "'s drawing is 16x16 with a colour for every pixel")
   end
-  T.eq(objects, 43, "43 hold, trade and field items have their own drawing")
+  T.eq(objects, 108, "108 items have their own object drawing")
   for _, c in ipairs({ { "LEFTOVERS", { pocket = "ITEM", heldEffect = "HELD_LEFTOVERS" } },
     { "ESCAPE_ROPE", { pocket = "ITEM", fieldMenu = "ITEMMENU_CLOSE" } }, { "POKE_DOLL", { pocket = "ITEM" } },
-    { "KINGS_ROCK", { pocket = "ITEM" } } }) do
+    { "KINGS_ROCK", { pocket = "ITEM" } }, { "BICYCLE", { pocket = "KEY_ITEM" } },
+    { "GS_BALL", { pocket = "KEY_ITEM" } } }) do
     T.eq(ItemIcons.lookup(c[1], c[2]).key, c[1], c[1] .. " has its own drawing")
   end
-  T.eq(ItemIcons.lookup("BERRY_JUICE", { pocket = "ITEM" }).key, "berry", "Berry Juice keeps the berry drawing")
-  T.eq(ItemIcons.lookup("ETHER", { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY" }).key, "medicine",
-    "the other medicine keeps the medicine drawing")
+  T.eq(ItemIcons.lookup("BERRY_JUICE", { pocket = "ITEM" }).key, "BERRY_JUICE", "Berry Juice is a bottle of its own")
+  T.eq(ItemIcons.lookup("MODS_TONIC", { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY" }).key, "medicine",
+    "another mod's medicine: the medicine drawing")
   T.eq(ItemIcons.lookup("MODS_BALL", { pocket = "BALL" }).key, "ball", "another mod's ball: the plain ball")
+  local fire = ItemIcons.lookup("TM_11", { pocket = "TM_HM" }, { 240, 128, 48 })
+  T.eq(fire.palette.d[1] .. "," .. fire.palette.d[2], "240,128", "a machine's disc shaded in its move type")
+  T.check(fire.key ~= ItemIcons.lookup("TM_01", { pocket = "TM_HM" }).key, "and drawn apart from the plain disc")
   local disc = ItemIcons.lookup("TM_01", { pocket = "TM_HM" })
   T.check(disc.palette ~= nil and disc.palette.D ~= nil, "the TM disc is drawn in colour")
   for _, id in ipairs({ "ITEM", "BALL", "KEY_ITEM", "TM_HM" }) do
@@ -173,6 +177,8 @@ do
     "a real hyphen at the break stays")
   T.eq(BagView.plain("A BALL for catch-<NEXT>ing fast POKéMON."), "A BALL for catching fast POKéMON.",
     "a word cut at the break is one word")
+  T.eq(BagView.plain("Repels weak POK\195\169-<NEXT>MON."), "Repels weak POK\195\169MON.", "POKéMON cut at the break")
+  T.eq(BagView.plain("A BALL for lower-<NEXT>level"), "A BALL for lower-level", "lower-level keeps its hyphen")
   T.eq(BagView.plain("Restores HP<NEXT>by 20."), "Restores HP by 20.", "<NEXT> is a space")
   local lines = BagView.describe("one two three four five six seven eight nine ten eleven", 2, 40)
   T.eq(#lines, 2, "a long description is cut to two lines")
@@ -197,7 +203,7 @@ do
   local Text = require("mods.gleaming_menus.src.Text")
   for _, c in ipairs({ { "SUPER POTION", "Super Potion" }, { "KING'S ROCK", "King's Rock" }, { "HP UP", "HP Up" },
     { "POK\195\169 BALL", "Pok\195\169 Ball" }, { "EXP.SHARE", "EXP.Share" }, { "TM01", "TM01" },
-    { "Chris", "Chris" }, { "S.S.TICKET", "S.S.Ticket" } }) do
+    { "Chris", "Chris" }, { "S.S.TICKET", "S.S.Ticket" }, { "GS BALL", "GS Ball" } }) do
     T.eq(Text.mixedCase(c[1]), c[2], c[1] .. " in mixed case")
   end
 

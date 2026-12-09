@@ -545,19 +545,24 @@ return function(mod)
 
   -- Drawn in the battle screen's own draw steps (src/BattleMarks.lua).
   -- Gleaming Battle, when installed, draws the move box as a card with the
-  -- EFFECTIVENESS marks on it (asking exports.effectivenessOn): the marks
-  -- stay out of Crystal's box while it says it draws the box.
+  -- EFFECTIVENESS marks on it (asking exports.effectivenessOn) and the HP
+  -- boxes as cards with the STAT TAGS (exports.statTagsOn): the marks stay
+  -- out of Crystal's boxes while it says it draws them.
   local battleUi
   mod.events:on("game.ready", function()
     local battle = mod.find and mod.find("gleaming_battle")
     battleUi = battle and type(battle.exports) == "table" and battle.exports or nil
   end)
-  BattleMarks.install(Patch, on, function(state)
-    local f = battleUi and battleUi.drawsMoveBox
-    if type(f) ~= "function" then return false end
-    local ok, yes = pcall(f, state)
-    return ok and yes == true
-  end)
+  local function asks(name)
+    return function(state)
+      local f = battleUi and battleUi[name]
+      if type(f) ~= "function" then return false end
+      local ok, yes = pcall(f, state)
+      return ok and yes == true
+    end
+  end
+  -- Its HP cards show the STAT TAGS as pills: none of Crystal's then.
+  BattleMarks.install(Patch, on, asks("drawsMoveBox"), asks("drawsHud"))
 
   -- ----------------------------------------------- CATCH RATE and CAN EVOLVE
 
@@ -614,6 +619,8 @@ return function(mod)
   exports.Effectiveness = require(src .. "Effectiveness")
   -- Whether EFFECTIVENESS is on (Gleaming Battle's move box asks).
   exports.effectivenessOn = function() return on("effectiveness") end
+  -- Whether STAT TAGS is on (Gleaming Battle's cards ask).
+  exports.statTagsOn = function() return on("statTags") end
   exports.StatTags = require(src .. "StatTags")
   exports.BattleMarks = BattleMarks
   exports.CatchRate = require(src .. "CatchRate")

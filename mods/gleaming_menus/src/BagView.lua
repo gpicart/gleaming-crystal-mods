@@ -41,6 +41,7 @@ local SmallFont
 function BagView.use(kit)
   SmallFont = kit.SmallFont
   BagView.SmallFont = SmallFont
+  BagView.Palette = kit.Palette
 end
 
 BagView.W, BagView.H = 160, 144
@@ -108,9 +109,9 @@ function BagView.wrap(text, width)
 end
 
 -- The second halves of Crystal's descriptions that follow a real hyphen
--- ("fire-<NEXT>type", "gold-<NEXT>colored"); any other hyphen at the break
--- cuts one word ("catch-<NEXT>ing").
-BagView.COMPOUNDS = { type = true, colored = true }
+-- ("fire-<NEXT>type", "gold-<NEXT>colored", "lower-<NEXT>level"); any other
+-- hyphen at the break cuts one word ("catch-<NEXT>ing", "POK\195\169-<NEXT>MON").
+BagView.COMPOUNDS = { type = true, colored = true, level = true }
 function BagView.rejoin(rest)
   if BagView.COMPOUNDS[rest] then return "-" .. rest end
   return rest
@@ -120,7 +121,7 @@ end
 -- joined with a space.
 function BagView.plain(text)
   local s = tostring(text or "")
-  s = s:gsub("%-<NEXT>(%l+)", BagView.rejoin):gsub("%-\n(%l+)", BagView.rejoin)
+  s = s:gsub("%-<NEXT>(%a+)", BagView.rejoin):gsub("%-\n(%a+)", BagView.rejoin)
   s = s:gsub("<NEXT>", " "):gsub("[\n\f\v]", " ")
   return (s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
 end
@@ -326,8 +327,16 @@ end
 
 -- The item's tile at (x, y): the kind's colour with a darker foot and its
 -- drawing, as the START phone's icons.
-function BagView.drawItem(id, def, x, y)
-  local icon = ItemIcons.lookup(id, def)
+-- A machine's move type colour (gleaming_ui's Palette), or nil.
+function BagView.tint(menu, def)
+  if not (def and def.teaches and BagView.Palette) then return nil end
+  local moves = menu and menu.game and menu.game.data and menu.game.data.moves
+  local move = moves and moves[def.teaches]
+  return move and move.type and BagView.Palette.type(move.type) or nil
+end
+
+function BagView.drawItem(id, def, x, y, tint)
+  local icon = ItemIcons.lookup(id, def, tint)
   local c, n = icon.colour, BagView.ICON
   local dark = { math.floor(c[1] * 0.6), math.floor(c[2] * 0.6), math.floor(c[3] * 0.6) }
   fill(dark, x, y, n, n, 3)
@@ -367,7 +376,7 @@ function BagView.drawCard(menu, entry, ctx, first, pocket)
   if picked then fill(COL.picked, 0, y, BagView.W, BagView.CARD_H)
   elseif not first then fill(COL.rule, 8, y, BagView.W - 16, 1) end
   local def = menu.items and menu.items[entry.row.id]
-  BagView.drawItem(entry.row.id, def, BagView.ICON_X, y + 2)
+  BagView.drawItem(entry.row.id, def, BagView.ICON_X, y + 2, BagView.tint(menu, def))
   local label = BagView.tagFor(ctx.tags, entry.row.id, menu)
   local tagW = BagView.tagWidth(label)
   local card = BagView.card(menu, entry.row, pocket, ctx.log, BagView.DESC_W - (tagW > 0 and tagW + 3 or 0))
@@ -454,7 +463,7 @@ function BagView.drawGrid(menu, ctx)
     fill(COL.paper, c.x + 1, c.y + 1, cell - 2, cell - 2, 2)
     if c.row then
       local def = menu.items and menu.items[c.row.id]
-      BagView.drawItem(c.row.id, def, c.x + 2, c.y + 2)
+      BagView.drawItem(c.row.id, def, c.x + 2, c.y + 2, BagView.tint(menu, def))
       local n = tonumber(c.row.count) or 1
       if n > 1 and c.row.showCount ~= false and pocket ~= "KEY_ITEM" and pocket ~= "TM_HM" then
         local count = tostring(n)

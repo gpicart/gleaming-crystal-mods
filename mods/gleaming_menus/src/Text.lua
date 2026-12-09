@@ -3,7 +3,7 @@
 local Text = {}
 
 -- Words that stay in capitals in a mixed-case name.
-Text.KEEP = { HP = true, PP = true, TM = true, HM = true, EXP = true, SS = true, BLK = true, PC = true }
+Text.KEEP = { HP = true, PP = true, TM = true, HM = true, EXP = true, SS = true, BLK = true, PC = true, GS = true }
 
 -- "SUPER POTION" -> "Super Potion", "KING'S ROCK" -> "King's Rock",
 -- "DOUBLE-EDGE" -> "Double-Edge", "HP UP" -> "HP Up", "POK\195\169DEX" ->
