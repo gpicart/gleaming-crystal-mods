@@ -52,6 +52,27 @@ do
   T.eq(Leaders.at("AZALEA_GYM", "SPRITE_FALKNER"), nil, "nor in another gym")
 end
 
+-- ---------------------------------------------------------- HARD's teams
+
+do
+  local Hard = require("mods.gleaming_rematch.src.LeaderTeamsHard")
+  local LUCK = { BRIGHTPOWDER = true, QUICK_CLAW = true, KINGS_ROCK = true, SCOPE_LENS = true }
+  for _, row in ipairs(Leaders.LIST) do
+    local class = row[1]
+    local team, normal = Hard[class], Teams[class]
+    T.eq(team and #team, 6, class .. " HARD: six Pokemon")
+    local differs = false
+    for i, m in ipairs(team or {}) do
+      local n = normal[i]
+      T.eq(m.species .. " " .. m.level, n.species .. " " .. n.level, class .. " HARD: slot " .. i .. " as NORMAL's")
+      T.check(m.item and not LUCK[m.item], class .. " HARD: " .. m.species .. " holds an item, not a luck one")
+      T.check(#m.moves == 4, class .. " HARD: " .. m.species .. " four moves")
+      if table.concat(m.moves, ",") ~= table.concat(n.moves, ",") or m.item ~= n.item then differs = true end
+    end
+    T.check(differs, class .. " HARD: a different team from NORMAL's")
+  end
+end
+
 -- ---------------------------------------------------------- abilities
 
 do
@@ -281,6 +302,26 @@ do
   T.eq(#talk(run, game).battles, 0, "the same clock day: no battle")
   clock.setDay(101)
   T.eq(#talk(run, game).battles, 1, "the clock's next day: again")
+end
+
+do
+  -- With Gleaming Difficulty on HARD or ULTRA: the HARD team.
+  local data = fresh()
+  local run = load({ MOD .. "/tests/fixtures/gleaming_difficulty" }, data)
+  local ex = run.loader.exports.gleaming_rematch
+  local diff = run.loader.exports.gleaming_difficulty
+  local game = ready(run)
+  beatRed(run)
+  T.eq(data.trainers.classes.FALKNER.trainers[3].id, "FALKNER_REMATCH_HARD", "the HARD team is member 3")
+  T.check(ex.hard(), "HARD: the HARD teams")
+  local log = talk(run, game)
+  T.eq(log.battles[1] and log.battles[1].trainer.id, "FALKNER_REMATCH_HARD", "HARD: his HARD team")
+  diff.set("normal")
+  T.check(not ex.hard(), "NORMAL: the NORMAL teams")
+  diff.set("ultra")
+  T.check(ex.hard(), "ULTRA: the HARD teams")
+  T.check(Leaders.isRematch("FALKNER_REMATCH_HARD"), "the HARD team's id is a second team's")
+  run.release()
 end
 
 T.finish("gleaming_rematch_leaders")

@@ -9,6 +9,7 @@
 --
 --   Gym rematches  "Open", "Off" (the row) or "After Red"
 --   Red beaten     the mod's own record of Red's defeat; A flips it
+--   Teams          "Normal" or "Hard" (Gleaming Difficulty above NORMAL)
 --   Today          the day number and where it comes from (Clock or PC)
 --   Leaders        a list of the sixteen, each "Ready", "Done today" or
 --                  "Never": A fights that leader's second team as a test
@@ -47,6 +48,7 @@ function Debug.register(api, deps)
         deps.setRedBeaten(not deps.redBeaten())
         c.say(deps.redBeaten() and "Red beaten: leaders open" or "Red not beaten")
       end },
+    { label = "Teams", value = function() return deps.hard and deps.hard() and "Hard" or "Normal" end },
     { label = "Today",
       value = function() return ("%d  %s"):format(deps.today(), deps.clock() and "Clock" or "PC") end },
     { label = "Leaders", value = function()

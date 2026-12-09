@@ -6,7 +6,8 @@
 --
 -- With DRIVER_MODS="gleaming_rematch gleaming_abilities" it also checks the
 -- abilities (src/LeaderAbilities.lua) against Gleaming Abilities' lists and
--- Skarmory's in the battle.
+-- Skarmory's in the battle.  With "... gleaming_difficulty gleaming_ai
+-- gleaming_evs" and DIFFICULTY_LEVEL=hard, Falkner brings his HARD team.
 --
 -- Checks:
 --   * the sixteen second teams against the player's own Crystal: every
@@ -67,21 +68,26 @@ return function(game)
 
   -- ------------------------------------------------------ the teams
   local Teams = dofile(root .. "/mods/gleaming_rematch/src/LeaderTeams.lua")
+  local Hard = dofile(root .. "/mods/gleaming_rematch/src/LeaderTeamsHard.lua")
   local Legal = dofile(root .. "/mods/gleaming_difficulty/src/Legal.lua")
   local bad = 0
   for _, row in ipairs(Leaders.LIST) do
     local class, mapId, sprite = row[1], row[2], row[3]
     local c = data.trainers.classes[class]
-    local installed = c and c.trainers[#c.trainers]
-    ok(installed and installed.id == class .. Leaders.MEMBER_SUFFIX, "%s: second team in the roster (member %s)",
-      class, tostring(c and #c.trainers))
+    local ids = {}
+    for _, t in ipairs(c and c.trainers or {}) do ids[t.id] = true end
+    ok(ids[class .. Leaders.MEMBER_SUFFIX] and ids[class .. Leaders.HARD_SUFFIX],
+      "%s: NORMAL's and HARD's second teams in the roster", class)
     local map = data.gen2Maps[mapId]
     local found = false
     for _, o in ipairs(map and map.objects or {}) do
       if o.sprite == sprite and not o.trainer then found = true end
     end
     ok(found, "%s stands in %s as %s", class, mapId, sprite)
-    for _, m in ipairs(Teams[class]) do
+    local both = {}
+    for _, m in ipairs(Teams[class]) do both[#both + 1] = m end
+    for _, m in ipairs(Hard[class]) do both[#both + 1] = m end
+    for _, m in ipairs(both) do
       local problems = {}
       if not data.pokemon[m.species] then problems[#problems + 1] = "no species" end
       if not (data.items and data.items[m.item]) then problems[#problems + 1] = "no item " .. tostring(m.item) end
@@ -97,7 +103,7 @@ return function(game)
         tostring(m.item), table.concat(problems, ", "))
     end
   end
-  ok(bad == 0, "every Pokemon of the sixteen teams is legal (%d not)", bad)
+  ok(bad == 0, "every Pokemon of the 32 teams (NORMAL and HARD) is legal (%d not)", bad)
 
   -- With Gleaming Abilities: every ability is one of the species' own.
   local ab = loader.exports.gleaming_abilities
@@ -116,6 +122,13 @@ return function(game)
   local function idle()
     local w = game.world
     return not (w.vm and w.vm:running()) and game.stack:top() == nil and not w:busy()
+  end
+  -- DIFFICULTY_LEVEL=hard with Gleaming Difficulty installed: the HARD teams.
+  local wanted = os.getenv("DIFFICULTY_LEVEL")
+  if wanted and loader.mods.gleaming_difficulty then
+    loader.modOptions = loader.modOptions or {}
+    loader.modOptions.gleaming_difficulty = { difficulty = wanted }
+    ok(ex.hard() == (wanted ~= "normal"), "DIFFICULTY %s: %s teams", wanted, ex.hard() and "HARD" or "NORMAL")
   end
   local function move(id, pp) return { id = id, pp = pp, maxPp = pp } end
   local lead = Mon.new(data, "MEWTWO", 100, { moves = { move("THUNDERBOLT", 60), move("PSYCHIC_M", 40) } })
@@ -206,6 +219,11 @@ return function(game)
     local names = {}
     for _, m in ipairs(enemy) do names[#names + 1] = (m.species or "?") .. " " .. tostring(m.level) end
     ok(#enemy == 6 and enemy[1].species == "SKARMORY", "against his second team (%s)", table.concat(names, ", "))
+    local want = ex.hard() and Hard.FALKNER[1].moves or Teams.FALKNER[1].moves
+    local got = {}
+    for i, mv in ipairs(enemy[1].moves or {}) do got[i] = type(mv) == "table" and mv.id or mv end
+    ok(table.concat(got, ",") == table.concat(want, ","), "%s team's Skarmory (%s)", ex.hard() and "HARD" or "NORMAL",
+      table.concat(got, ","))
   end
   ok((game.save.player.money or 0) > money, "the battle paid (%d -> %d)", money, game.save.player.money or 0)
   ok(has(since(n), "Let's battle again"), "then: tomorrow")
