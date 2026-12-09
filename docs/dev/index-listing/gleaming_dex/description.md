@@ -1,0 +1,7 @@
+Gleaming Crystal's Pokedex for the original Pokemon Crystal.
+
+- POKEDEX GLEAMING (default): the list as rows with Crystal's icon, the number, the name and a ball once caught, the order on a pill and Seen and Own on a dark bar, and a card for the picked species with its picture, types, kind, height and weight. Crystal's orders and search work as before.
+- POKEDEX CRYSTAL gives Crystal's own screen back. It changes at once, with no restart.
+- Needs Gleaming UI.
+
+Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
