@@ -218,6 +218,41 @@ family, `gleaming_clock` and `gleaming_agenda` go first when a choice has
 to be made: the clock gives the others short days to test with, and the
 agenda's registry is what the closing pull requests of the rest write to.
 
+## What Lyra would cost
+
+Decision 7 gives the announcing calls to Mom because Crystal has no Lyra:
+she is a character of the later games, and neither her sprite nor her
+lines are in the ROM. Bringing her in can be done at three sizes.
+
+| Size | What the player gets | Cost |
+| --- | --- | --- |
+| A voice on the phone | LYRA is a number of the phone from the start (her first call says Prof. Elm gave her yours), and the announcing calls are hers | No pull request more: it is `gleaming_agenda` pull request 5 with another name on the calls. Mom's and Lyra's lines are written either way |
+| A neighbour | The same, and she lives in the player's neighbour's house in New Bark Town, a house Crystal already has: she introduces herself there, gives her number, and says a line that follows the story when visited | One pull request more in `gleaming_agenda` (7 in all), with a picture first. Her overworld sprite is the cost: see below |
+| A character | The same, and she battles and walks into the story as in Gleaming Crystal | A plan of its own, the size of the extra rivals': a trainer picture, teams, scenes on many maps. Not part of this plan |
+
+**Her sprite.** Two ways, both without anything taken from another
+project:
+
+- Crystal's own second protagonist, read from the player's ROM: the game
+  has her walking sprite whichever protagonist is played, so it costs
+  nothing to draw. Played as the girl, the neighbour would look like the
+  player, so she takes another palette.
+- A sprite of Lyra drawn for the mod, in code as the other Gleaming mods
+  draw their icons: standing and walking in three directions. It is the
+  one piece of this plan that is art and not code, sent as a picture for
+  approval before anything else.
+
+With Gleaming Pokegear the phone list shows a sprite beside each number,
+so even the first size needs one of the two.
+
+**What does not change.** The registry of `gleaming_agenda` names no
+caller: a mod says what to announce and the agenda picks who says it. So
+the caller can change later without touching the other five mods, and the
+pull requests already started do not depend on this choice.
+
+Recommended: the neighbour, with Crystal's own sprite. Until the owner
+picks, decision 7 stands.
+
 ## Left out
 
 - **A house, the weekly cup, Trial Isle with the Battle Hall and the
