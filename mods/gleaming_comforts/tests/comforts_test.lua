@@ -234,6 +234,7 @@ do
   T.eq(seen["STAT TAGS"], true, "STAT TAGS starts ON")
   T.eq(seen["CATCH RATE"], false, "CATCH RATE starts OFF (it tells the player more)")
   T.eq(seen["CAN EVOLVE"], true, "CAN EVOLVE starts ON")
+  T.eq(seen["RELEARN"], true, "RELEARN starts ON (free, as in Gleaming Crystal)")
   T.eq(seen["RUN"], "hold", "RUN starts on HOLD B (B does nothing on Crystal's map)")
   T.eq(seen["FREE HMS"], false, "FREE HMS starts OFF (it changes what the game asks of the party)")
   T.eq(seen["RETRY BOSSES"], false, "RETRY BOSSES starts OFF (it changes what a loss costs)")
@@ -634,10 +635,14 @@ do
     end
     return table.concat(out, " ")
   end
-  T.eq(menu({ battle = false }), "FLASH STATS SWITCH MOVE ITEM CANCEL", "the menu: FLASH (ZEPHYR), no FLY (no STORM)")
+  T.eq(menu({ battle = false }), "FLASH STATS SWITCH MOVE RELEARN ITEM CANCEL",
+    "the menu: FLASH (ZEPHYR), no FLY (no STORM); RELEARN after MOVE")
   T.eq(menu({ battle = true }), "STATS SWITCH MOVE ITEM CANCEL", "nothing added in battle")
   setOption("freeHms", false)
-  T.eq(menu({ battle = false }), "STATS SWITCH MOVE ITEM CANCEL", "FREE HMS off: Crystal's menu")
+  T.eq(menu({ battle = false }), "STATS SWITCH MOVE RELEARN ITEM CANCEL", "FREE HMS off: no FLASH")
+  setOption("relearn", false)
+  T.eq(menu({ battle = false }), "STATS SWITCH MOVE ITEM CANCEL", "RELEARN off too: Crystal's menu")
+  setOption("relearn", true)
 end
 
 -- UNLIMITED TMS, through the engine's own Game2:consumeItem (the PACK calls
