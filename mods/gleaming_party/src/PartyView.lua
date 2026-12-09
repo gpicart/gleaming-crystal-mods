@@ -36,8 +36,9 @@ PartyView.ROWS = 6
 
 -- The card's places, from the panel's top-left corner.
 PartyView.CARD_W = 64
+-- `item2`, `rule2`, `moves2` are the places under two lines of types.
 PartyView.CARD = { inset = 4, pic = 56, types = 63, typesRight = 40, item = 86, rule = 94, moves = 96,
-  moveH = 7, eggLineH = 9, eggLines = 6 }
+  item2 = 89, rule2 = 96, moves2 = 97, moveH = 7, eggLineH = 9, eggLines = 6 }
 
 -- The chip's ball, 7x7, in white.
 PartyView.BALL = { "..###..", ".#####.", "#######", "#..#..#", "#.....#", ".#...#.", "..###.." }
@@ -120,17 +121,20 @@ function PartyView.bar(kit, out, prompt)
   kit.Draw.bar(out, PartyView.CHIP, PartyView.CHIP_COLOUR, PartyView.BALL, PartyView.prompt(prompt))
 end
 
--- The types' pills from (x, y), a second one on the next line when the two
--- do not fit before `right`.
+-- The types' pills from (x, y), a second one on the next line (TYPE_GAP
+-- under the first) when the two do not fit before `right`.
+PartyView.TYPE_GAP = 2
 function PartyView.typePills(kit, out, types, x, y, right)
   local Draw = kit.Draw
   local cx, cy = x, y
+  local lines = 1
   for i, t in ipairs(types or {}) do
     local w = Draw.pillWidth(Draw.typeName(t))
-    if i > 1 and cx + w > right then cx, cy = x, cy + Draw.PILL_H end
+    if i > 1 and cx + w > right then cx, cy, lines = x, cy + Draw.PILL_H + PartyView.TYPE_GAP, 2 end
     Draw.typePill(out, t, cx, cy)
     cx = cx + w + 2
   end
+  return lines
 end
 
 -- The picked Pokemon's card at the panel's corner (x, y).  `card` = { egg,
@@ -155,19 +159,23 @@ function PartyView.card(kit, out, card, x, y)
   local levelW = level and SmallFont.width(level) or 0
   -- The level sits at the right of the first line of types; a second type
   -- that does not fit beside the first and the level goes under it.
-  PartyView.typePills(kit, out, card.types, left, y + L.types, math.min(left + L.typesRight, right - levelW - 2))
+  local lines = PartyView.typePills(kit, out, card.types, left, y + L.types,
+    math.min(left + L.typesRight, right - levelW - 2))
+  -- Two lines of types push the item, the rule and the moves down.
+  local item, rule, moves = L.item, L.rule, L.moves
+  if lines > 1 then item, rule, moves = L.item2, L.rule2, L.moves2 end
   if level then
     out[#out + 1] = { small = level, x = right - levelW, y = y + L.types + 2, colour = C.ink }
   end
   if card.itemName then
-    out[#out + 1] = { glyph = PartyView.POUCH, x = left, y = y + L.item, colour = C.grey }
-    out[#out + 1] = { small = Draw.fit(card.itemName, right - left - 7), x = left + 7, y = y + L.item,
+    out[#out + 1] = { glyph = PartyView.POUCH, x = left, y = y + item, colour = C.grey }
+    out[#out + 1] = { small = Draw.fit(card.itemName, right - left - 7), x = left + 7, y = y + item,
       colour = C.grey }
   end
-  out[#out + 1] = { rect = C.rule, x = left, y = y + L.rule, w = right - left, h = 1 }
+  out[#out + 1] = { rect = C.rule, x = left, y = y + rule, w = right - left, h = 1 }
   for j, move in ipairs(card.moves or {}) do
     if j > 4 then break end
-    out[#out + 1] = { small = Draw.fit(move, right - left + 1), x = left, y = y + L.moves + (j - 1) * L.moveH,
+    out[#out + 1] = { small = Draw.fit(move, right - left + 1), x = left, y = y + moves + (j - 1) * L.moveH,
       colour = C.ink }
   end
 end

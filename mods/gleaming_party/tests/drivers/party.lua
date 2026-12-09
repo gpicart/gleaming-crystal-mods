@@ -61,6 +61,7 @@ return function(game)
   pika.hp = math.floor(pika.maxHp / 3)
   local gyarados = mk("GYARADOS", 30, { shiny = true })
   gyarados.shiny = true
+  gyarados.item = "LEFTOVERS"
   local eevee = mk("EEVEE", 20)
   local rattata = mk("RATTATA", 6)
   rattata.hp = 0
