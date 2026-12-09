@@ -173,8 +173,9 @@ do
   local Patch = require("mods.gleaming_comforts.src.Patch")
   local asked = 0
   local function rows() asked = asked + 1; return {} end
-  local elsewhere = false
-  BattleMarks.install(Patch, function() return true end, function() return elsewhere end)
+  local elsewhere, cards = false, false
+  BattleMarks.install(Patch, function() return true end, function() return elsewhere end,
+    function() return cards end)
   BattleMarks.moveRows = rows
   local screen = { phase = "moves", bottomUIVisible = function() return true end }
   Fake.drawBottom(screen, 0)
@@ -182,6 +183,20 @@ do
   elsewhere = true
   Fake.drawBottom(screen, 0)
   T.eq(asked, 1, "none while Gleaming Battle draws the move box")
+  -- The player's tags on the FIGHT menu, unless the cards carry them.
+  local listed = 0
+  local StatTagsMod = require("mods.gleaming_comforts.src.StatTags")
+  local realList = StatTagsMod.list
+  StatTagsMod.list = function() listed = listed + 1; return {} end
+  local menu = { phase = "menu", bottomUIVisible = function() return true end, messageLines = function() return {} end,
+    battle = { stages = { player = {} }, matchupsAgainst = function() end },
+    activeMon = function() return {} end }
+  Fake.drawBottom(menu, 0)
+  T.eq(listed, 1, "the player's tags in Crystal's menu box")
+  cards = true
+  Fake.drawBottom(menu, 0)
+  T.eq(listed, 1, "none while Gleaming Battle's cards carry them")
+  StatTagsMod.list = realList
   package.loaded["src.ui.gen2.BattleState"] = real
 end
 

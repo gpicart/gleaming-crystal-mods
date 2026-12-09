@@ -234,4 +234,37 @@ do
     "a nickname as the player wrote it")
 end
 
+-- gpicart (2026-12-09, tried with Onix and Lugia): the stat tags.
+do
+  local tags = { { label = "ATK", stage = 2 }, { label = "SPD", stage = -1 }, { label = "ACC", stage = 0 } }
+  local list, w = Cards.tags(kit, tags, 10, 20)
+  local a, b = find(list, function(d) return d.tag == "Atk+2" end), find(list, function(d) return d.tag == "Spd-1" end)
+  T.check(a ~= nil and b ~= nil, "a pill per changed stat, none for an unchanged one")
+  T.eq(a.y, 22, "on one row")
+  T.eq(w, 28 + 2 + 28, "the row's width")
+  local wrapped, ww = Cards.tags(kit, tags, 10, 20, 40)
+  local b2 = find(wrapped, function(d) return d.tag == "Spd-1" end)
+  T.eq(b2.x .. "," .. b2.y, "14," .. (22 + Cards.TAG_H + 2), "past maxW the next pill starts a new row")
+  T.eq(ww, 28, "the widest row's width")
+
+end
+
+-- The flat screen: the cards keep off the pictures (Crystal's back picture
+-- ends at x 64, the foe's starts at 96; the move box is 48 tall).
+do
+  local Flat = require("mods.gleaming_battle.src.Flat")
+  local L = Flat.hudLayout(0)
+  T.check(L.enemy.x + Flat.W2D <= 96, "the foe's card ends before its picture")
+  T.check(L.player.x >= 64, "the player's card starts after its back picture")
+  T.eq(L.player.y + Cards.PLAYER_H, 96 - 2, "the player's card just over the move box")
+  local long = Cards.withWidth(Flat.W2D, Cards.player, kit,
+    { name = "Feraligatr", gender = "male", level = 50, hp = 1, maxHp = 1 }, 66, 62)
+  local name = find(long, function(d) return d.call == "text" and d.text == "Feraligatr" end)
+  local mark = find(long, function(d) return d.gender end)
+  T.check(mark.x + 8 <= 66 + Flat.W2D - 2, "ten letters and a gender stay on the narrow card")
+  T.eq(name.x, 66 + 2, "the long name starts nearer the edge")
+  local short = Cards.withWidth(Flat.W2D, Cards.player, kit, { name = "Onix", level = 5, hp = 1, maxHp = 1 }, 66, 62)
+  T.eq(find(short, function(d) return d.call == "text" end).x, 66 + 5, "a short one where it always was")
+end
+
 T.finish("gleaming_battle cards")

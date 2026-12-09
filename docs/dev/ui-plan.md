@@ -72,8 +72,9 @@ the UI mod that owns the screen is installed (`mod.find` at `game.ready`)
 to choose how.
 
 - `gleaming_comforts` draws its four rows as today on Crystal's screens.
-  With `gleaming_battle` it draws EFFECTIVENESS and STAT TAGS as coloured
-  pills at the places that mod's layout exports; with `gleaming_menus`,
+  With `gleaming_battle` EFFECTIVENESS goes on the move box's card, and
+  STAT TAGS leave the battle screen for an INFO panel on START (gpicart
+  2026-12-09: pills by the cards covered big Pokemon); with `gleaming_menus`,
   CATCH RATE on the bag's card; with `gleaming_party`, CAN EVOLVE as a
   badge on the party's row.
 - `gleaming_evs` and `gleaming_split` do the same on the summary (the EVs
@@ -85,10 +86,10 @@ to choose how.
 
 ## Decisions taken
 
-1. **Battle cards in 3D.** As in Gleaming: the cards replace the HUD of
-   the 3D battle (Gmarc's Voxel Gen 2 mod, the recommended way to play)
-   and the flat screen keeps Crystal's HUD. `gleaming_battle` does nothing
-   without the voxel mod, and its README says so.
+1. **Battle cards in 3D and 2D.** The cards replace the HUD of the 3D
+   battle (Gmarc's Voxel Gen 2 mod, the recommended way to play). Changed
+   by gpicart on 2026-12-09: the flat screen has the cards and the move box
+   too.
 2. **Item icons.** Crystal has no item icons and Polished's cannot be
    shipped: a few drawings of our own, one per kind of item (ball,
    medicine, berry, machine, key item, mail and so on).
@@ -116,8 +117,8 @@ CHANGELOG.
    badge, a trainer's balls), over the voxel mod's HUD.
 2. The move box (type, PP, and the category with `gleaming_split`) and
    the weather chip.
-3. The places for the other mods' marks, exported; `gleaming_comforts`
-   draws EFFECTIVENESS and STAT TAGS as pills when this mod is there.
+3. An INFO panel on START at the battle menu: both sides' stat changes,
+   weather, screens and other battle effects (mock first).
 4. The level-up box with the gains, closing.
 
 **gleaming_menus (7)**
