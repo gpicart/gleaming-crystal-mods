@@ -13,7 +13,9 @@
 --   where       a bar a time of day (morning, day, night; the clock's
 --               time in yellow) with its share, or one "All" bar for a
 --               way the time does not change
---   the footer  the keys
+--   the footer  the keys and, with DEXNAV CALL on, the call's button at
+--               the right: "A Call" (navy, orange outline), or the reason it
+--               cannot in grey ("Face a tree!")
 --
 -- The picture is { call = "pic", species, seen, x, y } and the game's font
 -- is { call = "text", text, x, y, paper, ink }: drawn by the screen.
@@ -42,6 +44,8 @@ CardView.SCALED = { 248, 128, 16 }
 CardView.TIMES = { "MORN", "DAY", "NITE" }
 CardView.HINT_NEXT = "LEFT/RIGHT Next"
 CardView.HINT_BACK = "B Back"
+CardView.HINT_SHORT = "B Back  L/R Next"
+CardView.BUTTON_ON = { 32, 36, 56 }
 CardView.UNSEEN = "?????"
 
 -- The way's name on the bar's pill: "Grass", "Good Rod".
@@ -190,8 +194,8 @@ end
 
 -- The draw list.  state: { place, way, row (a Rows row), name (the
 -- species' name), types, scaledFrom (a species' name, or nil), where
--- (CardView.where), more (another species to go to) }.  kit: gleaming_ui's
--- exports.
+-- (CardView.where), more (another species to go to), button ({ label, ok }
+-- or nil: the call's, src/Call.lua) }.  kit: gleaming_ui's exports.
 function CardView.view(state, kit)
   local C, SF = kit.Palette.COL, kit.SmallFont
   local out = {}
@@ -205,8 +209,18 @@ function CardView.view(state, kit)
   local fy = CardView.FOOT_Y
   b.rect(C.panel, 0, fy, CardView.W, CardView.H - fy)
   b.rect(C.rule, 0, fy, CardView.W, 1)
-  if state.more then b.small(CardView.HINT_NEXT, 5, fy + 3, C.grey) end
-  b.small(CardView.HINT_BACK, CardView.W - 5 - SF.width(CardView.HINT_BACK), fy + 3, C.grey)
+  local button = state.button
+  if button then
+    b.small(state.more and CardView.HINT_SHORT or CardView.HINT_BACK, 5, fy + 3, C.grey)
+    local w = SF.width(button.label) + 10
+    local x = CardView.W - 5 - w
+    b.rect(button.ok and CardView.SCALED or C.rule, x, fy + 1, w, 10, 3)
+    b.rect(button.ok and CardView.BUTTON_ON or C.rule, x + 1, fy + 2, w - 2, 8, 2)
+    b.small(button.label, x + 5, fy + 3, button.ok and C.white or C.grey)
+  else
+    if state.more then b.small(CardView.HINT_NEXT, 5, fy + 3, C.grey) end
+    b.small(CardView.HINT_BACK, CardView.W - 5 - SF.width(CardView.HINT_BACK), fy + 3, C.grey)
+  end
   return out
 end
 

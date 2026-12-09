@@ -243,6 +243,7 @@ do
     events = { on = function(_, name, fn) handlers[name] = fn end },
     hooks = { wrap = function() end },
     log = { warn = function() end },
+    options = { define = function() end, get = function() return nil end },
     find = function() return nil end,
     world = {
       effectiveEncounters = function(_, mapId, terrain, opts)

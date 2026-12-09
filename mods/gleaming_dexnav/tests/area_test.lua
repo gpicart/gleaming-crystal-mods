@@ -179,6 +179,7 @@ do
     events = { on = function(_, name, fn) handlers[name] = fn end },
     hooks = { wrap = function(_, name, fn) hooks[name] = fn end },
     log = { warn = function() end },
+    options = { define = function() end, get = function() return nil end },
     find = function(id) if id == "gleaming_ui" then return { exports = kit } end end,
   }
   dofile("mods/gleaming_dexnav/main.lua")(mod)
