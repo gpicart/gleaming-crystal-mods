@@ -27,6 +27,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 
   - **Moves**: the four moves, each with a stripe of its type, its name and PP, its type, power and accuracy, and with [Gleaming Split](../gleaming_split/README.md) installed its category's mark (as in battle); under them the move's description and the held item. A (or SELECT) puts a cursor on the moves: A picks one up and A again swaps it with the one under the cursor, B takes the cursor away. Left and right go to the next Pokemon while the cursor is on, as in Crystal;
   - the party menu's MOVE opens this page with its cursor, and B goes back to the party.
 - With CRYSTAL Crystal's summary is back, pages in Crystal's order.
+- Names are written in mixed case, in the game's own font: the Pokemon, their moves and items, the trainer, and the menu on a Pokemon ("Stats", "Switch", "Cut"). A name you typed with lower case stays as you typed it.
 
 ## Installing
 
