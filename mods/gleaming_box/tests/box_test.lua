@@ -405,4 +405,35 @@ do
   T.eq(cleared and said, "Every box green", "Colours: back to green")
 end
 
+-- ------------------------------------------------------------ START's BOX row
+
+do
+  local Start = require("mods.gleaming_box.src.Start")
+  local function list(...)
+    local t = {}
+    for i, v in ipairs({ ... }) do t[i] = { value = v } end
+    return t
+  end
+  local function values(items)
+    local t = {}
+    for i, it in ipairs(items) do t[i] = it.value or it.label end
+    return table.concat(t, " ")
+  end
+  local opened
+  local open = function(g) opened = g end
+  T.eq(values(Start.add(list("pokedex", "pokemon", "pack", "pokegear", "status", "save"), open)),
+    "pokedex pokemon pack pokegear BOX status save", "under POKeGEAR")
+  T.eq(values(Start.add(list("pokemon", "pack", "status"), open)), "pokemon BOX pack status",
+    "no POKeGEAR: under POKeMON")
+  T.eq(values(Start.add(list("pack", "status", "save"), open)), "pack status save", "no Pokemon yet: no row")
+  T.eq(values(Start.add(list("pokemon", "pack", "quitContest"), open)), "pokemon pack quitContest",
+    "the contest: no row")
+  local twice = Start.add(Start.add(list("pokemon", "pokegear"), open), open)
+  T.eq(#twice, 3, "added once")
+  local row = twice[3]
+  T.eq(row.icon .. " " .. row.mixedLabel, "box Box", "the phone's box icon, Box in mixed case")
+  row.onSelect("game")
+  T.eq(opened, "game", "the row opens the boxes")
+end
+
 T.finish("gleaming_box")
