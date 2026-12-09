@@ -12,8 +12,8 @@
 --              with their DVs and stat experience (or Gleaming EVs' EVs and
 --              their total); under a rule the held item and its
 --              description, or with Gleaming Abilities the ability (a
---              Hidden pill for the hidden slot) and its line, then the
---              held item on one row
+--              Hidden pill for the hidden slot) and its line in its place
+--              (the item stays on the Moves page's footer)
 --   Moves      four rows of 20 px: the type's stripe, the name in the
 --              game's font, the PP; under it the type, the category's
 --              mark (with gleaming_split), power and accuracy; a footer
@@ -205,10 +205,11 @@ end
 
 -- The ability block under the stats (Gleaming Abilities installed and ON):
 -- the name in the game's font, a Hidden pill for the hidden slot and a
--- grey "Not yet" one while its rule is to come, its line in two rows; the
--- held item on one row under a second rule.  As Gleaming Crystal's Stats.
+-- grey "Not yet" one while its rule is to come, its line in up to two
+-- rows.  The held item is left to the Moves page's footer, which shows it
+-- too, so the block has room.
 SummaryView.HIDDEN = { 144, 96, 200 }
-SummaryView.ABILITY_Y = { hp = 85, rule = 97, name = 100, pill = 99, lines = 110, rule2 = 127, item = 131 }
+SummaryView.ABILITY_Y = { hp = 88, rule = 100, name = 106, pill = 105, lines = 118 }
 
 function SummaryView.ability(kit, out, view)
   local C, Draw = kit.Palette.COL, kit.Draw
@@ -227,15 +228,8 @@ function SummaryView.ability(kit, out, view)
     Draw.pill(out, TEXT.notYet, px, A.pill, C.grey)
   end
   for j, line in ipairs(SummaryView.lines(kit, ab.text, 150, 2)) do
-    out[#out + 1] = { small = line, x = 6, y = A.lines + (j - 1) * 8, colour = C.grey }
+    out[#out + 1] = { small = line, x = 6, y = A.lines + (j - 1) * 10, colour = C.grey }
   end
-  out[#out + 1] = { rect = C.rule, x = 4, y = A.rule2, w = 152, h = 1 }
-  if not view.itemName then
-    out[#out + 1] = { small = TEXT.noItem, x = 6, y = A.item, colour = C.grey }
-    return
-  end
-  out[#out + 1] = { glyph = PartyView.POUCH, x = 6, y = A.item, colour = C.ink }
-  out[#out + 1] = { small = Draw.fit(view.itemName, 140), x = 13, y = A.item, colour = C.ink }
 end
 
 function SummaryView.stats(kit, out, view)
