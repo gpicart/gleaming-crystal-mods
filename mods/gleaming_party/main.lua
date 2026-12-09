@@ -17,14 +17,18 @@
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Screen = require(src .. "Screen")
+  local SummaryScreen = require(src .. "SummaryScreen")
   local Patch = require(src .. "Patch")
 
   mod.options:define({
     { key = "party", type = "choice", label = "PARTY MENU", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+    { key = "summary", type = "choice", label = "SUMMARY", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
   })
   local installed = false
   local function on() return installed and mod.options:get("party") ~= "crystal" end
+  local function summaryOn() return installed and mod.options:get("summary") ~= "crystal" end
   local function log(fmt, ...) mod.log:info(fmt, ...) end
 
   local exports = mod.exports or {}
@@ -32,10 +36,13 @@ return function(mod)
   -- Bumped when an export changes in a way a caller must know about.
   exports.PLACES = 1
   exports.on = on
+  exports.summaryOn = summaryOn
   exports.addRowMark = Screen.addRowMark
   -- How many times the screen was drawn, and the last view (the driver's).
   exports.drawn = function() return Screen.drawn end
   exports.last = function() return Screen.last end
+  exports.summaryDrawn = function() return SummaryScreen.drawn end
+  exports.summaryLast = function() return SummaryScreen.last end
   exports.installed = function() return installed end
   exports.marks = function() return #Screen.marks end
 
@@ -49,6 +56,12 @@ return function(mod)
       return
     end
     Screen.install(Patch, require("src.ui.gen2.PartyMenu"), kit, on, log)
+    -- Gleaming EVs' six EVs on Stats, when it is installed.
+    local function evs()
+      local e = mod.find and mod.find("gleaming_evs")
+      return e and e.exports and e.exports.get or nil
+    end
+    SummaryScreen.install(Patch, require("src.ui.gen2.SummaryMenu"), kit, summaryOn, evs, log)
     installed = true
     log("party menu: Gleaming's (the list and the card)")
   end)

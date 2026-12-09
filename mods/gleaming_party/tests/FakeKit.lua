@@ -9,9 +9,13 @@ K.Palette = {
   COL = {
     paper = c(255), ink = c(24), grey = c(120), rule = c(200), white = c(248), panel = c(236),
     picked = { 255, 232, 160 }, moving = { 88, 160, 248 }, bar = { 32, 36, 56 }, gold = { 255, 200, 64 },
-    green = { 48, 184, 72 }, blue = { 64, 144, 248 }, male = { 64, 136, 232 }, female = { 232, 88, 112 },
+    green = { 48, 184, 72 }, blue = { 64, 144, 248 },
+    barRule = c(72), barNote = c(176), exp = { 64, 144, 248 },
+    male = { 64, 136, 232 }, female = { 232, 88, 112 },
   },
 }
+
+K.Palette.tint = function(col) return col end
 
 K.SmallFont = { width = function(text) return #tostring(text) * 4 end }
 
@@ -19,6 +23,8 @@ local STATUS = { psn = "PSN", poison = "PSN", tox = "TOX", brn = "BRN", frz = "F
 
 K.Draw = {
   PILL_H = 11,
+  BADGE_H = 9,
+  badgeWidth = function(key) return #key * 4 + 4 end,
   fit = function(text, max)
     text = tostring(text or "")
     if #text * 4 <= max then return text end

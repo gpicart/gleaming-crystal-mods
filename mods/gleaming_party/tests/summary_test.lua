@@ -1,0 +1,177 @@
+-- Gleaming Party PR 2 (docs/dev/ui-plan.md): the summary's view read off
+-- the engine's SummaryMenu (Crystal's DVs, stat experience or Gleaming EVs'
+-- EVs, Hidden Power, the met line), its draw list (the tabs, Info, Stats,
+-- the egg), and the patches (the page order, Moves left to Crystal,
+-- SUMMARY CRYSTAL).
+--
+-- gleaming_ui's kit is a small fake (tests/FakeKit.lua); the real screen
+-- is the driver's (tests/drivers/summary.lua).
+package.path = "./?.lua;" .. package.path
+local ENGINE = os.getenv("ENGINE") or ".upstream"
+package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
+
+local T = require("tests.modkit")
+local kit = require("mods.gleaming_party.tests.FakeKit")
+local Summary = require("mods.gleaming_party.src.Summary")
+local SummaryView = require("mods.gleaming_party.src.SummaryView")
+local SummaryScreen = require("mods.gleaming_party.src.SummaryScreen")
+local Patch = require("mods.gleaming_party.src.Patch")
+
+local function find(list, pred)
+  for _, d in ipairs(list) do if pred(d) then return d end end
+  return nil
+end
+
+-- ------------------------------------------------------------ Crystal's numbers
+
+do
+  local dvs = { attack = 13, defense = 10, speed = 7, special = 4 }
+  T.eq(Summary.hpDv(dvs), 8 + 0 + 2 + 0, "the HP DV from the others' low bits")
+  local six = Summary.dvs(dvs)
+  T.eq(six.specialAttack .. "/" .. six.specialDefense, "4/4", "Special for both specials")
+  T.eq(Summary.hiddenPower({ attack = 15, defense = 15 }), "DARK", "Hidden Power: Atk 15 / Def 15 is Dark")
+  T.eq(Summary.hiddenPower({ attack = 12, defense = 12 }), "FIGHTING", "Hidden Power: Atk 12 / Def 12 is Fighting")
+  T.eq(Summary.hiddenPower({ attack = 14, defense = 13 }), "WATER", "Hidden Power: 4*2+1 is Water")
+  local exp = Summary.statExp({ hp = 100, attack = 2, defense = 3, speed = 4, special = 500 })
+  T.eq(exp.specialAttack .. "/" .. exp.specialDefense .. "/" .. exp.hp, "500/500/100", "stat experience as six")
+end
+
+do
+  local function name(byte) return byte == 4 and "ROUTE 30" or nil end
+  local met = Summary.met({ caughtTime = 1, caughtLevel = 5, caughtLocation = 4 }, name)
+  T.eq(met.time .. "/" .. met.level .. "/" .. met.place, "morning/5/Route 30", "met: time, level, place")
+  T.eq(table.concat(SummaryView.metLines(met), "|"), "Met in the morning at Lv5,|Route 30.", "the met lines")
+  T.eq(Summary.met({ caughtTime = 0, caughtLevel = 0, caughtLocation = 0 }, name), nil, "nothing recorded: no line")
+  local egg = Summary.met({ caughtTime = 2, caughtLevel = 1, caughtLocation = 4 }, name)
+  T.eq(SummaryView.metLines(egg)[1], "Hatched in the day,", "a hatched one")
+  local trade = Summary.met({ caughtTime = 2, caughtLevel = 9, caughtLocation = 0x7e }, name)
+  T.eq(table.concat(SummaryView.metLines(trade), "|"), "Came by trade.", "a traded one")
+  T.eq(SummaryView.metLines(Summary.met({ caughtLevel = 15 }, name))[1], "Met at Lv15.", "a level alone")
+end
+
+-- ------------------------------------------------------------ the view
+
+local function menu(mon, extra)
+  local m = {
+    mon = mon, page = 1, items = { LEFTOVERS = { name = "LEFTOVERS", description = "Restores HP." } },
+    speciesDef = function() return { name = "GYARADOS", dex = 130, types = { "WATER", "FLYING" } } end,
+    otName = function() return "CHRIS" end, otId = function() return 4321 end,
+    expToNext = function() return 99 end,
+    romLines = function() return { "It's making sounds", "inside." } end,
+  }
+  for k, v in pairs(extra or {}) do m[k] = v end
+  return m
+end
+
+do
+  local mon = { species = "GYARADOS", nickname = "GYARADOS", level = 30, hp = 0, maxHp = 100, shiny = true,
+    gender = "female", item = "LEFTOVERS", pokerus = 0x10,
+    dvs = { attack = 15, defense = 15, speed = 15, special = 15 },
+    statExp = { hp = 1, attack = 2, defense = 3, speed = 4, special = 5 }, stats = { attack = 80 } }
+  local view = Summary.view(menu(mon))
+  T.eq(view.speciesName, "Gyarados", "the species in mixed case")
+  T.eq(#view.types, 2, "both types")
+  T.eq(view.pokerus, "immune", "Pokerus over: immune")
+  T.eq(view.itemName .. "|" .. view.itemDesc, "Leftovers|Restores HP.", "the item and its description")
+  T.eq(view.extraMode, "statExp", "without Gleaming EVs: stat experience")
+  T.eq(view.dvs.hp, 15, "the HP DV")
+  local withEvs = Summary.view(menu(mon), { evs = function()
+    return { hp = 252, attack = 252, defense = 6, specialAttack = 0, specialDefense = 0, speed = 0 } end })
+  T.eq(withEvs.extraMode .. "/" .. withEvs.evTotal, "evs/510", "with Gleaming EVs: its EVs and the total")
+  local egg = Summary.view(menu({ isEgg = true, eggSteps = 3 }))
+  T.check(egg.egg and egg.eggText:find("sounds"), "an Egg: its hatch line")
+end
+
+-- ------------------------------------------------------------ the draw list
+
+do
+  local tabs = SummaryView.tabs(3)
+  T.eq(tabs[1].tab.label .. "," .. tabs[2].tab.label .. "," .. tabs[3].tab.label, "Info,Stats,Moves", "the tabs' order")
+  T.check(tabs[2].open and tabs[2].w == SummaryView.OPEN_W and not tabs[1].open, "Stats open on page 3")
+
+  local view = { page = 1, nickname = "QUILAVA", speciesName = "Quilava", dex = 156, level = 18, gender = "male",
+    shiny = true, hp = 10, maxHp = 50, status = "psn", pokerus = "infected", types = { "FIRE" }, ot = "CHRIS",
+    id = 4321, met = { time = "day", level = 5 }, experience = 3998, expToNext = 577, nextLevel = 19,
+    expFraction = 0.5, stats = { attack = 32 }, dvs = { hp = 15, attack = 3 }, extra = { hp = 0, attack = 12 },
+    extraMode = "statExp", hiddenPower = "DARK", itemName = "Leftovers", itemDesc = "Restores HP during battle." }
+  local info = SummaryView.layout(kit, view)
+  T.check(find(info, function(d) return d.small == "Info" end), "Info's tab label")
+  T.check(find(info, function(d) return d.small == "No.156" end), "the dex number")
+  T.check(find(info, function(d) return d.small == "04321" end), "the ID in five digits")
+  T.check(find(info, function(d) return d.badge == "PSN" end) and find(info, function(d) return d.badge == "PKRS" end),
+    "the status and Pokerus badges")
+  T.check(find(info, function(d) return d.small == "577 to Lv19" end), "what is left to the next level")
+  local bar = find(info, function(d) return d.rect == kit.Palette.COL.exp end)
+  T.eq(bar and bar.w, 40, "the experience bar half full")
+
+  view.page = 3
+  local stats = SummaryView.layout(kit, view)
+  T.check(find(stats, function(d) return d.small == "Exp" end), "without EVs the last column is Exp")
+  local dv = find(stats, function(d) return d.small == "15" end)
+  T.eq(dv and dv.colour, kit.Palette.COL.gold, "a DV of 15 in gold")
+  T.check(find(stats, function(d) return d.small == "10/50" end), "HP as now/max")
+  T.check(find(stats, function(d) return d.pill == "DARK" end), "Hidden Power's pill")
+  T.check(find(stats, function(d) return d.small == "Leftovers" end), "the held item")
+  T.check(not find(stats, function(d) return d.small and d.small:find("EV total") end), "no EV total without EVs")
+  view.extraMode, view.evTotal = "evs", 310
+  stats = SummaryView.layout(kit, view)
+  T.check(find(stats, function(d) return d.small == "EV" end)
+    and find(stats, function(d) return d.small == "EV total 310/510" end),
+    "with EVs: the EV column and the total")
+  view.itemName = nil
+  stats = SummaryView.layout(kit, view)
+  T.check(find(stats, function(d) return d.small == "No item" end), "no item")
+
+  local egg = SummaryView.layout(kit, { egg = true, eggText = "Wonder what's inside?" })
+  T.check(not find(egg, function(d) return d.tab end), "an Egg: no tabs")
+  T.check(find(egg, function(d) return d.small == "?????" end), "an Egg: OT unknown")
+  T.eq(#SummaryView.lines(kit, ("word "):rep(60), 40, 3), 3, "a long description cut to three lines")
+end
+
+-- ------------------------------------------------------------ the patches
+
+do
+  T.eq(SummaryScreen.nextPage(1, 1), 3, "right from Info: Stats")
+  T.eq(SummaryScreen.nextPage(3, 1), 2, "right from Stats: Moves")
+  T.eq(SummaryScreen.nextPage(2, 1), 1, "right from Moves: Info")
+  T.eq(SummaryScreen.nextPage(1, -1), 2, "left from Info: Moves")
+
+  local SummaryMenu = setmetatable({}, { __index = require("src.ui.gen2.SummaryMenu") })
+  local engine = 0
+  SummaryMenu.drawPanel = function() engine = engine + 1 end
+  SummaryMenu.turnPage = require("src.ui.gen2.SummaryMenu").turnPage
+  local on, drew = true, 0
+  local draw = SummaryScreen.draw
+  SummaryScreen.draw = function() drew = drew + 1 end
+  SummaryScreen.install(Patch, SummaryMenu, kit, function() return on end, function() return nil end)
+  local m = setmetatable({ page = 1, mon = {} }, { __index = SummaryMenu })
+  m:drawPanel()
+  T.eq(drew .. "/" .. engine, "1/0", "GLEAMING: Info drawn by the mod")
+  m:turnPage(1)
+  T.eq(m.page, 3, "GLEAMING: right goes to Stats")
+  m:turnPage(1)
+  m:drawPanel()
+  T.eq(drew .. "/" .. engine, "1/1", "Moves: Crystal's page")
+  m.page, m.moveDetail = 1, true
+  m:drawPanel()
+  T.eq(engine, 2, "the move screen: Crystal's")
+  m.moveDetail = nil
+  m.mon = { isEgg = true }
+  m.page = 2
+  m:drawPanel()
+  T.eq(drew, 2, "an Egg: the mod's page whatever the page")
+  on = false
+  m.page = 1
+  m:turnPage(1)
+  T.eq(m.page, 2, "CRYSTAL: Crystal's order")
+  m:drawPanel()
+  T.eq(engine, 3, "CRYSTAL: Crystal's screen")
+  on = true
+  SummaryScreen.draw = function() error("boom") end
+  m.mon, m.page = {}, 1
+  m:drawPanel()
+  T.eq(engine, 4, "an error falls back to Crystal's screen")
+  SummaryScreen.draw = draw
+end
+
+T.finish("gleaming_party summary")
