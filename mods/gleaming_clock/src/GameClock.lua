@@ -137,6 +137,18 @@ function GameClock.of(save)
   return st
 end
 
+-- A new game's clock (PR 2): the first Monday from the computer's day, at
+-- the minute the engine reads now (Oak's question sets it right after).
+function GameClock.start(save, firstDay)
+  local b = bucket(save, true)
+  if not b then return nil end
+  local e = GameClock.engine
+  local minutes = e.minutes and e.minutes(save) or 10 * 60
+  b.clock = { day = firstDay(GameClock.host()), seconds = (math.floor(minutes) % 1440) * 60 }
+  if GameClock.pcMode() then syncPc(b.clock) end
+  return b.clock
+end
+
 -- Whether a save already carries the mod's clock.
 function GameClock.has(save)
   local b = bucket(save, false)

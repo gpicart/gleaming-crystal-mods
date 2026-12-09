@@ -7,6 +7,10 @@
 --     counts at once;
 --   * the clock and its day counter, kept in the save (src/GameClock.lua);
 --   * the engine reading it (src/Engine.lua, through src/Patch.lua);
+--   * a new game starts on a Monday and Mom no longer asks the weekday or
+--     about daylight saving (src/NewGame.lua);
+--   * the bed in the player's room sleeps until morning, day or night
+--     (src/Bed.lua);
 --   * the exports other mods read: `day()` is "today" for every Gleaming
 --     event mod.
 return function(mod)
@@ -30,6 +34,78 @@ return function(mod)
 
   local game
   mod.events:on("game.ready", function(payload) game = payload and payload.game or game end)
+
+  -- A new game (and the boot skeleton a driver plays on): a Monday.
+  local NewGame = require(src .. "NewGame")
+  mod.events:on("save.created", function(payload)
+    local s = payload and payload.save
+    if type(s) == "table" then GameClock.start(s, NewGame.firstDay) end
+  end)
+
+  -- Mom's script and the bed, put in the game's data once it is loaded.
+  local Bed = require(src .. "Bed")
+  local Palettes = require("src.world.gen2.Palettes")
+  local installed = false
+  mod.events:on("game.ready", function(payload)
+    local g = payload and payload.game
+    local data = g and g.data
+    if installed or not data then return end
+    installed = true
+    local order = data.gen2Constants and data.gen2Constants.specialOrder
+      or (g.world and g.world.constants and g.world.constants.specialOrder)
+    local function special(name)
+      if type(order) ~= "table" then return nil end
+      for i, n in ipairs(order) do if n == name then return i - 1 end end
+      return nil
+    end
+    NewGame.install(data.gen2Scripts, data.gen2Text, { setDay = special("SetDayOfWeek"),
+      dstOn = special("InitialSetDSTFlag"), dstOff = special("InitialClearDSTFlag") })
+    Bed.install(data, special)
+  end)
+
+  -- The bed's verbs.
+  local Specials = require("src.script.gen2.Specials")
+  local Dialog = require("src.ui.gen2.union.Dialog")
+  local ScriptMenu = require("src.ui.gen2.ScriptMenu")
+  mod.commands:register(Bed.MENU, function(ctx)
+    local vm = ctx and ctx.vm
+    if not (vm and game and game.stack) then return nil end
+    -- The question stays on screen under the menu (a box held open, as
+    -- Crystal's `writetext` before a `yesorno`).
+    vm:showRaw(Bed.TEXT.ask, true)
+    local choice = Specials.block(vm, function(done)
+      local menu
+      menu = ScriptMenu.new(game, { header = Dialog.menuHeader(Bed.labels()), kind = "gleaming_clock_bed",
+        onChoose = function(index)
+          if game.stack:top() == menu then game.stack:pop() end
+          done(index)
+        end })
+      game.stack:push(menu)
+    end)
+    choice = tonumber(choice) or 0
+    if choice > #Bed.CHOICES then choice = 0 end
+    vm.scriptVar = choice
+    return nil
+  end)
+  mod.commands:register(Bed.ALREADY, function(ctx, index)
+    local vm = ctx and ctx.vm
+    local s = game and game.save
+    if vm then
+      vm.scriptVar = (s and Bed.already(tonumber(index), GameClock.hour(s), Palettes.clockDaytime)) and 1 or 0
+    end
+    return nil
+  end)
+  mod.commands:register(Bed.SLEEP, function(_, index)
+    local s = game and game.save
+    local row = Bed.CHOICES[tonumber(index) or 0]
+    if not (s and row) then return nil end
+    GameClock.advanceTo(s, row.hour)
+    -- The world asks the clock again on its next step, so the map wakes
+    -- in the new period's colours.
+    local world = game.world
+    if world then world.paletteClock = 1e9 end
+    return nil
+  end)
 
   require(src .. "Engine").install({
     GameClock = GameClock,
