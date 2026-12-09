@@ -1,0 +1,20 @@
+{
+  "id": "gleaming_rockets",
+  "name": "Gleaming Rockets",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": [
+    "crystal"
+  ],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": [],
+  "description": "Team Rocket comes back to Pokemon Crystal: once the Radio Tower is free, a squad holds one place for three days, then another, until you drive them out. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
