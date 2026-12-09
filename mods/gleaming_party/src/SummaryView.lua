@@ -260,37 +260,60 @@ local function darker(c)
   return { math.floor(c[1] * 2 / 3), math.floor(c[2] * 2 / 3), math.floor(c[3] * 2 / 3) }
 end
 
--- One move's row, the n-th from MOVE_Y: `picked` under the cursor, `held`
--- picked up for a swap.
-function SummaryView.moveRow(kit, out, move, n, picked, held)
-  local C, SmallFont = kit.Palette.COL, kit.SmallFont
-  local y = SummaryView.MOVE_Y + (n - 1) * SummaryView.MOVE_H
-  local paper = picked and C.picked or C.paper
-  if picked then
-    out[#out + 1] = { rect = paper, x = 0, y = y, w = SummaryView.W, h = SummaryView.MOVE_H, row = n }
+-- The "+" on the tab of a move being learned.
+SummaryView.PLUS = { "..##..", "..##..", "######", "######", "..##..", "..##.." }
+SummaryView.NEW_TAB, SummaryView.NEW_DX = 10, 6
+SummaryView.NEW_ROW, SummaryView.NEW_COLOUR = { 226, 244, 232 }, { 40, 152, 96 }
+
+-- A move row's paper (lit, the new move's green, or white with a rule over
+-- it) and the outline of a held move; answers the paper's colour.
+function SummaryView.rowPaper(kit, out, n, y, picked, held, new)
+  local C = kit.Palette.COL
+  local paper = (picked and C.picked) or (new and SummaryView.NEW_ROW) or C.paper
+  if picked or new then
+    out[#out + 1] = { rect = paper, x = 0, y = y, w = SummaryView.W, h = SummaryView.MOVE_H, row = picked and n or nil,
+      new = new or nil }
   elseif n > 1 then
     out[#out + 1] = { rect = C.rule, x = 8, y = y, w = 144, h = 1 }
   end
   if held then
     out[#out + 1] = { outline = C.moving, x = 0, y = y, w = SummaryView.W, h = SummaryView.MOVE_H, held = n }
   end
+  return paper
+end
+
+-- One move's row, the n-th from MOVE_Y: `picked` under the cursor, `held`
+-- picked up for a swap.  `opts`: `new` paints the move being learned (a
+-- green row, a green tab with a "+" in place of the type's stripe), `pp`
+-- replaces the PP text, `y` the row's top.
+function SummaryView.moveRow(kit, out, move, n, picked, held, opts)
+  opts = opts or {}
+  local C, SmallFont = kit.Palette.COL, kit.SmallFont
+  local y = opts.y or (SummaryView.MOVE_Y + (n - 1) * SummaryView.MOVE_H)
+  local paper = SummaryView.rowPaper(kit, out, n, y, picked, held, opts.new)
   if not move then
     out[#out + 1] = { call = "text", text = "-", x = 8, y = y + 2, paper = paper, ink = C.grey }
     return
   end
   local colour = kit.Palette.type(move.type)
-  out[#out + 1] = { rect = colour, x = 0, y = y + 1, w = 4, h = SummaryView.MOVE_H - 1, stripe = n }
-  out[#out + 1] = { call = "text", text = move.name or "?", x = 8, y = y + 2, paper = paper, ink = C.ink }
-  local pp = ("%s %d/%d"):format(TEXT.pp, move.pp or 0, move.maxPp or 0)
-  right(kit, out, pp, SummaryView.RIGHT, y + 3, (move.pp or 0) <= 0 and C.red or C.ink)
-  local sub = C.grey
+  local x = 8
+  if opts.new then
+    out[#out + 1] = { rect = SummaryView.NEW_COLOUR, x = 0, y = y, w = SummaryView.NEW_TAB, h = SummaryView.MOVE_H }
+    out[#out + 1] = { glyph = SummaryView.PLUS, x = 2, y = y + 7, colour = C.white, plus = true }
+    x = x + SummaryView.NEW_DX
+  else
+    out[#out + 1] = { rect = colour, x = 0, y = y + 1, w = 4, h = SummaryView.MOVE_H - 1, stripe = n }
+  end
+  out[#out + 1] = { call = "text", text = move.name or "?", x = x, y = y + 2, paper = paper, ink = C.ink }
+  local pp = opts.pp or ("%s %d/%d"):format(TEXT.pp, move.pp or 0, move.maxPp or 0)
+  right(kit, out, pp, SummaryView.RIGHT, y + 3, (move.pp or 0) <= 0 and not opts.pp and C.red or C.ink)
   local tname = kit.Draw.typeName(move.type or "NORMAL")
-  out[#out + 1] = { small = tname, x = 8, y = y + 11, colour = picked and darker(colour) or colour }
+  out[#out + 1] = { small = tname, x = x, y = y + 11, colour = picked and darker(colour) or colour }
   if move.mark then
-    out[#out + 1] = { glyph = move.mark.rows, inks = move.mark.inks, x = 8 + SmallFont.width(tname) + 4, y = y + 11,
+    out[#out + 1] = { glyph = move.mark.rows, inks = move.mark.inks, x = x + SmallFont.width(tname) + 4, y = y + 11,
       category = move.category }
   end
-  right(kit, out, SummaryView.powAcc(move), SummaryView.RIGHT, y + 11, sub)
+  right(kit, out, SummaryView.powAcc(move), SummaryView.RIGHT, y + 11, C.grey)
 end
 
 function SummaryView.moves(kit, out, view)
