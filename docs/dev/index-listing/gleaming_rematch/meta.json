@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_rematch",
+  "title": "Gleaming Rematch",
+  "author": "gpicart",
+  "summary": "Rematches in Pokemon Crystal: a trainer you have beaten asks \"Battle again?\" and fights you again with the same team.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "battle", "trainers", "rematch"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

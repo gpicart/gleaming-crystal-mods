@@ -1,0 +1,10 @@
+{
+  "id": "gleaming_scaling",
+  "name": "Stand-in for Gleaming Scaling",
+  "version": "1.0.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "games": ["crystal"],
+  "description": "A test stand-in: only Gleaming Scaling's request export."
+}
