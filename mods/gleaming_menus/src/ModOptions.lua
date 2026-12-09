@@ -92,6 +92,7 @@ ModOptions.DESC = {
   ["gleaming_menus.bag"] = "The bag as cards or a grid with drawings.",
   ["gleaming_menus.mart"] = "The marts as cards, with a how-many panel.",
   ["gleaming_menus.options"] = "This screen. Crystal: the old OPTION screen.",
+  ["gleaming_menus.fileCard"] = "Saving and the title menu with your file's card.",
   ["gleaming_party.party"] = "The party as a list with the picked one's card.",
   ["gleaming_party.summary"] = "The summary as Gleaming's tabs.",
   ["gleaming_pokegear.gear"] = "The Pokegear as Gleaming's clock and apps.",

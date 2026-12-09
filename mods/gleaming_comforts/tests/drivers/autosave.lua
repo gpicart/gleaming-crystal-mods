@@ -121,7 +121,13 @@ return function(game)
   local money = save.player.money
   local x, y = world.player.cellX, world.player.cellY
 
-  -- The title.
+  -- The title.  Crystal's CONTINUE panel (B backs out of it): Gleaming
+  -- Menus' FILE CARD goes in on one press, so its card is off here.
+  local loaderOptions = game.mods and game.mods.modOptions
+  if loaderOptions and game.mods.exports.gleaming_menus then
+    loaderOptions.gleaming_menus = loaderOptions.gleaming_menus or {}
+    loaderOptions.gleaming_menus.fileCard = "crystal"
+  end
   local function title()
     game:showMainMenu()
     U.wait(60)
