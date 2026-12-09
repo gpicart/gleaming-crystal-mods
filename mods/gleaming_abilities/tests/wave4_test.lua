@@ -92,7 +92,7 @@ local entry = run.mods.gleaming_abilities
 T.check(entry ~= nil and entry.state == "loaded", "the mod loaded (" .. tostring(entry and entry.error) .. ")")
 local ab = run.loader.exports.gleaming_abilities
 for _, id in ipairs(Wave4.WORKS) do T.eq(ab.works(id), true, id .. " works") end
-T.eq(ab.works("PICKUP"), false, "Pickup waits for the outside-battle pull request")
+T.eq(ab.works("PICKUP"), true, "Pickup works (outside battle, pull request 12)")
 T.check(type(ab.weather) == "function" and type(ab.indirectOk) == "function", "weather and indirectOk exported")
 
 local EVEN = { attack = 15, defense = 15, speed = 15, special = 15 }  -- slot 1
