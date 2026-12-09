@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's party menu and summary for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 pull requests; these are the first three). The screens that learn and forget moves come next.
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 pull requests; these are the first four). The closing one comes next.
 
 ## What it changes
 
@@ -27,6 +27,11 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 
   - **Moves**: the four moves, each with a stripe of its type, its name and PP, its type, power and accuracy, and with [Gleaming Split](../gleaming_split/README.md) installed its category's mark (as in battle); under them the move's description and the held item. A (or SELECT) puts a cursor on the moves: A picks one up and A again swaps it with the one under the cursor, B takes the cursor away. Left and right go to the next Pokemon while the cursor is on, as in Crystal;
   - the party menu's MOVE opens this page with its cursor, and B goes back to the party.
 - With CRYSTAL Crystal's summary is back, pages in Crystal's order.
+- With SUMMARY GLEAMING the move lists look like the Moves page too, over the whole screen:
+  - **learning a fifth move**, on the field and in battle: a green Learn tile, "Forget which?", the four moves and the new one on a green row with a "+" under them, the picked move's description;
+  - **the Move Deleter** in Blackthorn: a red Forget tile, "Which move?", "A Forget";
+  - **an Ether's or a PP Up's pick**: a blue PP tile, "Restore which?", "A Restore".
+  The questions before and after them are Crystal's boxes, and the buttons are Crystal's.
 - Names are written in mixed case, in the game's own font: the Pokemon, their moves and items, the trainer, and the menu on a Pokemon ("Stats", "Switch", "Cut"). A name you typed with lower case stays as you typed it.
 
 ## Installing
@@ -37,7 +42,7 @@ From gen1recomp's mod manager, or download `gleaming_party-<version>.zip` and `g
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - It draws the engine's party list in place of Crystal's (`PartyMenu:drawPanel`, `count` and `isCancel`; permission `engine_internals`). Another mod that draws on that screen through the same function is not seen while PARTY MENU is GLEAMING. If anything goes wrong while drawing, Crystal's screen is drawn instead and the reason is logged.
-- The summary draws the engine's `SummaryMenu:drawPanel` in place of Crystal's and changes the page order in `turnPage`; A and SELECT on the Moves page open the move cursor (`update`); the cursor, the swap and B are the engine's own. With Gleaming EVs, its own EV view on the blue page (SELECT) is not needed: the Stats page shows the EVs.
+- The summary draws the engine's `SummaryMenu:drawPanel` in place of Crystal's and changes the page order in `turnPage`; A and SELECT on the Moves page open the move cursor (`update`); the cursor, the swap and B are the engine's own. The move lists draw `MoveDeleter:draw` and, in battle, `ForgetMoveList.draw` in place of Crystal's; which list is which is told by wrapping `Game2:learnMoveOn`, `World:chooseMoveToDelete` and `MoveDeleter.new`. With Gleaming EVs, its own EV view on the blue page (SELECT) is not needed: the Stats page shows the EVs.
 - Gleaming Comforts' CAN EVOLVE shows as a small orange arrow after the name, where the row has room.
 
 ## For other mods
@@ -54,6 +59,19 @@ end
 ```
 
 `exports.on()` says whether PARTY MENU is GLEAMING now, `exports.summaryOn()` whether SUMMARY is.
+
+A mod with a list of moves of its own (a move reminder) can have it drawn the same way while `exports.movesScreenOn()` is true, from its screen's draw, over the 160x144 screen:
+
+```lua
+party.exports.drawMoveList({
+  mode = "reminder", mon = mon,
+  moves = { "EMBER", "LEER", ... },  -- every move of the list, by id
+  cursor = 3,                        -- the picked one, 1-based in the list
+  offset = 0,                        -- the first row shown, 0-based
+})
+```
+
+It shows `exports.movesRows` (5) rows at a time, with each move's full PP, a "3/9" counter and arrows where there is more.
 
 ## License
 

@@ -18,6 +18,7 @@ return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Screen = require(src .. "Screen")
   local SummaryScreen = require(src .. "SummaryScreen")
+  local MovesScreen = require(src .. "MovesScreen")
   local Patch = require(src .. "Patch")
 
   mod.options:define({
@@ -43,11 +44,18 @@ return function(mod)
   exports.last = function() return Screen.last end
   exports.summaryDrawn = function() return SummaryScreen.drawn end
   exports.summaryLast = function() return SummaryScreen.last end
+  -- The move screens (learn, Move Deleter, PP, another mod's reminder list).
+  exports.movesScreenOn = summaryOn
+  exports.movesDrawn = function() return MovesScreen.drawn end
+  exports.movesLast = function() return MovesScreen.last end
+  exports.movesRows = 5
   exports.installed = function() return installed end
   exports.marks = function() return #Screen.marks end
 
   -- At game.ready every mod has loaded, gleaming_ui (a dependency) with it.
-  mod.events:on("game.ready", function()
+  local game
+  mod.events:on("game.ready", function(payload)
+    game = payload and payload.game or game
     if installed then return end
     local ui = mod.find and mod.find("gleaming_ui")
     local kit = ui and ui.exports
@@ -66,6 +74,17 @@ return function(mod)
       return e and e.exports or nil
     end
     SummaryScreen.install(Patch, require("src.ui.gen2.SummaryMenu"), kit, summaryOn, evs, split, log)
+    MovesScreen.install(Patch, kit, summaryOn, split, log)
+    -- For another mod's list (Gleaming Comforts' RELEARN): spec = { mode =
+    -- "reminder", mon, moves = { ids }, cursor (1-based), offset (0-based) },
+    -- drawn over the whole 160x144 screen.
+    exports.drawMoveList = function(spec)
+      spec = spec or {}
+      MovesScreen.draw(kit, game and game.data, {
+        mode = spec.mode or "reminder", mon = spec.mon, list = spec.moves or {}, cursor = spec.cursor,
+        offset = spec.offset, newMove = spec.newMove,
+      }, split)
+    end
     installed = true
     log("party menu: Gleaming's (the list and the card)")
   end)

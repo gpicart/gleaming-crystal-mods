@@ -143,25 +143,33 @@ function Summary.describe(text)
   return (joined:gsub("^ ", ""):gsub(" $", ""))
 end
 
--- The four move slots: { name, type, pp, maxPp, power, accuracy (nil: never
--- misses), desc, category, mark } or false for an empty slot.  `split`
--- answers gleaming_split's category and its drawing for a move, or nil.
+-- One move's row: { id, name, type, pp, maxPp, power, accuracy (nil:
+-- never misses), desc, category, mark }.  `entry` the mon's slot ({ id, pp })
+-- or a bare id for a move it does not know yet (PP full).  `split` answers
+-- gleaming_split's category and its drawing for a move, or nil.
+function Summary.moveRow(entry, def, maxPp, split)
+  if type(entry) ~= "table" then entry = { id = entry } end
+  def = def or {}
+  local max = maxPp and maxPp(entry) or entry.maxPp or def.pp or entry.pp or 0
+  local row = {
+    id = entry.id, name = Party.mixedCase(def.name or tostring(entry.id)), type = def.type,
+    pp = entry.pp or max, maxPp = max,
+    power = def.power or 0,
+    accuracy = def.effect ~= "EFFECT_ALWAYS_HIT" and def.accuracy or nil,
+    desc = Summary.describe(def.description),
+  }
+  if split then row.category, row.mark = split(entry, def) end
+  return row
+end
+
+-- The four move slots, rows as Summary.moveRow's or false for an empty one.
 function Summary.moves(menu, maxPp, split)
   local out = {}
   local list = menu.moveList and menu:moveList() or {}
   for slot = 1, 4 do
     local entry = list[slot]
     if entry then
-      local def = menu.moveDef and menu:moveDef(entry.id) or {}
-      local row = {
-        id = entry.id, name = Party.mixedCase((def and def.name) or tostring(entry.id)), type = def.type,
-        pp = entry.pp or 0, maxPp = maxPp and maxPp(entry) or entry.maxPp or entry.pp or 0,
-        power = def.power or 0,
-        accuracy = def.effect ~= "EFFECT_ALWAYS_HIT" and def.accuracy or nil,
-        desc = Summary.describe(def.description),
-      }
-      if split then row.category, row.mark = split(entry, def) end
-      out[slot] = row
+      out[slot] = Summary.moveRow(entry, menu.moveDef and menu:moveDef(entry.id), maxPp, split)
     else
       out[slot] = false
     end
