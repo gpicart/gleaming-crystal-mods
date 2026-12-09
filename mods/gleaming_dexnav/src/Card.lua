@@ -1,16 +1,20 @@
 -- The DexNav's species card: A on the area screen (src/Area.lua) opens it
 -- on the picked species.  LEFT and RIGHT go to the way's other species, B
--- goes back to the area with its cursor on the species shown last.  The
+-- goes back to the area with its cursor on the species shown last.  With
+-- DEXNAV CALL on, A calls the species into a battle (src/Call.lua).  The
 -- view is src/CardView.lua; this keeps the state, reads the input and
 -- draws.
 local base = (...):gsub("Card$", "")
 local CardView = require(base .. "CardView")
+local Call = require(base .. "Call")
 
 local Card = {}
 Card.__index = Card
 Card.screenId = "GleamingDexNavCard"
 -- How many cards were drawn (the driver's count).
 Card.drawn = 0
+-- How long a refused call's reason stays on the button.
+Card.MESSAGE_FRAMES = 60
 
 -- area: the area screen it opens from; way: the way picked; index: the
 -- species' place in the way's rows.
@@ -27,7 +31,59 @@ function Card.new(area, way, index)
       self.byTime[time] = area.deps.rows(area.mapId, { daytime = time }) or {}
     end
   end
+  -- What is in front of the player (it does not move while the card is up).
+  local call = area.deps.call
+  if call and call.on() then self.front = call.front(self.game) or {} end
   return self
+end
+
+-- The species' row on this way at the time now (its levels then), or nil
+-- when it does not come out now.
+function Card:nowRow()
+  local row = self:row()
+  if not (row and CardView.timeMatters(self.way)) then return row end
+  for _, w in ipairs(self.byTime[self.area.nowTime] or {}) do
+    if w.way == self.way.way and w.item == self.way.item then
+      for _, r in ipairs(w.rows or {}) do
+        if r.species == row.species then return r end
+      end
+    end
+  end
+  return nil
+end
+
+-- Why the call is refused, or nil; nil too with DEXNAV CALL off.
+function Card:refusal()
+  if not self.front then return nil end
+  local now = self:nowRow()
+  local ctx = setmetatable({ nowShare = now and now.share or 0 }, { __index = self.front })
+  return Call.refusal(self.way, self:row(), ctx)
+end
+
+-- The button ({ label, ok }), or nil with DEXNAV CALL off.
+function Card:button()
+  if not self.front then return nil end
+  if self.message then return { label = self.message, ok = false } end
+  return Call.button(self:refusal())
+end
+
+-- A on the card: the battle, or the reason on the button for a while.
+function Card:call()
+  if not self.front then return false end
+  local why = self:refusal()
+  local now = self:nowRow()
+  if not why then
+    local ok, reason = self.area.deps.call.start(self.game, now.species, Call.level(now))
+    if ok then
+      self.done = true
+      return true
+    end
+    why = reason or "nothing"
+  end
+  self.area:playSfx("Sfx_WrongWay")
+  self.message = Call.REFUSALS[why] or Call.REFUSALS.nothing
+  self.messageFrames = Card.MESSAGE_FRAMES
+  return false
 end
 
 function Card:row()
@@ -54,6 +110,7 @@ function Card:state()
     scaledFrom = from and names[from],
     where = row and CardView.where(self.way, row, self.byTime, self.area.nowTime),
     more = #self.way.rows > 1,
+    button = self:button(),
   }
 end
 
@@ -75,16 +132,26 @@ function Card:step(pressed)
     self.area:playSfx("Sfx_ReadText2")
     return self:close()
   end
+  if pressed("a") then
+    self:call()
+    return
+  end
   local n = #self.way.rows
+  local before = self.index
   if n > 1 and (pressed("left") or pressed("up")) then
     self.index = (self.index - 2) % n + 1
   elseif n > 1 and (pressed("right") or pressed("down")) then
     self.index = self.index % n + 1
   end
+  if self.index ~= before then self.message = nil end
 end
 
 function Card:update(_dt)
   if self.done then return end
+  if self.message then
+    self.messageFrames = (self.messageFrames or 0) - 1
+    if self.messageFrames <= 0 then self.message = nil end
+  end
   local input = self.game and self.game.input
   if not input then return end
   self:step(function(k) return input:wasPressed(k) end)

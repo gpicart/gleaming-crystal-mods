@@ -369,4 +369,40 @@ do
   T.eq(tile ~= nil and tile.x == BoxView.BOX_X, true, "the box's tile in its colour")
 end
 
+-- ------------------------------------------------------------ PR 4: the debug rows
+
+do
+  local Debug = require("mods.gleaming_box.src.Debug")
+  local Mon = {}
+  function Mon.new(_, species, level, opts)
+    return { species = species, level = level, maxHp = 10, shiny = opts and opts.shiny or false }
+  end
+  function Mon.stampOT(_, m) m.ot = "GOLD" end
+  local boxes = Debug.sample(Mon, {}, {})
+  T.eq(#boxes, 3, "three sample boxes")
+  T.eq(#boxes[1], #Debug.SAMPLE, "box 1: the sample")
+  T.eq(#boxes[1] < 20, true, "box 1 has room")
+  T.eq(#boxes[2], 20, "box 2 full")
+  T.eq(#boxes[3], 1, "box 3: one Pokemon")
+  T.eq(boxes[1][1].shiny and boxes[1][1].item, "LEFTOVERS", "a shiny with an item")
+  T.eq(boxes[1][2].isEgg, true, "an Egg second")
+  T.eq(boxes[1][3].ot, "GOLD", "the player's own")
+  local page
+  local api = { addPage = function(p) page = p return true end }
+  local opened = {}
+  local cleared = false
+  Debug.register(api, function(_, o) opened[#opened + 1] = o end, function() cleared = true end)
+  local rows = page.rows()
+  local labels = {}
+  for i, r in ipairs(rows) do labels[i] = r.label end
+  T.eq(page.title .. ": " .. table.concat(labels, ", "), "Boxes: Sample boxes, Open boxes, Open on party, Colours",
+    "the Boxes tab's rows")
+  local said
+  local ctx = { game = {}, touch = function() end, say = function(t) said = t end }
+  rows[3].action(ctx)
+  T.eq(opened[1].party, true, "Open on party: the cursor on the party")
+  rows[4].action(ctx)
+  T.eq(cleared and said, "Every box green", "Colours: back to green")
+end
+
 T.finish("gleaming_box")
