@@ -31,6 +31,7 @@ return function(mod)
   Teams.register(require(src .. "teams.league"))
   Teams.registerExtras(require(src .. "teams.ultra"))
   Teams.registerMoveset(require(src .. "teams.moveset"))
+  Teams.registerAbilities(require(src .. "teams.abilities"))
 
   mod.options:define({
     { key = "difficulty", type = "choice", label = "DIFFICULTY", default = Difficulty.DEFAULT,
@@ -170,6 +171,8 @@ return function(mod)
       Teams.apply(memberId, party, env)
       -- ULTRA: six Pokemon (src/teams/ultra.lua, PR 5).
       if difficulty() == Difficulty.ULTRA then Teams.fill(memberId, party, env) end
+      -- Their abilities (src/teams/abilities.lua), with Gleaming Abilities.
+      Teams.giveAbilities(party, exportsOf("gleaming_abilities"))
     end
     Difficulty.trainTeam(classId, memberId, party, {
       difficulty = difficulty(),

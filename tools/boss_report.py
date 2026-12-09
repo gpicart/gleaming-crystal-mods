@@ -54,6 +54,13 @@ def main(argv):
         print(f"   written Pokemon (src/teams/): {len(written)}, illegal or over the stage's cap: {len(wbad)}")
         for r in wbad:
             print(f"     {r['member']} {r['species']} {r['level']}: {r['illegal']} {r.get('overCap', '')}")
+        if rs and "abilityProblem" in rs[0]:
+            abad = [r for r in rs if r.get("abilityProblem")]
+            problems += len(abad)
+            hidden = sum(1 for r in rs if r.get("written") == "1" and r.get("ability", "").endswith("/3"))
+            print(f"   abilities: {len(abad)} problems, {hidden} written Pokemon with the hidden one")
+            for r in abad:
+                print(f"     {r['member']} {r['species']}: {r['abilityProblem']}")
         if teams:
             for r in rs:
                 print(f"     {r['badges']:>2} {r['member']:<22} {r['species']:<11} {r['level']:>3} "

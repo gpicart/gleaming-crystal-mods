@@ -75,6 +75,35 @@ function Teams.registerMoveset(rows)
   for key, list in pairs(rows) do Teams.MOVESET[key] = list end
 end
 
+-- The bosses' abilities (src/teams/abilities.lua, gleaming_abilities PR
+-- 13): { [species] = ability id }.
+Teams.ABILITIES = {}
+
+function Teams.registerAbilities(rows)
+  for species, id in pairs(rows) do Teams.ABILITIES[species] = id end
+end
+
+-- Writes each written Pokemon's slot (Teams.apply's and Teams.fill's, the
+-- ones with gleamingTeamRow) through Gleaming Abilities' exports `ab`
+-- (list, setSlot).  Returns how many it wrote.
+function Teams.giveAbilities(party, ab)
+  if type(party) ~= "table" or type(ab) ~= "table" or not (ab.list and ab.setSlot) then return 0 end
+  local n = 0
+  for _, mon in ipairs(party) do
+    local id = type(mon) == "table" and mon.gleamingTeamRow and Teams.ABILITIES[mon.species]
+    local list = id and ab.list(mon.species)
+    if list then
+      for slot = 1, 3 do
+        if list[slot] == id then
+          if ab.setSlot(mon, slot) then n = n + 1 end
+          break
+        end
+      end
+    end
+  end
+  return n
+end
+
 local function movesetOf(memberId)
   if type(memberId) ~= "string" then return nil end
   if Teams.MOVESET[memberId] then return Teams.MOVESET[memberId] end
