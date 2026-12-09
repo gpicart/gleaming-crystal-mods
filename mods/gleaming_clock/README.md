@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The game's own clock for the original Pokemon Crystal: morning, day and night come and go while you play, at the pace you pick, instead of following your computer's clock.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_clock, 4 pull requests). Done: 1, the clock, the day counter and DAY LENGTH. Next: the new game's start and the bed, the slow dusk, closing.
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_clock, 4 pull requests). Done: 1, the clock, the day counter and DAY LENGTH; 2, the new game's start and the bed. Next: the slow dusk, closing.
 
 ## What it changes
 
@@ -14,6 +14,8 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_c
 - **What stays in real time**: the Bug-Catching Contest's twenty minutes and the waits between the phone's calls. They are timers, not the time of day.
 - Morning, day and night keep Crystal's hours (morning from 4:00, day from 10:00, night from 18:00).
 - **PC CLOCK** reads the computer's time, as Crystal does, but keeps the save's day counter going up, so switching back and forth never moves a day backwards.
+- **The bed** in your room (upstairs at home): A on it asks "Sleep until…" with MORNING, DAY, NIGHT or CANCEL. The screen fades to black and the clock moves forward to the next 6:00, 10:00 or 20:00; when that hour has already gone by today you wake up tomorrow, and the day's things renew. Choosing the part of the day you are already in answers "It's already night!" and moves nothing. The bed does not heal your Pokemon. It works with PC CLOCK too.
+- **A new game** starts on a Monday, at the time you tell Oak. When Mom hands you the POKEGEAR she no longer asks the day of the week or about daylight saving time: the clock is the game's, there is nothing to set. She still asks whether you know how to use the PHONE.
 - A save from before the mod takes, the first time, the hour and the weekday it was on.
 - **Removing the mod** gives the computer's clock back. The hour Oak or Mom last set is still in the save where Crystal reads it.
 
@@ -30,6 +32,8 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_c
 `day()` is "today" for every Gleaming event mod: a daily thing follows from the day and the trainer ID, so it does not change on a reload. Without this mod, those mods count the computer's days (local days since 1970); a save that gets this mod later starts its day counter from that same number, so their day never goes back.
 
 Mods that read the engine need nothing from this one: gen1recomp's `Clock.hour`, `Clock.minute` and `Clock.weekday`, the world's hour and weekday, `world.tod` and Crystal's scripts all read the game's clock, and `clock.day_changed` is raised at every game midnight (`reason = "rollover"`) and when Mom's question moves the weekday (`reason = "set"`).
+
+The bed is two `BGEVENT_READ` events added to `PLAYERS_HOUSE_2F` (the bed's tiles, (0,4) and (0,5)) running a script of Crystal's own commands (`FadeOutToBlack`, `FadeInFromBlack`) around three of the mod's `modcommand` verbs (`gleaming_clock:bed_menu`, `bed_already`, `bed_sleep`). Mom's script is found by its shape (the `SetDayOfWeek` special and the daylight saving ladder after it), in both of its entries, and its ladder replaced by the PHONE question; a script not shaped as expected is left alone. A new save's clock is set on `save.created`.
 
 The mod wraps the engine's `Clock` functions, `BugContest.now` (the day Crystal's daily timers compare), `Palettes.clockDaytime` without an hour (the battle's time of day, the Magnet Train) and `Game2.update` (the tick), with the permission `engine_internals`: no public hook hands over the time.
 
