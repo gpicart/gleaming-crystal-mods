@@ -31,6 +31,9 @@
 --     screen where Crystal leaves it empty (src/BattleMarks.lua);
 --   * CATCH RATE and CAN EVOLVE: a ball's chance in the battle pack, a mark
 --     in the party list (src/MenuMarks.lua);
+--   * RELEARN: ui.party.submenu adds RELEARN after MOVE in a Pokemon's
+--     menu, which opens Crystal's move screen with the level-up moves it
+--     can learn again (src/Relearn.lua, src/RelearnScreen.lua);
 --   * RUN: movement.speed halves a step on foot while B is held, or always
 --     with B held to walk (src/Run.lua);
 --   * FREE HMS: fieldmove.eligibility lets the machine in the bag stand in
@@ -63,6 +66,8 @@ return function(mod)
   local PageJump = require(src .. "PageJump")
   local BattleMarks = require(src .. "BattleMarks")
   local MenuMarks = require(src .. "MenuMarks")
+  local Relearn = require(src .. "Relearn")
+  local RelearnScreen = require(src .. "RelearnScreen")
 
   local schema = mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
@@ -76,6 +81,7 @@ return function(mod)
     { key = "statTags", type = "toggle", label = "STAT TAGS", default = true },
     { key = "catchRate", type = "toggle", label = "CATCH RATE", default = false },
     { key = "canEvolve", type = "toggle", label = "CAN EVOLVE", default = true },
+    { key = "relearn", type = "toggle", label = "RELEARN", default = true },
     { key = "run", type = "choice", label = "RUN", default = Run.HOLD, choices = Run.CHOICES },
     { key = "freeHms", type = "toggle", label = "FREE HMS", default = false },
     { key = "unlimitedTms", type = "toggle", label = "UNLIMITED TMS", default = false },
@@ -224,6 +230,55 @@ return function(mod)
     local data = owner and owner.data
     local function hasBadge(id) return FieldMoves.hasBadge(save, FieldMoves.BADGE[id]) end
     return FreeHms.submenu(items, mon, save, hasBadge, data and data.moves)
+  end)
+
+  -- ---------------------------------------------------------------- RELEARN
+
+  -- Gleaming Party's look for the list, when it offers one and draws now.
+  local partyUi
+  mod.events:on("game.ready", function()
+    local party = mod.find and mod.find("gleaming_party")
+    partyUi = party and type(party.exports) == "table" and party.exports or nil
+  end)
+  local function relearnLook()
+    local on_ = partyUi and partyUi.movesScreenOn
+    if type(on_) ~= "function" or type(partyUi.drawMoveList) ~= "function" then return nil end
+    local ok, yes = pcall(on_)
+    if not (ok and yes == true) then return nil end
+    local rows = partyUi.movesRows
+    if type(rows) == "function" then rows = rows() end
+    return { draw = partyUi.drawMoveList, rows = tonumber(rows) }
+  end
+
+  -- The list, then Crystal's LearnMove (the "forget a move?" questions
+  -- included).  A move not learned after all brings the list back; one
+  -- learned goes back to the party list.  Free, any number of times.
+  local function openRelearn(g, mon)
+    if not (g and g.stack and type(mon) == "table") then return end
+    local moves = Relearn.movesFor(g.data, mon)
+    if #moves == 0 then
+      RelearnScreen.sfx(g.data, "Sfx_Wrong")
+      local Mon = require("src.battle.gen2.Mon")
+      if g.say then g:say(Relearn.noMovesText(Mon.displayName(mon))) end
+      return
+    end
+    g.stack:push(RelearnScreen.new(g, {
+      mon = mon, moves = moves, look = relearnLook(),
+      onCancel = function() g.stack:pop() end,
+      onChoose = function(moveId)
+        g.stack:pop()
+        if not g.learnMoveOn then return end
+        g:learnMoveOn(mon, moveId, function(learned)
+          if not learned then openRelearn(g, mon) end
+        end)
+      end,
+    }))
+  end
+
+  mod.hooks:wrap("ui.party.submenu", function(next, g, items, mon, ctx)
+    items = next(g, items, mon, ctx)
+    if not on("relearn") or (ctx and ctx.battle) then return items end
+    return Relearn.submenu(items, mon, function(m, owner) openRelearn(owner or g or game, m) end)
   end)
 
   -- ----------------------------------------------------------- RETRY BOSSES
@@ -550,6 +605,8 @@ return function(mod)
     g = g or game
     return auto:allowed(g) and auto:write(g) or false
   end
+  exports.Relearn = Relearn
+  exports.openRelearn = openRelearn
   exports.LastItem = LastItem
   exports.PageJump = PageJump
   -- The item SELECT repeats in a battle, or nil.
