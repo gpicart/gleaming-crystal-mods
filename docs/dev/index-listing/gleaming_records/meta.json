@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_records",
+  "title": "Gleaming Records",
+  "author": "gpicart",
+  "summary": "Records for Pokemon Crystal: counters of trainers beaten, wild Pokemon knocked out, catches, Eggs hatched, shinies met and steps.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "records", "counters", "achievements"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
