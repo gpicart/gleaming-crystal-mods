@@ -194,6 +194,9 @@ end
 -- The picked row's cursor is hollow while a submenu, a message or a
 -- question is over the list (ScrollingMenu's own rule), not while moving.
 function BagView.hollow(menu)
+  -- The mart's quantity panel, a question or a line over the bag it sells
+  -- from (src/Mart.lua).
+  if menu.gleamingHollow and not menu.switching then return true end
   return not menu.switching and (menu.submenu or menu.qtyState or menu.confirm or menu.message) and true or false
 end
 
@@ -483,6 +486,11 @@ function BagView.drawGrid(menu, ctx)
   fill(COL.grey, 0, BagView.FOOT_Y, BagView.W, 1)
   BagView.drawFooter(menu, ctx, pocket)
 end
+
+-- The drawing helpers, for the screens drawn in the bag's look (the mart,
+-- src/MartView.lua).
+BagView.paint = { colour = setColour, fill = fill, text = text, textWidth = textWidth, cursor = cursor,
+  arrow = arrow, tag = tag }
 
 -- The whole screen, in place of the engine's panel.
 function BagView.draw(menu, ctx)

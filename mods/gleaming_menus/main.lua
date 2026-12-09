@@ -17,6 +17,11 @@
 -- item (exports.addTag(fn(id, menu) -> text or nil): gleaming_comforts'
 -- CATCH RATE).
 --
+-- PR 4: the marts (src/Mart.lua, src/MartView.lua): the buy list as the
+-- bag's cards with the money on the bar, the "how many" panel for buying
+-- and selling, the sell price as a tag on the bag's cards.  MART GLEAMING
+-- (the default) or CRYSTAL.
+--
 -- Needs gleaming_ui (the base every Gleaming UI mod stands on: its cards
 -- frame the phone's yes/no and messages).  With `pokegear_menu` (another
 -- author's START grid) installed this mod's phone stands down and its row
@@ -35,6 +40,8 @@ return function(mod)
       choices = { { "PHONE", "phone" }, { "LIST", "list" } } },
     { key = "bag", type = "choice", label = "BAG", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+    { key = "mart", type = "choice", label = "MART", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
   }
   mod.options:define(schema)
   local function log(fmt, ...) mod.log:info(fmt, ...) end
@@ -47,6 +54,8 @@ return function(mod)
   end
   local tags = {}
   local bagBroken, bagInstalled = false, false
+  local martBroken = false
+  local function martOn() return bagInstalled and not martBroken and mod.options:get("mart") ~= "crystal" end
   local function bagOn() return bagInstalled and not bagBroken and mod.options:get("bag") ~= "crystal" end
   local function phoneOn()
     if broken then return false end
@@ -82,6 +91,8 @@ return function(mod)
   exports.drawn = function() return PhoneMenu.drawn end
   exports.bagOn = bagOn
   exports.bagsDrawn = function() return Pack.drawn end
+  exports.martOn = martOn
+  exports.martsDrawn = function() return require(src .. "Mart").drawn end
   -- The bag's view now ("cards" or "grid"), and START's switch.
   exports.bagView = function() return BagView.view() end
   exports.toggleBagView = toggleView
@@ -104,6 +115,11 @@ return function(mod)
           bagBroken = true
           mod.log:error("the bag failed to draw, it is Crystal's for this session: %s", tostring(why))
         end, { toggle = toggleView, tags = tags })
+      require(src .. "Mart").install(Patch, require("src.ui.gen2.MartMenu"), require("src.ui.gen2.Chrome"),
+        martOn, log, function(why)
+          martBroken = true
+          mod.log:error("the mart failed to draw, it is Crystal's for this session: %s", tostring(why))
+        end, tags)
       bagInstalled = true
       log("the bag: the pocket bar and the cards (BAG CRYSTAL for Crystal's)")
     elseif not bagInstalled then
