@@ -11,7 +11,9 @@
 --   Stats      the picture, Hidden Power's type under it; the six stats
 --              with their DVs and stat experience (or Gleaming EVs' EVs and
 --              their total); under a rule the held item and its
---              description
+--              description, or with Gleaming Abilities the ability (a
+--              Hidden pill for the hidden slot) and its line, then the
+--              held item on one row
 --   Moves      four rows of 20 px: the type's stripe, the name in the
 --              game's font, the PP; under it the type, the category's
 --              mark (with gleaming_split), power and accuracy; a footer
@@ -50,6 +52,7 @@ SummaryView.LABELS = {
   met = "Met in the %s", metAt = " at Lv%d", hatched = "Hatched in the %s", hatchedNoTime = "Hatched from an Egg",
   metNoTime = "Met at Lv%d", trade = "Came by trade",
   pp = "PP", pow = "Pow", acc = "Acc", none = "--", pick = "A Choose", swap = "A Swap", where = "Swap with?",
+  hidden = "Hidden", notYet = "Not yet",
 }
 local TEXT = SummaryView.LABELS
 
@@ -200,8 +203,47 @@ function SummaryView.lines(kit, text, max, count)
   return out
 end
 
+-- The ability block under the stats (Gleaming Abilities installed and ON):
+-- the name in the game's font, a Hidden pill for the hidden slot and a
+-- grey "Not yet" one while its rule is to come, its line in two rows; the
+-- held item on one row under a second rule.  As Gleaming Crystal's Stats.
+SummaryView.HIDDEN = { 144, 96, 200 }
+SummaryView.ABILITY_Y = { hp = 85, rule = 97, name = 100, pill = 99, lines = 110, rule2 = 127, item = 131 }
+
+function SummaryView.ability(kit, out, view)
+  local C, Draw = kit.Palette.COL, kit.Draw
+  local A, R = SummaryView.ABILITY_Y, SummaryView.RIGHT
+  local ab = view.ability
+  out[#out + 1] = { rect = C.rule, x = 4, y = A.rule, w = 152, h = 1 }
+  out[#out + 1] = { call = "text", text = ab.name or "", x = 6, y = A.name, paper = C.paper, ink = C.ink }
+  local px = R
+  if ab.hidden then
+    px = px - Draw.pillWidth(TEXT.hidden)
+    Draw.pill(out, TEXT.hidden, px, A.pill, SummaryView.HIDDEN)
+    px = px - 2
+  end
+  if not ab.works then
+    px = px - Draw.pillWidth(TEXT.notYet)
+    Draw.pill(out, TEXT.notYet, px, A.pill, C.grey)
+  end
+  for j, line in ipairs(SummaryView.lines(kit, ab.text, 150, 2)) do
+    out[#out + 1] = { small = line, x = 6, y = A.lines + (j - 1) * 8, colour = C.grey }
+  end
+  out[#out + 1] = { rect = C.rule, x = 4, y = A.rule2, w = 152, h = 1 }
+  if not view.itemName then
+    out[#out + 1] = { small = TEXT.noItem, x = 6, y = A.item, colour = C.grey }
+    return
+  end
+  out[#out + 1] = { glyph = PartyView.POUCH, x = 6, y = A.item, colour = C.ink }
+  out[#out + 1] = { small = Draw.fit(view.itemName, 140), x = 13, y = A.item, colour = C.ink }
+end
+
 function SummaryView.stats(kit, out, view)
   local C, Draw, SmallFont = kit.Palette.COL, kit.Draw, kit.SmallFont
+  if view.ability then
+    SummaryView.portrait(kit, out, view)
+    return SummaryView.statsWithAbility(kit, out, view)
+  end
   SummaryView.portrait(kit, out, view)
   local R = SummaryView.RIGHT
   right(kit, out, TEXT.stat, SummaryView.STAT_X, 24, C.grey)
@@ -225,6 +267,23 @@ function SummaryView.stats(kit, out, view)
   for j, line in ipairs(SummaryView.lines(kit, view.itemDesc, 150, 3)) do
     out[#out + 1] = { small = line, x = 6, y = 115 + (j - 1) * 9, colour = C.grey }
   end
+end
+
+function SummaryView.statsWithAbility(kit, out, view)
+  local C, Draw, SmallFont = kit.Palette.COL, kit.Draw, kit.SmallFont
+  local R, y = SummaryView.RIGHT, SummaryView.ABILITY_Y.hp
+  right(kit, out, TEXT.stat, SummaryView.STAT_X, 24, C.grey)
+  right(kit, out, TEXT.dv, SummaryView.DV_X, 24, C.grey)
+  right(kit, out, view.extraMode == "evs" and TEXT.ev or TEXT.exp, R, 24, C.grey)
+  for i, row in ipairs(SummaryView.STAT_ROWS) do SummaryView.statRow(kit, out, view, row, 33 + (i - 1) * 9) end
+  if view.extraMode == "evs" then
+    right(kit, out, ("%s %d/510"):format(TEXT.evTotal, view.evTotal or 0), R, y, C.grey)
+  end
+  if view.hiddenPower then
+    out[#out + 1] = { small = TEXT.hiddenPower, x = 6, y = y, colour = C.grey }
+    Draw.typePill(out, view.hiddenPower, 6 + SmallFont.width(TEXT.hiddenPower) + 3, y - 2)
+  end
+  SummaryView.ability(kit, out, view)
 end
 
 function SummaryView.egg(kit, out, view)

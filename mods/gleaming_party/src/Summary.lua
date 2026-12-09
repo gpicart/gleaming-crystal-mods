@@ -194,6 +194,8 @@ function Summary.view(menu, opts)
   trainer(view, menu, mon, opts)
   numbers(view, mon, opts)
   held(view, menu, mon)
+  -- Gleaming Abilities' { name, text, hidden, works }, when it is ON.
+  view.ability = opts.ability and opts.ability(mon) or nil
   view.moves = Summary.moves(menu, opts.maxPp, opts.split)
   view.picking = menu.moveDetail and true or false
   -- The move screen is the Moves tab, whatever page it was opened from.

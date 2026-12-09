@@ -73,6 +73,11 @@ return function(mod)
       local e = mod.find and mod.find("gleaming_split")
       return e and e.exports or nil
     end
+    -- Gleaming Abilities' ability on Stats, when it is installed.
+    SummaryScreen.abilities = function()
+      local e = mod.find and mod.find("gleaming_abilities")
+      return e and e.exports or nil
+    end
     SummaryScreen.install(Patch, require("src.ui.gen2.SummaryMenu"), kit, summaryOn, evs, split, log)
     MovesScreen.install(Patch, kit, summaryOn, split, log)
     -- For another mod's list (Gleaming Comforts' RELEARN): spec = { mode =

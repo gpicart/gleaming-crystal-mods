@@ -57,6 +57,22 @@ return function(game)
     local seen = {}
     for _ = 1, 4 do U.tap(game, "right"); U.wait(6); seen[#seen + 1] = g.page end
     ok(table.concat(seen, ",") == "3,2,1,3", "GLEAMING summary: its own three tabs (%s)", table.concat(seen, ","))
+    -- Its Stats tab (page 3) shows the ability.
+    U.wait(20)
+    U.shot(game, out .. "/shown-gleaming-stats.png")
+    local last = party.summaryLast and party.summaryLast()
+    ok(last and last.ability and last.ability.name == "Intimidate", "GLEAMING Stats: Gyarados's Intimidate (%s)",
+      tostring(last and last.ability and last.ability.name))
+    U.tap(game, "down"); U.wait(30); U.shot(game, out .. "/shown-gleaming-stats-typhlosion.png")
+    U.tap(game, "down"); U.wait(30); U.shot(game, out .. "/shown-gleaming-stats-hidden.png")
+    last = party.summaryLast()
+    ok(last and last.ability and last.ability.hidden and not last.ability.works,
+      "GLEAMING Stats: Scyther's hidden one, not in effect yet")
+    setOn(false); U.wait(20)
+    last = party.summaryLast()
+    ok(last and last.ability == nil, "GLEAMING Stats, ABILITIES OFF: no ability, the item block as before")
+    setOn(true)
+    U.tap(game, "up"); U.tap(game, "up"); U.wait(20)
     U.tap(game, "b"); U.wait(30)
     loader.modOptions.gleaming_party = loader.modOptions.gleaming_party or {}
     loader.modOptions.gleaming_party.summary = "crystal"
