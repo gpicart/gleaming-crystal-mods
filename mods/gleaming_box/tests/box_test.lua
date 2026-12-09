@@ -344,4 +344,29 @@ do
   T.eq(Screen.eggLabel(3) .. Screen.eggLabel(200), "EggSoonStringEggALotMoreTimeString", "the Egg's lines")
 end
 
+-- ------------------------------------------------------------ PR 3: the box's menu
+
+do
+  T.eq(Box.menuRows("name")[3].label, "Colour", "the box's menu: Change, Rename, Colour")
+  T.eq(#Box.COLOURS, 12, "twelve colours")
+  T.eq(Box.colourIndex(nil, 3), 1, "no save data: green")
+  T.eq(Box.colourIndex({ ["3"] = 7 }, 3), 7, "a box's colour by its number")
+  T.eq(Box.colourIndex({ ["3"] = 99 }, 3), 1, "an unknown colour: green")
+  for _, c in ipairs(Box.COLOURS) do
+    local lum = 0.299 * c.rgb[1] + 0.587 * c.rgb[2] + 0.114 * c.rgb[3]
+    T.eq(lum <= 150, true, c.name .. " is dark enough for the white name")
+  end
+  T.eq(Box.listOffset(1, 0, 14), 0, "the list's top")
+  T.eq(Box.listOffset(7, 0, 14), 2, "scrolled so the row shows")
+  T.eq(Box.listOffset(14, 0, 14), 9, "the last five")
+  T.eq(Box.listOffset(3, 9, 14), 2, "back up")
+  local env = { Boxes = Boxes, boxName = function() return "BOX2" end,
+    colourOf = function() return Box.COLOURS[7].rgb end }
+  local v = Box.view(Grid.new({}), {}, env)
+  local list = BoxView.layout(kit, v)
+  local tile
+  for _, d in ipairs(list) do if d.rect == Box.COLOURS[7].rgb then tile = d end end
+  T.eq(tile ~= nil and tile.x == BoxView.BOX_X, true, "the box's tile in its colour")
+end
+
 T.finish("gleaming_box")

@@ -14,6 +14,7 @@
 --            Item, Release); SWAP: picks a Pokemon up, and puts it down (on
 --            another Pokemon the two swap, on an empty place it goes
 --            there); ITEM: the same with its held item
+--   A        on the box's name: the box's menu (Change, Rename, Colour)
 --   B        puts the Pokemon or item back; with none held, leaves
 --
 -- The icons are Crystal's own (the engine's PartyMenu:drawIcon, its frames
@@ -91,6 +92,10 @@ Screen.ITEM_FILL = {
 Screen.LINES = {
   eggItem = "An EGG can't hold an item.",
 }
+-- The lists' prompts: Crystal's "Choose a BOX.", and the colour's own.
+Screen.CHOOSE_A_BOX = "BillsPC_PlaceChooseABoxString.ChooseABox"
+Screen.PICK_BOX, Screen.PICK_COLOUR = "Choose a box.", "Choose a colour."
+
 -- The mode SELECT last left, for the next time the screen opens.
 Screen.mode = nil
 
@@ -98,7 +103,8 @@ Screen.mode = nil
 Screen.SFX = { pick = "Sfx_ReadText2", place = "Sfx_SwitchPokemon", wrong = "Sfx_Wrong", box = "Sfx_ReadText2" }
 
 -- A new screen.  `deps` = { BoxMenu, Boxes, Mail, Bag, PartyMenu,
--- SummaryMenu, CommonText, kit, log }; opts = { save, party (open on the party), onClose }.
+-- SummaryMenu, CommonText, kit, log, colours = { get(), set(t) } };
+-- opts = { save, party (open on the party), onClose }.
 function Screen.new(deps, game, opts)
   opts = opts or {}
   local BoxMenu = deps.BoxMenu
@@ -137,6 +143,10 @@ function Screen.class(deps)
     return {
       Boxes = deps.Boxes, data = data, pokemon = self.pokemon, moves = data.moves, items = data.items,
       boxName = function(i) return deps.Boxes.name(self.save, i, data) end,
+      colourOf = function(i)
+        if self.boxList and self.boxList.preview and i == self.boxList.box then return self.boxList.preview end
+        return self:colourOf(i)
+      end,
       eggText = function(mon)
         local ok, text = pcall(self.rom, self, Screen.eggLabel(mon.eggSteps))
         text = ok and tostring(text or ""):gsub("[\n\v\f]", " ") or ""
@@ -232,6 +242,84 @@ function Screen.class(deps)
     end
     if id == "BAG" then return self:bagItem() end
     if id == "GIVE" then return self:giveItem() end
+    if id == "CHANGE" then return self:openList("change") end
+    if id == "COLOUR" then return self:openList("colour") end
+    if id == "RENAME" then return self:rename() end
+  end
+
+  -- ---------------------------------------------------------- the box
+
+  -- The colours' save table ({ ["3"] = 7 }), the mod's own save data.
+  function C.colours() return (deps.colours and deps.colours.get()) or {} end
+  function C:colourOf(box) return Box.COLOURS[Box.colourIndex(self:colours(), box)].rgb end
+
+  -- CHANGE and COLOUR: a list over the card's side; moving on it shows the
+  -- box (or the colour) at once, B goes back to what was there.
+  function C:openList(kind)
+    local rows, index = {}
+    if kind == "change" then
+      for i = 1, deps.Boxes.NUM_BOXES do
+        rows[i] = { label = Box.mixedCase(deps.Boxes.name(self.save, i, self.game and self.game.data)), box = i }
+      end
+      index = self.state.box
+    else
+      for i, c in ipairs(Box.COLOURS) do rows[i] = { label = c.name, colour = c.rgb, index = i } end
+      index = Box.colourIndex(self:colours(), self.state.box)
+    end
+    self.boxList = { kind = kind, rows = rows, index = index, offset = Box.listOffset(index, 0, #rows),
+      box = self.state.box, preview = nil }
+    self:listMoved()
+  end
+
+  function C:listMoved()
+    local list = self.boxList
+    list.offset = Box.listOffset(list.index, list.offset, #list.rows)
+    if list.kind == "change" then self.state.box = list.rows[list.index].box
+    else list.preview = list.rows[list.index].colour end
+  end
+
+  function C:updateList(input)
+    local list = self.boxList
+    local n = #list.rows
+    if input:wasPressed("up") then
+      list.index = (list.index - 2) % n + 1
+      self:listMoved()
+    elseif input:wasPressed("down") then
+      list.index = list.index % n + 1
+      self:listMoved()
+    elseif input:wasPressed("b") then
+      self:sfx("pick")
+      self.state.box = list.box
+      self.boxList = nil
+    elseif input:wasPressed("a") then
+      self:sfx("pick")
+      if list.kind == "colour" and deps.colours then
+        local t = {}
+        for k, v in pairs(self:colours()) do t[k] = v end
+        t[tostring(list.box)] = list.index ~= 1 and list.index or nil
+        deps.colours.set(t)
+      end
+      self.boxList = nil
+    end
+  end
+
+  -- RENAME: Crystal's own naming screen for a box (eight letters); B or an
+  -- empty name keeps the old one.
+  function C:rename()
+    local game = self.game
+    if not (game and game.stack) then return end
+    local Screens = require("src.ui.Screens")
+    local box = self.state.box
+    local function back() game.stack:pop() end
+    self.covered = true
+    Screens.push(game, "Gen2NamingScreen", {
+      type = "box", menuGfx = game.data and game.data.gen2MenuGfx,
+      onDone = function(name)
+        back()
+        if type(name) == "string" and name ~= "" then deps.Boxes.rename(self.save, box, name) end
+      end,
+      onCancel = back,
+    })
   end
 
   function C:updateMenu(input)
@@ -360,6 +448,10 @@ function Screen.class(deps)
 
   function C:pressA()
     local state = self.state
+    if state.cursor.area == "name" and not (state.held or state.heldItem) then
+      self:sfx("pick")
+      return self:openMenu("name")
+    end
     if state.heldItem or (state.mode == Grid.ITEM and not state.held) then
       local result, why = Grid.actItem(state, self.save, deps.Boxes, deps.Mail)
       if result == "picked" then self:sfx("pick")
@@ -407,6 +499,7 @@ function Screen.class(deps)
       return
     end
     if self.menu then return self:updateMenu(input) end
+    if self.boxList then return self:updateList(input) end
     local state = self.state
     if input:wasPressed("select") then
       if Grid.nextMode(state) then
@@ -473,6 +566,35 @@ function Screen.class(deps)
     G.setColor(1, 1, 1, 1)
   end
 
+  -- The list's box over the card's side, the prompt's box under it.
+  function C:drawList(Chrome)
+    local list, L = self.boxList, Box.LIST
+    Chrome.box(L.left, L.top, L.w, L.h)
+    for r = 1, L.rows do
+      local i = list.offset + r
+      local row = list.rows[i]
+      if not row then break end
+      local ty = L.top + r * 2
+      if i == list.index then Chrome.cursor(L.left + 1, ty) end
+      local x = L.left + 2
+      if row.colour then
+        local c = row.colour
+        love.graphics.setColor(c[1] / 255, c[2] / 255, c[3] / 255, 1)
+        love.graphics.rectangle("fill", x * 8, ty * 8, 7, 7, 2, 2)
+        love.graphics.setColor(1, 1, 1, 1)
+        x = x + 1
+      end
+      Chrome.print(row.label, x, ty)
+    end
+    local prompt = list.kind == "change" and Screen.PICK_BOX or Screen.PICK_COLOUR
+    if list.kind == "change" then
+      local ok, text = pcall(self.rom, self, Screen.CHOOSE_A_BOX)
+      if ok and text then prompt = text end
+    end
+    Chrome.box(0, 12, 20, 6)
+    Chrome.print(prompt, 1, 14)
+  end
+
   function C:view()
     return Box.view(self.state, self.save, self:env())
   end
@@ -511,6 +633,7 @@ function Screen.class(deps)
         Chrome.print(row.label, b.labelX, ty)
       end
     end
+    if self.boxList then self:drawList(Chrome) end
     if self.message then
       local Font = require("src.render.Font")
       local wasBattle = Font.useBattleExtra(true)
