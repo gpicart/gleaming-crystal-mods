@@ -20,7 +20,8 @@ return function(game)
     return cond
   end
   local function finish()
-    print("[records-card] " .. (fails == 0 and "PASS all claims" or (fails .. " claims failed")) .. " -- shots in " .. out)
+    local verdict = fails == 0 and "PASS all claims" or (fails .. " claims failed")
+    print("[records-card] " .. verdict .. " -- shots in " .. out)
     love.event.quit(fails == 0 and 0 or 1)
   end
 

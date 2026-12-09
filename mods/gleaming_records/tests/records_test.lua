@@ -144,4 +144,34 @@ T.eq(save.counters, nil, "nothing written beside Crystal's fields")
 T.eq(type(run.loader.modSave.gleaming_records), "table", "the counts are in the mod's own save data")
 T.eq(run.loader.modSave.gleaming_records.counters.steps, 25, "under counters")
 
+-- ---------------------------------------------------------- the card's page
+
+local CardPage = require("mods.gleaming_records.src.CardPage")
+do
+  local list = CardPage.list({ { key = "trainerWins", label = "Trainers", value = "3" },
+    { key = "playTime", label = "Time", value = "1:00" }, { key = "alphas", label = "Alphas", value = "2" } })
+  T.eq(#list, 2, "the page leaves the play time out (page 1 shows it)")
+  T.eq(list[1].label, "TRAINERS", "labels in Crystal's capitals")
+  T.eq(CardPage.clamp(5, 7), 2, "seven rows: the top row stops at 2")
+  T.eq(CardPage.clamp(0, 7), 1, "and never above the first")
+  T.eq(CardPage.clamp(3, 4), 1, "rows that fit never scroll")
+end
+
+-- The real card's functions, wrapped: one page more, and the page drawn.
+do
+  local TrainerCard = require("src.ui.gen2.TrainerCard")
+  local card = setmetatable({ save = { player = { kantoBadges = {} } }, page = 1, frames = 0 }, TrainerCard)
+  T.eq(card:pages(), 3, "Crystal's two pages and RECORDS")
+  card.save.player.kantoBadges = { BOULDER = true }
+  T.eq(card:pages(), 4, "with Kanto's page: four")
+  local pressed = {}
+  card.game = { input = { wasPressed = function(_, b) return pressed[b] end } }
+  card.page = 3
+  pressed.right = true
+  card:update(0)
+  T.eq(card.page, 4, "RIGHT from Kanto's page: RECORDS")
+  card:update(0)
+  T.eq(card.page, 1, "RIGHT from RECORDS: back to the status page")
+end
+
 T.finish("gleaming_records")
