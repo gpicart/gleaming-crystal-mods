@@ -228,11 +228,13 @@ Info.CHIP_H = 10
 function Info.chipWidth(kit)
   return kit.SmallFont.width("START") + 6 + kit.SmallFont.width("Info") + 8
 end
-function Info.chip(kit, x, y)
+-- `w` (optional) widens it, to line up with SELECT's chip.
+function Info.chip(kit, x, y, w)
   local out = {}
   local C = kit.Palette.COL
   local cap = kit.SmallFont.width("START") + 6
-  out[#out + 1] = { rect = C.outline, x = x, y = y, w = Info.chipWidth(kit), h = Info.CHIP_H, r = 4, chip = true }
+  w = math.max(w or 0, Info.chipWidth(kit))
+  out[#out + 1] = { rect = C.outline, x = x, y = y, w = w, h = Info.CHIP_H, r = 4, chip = true }
   out[#out + 1] = { rect = { 176, 184, 208 }, x = x + 1, y = y + 1, w = cap, h = Info.CHIP_H - 2, r = 3 }
   out[#out + 1] = { small = "START", x = x + 4, y = y + 2, colour = C.outline }
   out[#out + 1] = { small = "Info", x = x + cap + 4, y = y + 2, colour = C.white }
