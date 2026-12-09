@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_party",
+  "name": "Gleaming Party",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "UI",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": ["gleaming_ui@>=1.0.0#gpicart/gleaming-crystal-mods"],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Gleaming Crystal's party menu for Pokemon Crystal: the six Pokemon as rows with their icon, HP bar and status badge, and a card for the picked one with its picture, types, level, held item and moves (PARTY MENU GLEAMING, or CRYSTAL for Crystal's own), and a summary with Info and Stats tabs, DVs, Hidden Power and stat experience or EVs (SUMMARY). Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

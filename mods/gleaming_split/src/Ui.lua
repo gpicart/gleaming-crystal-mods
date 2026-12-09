@@ -74,6 +74,14 @@ function Ui.drawMark(G, category, x, y)
   return true
 end
 
+-- A mark's rows and colours, for another mod that draws it itself (the
+-- rows' letters index the colours; '.' is clear).  nil for no category.
+function Ui.mark(category)
+  local rows = Ui.MARKS[category]
+  if not rows then return nil end
+  return rows, Ui.COLORS
+end
+
 -- The category to mark on the battle screen `state` right now, or nil:
 -- only while the move list is open, the box is shown and the move under
 -- the cursor is not disabled (Crystal prints "Disabled!" there instead).
@@ -95,11 +103,13 @@ function Ui.battleCategory(state, Categories)
   return Categories.of(move.id, def.type, types)
 end
 
--- The battle.overlay hook body: (next, state).
-function Ui.hook(Categories, enabled, graphics)
+-- The battle.overlay hook body: (next, state).  `elsewhere(state)`, when
+-- given, says another mod draws the move box now (Gleaming Battle's card
+-- in 3D, which shows the category on its own tab): no mark then.
+function Ui.hook(Categories, enabled, graphics, elsewhere)
   return function(nextHook, state)
     local result = nextHook(state)
-    if enabled() then
+    if enabled() and not (elsewhere and elsewhere(state)) then
       local G = graphics()
       local category = G and Ui.battleCategory(state, Categories)
       if category then Ui.drawMark(G, category, Ui.X, Ui.Y) end

@@ -30,8 +30,16 @@ return function(mod)
   Ai.install(Patch, require("src.battle.gen2.Battle"), Categories, enabled)
 
   -- The category mark in the battle move box (src/Ui.lua), drawn last.
+  -- Gleaming Battle (gleaming_ui's battle mod), when installed, draws the
+  -- move box in the 3D battle with the category on it: found at game.ready.
+  local battleUi
   mod.hooks:wrap("battle.overlay", Ui.hook(Categories, enabled, function()
     return rawget(_G, "love") and love.graphics
+  end, function(state)
+    local f = battleUi and battleUi.drawsMoveBox
+    if type(f) ~= "function" then return false end
+    local ok, yes = pcall(f, state)
+    return ok and yes == true
   end), PRIORITY)
 
   local exports = mod.exports or {}
@@ -40,6 +48,8 @@ return function(mod)
   exports.categoryOf = function(moveId, moveType, types)
     return Categories.of(moveId, moveType, types)
   end
+  -- The category's mark (rows, colours), for a mod that draws it itself.
+  exports.mark = Ui.mark
   exports.register = Categories.register
   exports.Categories = Categories
 
@@ -48,6 +58,8 @@ return function(mod)
   -- every mod has run: no manifest entry names it, so a player's launcher
   -- never lists it.
   mod.events:on("game.ready", function()
+    local battle = mod.find and mod.find("gleaming_battle")
+    battleUi = battle and type(battle.exports) == "table" and battle.exports or nil
     local debug = mod.find and mod.find("gleaming_debug")
     if debug and debug.exports and debug.exports.addPage then
       require(src .. "Debug").register(debug.exports, Categories)

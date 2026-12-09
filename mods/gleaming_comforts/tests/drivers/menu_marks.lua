@@ -58,6 +58,10 @@ return function(game)
     loader.modOptions.gleaming_comforts = loader.modOptions.gleaming_comforts or {}
     loader.modOptions.gleaming_comforts[key] = value
   end
+  -- Crystal's own party list (Gleaming Party's draws the mark its own way:
+  -- its driver, mods/gleaming_party/tests/drivers/party.lua).
+  loader.modOptions.gleaming_party = loader.modOptions.gleaming_party or {}
+  loader.modOptions.gleaming_party.party = "crystal"
 
   local dvs = { attack = 15, defense = 15, speed = 15, special = 15 }
   local function mk(species, level)

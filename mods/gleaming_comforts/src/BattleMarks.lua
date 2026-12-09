@@ -69,8 +69,11 @@ function BattleMarks.moveRows(screen)
   return rows
 end
 
--- `on(key)` reads a row of the mod's options at draw time.
-function BattleMarks.install(Patch, on)
+-- `on(key)` reads a row of the mod's options at draw time;
+-- `elsewhere(screen)`, when given, says another mod draws the move box now
+-- (Gleaming Battle's card, with the marks on it): no marks in Crystal's.
+function BattleMarks.install(Patch, on, elsewhere)
+  local function mine(screen) return not (elsewhere and elsewhere(screen)) end
   local BattleState = require("src.ui.gen2.BattleState")
   local TAG = "gleaming_comforts.battle"
 
@@ -95,7 +98,7 @@ function BattleMarks.install(Patch, on)
     local result = original(self, ox, ...)
     if not self:bottomUIVisible() or self.captureScreen then return result end
     local palette = Chrome.DEFAULT_BOX_PALETTE
-    if self.phase == "moves" and on("effectiveness") then
+    if self.phase == "moves" and on("effectiveness") and mine(self) then
       for i, multiplier in pairs(BattleMarks.moveRows(self)) do
         BattleMarks.drawMark(Effectiveness.mark(multiplier), 18, 13 + (i - 1), palette)
       end
@@ -114,7 +117,7 @@ function BattleMarks.install(Patch, on)
   -- The multiplier of the move under the cursor, beside its PP.
   Patch.wrap(BattleState, "drawMoveInfoBox", TAG, function(original, self, move, ...)
     local result = original(self, move, ...)
-    if not (move and on("effectiveness")) then return result end
+    if not (move and on("effectiveness") and mine(self)) then return result end
     local battle, user, foe = fighters(self)
     if not battle or battle:moveDisabled(battle.player, move.id) then return result end
     local label = Effectiveness.label(Effectiveness.of(battle, user, foe, move))

@@ -17,6 +17,8 @@
 --   { call = "balls", side, x, y }       a trainer's six balls, in the
 --                                        game's own ball tiles
 local Cards = {}
+local here = (...):gsub("Cards$", "")
+local Moves = require(here .. "Moves")
 
 Cards.W = 104
 Cards.ENEMY_H = 24
@@ -36,6 +38,8 @@ Cards.BOTTOM_H = 48
 -- Where a card is drawn on its own canvas: room for the badge over its top
 -- and the shadow under it.
 Cards.CAPTURE_X, Cards.CAPTURE_Y = 8, 12
+-- How far the weather square tucks under the foe's card.
+Cards.WEATHER_TUCK = 3
 
 local STAR = { "...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", "##...##" }
 local BALL = { ".#####.", "#rrrrr#", "#rrrrr#", "#######", "#wwwww#", "#wwwww#", ".#####." }
@@ -150,12 +154,21 @@ end
 -- (its layout's rectangle, which already keeps a margin over and under):
 -- the enemy's at the top left, its badge with room above it; the player's
 -- at the right, just over the bottom zone (the menu and the messages),
--- away from the enemy Pokemon.
+-- away from the enemy Pokemon.  While the move box is open (PR 2) it sits at
+-- the bottom right and the player's card rises over its tab.  The weather
+-- square hangs on the enemy's card's right side.
 function Cards.layout(w, h)
   local m = Cards.MARGIN
+  local movesY = h - Moves.H
   return {
     enemy = { x = m, y = Cards.BADGE_RISE },
     player = { x = w - m - Cards.W, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H },
+    playerMoves = { x = w - m - Cards.W, y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.PLAYER_H },
+    moves = { x = w - m - Moves.W, y = movesY },
+    -- gpicart (2026-12-09): a square on the foe's card's right side, beside
+    -- its status, off the top middle (drawn under the card, which covers
+    -- its left edge).
+    weather = { x = m + Cards.W - Cards.WEATHER_TUCK, y = Cards.BADGE_RISE },
   }
 end
 

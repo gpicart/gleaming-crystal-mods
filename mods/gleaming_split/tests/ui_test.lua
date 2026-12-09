@@ -118,5 +118,22 @@ check(#draw(state(1)) == 0, "not with SPLIT off")
 mod.options:set("split", true)
 check(#draw(state(1)) > 0, "back with SPLIT on")
 
+-- Gleaming Battle draws the move box in 3D with the category on its own
+-- tab: no mark in Crystal's box while it says so.
+local drawsBox = true
+mod.others.gleaming_battle = { drawsMoveBox = function() return drawsBox end }
+mod.emit("game.ready")
+check(#draw(state(1)) == 0, "not while Gleaming Battle draws the move box")
+drawsBox = false
+check(#draw(state(1)) > 0, "drawn when it does not (the flat screen, BATTLE HUD CRYSTAL)")
+mod.others.gleaming_battle = { drawsMoveBox = function() error("boom") end }
+mod.emit("game.ready")
+check(#draw(state(1)) > 0, "drawn when its answer fails")
+
+-- The mark for a mod that draws it itself.
+local rows, inks = mod.exports.mark("special")
+check(rows == Ui.MARKS.special and inks == Ui.COLORS, "exports.mark gives the rows and colours")
+check(mod.exports.mark("nothing") == nil, "no mark for no category")
+
 print(("%d checks, %d failed"):format(checks, failures))
 os.exit(failures == 0 and 0 or 1)

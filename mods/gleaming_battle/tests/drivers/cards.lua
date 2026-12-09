@@ -5,6 +5,10 @@
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_battle/tests/drivers/cards.lua <voxel mod folder>
 --
+-- PR 2 adds the move box (its tab with the category from gleaming_split,
+-- the type, power and accuracy; a move with no PP greyed) and the weather
+-- chip for each weather.
+--
 -- Checks, in a 3D battle: the cards replace the voxel mod's HP boxes (the
 -- mod's own HUD draw is the one replaced, and the screen's status HUD is
 -- itself again after it), at the battle menu, in the move list, with a
@@ -94,6 +98,11 @@ return function(game)
   end
   local lead = mk("CYNDAQUIL", 14)
   lead.nickname = nil
+  -- A physical, a special and a status move, and one that never misses.
+  lead.moves = {
+    { id = "TACKLE", pp = 35, maxPp = 35 }, { id = "EMBER", pp = 25, maxPp = 25 },
+    { id = "SMOKESCREEN", pp = 20, maxPp = 20 }, { id = "SWIFT", pp = 20, maxPp = 20 },
+  }
   save.party = { lead, mk("PIDGEOTTO", 17) }
   world:warpToMapId("ROUTE_29", 50, 8, "left")
   U.wait(200)
@@ -125,9 +134,37 @@ return function(game)
     U.wait(1)
   end
   ok(screen.phase == "moves", "the move list is open")
+  loader.modOptions.gleaming_comforts = loader.modOptions.gleaming_comforts or {}
+  loader.modOptions.gleaming_comforts.effectiveness = true
+  local movesBefore = exports.movesDrawn()
   ok(shoot("moves") >= 2, "the cards stay over the move list")
+  ok(exports.movesDrawn() > movesBefore, "the move box is drawn as a card")
+  ok(screen:bottomUIVisible() == true and rawget(screen, "bottomUIVisible") == nil,
+    "the screen's own bottom answers as before")
+  ok(exports.drawsMoveBox(screen) == true, "gleaming_split is told this mod draws the move box")
+  -- The cursor on the second move (EMBER is not learnt by level 14: give
+  -- the lead a few moves of different kinds).
+  local split = loader.exports.gleaming_split
+  ok(split and split.mark ~= nil, "gleaming_split is installed with its mark (%s)", tostring(split ~= nil))
+  U.tap(game, "down")
+  U.wait(10)
+  ok(screen.moveIndex == 2, "the cursor on the second move")
+  shoot("moves-second")
+  screen.battle.player.moves[1].pp = 0
+  U.wait(5)
+  shoot("moves-no-pp")
+  screen.battle.player.moves[1].pp = 35
   U.tap(game, "b")
   U.wait(20)
+
+  -- The weather chip at the menu.
+  local weatherBefore = exports.weatherDrawn()
+  for _, w in ipairs({ "rain", "sun", "sandstorm", "hail" }) do
+    screen.battle.weather = w
+    shoot("weather-" .. w)
+  end
+  ok(exports.weatherDrawn() - weatherBefore >= 4, "the weather square drawn for rain, sun, sandstorm and hail")
+  screen.battle.weather = nil
 
   -- A wide window: the player's card stays at the right, over the menu.
   love.window.setMode(1280, 720, { resizable = true })
@@ -177,12 +214,24 @@ return function(game)
   -- The flat screen: Crystal's HUD.
   Pipelines.setLevel("voxel", 0)
   U.wait(30)
-  ok(world:startBattle({ wild = Mon.new(data, "RATTATA", 5, { wild = true }) }), "a wild battle on the flat screen")
+  ok(world:startBattle({ wild = Mon.new(data, "GEODUDE", 5, { wild = true }) }), "a wild battle on the flat screen")
   local flat = screenUp()
   if ok(flat ~= nil and toMenu(flat), "its menu") then
     U.wait(60)
     ok(flat:bgMode() ~= "voxel", "not staged in 3D (%s)", tostring(flat:bgMode()))
     ok(shoot("flat") == 0, "no card on the flat screen")
+    U.tap(game, "a")
+    for _ = 1, 60 do
+      if flat.phase == "moves" then break end
+      U.wait(1)
+    end
+    ok(flat.phase == "moves", "the flat screen's move list is open")
+    local before = exports.movesDrawn()
+    shoot("flat-moves")
+    ok(exports.movesDrawn() > before, "the move box is a card on the flat screen too")
+    ok(exports.drawsMoveBox(flat) == true, "and the other mods are told so")
+    U.tap(game, "b")
+    U.wait(20)
     leave(flat)
   end
 
