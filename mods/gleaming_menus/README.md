@@ -29,6 +29,11 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - START in the bag switches to the grid and back: six items a row, three rows in view, each with its drawing and how many you have on a small badge, the picked one outlined in orange, and under the grid its name, quantity and description. Up and down move a row, left and right a cell, and at a row's end change the pocket. The bag remembers the view;
   - Gleaming Comforts' CATCH RATE is a small dark tag on each ball's card and cell ("12%").
 - With CRYSTAL the bag is Crystal's pack, with its CANCEL row.
+- **MART** GLEAMING (the default) or CRYSTAL, on the same page:
+  - BUY is a list of the bag's cards: a dark bar with the mart on a blue pill (Poke Mart, TM Corner, Herb Shop, Bargains, Pharmacy) and your money in gold; each card has the item's drawing, its name, how many you already have (a small blue bag and the count), its description and its price, red when you cannot pay it. A TM shows its move, its number and "Owned" when you have it; a bargain already bought says "Sold out". No CANCEL row: B leaves the list;
+  - "how many" is a panel over the list: the item, its price each, the count between two arrows, the total and your money after. The most you can pick is what your money pays for (up to 99);
+  - SELL is the bag's cards with what the clerk pays for one on a tag, and the same panel;
+  - the BUY / SELL / QUIT menu and the clerks' lines stay Crystal's. With CRYSTAL the mart is Crystal's, with its CANCEL row.
 
 ## Installing
 
@@ -40,6 +45,7 @@ From gen1recomp's mod manager, or download `gleaming_menus-<version>.zip` and `g
 - It replaces the START menu's screen (`Gen2StartMenu`) with the engine's own menu wearing the phone, so the rows still come from the engine's `ui.start_menu.items` hook and every mod that adds a row there keeps working. It reads the engine's modules (permission `engine_internals`).
 - With `pokegear_menu` (another author's START grid) installed the phone stands down: the START MENU row shows "LIST: OTHER MOD".
 - If the phone ever fails to draw, START is Crystal's list for the rest of the session and the log says why; the same for the bag.
+- The mart changes the engine's mart screen (`src/ui/gen2/MartMenu.lua`: its buy list, its row count without CANCEL, its quantity box, the quantity's ceiling) the same way; Gleaming Comforts' PAGE JUMP still turns pages of its buy list.
 - The bag changes the engine's PACK screen (`src/ui/gen2/PackMenu.lua`: its panel, its row count without CANCEL) through `engine_internals`; the model, the actions and the sounds stay Crystal's.
 - Another mod can put a short tag on an item's card and cell: `exports.addTag(function(id, menu) return text or nil end)` (Gleaming Comforts' CATCH RATE uses it). Gleaming Moveset's TMs 51 to 105 show on cards like the others.
 

@@ -274,4 +274,55 @@ PackMenu.drawPanel = origDraw
 Chrome.box = chromeBox
 Font.width = fontWidth
 
+-- ---------------------------------------------------------- the mart (PR 4)
+
+do
+  local MartView = require("mods.gleaming_menus.src.MartView")
+  local shelf = {
+    POTION = { name = "POTION", description = "Restores HP<NEXT>by 20.", pocket = "ITEM", price = 300 },
+    NUGGET = { name = "NUGGET", description = "Made of pure gold.", pocket = "ITEM", price = 10000 },
+    TM_41 = { name = "TM41", teaches = "THUNDERPUNCH", pocket = "TM_HM", price = 3000 },
+    BICYCLE = { name = "BICYCLE", pocket = "KEY_ITEM", price = 0, canToss = false },
+  }
+  local cash = 1000
+  local mart = { items = shelf, martType = "STANDARD", phase = "buy", index = 1, scroll = 0,
+    save = { inventory = { POTION = 2, TM_41 = 1 } },
+    game = { data = { moves = { THUNDERPUNCH = { name = "THUNDERPUNCH", description = "An electric punch." } } } },
+    money = function() return cash end,
+    entries = { { id = "POTION", name = "POTION", price = 300 }, { id = "NUGGET", name = "NUGGET", price = 10000 } } }
+  T.eq(MartView.pill(mart).name, "Pok\xc3\xa9 Mart", "a standard mart's pill")
+  local card = MartView.card(mart, mart.entries[1])
+  T.eq(card.name .. " " .. tostring(card.held) .. " " .. card.price, "Potion 2 \xc2\xa5300",
+    "a card: the name, how many held, the price")
+  T.eq(card.poor, false, "a price the money pays: not red")
+  T.eq(MartView.card(mart, mart.entries[2]).poor, true, "a price the money does not pay: red")
+  local tm = MartView.card(mart, { id = "TM_41", name = "TM41", price = 3000 })
+  T.eq(tm.name .. " " .. tm.corner .. " " .. tm.tag.label, "Thunderpunch TM41 Owned",
+    "a TM: the move, its number, Owned when held")
+  T.eq(tm.lines[1], "An electric punch.", "and the move's description")
+  T.eq(MartView.card(mart, { id = "NUGGET", price = 1, soldOut = true }).tag.label, "Sold out", "sold out")
+  T.eq(MartView.total(mart), 2, "no CANCEL row")
+  mart.entries = {}
+  for i = 1, 8 do mart.entries[i] = { id = "POTION", name = "P" .. i, price = 300 } end
+  mart.index = 8 MartView.ensureVisible(mart)
+  T.eq(mart.scroll, 3, "five in view: the last at the bottom")
+  mart.index = 2 MartView.ensureVisible(mart)
+  T.eq(mart.scroll, 1, "up again: the cursor's row at the top")
+  T.eq(#MartView.cards(mart), 5, "five cards")
+  T.eq(MartView.maxQuantity(1000, 300), 3, "the ceiling: what the money pays for")
+  T.eq(MartView.maxQuantity(100, 300), 1, "one at least")
+  T.eq(MartView.maxQuantity(999999, 1), 99, "99 at most")
+  mart.qtyItem, mart.qty, mart.phase = { id = "POTION", name = "POTION", price = 300 }, 3, "buyQuantity"
+  local q = MartView.quantity(mart)
+  T.eq(q.totalText .. " " .. q.afterText, "\xc2\xa5900 After \xc2\xa5100", "the panel: total and money after")
+  mart.qty = 4
+  T.eq(MartView.quantity(mart).afterText, "Short \xc2\xa5200", "more than the money: short")
+  mart.phase, mart.qty = "sellQuantity", 2
+  T.eq(MartView.quantity(mart).totalText, "\xc2\xa5300", "selling: half the price each")
+  T.eq(MartView.sellTag(mart, "NUGGET"), "\xc2\xa55000", "the sell tag: what the clerk pays for one")
+  T.eq(MartView.sellTag(mart, "BICYCLE"), nil, "nothing for what cannot be sold")
+  mart.entries = { { id = "TM_41" } }
+  T.eq(MartView.pill(mart).name, "TM Corner", "a counter of machines: the TM Corner")
+end
+
 T.finish("gleaming_menus bag")
