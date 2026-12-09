@@ -11,7 +11,7 @@
   "games": ["crystal"],
   "priority": 100,
   "dependencies": ["gleaming_ui@>=1.0.0#gpicart/gleaming-crystal-mods"],
-  "optional_dependencies": [],
+  "optional_dependencies": ["gleaming_comforts"],
   "conflicts": [],
   "permissions": ["engine_internals"],
   "description": "Gleaming Crystal's PC boxes for Pokemon Crystal: the box as a grid of twenty with your party as a strip under it and a card for the picked Pokemon with its picture, types, level, held item and moves; pick a Pokemon up and put it down anywhere, between the box, the party and the other boxes (PC BOXES GLEAMING, or CRYSTAL for Crystal's own lists). Crystal's fourteen boxes and its rules stay. Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
