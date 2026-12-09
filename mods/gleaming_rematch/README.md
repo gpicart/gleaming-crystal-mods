@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Rematches in the original Pokemon Crystal: Gleaming Crystal's REMATCH and the gym leaders' rematches after Red, for the original game.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_rematch, 3 pull requests). The first two are in: REMATCH and the leaders' rematches after Red. The last adds the Gleaming Debug tab and the Agenda's rows.
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_rematch, 3 pull requests). All three are in: REMATCH, the leaders' rematches after Red, and the rows in Gleaming Agenda and Gleaming Debug.
 
 ## What it changes
 
@@ -21,6 +21,16 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
   - Red beaten is kept in the mod's own save data the moment you win (Crystal writes no mark of its own), so a game that beat Red before the mod was installed opens the rematches after beating him again.
   - With Gleaming Scaling installed the teams follow that mod's LEVEL SCALING row for bosses.
 - The rows are read on every talk, so a change counts at once, with no restart. It is on the mod's own page, under START > MODS.
+
+## With Gleaming Agenda
+
+With [Gleaming Agenda](../gleaming_agenda/README.md) installed, the mod adds:
+
+- a **Gym leaders** row on the You page once Red is beaten: the leaders you can still fight today by name, how many of the sixteen you have beaten at least once, and a tick once they are all done for the day;
+- a **Rematches** entry in the GUIDE;
+- a call, once, when Red is beaten: the leaders want their rematch.
+
+Without it nothing changes.
 
 ## The leaders' second teams
 
@@ -57,6 +67,10 @@ Every Pokemon holds an item (no luck items such as Bright Powder or Quick Claw).
     end
 
 The mod wraps the `world.talk` hook. An A press on a beaten trainer it covers starts its own script on that trainer (the engine's `World:startTrainerScript`, as Crystal's talk does); a press on a leader (found by gym and sprite) with the rematches open starts the leader's rematch script, which fights the second team the mod adds to that leader's class in the game's trainer roster (`CLASS_REMATCH`); every other press goes on to the hooks further in. With Gleaming Scaling installed it hands that mod a `request` that answers ALL while a rematch's team is built. It patches nothing in the engine.
+
+## Debug
+
+With Gleaming Debug (a development tool, not in a Release) installed, the Mods page has a Rematch tab under the two options: Gym rematches (Open, Off or After Red), Red beaten (A flips it), Today (the day and whether it comes from Gleaming Clock or the PC), Leaders (the sixteen, each Ready, Done today or Never; A fights that leader's second team as a test battle that marks nothing) and Reset today.
 
 ## Installing
 
