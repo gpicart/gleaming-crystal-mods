@@ -111,7 +111,15 @@ function Card:state()
     where = row and CardView.where(self.way, row, self.byTime, self.area.nowTime),
     more = #self.way.rows > 1,
     button = self:button(),
+    chain = self:chainCount(row),
   }
+end
+
+-- The chain's count when it is this species' (DEXNAV CHAIN), or nil.
+function Card:chainCount(row)
+  local chain = self.area.deps.chain and self.area.deps.chain()
+  if row and chain and chain.species == row.species then return chain.count end
+  return nil
 end
 
 function Card:view()

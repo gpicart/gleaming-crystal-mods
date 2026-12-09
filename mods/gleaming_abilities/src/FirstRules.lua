@@ -50,7 +50,15 @@ function FirstRules.entry(b, mon, abilityOf, Announce, nameOf)
     b:emit({ kind = "message", text = b:romText("ButItFailedText", mon, foe) })
     return
   end
-  b:changeStageAgainstMist(mon, foe, "attack", -1)
+  local dropped = b:changeStageAgainstMist(mon, foe, "attack", -1)
+  -- Rattled (wave 3): a Speed stage up after Intimidate's drop.
+  if dropped and alive(foe) and abilityOf(b, foe) == "RATTLED" then
+    local now = b.stages and b.stages[b:sideOf(foe)] and b.stages[b:sideOf(foe)].speed or 0
+    if now < 6 then
+      Announce.say(b, foe, "RATTLED", nameOf("RATTLED"))
+      b:changeStage(foe, "speed", 1)
+    end
+  end
 end
 
 -- Both leads, the faster first (a tie: the player's).

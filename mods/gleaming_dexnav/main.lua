@@ -19,7 +19,10 @@
 --   * src/Card.lua (drawn by src/CardView.lua): A on a species opens its
 --     card (picture, types, levels, where by time of day);
 --   * src/Call.lua: with DEXNAV CALL on, A on the card calls the species
---     into a wild battle, by what is in front of the player.
+--     into a wild battle, by what is in front of the player;
+--   * src/Chain.lua: with DEXNAV CHAIN on, beating or catching the same
+--     species in a row gives the next one better DVs, an egg move and more
+--     shiny tries; the area marks the chained species, its card the count.
 -- Other mods read the data through the exports at the end.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
@@ -32,12 +35,22 @@ return function(mod)
 
   local Area = require(src .. "Area")
   local Call = require(src .. "Call")
+  local Chain = require(src .. "Chain")
 
   mod.options:define({
     { key = "call", type = "choice", label = "DEXNAV CALL", default = "on",
       choices = { { "ON", "on" }, { "OFF", "off" } } },
+    { key = "chain", type = "choice", label = "DEXNAV CHAIN", default = "on",
+      choices = { { "ON", "on" }, { "OFF", "off" } } },
   })
   local function callOn() return mod.options:get("call") ~= "off" end
+  local function chainOn() return mod.options:get("chain") ~= "off" end
+  -- The chain (src/Chain.lua) in the mod's save data; nil with CHAIN off.
+  local function chainNow()
+    if not chainOn() then return nil end
+    return Chain.valid(mod.save and mod.save:get("chain"))
+  end
+  local function setChain(chain) if mod.save then mod.save:set("chain", chain) end end
 
   local game, kit
   mod.events:on("game.ready", function(payload)
@@ -47,6 +60,13 @@ return function(mod)
     if not (kit and kit.Draw and kit.Palette and kit.SmallFont) then
       kit = nil
       mod.log:warn("gleaming_ui's kit is missing: no DexNav screen")
+    end
+    -- The debug menu's DexNav tab (src/Debug.lua), only when gleaming_debug,
+    -- a development tool, is installed.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, { exports = mod.exports, Chain = Chain, setChain = setChain,
+        chain = function() return Chain.valid(mod.save and mod.save:get("chain")) end })
     end
   end)
 
@@ -112,6 +132,21 @@ return function(mod)
     }
   end
 
+  Chain.install(mod, {
+    on = chainOn, get = function() return mod.save and mod.save:get("chain") end, set = setChain,
+    game = function() return game end,
+    random = function(n)
+      if rawget(_G, "love") and love.math and love.math.random then return love.math.random(0, n - 1) end
+      return math.random(0, n - 1)
+    end,
+    -- Gleaming Shiny's SHINY ODDS roll, once more a try.
+    extraShiny = function(mon)
+      local shiny = mod.find and mod.find("gleaming_shiny")
+      local apply = shiny and shiny.exports and shiny.exports.apply
+      return apply and apply(mon) == true or false
+    end,
+  })
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Rows = Rows
@@ -141,7 +176,7 @@ return function(mod)
     g = g or game
     if not (kit and g and g.stack) then return nil end
     local screen = Area.new(g, { kit = kit, rows = exports.rows, area = exports.area, daytime = daytimeNow,
-      mapId = mapId, call = { on = callOn, front = Call.front, start = Call.start } })
+      mapId = mapId, call = { on = callOn, front = Call.front, start = Call.start }, chain = chainNow })
     g.stack:push(screen)
     return screen
   end
@@ -151,6 +186,12 @@ return function(mod)
   exports.CardView = require(src .. "CardView")
   exports.Call = Call
   exports.callOn = callOn
+  exports.Chain = Chain
+  exports.Icons = require(src .. "Icons")
+  exports.chainOn = chainOn
+  -- The chain now ({ species, count, map }), or nil (none, or CHAIN off).
+  exports.chain = chainNow
+  exports.setChain = setChain
   -- How many area screens and species cards were drawn (the drivers').
   exports.drawn = function() return Area.drawn, exports.Card.drawn end
 

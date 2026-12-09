@@ -21,6 +21,8 @@
 -- PR 4: Moves (the level-up moves, SELECT the TMs and HMs, A the next
 -- page), and the option screen, the search and the Unown dex in the look.
 --
+-- PR 5: the debug menu's Dex tab (src/Debug.lua), with gleaming_debug.
+--
 -- With another author's Pokedex mod installed (`gen3_dex`, `useful_dex`)
 -- this one stands down and Crystal's (or that mod's) screen is drawn.
 return function(mod)
@@ -107,5 +109,12 @@ return function(mod)
     end
     installed = true
     log("pokedex: Gleaming's list")
+    -- The debug menu's Dex tab, only when gleaming_debug, a development
+    -- tool, is installed.  Asked here, when every mod has run: no manifest
+    -- entry names it, so a player's launcher never lists it.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports)
+    end
   end)
 end
