@@ -4,11 +4,12 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's Pokegear for the original Pokemon Crystal, as an app. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear, 5 pull requests: the frame and the home, then the phone, so far).
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear, 5 pull requests: the frame and the home, the phone, then the map, so far).
 
 ## What it changes
 
 - **POKEGEAR** GLEAMING (the default) or CRYSTAL, on the mod's own page under START > MODS. It changes at once.
+- **MAP** GLEAMING (the default) or CRYSTAL: the map card's own drawing or Crystal's tiles, under the same cursor and bar (with POKEGEAR GLEAMING).
 - **PHONE BOOK** NO LIMIT (the default): the phone holds every number in the game, not Crystal's ten. CRYSTAL gives the ten back; numbers already held past ten stay, only new ones are refused.
 - **PHONE OFFERS** KEEP (the default): a trainer's rematch and the gift a trainer keeps for you wait until you go for them; Crystal drops both at midnight. DAILY is Crystal's. The rest of the daily reset (call times, swarms, the sale) is untouched.
 - With GLEAMING the Pokegear opens on its **home**, the clock card made new, on a white card:
@@ -22,7 +23,8 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear,
 - The **phone** is a card of four rows, as Crystal's four: each number's overworld sprite, its name, and under it the trainer's class and place in a small font. The empty slots Crystal lists are gone; up and down walk the numbers you hold. A mark at the right says what waits: crossed swords for a trainer ready for a rematch, a present for a gift (Beverly's Nugget...), a blue notice for news (Ralph's Qwilfish, Anthony's Dunsparce, Arnie's Yanma, Todd's sale). The title bar says SELECT Info and shows the signal (its last bar empty where there is none).
 - **SELECT on a number opens its card**: the sprite at twice its size, the name, class and place, the day and time the trainer calls (`Calls: Mon day`), and what waits in words (`Wants a rematch!`, `Has a gift: Nugget`); for Mom, Prof. Elm, Bill, the Bike Shop and Buena, what calling them does. Up and down go to the next number, B or SELECT back to the list.
 - The box under the list (Whom do you want to call?, a call's lines) and the Call / Delete / Cancel menu are cards too; Delete takes out the number picked.
-- The map and the radio keep Crystal's look under the bar for now; the next pull requests redraw them.
+- The **map** has a free cursor: the four directions move it a square at a time over the region (held, it repeats), from the square you are in, and it stops at the map's edges. Every square of a road, a town or a place names it in the bar under the map, in mixed case (`Route 35` on each of its squares); over sea, mountains or plain land the bar is empty. Where several places share a square (Goldenrod and the Radio Tower, Ecruteak and its two towers, Violet, Olivine, Azalea, Ice Path, Route 10) the bar says which one (`1/2`) and START picks the next. With MAP GLEAMING the map is drawn anew from Crystal's own geography: bright green land with a light rim, tan mountains, a lilac sea with fine lines, coasts rounded off, thick white roads with a dark edge, every town a little house with a red roof, every city one with a blue roof, Goldenrod and Saffron a tower, every place an icon of its kind (a cave's arch, a tree for the National Park, a blue node for the Lake of Rage, a big snowy peak for Mt. Silver, a green node for the rest), the sea routes as blue roads, and decoration of its own: little hills over the mountains, trees here and there and round the forests, whirlpools round the Whirl Islands. The map sits one row higher in a thin frame, the region's name at the right of the title bar. A fresh press against the left or right edge turns to the next card, as Crystal's arrows did. Kanto's places stay hidden until the Hall of Fame, as in Crystal.
+- The radio keeps Crystal's look under the bar for now; the next pull request redraws it.
 - The Fly map and the town map on the wall are not changed.
 - With CRYSTAL the Pokegear is Crystal's own.
 
@@ -33,8 +35,8 @@ From gen1recomp's mod manager, or download `gleaming_pokegear-<version>.zip` and
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
-- It changes the engine's Pokegear screen (`src/ui/gen2/Pokegear.lua`: `update`, `drawClock`, `drawStrip`, `drawModeArrow`, and for the phone `phoneSelection`, `updatePhone`, `updatePhoneSubmenu`, `drawPhone`; permission `engine_internals`). If anything goes wrong while drawing, Crystal's Pokegear takes over for the rest of the session and the mod logs why.
-- Another mod that redraws the Pokegear's clock card, strip or phone would clash with this one.
+- It changes the engine's Pokegear screen (`src/ui/gen2/Pokegear.lua`: `update`, `drawClock`, `drawStrip`, `drawModeArrow`, for the phone `phoneSelection`, `updatePhone`, `updatePhoneSubmenu`, `drawPhone`, and for the map `mapCursorIndex`, `moveMapCursor`, `drawMap`; permission `engine_internals`). If anything goes wrong while drawing, Crystal's Pokegear takes over for the rest of the session and the mod logs why.
+- Another mod that redraws the Pokegear's clock card, strip, phone or map card would clash with this one.
 
 ## License
 

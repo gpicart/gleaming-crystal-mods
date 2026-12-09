@@ -9,8 +9,8 @@ gleaming_battle PR 1 (the two cards in the 3D battle, BATTLE HUD) in;
 gleaming_menus PR 1 (START as a phone, START MENU), PR 2 (the bag as
 cards, BAG) and PR 3 (the bag's grid, CATCH RATE tags) and PR 4 (the marts, MART) in;
 gleaming_pokegear PR 1 (the title bar and the clock home with its dock,
-POKEGEAR) and PR 2 (the phone list and a number's card, PHONE BOOK NO
-LIMIT, PHONE OFFERS KEEP) in;
+POKEGEAR), PR 2 (the phone list and a number's card, PHONE BOOK NO
+LIMIT, PHONE OFFERS KEEP) and PR 3 (the map with the free cursor, MAP) in;
 gleaming_party done (PR 1 the party menu, PARTY MENU; PR 2 the summary's
 Info and Stats, SUMMARY; PR 3 the summary's Moves; PR 4 the move lists;
 PR 5 closing).

@@ -25,6 +25,7 @@ local base = tostring(...):gsub("Gear$", "")
 local Home = require(base .. "Home")
 local Apps = require(base .. "Apps")
 local Phone = require(base .. "Phone")
+local Map = require(base .. "Map")
 
 local Gear = {}
 
@@ -32,6 +33,7 @@ Gear.TAG = "gleaming_pokegear"
 -- What the driver reads.
 Gear.drawn = { home = 0, bar = 0 }
 Gear.Phone = Phone
+Gear.Map = Map
 Gear.failed = nil
 
 -- The owned apps of a gear: { map = true, ... } from its cards.
@@ -50,7 +52,7 @@ function Gear.cursor(gear)
   return c, owned
 end
 
-function Gear.install(Patch, engine, kit, on, log)
+function Gear.install(Patch, engine, kit, on, log, artOn)
   local Pokegear, Chrome, Clock = engine.Pokegear, engine.Chrome, engine.Clock
   local function active(gear)
     return not Gear.failed and on() and not (gear.fly or gear.townMap)
@@ -177,6 +179,8 @@ function Gear.install(Patch, engine, kit, on, log)
 
   -- The phone card (src/Phone.lua).
   Phone.install(Patch, engine, kit, active, fail)
+  -- The map card (src/Map.lua).
+  Map.install(Patch, engine, kit, active, fail, ctx, artOn or function() return true end)
   return true
 end
 

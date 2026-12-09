@@ -11,8 +11,13 @@
 --
 -- PR 2: the phone as a card (src/Phone.lua, src/PhoneView.lua,
 -- src/PhoneBook.lua): the numbers held with their sprites, class, place and
--- marks, SELECT for a number's card.  The map and the radio keep Crystal's
--- look under the bar until their own pull requests.
+-- marks, SELECT for a number's card.
+--
+-- PR 3: the map with a free cursor (src/Map.lua, src/MapView.lua,
+-- src/MapCells.lua): a square at a time, every road, town and place named
+-- in a bar under the map, START for the next place on a shared square;
+-- MAP GLEAMING draws the map anew from Crystal's geography (src/MapArt.lua).
+-- The radio keeps Crystal's look under the bar until its own pull request.
 --
 -- The phone's rules (src/Book.lua): PHONE BOOK NO LIMIT (every contact
 -- fits, Crystal keeps ten) and PHONE OFFERS KEEP (rematches and kept items
@@ -29,21 +34,27 @@ return function(mod)
   mod.options:define({
     { key = "gear", type = "choice", label = "POKEGEAR", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+    { key = "map", type = "choice", label = "MAP", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
     { key = "book", type = "choice", label = "PHONE BOOK", default = "nolimit",
       choices = { { "NO LIMIT", "nolimit" }, { "CRYSTAL", "crystal" } } },
     { key = "offers", type = "choice", label = "PHONE OFFERS", default = "keep",
       choices = { { "KEEP", "keep" }, { "DAILY", "daily" } } },
   })
   local function on() return mod.options:get("gear") ~= "crystal" end
+  local function artOn() return mod.options:get("map") ~= "crystal" end
   local function log(fmt, ...) mod.log:info(fmt, ...) end
 
   local exports = mod.exports or {}
   mod.exports = exports
   exports.on = on
+  exports.artOn = artOn
   exports.installed = false
   -- What the driver reads (a mod's love.graphics is its own copy).
   exports.drawn = function() return Gear.drawn end
   exports.phoneDrawn = function() return Gear.Phone.drawn or 0 end
+  exports.mapDrawn = function() return Gear.Map.drawn or 0 end
+  exports.Map = function() return Gear.Map end
   exports.failed = function() return Gear.failed end
 
   local function unlimited() return mod.options:get("book") ~= "crystal" end
@@ -77,7 +88,8 @@ return function(mod)
       SpriteRenderer = require("src.render.SpriteRenderer"),
       Palettes = require("src.world.gen2.Palettes"),
       EngineFlags = require("src.core.gen2.EngineFlags"),
-    }, kit, on, log)
+      Assets = require("src.render.Assets"),
+    }, kit, on, log, artOn)
     log("the Pokegear as an app: the bar and the clock home with its dock")
   end)
 end
