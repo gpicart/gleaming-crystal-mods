@@ -197,6 +197,32 @@ Pull requests 2 and 3 are independent after 1. The four waves (4 to 7) are
 independent after 2 and 3 and can be coded in parallel, each in its own
 files. 8 and 9 need only 1. 10 and 11 need the waves.
 
+## Pull request 12: outside battle
+
+The owner asked for it after the closing (2026-12-09). Everything here
+follows the newest games, works with ABILITIES ON only, and reads the
+**lead**: the first Pokemon of the party, fainted or not, never an Egg (as
+in the later games). One pull request, `src/Field.lua`, no new screen.
+
+| Ability | What it does | Seam |
+| --- | --- | --- |
+| Pickup | After every battle, each Pokemon of the party with Pickup and no held item has 1 in 10 to be holding an item: a table of Crystal's items by its level, typed by hand (Potion and Poke Ball low, up to Rare Candy, PP Up and Nugget late; never a Master Ball or a key item). Silent, as in the games: the player finds it on the Pokemon. | `battle.ended` |
+| Honey Gather | Nothing: Crystal has no Honey (as Gluttony with Berries it lacks). Counted as done, like Gluttony and the double-battle abilities. | none |
+| Stench, Quick Feet, Infiltrator | Wild encounters half as often. | `encounter.roll` returns nil half the time |
+| Illuminate, Arena Trap, No Guard | Wild encounters twice as often. | wrap `World.musicEncounterRate` |
+| Intimidate, Keen Eye | A wild Pokemon five or more levels below the lead is turned away half the time. | `encounter.roll` |
+| Hustle, Pressure, Vital Spirit | Half the time the wild Pokemon comes at the slot's top level (Crystal's slots are one level each: the highest level of the table instead). | `encounter.species` |
+| Static, Lightning Rod / Magnet Pull / Flash Fire / Harvest | Half the time the encounter is re-rolled among the table's Electric / Steel / Fire / Grass species, when it has any. | `encounter.roll` |
+| Cute Charm | Two times in three the wild Pokemon is of the lead's other gender (species with both). | `battle.started` (wild), before Hidden |
+| Compound Eyes, Super Luck | A wild Pokemon's held item is more likely (Crystal's 23% and 2% become 60% and 20%, as the later games raise 50% and 5%). | wild held-item roll (found in the PR) |
+| Suction Cups, Sticky Hold | A fishing rod bites more often. | `encounter.fishing` |
+| Flame Body, Magma Armor | Anywhere in the party: Eggs hatch in half the steps. | wrap `Breeding.step` |
+| Synchronize | Nothing: Crystal has no natures. Counted as done. | none |
+
+Tests: a unit suite per seam with fixed rolls, and a game driver walking
+grass with a Stench lead and with an Illuminate lead (counted encounters),
+an Egg with Magma Armor, and Pickup after a battle. README and CHANGELOG.
+
 ## Tests
 
 Each wave has a unit suite on the real battle (`Battle.new`), one check per
