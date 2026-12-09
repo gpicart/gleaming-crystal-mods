@@ -155,6 +155,15 @@ end
 
 -- The cards over a frame the mod's layout answered (`r`: x, y, w, h in
 -- device pixels and the whole `scale`).
+-- The weather to show on the chip now, or nil: only at the battle menu,
+-- with the HUD and the bottom up, for a weather with a drawing.
+function Hud3d.weather(state)
+  local weather = state.battle and state.battle.weather
+  if state.phase ~= "menu" or not (weather and Weather.known(weather)) or state.captureScreen then return nil end
+  if not (state:bottomUIVisible() and state:statusHUDVisible()) then return nil end
+  return weather
+end
+
 -- `open` says whether the move box is open (Hud3d.movesOpen before the
 -- voxel mod's draw); `split` is gleaming_split's exports or nil.
 function Hud3d.drawCards(kit, state, e, r, capture, open, split)
@@ -182,11 +191,8 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, split)
     layers.moves = layer("moves", Moves.list(kit, rows, state.moveIndex, state.moveSwapIndex, info, cx,
       cy + Moves.TAB_LIFT))
   end
-  local weather = state.battle and state.battle.weather
-  if state.phase == "menu" and weather and Weather.known(weather) and state:bottomUIVisible()
-      and state:statusHUDVisible() and not state.captureScreen then
-    layers.weather = layer("weather", Weather.chip(kit, weather, cx, cy))
-  end
+  local weather = Hud3d.weather(state)
+  if weather then layers.weather = layer("weather", Weather.chip(kit, weather, cx, cy)) end
   Hud3d.drawn = (Hud3d.drawn or 0) + ((layers.enemy and 1 or 0) + (layers.player and 1 or 0))
   Hud3d.movesDrawn = (Hud3d.movesDrawn or 0) + (layers.moves and 1 or 0)
   Hud3d.weatherDrawn = (Hud3d.weatherDrawn or 0) + (layers.weather and 1 or 0)
