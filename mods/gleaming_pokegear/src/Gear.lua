@@ -1,0 +1,166 @@
+-- The engine's Pokegear (src/ui/gen2/Pokegear.lua) with Gleaming's frame
+-- and home (docs/dev/ui-plan.md, gleaming_pokegear PR 1).
+--
+-- The engine keeps the model: the cards the player owns, the clock, the
+-- map cursor, the phone and its calls, the radio's shows.  This patches:
+--
+--   update         the clock card is the home: left and right move the
+--                  dock's cursor over the owned apps, A opens the one under
+--                  it, B, START and SELECT close the gear.  B on an app (the
+--                  phone's list, not a call or its Call/Delete menu) goes
+--                  back home with the cursor on that app.  No icon strip to
+--                  page: the gear opens on the home.  Everything else is
+--                  the engine's (left and right on an app still turn to the
+--                  next card, as in Crystal).
+--   drawClock      the home (src/Home.lua) and its bar
+--   drawStrip      the bar of the card (src/Apps.lua) over Crystal's icons
+--   drawModeArrow  nothing: the bar says where the player is
+--
+-- With POKEGEAR CRYSTAL every patch hands over to the engine, read each
+-- frame.  The Fly map and the wall's town map are the same screen and are
+-- never touched.  If drawing fails, Crystal's Pokegear is back for the rest
+-- of the session and the error is logged once.
+local base = tostring(...):gsub("Gear$", "")
+local Home = require(base .. "Home")
+local Apps = require(base .. "Apps")
+
+local Gear = {}
+
+Gear.TAG = "gleaming_pokegear"
+-- What the driver reads.
+Gear.drawn = { home = 0, bar = 0 }
+Gear.failed = nil
+
+-- The owned apps of a gear: { map = true, ... } from its cards.
+function Gear.owned(gear)
+  local out = {}
+  for _, card in ipairs(gear.cards or {}) do out[card.id] = true end
+  return out
+end
+
+-- The dock's cursor: the app the player came back from, else the first.
+function Gear.cursor(gear)
+  local owned = Gear.owned(gear)
+  local c = gear.gleamingDock
+  if not (c and owned[c]) then c = Home.move(owned, nil, 0) end
+  gear.gleamingDock = c
+  return c, owned
+end
+
+function Gear.install(Patch, engine, kit, on, log)
+  local Pokegear, Chrome, Clock = engine.Pokegear, engine.Chrome, engine.Clock
+  local function active(gear)
+    return not Gear.failed and on() and not (gear.fly or gear.townMap)
+  end
+  local function fail(err)
+    if Gear.failed then return end
+    Gear.failed = tostring(err)
+    if log then log("drawing failed, Crystal's Pokegear for the rest of the session: %s", Gear.failed) end
+  end
+
+  -- Game-font text at a pixel position, `ink` on `paper`, at `scale`.
+  local ctx = {
+    text = function(d)
+      local G = love.graphics
+      G.push()
+      G.translate(d.x, d.y)
+      if d.scale and d.scale ~= 1 then G.scale(d.scale, d.scale) end
+      Chrome.printThrough(d.text, 0, 0, { d.paper, d.paper, d.paper, d.ink }, false, true)
+      G.pop()
+    end,
+  }
+  local function width(text) return kit.SmallFont.width(text) end
+
+  local function goHome(gear)
+    local id = gear:card() and gear:card().id
+    gear:stopRadio()
+    gear.call, gear.phoneSubmenu = nil, nil
+    if gear:switchCard("clock") then
+      if id and id ~= "clock" then gear.gleamingDock = id end
+      return true
+    end
+    if gear.onClose then gear.onClose() end
+    return false
+  end
+  Gear.goHome = goHome
+
+  Patch.wrap(Pokegear, "update", Gear.TAG, function(update, self, dt, ...)
+    if not active(self) then return update(self, dt, ...) end
+    local input = self.game and self.game.input
+    self.mode = "card"
+    local card = self:card()
+    local id = card and card.id
+    if id ~= "clock" and id then self.gleamingLast = id end
+    if not input then return update(self, dt, ...) end
+    if id == "clock" then
+      -- Back home from an app by the engine's own paging (left on the
+      -- map): the cursor on that app.
+      if self.gleamingLast then
+        self.gleamingDock, self.gleamingLast = self.gleamingLast, nil
+      end
+      self.iconTimer = ((self.iconTimer or 0) + 1) % 32
+      if input:wasPressed("b") or input:wasPressed("start") or input:wasPressed("select") then
+        if self.onClose then self.onClose() end
+        return
+      end
+      local cursor, owned = Gear.cursor(self)
+      local delta = (input:wasPressed("left") and -1) or (input:wasPressed("right") and 1) or 0
+      if delta ~= 0 then
+        self.gleamingDock = Home.move(owned, cursor, delta)
+      elseif input:wasPressed("a") and cursor then
+        self:switchCard(cursor)
+      end
+      return
+    end
+    -- An app: B goes home, unless the phone is in a call or its menu (they
+    -- take their own B).  The question comes first, since asking about B
+    -- eats the press.
+    local busy = id == "phone" and (self.call ~= nil or self.phoneSubmenu ~= nil)
+    if not busy and input:wasPressed("b") then
+      goHome(self)
+      self.gleamingLast = nil
+      return
+    end
+    return update(self, dt, ...)
+  end)
+
+  Patch.wrap(Pokegear, "drawClock", Gear.TAG, function(drawClock, self, ...)
+    if not active(self) then return drawClock(self, ...) end
+    local ok, err = pcall(function()
+      local hour, minute, weekday = self:clockParts()
+      local data = self.game and self.game.data
+      local cursor, owned = Gear.cursor(self)
+      local v = Home.view({ hour = hour, minute = minute, weekday = Clock.weekdayName(weekday, data) },
+        owned, cursor)
+      self.gleamingView = v
+      local list = Home.list(v, kit, Apps.button)
+      Apps.bar(list, "clock", v.weekday, width)
+      kit.Draw.list(list, ctx)
+      Gear.drawn.home = Gear.drawn.home + 1
+    end)
+    if not ok then
+      fail(err)
+      return drawClock(self, ...)
+    end
+  end)
+
+  Patch.wrap(Pokegear, "drawStrip", Gear.TAG, function(drawStrip, self, ...)
+    if not active(self) then return drawStrip(self, ...) end
+    local card = self:card()
+    local ok, err = pcall(function()
+      kit.Draw.list(Apps.bar({}, card and card.id or "clock", nil, width), ctx)
+      Gear.drawn.bar = Gear.drawn.bar + 1
+    end)
+    if not ok then
+      fail(err)
+      return drawStrip(self, ...)
+    end
+  end)
+
+  Patch.wrap(Pokegear, "drawModeArrow", Gear.TAG, function(drawModeArrow, self, ...)
+    if not active(self) then return drawModeArrow(self, ...) end
+  end)
+  return true
+end
+
+return Gear

@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_pokegear",
+  "title": "Gleaming Pokegear",
+  "author": "gpicart",
+  "summary": "Gleaming Crystal's Pokegear for Pokemon Crystal, as an app: a clock home with the sky of the time of day and a dock for the map, the phone and the radio. Needs Gleaming UI.",
+  "categories": ["UI"],
+  "tags": ["crystal", "ui", "pokegear", "clock"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

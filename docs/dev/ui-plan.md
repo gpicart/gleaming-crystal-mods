@@ -4,7 +4,9 @@ Gleaming Crystal's visual overhaul (GleamingUI) for the ORIGINAL Pokemon
 Crystal on gen1recomp, as five mods: one base and four areas of the game.
 
 Status: gleaming_ui PR 1 (the base: the kit, FRAME, every box as a card) in;
-gleaming_battle PR 1 (the two cards in the 3D battle, BATTLE HUD) in.
+gleaming_battle PR 1 (the two cards in the 3D battle, BATTLE HUD) in;
+gleaming_pokegear PR 1 (the title bar and the clock home with its dock,
+POKEGEAR) in.
 
 ## What exists today
 
@@ -84,7 +86,9 @@ to choose how.
    shipped: a few drawings of our own, one per kind of item (ball,
    medicine, berry, machine, key item, mail and so on).
 3. **The Pokegear's home.** Without the Agenda the dock has three apps
-   (map, phone, radio). The clock card stays as it is in Gleaming.
+   (map, phone, radio). The clock card stays as it is in Gleaming, with
+   Crystal's three periods and 12-hour clock, and no counts on the
+   buttons (Crystal keeps no calls waiting).
 
 ## Pull requests
 
