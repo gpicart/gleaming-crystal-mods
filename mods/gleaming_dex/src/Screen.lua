@@ -18,6 +18,7 @@ local Dex = require(here .. "Dex")
 local ListView = require(here .. "ListView")
 local Entry = require(here .. "Entry")
 local EntryView = require(here .. "EntryView")
+local MenuView = require(here .. "MenuView")
 
 local Screen = {}
 
@@ -131,6 +132,8 @@ function Screen.entryOpts(kit, menu)
     end,
     evYield = Screen.evYield,
     abilities = Screen.abilities,
+    data = data,
+    categoryOf = Screen.categoryOf,
   }
 end
 
@@ -169,6 +172,42 @@ end
 
 function Screen.drawStats(kit, menu) return Screen.drawPage(kit, menu, "stats") end
 function Screen.drawBio(kit, menu) return Screen.drawPage(kit, menu, "bio") end
+function Screen.drawMoves(kit, menu) return Screen.drawPage(kit, menu, "moves") end
+
+-- The option screen, the search and the Unown dex: the engine's model,
+-- this mod's look (src/MenuView.lua).
+local function drawMenu(kit, menu, list, view)
+  kit.Draw.list(list, {
+    unown = function(d)
+      love.graphics.push()
+      love.graphics.translate(d.x, d.y)
+      menu:drawUnownPic(d.letter, 0, 0)
+      love.graphics.pop()
+      love.graphics.setColor(1, 1, 1, 1)
+    end,
+  })
+  love.graphics.setColor(1, 1, 1, 1)
+  Screen.menuDrawn = Screen.menuDrawn + 1
+  Screen.last = { view = view, list = list }
+end
+
+function Screen.drawOption(kit, menu)
+  local view = MenuView.optionView(menu)
+  drawMenu(kit, menu, MenuView.option(kit, view), view)
+end
+
+function Screen.drawSearch(kit, menu)
+  local view = MenuView.searchView(menu, menu.SEARCH_TYPES)
+  drawMenu(kit, menu, MenuView.search(kit, view), view)
+end
+
+function Screen.drawUnown(kit, menu)
+  local Unown = require("src.core.gen2.Unown")
+  local view = MenuView.unownView(menu, menu:unownDex(), Unown.word)
+  drawMenu(kit, menu, MenuView.unown(kit, view), view)
+end
+
+Screen.menuDrawn = 0
 
 -- The Area page: Crystal's map and its blinking nests, the frame over it.
 function Screen.drawArea(kit, menu)
@@ -214,7 +253,9 @@ end
 local KEYS = { "right", "left", "up", "down", "b", "a", "select" }
 
 -- The views the entry's keys are this mod's on.
-Screen.ENTRY_VIEWS = { entry = true, area = true, gleaming_stats = true, gleaming_bio = true }
+Screen.ENTRY_VIEWS = {
+  entry = true, area = true, gleaming_stats = true, gleaming_bio = true, gleaming_moves = true,
+}
 
 -- The first of the entry's keys pressed this frame, or nil.
 local function keyOf(input)
@@ -246,7 +287,7 @@ function Screen.step(menu, delta)
   if not (rows[at] and rows[at].seen) then return end
   menu.index = at
   if menu.ensureVisible then pcall(menu.ensureVisible, menu) end
-  menu.gleamingEvoPage, menu.gleamingAbility = 0, 0
+  menu.gleamingEvoPage, menu.gleamingAbility, menu.gleamingMovePage = 0, 0, 0
   if Entry.OWN[menu.view] and not rows[at].caught then menu.view = "entry" end
   if menu.view == "area" then menu.areaRegion = nil end
 end
@@ -261,6 +302,18 @@ local function pressA(menu, view)
     menu.gleamingAbility = (tonumber(menu.gleamingAbility) or 0) + 1
   elseif view == "gleaming_bio" then
     menu.gleamingEvoPage = (tonumber(menu.gleamingEvoPage) or 0) + 1
+  elseif view == "gleaming_moves" then
+    menu.gleamingMovePage = (tonumber(menu.gleamingMovePage) or 0) + 1
+  end
+end
+
+-- SELECT: the region on Area, the other list on Moves.
+local function pressSelect(menu, view)
+  if view == "area" then
+    switchRegion(menu)
+  elseif view == "gleaming_moves" then
+    menu.gleamingMoveList = menu.gleamingMoveList == "tm" and "level" or "tm"
+    menu.gleamingMovePage = 0
   end
 end
 
@@ -269,7 +322,7 @@ function Screen.turn(menu, delta)
   local row = menu.rows and menu.rows[menu.index or 1]
   local tab = Entry.nextTab(Entry.pageOf(menu), delta, row and row.caught == true)
   if tab.view == "area" and menu.view ~= "area" then menu.areaRegion = nil end
-  menu.gleamingEvoPage = 0
+  menu.gleamingEvoPage, menu.gleamingMovePage = 0, 0
   menu.view = tab.view
 end
 
@@ -290,8 +343,8 @@ function Screen.update(menu)
     menu.view = "list"
   elseif key == "a" then
     pressA(menu, view)
-  elseif key == "select" and view == "area" then
-    switchRegion(menu)
+  elseif key == "select" then
+    pressSelect(menu, view)
   end
   return true
 end
@@ -307,6 +360,7 @@ Screen.artDrawn = false
 -- engine's screen for the rest of the session.
 Screen.DRAWS = {
   list = "drawList", entry = "drawEntry", area = "drawArea", gleaming_stats = "drawStats", gleaming_bio = "drawBio",
+  gleaming_moves = "drawMoves", option = "drawOption", search = "drawSearch", unown = "drawUnown",
 }
 
 function Screen.install(Patch, PokedexMenu, kit, on, log)

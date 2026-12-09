@@ -38,6 +38,9 @@ K.Draw = {
     out[#out + 1] = { pill = t, x = x, y = y }
     return #t * 4 + 8
   end,
+  button = function(out, x, y, w, h, label, lit)
+    out[#out + 1] = { button = label, x = x, y = y, w = w, h = h, lit = lit }
+  end,
   pill = function(out, label, x, y, colour)
     out[#out + 1] = { pill = label, x = x, y = y, colour = colour }
     return #label * 4 + 8

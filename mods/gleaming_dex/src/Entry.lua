@@ -9,7 +9,9 @@
 --                             and on Stats { stats, total, evs, abilities,
 --                             ability, abilityLines }, on Bio { catchRate,
 --                             baseExp, growth, eggGroups, hatch, female,
---                             evolution, evoPage, evoPages, wildItems }
+--                             evolution, evoPage, evoPages, wildItems }, on
+--                             Moves { moveList, moves, moveFirst, moveCount,
+--                             movePages, movePage }
 --
 -- The entry's text is Crystal's two pages joined and wrapped again in the
 -- small font: it fits four lines for every species.
@@ -18,22 +20,24 @@
 local here = (...):gsub("Entry$", "")
 local Dex = require(here .. "Dex")
 local Facts = require(here .. "Facts")
+local Moves = require(here .. "Moves")
 
 local Entry = {}
 
 -- The tabs, in their order on the bar, and the engine's view each is.
--- Stats and Bio open only once the species is caught (`caught`); Moves
--- comes with its own pull request.  Their views are this mod's own names
--- on the engine's menu (it draws and handles only "entry" and "area").
+-- Stats, Bio and Moves open only once the species is caught (`caught`).
+-- Their views are this mod's own names on the engine's menu (it draws and
+-- handles only "entry" and "area").
 Entry.TABS = {
   { page = "info", view = "entry" },
   { page = "stats", view = "gleaming_stats", caught = true },
   { page = "bio", view = "gleaming_bio", caught = true },
+  { page = "moves", view = "gleaming_moves", caught = true },
   { page = "area", view = "area" },
 }
 
 -- The views that are this mod's own (the engine knows none of them).
-Entry.OWN = { gleaming_stats = true, gleaming_bio = true }
+Entry.OWN = { gleaming_stats = true, gleaming_bio = true, gleaming_moves = true }
 
 -- Evolution links a Bio page shows; A shows the next ones.
 Entry.EVO_ROWS = 4
@@ -141,10 +145,22 @@ function Entry.bioView(v, def, menu, opts)
   v.evolution = evo
 end
 
+-- The Moves tab: the level-up list or the TMs (SELECT), eleven a page (A).
+function Entry.movesView(v, def, menu, opts)
+  local data = opts.data or {}
+  local list = menu.gleamingMoveList == "tm" and "tm" or "level"
+  local all = list == "tm" and Moves.machines(def, data, opts) or Moves.level(def, data, opts)
+  local rows, first, pages, page = Moves.page(all, menu.gleamingMovePage, Moves.PER)
+  v.moveList, v.moves, v.moveFirst, v.moveCount, v.movePages, v.movePage = list, rows, first, #all, pages, page
+end
+
+Entry.PAGE_VIEWS = { stats = "statsView", bio = "bioView", moves = "movesView" }
+
 -- opts: width (the small font's), textW (the lines' width), nests (a
 -- function(species, region) answering the area's nests), canKanto (whether
 -- Kanto's map opens: the Hall of Fame entered), seen(species), itemName(id),
--- evYield(species), abilities(species).
+-- evYield(species), abilities(species), data (the game's), categoryOf(move,
+-- type) (Gleaming Split's, when it is on).
 function Entry.view(menu, opts)
   opts = opts or {}
   local row = menu.rows and menu.rows[menu.index or 1]
@@ -164,8 +180,8 @@ function Entry.view(menu, opts)
     v.lines = Entry.wrap(Entry.text(entry), opts.textW or 148, opts.width)
   end
   local def = menu.pokemon and menu.pokemon[row.species] or {}
-  if page == "stats" and card.caught then Entry.statsView(v, def, menu, opts) end
-  if page == "bio" and card.caught then Entry.bioView(v, def, menu, opts) end
+  local pageView = Entry.PAGE_VIEWS[page]
+  if pageView and card.caught then Entry[pageView](v, def, menu, opts) end
   if page == "area" then
     v.region = menu.areaRegion or "johto"
     if opts.canKanto then v.otherRegion = v.region == "johto" and "kanto" or "johto" end
