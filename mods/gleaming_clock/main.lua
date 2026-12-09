@@ -13,6 +13,8 @@
 --     (src/Bed.lua);
 --   * the slow dusk: the half hour before morning, day and night moves the
 --     map's colours a step at a time (src/Dusk.lua);
+--   * the Clock tab of the debug menu (src/Debug.lua) and the AGENDA's row
+--     and GUIDE entry (src/Agenda.lua), when those mods are installed;
 --   * the exports other mods read: `day()` is "today" for every Gleaming
 --     event mod.
 return function(mod)
@@ -110,6 +112,7 @@ return function(mod)
   end)
 
   local Patch = require(src .. "Patch")
+  local Dusk = require(src .. "Dusk")
   require(src .. "Engine").install({
     GameClock = GameClock,
     Patch = Patch,
@@ -117,7 +120,22 @@ return function(mod)
   })
   -- The slow dusk: the map's colours move toward the next part of the day
   -- in the half hour before it (src/Dusk.lua).
-  require(src .. "Dusk").install(Patch)
+  Dusk.install(Patch)
+
+  -- The debug menu's Clock tab (src/Debug.lua), only when gleaming_debug, a
+  -- development tool, is installed; and the AGENDA's row and GUIDE entry
+  -- (src/Agenda.lua) when gleaming_agenda is.  Neither is named in the
+  -- manifest.
+  mod.events:on("game.ready", function()
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, { GameClock = GameClock, Dusk = Dusk })
+    end
+    local agenda = mod.find and mod.find("gleaming_agenda")
+    if agenda and agenda.exports then
+      require(src .. "Agenda").register(agenda.exports, GameClock.choice)
+    end
+  end)
 
   local function save()
     local s = game and game.save
