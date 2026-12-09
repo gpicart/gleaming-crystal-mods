@@ -18,12 +18,24 @@ local here = (...):gsub("Hud3d$", "")
 local Cards = require(here .. "Cards")
 local Moves = require(here .. "Moves")
 local Weather = require(here .. "Weather")
+local Names = require(here .. "Names")
 
 local Hud3d = {}
 
 Hud3d.VOXEL_ID = "gmarcs_gen2_voxel_mod"
 
 local function hidden() return false end
+
+-- A Pokemon's name in mixed case ("Sentret") when it is its species' own
+-- name, as Gleaming Crystal writes it; a nickname stays as the player wrote
+-- it.
+function Hud3d.speciesCase(state, mon, name)
+  local data = state.game and state.game.data
+  local def = data and data.pokemon and mon.species and data.pokemon[mon.species]
+  local own = (def and def.name) or mon.species
+  if name ~= nil and (name == own or name == mon.species) then return Names.mixedCase(name) end
+  return name
+end
 
 -- What a card shows of `side`'s Pokemon, read from the battle screen the
 -- way its own HUD reads it (the HP and status one step behind the engine,
@@ -36,7 +48,8 @@ function Hud3d.mon(kit, state, side)
   local raw = state:hudStatus(mon, side)
   local okTag, label = pcall(state.statusTag, state, mon, side)
   local m = {
-    name = (side == "enemy" and state.enemyHudName) and state:enemyHudName(mon) or state:name(mon),
+    name = Hud3d.speciesCase(state, mon,
+      (side == "enemy" and state.enemyHudName) and state:enemyHudName(mon) or state:name(mon)),
     level = mon.level, gender = mon.gender, shiny = mon.shiny and true or false,
     status = Cards.statusKey(kit, raw, hp, okTag and label or nil),
     pixels = state:hudHpPixels(mon, side), hp = hp,
@@ -129,7 +142,7 @@ function Hud3d.moves(state, split, comforts)
     local def = defs[move.id] or {}
     local disabled = (fighter and battle.moveDisabled and battle:moveDisabled(fighter, move.id)) and true or false
     rows[i] = {
-      name = def.name or move.id, type = def.type,
+      name = Names.mixedCase(def.name or move.id), type = def.type,
       pp = move.pp or 0, maxPp = move.maxPp or Mon.maxPpOf(move, data),
       grey = (move.pp or 0) <= 0 or disabled, mark = marks[i],
     }
