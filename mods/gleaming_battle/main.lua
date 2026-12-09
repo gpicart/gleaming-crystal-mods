@@ -17,6 +17,10 @@
 -- (src/Info.lua); a green or red arrow by a card's name says a stat is up
 -- or down.
 --
+-- With gleaming_abilities (docs/dev/abilities-plan.md, pull request 10): the
+-- ability's tab on a card while its line is read, and each side's ability
+-- on INFO's cards (src/Ability.lua).
+--
 -- Needs gleaming_ui: the cards are drawn with its kit (the card, the small
 -- font, the HP bar, the badges, the palette).
 return function(mod)
@@ -63,6 +67,10 @@ return function(mod)
   exports.buttonsDrawn = function() return (Hud3d.buttonsDrawn or 0) + (Flat.buttonsDrawn or 0) end
   exports.levelUpDrawn = function() return (LevelUp.drawn or 0) + (Hud3d.levelUpDrawn or 0) end
   exports.levelUpBox = function(state) return rawget(state, "gleamingLevelBox") end
+  -- The ability's tab (pull request 10 of docs/dev/abilities-plan.md).
+  -- What INFO shows for the battle screen `state` (the drivers read it).
+  exports.infoModel = function(state) return Info.model(state) end
+  exports.tabDrawn = function() return require(src .. "Hud3d").tabDrawn or 0 end
   exports.quickDrawn = function() return (Hud3d.quickDrawn or 0) + (Flat.quickDrawn or 0) end
 
   -- gleaming_split and Gleaming Comforts (both optional): the category on
@@ -102,6 +110,12 @@ return function(mod)
     end, log)
     -- The debug menu's Battle HUD tab, only when gleaming_debug, a
     -- development tool, is installed (no manifest entry names it).
+    -- Gleaming Abilities (optional): the ability's tab on the cards and its
+    -- name on INFO's cards.
+    local abilities = mod.find and mod.find("gleaming_abilities")
+    if abilities and type(abilities.exports) == "table" then
+      exports.abilities = require(src .. "Ability").install(abilities.exports, Patch)
+    end
     local debug = mod.find and mod.find("gleaming_debug")
     if debug and debug.exports and debug.exports.addPage then
       require(src .. "Debug").register(debug.exports)

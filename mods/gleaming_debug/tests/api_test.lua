@@ -198,6 +198,10 @@ api.monRow({ replaces = "Stat exp", label = "EVs", value = function() return "1"
 api.monRow({ replaces = "Stat exp", label = "EVs", value = function() return "2" end })
 check(api.Debug.monRows["Stat exp"].value() == "2", "a second monRow for the same row replaces the first")
 check(not pcall(api.monRow, { label = "EVs" }), "monRow needs the row it replaces")
+api.monRow({ after = "Shiny", label = "Ability", value = function() return "1" end })
+api.monRow({ after = "Shiny", label = "Ability", value = function() return "2" end })
+check(#api.Debug.monAdds == 1 and api.Debug.monAdds[1].value() == "2",
+  "a new row (after): a second one with the same label replaces the first")
 
 if failures > 0 then
   io.stderr:write(("%d of %d checks failed\n"):format(failures, checks))

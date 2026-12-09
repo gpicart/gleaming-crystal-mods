@@ -352,7 +352,7 @@ end
 
 -- ------------------------------------------------------------ the API's battle
 
--- The API's `battle{ wild = { species, level, moves, shiny } }` or
+-- The API's `battle{ wild = { species, level, moves, shiny, edit } }` or
 -- `battle{ trainer = { class = <id or index>, member = n } }`, with
 -- `keepParty` and `onOver(outcome)`.  Answers true, or nil and why.
 function Battle.fromApi(game, opts, deps)
@@ -363,6 +363,9 @@ function Battle.fromApi(game, opts, deps)
     local mon, why = Battle.wildMon(data, { species = w.species, level = tonumber(w.level) or 5,
       moves = w.moves, shiny = w.shiny }, deps.Mon)
     if not mon then return nil, why end
+    -- `edit(mon)`: the asking mod's own change to the Pokemon before the
+    -- battle (gleaming_abilities writes its slot).
+    if type(w.edit) == "function" then w.edit(mon) end
     local ok, err = Battle.run(game, { wild = mon }, opts.keepParty, opts.onOver)
     if not ok then return nil, err end
     return true

@@ -25,7 +25,8 @@
 -- chance (src/Hidden.lua); pull request 7 wave 4, the hard ones
 -- (src/Wave4Core.lua, src/Wave4.lua); pull request 9 the trainers' slot and
 -- a layer on Crystal's trainer AI (src/TrainerAi.lua); pull request 8 the
--- two items that change an ability (src/Items.lua).
+-- two items that change an ability (src/Items.lua); pull request 10 the
+-- debug menu's rows (src/Debug.lua, with gleaming_debug).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Abilities = require(src .. "Abilities")
@@ -276,4 +277,26 @@ return function(mod)
       local party = mod.find and mod.find("gleaming_party")
       return party and party.exports or nil
     end)
+
+  -- The debug menu's rows (src/Debug.lua, pull request 10), only when
+  -- gleaming_debug, a development tool, is installed.  No manifest entry
+  -- names it, so a player's launcher never lists it.
+  mod.events:on("game.ready", function(payload)
+    local debug = mod.find and mod.find("gleaming_debug")
+    if not (debug and debug.exports and debug.exports.addPage) then return end
+    local game = payload and payload.game
+    local pokemon = game and game.data and game.data.pokemon or {}
+    local species = {}
+    for id in pairs(Species.BY_SPECIES) do species[#species + 1] = id end
+    local function dex(id)
+      local def = pokemon[id]
+      return type(def) == "table" and (tonumber(def.dex) or tonumber(def.index)) or 9999
+    end
+    table.sort(species, function(a, b)
+      if dex(a) ~= dex(b) then return dex(a) < dex(b) end
+      return a < b
+    end)
+    require(src .. "Debug").register(debug.exports, exports, { ids = Abilities.ORDER, species = species })
+    exports.debugTab = true
+  end)
 end
