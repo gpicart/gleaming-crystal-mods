@@ -32,6 +32,8 @@
 -- the save screen and as the title menu's CONTINUE row, the other rows as
 -- buttons.  FILE CARD GLEAMING (the default) or CRYSTAL.
 --
+-- PR 7: the debug menu's Menus tab (src/Debug.lua), with gleaming_debug.
+--
 -- Needs gleaming_ui (the base every Gleaming UI mod stands on: its cards
 -- frame the phone's yes/no and messages).  With `pokegear_menu` (another
 -- author's START grid) installed this mod's phone stands down and its row
@@ -184,6 +186,13 @@ return function(mod)
       end)
       optionsInstalled = true
       installSaving()
+      -- The debug menu's Menus tab, only when gleaming_debug, a development
+      -- tool, is installed.  No manifest entry names it, so a player's
+      -- launcher never lists it.
+      local debug = mod.find and mod.find("gleaming_debug")
+      if debug and debug.exports and debug.exports.addPage then
+        require(src .. "Debug").register(debug.exports, exports)
+      end
       log("the bag: the pocket bar and the cards (BAG CRYSTAL for Crystal's)")
     elseif not bagInstalled then
       log("gleaming_ui's kit is missing: the bag stays Crystal's")
