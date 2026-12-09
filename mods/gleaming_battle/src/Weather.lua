@@ -1,6 +1,6 @@
--- The weather chip (docs/dev/ui-plan.md, gleaming_battle PR 2): a round
--- chip at the top of the 3D battle with a drawing of the weather, while the
--- battle menu is up.  Crystal shows the weather only in its messages, and
+-- The weather chip (docs/dev/ui-plan.md, gleaming_battle PR 2): a small
+-- square card under the foe's card in the 3D battle with a drawing of the
+-- weather, while the battle menu is up.  Crystal shows the weather only in its messages, and
 -- the drawings are this mod's own (no picture file, nothing from a ROM).
 --
 -- Rain, sun and sandstorm are Crystal's; hail is Gleaming Moveset's
@@ -99,9 +99,9 @@ function Weather.chip(kit, weather, x, y)
   local C = kit.Palette.COL
   local n = Weather.CHIP
   local out = {}
-  out[#out + 1] = { rect = C.shadow or C.grey, x = x + 1, y = y + 2, w = n, h = n, r = 9 }
-  out[#out + 1] = { rect = C.outline, x = x, y = y, w = n, h = n, r = 9 }
-  out[#out + 1] = { rect = C.paper, x = x + 1, y = y + 1, w = n - 2, h = n - 2, r = 8 }
+  out[#out + 1] = { rect = C.shadow or C.grey, x = x + 1, y = y + 2, w = n, h = n, r = 4 }
+  out[#out + 1] = { rect = C.outline, x = x, y = y, w = n, h = n, r = 4 }
+  out[#out + 1] = { rect = C.paper, x = x + 1, y = y + 1, w = n - 2, h = n - 2, r = 3 }
   local o = math.floor((n - Weather.ICON) / 2)
   out[#out + 1] = { glyph = icon, x = x + o, y = y + o, inks = Weather.INKS, weather = weather }
   return out

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's battle HUD for the original Pokemon Crystal, in the 3D battle of [Gmarc's Gen 2 Voxel Mod](https://github.com/gmarcmods/gmarcs_gen2_voxel_mod). It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-**It does nothing without the voxel mod.** The cards are made for the 3D battle, the way Gleaming Crystal is meant to be played; on the flat screen the battle keeps Crystal's own HUD.
+**The cards need the voxel mod.** They are made for the 3D battle, the way Gleaming Crystal is meant to be played; on the flat screen the battle keeps Crystal's own HP boxes, and only the move box is this mod's.
 
 The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4 pull requests; these are the first two).
 
@@ -19,12 +19,13 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4
   - the status (PSN, TOX, BRN, FRZ, PAR, SLP, and FNT at no HP) as a coloured badge over the card's top right corner. Crystal hides the level while a status is up; the card shows both.
 - The foe's card is at the top left, yours at the right just over the menu, away from the foe.
 - Before a trainer sends out its first Pokemon, its balls (and yours) sit on a short card of their own.
-- The move box is a card at the bottom right, in place of the voxel mod's list and TYPE/ box:
+- The move box is a card at the bottom right, in place of the voxel mod's list and TYPE/ box, **on the flat screen too** (there the HP boxes stay Crystal's):
   - each move with a stripe of its type's colour, the cursor, the name and its PP left; a move with no PP left or disabled is grey;
-  - a navy tab over the card with the selected move's type as a pill, its power and its accuracy (`--` for none, and for a move that never misses), or "Disabled!";
-  - with [Gleaming Split](../gleaming_split/README.md) installed and SPLIT on, the move's category mark first on the tab (Gleaming Split then leaves its own mark out of the 3D battle);
-  - your card rises over the tab while the box is open.
-- While the battle menu is up, a round chip at the top shows the weather: rain, sun, sandstorm, and the hail of [Gleaming Moveset](../gleaming_moveset/README.md). The drawings are this mod's own; Crystal shows the weather only in its messages.
+  - with [Gleaming Comforts](../gleaming_comforts/README.md)' EFFECTIVENESS on, its mark left of the PP (a green up arrow, a red down arrow, a grey x);
+  - a navy tab over the card with the selected move's type as a pill, its power and its accuracy (`--` for none, and for a move that never misses), or "Disabled!"; on the flat screen the tab has two lines and sits over your Pokemon's back, where Crystal's TYPE/ box does;
+  - with [Gleaming Split](../gleaming_split/README.md) installed and SPLIT on, the move's category mark first on the tab (Gleaming Split and Gleaming Comforts then leave their own marks out of Crystal's box);
+  - in 3D your card rises over the tab while the box is open.
+- While the battle menu is up in 3D, a small square under the foe's card, below its level, shows the weather: rain, sun, sandstorm, and the hail of [Gleaming Moveset](../gleaming_moveset/README.md). The drawings are this mod's own; Crystal shows the weather only in its messages.
 - The menu and the messages are still the voxel mod's.
 - With CRYSTAL the voxel mod's own HUD is back.
 
@@ -36,7 +37,8 @@ From gen1recomp's mod manager, or download `gleaming_battle-<version>.zip` and `
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer; checked with Gmarc's Gen 2 Voxel Mod 1.0.19.
 - It takes over the voxel mod's HUD drawing (its `lib/GoldBattleHud.lua`, reached through the library that mod exports; permission `engine_internals`). If a newer voxel mod moves it, this mod logs why and the voxel mod's own HUD stays. If anything goes wrong while drawing a card, the voxel mod's own HUD takes over for the rest of the session.
-- Gleaming Comforts' STAT TAGS for the foe and its EFFECTIVENESS marks in the move box are not shown in the 3D battle yet (a later pull request draws them as pills); its other marks are unchanged, and on the flat screen all of them are.
+- Gleaming Comforts' STAT TAGS for the foe are not shown in the 3D battle yet (a later pull request draws them as pills); its EFFECTIVENESS marks are on the move box; its other marks are unchanged.
+- On the flat screen it wraps the battle screen's `drawBottom` (only while the move list is open); with BATTLE HUD CRYSTAL, or after an error there (logged once), Crystal's box is back.
 
 ## License
 

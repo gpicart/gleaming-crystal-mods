@@ -489,7 +489,20 @@ return function(mod)
   -- ------------------------------------------ EFFECTIVENESS and STAT TAGS
 
   -- Drawn in the battle screen's own draw steps (src/BattleMarks.lua).
-  BattleMarks.install(Patch, on)
+  -- Gleaming Battle, when installed, draws the move box as a card with the
+  -- EFFECTIVENESS marks on it (asking exports.effectivenessOn): the marks
+  -- stay out of Crystal's box while it says it draws the box.
+  local battleUi
+  mod.events:on("game.ready", function()
+    local battle = mod.find and mod.find("gleaming_battle")
+    battleUi = battle and type(battle.exports) == "table" and battle.exports or nil
+  end)
+  BattleMarks.install(Patch, on, function(state)
+    local f = battleUi and battleUi.drawsMoveBox
+    if type(f) ~= "function" then return false end
+    local ok, yes = pcall(f, state)
+    return ok and yes == true
+  end)
 
   -- ----------------------------------------------- CATCH RATE and CAN EVOLVE
 
@@ -532,6 +545,8 @@ return function(mod)
   -- The item SELECT repeats in a battle, or nil.
   exports.lastBattleItem = function() return mod.save:get("lastBattleItem") end
   exports.Effectiveness = require(src .. "Effectiveness")
+  -- Whether EFFECTIVENESS is on (Gleaming Battle's move box asks).
+  exports.effectivenessOn = function() return on("effectiveness") end
   exports.StatTags = require(src .. "StatTags")
   exports.BattleMarks = BattleMarks
   exports.CatchRate = require(src .. "CatchRate")

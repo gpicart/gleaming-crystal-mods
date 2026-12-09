@@ -134,6 +134,8 @@ return function(game)
     U.wait(1)
   end
   ok(screen.phase == "moves", "the move list is open")
+  loader.modOptions.gleaming_comforts = loader.modOptions.gleaming_comforts or {}
+  loader.modOptions.gleaming_comforts.effectiveness = true
   local movesBefore = exports.movesDrawn()
   ok(shoot("moves") >= 2, "the cards stay over the move list")
   ok(exports.movesDrawn() > movesBefore, "the move box is drawn as a card")
@@ -161,7 +163,7 @@ return function(game)
     screen.battle.weather = w
     shoot("weather-" .. w)
   end
-  ok(exports.weatherDrawn() - weatherBefore >= 4, "the weather chip drawn for rain, sun, sandstorm and hail")
+  ok(exports.weatherDrawn() - weatherBefore >= 4, "the weather square drawn for rain, sun, sandstorm and hail")
   screen.battle.weather = nil
 
   -- A wide window: the player's card stays at the right, over the menu.
@@ -212,12 +214,24 @@ return function(game)
   -- The flat screen: Crystal's HUD.
   Pipelines.setLevel("voxel", 0)
   U.wait(30)
-  ok(world:startBattle({ wild = Mon.new(data, "RATTATA", 5, { wild = true }) }), "a wild battle on the flat screen")
+  ok(world:startBattle({ wild = Mon.new(data, "GEODUDE", 5, { wild = true }) }), "a wild battle on the flat screen")
   local flat = screenUp()
   if ok(flat ~= nil and toMenu(flat), "its menu") then
     U.wait(60)
     ok(flat:bgMode() ~= "voxel", "not staged in 3D (%s)", tostring(flat:bgMode()))
     ok(shoot("flat") == 0, "no card on the flat screen")
+    U.tap(game, "a")
+    for _ = 1, 60 do
+      if flat.phase == "moves" then break end
+      U.wait(1)
+    end
+    ok(flat.phase == "moves", "the flat screen's move list is open")
+    local before = exports.movesDrawn()
+    shoot("flat-moves")
+    ok(exports.movesDrawn() > before, "the move box is a card on the flat screen too")
+    ok(exports.drawsMoveBox(flat) == true, "and the other mods are told so")
+    U.tap(game, "b")
+    U.wait(20)
     leave(flat)
   end
 

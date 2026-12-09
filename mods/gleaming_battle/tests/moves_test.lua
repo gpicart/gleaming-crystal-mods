@@ -112,9 +112,8 @@ do
   T.eq(L.moves.x .. "," .. L.moves.y, (160 - 4 - 150) .. "," .. (136 - 44), "the move box at the bottom right")
   T.check(L.playerMoves.y + Cards.PLAYER_H + Cards.GAP <= L.moves.y - Moves.TAB_LIFT,
     "the player's card over the tab while the box is open")
-  T.check(L.weather.x >= L.enemy.x + Cards.W, "the weather chip clear of the enemy's card")
-  local wide = Cards.layout(400, 220)
-  T.eq(wide.weather.x, math.floor((400 - Weather.CHIP) / 2), "at the top middle when there is room")
+  T.eq(L.weather.x, L.enemy.x + 4, "the weather square under the enemy's level")
+  T.eq(L.weather.y, L.enemy.y + Cards.ENEMY_H + 4, "just under its card")
 end
 
 -- ---------------------------------------------------------- in the voxel mod's draw
@@ -171,6 +170,7 @@ local split = {
   mark = function(c) return { c }, { c = { 1, 2, 3 } } end,
 }
 
+local comforts
 local function run(s, sp)
   G.draws = {}
   local lists, seen = {}, {}
@@ -180,7 +180,7 @@ local function run(s, sp)
     return r
   end
   local function capture(_, key, fn) kit.drawn = {}; fn(); lists[key] = kit.drawn[1]; return { key = key } end
-  Hud3d.draw(kit, modDraw, s, {}, {}, 160, 144, capture, sp)
+  Hud3d.draw(kit, modDraw, s, {}, {}, 160, 144, capture, { split = sp, comforts = comforts })
   return lists, seen
 end
 
@@ -247,14 +247,75 @@ do
 end
 
 do
-  T.eq(Hud3d.drawsMoveBox(screen(), function() return true end), Hud3d.installed == true and not Hud3d.failed,
-    "drawsMoveBox: only once installed")
+  -- EFFECTIVENESS from Gleaming Comforts' exports.
+  local s = screen()
+  local on = true
+  comforts = {
+    effectivenessOn = function() return on end,
+    BattleMarks = { moveRows = function() return { [1] = 20, [2] = 5, [4] = 0 } end },
+    Effectiveness = {
+      label = function(m) return "x" .. m end,
+      mark = function(m) return m == 0 and "none" or m > 10 and "up" or m < 10 and "down" or nil end,
+    },
+  }
+  local lists = run(s, split)
+  local list = lists["gleamingBattle.moves"]
+  local function effect(row)
+    for _, d in ipairs(list) do
+      if d.effect and d.y >= 12 + Moves.TAB_LIFT + 2 + (row - 1) * Moves.ROW_H
+          and d.y < 12 + Moves.TAB_LIFT + 2 + row * Moves.ROW_H then return d.effect end
+    end
+    return nil
+  end
+  T.eq(effect(1), "up", "super effective: up")
+  T.eq(effect(2), "down", "not very: down")
+  T.eq(effect(3), nil, "neutral: no mark")
+  T.eq(effect(4), "none", "no effect: x")
+  T.eq(find(list, function(d) return d.label end).label, "x5", "the picked move's multiplier on the tab")
+  on = false
+  list = run(s, split)["gleamingBattle.moves"]
+  T.eq(find(list, function(d) return d.effect end), nil, "EFFECTIVENESS off: no marks")
+  comforts = nil
+end
+
+do
+  -- The flat screen's two-line tab.
+  local mark = { rows = { "####" }, inks = {} }
+  local list = Moves.list(kit, { { name = "EMBER", type = "FIRE", pp = 1, maxPp = 25 } }, 1, nil,
+    { type = "FIRE", category = "special", mark = mark, power = 40, accuracy = 100 }, 5, 98, true)
+  local tab = find(list, function(d) return d.tab end)
+  T.eq(tab.y, 98 - Moves.COMPACT_LIFT, "the two-line tab rides higher")
+  T.eq(tab.h, Moves.COMPACT_H, "and is two lines tall")
+  T.check(tab.x + tab.w <= 72, "left of the player's HUD (column 9): " .. (tab.x + tab.w))
+  T.eq(find(list, function(d) return d.pill end).y, tab.y + 2, "the type on the first line")
+  T.eq(find(list, function(d) return d.power end).y, tab.y + 14, "power on the second")
+  T.eq(find(list, function(d) return d.accuracy end).y, tab.y + 14, "accuracy beside it")
+  local Flat = require("mods.gleaming_battle.src.Flat")
+  local x, y = Flat.at(0)
+  T.eq(x .. "," .. y, "5,98", "the card at the bottom of the 160x144 screen")
+  T.eq(Flat.at(4), 5 + 32, "and at the right of a wider bottom")
+  local flat = screen()
+  flat.bgMode = function() return "classic" end
+  T.eq(Flat.wants(flat), true, "the flat screen's move list: the card")
+  T.eq(Flat.wants(screen()), false, "the 3D battle: the voxel mod's draw")
+  flat.phase = "menu"
+  T.eq(Flat.wants(flat), false, "the menu: Crystal's")
+end
+
+do
+  local Flat = require("mods.gleaming_battle.src.Flat")
+  local flat = screen()
+  flat.bgMode = function() return "classic" end
+  Flat.installed, Flat.failed = true, false
+  T.eq(Hud3d.drawsMoveBox(flat, function() return true end), true, "the flat screen with the box in place")
+  T.eq(Hud3d.drawsMoveBox(flat, function() return false end), false, "with CRYSTAL: Crystal's")
+  Flat.failed = true
+  T.eq(Hud3d.drawsMoveBox(flat, function() return true end), false, "after an error: Crystal's")
+  Flat.installed, Flat.failed = nil, nil
+  T.eq(Hud3d.drawsMoveBox(screen(), function() return true end), false, "3D before the cards are installed")
   Hud3d.installed, Hud3d.failed = true, false
   T.eq(Hud3d.drawsMoveBox(screen(), function() return true end), true, "in 3D with GLEAMING: this mod's box")
   T.eq(Hud3d.drawsMoveBox(screen(), function() return false end), false, "with CRYSTAL: Crystal's")
-  local flat = screen()
-  flat.bgMode = function() return "classic" end
-  T.eq(Hud3d.drawsMoveBox(flat, function() return true end), false, "on the flat screen: Crystal's")
   Hud3d.failed = true
   T.eq(Hud3d.drawsMoveBox(screen(), function() return true end), false, "after an error: the voxel mod's")
   Hud3d.installed, Hud3d.failed = nil, nil

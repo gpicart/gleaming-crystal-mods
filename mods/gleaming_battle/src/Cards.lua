@@ -19,7 +19,6 @@
 local Cards = {}
 local here = (...):gsub("Cards$", "")
 local Moves = require(here .. "Moves")
-local Weather = require(here .. "Weather")
 
 Cards.W = 104
 Cards.ENEMY_H = 24
@@ -155,17 +154,17 @@ end
 -- at the right, just over the bottom zone (the menu and the messages),
 -- away from the enemy Pokemon.  While the move box is open (PR 2) it sits at
 -- the bottom right and the player's card rises over its tab.  The weather
--- chip is at the top middle, kept clear of the enemy's card.
+-- square hangs under the enemy's card, below its level.
 function Cards.layout(w, h)
   local m = Cards.MARGIN
   local movesY = h - Moves.H
-  local weatherX = math.max(math.floor((w - Weather.CHIP) / 2), m + Cards.W + Cards.GAP)
   return {
     enemy = { x = m, y = Cards.BADGE_RISE },
     player = { x = w - m - Cards.W, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H },
     playerMoves = { x = w - m - Cards.W, y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.PLAYER_H },
     moves = { x = w - m - Moves.W, y = movesY },
-    weather = { x = weatherX, y = m },
+    -- gpicart (2026-12-09): a square under the foe's level, off its picture.
+    weather = { x = m + 4, y = Cards.BADGE_RISE + Cards.ENEMY_H + 4 },
   }
 end
 

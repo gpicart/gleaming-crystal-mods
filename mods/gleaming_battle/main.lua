@@ -5,17 +5,19 @@
 -- Gmarc's Gen 2 Voxel Mod, in place of that mod's HP boxes
 -- (src/Hud3d.lua).  BATTLE HUD GLEAMING (the default) or CRYSTAL, on the
 -- mod's own page under START > MODS.  The flat screen keeps Crystal's HUD,
--- and with no voxel mod this mod does nothing.
+-- and with no voxel mod only the move box (PR 2) is this mod's.
 --
 -- PR 2: the move box as a card with a tab (the picked move's type, power,
 -- accuracy and, with gleaming_split, its category; src/Moves.lua) and the
--- weather chip (src/Weather.lua), in the same 3D battle.
+-- weather square (src/Weather.lua), in the same 3D battle; the move box
+-- also on the flat screen (src/Flat.lua), where the HP boxes stay Crystal's.
 --
 -- Needs gleaming_ui: the cards are drawn with its kit (the card, the small
 -- font, the HP bar, the badges, the palette).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Hud3d = require(src .. "Hud3d")
+  local Flat = require(src .. "Flat")
 
   mod.options:define({
     { key = "hud", type = "choice", label = "BATTLE HUD", default = "gleaming",
@@ -30,35 +32,43 @@ return function(mod)
   -- How many cards have been drawn (the driver's count: a mod's
   -- love.graphics is its own copy).
   exports.drawn = function() return Hud3d.drawn or 0 end
-  exports.movesDrawn = function() return Hud3d.movesDrawn or 0 end
+  exports.movesDrawn = function() return (Hud3d.movesDrawn or 0) + (Flat.drawn or 0) end
   exports.weatherDrawn = function() return Hud3d.weatherDrawn or 0 end
   exports.installed = false
-  -- Whether this mod draws the battle screen `state`'s move box now (in 3D
-  -- with BATTLE HUD GLEAMING): gleaming_split leaves its mark out of
-  -- Crystal's box then, since the card shows the category.
+  exports.flatInstalled = false
+  -- Whether this mod draws the battle screen `state`'s move box now (BATTLE
+  -- HUD GLEAMING, in 3D or on the flat screen): gleaming_split and Gleaming
+  -- Comforts leave their marks out of Crystal's box then, since the card
+  -- shows them.
   exports.drawsMoveBox = function(state) return Hud3d.drawsMoveBox(state, on) end
+
+  -- gleaming_split and Gleaming Comforts (both optional): the category on
+  -- the move box's tab, the EFFECTIVENESS marks on its rows.
+  local function others()
+    local function of(id)
+      local m = mod.find and mod.find(id)
+      return m and type(m.exports) == "table" and m.exports or nil
+    end
+    return { split = of("gleaming_split"), comforts = of("gleaming_comforts") }
+  end
 
   -- At game.ready every mod has loaded: gleaming_ui (a dependency) and the
   -- voxel mod (optional) are there if they are installed.
   mod.events:on("game.ready", function()
-    if exports.installed then return end
+    if exports.installed or exports.flatInstalled then return end
     local ui = mod.find and mod.find("gleaming_ui")
     local kit = ui and ui.exports
     if not (kit and kit.Draw and kit.Palette and kit.SmallFont) then
       log("gleaming_ui's kit is missing: nothing to draw with")
       return
     end
+    exports.flatInstalled = Flat.install(kit, on, log, others, Hud3d.context)
     local voxel = mod.find and mod.find(Hud3d.VOXEL_ID)
     if not voxel then
-      log("no voxel mod: the battle keeps Crystal's HUD")
+      log("no voxel mod: the 3D battle's cards stay off")
       return
     end
-    -- gleaming_split (optional): the category on the move box's tab.
-    local function split()
-      local m = mod.find and mod.find("gleaming_split")
-      return m and type(m.exports) == "table" and m.exports or nil
-    end
-    local ok, why = Hud3d.install(type(voxel.exports) == "table" and voxel.exports.lib, kit, on, log, split)
+    local ok, why = Hud3d.install(type(voxel.exports) == "table" and voxel.exports.lib, kit, on, log, others)
     exports.installed = ok
     log(ok and "battle cards in the voxel mod's 3D battle" or ("battle cards off: %s"):format(tostring(why)))
   end)
