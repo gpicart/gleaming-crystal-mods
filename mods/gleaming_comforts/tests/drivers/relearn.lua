@@ -121,12 +121,19 @@ return function(game)
   ok(rows[1].pp == Mon.maxPpOf({ id = want[1] }, data), "each at its full PP (%d)", rows[1].pp or -1)
   U.wait(10)
   U.still(game, out .. "/relearn-2-list.png")
-  for _ = 1, 4 do U.tap(game, "down") U.wait(8) end
-  ok(screen.cursor == 5 and screen.offset == 1, "down past the fourth row scrolls (cursor %d, offset %d)",
-    screen.cursor, screen.offset)
+  -- Rows in view: Crystal's four, or Gleaming Party's five with SUMMARY
+  -- GLEAMING.
+  local gp = game.mods and game.mods.exports and game.mods.exports.gleaming_party
+  local shown = 4
+  if gp and gp.movesScreenOn and gp.movesScreenOn() then
+    shown = type(gp.movesRows) == "function" and gp.movesRows() or gp.movesRows or 4
+  end
+  for _ = 1, shown do U.tap(game, "down") U.wait(8) end
+  ok(screen.cursor == shown + 1 and screen.offset == 1, "down past row %d scrolls (cursor %d, offset %d)",
+    shown, screen.cursor, screen.offset)
   U.wait(10)
   U.still(game, out .. "/relearn-3-scrolled.png")
-  local chosen = want[5]
+  local chosen = want[shown + 1]
   U.tap(game, "a")
   U.wait(30)
   for _ = 1, 20 do
