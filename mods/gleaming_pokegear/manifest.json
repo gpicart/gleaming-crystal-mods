@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_pokegear",
+  "name": "Gleaming Pokegear",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "UI",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": ["gleaming_ui@>=1.0.0#gpicart/gleaming-crystal-mods"],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Gleaming Crystal's Pokegear for Pokemon Crystal, as an app: a title bar in place of the icon strip and the clock card as the home, with the sky of the time of day, the hours of the day, the clock and a dock that opens the map, the phone and the radio (POKEGEAR GLEAMING, or CRYSTAL for Crystal's own). Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
