@@ -131,6 +131,30 @@ function Leaders.install(trainers, teams)
   return members
 end
 
+-- Whether `memberId` is one of the second teams.
+function Leaders.isRematch(memberId)
+  return type(memberId) == "string" and memberId:sub(-#Leaders.MEMBER_SUFFIX) == Leaders.MEMBER_SUFFIX
+end
+
+-- Gives each Pokemon of a second team its ability from `abilities`
+-- ({ [species] = ability id }) through Gleaming Abilities' exports `ab`
+-- (list, setSlot).  Answers how many were set.
+function Leaders.giveAbilities(party, ab, abilities)
+  if type(party) ~= "table" or type(ab) ~= "table" or not (ab.list and ab.setSlot) then return 0 end
+  local n = 0
+  for _, mon in ipairs(party) do
+    local id = type(mon) == "table" and abilities[mon.species]
+    local list = id and ab.list(mon.species)
+    for slot = 1, 3 do
+      if list and list[slot] == id then
+        if ab.setSlot(mon, slot) then n = n + 1 end
+        break
+      end
+    end
+  end
+  return n
+end
+
 -- Their lines in the game's text pool.
 function Leaders.installText(text)
   for class, lines in pairs(Leaders.LINES) do

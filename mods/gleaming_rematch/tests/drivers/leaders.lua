@@ -4,6 +4,10 @@
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> DRIVER_MODS=gleaming_rematch \
 --     tools/driver.sh mods/gleaming_rematch/tests/drivers/leaders.lua
 --
+-- With DRIVER_MODS="gleaming_rematch gleaming_abilities" it also checks the
+-- abilities (src/LeaderAbilities.lua) against Gleaming Abilities' lists and
+-- Skarmory's in the battle.
+--
 -- Checks:
 --   * the sixteen second teams against the player's own Crystal: every
 --     species, item and move exists, and every move is one the Pokemon can
@@ -95,6 +99,19 @@ return function(game)
   end
   ok(bad == 0, "every Pokemon of the sixteen teams is legal (%d not)", bad)
 
+  -- With Gleaming Abilities: every ability is one of the species' own.
+  local ab = loader.exports.gleaming_abilities
+  if ab then
+    local Abilities = dofile(root .. "/mods/gleaming_rematch/src/LeaderAbilities.lua")
+    local wrong = {}
+    for species, id in pairs(Abilities) do
+      local found = false
+      for _, a in ipairs(ab.list(species) or {}) do if a == id then found = true end end
+      if not found then wrong[#wrong + 1] = species .. " " .. id end
+    end
+    ok(#wrong == 0, "every ability is the species' own (%s)", table.concat(wrong, ", "))
+  end
+
   -- ------------------------------------------------------ Violet Gym
   local function idle()
     local w = game.world
@@ -170,7 +187,13 @@ return function(game)
       fought = true
       local b = top and (top.battle or top)
       local e = b and b.enemyParty or (b and b.enemy and b.enemy.party)
-      if e and not enemy then enemy = e end
+      if e and not enemy then
+        enemy = e
+        if ab then
+          local id = ab.of(e[1])
+          ok(id == "STURDY", "Skarmory's ability is Sturdy (%s)", tostring(id))
+        end
+      end
       if not shot then U.wait(260) U.shot(game, out .. "/leaders-2-battle.png") shot = true end
     end
     if fought and has(since(n), "Let's battle again") then break end

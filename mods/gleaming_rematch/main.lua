@@ -28,6 +28,7 @@ return function(mod)
   local Rematch = require(src .. "Rematch")
   local Leaders = require(src .. "Leaders")
   local LeaderTeams = require(src .. "LeaderTeams")
+  local LeaderAbilities = require(src .. "LeaderAbilities")
 
   local schema = mod.options:define({
     { key = "rematch", type = "toggle", label = "REMATCH", default = true },
@@ -97,6 +98,18 @@ return function(mod)
   -- beaten at least once.
   local function beatenDays() return mod.save:get("leaders") or {} end
   local function swept() return mod.save:get("leadersBeaten") or {} end
+
+  -- A second team's abilities, with Gleaming Abilities installed.  Further
+  -- out than Gleaming Scaling (0), so a Pokemon it evolved gets its own;
+  -- further in than Gleaming Difficulty (10).
+  mod.hooks:wrap("trainer.party", function(nextFn, classId, memberId, party)
+    party = nextFn(classId, memberId, party)
+    if Leaders.isRematch(memberId) then
+      local ab = mod.find and mod.find("gleaming_abilities")
+      Leaders.giveAbilities(party, ab and ab.exports, LeaderAbilities)
+    end
+    return party
+  end, 5)
 
   mod.commands:register(Leaders.WON, function(_, class)
     if type(class) ~= "string" then return nil end

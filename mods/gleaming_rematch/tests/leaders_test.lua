@@ -52,6 +52,31 @@ do
   T.eq(Leaders.at("AZALEA_GYM", "SPRITE_FALKNER"), nil, "nor in another gym")
 end
 
+-- ---------------------------------------------------------- abilities
+
+do
+  local Abilities = require("mods.gleaming_rematch.src.LeaderAbilities")
+  for class, team in pairs(Teams) do
+    for _, m in ipairs(team) do
+      T.check(type(Abilities[m.species]) == "string", class .. ": " .. m.species .. " has an ability")
+    end
+  end
+  local set = {}
+  local ab = {
+    list = function(species)
+      if species == "SKARMORY" then return { "KEEN_EYE", "STURDY", "WEAK_ARMOR" } end
+      if species == "PIDGEOT" then return { "KEEN_EYE", "TANGLED_FEET", "BIG_PECKS" } end
+    end,
+    setSlot = function(mon, slot) set[mon.species] = slot return true end,
+  }
+  local party = { { species = "SKARMORY" }, { species = "PIDGEOT" }, { species = "MEW" } }
+  T.eq(Leaders.giveAbilities(party, ab, Abilities), 2, "two abilities set")
+  T.eq(set.SKARMORY, 2, "Skarmory: Sturdy, slot 2")
+  T.eq(set.PIDGEOT, 1, "Pidgeot: Keen Eye, slot 1")
+  T.eq(Leaders.giveAbilities(party, nil, Abilities), 0, "without Gleaming Abilities: nothing")
+  T.check(Leaders.isRematch("FALKNER_REMATCH") and not Leaders.isRematch("FALKNER1"), "a second team's id")
+end
+
 -- ---------------------------------------------------------- the day
 
 do
