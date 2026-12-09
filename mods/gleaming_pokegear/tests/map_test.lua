@@ -75,14 +75,29 @@ do
   T.eq(px[5 * 8 + 5][5 * 8 + 1], 6, "the road white in the middle")
   T.eq(px[5 * 8 + 1][5 * 8 + 1], 7, "with a dark edge")
   T.eq(px[5 * 8 + 1][2 * 8 + 4], 7, "the town's node outlined")
-  T.eq(px[5 * 8 + 5][2 * 8 + 4], 8, "and pink")
+  T.eq(px[5 * 8 + 3][2 * 8 + 4], 8, "pink on top")
+  T.eq(px[5 * 8 + 6][2 * 8 + 4], 24, "red below")
   T.eq(px[5 * 8 + 4][9 * 8 + 4], 7, "the cave's dark mouth")
   T.eq(MapArt.kind(0x0a, "DARK_CAVE"), "town", "a town square is a town")
   T.eq(MapArt.kind(0x0e, "ILEX_FOREST"), "forest", "a forest")
   T.eq(MapArt.kind(0x0e, "LAKE_OF_RAGE"), "lake", "the lake")
   T.eq(MapArt.kind(0x0d, "SPROUT_TOWER"), "place", "anything else a place")
-  local cls = { { 1, 1, 1 }, { 1, 4, 1 }, { 1, 1, 1 } }
-  T.eq(MapArt.smooth(cls)[2][2], 1, "a lone sea pixel in the land is smoothed away")
+  T.eq(MapArt.kind(0x0d, "SILVER_CAVE"), "peak", "Mt. Silver a big peak")
+  -- The decoration: a mountain square, seven of land, sea after.
+  local cls = {}
+  for y = 1, 112 do
+    cls[y] = {}
+    for x = 1, 144 do cls[y][x] = x <= 8 and 3 or (x <= 64 and 1 or 4) end
+  end
+  local decor = MapArt.decor(cls, {}, { { 10, 1 } }, {})
+  local kinds = {}
+  for _, d in ipairs(decor) do kinds[d[1] .. "," .. d[2]] = d[3] end
+  T.eq(kinds["0,0"], "hill", "a hill on whole mountain")
+  T.eq(kinds["4,0"], "tree", "a tree on open land here and there")
+  T.eq(kinds["1,0"], nil, "not everywhere")
+  T.eq(kinds["9,0"], "whirl", "a whirlpool by the Whirl Islands")
+  local lone = { { 1, 1, 1 }, { 1, 4, 1 }, { 1, 1, 1 } }
+  T.eq(MapArt.smooth(lone)[2][2], 1, "a lone sea pixel in the land is smoothed away")
 end
 
 -- ---------------------------------------------------------- the cursor

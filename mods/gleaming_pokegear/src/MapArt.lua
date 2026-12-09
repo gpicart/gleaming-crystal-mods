@@ -6,10 +6,12 @@
 --     mountains, the mountains tan, the sea lilac with fine diagonal lines;
 --     the coasts smoothed (Crystal's are steps of whole tiles);
 --   * the roads thick and white with a dark edge, joining the squares
---     Crystal draws as road, town or place; the sea routes dotted;
---   * each town a rounded pink node, each place an icon of its kind: a
---     cave's arch, a tree for a forest, a blue node for a lake, a green
---     node for the rest.
+--     Crystal draws as road, town or place; the sea routes blue;
+--   * each town a rounded pink and red node, each place an icon of its
+--     kind: a cave's arch, a tree for a forest, a blue node for a lake, a
+--     big snowy peak for Mt. Silver, a green node for the rest;
+--   * decoration of our own: hills on the mountains, trees on open land
+--     and round the forests, whirlpools round the Whirl Islands.
 --
 -- Pure Lua: MapArt.pixels answers the 144 x 112 picture as rows of colour
 -- indices (MapArt.COLOURS), which src/Map.lua puts in an image once per
@@ -29,7 +31,7 @@ MapArt.COLOURS = {
   { 160, 168, 248 },  -- 5 sea's lines
   { 248, 248, 248 },  -- 6 road
   { 24, 24, 32 },     -- 7 ink
-  { 240, 120, 136 },  -- 8 town
+  { 248, 152, 168 },  -- 8 town
   { 255, 192, 200 },  -- 9 town's shine
   { 72, 176, 72 },    -- 10 place
   { 152, 224, 128 },  -- 11 place's shine
@@ -39,10 +41,18 @@ MapArt.COLOURS = {
   { 224, 176, 104 },  -- 15 cave's shine
   { 40, 136, 56 },    -- 16 tree
   { 104, 208, 96 },   -- 17 tree's shine
-  { 56, 56, 160 },    -- 18 sea route's dots
+  { 56, 56, 160 },    -- 18 (unused)
+  { 176, 112, 48 },   -- 19 hill
+  { 232, 192, 128 },  -- 20 hill's shine
+  { 232, 240, 255 },  -- 21 whirlpool
+  { 128, 128, 140 },  -- 22 peak's shade
+  { 192, 192, 204 },  -- 23 peak
+  { 216, 64, 72 },    -- 24 town's lower half
+  { 40, 128, 48 },    -- 25 place's lower half
+  { 64, 80, 200 },    -- 26 lake's lower half
 }
 local LAND, RIM, MOUNTAIN, SEA, SEA_LINE, ROAD, INK = 1, 2, 3, 4, 5, 6, 7
-local DOTS = 18
+local SEA_ROAD = 12
 
 -- Crystal's TownMapGFX tiles.
 MapArt.DRAWN = { [0x0a] = true, [0x0c] = true, [0x0d] = true, [0x0e] = true, [0x0f] = true, [0x1a] = true }
@@ -60,16 +70,40 @@ MapArt.CAVES = { UNION_CAVE = true, DARK_CAVE = true, MT_MORTAR = true, ICE_PATH
 MapArt.FORESTS = { ILEX_FOREST = true, NATIONAL_PARK = true }
 MapArt.LAKES = { LAKE_OF_RAGE = true }
 
--- The icons, 8 x 8: k ink, and the kind's colour and shine.
+-- The icons, 8 x 8 (the peak 16 x 16): k ink, f the kind's colour, s its
+-- shine, d its lower half or shade, w white.
 MapArt.ICONS = {
-  node = { "..kkkk..", ".kfssfk.", "kfsffffk", "kffffffk", "kffffffk", "kffffffk", ".kffffk.", "..kkkk.." },
+  node = { "..kkkk..", ".kfssfk.", "kfsffffk", "kffffffk", "kddddddk", "kddddddk", ".kddddk.", "..kkkk.." },
   cave = { "..kkkk..", ".kfssfk.", "kfsffffk", "kffkkffk", "kfkkkkfk", "kfkkkkfk", "kfkkkkfk", "kkkkkkkk" },
   tree = { "...kk...", "..ksfk..", ".ksfffk.", ".kfffffk", "ksfffffk", "kkkkkkkk", "...kk...", "...kk..." },
+  hill = { "........", "...kk...", "..ksfk..", ".ksfffk.", ".kfffdk.", "kffffddk", "kkkkkkkk", "........" },
+  whirl = { "........", "..wwww..", ".w....w.", ".w.ww.w.", ".w.w..w.", ".w.www..", "..w.....", "........" },
+  peak = {
+    ".......kk.......",
+    "......kwwk......",
+    ".....kwwwdk.....",
+    ".....kwwwdk.....",
+    "....kssswddk....",
+    "....ksssfddk....",
+    "...kssfffdddk...",
+    "...ksffffdddk...",
+    "..ksfffffddddk..",
+    "..kfffffkkdddk..",
+    ".kfffffkkkkdddk.",
+    ".kffffkkkkkkddk.",
+    "kffffkkkkkkkkddk",
+    "kfffkkkkkkkkkddk",
+    "kkkkkkkkkkkkkkkk",
+    "................",
+  },
 }
 MapArt.KINDS = {
-  town = { "node", 8, 9 }, place = { "node", 10, 11 }, lake = { "node", 12, 13 },
-  cave = { "cave", 14, 15 }, forest = { "tree", 16, 17 },
+  town = { "node", 8, 9, 24 }, place = { "node", 10, 11, 25 }, lake = { "node", 12, 13, 26 },
+  cave = { "cave", 14, 15 }, forest = { "tree", 16, 17 }, hill = { "hill", 19, 20, 3 },
+  tree = { "tree", 16, 17 }, whirl = { "whirl" }, peak = { "peak", 23, 6, 22 },
 }
+MapArt.PEAKS = { SILVER_CAVE = true }
+MapArt.WHIRLS = { WHIRL_ISLANDS = true }
 
 function MapArt.tile(map, x, y)
   local raw = map and map[(y + MapArt.ROW0) * MapArt.STRIDE + x + MapArt.COL0 + 1] or 0
@@ -219,24 +253,68 @@ function MapArt.roads(px, drawn, joins)
     x, y = tonumber(x) * 8 + 4, tonumber(y) * 8 + 4
     fill(px, x - grow, y - grow, x + grow - 1, y + grow - 1, c)
   end
-  for _, j in ipairs(joins) do if not j.sea then band(j, 4, INK) end end
-  for key, t in pairs(drawn) do if t == MapArt.ROAD then spot(key, 4, INK) end end
+  for _, j in ipairs(joins) do band(j, 4, INK) end
+  for key, t in pairs(drawn) do if t == MapArt.ROAD or MapArt.SEA_ROUTE[t] then spot(key, 4, INK) end end
+  for _, j in ipairs(joins) do if j.sea then band(j, 3, SEA_ROAD) end end
+  for key, t in pairs(drawn) do if MapArt.SEA_ROUTE[t] then spot(key, 3, SEA_ROAD) end end
   for _, j in ipairs(joins) do if not j.sea then band(j, 3, ROAD) end end
   for key, t in pairs(drawn) do if t == MapArt.ROAD then spot(key, 3, ROAD) end end
-  for _, j in ipairs(joins) do
-    if j.sea then
-      local ax, ay, bx, by = j.a[1] * 8 + 4, j.a[2] * 8 + 4, j.b[1] * 8 + 4, j.b[2] * 8 + 4
-      for i = 0, 4, 2 do
-        local x, y = ax + (bx - ax) * i / 4, ay + (by - ay) * i / 4
-        fill(px, x - 1, y - 1, x, y, DOTS)
+end
+
+-- A square all of one class (land, mountain, sea).
+local function whole(cls, x, y, c)
+  for py = y * 8 + 1, y * 8 + 8 do
+    for px = x * 8 + 1, x * 8 + 8 do
+      if cls[py][px] ~= c then return false end
+    end
+  end
+  return true
+end
+
+-- Nothing drawn on a square or its eight neighbours.
+local function clear(drawn, x, y)
+  for dy = -1, 1 do
+    for dx = -1, 1 do
+      if drawn[(x + dx) .. "," .. (y + dy)] then return false end
+    end
+  end
+  return true
+end
+
+-- The decoration, our own: hills on every other square of whole
+-- mountain, a tree here and there on open land, whirlpools round the
+-- Whirl Islands, more trees round a forest.  `whirls` and `forests` the
+-- squares of those places.  Answers { { x, y, kind } } in squares.
+local function near(list, x, y, rx, ry)
+  for _, w in ipairs(list or {}) do
+    if math.abs(w[1] - x) <= rx and math.abs(w[2] - y) <= ry then return true end
+  end
+  return false
+end
+function MapArt.decor(cls, drawn, whirls, forests)
+  local out = {}
+  for y = 0, MapArt.H - 1 do
+    for x = 0, MapArt.W - 1 do
+      if not drawn[x .. "," .. y] then
+        if whole(cls, x, y, MOUNTAIN) and (x + y) % 2 == 0 and clear(drawn, x, y) then
+          out[#out + 1] = { x, y, "hill" }
+        elseif whole(cls, x, y, LAND) and near(forests, x, y, 1, 1) then
+          out[#out + 1] = { x, y, "tree" }
+        elseif whole(cls, x, y, LAND) and clear(drawn, x, y) and (x * 7 + y * 3) % 4 == 0 then
+          out[#out + 1] = { x, y, "tree" }
+        elseif near(whirls, x, y, 1, 2) and whole(cls, x, y, SEA) and (x + y) % 2 == 1 then
+          out[#out + 1] = { x, y, "whirl" }
+        end
       end
     end
   end
+  return out
 end
 
 -- The kind of a drawn town or place square, from the landmark on it.
 function MapArt.kind(t, key)
   if t == MapArt.TOWN then return "town" end
+  if MapArt.PEAKS[key] then return "peak" end
   if MapArt.CAVES[key] then return "cave" end
   if MapArt.FORESTS[key] then return "forest" end
   if MapArt.LAKES[key] then return "lake" end
@@ -249,7 +327,8 @@ function MapArt.icon(px, x, y, kind)
   for j, row in ipairs(rows) do
     for i = 1, #row do
       local ch = row:sub(i, i)
-      local c = (ch == "k" and INK) or (ch == "f" and k[2]) or (ch == "s" and k[3]) or nil
+      local c = (ch == "k" and INK) or (ch == "f" and k[2]) or (ch == "s" and k[3]) or (ch == "d" and k[4])
+        or (ch == "w" and 21) or nil
       if c then fill(px, x + i - 1, y + j - 1, x + i - 1, y + j - 1, c) end
     end
   end
@@ -258,14 +337,31 @@ end
 -- The whole picture.  `keyAt(x, y)` the landmark key on a square (nil:
 -- none).
 function MapArt.pixels(map, shade, palMap, keyAt)
-  local px = MapArt.paint(MapArt.smooth(MapArt.classes(map, shade, palMap)))
+  local cls = MapArt.smooth(MapArt.classes(map, shade, palMap))
+  local px = MapArt.paint(cls)
   local drawn = MapArt.drawn(map)
-  MapArt.roads(px, drawn, MapArt.joins(drawn))
+  local places, whirls, forests = {}, {}, {}
   for key, t in pairs(drawn) do
+    local x, y = key:match("(%d+),(%d+)")
+    x, y = tonumber(x), tonumber(y)
+    local k = keyAt and keyAt(x, y)
     if t ~= MapArt.ROAD and not MapArt.SEA_ROUTE[t] then
-      local x, y = key:match("(%d+),(%d+)")
-      x, y = tonumber(x), tonumber(y)
-      MapArt.icon(px, x * 8, y * 8, MapArt.kind(t, keyAt and keyAt(x, y)))
+      places[#places + 1] = { x, y, MapArt.kind(t, k) }
+      if MapArt.WHIRLS[k] then whirls[#whirls + 1] = { x, y } end
+    end
+    -- A forest drawn as road (Ilex Forest) has its trees too.
+    if MapArt.FORESTS[k] then forests[#forests + 1] = { x, y } end
+  end
+  for _, d in ipairs(MapArt.decor(cls, drawn, whirls, forests)) do MapArt.icon(px, d[1] * 8, d[2] * 8, d[3]) end
+  MapArt.roads(px, drawn, MapArt.joins(drawn))
+  -- Places in a fixed order, so the big peak is drawn the same way each
+  -- time.
+  table.sort(places, function(a, b) return a[2] * 100 + a[1] < b[2] * 100 + b[1] end)
+  for _, p in ipairs(places) do
+    if p[3] == "peak" then
+      MapArt.icon(px, p[1] * 8 - 4, p[2] * 8 - 8, "peak")
+    else
+      MapArt.icon(px, p[1] * 8, p[2] * 8, p[3])
     end
   end
   return px
