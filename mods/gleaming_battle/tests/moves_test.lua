@@ -279,20 +279,22 @@ do
 end
 
 do
-  -- The flat screen's two-line tab.
+  -- The flat screen's card: the tab's line as a band across its top.
   local mark = { rows = { "####" }, inks = {} }
-  local list = Moves.list(kit, { { name = "EMBER", type = "FIRE", pp = 1, maxPp = 25 } }, 1, nil,
-    { type = "FIRE", category = "special", mark = mark, power = 40, accuracy = 100 }, 5, 98, true)
-  local tab = find(list, function(d) return d.tab end)
-  T.eq(tab.y, 98 - Moves.COMPACT_LIFT, "the two-line tab rides higher")
-  T.eq(tab.h, Moves.COMPACT_H, "and is two lines tall")
-  T.check(tab.x + tab.w <= 72, "left of the player's HUD (column 9): " .. (tab.x + tab.w))
-  T.eq(find(list, function(d) return d.pill end).y, tab.y + 2, "the type on the first line")
-  T.eq(find(list, function(d) return d.power end).y, tab.y + 14, "power on the second")
-  T.eq(find(list, function(d) return d.accuracy end).y, tab.y + 14, "accuracy beside it")
+  local list = Moves.list(kit, { { name = "Ember", type = "FIRE", pp = 1, maxPp = 25 } }, 1, nil,
+    { type = "FIRE", category = "special", mark = mark, power = 40, accuracy = 100 }, 5, 88, true)
+  local card = find(list, function(d) return d.card end)
+  T.eq(card.h, Moves.compactHeight(4), "the card holds the band and four 9 px rows")
+  T.check(list[1] == card, "the card first, the band on it")
+  local band = find(list, function(d) return d.tab end)
+  T.eq(band.x .. "," .. band.y .. "," .. band.w, "5,88,150", "the band across the card's top")
+  local pill = find(list, function(d) return d.pill end)
+  T.eq(pill.y, 90, "the type on the band")
+  T.eq(find(list, function(d) return d.power end).y, 92, "power on the band")
+  T.eq(find(list, function(d) return d.row end).y, 88 + Moves.HEAD_H + 2, "the rows under the band")
   local Flat = require("mods.gleaming_battle.src.Flat")
   local x, y = Flat.at(0)
-  T.eq(x .. "," .. y, "5,98", "the card at the bottom of the 160x144 screen")
+  T.eq(x .. "," .. y, "5," .. (142 - Moves.compactHeight(4)), "the card at the bottom of the 160x144 screen")
   T.eq(Flat.at(4), 5 + 32, "and at the right of a wider bottom")
   local flat = screen()
   flat.bgMode = function() return "classic" end

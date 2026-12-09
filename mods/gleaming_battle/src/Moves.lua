@@ -51,8 +51,7 @@ end
 -- accuracy (nil: never misses), disabled, label (Gleaming Comforts'
 -- multiplier, "×2", or nil) }.  Returns the list and the
 -- tab's width.
-function Moves.tab(kit, info, x, y, compact)
-  if compact then return Moves.compactTab(kit, info, x, y) end
+function Moves.tab(kit, info, x, y)
   local out = {}
   local C = kit.Palette.COL
   local SmallFont = kit.SmallFont
@@ -94,88 +93,65 @@ function Moves.tab(kit, info, x, y, compact)
   return out, w
 end
 
--- The flat screen's tab: two lines, so it stays left of the player's HUD,
--- over the player's back picture as Crystal's TYPE/ box does.  The mark
--- and the type on the first, power and accuracy on the second.
-Moves.COMPACT_H = 25
-Moves.COMPACT_LIFT = 21
-function Moves.compactTab(kit, info, x, y)
-  local out = {}
-  local C = kit.Palette.COL
-  local SmallFont = kit.SmallFont
-  local parts = {}
-  local px = x + 4
-  if info.mark then
-    parts[#parts + 1] = { glyph = info.mark.rows, x = px, y = y + 3, inks = info.mark.inks,
-      category = info.category }
-    px = px + #info.mark.rows[1] + 3
-  end
-  local w
-  if info.disabled then
-    parts[#parts + 1] = { small = "Disabled!", x = x + 4, y = y + 13, colour = C.white, disabled = true }
-    w = math.max(px, x + 4 + SmallFont.width("Disabled!")) + 4 - x
-  else
-    local pill = {}
-    local pw = kit.Draw.typePill(pill, info.type, px, y + 2)
-    for _, d in ipairs(pill) do d.typePill = info.type; parts[#parts + 1] = d end
-    local qx = x + 4
-    local function pair(label, value, key)
-      parts[#parts + 1] = { small = label, x = qx, y = y + 14, colour = Moves.TAB_LABEL }
-      qx = qx + SmallFont.width(label) + 2
-      local e = { small = value, x = qx, y = y + 14, colour = C.white }
-      e[key] = value
-      parts[#parts + 1] = e
-      qx = qx + SmallFont.width(value)
-    end
-    pair("Pow", Moves.power(info.power), "power")
-    qx = qx + 4
-    pair("Acc", Moves.accuracy(info.accuracy), "accuracy")
-    -- No multiplier here: it would reach the player's HUD; the rows' marks
-    -- say it.
-    w = math.max(px + pw, qx) + 4 - x
-  end
-  out[#out + 1] = { rect = C.outline, x = x, y = y, w = w, h = Moves.COMPACT_H, r = Moves.RADIUS, tab = true }
-  for _, d in ipairs(parts) do out[#out + 1] = d end
-  return out, w
-end
-
 -- `rows` = { { name, type, pp, maxPp, grey, mark ("up", "down", "none" or
 -- nil: Gleaming Comforts' EFFECTIVENESS) } } in order; `picked` the
 -- cursor's row, `swap` the row held for a swap; `info` the tab's (nil: no
 -- tab).  (x, y) is the card's top left; the tab rides TAB_LIFT over it, or
--- COMPACT_LIFT for the flat screen's two-line tab (`compact`).
+-- with `compact` is a band across its top.
+-- The flat screen's card (`compact`): no room over it for a tab (the
+-- player's card is there), so the tab's line is a navy band across the
+-- card's top, and the rows are 9 pixels.
+Moves.HEAD_H = 15
+Moves.COMPACT_ROW_H = 9
+function Moves.compactHeight(n)
+  return Moves.HEAD_H + 2 + (n or 4) * Moves.COMPACT_ROW_H + 1
+end
+
 function Moves.list(kit, rows, picked, swap, info, x, y, compact)
   local out = {}
   local C = kit.Palette.COL
   local SmallFont = kit.SmallFont
-  -- The tab first: the card covers its rounded bottom.
-  if info then
-    local tab = Moves.tab(kit, info, x + 4, y - (compact and Moves.COMPACT_LIFT or Moves.TAB_LIFT), compact)
-    for _, d in ipairs(tab) do out[#out + 1] = d end
+  local rowH, top = Moves.ROW_H, y + 2
+  if compact then
+    rowH, top = Moves.COMPACT_ROW_H, y + Moves.HEAD_H + 2
+    kit.Draw.card(out, x, y, Moves.W, Moves.compactHeight(4))
+    out[#out + 1] = { rect = C.outline, x = x, y = y, w = Moves.W, h = Moves.HEAD_H, r = Moves.RADIUS, tab = true }
+    out[#out + 1] = { rect = C.outline, x = x, y = y + Moves.HEAD_H - 5, w = Moves.W, h = 5 }
+    if info then
+      local tab = Moves.tab(kit, info, x, y)
+      for k = 2, #tab do out[#out + 1] = tab[k] end
+    end
+  else
+    -- The tab first: the card covers its rounded bottom.
+    if info then
+      local tab = Moves.tab(kit, info, x + 4, y - Moves.TAB_LIFT)
+      for _, d in ipairs(tab) do out[#out + 1] = d end
+    end
+    kit.Draw.card(out, x, y, Moves.W, Moves.H)
   end
-  kit.Draw.card(out, x, y, Moves.W, Moves.H)
   for i, row in ipairs(rows) do
-    local ry = y + 2 + (i - 1) * Moves.ROW_H
+    local ry = top + (i - 1) * rowH
+    local o = rowH - 9
     local paper = C.paper
     if i == picked then
       paper = C.picked
-      out[#out + 1] = { rect = paper, x = x + 1, y = ry, w = Moves.W - 2, h = Moves.ROW_H, row = i }
+      out[#out + 1] = { rect = paper, x = x + 1, y = ry, w = Moves.W - 2, h = rowH, row = i }
     end
-    out[#out + 1] = { rect = kit.Palette.type(row.type), x = x + 3, y = ry + 1, w = 3, h = 8, stripe = i }
+    out[#out + 1] = { rect = kit.Palette.type(row.type), x = x + 3, y = ry + o, w = 3, h = 8, stripe = i }
     if i == picked then
-      out[#out + 1] = { glyph = Moves.CURSOR, x = x + 8, y = ry + 1, colour = C.ink, cursor = i }
+      out[#out + 1] = { glyph = Moves.CURSOR, x = x + 8, y = ry + o, colour = C.ink, cursor = i }
     elseif i == swap then
-      out[#out + 1] = { glyph = Moves.HOLLOW, x = x + 8, y = ry + 1, colour = C.ink, held = i }
+      out[#out + 1] = { glyph = Moves.HOLLOW, x = x + 8, y = ry + o, colour = C.ink, held = i }
     end
-    out[#out + 1] = { call = "text", text = tostring(row.name or "?"), x = x + 15, y = ry + 1, paper = paper,
+    out[#out + 1] = { call = "text", text = tostring(row.name or "?"), x = x + 15, y = ry + o, paper = paper,
       ink = row.grey and C.grey or C.ink, grey = row.grey or nil }
     local pp = ("%d/%d"):format(math.floor(row.pp or 0), math.floor(row.maxPp or 0))
     local ppx = x + Moves.W - 5 - SmallFont.width(pp)
-    out[#out + 1] = { small = pp, x = ppx, y = ry + 2,
+    out[#out + 1] = { small = pp, x = ppx, y = ry + o + 1,
       colour = (i == picked and not row.grey) and C.ink or C.grey, pp = pp }
     local glyph = row.mark and Moves.MARKS[row.mark]
     if glyph then
-      out[#out + 1] = { glyph = glyph, x = ppx - 6, y = ry + 2 + math.floor((5 - #glyph) / 2),
+      out[#out + 1] = { glyph = glyph, x = ppx - 6, y = ry + o + 1 + math.floor((5 - #glyph) / 2),
         colour = Moves.MARK_COL[row.mark], effect = row.mark }
     end
   end

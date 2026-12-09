@@ -4,13 +4,13 @@
 -- PR 1: the two cards (the enemy's and the player's) in the 3D battle of
 -- Gmarc's Gen 2 Voxel Mod, in place of that mod's HP boxes
 -- (src/Hud3d.lua).  BATTLE HUD GLEAMING (the default) or CRYSTAL, on the
--- mod's own page under START > MODS.  The flat screen keeps Crystal's HUD,
--- and with no voxel mod only the move box (PR 2) is this mod's.
+-- mod's own page under START > MODS.
 --
 -- PR 2: the move box as a card with a tab (the picked move's type, power,
 -- accuracy and, with gleaming_split, its category; src/Moves.lua) and the
 -- weather square (src/Weather.lua), in the same 3D battle; the move box
--- also on the flat screen (src/Flat.lua), where the HP boxes stay Crystal's.
+-- also on the flat screen (src/Flat.lua), and (gpicart, 2026-12-09) the HP
+-- cards there too; Gleaming Comforts' STAT TAGS as pills by the cards.
 --
 -- Needs gleaming_ui: the cards are drawn with its kit (the card, the small
 -- font, the HP bar, the badges, the palette).
@@ -41,6 +41,10 @@ return function(mod)
   -- Comforts leave their marks out of Crystal's box then, since the card
   -- shows them.
   exports.drawsMoveBox = function(state) return Hud3d.drawsMoveBox(state, on) end
+  -- Whether this mod draws `state`'s HP boxes as cards now (3D or flat):
+  -- Gleaming Comforts then leaves its STAT TAGS to the cards' pills.
+  exports.drawsHud = function(state) return Hud3d.drawsHud(state, on) end
+  exports.hudDrawn = function() return Flat.hudDrawn or 0 end
 
   -- gleaming_split and Gleaming Comforts (both optional): the category on
   -- the move box's tab, the EFFECTIVENESS marks on its rows.
@@ -63,6 +67,7 @@ return function(mod)
       return
     end
     exports.flatInstalled = Flat.install(kit, on, log, others, Hud3d.context)
+    Flat.installHud(kit, on, log, others, Hud3d.context)
     local voxel = mod.find and mod.find(Hud3d.VOXEL_ID)
     if not voxel then
       log("no voxel mod: the 3D battle's cards stay off")

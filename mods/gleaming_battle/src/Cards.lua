@@ -40,6 +40,8 @@ Cards.BOTTOM_H = 48
 Cards.CAPTURE_X, Cards.CAPTURE_Y = 8, 12
 -- How far the weather square tucks under the foe's card.
 Cards.WEATHER_TUCK = 3
+-- A stat tag's pill (gleaming_ui's Draw.PILL_H).
+Cards.TAG_H = 11
 
 local STAR = { "...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", "##...##" }
 local BALL = { ".#####.", "#rrrrr#", "#rrrrr#", "#######", "#wwwww#", "#wwwww#", ".#####." }
@@ -150,6 +152,36 @@ function Cards.balls(kit, side, x, y)
   return out
 end
 
+-- Runs `fn` with the cards `w` wide (the flat screen's are narrower, to
+-- keep off the Pokemon's pictures) and answers what it answers.
+function Cards.withWidth(w, fn, ...)
+  local was = Cards.W
+  Cards.W = w
+  local ok, a = pcall(fn, ...)
+  Cards.W = was
+  if not ok then error(a, 0) end
+  return a
+end
+
+-- Gleaming Comforts' STAT TAGS as pills in a row from (x, y): `tags` =
+-- { { label = "ATK", stage = 2 } } (its StatTags.list).  "Atk+2" on green
+-- for a rise, "Spd-1" on red for a fall.
+function Cards.tags(kit, tags, x, y)
+  local out = {}
+  local C = kit.Palette.COL
+  for _, tag in ipairs(tags or {}) do
+    local stage = tonumber(tag.stage) or 0
+    if stage ~= 0 then
+      local label = tostring(tag.label or "?")
+      label = label:sub(1, 1) .. label:sub(2):lower() .. (stage > 0 and "+" or "-") .. tostring(math.abs(stage))
+      local w = kit.Draw.pill(out, label, x, y, stage > 0 and C.green or C.red)
+      out[#out].tag = label
+      x = x + w + 2
+    end
+  end
+  return out
+end
+
 -- Where the cards go in the voxel mod's HUD frame, `w` x `h` GB pixels
 -- (its layout's rectangle, which already keeps a margin over and under):
 -- the enemy's at the top left, its badge with room above it; the player's
@@ -165,6 +197,12 @@ function Cards.layout(w, h)
     player = { x = w - m - Cards.W, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H },
     playerMoves = { x = w - m - Cards.W, y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.PLAYER_H },
     moves = { x = w - m - Moves.W, y = movesY },
+    -- The stat tags: under the enemy's card, over the player's.
+    enemyTags = { x = m + 4, y = Cards.BADGE_RISE + Cards.ENEMY_H + 3 },
+    playerTags = { x = w - m - Cards.W + 4,
+      y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H - Cards.TAG_H - 3 },
+    playerMovesTags = { x = w - m - Cards.W + 4,
+      y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.PLAYER_H - Cards.TAG_H - 3 },
     -- gpicart (2026-12-09): a square on the foe's card's right side, beside
     -- its status, off the top middle (drawn under the card, which covers
     -- its left edge).

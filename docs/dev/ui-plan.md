@@ -83,10 +83,10 @@ to choose how.
 
 ## Decisions taken
 
-1. **Battle cards in 3D.** As in Gleaming: the cards replace the HUD of
-   the 3D battle (Gmarc's Voxel Gen 2 mod, the recommended way to play)
-   and the flat screen keeps Crystal's HUD. `gleaming_battle` does nothing
-   without the voxel mod, and its README says so.
+1. **Battle cards in 3D and 2D.** The cards replace the HUD of the 3D
+   battle (Gmarc's Voxel Gen 2 mod, the recommended way to play). Changed
+   by gpicart on 2026-12-09: the flat screen has the cards and the move box
+   too.
 2. **Item icons.** Crystal has no item icons and Polished's cannot be
    shipped: a few drawings of our own, one per kind of item (ball,
    medicine, berry, machine, key item, mail and so on).

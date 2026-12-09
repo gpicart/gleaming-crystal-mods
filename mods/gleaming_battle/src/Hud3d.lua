@@ -84,6 +84,21 @@ function Hud3d.list(kit, state, side, x, y)
   return nil
 end
 
+-- Gleaming Comforts' STAT TAGS for `side` while its card is up, as pills
+-- from (x, y), or nil (that mod or its option off, no change).
+function Hud3d.tagList(kit, state, side, comforts, x, y)
+  if not (comforts and comforts.statTagsOn and comforts.StatTags) then return nil end
+  if not comforts.statTagsOn() then return nil end
+  if state.captureScreen or state.tutorial or not state:statusHUDVisible() then return nil end
+  local shown
+  if side == "enemy" then shown = state.showEnemyHud else shown = state.showPlayerHud end
+  if not shown or state:hudCleared(side) then return nil end
+  local stages = state.battle and state.battle.stages and state.battle.stages[side]
+  local ok, tags = pcall(comforts.StatTags.list, stages, 4)
+  if not ok or type(tags) ~= "table" or #tags == 0 then return nil end
+  return Cards.tags(kit, tags, x, y)
+end
+
 -- ------------------------------------------------------------ the move box
 
 -- Whether the move box is open on `state`, as the battle draws it (the
@@ -222,6 +237,10 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, others)
     local list = Hud3d.list(kit, state, side, cx, cy)
     if list then layers[side] = layer(side, list) end
   end
+  for _, side in ipairs({ "enemy", "player" }) do
+    local list = Hud3d.tagList(kit, state, side, others.comforts, cx, cy)
+    if list then layers[side .. "Tags"] = layer(side .. "Tags", list) end
+  end
   if open then
     local rows, info = Hud3d.moves(state, others.split, others.comforts)
     layers.moves = layer("moves", Moves.list(kit, rows, state.moveIndex, state.moveSwapIndex, info, cx,
@@ -246,6 +265,8 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, others)
   put(layers.moves, L.moves, Moves.TAB_LIFT)
   put(layers.enemy, L.enemy)
   put(layers.player, layers.moves and L.playerMoves or L.player)
+  put(layers.enemyTags, L.enemyTags)
+  put(layers.playerTags, layers.moves and L.playerMovesTags or L.playerTags)
   G.pop()
 end
 
@@ -265,6 +286,16 @@ function Hud3d.draw(kit, modDraw, state, e, shot, w, h, capture, others)
   if not ok then error(r, 0) end
   if type(r) == "table" then Hud3d.drawCards(kit, state, e, r, capture, open, others) end
   return r
+end
+
+-- Whether this mod draws `state`'s HP boxes as cards now: BATTLE HUD
+-- GLEAMING, and the 3D cards or the flat screen's in place with no error.
+function Hud3d.drawsHud(state, on)
+  if not (on and on()) then return false end
+  local ok, mode = pcall(function() return state:bgMode() end)
+  if ok and mode == "voxel" then return Hud3d.installed == true and not Hud3d.failed end
+  local Flat = require(here .. "Flat")
+  return Flat.hudInstalled == true and not Flat.hudFailed
 end
 
 -- Whether this mod draws `state`'s move box now: BATTLE HUD GLEAMING, and
