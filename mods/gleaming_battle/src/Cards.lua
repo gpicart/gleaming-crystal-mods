@@ -38,6 +38,8 @@ Cards.BOTTOM_H = 48
 -- Where a card is drawn on its own canvas: room for the badge over its top
 -- and the shadow under it.
 Cards.CAPTURE_X, Cards.CAPTURE_Y = 8, 12
+-- How far the weather square tucks under the foe's card.
+Cards.WEATHER_TUCK = 3
 
 local STAR = { "...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", "##...##" }
 local BALL = { ".#####.", "#rrrrr#", "#rrrrr#", "#######", "#wwwww#", "#wwwww#", ".#####." }
@@ -163,8 +165,9 @@ function Cards.layout(w, h)
     player = { x = w - m - Cards.W, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H },
     playerMoves = { x = w - m - Cards.W, y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.PLAYER_H },
     moves = { x = w - m - Moves.W, y = movesY },
-    -- gpicart (2026-12-09): a square under the foe's level, off its picture.
-    weather = { x = m + 4, y = Cards.BADGE_RISE + Cards.ENEMY_H + 4 },
+    -- gpicart (2026-12-09): a square under the foe's level, off its picture,
+    -- hanging from the card (drawn under it: the card covers its top).
+    weather = { x = m + 4, y = Cards.BADGE_RISE + Cards.ENEMY_H - Cards.WEATHER_TUCK },
   }
 end
 
