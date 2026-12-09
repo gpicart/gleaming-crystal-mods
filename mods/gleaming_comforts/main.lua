@@ -508,6 +508,13 @@ return function(mod)
 
   -- Drawn in the pack's and the party list's draw steps (src/MenuMarks.lua).
   MenuMarks.install(Patch, on)
+  -- With Gleaming Party, CAN EVOLVE goes on its rows, in gleaming_ui's look.
+  mod.events:on("game.ready", function()
+    local party = mod.find and mod.find("gleaming_party")
+    local ui = mod.find and mod.find("gleaming_ui")
+    local kit = ui and ui.exports
+    if party and kit and kit.Draw then MenuMarks.useParty(party.exports, kit.Draw.list, on) end
+  end)
 
   -- ---------------------------------------------------------- UNLIMITED TMS
 
