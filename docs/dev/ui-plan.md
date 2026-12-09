@@ -5,7 +5,9 @@ Crystal on gen1recomp, as five mods: one base and four areas of the game.
 
 Status: gleaming_ui done (PR 1 the base: the kit, FRAME, every box as a
 card; PR 2 the speaker's tab, the YES/NO highlight; PR 3 closing);
-gleaming_battle PR 1 (the two cards in the 3D battle, BATTLE HUD) in;
+gleaming_battle done (PR 1 the two cards, BATTLE HUD; PR 2 the move box
+and the weather; PR 3 INFO and the coloured buttons; PR 4 the level-up
+card, closing);
 gleaming_menus done (PR 1 START as a phone, START MENU; PR 2 the bag as
 cards, BAG; PR 3 the bag's grid, CATCH RATE tags; PR 4 the marts, MART;
 PR 5 OPTIONS with every mod's rows; PR 6 saving and the title menu, FILE
