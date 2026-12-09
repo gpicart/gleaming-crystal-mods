@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_rockets",
+  "title": "Gleaming Rockets",
+  "author": "gpicart",
+  "summary": "Team Rocket comes back to Pokemon Crystal: once the Radio Tower is free, a squad holds one place for three days, then another, until you drive them out.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "events", "team-rocket", "trainers"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "gleaming_daily",
+  "name": "Gleaming Daily",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": [
+    "crystal"
+  ],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": [
+    "gleaming_clock"
+  ],
+  "conflicts": [],
+  "permissions": [
+    "engine_internals"
+  ],
+  "description": "Things that change every day in Pokemon Crystal, decided by the day and your trainer ID: an outbreak, the weather, an alpha Pokemon, a wandering trainer, the Champion's challenger, missions, an Underground market and a daily gift, each with its own ON/OFF option. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

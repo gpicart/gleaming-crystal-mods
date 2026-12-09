@@ -81,6 +81,19 @@ Apps.APPS = {
   } },
 }
 
+-- Another mod's app (exports.addApp in main.lua): `def` = { id, name,
+-- colour, rows (sixteen of sixteen, '#' white) }.  Answers false for an id
+-- already taken.
+function Apps.add(def)
+  if type(def) ~= "table" or type(def.id) ~= "string" or Apps.APPS[def.id] or Apps.NAMES[def.id] then
+    return false
+  end
+  Apps.APPS[def.id] = { colour = def.colour, rows = def.rows }
+  Apps.NAMES[def.id] = def.name
+  Apps.ORDER[#Apps.ORDER + 1] = def.id
+  return true
+end
+
 -- Pixels.
 Apps.DOCK_SIZE, Apps.BAR_SIZE = 20, 16
 Apps.BAR_H = 16

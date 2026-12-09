@@ -11,8 +11,8 @@
   "games": ["crystal"],
   "priority": 100,
   "dependencies": [],
-  "optional_dependencies": ["gleaming_scaling"],
+  "optional_dependencies": ["gleaming_scaling", "gleaming_clock", "gleaming_agenda"],
   "conflicts": [],
   "permissions": [],
-  "description": "Rematches in Pokemon Crystal: a trainer you have beaten asks \"Battle again?\" when you talk to them, and fights you with the same team (raised to your level with Gleaming Scaling). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Rematches in Pokemon Crystal: a trainer you have beaten asks \"Battle again?\" when you talk to them, and fights you with the same team (raised to your level with Gleaming Scaling). After Red, the sixteen gym leaders fight again once a day with new teams. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

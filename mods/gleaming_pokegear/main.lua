@@ -70,6 +70,17 @@ return function(mod)
   exports.Map = function() return Gear.Map end
   exports.radioDrawn = function() return Gear.Radio.drawn or 0 end
   exports.failed = function() return Gear.failed end
+  -- Another mod's app on the dock (Gleaming Agenda's): `def` = { id, name,
+  -- colour = { r, g, b }, rows (sixteen of sixteen, '#' white),
+  -- update(gear, input), draw(gear, ctx) }.  The mod adds its card to the
+  -- engine's gear (Pokegear.visibleCards) itself; here it gets a button on
+  -- the dock and the bar, right from the radio, and B back home.  `draw`
+  -- draws all but the bar's left 64 pixels; ctx.text(entry) prints game-font
+  -- text for a draw list.  Answers true once added.
+  exports.addApp = function(def) return Gear.addApp(def) end
+  -- Whether the apps are drawn by this mod now (POKEGEAR GLEAMING, drawing
+  -- not failed): when false, the other mod draws its card on Crystal's.
+  exports.appsOn = function() return exports.installed and on() and not Gear.failed end
   -- The map's own drawing for another mod (Gleaming Dex's Area): the
   -- region's 144 x 112 picture, drawn at (8, 24) over Crystal's tilemap
   -- (columns 1-18, rows 3-16), or nil with MAP CRYSTAL or before install.
