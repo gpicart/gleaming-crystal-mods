@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's look for the original Pokemon Crystal, the base. Four more mods are planned on top of it (the battle, the menus, the party and the Pokegear), each needing this one.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_ui, 3 pull requests; this is the first).
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_ui, 3 pull requests; this is the second).
 
 ## What it changes
 
@@ -14,6 +14,8 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_ui, 3 pul
 - A screen that tints its boxes keeps its colour: a box over the Pokegear stays on the Pokegear's cream paper. With the OPTION screen's grey colour modes the card takes the screen's own shades.
 - With CRYSTAL the boxes are Crystal's, in whichever frame the OPTION screen's FRAME picked. The change shows at once, with no restart.
 - The battle's HP boxes are not framed boxes and do not change here.
+- With GLEAMING the picked answer of a YES/NO box sits on a soft yellow highlight, under Crystal's cursor.
+- **SPEAKER TAB** (on by default): who speaks shows on a small dark tab over the dialogue box's top edge. About 290 of Crystal's lines start with a name and a colon ("ELM: ", "BUENA: ", your own name): the name moves to the tab and leaves the line, page by page, so a page where no one is named has no tab. A trainer who talks to you shows their class and name (YOUNGSTER MIKEY). Everyone else, Crystal never names, so they get no tab. Off, the names stay in the text as in Crystal. The tab shows with either FRAME.
 
 ## For other mods
 
@@ -35,6 +37,8 @@ The other Gleaming UI mods draw with the pieces this mod exports, and so do the 
 - `kit.Card`: the card (`drawPixels(x, y, w, h, colours)`, `drawTiles(tx, ty, tw, th, colours)`).
 - `kit.Draw`: the draw list and its pieces: `card`, `pill`, `typePill`, `badge`, `hpBar`, `bar` (the dark top bar), `button`, `fit`, `gender`, `statusKey`, and `list` to draw it.
 - `kit.frameOn()`: whether FRAME is GLEAMING now.
+- `kit.tabOn()`: whether SPEAKER TAB is on now.
+- `kit.Speaker.as(name, fn, ...)`: runs `fn(...)` with the tab armed with `name` for the dialogue box it opens, for a mod's own lines (a line that starts with "NAME: " needs nothing).
 - `kit.KIT`: the kit's version, 1.
 
 ## Installing
@@ -44,7 +48,7 @@ From gen1recomp's mod manager, or download `gleaming_ui-<version>.zip` from the 
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
-- It changes how the engine's `Font.drawBox`, `Chrome.paletteBox` and the dialogue box's drawing work (permission `engine_internals`: no hook reaches them). Another mod that redraws the boxes the same way: use one or the other.
+- It changes how the engine's `Font.drawBox`, `Chrome.paletteBox`, the dialogue box (`TextBox.new` and its drawing) and the YES/NO box's drawing work (permission `engine_internals`: no hook reaches them); the trainers' tab rides the public `script.command` hook. Another mod that redraws the boxes the same way: use one or the other.
 - Every other mod of this repository works beside it. Gleaming Comforts' marks are drawn in Crystal's font, as before.
 
 ## License
