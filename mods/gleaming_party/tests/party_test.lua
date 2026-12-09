@@ -222,4 +222,11 @@ do
   Screen.draw = draw
 end
 
+do
+
+  local rows = Screen.mixedItems({ { id = "STATS", label = "STATS" }, { id = "CUT", label = "CUT", fieldMove = true } })
+  T.eq(rows[1].label .. "/" .. rows[2].label .. "/" .. tostring(rows[2].fieldMove), "Stats/Cut/true",
+    "the submenu in mixed case")
+end
+
 T.finish("gleaming_party")

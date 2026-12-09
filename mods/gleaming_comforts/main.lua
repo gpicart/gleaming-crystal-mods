@@ -514,6 +514,9 @@ return function(mod)
     local ui = mod.find and mod.find("gleaming_ui")
     local kit = ui and ui.exports
     if party and kit and kit.Draw then MenuMarks.useParty(party.exports, kit.Draw.list, on) end
+    -- With Gleaming Menus, CATCH RATE is a tag on the bag's cards and cells.
+    local menus = mod.find and mod.find("gleaming_menus")
+    if menus then MenuMarks.useBag(menus.exports, on) end
   end)
 
   -- ---------------------------------------------------------- UNLIMITED TMS

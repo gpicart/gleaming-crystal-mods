@@ -1,11 +1,14 @@
--- Gleaming Party PR 2 in the real game: the summary's Info and Stats.
+-- Gleaming Party PRs 2 and 3 in the real game: the summary's Info, Stats
+-- and Moves.
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_party/tests/drivers/summary.lua
 --
 -- Opens the summary on a party (a caught Quilava with an item, a poisoned
 -- Pikachu, a shiny Gyarados, an Egg) and checks: the screen is drawn by this
--- mod on Info and Stats, right goes Info, Stats, Moves (Crystal's green
--- page, drawn by the engine) and round; down goes to the next Pokemon; the
+-- mod on every page, right goes Info, Stats, Moves and round; on Moves A
+-- opens the cursor, A twice swaps two moves, B leaves the cursor; the party
+-- menu's MOVE screen opens on the cursor; with gleaming_split each move has
+-- its category; down goes to the next Pokemon; the
 -- egg's page; with Gleaming EVs the EVs and their total, without it the
 -- stat experience; SUMMARY CRYSTAL gives Crystal's pages and order back.
 -- Shots in SHOT_DIR (summary-<n>-<what>.png).
@@ -90,7 +93,36 @@ return function(game)
   U.tap(game, "right")
   U.wait(10)
   ok(menu.page == 2, "right: Moves (%d)", menu.page)
-  ok(shoot("moves") == 0, "Moves is still Crystal's")
+  ok(shoot("moves") > 0, "Moves is drawn by this mod")
+  view = exports.summaryLast()
+  local first = view.moves and view.moves[1]
+  ok(first and first.name and first.type and first.maxPp > 0, "a move's name, type and PP (%s)",
+    tostring(first and first.name))
+  local withSplit = loader.mods.gleaming_split ~= nil and loader.mods.gleaming_split.state == "loaded"
+  ok((first and first.category ~= nil) == withSplit, "the category only with Gleaming Split (%s)",
+    tostring(first and first.category))
+  U.tap(game, "a")
+  U.wait(10)
+  ok(menu.moveDetail == true and menu.page == 2, "A on Moves: the cursor")
+  U.tap(game, "down")
+  U.wait(10)
+  ok(menu.moveIndex == 2, "down: the second move")
+  shoot("moves-cursor")
+  local second, third = view.moves[2] and view.moves[2].id, view.moves[3] and view.moves[3].id
+  U.tap(game, "a")
+  U.wait(10)
+  ok(menu.swapFrom == 2, "A: the move is picked up")
+  U.tap(game, "down")
+  U.wait(10)
+  shoot("moves-swap")
+  ok(exports.summaryLast().swap == 2, "the held move is outlined")
+  U.tap(game, "a")
+  U.wait(40)
+  local moves = lead.moves or {}
+  ok(moves[2] and moves[3] and moves[2].id == third and moves[3].id == second, "A again: swapped")
+  U.tap(game, "b")
+  U.wait(10)
+  ok(menu.moveDetail == false and menu.page == 2, "B: the cursor goes, still on Moves")
   U.tap(game, "right")
   U.wait(10)
   ok(menu.page == 1, "right: back to Info (%d)", menu.page)
@@ -124,5 +156,13 @@ return function(game)
   setSummary("gleaming")
   game.stack:pop()
   U.wait(10)
+  -- The party menu's MOVE row: the move screen on its own.
+  local screen = Screens.push(game, "Gen2SummaryMenu", { party = save.party, index = 2, moveScreen = true,
+    onClose = function() game.stack:pop() end })
+  U.wait(30)
+  ok(shoot("move-screen") > 0 and exports.summaryLast().picking == true, "MOVE: the Moves page with its cursor")
+  U.tap(game, "b")
+  U.wait(20)
+  ok(game.stack:top() ~= screen, "MOVE: B closes it")
   finish()
 end

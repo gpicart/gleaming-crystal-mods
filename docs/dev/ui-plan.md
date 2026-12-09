@@ -6,13 +6,13 @@ Crystal on gen1recomp, as five mods: one base and four areas of the game.
 Status: gleaming_ui done (PR 1 the base: the kit, FRAME, every box as a
 card; PR 2 the speaker's tab, the YES/NO highlight; PR 3 closing);
 gleaming_battle PR 1 (the two cards in the 3D battle, BATTLE HUD) in;
-gleaming_menus PR 1 (START as a phone, START MENU) and PR 2 (the bag as
-cards, BAG) in;
+gleaming_menus PR 1 (START as a phone, START MENU), PR 2 (the bag as
+cards, BAG) and PR 3 (the bag's grid, CATCH RATE tags) and PR 4 (the marts, MART) in;
 gleaming_pokegear PR 1 (the title bar and the clock home with its dock,
 POKEGEAR), PR 2 (the phone list and a number's card, PHONE BOOK NO
 LIMIT, PHONE OFFERS KEEP) and PR 3 (the map with the free cursor) in;
 gleaming_party PR 1 (the party menu, PARTY MENU) and PR 2 (the summary's
-Info and Stats, SUMMARY) in.
+Info and Stats, SUMMARY) and PR 3 (the summary's Moves) in.
 
 ## What exists today
 

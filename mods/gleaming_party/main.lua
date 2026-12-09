@@ -61,7 +61,11 @@ return function(mod)
       local e = mod.find and mod.find("gleaming_evs")
       return e and e.exports and e.exports.get or nil
     end
-    SummaryScreen.install(Patch, require("src.ui.gen2.SummaryMenu"), kit, summaryOn, evs, log)
+    local function split()
+      local e = mod.find and mod.find("gleaming_split")
+      return e and e.exports or nil
+    end
+    SummaryScreen.install(Patch, require("src.ui.gen2.SummaryMenu"), kit, summaryOn, evs, split, log)
     installed = true
     log("party menu: Gleaming's (the list and the card)")
   end)

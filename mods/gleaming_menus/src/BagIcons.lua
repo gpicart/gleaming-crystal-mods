@@ -60,6 +60,12 @@ BagIcons.POCKETS = {
   } },
 }
 
+-- Not a pocket: the mart's pill (src/MartView.lua), a basket.
+BagIcons.POCKETS.MART = { name = "Pok\xc3\xa9 Mart", colour = { 48, 112, 208 }, rows = {
+  "..........", ".#......#.", "..#....#..", "##########", "#.#.##.#.#",
+  "#.#.##.#.#", ".#.#..#.#.", ".########.", "..........", "..........",
+} }
+
 BagIcons.DEFAULT = { name = "?", colour = { 136, 136, 144 } }
 -- True for SIZE strings of SIZE characters.
 function BagIcons.valid(rows)

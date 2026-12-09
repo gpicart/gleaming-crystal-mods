@@ -112,6 +112,28 @@ return function(game)
   U.tap(game, "right") U.wait(20)
   ok(pack.pocketIndex == 1, "right on the last pocket wraps to the first")
 
+  -- START: the grid (PR 3), kept in the mod's save.
+  pack.index, pack.scroll = 1, 0
+  U.tap(game, "start") U.wait(15)
+  ok(menus.bagView() == "grid", "START: the grid (%s)", tostring(menus.bagView()))
+  shot("grid")
+  U.tap(game, "right") U.wait(8)
+  ok(pack.index == 2 and pack.pocketIndex == 1, "right in the grid: a cell (%d)", pack.index)
+  U.tap(game, "down") U.wait(8)
+  ok(pack.index == 8, "down: a row of six (%d)", pack.index)
+  for _ = 1, 3 do U.tap(game, "down") U.wait(8) end
+  ok(pack.scroll % 6 == 0 and pack.scroll > 0, "the scroll goes by rows of six (%d)", pack.scroll)
+  shot("grid-scrolled")
+  pack.index = 6 pack:ensureVisible()
+  U.tap(game, "right") U.wait(20)
+  ok(pack.pocketIndex == 2, "right at a row's end: the next pocket")
+  shot("grid-balls")
+  U.tap(game, "left") U.wait(20)
+  ok(pack.pocketIndex == 1, "left on a row's first cell: back")
+  U.tap(game, "start") U.wait(15)
+  ok(menus.bagView() == "cards", "START again: the cards")
+  pack.index, pack.scroll = 1, 0
+
   -- A: Crystal's submenu; TOSS asks how many.
   pack.index, pack.scroll = 1, 0
   U.tap(game, "a") U.wait(20)

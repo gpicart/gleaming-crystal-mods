@@ -128,6 +128,46 @@ do
   T.eq(#SummaryView.lines(kit, ("word "):rep(60), 40, 3), 3, "a long description cut to three lines")
 end
 
+-- ------------------------------------------------------------ Moves
+
+do
+  T.eq(Summary.describe("A powerful<NEXT>attack."), "A powerful attack.", "a description on one line")
+  local defs = {
+    TACKLE = { name = "TACKLE", type = "NORMAL", power = 35, accuracy = 95, description = "A full-body<NEXT>charge." },
+    SWIFT = { name = "SWIFT", type = "NORMAL", power = 60, accuracy = 100, effect = "EFFECT_ALWAYS_HIT" },
+  }
+  local m = menu({ species = "GYARADOS", level = 30, moves = {} }, {
+    moveList = function() return { { id = "TACKLE", pp = 0 }, { id = "SWIFT", pp = 20 } } end,
+    moveDef = function(_, id) return defs[id] end,
+    moveDetail = true, moveIndex = 2, swapFrom = 1, page = 2,
+  })
+  local view = Summary.view(m, { maxPp = function(e) return e.id == "TACKLE" and 35 or 20 end })
+  T.eq(#view.moves, 4, "four slots")
+  T.eq(view.moves[3], false, "an empty slot")
+  T.eq(view.moves[1].maxPp .. "/" .. view.moves[1].desc, "35/A full-body charge.", "max PP and description")
+  T.eq(view.moves[2].accuracy, nil, "a move that never misses: no accuracy")
+  T.eq(view.moves[1].category, nil, "no Gleaming Split: no category")
+  T.eq(tostring(view.picking) .. "/" .. view.cursor .. "/" .. view.swap, "true/2/1", "the cursor and the held move")
+  T.eq(SummaryView.powAcc(view.moves[2]), "Pow 60  Acc --", "power and accuracy")
+  T.eq(SummaryView.powAcc({ power = 1, accuracy = 100 }), "Pow --  Acc 100", "power 1: none")
+  local list = SummaryView.layout(kit, view)
+  T.check(find(list, function(d) return d.call == "text" and d.text == "Swift" end), "the name in the game's font")
+  T.check(find(list, function(d) return d.small == "PP 0/35" end), "the PP")
+  T.check(find(list, function(d) return d.row == 2 end), "the cursor's row lit")
+  T.check(find(list, function(d) return d.held == 1 end), "the held move outlined")
+  T.check(find(list, function(d) return d.small == "A Swap" end), "the swap hint")
+  T.check(not find(list, function(d) return d.category end), "no category mark without Gleaming Split")
+  local mark = { rows = { "##" }, inks = {} }
+  m.moveDetail = false
+  view = Summary.view(m, { split = function() return "physical", mark end })
+  list = SummaryView.layout(kit, view)
+  T.check(find(list, function(d) return d.category == "physical" end), "the category mark with Gleaming Split")
+  T.check(not find(list, function(d) return d.row end), "no cursor until A")
+  T.check(find(list, function(d) return d.small == "A Choose" end), "the hint to open the cursor")
+  T.check(find(list, function(d) return d.small == "A full-body" or (d.small or ""):find("full%-body") end),
+    "the first move's description")
+end
+
 -- ------------------------------------------------------------ the patches
 
 do
@@ -151,26 +191,48 @@ do
   T.eq(m.page, 3, "GLEAMING: right goes to Stats")
   m:turnPage(1)
   m:drawPanel()
-  T.eq(drew .. "/" .. engine, "1/1", "Moves: Crystal's page")
-  m.page, m.moveDetail = 1, true
+  T.eq(drew .. "/" .. engine, "2/0", "Moves: drawn by the mod")
+  m.moveDetail = true
   m:drawPanel()
-  T.eq(engine, 2, "the move screen: Crystal's")
+  T.eq(drew .. "/" .. engine, "3/0", "the move screen: drawn by the mod")
   m.moveDetail = nil
   m.mon = { isEgg = true }
-  m.page = 2
   m:drawPanel()
-  T.eq(drew, 2, "an Egg: the mod's page whatever the page")
+  T.eq(drew, 4, "an Egg: the mod's page")
+  -- A on Moves opens the move screen; on another page it is Crystal's.
+  local pressed = {}
+  local input = { wasPressed = function(_, b) return pressed[b] == true end }
+  local updates = 0
+  SummaryMenu.update = function() updates = updates + 1 end
+  Patch.wrap(SummaryMenu, "update", "test.reset", function(original, self, ...) return original(self, ...) end)
+  SummaryScreen.install(Patch, SummaryMenu, kit, function() return on end, function() return nil end)
+  local u = setmetatable({ page = 2, mon = {}, game = { input = input } }, { __index = SummaryMenu })
+  pressed.a = true
+  u:update(0)
+  T.eq(tostring(u.moveDetail) .. "/" .. u.moveIndex .. "/" .. updates, "true/1/0", "A on Moves: the cursor")
+  u:update(0)
+  T.eq(updates, 1, "A with the cursor: the engine's move screen")
+  u.moveDetail, u.page = false, 3
+  u:update(0)
+  T.eq(tostring(u.moveDetail) .. "/" .. updates, "false/2", "A on Stats: Crystal's")
+  pressed.a, pressed.select, u.page = nil, true, 2
+  u:update(0)
+  T.check(u.moveDetail == true, "SELECT on Moves: the cursor")
   on = false
+  m.mon = {}
   m.page = 1
   m:turnPage(1)
   T.eq(m.page, 2, "CRYSTAL: Crystal's order")
   m:drawPanel()
-  T.eq(engine, 3, "CRYSTAL: Crystal's screen")
+  T.eq(engine, 1, "CRYSTAL: Crystal's screen")
+  u.moveDetail, updates = false, 0
+  u:update(0)
+  T.eq(tostring(u.moveDetail) .. "/" .. updates, "false/1", "CRYSTAL: SELECT is Crystal's")
   on = true
   SummaryScreen.draw = function() error("boom") end
   m.mon, m.page = {}, 1
   m:drawPanel()
-  T.eq(engine, 4, "an error falls back to Crystal's screen")
+  T.eq(engine, 2, "an error falls back to Crystal's screen")
   SummaryScreen.draw = draw
 end
 
