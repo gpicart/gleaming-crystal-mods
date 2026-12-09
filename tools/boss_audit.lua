@@ -18,6 +18,10 @@
 --                    from the team's top level, as tools/ai_audit.lua does)
 --   BOSS_ONLY        a Lua pattern on the class id
 --   BOSS_ORDINARY    1: every ordinary trainer's team instead of the bosses'
+--
+-- With Gleaming Abilities installed each row also names the Pokemon's
+-- ability and slot, and a written row on HARD or ULTRA must carry
+-- src/teams/abilities.lua's ability, one of its species' own: else it fails.
 local Trainers = require("src.world.gen2.Trainers")
 local Runtime = require("src.mods.Runtime")
 
@@ -70,7 +74,9 @@ return function(game)
     out:write(table.concat(t, "\t"), "\n")
   end
   row({ "difficulty", "badges", "class", "member", "slot", "species", "level", "item", "moves", "evs", "evTotal",
-    "dvs", "stats", "illegal", "evProblem", "written", "overCap" })
+    "dvs", "stats", "illegal", "evProblem", "written", "overCap", "ability", "abilityProblem" })
+  local ab = exports.gleaming_abilities
+  local abilityProblems = 0
 
   local fixedBadges = tonumber(os.getenv("BOSS_BADGES") or "")
   -- BOSS_ORDINARY=1: the ordinary trainers instead (gleaming_difficulty PR 2).
@@ -143,6 +149,22 @@ return function(game)
                 end
               end
               if mon.gleamingTeamRow then ownIllegal = ownIllegal + #bad + #over end
+              -- The ability (Gleaming Abilities): a written row's must be the table's.
+              local abilityText, abilityProblem = "", ""
+              if ab and ab.of then
+                local id, abSlot = ab.of(mon)
+                abilityText = tostring(id or "") .. "/" .. tostring(abSlot or "")
+                local want = mon.gleamingTeamRow and level ~= "normal" and Teams.ABILITIES
+                  and Teams.ABILITIES[mon.species]
+                -- (a written Pokemon Gleaming Scaling evolved keeps the trainer rule)
+                if mon.gleamingTeamRow and level ~= "normal" and not want
+                    and mon.species == mon.gleamingTeamRow.species then
+                  abilityProblem = "no ability written for " .. mon.species
+                elseif want and id ~= want then
+                  abilityProblem = "wants " .. want .. ", has " .. tostring(id)
+                end
+                if abilityProblem ~= "" then abilityProblems = abilityProblems + 1 end
+              end
               local function slash(t, keys)
                 local parts = {}
                 for i, k in ipairs(keys) do parts[i] = tostring(t[k] or "") end
@@ -153,7 +175,7 @@ return function(game)
                 slash(dvs, { "attack", "defense", "speed", "special" }),
                 slash(stats, { "hp", "attack", "defense", "speed", "specialAttack", "specialDefense" }),
                 table.concat(bad, ","), problem or "", mon.gleamingTeamRow and 1 or 0,
-                table.concat(over, ",") })
+                table.concat(over, ","), abilityText, abilityProblem })
             end
           end
         end
@@ -163,9 +185,10 @@ return function(game)
   end
   out:close()
   save.player.badges, save.player.kantoBadges = saved.badges, saved.kanto
-  say("%d teams, %d Pokemon, %d illegal moves (%d illegal or over the cap in written teams), %d EV problems",
-    teams, mons, illegal, ownIllegal, evProblems)
-  local pass = ok and evProblems == 0 and ownIllegal == 0
+  say("%d teams, %d Pokemon, %d illegal moves (%d illegal or over the cap in written teams), %d EV problems, "
+    .. "%d ability problems%s", teams, mons, illegal, ownIllegal, evProblems, abilityProblems,
+    ab and "" or " (Gleaming Abilities not installed)")
+  local pass = ok and evProblems == 0 and ownIllegal == 0 and abilityProblems == 0
   say(pass and "PASS" or "FAIL")
   love.event.quit(pass and 0 or 1)
 end
