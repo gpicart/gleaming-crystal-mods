@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The later games' abilities for the original Pokemon Crystal: each of the 251 Pokemon gets the abilities the later games gave it, hidden ones included, and they work in battle.
 
-> **In progress.** The table, each Pokemon's ability, the summary's ABILITY page, the battle's line and the first rules (Intimidate and the four pinch abilities). The other rules come in waves; an ability whose rule is not coded yet is shown and does nothing. The plan is [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md) (13 pull requests).
+> **In progress.** The table, each Pokemon's ability, the summary's ABILITY page, the battle's line, the first rules (Intimidate and the four pinch abilities) and the second wave (moves stopped or drunk, status, stat drops, trapping: 35 abilities). The other rules come in waves; an ability whose rule is not coded yet is shown and does nothing. The plan is [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md) (13 pull requests).
 
 ## What there is now
 
@@ -21,6 +21,46 @@ The later games' abilities for the original Pokemon Crystal: each of the 251 Pok
 
 - **Intimidate**: on entering battle (both leads, the faster first, after the send-outs) and on every switch-in, the foe's Attack drops one stage through Crystal's own rules (Mist stops it, a Substitute too). Inner Focus, Own Tempo, Oblivious and Scrappy keep their Attack, as in the newest games.
 - **Overgrow, Blaze, Torrent, Swarm**: at a third of its HP or less, its Grass, Fire, Water or Bug moves are half again as strong.
+
+### Moves stopped or drunk
+
+The ability is asked after Protect and Fly or Dig, and before accuracy: a drunk move never misses. The user still spends its PP. The charge turn of a two-turn move does not reach the target, so Solar Beam is drunk on the turn it fires.
+
+- **Volt Absorb, Water Absorb**: an Electric or Water move aimed at it (Thunder Wave too) heals a quarter of its HP instead.
+- **Lightning Rod, Sap Sipper**: an Electric or Grass move aimed at it (Sleep Powder too) raises its Special Attack or Attack one stage instead, even on a Ground type.
+- **Flash Fire**: a Fire move aimed at it (Will-O-Wisp too) does nothing, and its own Fire moves are half again as strong until it leaves the field.
+- **Levitate**: damaging Ground moves miss it (Sand-Attack still lands).
+- **Soundproof**: sound moves aimed at it do nothing; Perish Song counts for everyone else.
+- **Overcoat**: powder moves do nothing.
+- **Damp**: nobody on the field can use Self-Destruct or Explosion; the user keeps its HP.
+- **Suction Cups**: Roar and Whirlwind fail.
+- **Oblivious**: Attract does nothing.
+
+### Status
+
+A status move aimed at an immune Pokemon says so after the ability's line; an added effect (Body Slam's paralysis) just does not happen. A Pokemon that has the status anyway (from before the mod) is cured as it enters and after every move.
+
+- **Limber, Insomnia, Vital Spirit, Immunity, Magma Armor, Water Veil**: never paralyzed, asleep, poisoned, frozen or burned. Insomnia and Vital Spirit make Rest fail.
+- **Leaf Guard**: no new status in harsh sunlight (Rest fails there too).
+- **Own Tempo**: never confused (Swagger still raises the Attack).
+- **Inner Focus**: never flinches, King's Rock included.
+- **Shield Dust**: moves' added effects do not reach it (a stat drop, a status, a flinch); a move's effect on its own user still happens.
+- **Serene Grace**: its moves' added effects come twice as often.
+- **Synchronize**: when a foe burns, poisons or paralyzes it, the foe gets the same.
+- **Early Bird**: sleeps half as long, Rest included.
+
+### Stat drops
+
+Only a foe's drops; a Pokemon's own (Close Combat) pass. Growl, Screech and Intimidate say so; an added effect (Aurora Beam's) just does not happen.
+
+- **Clear Body**: no stat lowered. **Hyper Cutter**: its Attack. **Big Pecks**: its Defense. **Keen Eye, Illuminate**: its accuracy.
+- **Defiant, Competitive**: when a foe lowers one of its stats, its Attack or Special Attack rises two stages (Intimidate too).
+
+### Trapping and running
+
+- **Shadow Tag**: the foe cannot switch out or run, unless it has Shadow Tag too. **Arena Trap**: a foe on the ground (not Flying, not Levitate). **Magnet Pull**: a Steel foe.
+- A Ghost is never trapped. Baton Pass, U-turn and a foe's Roar still take a trapped Pokemon out. A trainer does not switch out a trapped Pokemon; a trapped wild Pokemon does not flee.
+- **Run Away**: always gets away from a wild Pokemon, even from Mean Look, Wrap and the three above.
 
 ## Which ability a Pokemon has
 

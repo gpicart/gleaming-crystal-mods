@@ -16,7 +16,9 @@
 --
 -- Pull request 2 adds the battle's line (src/Announce.lua), the summary's
 -- ABILITY page (src/SummaryPage.lua) and the first rules
--- (src/FirstRules.lua); the rest come in waves.
+-- (src/FirstRules.lua); the rest come in waves.  Wave 2 (pull request 5):
+-- moves stopped or drunk (src/Stops.lua), status (src/StatusGuard.lua),
+-- stat drops (src/StageGuard.lua), trapping and running (src/Trapping.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Abilities = require(src .. "Abilities")
@@ -28,6 +30,10 @@ return function(mod)
   local FirstRules = require(src .. "FirstRules")
   local SummaryPage = require(src .. "SummaryPage")
   local Flags = require(src .. "Flags")
+  local Stops = require(src .. "Stops")
+  local StatusGuard = require(src .. "StatusGuard")
+  local StageGuard = require(src .. "StageGuard")
+  local Trapping = require(src .. "Trapping")
   local Mon = require("src.battle.gen2.Mon")
 
   mod.options:define({
@@ -101,6 +107,38 @@ return function(mod)
   Announce.register(mod.content.rom_text)
   for _, id in ipairs(FirstRules.WORKS) do Abilities.WORKS[id] = true end
   FirstRules.install(mod.events, mod.hooks, exports.on, exports.active, Announce, Abilities.name)
+
+  -- Wave 2: stops and status, stat stages, trapping and running.  Every
+  -- rule reads abilities through exports.active (Mold Breaker and
+  -- Neutralizing Gas, wave 4, answer there).
+  local Battle = require("src.battle.gen2.Battle")
+  local wave2 = {
+    on = exports.on,
+    isBattle = FirstRules.isBattle,
+    abilityOf = exports.active,
+    hasFlag = Flags.has,
+    current = Stops.current,
+    Effects = require("src.battle.gen2.Effects"),
+    say = function(b, mon, id) Announce.say(b, mon, id, Abilities.name(id)) end,
+  }
+  wave2.afterMove = function(b, entry)
+    StatusGuard.afterMove(wave2, b, entry)
+    StatusGuard.sweepBoth(wave2, b)
+  end
+  for _, part in ipairs({ Stops, StatusGuard, StageGuard, Trapping }) do
+    for _, id in ipairs(part.WORKS) do Abilities.WORKS[id] = true end
+    for label, line in pairs(part.TEXT or {}) do mod.content.rom_text:register(label, line) end
+  end
+  Stops.install(wave2, Patch, Battle, mod.content, mod.hooks)
+  StatusGuard.install(wave2, Patch, Battle, mod.events)
+  StageGuard.install(wave2, Patch, Battle)
+  Trapping.install(wave2, Patch, Battle, mod.hooks)
+  local function sweep(p)
+    if exports.on() and p and FirstRules.isBattle(p.battle) then StatusGuard.sweepBoth(wave2, p.battle) end
+  end
+  mod.events:on("battle.started", sweep)
+  mod.events:on("battle.battler_switched", sweep)
+  mod.events:on("battle.turn_ended", sweep)
 
   -- The summary's ABILITY page, on Crystal's screen.
   SummaryPage.install(Patch, require("src.ui.gen2.SummaryMenu"), require("src.ui.gen2.Chrome"),
