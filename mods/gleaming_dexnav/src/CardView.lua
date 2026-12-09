@@ -13,6 +13,9 @@
 --   where       a bar a time of day (morning, day, night; the clock's
 --               time in yellow) with its share, or one "All" bar for a
 --               way the time does not change
+--               With a DexNav chain of this species "Where" gives its place
+--               to the chain's mark, "Chain x12" and four pills (1 DV, 2 DV,
+--               3 DV, Egg) lit from the count
 --   the footer  the keys and, with DEXNAV CALL on, the call's button at
 --               the right: "A Call" (navy, orange outline), or the reason it
 --               cannot in grey ("Face a tree!")
@@ -22,6 +25,7 @@
 local base = (...):gsub("CardView$", "")
 local AreaView = require(base .. "AreaView")
 local Icons = require(base .. "Icons")
+local Chain = require(base .. "Chain")
 
 local CardView = {}
 
@@ -176,7 +180,22 @@ end
 local function drawWhere(b, state, kit)
   local C = kit.Palette.COL
   b.rect(C.rule, 4, CardView.WHERE_Y, CardView.W - 8, 1)
-  b.small("Where", 5, CardView.WHERE_Y + 4, C.grey)
+  if state.chain then
+    local row = Chain.row(state.chain)
+    b.glyph(Icons.LINK, 5, CardView.WHERE_Y + 6)
+    b.small(row.text, 12, CardView.WHERE_Y + 4, CardView.SCALED)
+    local x = CardView.W - 5
+    for i = #row.pills, 1, -1 do
+      local p = row.pills[i]
+      local w = kit.SmallFont.width(p.label) + 6
+      x = x - w
+      b.rect(p.lit and CardView.SCALED or C.rule, x, CardView.WHERE_Y + 3, w, 8, 3)
+      b.small(p.label, x + 3, CardView.WHERE_Y + 4, p.lit and C.white or C.grey)
+      x = x - 2
+    end
+  else
+    b.small("Where", 5, CardView.WHERE_Y + 4, C.grey)
+  end
   for i, w in ipairs(state.where or {}) do
     local y = CardView.WHERE_ROW_Y + (i - 1) * CardView.WHERE_STEP
     b.rect(w.now and AreaView.NOW or AreaView.OTHER, 5, y, CardView.PILL_W, 8, 3)
@@ -195,7 +214,8 @@ end
 -- The draw list.  state: { place, way, row (a Rows row), name (the
 -- species' name), types, scaledFrom (a species' name, or nil), where
 -- (CardView.where), more (another species to go to), button ({ label, ok }
--- or nil: the call's, src/Call.lua) }.  kit: gleaming_ui's exports.
+-- or nil: the call's, src/Call.lua), chain (the DexNav chain's count when
+-- it is this species', or nil) }.  kit: gleaming_ui's exports.
 function CardView.view(state, kit)
   local C, SF = kit.Palette.COL, kit.SmallFont
   local out = {}
