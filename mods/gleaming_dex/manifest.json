@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_dex",
+  "name": "Gleaming Dex",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "UI",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": ["gleaming_ui@>=1.0.0#gpicart/gleaming-crystal-mods"],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Gleaming Crystal's Pokedex for Pokemon Crystal: the list as rows with Crystal's icon, the number and the name and a ball once caught, and a card for the picked species with its picture, types, kind, height and weight (POKEDEX GLEAMING, or CRYSTAL for Crystal's own). Crystal's three orders and its search stay. Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
