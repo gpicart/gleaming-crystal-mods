@@ -33,7 +33,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - BUY is a list of the bag's cards: a dark bar with the mart on a blue pill (Poke Mart, TM Corner, Herb Shop, Bargains, Pharmacy) and your money in gold; each card has the item's drawing, its name, how many you already have (a small blue bag and the count), its description and its price, red when you cannot pay it. A TM shows its move, its number and "Owned" when you have it; a bargain already bought says "Sold out". No CANCEL row: B leaves the list;
   - "how many" is a panel over the list: the item, its price each, the count between two arrows, the total and your money after. The most you can pick is what your money pays for (up to 99);
   - SELL is the bag's cards with what the clerk pays for one on a tag, and the same panel;
-  - the BUY / SELL / QUIT menu and the clerks' lines stay Crystal's. With CRYSTAL the mart is Crystal's, with its CANCEL row.
+  - the top menu reads Buy, Sell and Quit, and the clerks name the item in mixed case with its plural ("3 Potions will be ¥900." for Crystal's "3 POTION(S)"); the rest of their words are Crystal's. With CRYSTAL the mart is Crystal's, with its CANCEL row.
 
 ## Installing
 

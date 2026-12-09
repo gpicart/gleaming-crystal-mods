@@ -322,6 +322,13 @@ do
   T.eq(MartView.sellTag(mart, "NUGGET"), "\xc2\xa55000", "the sell tag: what the clerk pays for one")
   T.eq(MartView.sellTag(mart, "BICYCLE"), nil, "nothing for what cannot be sold")
   mart.entries = { { id = "TM_41" } }
+  local Text = require("mods.gleaming_menus.src.Text")
+  T.eq(Text.namedLine("3 POTION(S)", "POTION", 3), "3 Potions", "a clerk's line: the plural our way")
+  T.eq(Text.namedLine("1 POTION(S)", "POTION", 1), "1 Potion", "one: no s")
+  T.eq(Text.namedLine("2 BERRY(S) will be", "BERRY", 2), "2 Berries will be", "a Berry: Berries")
+  T.eq(Text.namedLine("2 CARBOS(S)", "CARBOS", 2), "2 Carbos", "a name ending in s keeps it")
+  T.eq(Text.namedLine("Got POK\195\169 BALL.", "POK\195\169 BALL", 1), "Got Pok\195\169 Ball.",
+    "the name alone in mixed case")
   T.eq(MartView.pill(mart).name, "TM Corner", "a counter of machines: the TM Corner")
 end
 

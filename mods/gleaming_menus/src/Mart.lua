@@ -21,10 +21,16 @@
 --                    the price the clerk pays for one as a tag on the bag's
 --                    cards (the bag's tags, src/BagView.lua)
 --
--- The top menu (BUY, SELL, QUIT) and the clerks' lines stay Crystal's.  A
--- draw error is logged once and the mart is Crystal's for the session.
+--   MartMenu.drawTopMenu
+--                    Buy, Sell and Quit in mixed case
+--   MartMenu.say, MartMenu.ask
+--                    the clerks' lines name the item Gleaming's way: "3
+--                    Potions will be ¥900." for Crystal's "3 POTION(S)"
+--
+-- A draw error is logged once and the mart is Crystal's for the session.
 local MODULE = ...
 local MartView = require((MODULE:gsub("Mart$", "MartView")))
+local Text = require((MODULE:gsub("Mart$", "Text")))
 
 local Mart = {}
 
@@ -109,6 +115,41 @@ function Mart.install(Patch, MartMenu, Chrome, on, log, broken, tags)
       self.pack.gleamingSellPrice = function(id) return MartView.sellTag(mart, id) end
     end
     return r
+  end)
+  Mart.TOP = { "Buy", "Sell", "Quit" }
+  Patch.wrap(MartMenu, "drawTopMenu", TAG, function(original, self, ...)
+    if not on() then return original(self, ...) end
+    -- Eight tiles wide (the engine's is twelve, for its capitals); the rows
+    -- at 2, 4 and 6.
+    Chrome.box(0, 0, 8, 9)
+    for i, label in ipairs(Mart.TOP) do
+      local ty = 2 + (i - 1) * 2
+      if i == self.topIndex then Chrome.cursor(1, ty) end
+      Chrome.print(label, 2, ty)
+    end
+  end)
+  local function named(self, list)
+    if not (on() and type(list) == "table") then return list end
+    local item = self.qtyItem
+    local name = item and (item.name or (self.items and self.items[item.id] and self.items[item.id].name))
+    if not name then return list end
+    local out = {}
+    for i, page in ipairs(list) do
+      if type(page) == "table" then
+        local lines = {}
+        for j, line in ipairs(page) do lines[j] = Text.namedLine(line, name, self.qty or 1) end
+        out[i] = lines
+      else
+        out[i] = Text.namedLine(page, name, self.qty or 1)
+      end
+    end
+    return out
+  end
+  Patch.wrap(MartMenu, "say", TAG, function(original, self, list, ...)
+    return original(self, named(self, list), ...)
+  end)
+  Patch.wrap(MartMenu, "ask", TAG, function(original, self, list, ...)
+    return original(self, named(self, list), ...)
   end)
   if tags then
     tags[#tags + 1] = function(id, pack)
