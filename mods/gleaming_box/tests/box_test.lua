@@ -436,4 +436,29 @@ do
   T.eq(opened, "game", "the row opens the boxes")
 end
 
+-- ------------------------------------------------------------ FULL BOX NEXT
+
+do
+  local Full = require("mods.gleaming_box.src.Full")
+  local B = { NUM_BOXES = 14 }
+  function B.isFull(save, i) return #(save.boxes[i] or {}) >= 20 end
+  function B.setCurrent(save, i) save.currentBox = i return true end
+  local function filled(n) local t = {} for i = 1, n do t[i] = i end return t end
+  local save = { currentBox = 1, boxes = { filled(20), filled(20), filled(3) } }
+  local from, to = Full.advance(B, save)
+  T.eq(tostring(from) .. ">" .. tostring(to) .. " " .. save.currentBox, "1>3 3", "a full box: the next with room")
+  T.eq(Full.advance(B, save), nil, "room: nothing moves")
+  save = { currentBox = 14, boxes = { filled(2) } }
+  save.boxes[14] = filled(20)
+  to = select(2, Full.advance(B, save))
+  T.eq(to, 1, "past the last box: back to the first with room")
+  local all = { currentBox = 5, boxes = {} }
+  for i = 1, 14 do all.boxes[i] = filled(20) end
+  T.eq(Full.advance(B, all), nil, "every box full: nothing moves")
+  T.eq(all.currentBox, 5, "and Crystal's refusal stays")
+  T.eq(Full.current(B, { currentBox = 99 }), 14, "the current box clamped")
+  T.eq(Full.line("was", "Box1", "Box2"), "Box1 was full.\nIt went to Box2.", "the catch went on")
+  T.eq(Full.line("now", "Box1", "Box2"), "Box1 is full now.\nNext: Box2.", "the catch filled it")
+end
+
 T.finish("gleaming_box")
