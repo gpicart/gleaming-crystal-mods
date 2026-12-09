@@ -130,10 +130,12 @@ return function(game)
     ok(cardId(gear) == "clock" and gear.gleamingDock == "phone", "B on the phone comes home, cursor on it")
 
     press("right")
-    local bars = exports.drawn().bar
+    -- The radio draws its own screen with the bar (src/Radio.lua, PR 4),
+    -- not through the strip: its own count.
+    local radios = exports.radioDrawn()
     press("a", 20)
     ok(cardId(gear) == "radio", "A opens the radio")
-    ok(exports.drawn().bar > bars, "the radio has the bar")
+    ok(exports.radioDrawn() > radios, "the radio is the mod's, with its bar")
     shot("radio")
     press("b", 12)
     ok(cardId(gear) == "clock" and gear.gleamingDock == "radio", "B on the radio comes home, cursor on it")
@@ -143,9 +145,18 @@ return function(game)
     press("a", 12)
     ok(cardId(gear) == "map", "A opens the map")
     shot("map")
+    -- The map has a free cursor (src/Map.lua, PR 3): left moves it, and
+    -- only a fresh press against the left edge pages home, as Crystal's
+    -- left did.
+    local x0 = gear.gleamingCell and gear.gleamingCell.x
     press("left", 12)
-    ok(cardId(gear) == "clock" and gear.gleamingDock == "map", "Crystal's left on the map comes home too")
+    ok(cardId(gear) == "map" and gear.gleamingCell and gear.gleamingCell.x == math.max(0, (x0 or 1) - 1),
+      "left on the map moves the cursor (%s -> %s)", tostring(x0), tostring(gear.gleamingCell and gear.gleamingCell.x))
+    gear.gleamingCell = { x = 0, y = gear.gleamingCell and gear.gleamingCell.y or 0, pick = 1 }
+    press("left", 12)
+    ok(cardId(gear) == "clock" and gear.gleamingDock == "map", "left at the map's edge comes home too")
     press("a", 12)
+    ok(cardId(gear) == "map", "A opens the map again")
     press("b", 12)
     ok(cardId(gear) == "clock", "B on the map comes home")
 
