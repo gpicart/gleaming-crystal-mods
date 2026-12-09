@@ -13,6 +13,7 @@
 -- Mimic, Mirror Move), it is dismissed only when the enemy should move
 -- first: from behind, the player's move of this turn is what it answers.
 local Category = require((...):gsub("%.Works$", "") .. ".Category")
+local Ability = require((...):gsub("%.Works$", "") .. ".Ability")
 
 local Works = {}
 
@@ -273,6 +274,8 @@ RULES.EFFECT_SWAGGER = function(c)
 end
 RULES.EFFECT_MEAN_LOOK = function(c)
   if c.own.trapsTarget then return "already" end
+  -- Its own Shadow Tag, Arena Trap or Magnet Pull already holds the player.
+  if c.mon == c.b.enemy and Ability.traps(c.b, c.mon, c.player) then return "already" end
 end
 RULES.EFFECT_SPIKES = function(c)
   if c.b.spikes and c.b.spikes.player then return "already" end
@@ -330,6 +333,9 @@ function Works.reason(b, mon, id)
     target = vol(b, b.player), own = vol(b, mon),
     playerTypes = b:battlerTypes(b.player) or {} }
   local effect = def.effect
+  -- The player's ability stops or drinks it, or its own refuses it
+  -- (src/Ability.lua: as far as the trainer knows).
+  if Ability.stops(b, mon, b.player, id) then return "ability" end
   if damaging(def) then return attackReason(c) end
   if STATUS[effect] then return statusReason(c, STATUS[effect]) end
   local change = Effects.STAT_CHANGES[effect]
@@ -337,6 +343,7 @@ function Works.reason(b, mon, id)
   if Effects.SUN_HEAL[effect] then return healRule(c) end
   if Effects.WEATHER[effect] then
     if b.weather == Effects.WEATHER[effect] then return "already" end
+    if Ability.cloudNine(b) then return "cloudnine" end
     return nil
   end
   local rule = RULES[effect]
@@ -381,10 +388,12 @@ function Works.locked(b)
   return state.chargeMove ~= nil or state.recharge ~= nil
 end
 
--- The enemy cannot switch: a live wrap on it or the player's Mean Look.
+-- The enemy cannot switch: a live wrap on it, the player's Mean Look, or
+-- the player's Shadow Tag, Arena Trap or Magnet Pull.
 function Works.trapped(b)
   return (b:volatile(b.enemy).wrapCount or 0) > 0
     or b:volatile(b.player).trapsTarget == true
+    or Ability.traps(b, b.player, b.enemy)
 end
 
 -- How well a bench Pokemon would do against the player, or nil when it has
@@ -405,8 +414,17 @@ local function benchScore(b, mon, playerTypes, matchups)
   for _, t in ipairs(playerTypes) do
     taken = math.max(taken, Damage.typeMultiplier(t, typesOf(b, mon), b.data.type_chart.matchups) or 10)
   end
-  return hit * 100 - taken
+  -- Intimidate against a physical attacker: between two that hit alike,
+  -- the one that lowers its Attack as it comes in.
+  local bonus = 0
+  if Ability.physicalPlayer(b) and Ability.intimidates(b, mon) then bonus = Works.INTIMIDATE_BONUS end
+  return hit * 100 - taken + bonus
 end
+
+-- What Intimidate adds to a bench Pokemon's score: half a step in the
+-- types it takes (10 to 20 is a weakness), so it decides between two that
+-- hit and take alike, never against a type.
+Works.INTIMIDATE_BONUS = 5
 
 -- The bench Pokemon to send in when nothing the active one knows can work:
 -- among those with an attack that works (one with only status moves would

@@ -22,8 +22,11 @@
 --                 improved, sharp (default crystal).  Without gleaming_ai
 --                 installed only crystal can run.
 --   AUDIT_ONLY    a Lua pattern on the class id (FALKNER, RIVAL2...)
---   AUDIT_PLAYER  a fixed player team, "SPECIES[@LEVEL][:MOVE,MOVE];...",
---                 at the trainer's top level without @
+--   AUDIT_PLAYER  a fixed player team, "SPECIES[/SLOT][@LEVEL][:MOVE,MOVE];...",
+--                 at the trainer's top level without @; /SLOT (1, 2 or 3)
+--                 is the ability's slot, with Gleaming Abilities installed.
+--                 "abilities" names ABILITY_TEAMS (abilities PR 11): six
+--                 Pokemon whose abilities stop moves, by tier
 --   AUDIT_POLICY  how the player plays: "attack" (default, its strongest
 --                 move) or "setup" (a move that raises its own Attack, Sp.
 --                 Atk or Speed while that stage is under +6 and its HP is
@@ -77,6 +80,15 @@ local HUMAN_TEAMS = {
     "POLIWRATH:SURF,HYPNOSIS,BELLY_DRUM,SUBMISSION",
   } },
 }
+-- The player's teams for the abilities' measure (--player abilities,
+-- gleaming_abilities PR 11): an ability that stops a kind of move on each
+-- (Volt Absorb, Levitate, Flash Fire, Water Absorb, Insomnia, Soundproof),
+-- by the same tiers, with the moves Crystal gives them.
+local ABILITY_TEAMS = {
+  { 17, "CHINCHOU/1;GASTLY/1;GROWLITHE/2;WOOPER/2;DROWZEE/1;VOLTORB/1" },
+  { 35, "LANTURN/1;HAUNTER/1;GROWLITHE/2;QUAGSIRE/2;HYPNO/1;ELECTRODE/1" },
+  { 999, "LANTURN/1;MISDREAVUS/1;ARCANINE/2;QUAGSIRE/2;HYPNO/1;ELECTRODE/1" },
+}
 -- The human player's potions per battle, by the same tiers.
 local HUMAN_POTIONS = { { 17, "POTION", 20 }, { 35, "SUPER_POTION", 50 }, { 999, "HYPER_POTION", 200 } }
 local HUMAN_HEALS = 2
@@ -124,6 +136,15 @@ return function(game)
     loader.modOptions.gleaming_ai = loader.modOptions.gleaming_ai or {}
     loader.modOptions.gleaming_ai.trainerAi = level
     return ai.chosen() == level
+  end
+  -- Gleaming Abilities, when installed: the slots of AUDIT_PLAYER and what
+  -- the player's ability stopped (abilities PR 11).
+  local abilities = loader and loader.exports and loader.exports.gleaming_abilities
+  local function abilityCall(name, ...)
+    local fn = abilities and abilities[name]
+    if type(fn) ~= "function" then return nil end
+    local ok, r = pcall(fn, ...)
+    return ok and r or nil
   end
   local wantDifficulty = os.getenv("AUDIT_DIFFICULTY")
   if wantDifficulty and wantDifficulty ~= "" then
@@ -249,6 +270,7 @@ return function(game)
   if policy == nil or policy == "" then policy = "attack" end
   local fixed = os.getenv("AUDIT_PLAYER")
   if fixed == "" then fixed = nil end
+  local abilityTeams = fixed == "abilities"
   local function tierOf(list, level)
     for _, tier in ipairs(list) do if level <= tier[1] then return tier end end
     return list[#list]
@@ -271,9 +293,15 @@ return function(game)
       return party
     end
     if fixed then
-      for entry in fixed:gmatch("[^;]+") do
-        local sp, at, moves = entry:match("^%s*([%w_]+)@?(%d*)%s*:?%s*(.*)$")
+      local spec = abilityTeams and tierOf(ABILITY_TEAMS, level)[2] or fixed
+      for entry in spec:gmatch("[^;]+") do
+        local sp, slot, at, moves = entry:match("^%s*([%w_]+)/?(%d?)@?(%d*)%s*:?%s*(.*)$")
         local m = Mon.new(data, sp, tonumber(at) or level)
+        if m and slot ~= "" then
+          if not abilityCall("setSlot", m, tonumber(slot)) then
+            error("AUDIT_PLAYER " .. entry .. ": Gleaming Abilities is not installed or refused the slot")
+          end
+        end
         if m then
           if moves ~= "" then
             local ids = {}
@@ -484,7 +512,8 @@ return function(game)
   row({ "ai", "badges", "class", "member", "boss", "turn", "act", "eSpecies", "eLevel", "eHp", "eStatus", "eItem",
     "pSpecies", "pHp", "pStatus", "pAlive", "eAlive", "chosen", "effect", "power", "score", "tied", "scores",
     "koMoves", "result", "eStages", "pStages", "weather", "flags", "eMoves", "pMove", "pTeam", "eTeam",
-    "pAct", "pBenchAsleep", "pSleptBefore", "fresh", "baited" })
+    "pAct", "pBenchAsleep", "pSleptBefore", "fresh", "baited", "pAbility", "eAbility", "pAbilitySeen",
+    "stoppedBy" })
 
   local battles, errors = 0, 0
   local function fight(level, classId, record)
@@ -524,9 +553,20 @@ return function(game)
       end
       local e, p = b.enemy, b.player
       local em, kos = {}, {}
+      -- What an ability would stop, read before the turn (abilities PR 11).
+      local stops = {}
+      local pAbility = abilityCall("active", b, p) or ""
+      local eAbility = abilityCall("active", b, e) or ""
+      local pSeen = abilityCall("seen", b, p) and 1 or 0
+      -- A recharge turn is no move: what Crystal's AI scored is not used.
+      local recharging = b:volatile(e).recharge ~= nil
       for _, mv in ipairs(e.moves or {}) do
         em[#em + 1] = mv.id
-        if (mv.pp or 0) > 0 and damage(b, e, p, mv.id) >= (p.hp or 0) then kos[#kos + 1] = mv.id end
+        stops[mv.id] = abilityCall("useless", b, e, p, mv.id)
+        -- A move the player's ability stops is no knock-out.
+        if (mv.pp or 0) > 0 and not stops[mv.id] and damage(b, e, p, mv.id) >= (p.hp or 0) then
+          kos[#kos + 1] = mv.id
+        end
       end
       local snap = { eSpecies = e.species, eLevel = e.level, eHp = pctHp(e), eStatus = e.status or "",
         eItem = e.item or "", pSpecies = p.species, pHp = pctHp(p), pStatus = p.status or "",
@@ -596,7 +636,8 @@ return function(game)
         snap.eItem, snap.pSpecies, snap.pHp, snap.pStatus, snap.pAlive, snap.eAlive, chosen, effect, power, score,
         tied, scores, table.concat(kos, ","), table.concat(rs, ","), snap.eStages, snap.pStages, snap.weather,
         last and last.flags or "", table.concat(em, ","), pMove or "", #b.party, #b.enemyParty,
-        action.kind, benchAsleep, sleptBefore, isFresh, wasBaited })
+        action.kind, benchAsleep, sleptBefore, isFresh, wasBaited, pAbility, eAbility, pSeen,
+        act == "move" and not recharging and stops[chosen] or "" })
       for _, m in ipairs(b.party) do if m.status == "sleep" then sleptOnce[m] = true end end
       if chosen == "SUCKER_PUNCH" and result.failed then baited[p] = true end
       if b.pendingSwitch and not b.over then
@@ -608,7 +649,7 @@ return function(game)
     end
     row({ level, badges, classId, member, boss, turn, "END", "", "", "", "", "", "", "", "",
       aliveCount(b.party), aliveCount(b.enemyParty), "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-      #b.party, #b.enemyParty, "", "", "", "", "" })
+      #b.party, #b.enemyParty, "", "", "", "", "", "", "", "", "" })
   end
 
   local saved = { party = save.party, badges = save.player.badges, kanto = save.player.kantoBadges }

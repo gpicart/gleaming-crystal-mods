@@ -229,6 +229,54 @@ Stock player, same order:
 - KO not taken moves with the small count (a few hundred knock-outs in hand); the misses left are the simulator's damage reading against the mod's (Dragon Rage and Sonic Boom read as their power, Double Kick as one hit, Hyper Beam's recharge cut).
 - With Gleaming Split and Gleaming Moveset (seed 1, human player): Sucker Punch used / failed / used again on the Pokemon that made it fail: CRYSTAL 42 / 8 / 10, IMPROVED 27 / 5 / 5, SHARP 6 / 1 / 0. The PR 4 rule, measured in a battle at last.
 
+## Abilities (Gleaming Abilities pull request 11)
+
+With Gleaming Abilities installed, IMPROVED and SHARP read abilities
+(`mods/gleaming_ai/src/Ability.lua`): a move the player's ability stops or
+absorbs is dismissed in `src/Works.lua` (IMPROVED once the ability's line
+was shown in the battle, SHARP always; the trainer's own abilities always),
+the player's threat reads zero into the trainer's own absorbing ability and
+Sturdy at full HP is no one-hit knock-out (`src/Hits.lua`), a bench Pokemon
+with Intimidate reads the player's Attack a stage lower (`src/Value.lua`,
+and a tie-break in `Works.bestBench`), the damage reads the weather after
+Cloud Nine, a weather move under a known Cloud Nine is dismissed, the
+player's Shadow Tag, Arena Trap and Magnet Pull count as trapped, and Mean
+Look is not used while the trainer's own trapping ability holds.
+Gleaming Abilities' own layer on Crystal's AI (its pull request 9) works
+only at CRYSTAL.
+
+Measured with `tools/ai_report.sh --mods "gleaming_ai gleaming_abilities"
+--player abilities`, a team whose abilities stop moves (Volt Absorb,
+Levitate, Flash Fire, Water Absorb, Insomnia, Soundproof by tier), before
+(gleaming_ai at main) and after, seeds 1, 2 and 3:
+
+| | seed 1 | seed 2 | seed 3 |
+| --- | --- | --- | --- |
+| IMPROVED, moves the player's ability stopped | 333 -> 107 | 355 -> 100 | 320 -> 99 |
+| of them after the ability was shown | 226 -> 6 | 242 -> 4 | 221 -> 3 |
+| SHARP, moves the player's ability stopped | 390 -> 29 | 416 -> 14 | 404 -> 27 |
+| of them after the ability was shown | 295 -> 26 | 313 -> 11 | 305 -> 24 |
+| IMPROVED, player KOs per battle | 0.87 -> 0.95 | 0.91 -> 0.92 | 0.90 -> 0.92 |
+| SHARP, player KOs per battle | 1.09 -> 1.13 | 1.07 -> 1.18 | 1.04 -> 1.20 |
+| IMPROVED, KO not taken % | 5.9 -> 2.5 | 6.7 -> 2.6 | 2.7 -> 3.1 |
+| SHARP, KO not taken % | 2.6 -> 2.7 | 2.8 -> 4.0 | 5.4 -> 2.3 |
+| CRYSTAL (pull request 9's layer), stopped / after shown | 110 / 8 | 112 / 5 | 116 / 7 |
+
+What is left after the ability was shown is a trainer's Pokemon with
+nothing else that works and no bench to switch to (a lone Poliwag with
+Bubble against Water Absorb, a Drowzee whose Hypnosis meets Insomnia):
+then Crystal's own list stands, as for any Pokemon with nothing that works.
+The audit counts a move stopped only when it was used (not on a recharge
+turn) and no longer counts a move the player's ability stops as a
+knock-out in hand. With the stock team and Gleaming Abilities installed
+(seed 1) the stopped moves go 22 -> 9 on IMPROVED (14 -> 0 after shown) and
+26 -> 0 on SHARP. Without Gleaming Abilities the TSV is byte for byte the
+one before (seed 1, IMPROVED and SHARP, stock team).
+
+Intimidate decides only between bench Pokemon that hit and take alike, so
+the trainers' replacements with Intimidate barely move (about 12 per run
+either way); its effect is in the unit tests (`tests/ability_test.lua`).
+
 ## What PRs 2 to 4 fix
 
 gpicart's pick (2026-12-08): every defect above, and the lessons of Gleaming Crystal's own AI work written again on Crystal's AI. Each rule is checked against this baseline. A rule that the stock player cannot provoke (it never switches, heals or sets up) is measured in PR 5 with the human player.
