@@ -79,6 +79,7 @@ function Box.view(state, save, env)
   local view = {
     mode = state.mode or Grid.MENU, heldItem = itemFrom and itemFrom.item or nil,
     boxName = Box.mixedCase(env.boxName and env.boxName(state.box) or ("BOX" .. state.box)),
+    tileColour = env.colourOf and env.colourOf(state.box) or nil,
     boxCount = #list, partyCount = #party,
     onName = state.cursor.area == "name",
     cursor = state.cursor, held = state.held, heldMon = heldMon,
@@ -120,6 +121,41 @@ Box.MENUS = {
   noItem = { "GIVE", "CANCEL" },
 }
 
+-- The box's own menu (A on its name).
+Box.LABELS.CHANGE, Box.LABELS.RENAME, Box.LABELS.COLOUR = "Change", "Rename", "Colour"
+Box.MENUS.name = { "CHANGE", "RENAME", "COLOUR", "CANCEL" }
+
+-- The colours a box's tile can take (the mod's own save data): Gleaming
+-- Crystal's tile green first, then eleven more, each dark enough for the
+-- white name on it.
+Box.COLOURS = {
+  { name = "Green", rgb = { 58, 150, 84 } }, { name = "Red", rgb = { 200, 56, 48 } },
+  { name = "Orange", rgb = { 216, 112, 32 } }, { name = "Yellow", rgb = { 184, 144, 24 } },
+  { name = "Lime", rgb = { 104, 152, 40 } }, { name = "Teal", rgb = { 32, 136, 136 } },
+  { name = "Blue", rgb = { 48, 112, 200 } }, { name = "Navy", rgb = { 48, 64, 136 } },
+  { name = "Purple", rgb = { 120, 72, 176 } }, { name = "Pink", rgb = { 200, 72, 136 } },
+  { name = "Brown", rgb = { 128, 88, 56 } }, { name = "Grey", rgb = { 104, 112, 128 } },
+}
+
+-- A box's colour index from the mod's save table ({ ["3"] = 7 }).
+function Box.colourIndex(colours, box)
+  local i = tonumber(colours and colours[tostring(box)])
+  if i and Box.COLOURS[i] then return i end
+  return 1
+end
+
+-- The lists over the card's side (Change, Colour): five rows, scrolled.
+Box.LIST = { left = 9, top = 0, w = 11, h = 12, rows = 5 }
+
+-- The list's first row in view so `index` (1..n) shows.
+function Box.listOffset(index, offset, n, rows)
+  rows = rows or Box.LIST.rows
+  offset = math.max(0, math.min(offset or 0, math.max(0, n - rows)))
+  if index - 1 < offset then offset = index - 1 end
+  if index > offset + rows then offset = index - rows end
+  return offset
+end
+
 -- A menu's rows: { id, label }.
 function Box.menuRows(kind)
   local rows = {}
@@ -152,6 +188,41 @@ Box.MENUS = {
   item = { "MOVE", "BAG", "CANCEL" },
   noItem = { "GIVE", "CANCEL" },
 }
+
+-- The box's own menu (A on its name).
+Box.LABELS.CHANGE, Box.LABELS.RENAME, Box.LABELS.COLOUR = "Change", "Rename", "Colour"
+Box.MENUS.name = { "CHANGE", "RENAME", "COLOUR", "CANCEL" }
+
+-- The colours a box's tile can take (the mod's own save data): Gleaming
+-- Crystal's tile green first, then eleven more, each dark enough for the
+-- white name on it.
+Box.COLOURS = {
+  { name = "Green", rgb = { 58, 150, 84 } }, { name = "Red", rgb = { 200, 56, 48 } },
+  { name = "Orange", rgb = { 216, 112, 32 } }, { name = "Yellow", rgb = { 184, 144, 24 } },
+  { name = "Lime", rgb = { 104, 152, 40 } }, { name = "Teal", rgb = { 32, 136, 136 } },
+  { name = "Blue", rgb = { 48, 112, 200 } }, { name = "Navy", rgb = { 48, 64, 136 } },
+  { name = "Purple", rgb = { 120, 72, 176 } }, { name = "Pink", rgb = { 200, 72, 136 } },
+  { name = "Brown", rgb = { 128, 88, 56 } }, { name = "Grey", rgb = { 104, 112, 128 } },
+}
+
+-- A box's colour index from the mod's save table ({ ["3"] = 7 }).
+function Box.colourIndex(colours, box)
+  local i = tonumber(colours and colours[tostring(box)])
+  if i and Box.COLOURS[i] then return i end
+  return 1
+end
+
+-- The lists over the card's side (Change, Colour): five rows, scrolled.
+Box.LIST = { left = 9, top = 0, w = 11, h = 12, rows = 5 }
+
+-- The list's first row in view so `index` (1..n) shows.
+function Box.listOffset(index, offset, n, rows)
+  rows = rows or Box.LIST.rows
+  offset = math.max(0, math.min(offset or 0, math.max(0, n - rows)))
+  if index - 1 < offset then offset = index - 1 end
+  if index > offset + rows then offset = index - rows end
+  return offset
+end
 
 -- A menu's rows: { id, label }.
 function Box.menuRows(kind)

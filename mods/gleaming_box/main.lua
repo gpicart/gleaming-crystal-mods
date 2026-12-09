@@ -10,6 +10,9 @@
 -- PR 2: SELECT's modes (Menu, Swap, Item) and a Pokemon's menu (Withdraw or
 -- Deposit, Summary, Switch, Item, Release).
 --
+-- PR 3: the box's menu (A on its name): Change, Rename, Colour.  The colour
+-- of each box is this mod's save data; the names are Crystal's own.
+--
 -- The boxes are the engine's (Crystal's fourteen of twenty, the save's
 -- own) and so are the rules (src/core/gen2/Boxes.lua): removing the mod
 -- leaves every Pokemon where it is.
@@ -51,6 +54,11 @@ return function(mod)
       SummaryMenu = require("src.ui.gen2.SummaryMenu"), CommonText = require("src.core.gen2.CommonText"),
       Bag = require("src.inventory.Bag"),
       kit = kit, log = log,
+      -- Each box's colour, the mod's own save data ({ ["3"] = 7 }).
+      colours = {
+        get = function() return mod.save:get("colours") end,
+        set = function(t) mod.save:set("colours", t) end,
+      },
     }
     -- Opens the screen over `game` (the PC's rows, the debug menu, the
     -- driver).  opts = { party = true to start on the party }.
