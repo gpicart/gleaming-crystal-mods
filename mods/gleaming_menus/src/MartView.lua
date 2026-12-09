@@ -318,7 +318,7 @@ function MartView.drawCard(menu, entry, ctx, first)
   if picked then p.fill(COL.picked, 0, y, BagView.W, MartView.CARD_H)
   elseif not first then p.fill(COL.rule, 8, y, BagView.W - 16, 1) end
   local def = menu.items and menu.items[entry.entry.id]
-  BagView.drawItem(entry.entry.id, def, MartView.ICON_X, y + 2)
+  BagView.drawItem(entry.entry.id, def, MartView.ICON_X, y + 2, BagView.tint(menu, def))
   local card = MartView.card(menu, entry.entry, { log = ctx.log,
     priceWidth = function(c) return c.tag and MartView.tagWidth(c.tag.label) or p.textWidth(c.price) end })
   local soft = picked and COL.pickedGrey or COL.grey
@@ -358,7 +358,7 @@ function MartView.drawQuantity(menu)
   p.fill(COL.paper, x0 + 1, y0 + 1, b.w - 2, b.h - 2, 3)
   local item = menu.qtyItem or {}
   local def = menu.items and menu.items[item.id]
-  BagView.drawItem(item.id, def, x0 + 6, y0 + 5)
+  BagView.drawItem(item.id, def, x0 + 6, y0 + 5, BagView.tint(menu, def))
   p.text(q.name, x0 + 32, y0 + 6, COL.paper, COL.ink)
   SF.print(q.unit, x0 + 32, y0 + 17, COL.grey)
   -- The count on its pill, between the arrows.
