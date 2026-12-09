@@ -6,7 +6,7 @@ Gleaming Crystal's battle HUD for the original Pokemon Crystal, in the 3D battle
 
 The cards are made for the 3D battle of the voxel mod, the way Gleaming Crystal is meant to be played, and the flat screen has them too.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4 pull requests; these are the first three).
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4 pull requests, all in).
 
 ## What it changes
 
@@ -30,8 +30,13 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4
 - **INFO**: START on the battle menu (a "START Info" chip sits on the menu's edge) opens a panel over the battle, in 3D and on the flat screen. A card for each Pokemon shows its stat changes as pills ("Atk+2" on green, "Spd-1" on red; "No stat changes" when there are none) and the effects on it and on its side ("Confused", "Leech Seed", "Perish 2", "Reflect 3" with the turns left, "Spikes"...). The weather and its turns left are said in the message box: "Rain: 3 more turns." START, B or A closes it. It takes no turn.
 - The battle menu is four coloured buttons, as in Gleaming Crystal: Fight (red), Pokémon (green), Pack (orange) and Run (blue), a gold outline round the picked one. In 3D they sit at the bottom right in place of the voxel mod's menu glass, with the "START Info" chip and, with Gleaming Comforts' LAST ITEM on, SELECT's item and how many are left ("Potion ×3") left of them. On the flat screen they fill the bottom in place of Crystal's boxes, the two chips on a row over them. A Contest's menu stays Crystal's on the flat screen.
 - A small green arrow after a card's name says one of its stats is up, a red one that one is down; INFO tells which.
-- The menu and the messages are still the voxel mod's.
+- **Level up**: after "grew to level", Crystal's box of the new stats is a card at the top right, in 3D and on the flat screen, in two pages as in Gleaming Crystal: first each stat (HP too, which Crystal's box leaves out) as it was with what it gained in green ("+2"), then, on A or B, the new stats; A or B again closes it. A jump of several levels at once shows the gains of them all.
+- The messages are still the voxel mod's (Crystal's on the flat screen).
 - With CRYSTAL the voxel mod's own HUD is back.
+
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Battle HUD tab: the option, then rows that start a test battle as the debug menu's Battle page does (no black out, the world put back after it). **Wild battle** fights a shiny Sentret at your lead's level (the cards, the move box, the buttons, INFO); **Level-up** leaves your lead one point short of its next level against a level 2 Sentret, so one hit shows the level-up card; **Trainer battle** fights Falkner (a trainer's balls on the cards).
 
 ## Installing
 
@@ -43,6 +48,7 @@ From gen1recomp's mod manager, or download `gleaming_battle-<version>.zip` and `
 - It takes over the voxel mod's HUD drawing (its `lib/GoldBattleHud.lua`, reached through the library that mod exports; permission `engine_internals`). If a newer voxel mod moves it, this mod logs why and the voxel mod's own HUD stays. If anything goes wrong while drawing a card, the voxel mod's own HUD takes over for the rest of the session.
 - Gleaming Comforts' EFFECTIVENESS is drawn on the move box's card; its STAT TAGS are left off the cards, which keep the Pokemon clear. In both cases it leaves its own out of Crystal's boxes while this mod draws the HUD.
 - On the flat screen it wraps the battle screen's `drawEnemyHud`, `drawPlayerHud` and `drawBottom` (the last while the move list or INFO is open, and for the chip at the menu), and the battle screen's `update` while INFO is open (nothing of the menu runs then). START comes in through the public `battle.menu_auxiliary` hook; SELECT stays Gleaming Comforts' LAST ITEM. With BATTLE HUD CRYSTAL, or after an error there (logged once), Crystal's box is back.
+- The level-up card wraps the battle screen's `drawStatsBox` and `update` (the first A or B turns the page) and `Mon.gainExperience`, which keeps the stats from before the award in a table of its own, never on the Pokemon or in the save.
 
 ## License
 

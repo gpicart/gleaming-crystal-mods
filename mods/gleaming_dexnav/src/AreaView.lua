@@ -43,8 +43,8 @@ AreaView.WAY_NAMES = {
   old = "Old Rod", good = "Good Rod", super = "Super Rod",
   headbutt = "Headbutt", rocksmash = "Rock Smash",
 }
-AreaView.HINT = "SEL Time  B Back"
-AreaView.HINT_NO_TIME = "B Back"
+AreaView.HINT = "A Info  SEL Time  B Back"
+AreaView.HINT_NO_TIME = "A Info  B Back"
 AreaView.EMPTY = "No wild Pokemon here."
 
 -- "PIDGEY" -> "Pidgey", "MR__MIME" -> "Mr. Mime", "NIDORAN_F" -> "Nidoran".
