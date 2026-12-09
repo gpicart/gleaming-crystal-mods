@@ -136,6 +136,31 @@ return function(game)
   ok(shoot("status") >= 2, "with a status on each side and the player at a third of its HP")
   ok(exports.drawsHud(screen) == true, "Gleaming Comforts is told to leave its stat tags off the cards")
 
+  -- INFO (PR 3): the chip at the menu, START opens the panel, B closes it.
+  local function infoCheck(where, scr)
+    local chipBefore = exports.chipDrawn()
+    U.wait(20)
+    ok(exports.chipDrawn() > chipBefore, "%s: the START Info chip on the menu", where)
+    scr.battle.weather, scr.battle.weatherTurns = "rain", 3
+    scr.battle.enemy.volatile = scr.battle.enemy.volatile or {}
+    scr.battle.enemy.volatile.confuseCount = 2
+    scr.battle.enemy.volatile.leechSeed = true
+    scr.battle.screens.player.reflect = 3
+    U.tap(game, "start")
+    U.wait(10)
+    ok(exports.infoOpen(scr) == true, "%s: START opens the INFO panel", where)
+    local before = exports.infoDrawn()
+    shoot(where .. "-info")
+    ok(exports.infoDrawn() > before, "%s: the panel is drawn", where)
+    U.tap(game, "a")
+    U.wait(10)
+    ok(exports.infoOpen(scr) == false and scr.phase == "menu", "%s: A closes it, back on the menu", where)
+    scr.battle.weather, scr.battle.weatherTurns = nil, 0
+    scr.battle.enemy.volatile.confuseCount, scr.battle.enemy.volatile.leechSeed = nil, nil
+    scr.battle.screens.player.reflect = nil
+  end
+  infoCheck("3d", screen)
+
   U.tap(game, "a")
   for _ = 1, 60 do
     if screen.phase == "moves" then break end
@@ -234,6 +259,7 @@ return function(game)
     local hudBefore = exports.hudDrawn()
     ok(shoot("flat") == 0, "no 3D card on the flat screen")
     ok(exports.hudDrawn() > hudBefore, "the flat screen's HP boxes are cards")
+    infoCheck("flat", flat)
     U.tap(game, "a")
     for _ = 1, 60 do
       if flat.phase == "moves" then break end

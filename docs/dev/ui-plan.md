@@ -119,7 +119,9 @@ CHANGELOG.
 2. The move box (type, PP, and the category with `gleaming_split`) and
    the weather chip.
 3. An INFO panel on START at the battle menu: both sides' stat changes,
-   weather, screens and other battle effects (mock first).
+   weather, screens and other battle effects (mock first; gpicart picked a
+   card per side with pills, the weather in the message box, a START chip
+   and arrows by the cards' names).
 4. The level-up box with the gains, closing.
 
 **gleaming_menus (7)**

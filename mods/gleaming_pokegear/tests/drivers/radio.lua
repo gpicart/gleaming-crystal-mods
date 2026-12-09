@@ -10,7 +10,7 @@
 -- At the Ruins of Alph the Unown's station is one more dot; in Kanto,
 -- Places and People and Let's All Sing, and the Poke Flute with the EXPN
 -- card.  B goes home; POKEGEAR CRYSTAL draws Crystal's card and its knob
--- moves two steps at a time.  Shots in SHOT_DIR (radio-<n>-<what>.png).
+-- moves two steps at a time.  EXTRA STATIONS is OFF here.  Shots in SHOT_DIR (radio-<n>-<what>.png).
 local U = require("tests.drivers.util")
 local EngineFlags = require("src.core.gen2.EngineFlags")
 
@@ -33,6 +33,10 @@ return function(game)
     local exports = loader.exports.gleaming_pokegear
     if not ok(exports and exports.installed, "the mod is in") then return finish() end
     local world = game.world
+    -- Crystal's own stations only (tests/drivers/stations.lua has the two
+    -- extra ones).
+    loader.modOptions.gleaming_pokegear = loader.modOptions.gleaming_pokegear or {}
+    loader.modOptions.gleaming_pokegear.stations = "off"
     for _, n in ipairs({ "ENGINE_POKEGEAR", "ENGINE_RADIO_CARD", "ENGINE_MAP_CARD", "ENGINE_PHONE_CARD" }) do
       world:setEngineFlag(EngineFlags.id(n), true)
     end

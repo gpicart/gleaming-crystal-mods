@@ -46,6 +46,12 @@ Cards.TAG_H = 11
 local STAR = { "...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", "##...##" }
 local BALL = { ".#####.", "#rrrrr#", "#rrrrr#", "#######", "#wwwww#", "#wwwww#", ".#####." }
 Cards.STAR, Cards.BALL = STAR, BALL
+-- The stat arrows by a name (PR 3): up green, down red.
+Cards.ARROWS = {
+  up = { "..#..", ".###.", "#####", ".###.", ".###.", ".###." },
+  down = { ".###.", ".###.", ".###.", "#####", ".###.", "..#.." },
+}
+Cards.ARROW_COL = { up = { 56, 200, 88 }, down = { 240, 80, 64 } }
 
 -- The game's font is eight pixels a character.
 function Cards.measure(text)
@@ -69,7 +75,8 @@ local function title(kit, out, m, x, y)
   local mark, colour = kit.Draw.gender(m.gender)
   -- A long name (ten letters and a gender, on the flat screen's narrower
   -- card) starts nearer the left edge to stay on the bar.
-  local total = Cards.measure(name) + (mark and 8 or 0) + (m.shiny and 9 or 0)
+  local arrows = (m.up and 6 or 0) + (m.down and 6 or 0)
+  local total = Cards.measure(name) + (mark and 8 or 0) + (m.shiny and 9 or 0) + (arrows > 0 and arrows + 1 or 0)
   local tx = math.max(x + 2, math.min(x + 5, x + Cards.W - 2 - total))
   out[#out + 1] = { call = "text", text = name, x = tx, y = y + 2, ink = C.white }
   local nx = tx + Cards.measure(name)
@@ -79,6 +86,16 @@ local function title(kit, out, m, x, y)
   end
   if m.shiny then
     out[#out + 1] = { glyph = STAR, x = nx + 1, y = y + 2, colour = C.gold, star = true }
+    nx = nx + 9
+  end
+  -- gpicart (2026-12-09): a green arrow when a stat is up, a red one when
+  -- one is down; START's INFO panel tells which.
+  nx = nx + 2
+  for _, k in ipairs({ "up", "down" }) do
+    if m[k] then
+      out[#out + 1] = { glyph = Cards.ARROWS[k], x = nx, y = y + 2, colour = Cards.ARROW_COL[k], arrow = k }
+      nx = nx + 6
+    end
   end
 end
 
@@ -212,6 +229,8 @@ function Cards.layout(w, h)
     player = { x = w - m - Cards.W, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H },
     playerMoves = { x = w - m - Cards.W, y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.PLAYER_H },
     moves = { x = w - m - Moves.W, y = movesY },
+    -- The INFO chip (PR 3) on the voxel mod's menu's top edge, at its right.
+    chip = { x = w - m - 10 - 46, y = h - Cards.BOTTOM_H - 5 },
     -- gpicart (2026-12-09): a square on the foe's card's right side, beside
     -- its status, off the top middle (drawn under the card, which covers
     -- its left edge).
