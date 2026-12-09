@@ -1,0 +1,147 @@
+-- Gleaming Records PR 1 (docs/dev/events-plan.md): the counters, the mod
+-- loaded by gen1recomp's own loader as if Crystal were running
+-- (tests/modkit), and the notices shaped as the engine sends them.
+--
+-- No ROM: the game is the driver's (tests/drivers/counters.lua).
+package.path = "./?.lua;" .. package.path
+local ENGINE = os.getenv("ENGINE") or ".upstream"
+package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
+
+local T = require("tests.modkit")
+local Runtime = require("src.mods.Runtime")
+local Counters = require("mods.gleaming_records.src.Counters")
+
+local MOD = "mods/gleaming_records"
+
+-- A store shaped as mod.save.
+local function newStore()
+  local bucket = {}
+  return {
+    bucket = bucket,
+    get = function(_, k, default)
+      if bucket[k] == nil then return default end
+      return bucket[k]
+    end,
+    set = function(_, k, v) bucket[k] = v end,
+  }
+end
+
+-- ---------------------------------------------------------- the counts
+
+do
+  local s = newStore()
+  T.eq(Counters.get(s, "caught"), 0, "nothing counted yet reads 0")
+  T.eq(Counters.add(s, "caught"), 1, "add counts one")
+  T.eq(Counters.add(s, "caught", 4), 5, "or several")
+  T.eq(Counters.add(s, "alphas"), nil, "a key that is not the mod's own is refused")
+  T.eq(Counters.add(s, "playTime"), nil, "the play time is the save's, never counted")
+  T.eq(Counters.set(s, "steps", Counters.MAX + 10), Counters.MAX, "a counter stops at seven digits")
+  T.eq(Counters.add(s, "steps"), Counters.MAX, "and stays there")
+  T.eq(Counters.set(s, "steps", -3), 0, "never below zero")
+  T.eq(Counters.add(nil, "caught"), nil, "no game loaded: nothing to count in")
+  T.eq(Counters.get(nil, "caught"), 0, "and nothing to read")
+end
+
+T.eq(Counters.playTime({ playTime = { hours = 12, minutes = 5 } }), "12:05", "the play time as H:MM")
+T.eq(Counters.playTime({}), "0:00", "a save without one reads 0:00")
+
+-- ---------------------------------------------------------- the rows
+
+do
+  local s = newStore()
+  Counters.add(s, "trainerWins", 3)
+  local rows = Counters.rows(s, { playTime = { hours = 1, minutes = 2 } })
+  local keys = {}
+  for i, r in ipairs(rows) do keys[i] = r.key .. "=" .. r.value end
+  T.eq(table.concat(keys, ","),
+    "trainerWins=3,wildKOs=0,caught=0,hatched=0,shiniesMet=0,steps=0,playTime=1:02", "the own rows, in order")
+  T.check(not Counters.register({ key = "caught", label = "X", value = function() return 1 end }),
+    "another mod cannot take an own key")
+  T.check(not Counters.register({ key = "alphas", label = "Alphas" }), "a row needs a value")
+  T.check(Counters.register({ key = "alphas", label = "Alphas", after = "shiniesMet",
+    value = function() return 7 end }), "another mod's row, after Shinies")
+  T.check(Counters.register({ key = "heists", label = "Heists", value = function() error("broken") end }),
+    "another mod's row, last")
+  T.check(Counters.register({ key = "alphas", label = "Alphas", after = "shiniesMet",
+    value = function() return 8 end }), "registered again: replaced, not doubled")
+  rows = Counters.rows(s, {})
+  keys = {}
+  for i, r in ipairs(rows) do keys[i] = r.key .. "=" .. r.value end
+  T.eq(table.concat(keys, ","),
+    "trainerWins=3,wildKOs=0,caught=0,hatched=0,shiniesMet=0,alphas=8,steps=0,playTime=0:00,heists=-",
+    "other mods' rows in their places; a broken one shows -")
+  Counters.extra = {}
+end
+
+-- ---------------------------------------------------------- the mod
+
+local run = T.sdk.loadMods({ MOD }, { generation = 2 })
+local entry = run.mods.gleaming_records
+T.check(entry ~= nil and entry.state == "loaded", "the mod loaded (" .. tostring(entry and entry.error) .. ")")
+local exports = run.loader.exports.gleaming_records
+
+Runtime.emit("world.stepped", { mapId = "ROUTE_29", x = 1, y = 1 })
+T.eq(exports.get("steps"), 0, "before a game is loaded nothing is counted")
+
+local save = { playTime = { hours = 3, minutes = 7 } }
+run.loader.events:emit("game.ready", { game = { save = save } })
+
+-- The battle's own notice and then its screen's, as Crystal's battles send
+-- them: { battle = core } and { battle = screen, screen.battle = core }.
+local function battle(opts)
+  local core = { wild = opts.wild, enemy = opts.enemy or {}, trainer = (not opts.wild) and { classId = 1 } or nil }
+  local screen = { battle = core, tutorial = opts.tutorial, link = opts.link }
+  Runtime.emit("battle.started", { battle = core, kind = opts.wild and "wild" or "trainer" })
+  Runtime.emit("battle.started", { battle = screen, kind = opts.wild and "wild" or "trainer" })
+  core.outcome = opts.result
+  Runtime.emit("battle.ended", { battle = core, result = opts.result })
+  Runtime.emit("battle.ended", { battle = screen, result = opts.result })
+  -- A third notice from the same screen changes nothing either.
+  Runtime.emit("battle.ended", { battle = screen, result = opts.result })
+end
+
+battle({ wild = true, result = "win" })
+T.eq(exports.get("wildKOs"), 1, "a wild Pokemon knocked out counts once, not once per notice")
+battle({ wild = true, result = "run" })
+battle({ wild = true, result = "caught" })
+T.eq(exports.get("wildKOs"), 1, "running or catching is no knock-out")
+battle({ wild = false, result = "win" })
+T.eq(exports.get("trainerWins"), 1, "a trainer battle won")
+battle({ wild = false, result = "lose" })
+T.eq(exports.get("trainerWins"), 1, "a lost one is not")
+battle({ wild = false, result = "win", link = true })
+T.eq(exports.get("trainerWins"), 1, "a link battle never counts")
+battle({ wild = true, result = "win", tutorial = true, enemy = { shiny = true } })
+T.eq(exports.get("wildKOs"), 1, "nor the catching tutorial")
+T.eq(exports.get("shiniesMet"), 0, "not even its Pokemon")
+battle({ wild = true, result = "run", enemy = { shiny = true } })
+T.eq(exports.get("shiniesMet"), 1, "a shiny wild Pokemon met, fled from")
+battle({ wild = false, result = "win", enemy = { shiny = true } })
+T.eq(exports.get("shiniesMet"), 1, "a trainer's shiny is not met in the wild")
+
+do
+  local mon = { species = "PIDGEY" }
+  Runtime.emit("pokemon.caught", { mon = mon, species = "PIDGEY", destination = "party" })
+  Runtime.emit("pokemon.caught", { mon = mon, species = "PIDGEY", destination = "party" })
+  T.eq(exports.get("caught"), 1, "a Pokemon caught counts once")
+  Runtime.emit("pokemon.caught", { mon = { species = "RATTATA" }, destination = "box" })
+  T.eq(exports.get("caught"), 2, "another one")
+end
+
+Runtime.emit("egg.hatched", { mon = {}, species = "TOGEPI", slot = 1 })
+T.eq(exports.get("hatched"), 1, "an Egg hatched")
+for _ = 1, 25 do Runtime.emit("world.stepped", { mapId = "ROUTE_29", x = 1, y = 1 }) end
+T.eq(exports.get("steps"), 25, "steps walked")
+
+do
+  local by = {}
+  for _, r in ipairs(exports.rows()) do by[r.key] = r.value end
+  T.eq(by.playTime, "3:07", "the play time is read from the save")
+  T.eq(by.caught, "2", "rows show the counts as text")
+end
+
+T.eq(save.counters, nil, "nothing written beside Crystal's fields")
+T.eq(type(run.loader.modSave.gleaming_records), "table", "the counts are in the mod's own save data")
+T.eq(run.loader.modSave.gleaming_records.counters.steps, 25, "under counters")
+
+T.finish("gleaming_records")
