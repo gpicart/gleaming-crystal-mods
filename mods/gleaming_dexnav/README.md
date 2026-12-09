@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's DexNav for the original Pokemon Crystal: what lives where you stand, by way of meeting it. Needs Gleaming UI.
 
-The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dexnav, 5 pull requests). In progress: the data (pull request 1), the area screen with its START row (pull request 2) the species card (pull request 3) and the call (pull request 4) are in; the chain comes next.
+The plan was [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dexnav, 5 pull requests), all in: version 1.0.0.
 
 ## The screen
 
@@ -33,6 +33,24 @@ An option, ON by default. With it on, the card has a button at the bottom right:
 - **Rock Smash**: facing a breakable rock, with a party Pokemon that knows it.
 
 The tree is not shaken and the rock not smashed: the call goes straight to the battle. When a call cannot be made the button is grey and says why: "Face a tree!", "Face a rock!", "Face the water!", "Need Headbutt!", "Need Rock Smash!", "Not on this tree!", "Not this hour!", "Can't call here!" (the grass while surfing, the water on foot), "No one can fight!". With DEXNAV CALL OFF there is no button and the DexNav is a list only.
+
+## The chain (DEXNAV CHAIN)
+
+An option, ON by default. Beating or catching the same species in a row makes a chain:
+
+- A wild battle against the chain's species that ends with a knock-out or a catch adds one. The same against another species starts a new chain of that one at 1. Any wild battle counts, not only the DexNav's calls.
+- Running away, the wild Pokemon fleeing, a loss, or entering another map ends it.
+- The next wild Pokemon of the chained species, when its battle starts, gets:
+  - from 5: one DV at 15 (Attack, Defense, Speed or Special), from 10 two, from 20 three;
+  - from 20: one of its egg moves, in place of its fourth move (or after its last);
+  - 1 + count / 10 tries at a shiny (at most 8) instead of one. In Crystal a shiny is its DVs: a shiny keeps them, and only its Attack can go to 15. With Gleaming Shiny each extra try also takes SHINY ODDS' roll. Unown is left alone (its letter is its DVs).
+- On the area the chained species' cell has an orange chain mark, and the footer says "Chain x12". On its card the "Where" line shows "Chain x12" and four pills, 1 DV, 2 DV, 3 DV and Egg, lit as the count reaches them.
+
+Gleaming's hidden ability step has no meaning in Crystal and is left out. With DEXNAV CHAIN OFF no battle counts and nothing changes.
+
+## Debug menu
+
+With Gleaming Debug installed, the Mods page has a DexNav tab: open the DexNav here or on any map with wild Pokemon, step the chain through 5, 10, 20, 30 and none, and fight a wild Pokemon of the chained species.
 
 ## What it knows
 
@@ -69,6 +87,8 @@ Each way has one row per species: its share of that way's Pokemon (Crystal's own
 - `ex.daytime()`: the time of day the wild tables use now.
 - `ex.Rows`: the module that works it out, with no state (`Rows.forMap`).
 - `ex.open(game, mapId)`: opens the area screen (default: where the player stands).
+- `ex.callOn()`, `ex.Call`: DEXNAV CALL and the call's module (`Call.start(game, species, level)` starts a wild battle).
+- `ex.chain()`: the chain now, `{ species, count, map }`, or nil (none, or DEXNAV CHAIN OFF); `ex.setChain(chain)`; `ex.chainOn()`; `ex.Chain` (the rules, pure).
 
 ## Tests
 
@@ -77,7 +97,12 @@ Each way has one row per species: its share of that way's Pokemon (Crystal's own
       CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_dexnav/tests/drivers/rows.lua
     DRIVER_MODS="gleaming_ui gleaming_dexnav" tools/driver.sh mods/gleaming_dexnav/tests/drivers/area.lua
     DRIVER_MODS="gleaming_ui gleaming_dexnav gleaming_menus" tools/driver.sh mods/gleaming_dexnav/tests/drivers/area.lua
+    DRIVER_MODS="gleaming_ui gleaming_dexnav gleaming_scaling" tools/driver.sh mods/gleaming_dexnav/tests/drivers/card.lua
+    DRIVER_MODS="gleaming_ui gleaming_dexnav" tools/driver.sh mods/gleaming_dexnav/tests/drivers/call.lua
+    DRIVER_MODS="gleaming_ui gleaming_dexnav gleaming_debug" tools/driver.sh mods/gleaming_dexnav/tests/drivers/chain.lua
 
 The rows driver reads every map of Crystal at each time of day and checks the shares against the engine's own rolls (the preview for the grass and the water, all 256 values of every rod, every kind of tree), a swarm, the bag's rods, and WILD SCALING against the real `encounter.roll`.
 
 The area driver opens the screen from START (Crystal's list, or the phone with Gleaming Menus), moves, changes the time and draws Route 29, Route 32, Union Cave, Ilex Forest and a house.
+
+The card driver opens species' cards (seen, never seen, Headbutt, WILD SCALING). The call driver checks each reason a call is refused, in front of a tree and of water, and a called battle. The chain driver checks the marks, the end on another map, a called Pidgey's three DVs at 15 and egg move, and the count after a knock-out.

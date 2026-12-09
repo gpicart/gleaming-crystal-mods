@@ -118,7 +118,7 @@ return function(game)
   lead.hp, lead.status = lead.maxHp, nil
 
   -- Clear Body.
-  screen, foe = open("TENTACOOL", 15)
+  screen = open("TENTACOOL", 15)
   if not screen then return finish() end
   lines = act(screen, { kind = "move", move = "GROWL", index = 2 }, "clear-body", "not lowered")
   ok(lines:find("Clear Body!", 1, true) and lines:find("Its stats were not lowered!", 1, true),
@@ -128,7 +128,7 @@ return function(game)
   lead.hp, lead.status = lead.maxHp, nil
 
   -- Shadow Tag.
-  screen, foe = open("WOBBUFFET", 10)
+  screen = open("WOBBUFFET", 10)
   if not screen then return finish() end
   lines = act(screen, { kind = "run" }, "shadow-tag", "escape")
   ok(lines:find("Can't escape!", 1, true) ~= nil and game.stack:top() == screen,
