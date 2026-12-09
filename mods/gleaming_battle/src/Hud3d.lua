@@ -20,6 +20,7 @@ local Moves = require(here .. "Moves")
 local Weather = require(here .. "Weather")
 local Names = require(here .. "Names")
 local Info = require(here .. "Info")
+local Buttons = require(here .. "Buttons")
 
 local Hud3d = {}
 
@@ -221,7 +222,7 @@ end
 -- `open` says whether the move box is open (Hud3d.movesOpen before the
 -- voxel mod's draw); `others` = { split, comforts }: those mods' exports,
 -- each nil when it is not installed.
-function Hud3d.drawCards(kit, state, e, r, capture, open, others, chip)
+function Hud3d.drawCards(kit, state, e, r, capture, open, others, chip, menu)
   others = others or {}
   local s = r.scale
   if not (s and s > 0) then return end
@@ -253,6 +254,7 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, others, chip)
     layers.chip = layer("chip", Info.chip(kit, cx, cy))
     Hud3d.chipDrawn = (Hud3d.chipDrawn or 0) + 1
   end
+  local quick = menu and Hud3d.menuLayers(kit, state, others.comforts, layers, layer, cx, cy)
   Hud3d.drawn = (Hud3d.drawn or 0) + ((layers.enemy and 1 or 0) + (layers.player and 1 or 0))
   Hud3d.movesDrawn = (Hud3d.movesDrawn or 0) + (layers.moves and 1 or 0)
   Hud3d.weatherDrawn = (Hud3d.weatherDrawn or 0) + (layers.weather and 1 or 0)
@@ -270,8 +272,47 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, others, chip)
   put(layers.moves, L.moves, Moves.TAB_LIFT)
   put(layers.enemy, L.enemy)
   put(layers.player, layers.moves and L.playerMoves or L.player)
-  put(layers.chip, L.chip)
+  Hud3d.putMenu(kit, put, layers, L, quick)
   G.pop()
+end
+
+-- The coloured buttons and SELECT's chip as layers (into `layers`);
+-- answers the chip's width, or nil with no chip.
+function Hud3d.menuLayers(kit, state, comforts, layers, layer, cx, cy)
+  layers.buttons = layer("buttons", Buttons.list(kit, Buttons.labels(state:menuLabels(), state.contest),
+    state.menuIndex, cx, cy))
+  Hud3d.buttonsDrawn = (Hud3d.buttonsDrawn or 0) + 1
+  local hint = Buttons.quickHint(comforts, state.game)
+  if not hint then return nil end
+  local list, w = Buttons.quickChip(kit, hint, cx, cy)
+  layers.quick = layer("quick", list)
+  Hud3d.quickDrawn = (Hud3d.quickDrawn or 0) + 1
+  return w
+end
+
+-- The buttons at the bottom right, the chips left of them: START's on the
+-- top row, SELECT's on the bottom one.  With no buttons, START's chip on
+-- the menu glass's edge.
+function Hud3d.putMenu(kit, put, layers, L, quickW)
+  if not layers.buttons then
+    put(layers.chip, L.chip)
+    return
+  end
+  local b = L.buttons
+  put(layers.buttons, b)
+  put(layers.chip, { x = b.x - Buttons.CHIP_GAP - Info.chipWidth(kit),
+    y = b.y + math.floor((Buttons.H - Info.CHIP_H) / 2) })
+  if quickW then
+    put(layers.quick, { x = b.x - Buttons.CHIP_GAP - quickW, y = b.y + Buttons.ALL_H - Buttons.QUICK_H })
+  end
+end
+
+-- Whether the battle menu is up as the voxel mod would draw it (its empty
+-- message, the menu box): the coloured buttons stand in for its glass.
+function Hud3d.buttonsWanted(state, info)
+  if info or state.phase ~= "menu" or state.captureScreen then return false end
+  if state.message ~= nil and state.message ~= "" then return false end
+  return state:bottomUIVisible() == true
 end
 
 -- The replacement of GoldBattleHud.draw(state, e, shot, w, h, capture).
@@ -282,19 +323,21 @@ function Hud3d.draw(kit, modDraw, state, e, shot, w, h, capture, others)
   local open = Hud3d.movesOpen(state)
   local info = Info.isOpen(state)
   local chip = not info and Info.chipShown(state) and state:bottomUIVisible() == true
+  local menu = Hud3d.buttonsWanted(state, info)
   local own = rawget(state, "statusHUDVisible")
   local ownBottom = rawget(state, "bottomUIVisible")
   state.statusHUDVisible = hidden
-  if open or info then state.bottomUIVisible = hidden end
+  local hide = open or info or menu
+  if hide then state.bottomUIVisible = hidden end
   local ok, r = pcall(modDraw, state, e, shot, w, h, capture)
   state.statusHUDVisible = own
-  if open or info then state.bottomUIVisible = ownBottom end
+  if hide then state.bottomUIVisible = ownBottom end
   if not ok then error(r, 0) end
   if type(r) == "table" then
     if info then
       Hud3d.drawInfo(kit, state, e, r, capture)
     else
-      Hud3d.drawCards(kit, state, e, r, capture, open, others, chip)
+      Hud3d.drawCards(kit, state, e, r, capture, open, others, chip, menu)
     end
   end
   return r

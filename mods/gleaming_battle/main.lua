@@ -58,6 +58,9 @@ return function(mod)
   exports.infoDrawn = function() return (Flat.infoDrawn or 0) + (Hud3d.infoDrawn or 0) end
   exports.chipDrawn = function() return (Flat.chipDrawn or 0) + (Hud3d.chipDrawn or 0) end
   exports.infoOpen = function(state) return Info.isOpen(state) end
+  -- The coloured buttons and SELECT's chip in 3D (drawn counts).
+  exports.buttonsDrawn = function() return Hud3d.buttonsDrawn or 0 end
+  exports.quickDrawn = function() return Hud3d.quickDrawn or 0 end
 
   -- gleaming_split and Gleaming Comforts (both optional): the category on
   -- the move box's tab, the EFFECTIVENESS marks on its rows.
