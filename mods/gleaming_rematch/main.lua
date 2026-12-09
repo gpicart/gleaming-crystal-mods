@@ -17,7 +17,10 @@
 --   * GYM REMATCHES (src/Leaders.lua): once Red is beaten, each of the
 --     sixteen leaders fights again in their gym, once a day, with a second
 --     team written by hand (src/LeaderTeams.lua).  Not locked by
---     trainer_rematch: that mod leaves the leaders alone.
+--     trainer_rematch: that mod leaves the leaders alone;
+--   * with Gleaming Agenda installed, its "Gym leaders" row, a GUIDE entry
+--     and the call once Red is beaten (src/Agenda.lua); with Gleaming
+--     Debug, a Rematch tab (src/Debug.lua).
 --
 -- Public hooks only: nothing of the engine is patched.
 return function(mod)
@@ -117,6 +120,19 @@ return function(mod)
       Leaders.installText(data.gen2Text)
       members = Leaders.install(data.trainers, LeaderTeams)
     end
+    local deps = {
+      open = function() return leadersOn() and redBeaten() end,
+      leadersOn = leadersOn, redBeaten = redBeaten,
+      setRedBeaten = function(v) mod.save:set("redBeaten", v and true or false) end,
+      list = Leaders.LIST, today = today, days = beatenDays, ever = swept,
+      members = function() return members end,
+      clock = function() return mod.find and mod.find("gleaming_clock") ~= nil end,
+      resetDays = function() mod.save:set("leaders", {}) end,
+    }
+    local agenda = mod.find and mod.find("gleaming_agenda")
+    if agenda and agenda.exports then require(src .. "Agenda").register(agenda.exports, deps) end
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then require(src .. "Debug").register(debug.exports, deps) end
     local scaling = mod.find and mod.find("gleaming_scaling")
     local ex = scaling and scaling.exports
     if ex and type(ex.request) == "function" then

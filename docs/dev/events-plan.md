@@ -6,7 +6,7 @@ Rocket's heists, the rematches, the AGENDA that lists them and the
 records that count them. The earlier plans carried over the rules, the
 options and the screens; this one carries over what is on today.
 
-Status: plan, nothing coded.
+Status: gleaming_clock done (1.0.0); the other mods in progress.
 
 ## What exists today
 
