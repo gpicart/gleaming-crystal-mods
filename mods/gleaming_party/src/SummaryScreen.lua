@@ -36,8 +36,13 @@ function SummaryScreen.nextPage(page, delta)
 end
 
 -- Whether the mod draws this screen now: every page, the move screen too.
+-- A screen that brings its own move screen (an instance `drawMoveDetail`,
+-- as Gleaming Comforts' RELEARN, which asks exports.drawMoveList itself)
+-- keeps it.
 function SummaryScreen.drawsPage(menu)
-  return type(menu) == "table" and type(menu.mon) == "table"
+  if type(menu) ~= "table" or type(menu.mon) ~= "table" then return false end
+  if menu.moveDetail and rawget(menu, "drawMoveDetail") ~= nil then return false end
+  return true
 end
 
 -- gleaming_split's category of a move and its drawing, or nil
