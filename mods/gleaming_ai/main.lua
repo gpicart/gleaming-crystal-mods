@@ -8,8 +8,9 @@
 --             PR 3), on what the battle remembers (src/Record.lua)
 --   SHARP     the damage race (src/Value.lua, src/Sharp.lua, PR 4)
 --   both      the Pokemon sent in after a faint (src/Replace.lua, PR 5),
---             and Gleaming Split's categories when it is installed
---             (src/Category.lua)
+--             Gleaming Split's categories when it is installed
+--             (src/Category.lua), and Gleaming Abilities' abilities when
+--             it is installed (src/Ability.lua)
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Level = require(src .. "Level")
@@ -19,9 +20,11 @@ return function(mod)
   local Sharp = require(src .. "Sharp")
   local Replace = require(src .. "Replace")
   local Category = require(src .. "Category")
+  local Ability = require(src .. "Ability")
   local Patch = require(src .. "Patch")
   local Log = require(src .. "Log")
   Category.find = mod.find
+  Ability.find = mod.find
 
   -- TRAINER AI: read when a battle asks, so a change applies at once.
   mod.options:define({
@@ -43,6 +46,9 @@ return function(mod)
   -- A knock-out first, the clauses, and Crystal's switch with guards
   -- (inside PR 2's hooks).
   local function sharp(battle) return Level.atLeast(level(battle), Level.SHARP) end
+  -- Gleaming Abilities, when installed: what the trainer knows of the
+  -- player's ability depends on the level (src/Ability.lua).
+  Ability.sharp = sharp
   mod.hooks:wrap("battle.enemy_action", Choices.actionHook(improved), Choices.PRIORITY)
   mod.hooks:wrap("battle.enemy_switch_or_item", Choices.switchHook(improved, sharp), Choices.PRIORITY)
   -- SHARP: the damage race (inside PR 3's hook).
