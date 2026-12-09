@@ -11,6 +11,7 @@
 local Info = {}
 local here = (...):gsub("Info$", "")
 local Cards = require(here .. "Cards")
+local Ability = require(here .. "Ability")
 
 -- Crystal's stat order, the pills' labels.
 Info.STATS = {
@@ -139,6 +140,7 @@ function Info.model(state, names)
       name = names and names(side) or (mon and (mon.nickname or mon.species)) or "?",
       gender = mon and mon.gender,
       tags = Info.tags(stages),
+      ability = Ability.infoText(battle, side),
       effects = Info.effects(battle, side),
     }
   end
@@ -167,6 +169,9 @@ function Info.card(kit, s, x, y, w)
   if mark then
     out[#out + 1] = { call = "text", text = mark, x = x + 5 + Cards.measure(name), y = y + 2, ink = colour,
       gender = s.gender }
+  end
+  if s.ability then
+    for _, d in ipairs(Ability.infoList(kit, s.ability, x + w - 6, y)) do out[#out + 1] = d end
   end
   local ty = y + Cards.BAR_H + 3
   if #s.tags == 0 then

@@ -207,6 +207,13 @@ do
   rows[2].action("ctx")
   check(seen and seen[1] == pmon and seen[2] == "ctx", "its action gets the Pokemon and the page")
   check(#Party.giveRows({ { label = "A" } }, nil, pmon) == 1, "no rows given: as before")
+  -- New rows (`after`).
+  local added = { { after = "Shiny", label = "Ability", value = function(m) return "L" .. m.level end },
+    { after = "Nowhere", label = "Last" } }
+  local r2 = Party.giveRows({ { label = "Shiny" }, { label = "DVs" } }, nil, pmon, added)
+  check(#r2 == 4 and r2[2].label == "Ability" and r2[3].label == "DVs", "a new row after the one it names")
+  check(r2[2].value("ctx") == "L7", "its value on the Pokemon")
+  check(r2[4].label == "Last", "after a row the page lacks: at the end")
 end
 
 if failures > 0 then

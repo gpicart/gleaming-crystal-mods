@@ -12,6 +12,8 @@
 --
 -- A move whose damage is not known ahead answers nil: Psywave, Present,
 -- Counter, Mirror Coat, Bide, Future Sight, Triple Kick's later hits.
+local Ability = require((...):gsub("%.Hits$", "") .. ".Ability")
+
 local Hits = {}
 
 local Damage, Effects, Runtime
@@ -125,7 +127,7 @@ local function calcOpts(b, attacker, defender, def, p, moveType, vary)
     attackDoubled = thickClub or lightBall,
     metalPowder = (vol(b, defender).preTransform or defender).species == "DITTO"
       and defender.item == "METAL_POWDER",
-    weatherPercent = math.floor(Effects.weatherModifier(b.weather, moveType, def.effect) * 10),
+    weatherPercent = math.floor(Effects.weatherModifier(Ability.weather(b), moveType, def.effect) * 10),
     badgeTypeBoost = b:badgeTypeBoost(attacker, moveType),
     screen = b:screenActive(defender, physical),
     defenseHalved = def.effect == "EFFECT_SELFDESTRUCT",
@@ -178,6 +180,9 @@ function Hits.damage(b, attacker, defender, id, roll, opts)
   local def = (opts and opts.def) or b:moveDef(id)
   local early = Hits.early(b, defender, def, opts)
   if early ~= true then return early end
+  -- An ability the trainer knows of drinks or stops it (src/Ability.lua).
+  if id and Ability.stops(b, attacker, defender, id) then return 0 end
+  if not id and Ability.stopsDef(b, defender, def) then return 0 end
   if def.effect == "EFFECT_FALSE_SWIPE" then
     local d = oneHit(b, attacker, defender, def, id, roll)
     return d and math.min(d, math.max(0, (defender.hp or 0) - 1))
@@ -198,6 +203,13 @@ function Hits.damage(b, attacker, defender, id, roll, opts)
   return d * hits
 end
 
+-- A move that hits more than once.
+function Hits.multiHit(def)
+  engine()
+  local e = def.effect
+  return e == "EFFECT_MULTI_HIT" or e == "EFFECT_TRIPLE_KICK" or ((Effects.HIT_COUNTS or {})[e] or 1) > 1
+end
+
 -- The usable moves of the enemy that knock the player's Pokemon out this
 -- turn at the lowest roll, as { id, def, damage } rows.  None while the
 -- player hides behind a Substitute or in the air or underground.
@@ -207,8 +219,13 @@ function Hits.knockOuts(b, moves)
   if not (p and e) or (p.hp or 0) <= 0 then return out end
   local state = b:volatile(p)
   if (state.substitute or 0) > 0 or state.vanished then return out end
+  -- Sturdy at full HP lives through one hit (a multi-hit move still counts
+  -- every hit, so it is left as read).
+  local sturdy = (p.hp or 0) >= maxHp(p) and Ability.known(b, p) == "STURDY"
   for _, m in ipairs(moves) do
     local ok, d = pcall(Hits.damage, b, e, p, m.id)
+    local def = sturdy and b:moveDef(m.id)
+    if ok and d and def and not Hits.multiHit(def) then d = math.min(d, (p.hp or 0) - 1) end
     if ok and d and d >= (p.hp or 0) and d > 0 then
       out[#out + 1] = { id = m.id, def = b:moveDef(m.id), damage = d }
     end

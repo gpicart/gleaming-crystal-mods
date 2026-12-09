@@ -9,7 +9,9 @@
 --
 -- `onShown(fn)` lets a HUD that draws the announcement its own way know:
 -- fn(battle, mon, id) is called as the line is queued; the line goes in the
--- box all the same.
+-- box all the same.  The event carries the ability (`ability`) and whose
+-- it is (`abilitySide`, "player" or "enemy"), for a HUD that reads the
+-- screen's queue (gleaming_battle's tab).
 local Announce = {}
 
 Announce.LABEL = "GleamingAbilityText"
@@ -33,7 +35,8 @@ end
 -- ability's name in mixed case.
 function Announce.say(battle, mon, id, name)
   Announce.shown = Announce.shown + 1
-  battle:emit({ kind = "message", ability = id,
+  local side = type(battle.sideOf) == "function" and battle:sideOf(mon) or nil
+  battle:emit({ kind = "message", ability = id, abilitySide = side,
     text = battle:romText(Announce.LABEL, mon, nil, name or id) })
   for _, fn in ipairs(Announce.listeners) do pcall(fn, battle, mon, id) end
 end

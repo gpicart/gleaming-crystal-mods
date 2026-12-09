@@ -36,6 +36,7 @@ local Hits = require(BASE .. ".Hits")
 local Record = require(BASE .. ".Record")
 local Works = require(BASE .. ".Works")
 local Category = require(BASE .. ".Category")
+local Ability = require(BASE .. ".Ability")
 
 local Value = {}
 
@@ -186,11 +187,19 @@ function Value.threat(b, target)
     local ok, d = pcall(Hits.damage, b, b.player, target, id, "max", def and { def = def } or nil)
     if ok and d and d > best then best = d end
   end
-  return asBench(b, target, function()
-    for id in pairs(shown) do try(id) end
-    for _, def in ipairs(Value.assumed(b, shown)) do try(nil, def) end
-    return best
-  end)
+  local function read()
+    return asBench(b, target, function()
+      for id in pairs(shown) do try(id) end
+      for _, def in ipairs(Value.assumed(b, shown)) do try(nil, def) end
+      return best
+    end)
+  end
+  -- A bench Pokemon with Intimidate lowers the player's Attack as it comes
+  -- in (src/Ability.lua).
+  if target ~= b.enemy and Ability.intimidates(b, target) then
+    return withStages(b, "player", { attack = -1 }, read)
+  end
+  return read()
 end
 
 -- The race for the trainer's Pokemon on the field against the player's:

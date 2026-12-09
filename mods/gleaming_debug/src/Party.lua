@@ -204,15 +204,27 @@ function Party.first(save, index)
 end
 
 -- A Pokemon page's rows with the rows other mods give in place of the
--- menu's own (the API's monRow, `given` by the replaced label).
-function Party.giveRows(rows, given, mon)
+-- menu's own (the API's monRow, `given` by the replaced label) and the new
+-- ones they add.
+local function bound(g, mon)
+  return { label = g.label, colour = g.colour,
+    value = g.value and function(ctx) return g.value(mon, ctx) end,
+    action = g.action and function(ctx) return g.action(mon, ctx) end }
+end
+
+-- `added` (optional) is the API's new rows ({ after = <label> }), each put
+-- after the row it names, at the end when the page has none.
+function Party.giveRows(rows, given, mon, added)
   for i, row in ipairs(rows) do
     local g = given and given[row.label]
-    if g then
-      rows[i] = { label = g.label, colour = g.colour,
-        value = g.value and function(ctx) return g.value(mon, ctx) end,
-        action = g.action and function(ctx) return g.action(mon, ctx) end }
+    if g then rows[i] = bound(g, mon) end
+  end
+  for _, g in ipairs(added or {}) do
+    local at = #rows + 1
+    for i, row in ipairs(rows) do
+      if row.label == g.after then at = i + 1 end
     end
+    table.insert(rows, at, bound(g, mon))
   end
   return rows
 end
@@ -424,7 +436,7 @@ function Party.register(api, deps)
           for k, m in ipairs(game.save.party) do if m == mon then i = k end end
           if i and edit(c, function() return Party.remove(game.save, i) end) then c.close() end
         end }
-        return Party.giveRows(rows, deps.monRows and deps.monRows(), mon)
+        return Party.giveRows(rows, deps.monRows and deps.monRows(), mon, deps.monAdds and deps.monAdds())
       end,
     })
   end

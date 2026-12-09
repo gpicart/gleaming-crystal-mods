@@ -34,6 +34,7 @@ function Debug.reset()
   Debug.pages = {}        -- addPage's pages, by mod id
   Debug.pageOrder = {}    -- the ids in the order they were added
   Debug.monRows = {}      -- monRow's rows, by the label of the row they replace
+  Debug.monAdds = {}      -- monRow's new rows (`after`), in the order given
   Debug.backup = {}       -- Backup.touch's state
   Debug.state = { warpTab = 1, modsTab = 1 }
   Debug.game = nil        -- the game of the open menu
@@ -412,7 +413,7 @@ function Debug.api()
   end
 
   -- A test battle (src/Battle.lua): { wild = { species, level, moves (ids),
-  -- shiny } } or { trainer = { class (id or index), member } }, with
+  -- shiny, edit(mon) } } or { trainer = { class (id or index), member } }, with
   -- keepParty (the party and bag stay as the battle leaves them) and
   -- onOver(outcome).  The menus close; the money, the flags and (unless
   -- keepParty) the party come back after it.
@@ -430,13 +431,28 @@ function Debug.api()
 
   -- A row of the party editor's Pokemon page that a mod gives in place of
   -- one of the menu's own, for a mod that changes what that row edits
-  -- (gleaming_evs and "Stat exp"): { replaces (the menu's label), label,
+  -- (gleaming_evs and "Stat exp"), or a new row (gleaming_abilities'
+  -- "Ability"): { replaces (the menu's label) or after, label,
   -- value(mon, ctx), action(mon, ctx) }.  A second call for the same label
   -- replaces the first.
+  -- With `after` (a label of the page) in place of `replaces`, the row is
+  -- a new one, put after that row (at the end when there is none); a second
+  -- call with the same label replaces the first.
   function api.monRow(row)
-    assert(type(row) == "table" and type(row.replaces) == "string" and row.label,
-      "monRow needs { replaces = <label>, label = ... }")
-    Debug.monRows[row.replaces] = row
+    assert(type(row) == "table" and row.label
+      and (type(row.replaces) == "string" or type(row.after) == "string"),
+      "monRow needs { replaces = <label> or after = <label>, label = ... }")
+    if row.replaces then
+      Debug.monRows[row.replaces] = row
+      return row
+    end
+    for i, r in ipairs(Debug.monAdds) do
+      if r.label == row.label then
+        Debug.monAdds[i] = row
+        return row
+      end
+    end
+    Debug.monAdds[#Debug.monAdds + 1] = row
     return row
   end
 

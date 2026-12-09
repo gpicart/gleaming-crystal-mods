@@ -22,6 +22,7 @@ local Names = require(here .. "Names")
 local Info = require(here .. "Info")
 local LevelUp = require(here .. "LevelUp")
 local Buttons = require(here .. "Buttons")
+local Ability = require(here .. "Ability")
 
 local Hud3d = {}
 
@@ -79,7 +80,17 @@ function Hud3d.list(kit, state, side, x, y)
   if side == "enemy" then shown = state.showEnemyHud else shown = state.showPlayerHud end
   if shown and not state:hudCleared(side) then
     local m = Hud3d.mon(kit, state, side)
-    if m then return (side == "enemy" and Cards.enemy or Cards.player)(kit, m, x, y) end
+    if m then
+      local list = (side == "enemy" and Cards.enemy or Cards.player)(kit, m, x, y)
+      -- With Gleaming Abilities: the ability's tab while its line is read.
+      local tab = Ability.tab(state, side)
+      if tab then
+        local tx, ty = Ability.tabAt(side, x, y, side == "enemy" and Cards.ENEMY_H or Cards.PLAYER_H)
+        for _, d in ipairs(Ability.tabList(kit, tab.name, tx, ty)) do list[#list + 1] = d end
+        Hud3d.tabDrawn = (Hud3d.tabDrawn or 0) + 1
+      end
+      return list
+    end
   end
   if state.ballRows and state.ballRows[side] then
     -- The player's balls sit where the bottom of the card would.
