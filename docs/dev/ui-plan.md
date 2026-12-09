@@ -12,7 +12,7 @@ gleaming_pokegear PR 1 (the title bar and the clock home with its dock,
 POKEGEAR) and PR 2 (the phone list and a number's card, PHONE BOOK NO
 LIMIT, PHONE OFFERS KEEP) in;
 gleaming_party PR 1 (the party menu, PARTY MENU) and PR 2 (the summary's
-Info and Stats, SUMMARY) in.
+Info and Stats, SUMMARY) and PR 3 (the summary's Moves) in.
 
 ## What exists today
 

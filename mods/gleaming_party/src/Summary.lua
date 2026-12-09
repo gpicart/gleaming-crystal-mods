@@ -1,4 +1,4 @@
--- The summary's view (docs/dev/ui-plan.md, gleaming_party PR 2): what
+-- The summary's view (docs/dev/ui-plan.md, gleaming_party PRs 2 and 3): what
 -- src/SummaryView.lua draws, read off the engine's SummaryMenu, which keeps
 -- the model (the Pokemon, the page, the cry, the switch to the next one,
 -- the move screen).
@@ -7,7 +7,8 @@
 --                               level, gender, shiny, status, pokerus,
 --                               types, ot, id, met, exp..., stats, hp,
 --                               maxHp, dvs, extra, extraMode, hiddenPower,
---                               itemName, itemDesc }
+--                               itemName, itemDesc, moves, cursor,
+--                               swap, picking }
 --
 -- Crystal's numbers: the DVs (0-15, HP's made of the other four's low
 -- bits) and the stat experience (0-65535, one Special for both); with
@@ -86,7 +87,7 @@ end
 
 local function identity(view, menu, mon)
   local def = menu.speciesDef and menu:speciesDef() or {}
-  view.nickname = mon.nickname or mon.name or mon.species or "?"
+  view.nickname = Party.mixedCase(mon.nickname or mon.name or mon.species or "?")
   view.speciesName = Party.mixedCase(def.name or mon.species or "")
   view.dex = def.dex or 0
   view.level = mon.level or 1
@@ -104,7 +105,7 @@ local function identity(view, menu, mon)
 end
 
 local function trainer(view, menu, mon, opts)
-  view.ot = menu.otName and menu:otName() or ""
+  view.ot = Party.mixedCase(menu.otName and menu:otName() or "")
   view.id = menu.otId and menu:otId() or 0
   view.met = Summary.met(mon, opts.placeName)
   view.experience = mon.experience or 0
@@ -135,8 +136,42 @@ local function held(view, menu, mon)
   end
 end
 
+-- The move's description on one line: Crystal's two lines joined.
+function Summary.describe(text)
+  if type(text) ~= "string" then return "" end
+  local joined = text:gsub("<NEXT>", " "):gsub("<LINE>", " "):gsub("%s+", " ")
+  return (joined:gsub("^ ", ""):gsub(" $", ""))
+end
+
+-- The four move slots: { name, type, pp, maxPp, power, accuracy (nil: never
+-- misses), desc, category, mark } or false for an empty slot.  `split`
+-- answers gleaming_split's category and its drawing for a move, or nil.
+function Summary.moves(menu, maxPp, split)
+  local out = {}
+  local list = menu.moveList and menu:moveList() or {}
+  for slot = 1, 4 do
+    local entry = list[slot]
+    if entry then
+      local def = menu.moveDef and menu:moveDef(entry.id) or {}
+      local row = {
+        id = entry.id, name = Party.mixedCase((def and def.name) or tostring(entry.id)), type = def.type,
+        pp = entry.pp or 0, maxPp = maxPp and maxPp(entry) or entry.maxPp or entry.pp or 0,
+        power = def.power or 0,
+        accuracy = def.effect ~= "EFFECT_ALWAYS_HIT" and def.accuracy or nil,
+        desc = Summary.describe(def.description),
+      }
+      if split then row.category, row.mark = split(entry, def) end
+      out[slot] = row
+    else
+      out[slot] = false
+    end
+  end
+  return out
+end
+
 -- The view of the summary as it stands.  `opts`: { evs = function(mon) or
--- nil, placeName = function(byte) or nil, expFraction = number }.
+-- nil, placeName = function(byte) or nil, expFraction = number,
+-- maxPp = function(entry), split = function(entry, def) -> category, mark }.
 function Summary.view(menu, opts)
   opts = opts or {}
   local mon = menu.mon or {}
@@ -151,6 +186,13 @@ function Summary.view(menu, opts)
   trainer(view, menu, mon, opts)
   numbers(view, mon, opts)
   held(view, menu, mon)
+  view.moves = Summary.moves(menu, opts.maxPp, opts.split)
+  view.picking = menu.moveDetail and true or false
+  -- The move screen is the Moves tab, whatever page it was opened from.
+  if view.picking then view.page = 2 end
+  view.moveScreen = menu.moveScreen and true or false
+  view.cursor = view.picking and (menu.moveIndex or 1) or nil
+  view.swap = view.picking and menu.swapFrom or nil
   return view
 end
 

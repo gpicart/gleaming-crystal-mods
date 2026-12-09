@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's party menu and summary for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 pull requests; these are the first two). The summary's Moves page and the screens that learn and forget moves come next.
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 pull requests; these are the first three). The screens that learn and forget moves come next.
 
 ## What it changes
 
@@ -24,8 +24,10 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 
   - **Info**: the name, gender and a gold star for a shiny, the species and its number, the types, the original trainer and the ID, where, when and at what level it was met (hatched from an Egg, or met in a trade), the experience points and a bar of how far it is to the next level;
   - **Stats**: the five stats with their DVs (a 15 in gold), Hidden Power's type, and a third column: Crystal's stat experience, or with [Gleaming EVs](../gleaming_evs/README.md) installed the six EVs and their total out of 510; under them the held item and what it does;
   - an Egg shows its picture and how close it is to hatching.
-  - The Moves page is Crystal's own for now.
+  - **Moves**: the four moves, each with a stripe of its type, its name and PP, its type, power and accuracy, and with [Gleaming Split](../gleaming_split/README.md) installed its category's mark (as in battle); under them the move's description and the held item. A (or SELECT) puts a cursor on the moves: A picks one up and A again swaps it with the one under the cursor, B takes the cursor away. Left and right go to the next Pokemon while the cursor is on, as in Crystal;
+  - the party menu's MOVE opens this page with its cursor, and B goes back to the party.
 - With CRYSTAL Crystal's summary is back, pages in Crystal's order.
+- Names are written in mixed case, in the game's own font: the Pokemon, their moves and items, the trainer, and the menu on a Pokemon ("Stats", "Switch", "Cut"). A name you typed with lower case stays as you typed it.
 
 ## Installing
 
@@ -35,7 +37,7 @@ From gen1recomp's mod manager, or download `gleaming_party-<version>.zip` and `g
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - It draws the engine's party list in place of Crystal's (`PartyMenu:drawPanel`, `count` and `isCancel`; permission `engine_internals`). Another mod that draws on that screen through the same function is not seen while PARTY MENU is GLEAMING. If anything goes wrong while drawing, Crystal's screen is drawn instead and the reason is logged.
-- The summary draws the engine's `SummaryMenu:drawPanel` in place of Crystal's and changes the page order in `turnPage`; the move detail and the Moves page stay Crystal's. With Gleaming EVs, its own EV view on the blue page (SELECT) is not needed: the Stats page shows the EVs.
+- The summary draws the engine's `SummaryMenu:drawPanel` in place of Crystal's and changes the page order in `turnPage`; A and SELECT on the Moves page open the move cursor (`update`); the cursor, the swap and B are the engine's own. With Gleaming EVs, its own EV view on the blue page (SELECT) is not needed: the Stats page shows the EVs.
 - Gleaming Comforts' CAN EVOLVE shows as a small orange arrow after the name, where the row has room.
 
 ## For other mods

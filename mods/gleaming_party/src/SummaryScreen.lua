@@ -7,8 +7,10 @@
 --   the pages   Info, Stats, Moves on the bar: left and right go round in
 --               that order (Crystal's pink, blue, green pages), so
 --               SummaryMenu.turnPage is wrapped too
---   Moves       Crystal's green page and its move screen, until gleaming_
---               party PR 3 draws them
+--   Moves       the four moves (gleaming_party PR 3); A or SELECT there
+--               opens the engine's move screen (SummaryMenu.moveDetail:
+--               its cursor, its swap, its B), drawn on the same page.  The
+--               party menu's MOVE row opens that screen straight away
 --
 -- SUMMARY CRYSTAL (`on()` false) gives the engine's screen and page order
 -- back at once.  An error while drawing is logged once and Crystal's
@@ -33,12 +35,29 @@ function SummaryScreen.nextPage(page, delta)
   return SummaryScreen.ORDER[((at - 1 + delta) % n) + 1]
 end
 
--- Whether the mod draws this screen now: not the move screen, not Moves.
+-- Whether the mod draws this screen now: every page, the move screen too.
 function SummaryScreen.drawsPage(menu)
-  if menu.moveDetail then return false end
-  local mon = menu.mon
-  if type(mon) == "table" and mon.isEgg == true then return true end
-  return menu.page ~= 2
+  return type(menu) == "table" and type(menu.mon) == "table"
+end
+
+-- gleaming_split's category of a move and its drawing, or nil
+-- (`split` = that mod's exports, or nil when it is not installed).
+function SummaryScreen.category(split, data, entry, def)
+  if not (split and split.categoryOf and split.mark) then return nil end
+  if split.enabled and not split.enabled() then return nil end
+  local types = data and data.type_chart and data.type_chart.types
+  local ok, category = pcall(split.categoryOf, entry.id, def and def.type, types)
+  if not (ok and category) then return nil end
+  local rows, inks = split.mark(category)
+  if not rows then return nil end
+  return category, { rows = rows, inks = inks }
+end
+
+-- Whether A or SELECT on the Moves page should open the move screen.
+function SummaryScreen.opensMoves(menu, input)
+  if menu.moveDetail or menu.page ~= 2 then return false end
+  if type(menu.mon) ~= "table" or menu.mon.isEgg == true then return false end
+  return input:wasPressed("a") or input:wasPressed("select")
 end
 
 -- The picture at (x, y): the engine's own (its animation on opening, the
@@ -66,30 +85,51 @@ function SummaryScreen.drawPic(menu, x, y)
   G.setColor(1, 1, 1, 1)
 end
 
--- `evs()` answers Gleaming EVs' `get` when it is installed, else nil.
-function SummaryScreen.draw(kit, menu, evs)
+-- The `text` entries: the game's own font, as Crystal's move names.
+function SummaryScreen.drawText(d)
+  local Chrome = require("src.ui.gen2.Chrome")
+  local G = love.graphics
+  G.push()
+  G.translate(d.x, d.y)
+  Chrome.printThrough(d.text, 0, 0, { d.paper, d.paper, d.paper, d.ink }, false, true)
+  G.pop()
+end
+
+-- `evs()` answers Gleaming EVs' `get` when it is installed, else nil;
+-- `split()` gleaming_split's exports, else nil.
+function SummaryScreen.draw(kit, menu, evs, split)
   local HpBar = require("src.battle.gen2.HpBar")
   local Mon = require("src.battle.gen2.Mon")
   local world = menu.game and menu.game.world
   local get = evs and evs() or nil
   local data = menu.game and menu.game.data
+  local s = split and split() or nil
   local view = Summary.view(menu, {
+    maxPp = function(entry) return Mon.maxPpOf(entry, data) end,
+    split = s and function(entry, def) return SummaryScreen.category(s, data, entry, def) end or nil,
     evs = get and function(mon) return get(mon, data) end or nil,
     placeName = world and world.landmarkName and function(byte) return world:landmarkName(byte) end or nil,
     expFraction = menu.mon and HpBar.expFraction(menu.mon, menu:growth(), Mon.experienceForLevel) or 0,
   })
   local list = SummaryView.layout(kit, view)
-  kit.Draw.list(list, { pic = function(d) SummaryScreen.drawPic(menu, d.x, d.y) end })
+  local Font = require("src.render.Font")
+  local wasBattle = Font.useBattleExtra(true)
+  local ok, err = pcall(kit.Draw.list, list, {
+    pic = function(d) SummaryScreen.drawPic(menu, d.x, d.y) end,
+    text = SummaryScreen.drawText,
+  })
+  Font.useBattleExtra(wasBattle)
+  if not ok then error(err, 0) end
   love.graphics.setColor(1, 1, 1, 1)
   SummaryScreen.drawn = SummaryScreen.drawn + 1
   SummaryScreen.last = view
 end
 
-function SummaryScreen.install(Patch, SummaryMenu, kit, on, evs, log)
+function SummaryScreen.install(Patch, SummaryMenu, kit, on, evs, split, log)
   local failed = false
   Patch.wrap(SummaryMenu, "drawPanel", SummaryScreen.TAG, function(original, self, ...)
     if not (on() and SummaryScreen.drawsPage(self)) then return original(self, ...) end
-    local ok, err = pcall(SummaryScreen.draw, kit, self, evs)
+    local ok, err = pcall(SummaryScreen.draw, kit, self, evs, split)
     if ok then return end
     if not failed and log then log("summary: the screen failed, Crystal's drawn: %s", tostring(err)) end
     failed = true
@@ -99,6 +139,18 @@ function SummaryScreen.install(Patch, SummaryMenu, kit, on, evs, log)
   Patch.wrap(SummaryMenu, "turnPage", SummaryScreen.TAG, function(original, self, delta, ...)
     if not on() then return original(self, delta, ...) end
     self.page = SummaryScreen.nextPage(self.page, delta)
+  end)
+  -- A on Crystal's green page turns the page; on this Moves page (the last
+  -- tab) A, like SELECT, opens the move screen.
+  Patch.wrap(SummaryMenu, "update", SummaryScreen.TAG, function(original, self, dt, ...)
+    local input = self.game and self.game.input
+    if on() and input and SummaryScreen.opensMoves(self, input) then
+      if self.stepPicAnim then self:stepPicAnim() end
+      self.moveDetail = true
+      self.moveIndex = 1
+      return
+    end
+    return original(self, dt, ...)
   end)
 end
 
