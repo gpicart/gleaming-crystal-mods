@@ -67,6 +67,9 @@ return function(mod)
   -- effects and lines first, as the moves name them.
   MechanicsI.registerContent(mod, split.exports)
   MechanicsI.install(mod)
+  -- Gleaming Abilities, when installed: Sticky Hold against Knock Off,
+  -- Trick and Bug Bite; Magic Guard and the hail abilities against hail.
+  require(src .. "AbilitiesLink").install(mod.find)
   -- The Fairy type, before the moves that are of it.
   Fairy.register(mod.content)
   Fairy.installSearch(Patch, require("src.ui.gen2.PokedexMenu"))

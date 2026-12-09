@@ -16,6 +16,8 @@
 -- What the engine already does with any weather that is not sun: Morning
 -- Sun, Synthesis and Moonlight heal a quarter, as in the later games.  The
 -- damage modifiers (rain, sun) leave hail alone.
+local Link = require((...):gsub("%.Hail$", "") .. ".AbilitiesLink")
+
 local Hail = {}
 
 Hail.EFFECT = "EFFECT_HAIL"
@@ -71,7 +73,7 @@ function Hail.tick(battle)
   for _, mon in ipairs({ battle.player, battle.enemy }) do
     local state = battle:volatile(mon)
     if (mon.hp or 0) > 0 and not (state.vanished and state.chargeMove == "DIG")
-        and Hail.hits(battle:battlerTypes(mon)) then
+        and Hail.hits(battle:battlerTypes(mon)) and Link.hailHurts(battle, mon) then
       local maxHp = mon.maxHp or (mon.stats and mon.stats.hp) or 16
       local amount = math.min(mon.hp, Hail.damage(maxHp))
       mon.hp = mon.hp - amount

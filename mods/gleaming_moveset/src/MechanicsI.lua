@@ -41,6 +41,7 @@ local MechanicsI = {}
 
 local Damage = require("src.battle.gen2.Damage")
 local Mail = require("src.core.gen2.Mail")
+local Link = require((...):gsub("%.MechanicsI$", "") .. ".AbilitiesLink")
 
 MechanicsI.EFFECTS = {
   SWITCH_HIT = "EFFECT_SWITCH_HIT",
@@ -301,6 +302,8 @@ run[E.KNOCK_OFF] = function(battle, attacker, defender, def, moveId, sureHit)
   end
   local landed, _, hadSubstitute = MechanicsI.hit(battle, attacker, defender, def, moveId, sureHit, power)
   if not landed or hadSubstitute or not MechanicsI.canLose(defender) then return end
+  -- Gleaming Abilities' Sticky Hold keeps the item (the hit was still harder).
+  if Link.sticky(battle, defender) then return end
   local item = defender.item
   remember(battle, defender)
   defender.item = nil
@@ -313,7 +316,8 @@ run[E.TRICK] = function(battle, attacker, defender, def, _, sureHit)
   end
   local function tradable(mon) return mon.item == nil or mon.item == "" or MechanicsI.canLose(mon) end
   if behindSubstitute(battle, defender) or not tradable(attacker) or not tradable(defender)
-      or ((attacker.item or "") == "" and (defender.item or "") == "") then
+      or ((attacker.item or "") == "" and (defender.item or "") == "")
+      or Link.sticky(battle, defender) then
     return battle:failText(attacker, defender, "ButItFailedText")
   end
   -- The player's own Trick on a wild Pokemon is a trade that stays.
@@ -334,7 +338,7 @@ run[E.BUG_BITE] = function(battle, attacker, defender, def, moveId, sureHit)
   local landed, _, hadSubstitute = MechanicsI.hit(battle, attacker, defender, def, moveId, sureHit)
   if not landed or hadSubstitute or (attacker.hp or 0) <= 0 then return end
   local item = defender.item
-  if not MechanicsI.isBerry(battle, item) then return end
+  if not MechanicsI.isBerry(battle, item) or Link.sticky(battle, defender) then return end
   defender.item = nil
   say(battle, "GleamingMoveset_AteBerryText", attacker, defender, itemName(battle, item))
   MechanicsI.eatBerry(battle, attacker, item)

@@ -83,5 +83,54 @@ do
   T.eq(b.enemy.status, nil, "Volt Absorb still drinks Thunder Wave")
 end
 
+-- Gleaming Moveset's item moves against Sticky Hold (its src/AbilitiesLink.lua).
+-- Wave 2's fixture has no Sticky Hold species: a battle-written ability
+-- stands in (Wave4Core.own reads it first).
+do
+  local foe = mon("SNORLAX")
+  foe.item = "LEFTOVERS"
+  local b = battle(mon("MEOWTH"), foe)
+  b.enemy.volatile = { gleamingAbility = "STICKY_HOLD" }
+  use(b, "KNOCK_OFF")
+  T.check(b.enemy.hp < b.enemy.maxHp, "Knock Off hits a Sticky Hold Snorlax")
+  T.eq(b.enemy.item, "LEFTOVERS", "but its Leftovers stay")
+end
+do
+  local b = battle(mon("MEOWTH"), mon("SNORLAX"))
+  b.enemy.item = "LEFTOVERS"
+  use(b, "KNOCK_OFF")
+  T.eq(b.enemy.item, nil, "without Sticky Hold the item is knocked off")
+end
+do
+  local me = mon("MEOWTH")
+  me.item = "NUGGET"
+  local b = battle(me, mon("SNORLAX"))
+  b.enemy.item = "LEFTOVERS"
+  b.enemy.volatile = { gleamingAbility = "STICKY_HOLD" }
+  use(b, "TRICK")
+  T.eq(b.enemy.item, "LEFTOVERS", "Trick fails against Sticky Hold")
+  T.eq(b.player.item, "NUGGET", "and the user keeps its item")
+end
+
+-- Hail against Magic Guard and the hail abilities.
+do
+  local b = battle(mon("MEOWTH"), mon("SNORLAX"))
+  b.weather, b.weatherTurns = "hail", 5
+  b.enemy.volatile = { gleamingAbility = "MAGIC_GUARD" }
+  b:tickWeather()
+  T.check(b.player.hp < b.player.maxHp, "hail hurts a Meowth")
+  T.eq(b.enemy.hp, b.enemy.maxHp, "but not a Magic Guard Pokemon")
+  b.enemy.volatile = { gleamingAbility = "OVERCOAT" }
+  b:tickWeather()
+  T.eq(b.enemy.hp, b.enemy.maxHp, "nor an Overcoat one")
+  local before = b.player.hp
+  b.enemy.volatile = { gleamingAbility = "CLOUD_NINE" }
+  b:tickWeather()
+  T.eq(b.player.hp, before, "Cloud Nine: hail hurts nobody")
+  b.enemy.volatile = nil
+  b:tickWeather()
+  T.check(b.enemy.hp < b.enemy.maxHp, "a plain Snorlax is hurt")
+end
+
 run.release()
 T.finish("gleaming_abilities beside split and moveset")
