@@ -4,11 +4,13 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's Pokegear for the original Pokemon Crystal, as an app. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear, 5 pull requests; this is the first).
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear, 5 pull requests: the frame and the home, then the phone, so far).
 
 ## What it changes
 
 - **POKEGEAR** GLEAMING (the default) or CRYSTAL, on the mod's own page under START > MODS. It changes at once.
+- **PHONE BOOK** NO LIMIT (the default): the phone holds every number in the game, not Crystal's ten. CRYSTAL gives the ten back; numbers already held past ten stay, only new ones are refused.
+- **PHONE OFFERS** KEEP (the default): a trainer's rematch and the gift a trainer keeps for you wait until you go for them; Crystal drops both at midnight. DAILY is Crystal's. The rest of the daily reset (call times, swarms, the sale) is untouched.
 - With GLEAMING the Pokegear opens on its **home**, the clock card made new, on a white card:
   - a sky in the colours of the time of day (morning, day or night, Crystal's hours), with the sun or the moon over its hour and stars at night;
   - a bar of the day's 24 hours in the three periods' colours, with a pointer at the time;
@@ -17,7 +19,10 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear,
   - a **dock** with a button for each app you own (map, phone, radio), each in its own place. Left and right move the yellow cursor, A opens the app; B, START or SELECT close the Pokegear.
 - A dark **title bar** takes the place of Crystal's icon strip and its arrow: on an app it shows the app's button and name, and leaves the card's own right half (the map's place name, the phone's signal, the radio's dial) as it is.
 - **B on an app goes back home**, with the cursor on that app; on the phone, a call and the Call/Delete menu keep their own B. Left and right on an app still turn to the next card, as in Crystal.
-- The map, the phone and the radio keep Crystal's look under the bar for now; the next pull requests redraw them.
+- The **phone** is a card of four rows, as Crystal's four: each number's overworld sprite, its name, and under it the trainer's class and place in a small font. The empty slots Crystal lists are gone; up and down walk the numbers you hold. A mark at the right says what waits: crossed swords for a trainer ready for a rematch, a present for a gift (Beverly's Nugget...), a blue notice for news (Ralph's Qwilfish, Anthony's Dunsparce, Arnie's Yanma, Todd's sale). The title bar says SELECT Info and shows the signal (its last bar empty where there is none).
+- **SELECT on a number opens its card**: the sprite at twice its size, the name, class and place, the day and time the trainer calls (`Calls: Mon day`), and what waits in words (`Wants a rematch!`, `Has a gift: Nugget`); for Mom, Prof. Elm, Bill, the Bike Shop and Buena, what calling them does. Up and down go to the next number, B or SELECT back to the list.
+- The box under the list (Whom do you want to call?, a call's lines) and the Call / Delete / Cancel menu are cards too; Delete takes out the number picked.
+- The map and the radio keep Crystal's look under the bar for now; the next pull requests redraw them.
 - The Fly map and the town map on the wall are not changed.
 - With CRYSTAL the Pokegear is Crystal's own.
 
@@ -28,8 +33,8 @@ From gen1recomp's mod manager, or download `gleaming_pokegear-<version>.zip` and
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
-- It changes the engine's Pokegear screen (`src/ui/gen2/Pokegear.lua`: `update`, `drawClock`, `drawStrip`, `drawModeArrow`; permission `engine_internals`). If anything goes wrong while drawing, Crystal's Pokegear takes over for the rest of the session and the mod logs why.
-- Another mod that redraws the Pokegear's clock card or strip would clash with this one.
+- It changes the engine's Pokegear screen (`src/ui/gen2/Pokegear.lua`: `update`, `drawClock`, `drawStrip`, `drawModeArrow`, and for the phone `phoneSelection`, `updatePhone`, `updatePhoneSubmenu`, `drawPhone`; permission `engine_internals`). If anything goes wrong while drawing, Crystal's Pokegear takes over for the rest of the session and the mod logs why.
+- Another mod that redraws the Pokegear's clock card, strip or phone would clash with this one.
 
 ## License
 
