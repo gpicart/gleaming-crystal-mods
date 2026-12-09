@@ -66,9 +66,13 @@ end
 local function title(kit, out, m, x, y)
   local C = kit.Palette.COL
   local name = tostring(m.name or "?")
-  out[#out + 1] = { call = "text", text = name, x = x + 5, y = y + 2, ink = C.white }
-  local nx = x + 5 + Cards.measure(name)
   local mark, colour = kit.Draw.gender(m.gender)
+  -- A long name (ten letters and a gender, on the flat screen's narrower
+  -- card) starts nearer the left edge to stay on the bar.
+  local total = Cards.measure(name) + (mark and 8 or 0) + (m.shiny and 9 or 0)
+  local tx = math.max(x + 2, math.min(x + 5, x + Cards.W - 2 - total))
+  out[#out + 1] = { call = "text", text = name, x = tx, y = y + 2, ink = C.white }
+  local nx = tx + Cards.measure(name)
   if mark then
     out[#out + 1] = { call = "text", text = mark, x = nx, y = y + 2, ink = colour, gender = m.gender }
     nx = nx + 8
@@ -166,20 +170,31 @@ end
 -- Gleaming Comforts' STAT TAGS as pills in a row from (x, y): `tags` =
 -- { { label = "ATK", stage = 2 } } (its StatTags.list).  "Atk+2" on green
 -- for a rise, "Spd-1" on red for a fall.
-function Cards.tags(kit, tags, x, y)
+function Cards.tags(kit, tags, x, y, maxW)
   local out = {}
   local C = kit.Palette.COL
+  local x0, px, width = x, x, 0
   for _, tag in ipairs(tags or {}) do
     local stage = tonumber(tag.stage) or 0
     if stage ~= 0 then
       local label = tostring(tag.label or "?")
       label = label:sub(1, 1) .. label:sub(2):lower() .. (stage > 0 and "+" or "-") .. tostring(math.abs(stage))
-      local w = kit.Draw.pill(out, label, x, y, stage > 0 and C.green or C.red)
+      local pill = {}
+      local w = kit.Draw.pill(pill, label, 0, 0, stage > 0 and C.green or C.red)
+      -- With `maxW` the pills wrap to a new row past that width.
+      if maxW and px > x0 and px - x0 + w > maxW then
+        px, y = x0, y + Cards.TAG_H + 2
+      end
+      for _, d in ipairs(pill) do
+        d.x, d.y = d.x + px, d.y + y
+        out[#out + 1] = d
+      end
       out[#out].tag = label
-      x = x + w + 2
+      width = math.max(width, px - x0 + w)
+      px = px + w + 2
     end
   end
-  return out
+  return out, width
 end
 
 -- Where the cards go in the voxel mod's HUD frame, `w` x `h` GB pixels
@@ -197,12 +212,12 @@ function Cards.layout(w, h)
     player = { x = w - m - Cards.W, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H },
     playerMoves = { x = w - m - Cards.W, y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.PLAYER_H },
     moves = { x = w - m - Moves.W, y = movesY },
-    -- The stat tags: under the enemy's card, over the player's.
+    -- The stat tags: under the enemy's card; left of the player's, along
+    -- its bottom (gpicart 2026-12-09: over it they covered the foe's
+    -- feet).  `right` is where the row ends.
     enemyTags = { x = m + 4, y = Cards.BADGE_RISE + Cards.ENEMY_H + 3 },
-    playerTags = { x = w - m - Cards.W + 4,
-      y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H - Cards.TAG_H - 3 },
-    playerMovesTags = { x = w - m - Cards.W + 4,
-      y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.PLAYER_H - Cards.TAG_H - 3 },
+    playerTags = { right = w - m - Cards.W - 3, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.TAG_H },
+    playerMovesTags = { right = w - m - Cards.W - 3, y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.TAG_H },
     -- gpicart (2026-12-09): a square on the foe's card's right side, beside
     -- its status, off the top middle (drawn under the card, which covers
     -- its left edge).

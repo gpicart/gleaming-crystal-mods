@@ -45,6 +45,7 @@ return function(mod)
   -- Gleaming Comforts then leaves its STAT TAGS to the cards' pills.
   exports.drawsHud = function(state) return Hud3d.drawsHud(state, on) end
   exports.hudDrawn = function() return Flat.hudDrawn or 0 end
+  exports.tagsDrawn = function() return Flat.tagsDrawn or 0 end
 
   -- gleaming_split and Gleaming Comforts (both optional): the category on
   -- the move box's tab, the EFFECTIVENESS marks on its rows.

@@ -101,10 +101,12 @@ end
 -- The flat screen's card (`compact`): no room over it for a tab (the
 -- player's card is there), so the tab's line is a navy band across the
 -- card's top, and the rows are 9 pixels.
-Moves.HEAD_H = 15
-Moves.COMPACT_ROW_H = 9
+-- gpicart (2026-12-09): no taller than Crystal's six-row box (48), to
+-- keep off the player's picture.
+Moves.HEAD_H = 14
+Moves.COMPACT_ROW_H = 8
 function Moves.compactHeight(n)
-  return Moves.HEAD_H + 2 + (n or 4) * Moves.COMPACT_ROW_H + 1
+  return Moves.HEAD_H + 1 + (n or 4) * Moves.COMPACT_ROW_H + 1
 end
 
 function Moves.list(kit, rows, picked, swap, info, x, y, compact)
@@ -113,7 +115,7 @@ function Moves.list(kit, rows, picked, swap, info, x, y, compact)
   local SmallFont = kit.SmallFont
   local rowH, top = Moves.ROW_H, y + 2
   if compact then
-    rowH, top = Moves.COMPACT_ROW_H, y + Moves.HEAD_H + 2
+    rowH, top = Moves.COMPACT_ROW_H, y + Moves.HEAD_H + 1
     kit.Draw.card(out, x, y, Moves.W, Moves.compactHeight(4))
     out[#out + 1] = { rect = C.outline, x = x, y = y, w = Moves.W, h = Moves.HEAD_H, r = Moves.RADIUS, tab = true }
     out[#out + 1] = { rect = C.outline, x = x, y = y + Moves.HEAD_H - 5, w = Moves.W, h = 5 }
@@ -131,7 +133,7 @@ function Moves.list(kit, rows, picked, swap, info, x, y, compact)
   end
   for i, row in ipairs(rows) do
     local ry = top + (i - 1) * rowH
-    local o = rowH - 9
+    local o = math.max(0, rowH - 9)
     local paper = C.paper
     if i == picked then
       paper = C.picked

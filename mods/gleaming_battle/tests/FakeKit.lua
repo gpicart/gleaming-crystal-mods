@@ -26,6 +26,11 @@ K.Draw = {
     out[#out + 1] = { hp = true, x = x, y = y, w = w, frac = (hp or 0) / maxHp }
   end,
   badgeWidth = function(key) return #key * 4 + 4 end,
+  pill = function(out, label, x, y, colour)
+    out[#out + 1] = { rect = colour, x = x, y = y, w = #label * 4 + 8, h = 11 }
+    out[#out + 1] = { small = label, x = x + 4, y = y + 2 }
+    return #label * 4 + 8
+  end,
   badge = function(out, key, right, y)
     out[#out + 1] = { badge = true, key = key, x = right - (#key * 4 + 4), y = y }
     return right - (#key * 4 + 4)

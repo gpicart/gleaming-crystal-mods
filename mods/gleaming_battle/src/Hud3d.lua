@@ -85,8 +85,10 @@ function Hud3d.list(kit, state, side, x, y)
 end
 
 -- Gleaming Comforts' STAT TAGS for `side` while its card is up, as pills
--- from (x, y), or nil (that mod or its option off, no change).
-function Hud3d.tagList(kit, state, side, comforts, x, y)
+-- from (x, y), and their width, or nil (that mod or its option off, no
+-- change).  With `maxW` the pills wrap past that width; `limit` (default
+-- 4) is how many at most.
+function Hud3d.tagList(kit, state, side, comforts, x, y, maxW, limit)
   if not (comforts and comforts.statTagsOn and comforts.StatTags) then return nil end
   if not comforts.statTagsOn() then return nil end
   if state.captureScreen or state.tutorial or not state:statusHUDVisible() then return nil end
@@ -94,9 +96,19 @@ function Hud3d.tagList(kit, state, side, comforts, x, y)
   if side == "enemy" then shown = state.showEnemyHud else shown = state.showPlayerHud end
   if not shown or state:hudCleared(side) then return nil end
   local stages = state.battle and state.battle.stages and state.battle.stages[side]
-  local ok, tags = pcall(comforts.StatTags.list, stages, 4)
+  local ok, tags = pcall(comforts.StatTags.list, stages, limit or 4)
   if not ok or type(tags) ~= "table" or #tags == 0 then return nil end
-  return Cards.tags(kit, tags, x, y)
+  return Cards.tags(kit, tags, x, y, maxW)
+end
+
+-- Both sides' tags as `layer`s into `layers`; answers their widths.
+function Hud3d.tagLayers(kit, state, comforts, cx, cy, layers, layer)
+  local widths = {}
+  for _, side in ipairs({ "enemy", "player" }) do
+    local list, width = Hud3d.tagList(kit, state, side, comforts, cx, cy)
+    if list then layers[side .. "Tags"], widths[side] = layer(side .. "Tags", list), width end
+  end
+  return widths
 end
 
 -- ------------------------------------------------------------ the move box
@@ -237,10 +249,7 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, others)
     local list = Hud3d.list(kit, state, side, cx, cy)
     if list then layers[side] = layer(side, list) end
   end
-  for _, side in ipairs({ "enemy", "player" }) do
-    local list = Hud3d.tagList(kit, state, side, others.comforts, cx, cy)
-    if list then layers[side .. "Tags"] = layer(side .. "Tags", list) end
-  end
+  local tagW = Hud3d.tagLayers(kit, state, others.comforts, cx, cy, layers, layer)
   if open then
     local rows, info = Hud3d.moves(state, others.split, others.comforts)
     layers.moves = layer("moves", Moves.list(kit, rows, state.moveIndex, state.moveSwapIndex, info, cx,
@@ -266,7 +275,8 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, others)
   put(layers.enemy, L.enemy)
   put(layers.player, layers.moves and L.playerMoves or L.player)
   put(layers.enemyTags, L.enemyTags)
-  put(layers.playerTags, layers.moves and L.playerMovesTags or L.playerTags)
+  local pt = layers.moves and L.playerMovesTags or L.playerTags
+  put(layers.playerTags, { x = pt.right - (tagW.player or 0), y = pt.y })
   G.pop()
 end
 

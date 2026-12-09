@@ -227,10 +227,14 @@ return function(game)
   if ok(flat ~= nil and toMenu(flat), "its menu") then
     U.wait(60)
     ok(flat:bgMode() ~= "voxel", "not staged in 3D (%s)", tostring(flat:bgMode()))
-    if flat.battle.stages then flat.battle.stages.enemy.attack = 1 end
+    if flat.battle.stages then
+      flat.battle.stages.enemy.attack = 1
+      flat.battle.stages.player.defense = 1
+    end
     local hudBefore = exports.hudDrawn()
     ok(shoot("flat") == 0, "no 3D card on the flat screen")
     ok(exports.hudDrawn() > hudBefore, "the flat screen's HP boxes are cards")
+    ok(exports.tagsDrawn() > 0, "the player's tags in the menu box's empty left")
     U.tap(game, "a")
     for _ = 1, 60 do
       if flat.phase == "moves" then break end
