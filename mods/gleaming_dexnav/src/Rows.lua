@@ -247,7 +247,8 @@ function Rows.group(entries, opts)
 end
 
 -- What lives on a map at a time of day, as a list of ways in Rows.ORDER,
--- each { way, chance, rows, daytime (land and rods) , cave (land) }.
+-- each { way, chance, rows, daytime (land and rods), land and cave (land:
+-- Rows.landKind) }.
 --
 -- input:
 --   mapId       the map
@@ -287,8 +288,9 @@ function Rows.forMap(input)
   end
 
   local land, landChance, landList = Rows.grassEntries(tables, mapId, daytime)
+  local kind = Rows.landKind(input.map)
   add("land", preview("grass", land), landChance, landList,
-    { daytime = Rows.timeKey(daytime), cave = Rows.isCave(input.map) })
+    { daytime = Rows.timeKey(daytime), cave = kind == "cave", land = kind })
   local surf, surfChance, surfList = Rows.waterEntries(tables, mapId)
   add("surf", preview("water", surf), surfChance, surfList)
   -- The rods, where the map has water to surf on (Crystal gives a map with
@@ -311,11 +313,18 @@ function Rows.forMap(input)
   return out
 end
 
--- A cave's floor rather than grass: the map's environment.
-function Rows.isCave(map)
+-- What the land of a map is: "cave" (a cave's floor), "floor" (a
+-- building's: the towers, the Ruins of Alph's chamber) or "grass".  By the
+-- map's environment, but Crystal files Ilex Forest under CAVE: its forest
+-- tileset makes it grass.
+function Rows.landKind(map)
   local env = type(map) == "table" and map.environment
-  return env == "CAVE" or env == "DUNGEON"
+  if type(map) == "table" and map.tileset == "TILESET_FOREST" then return "grass" end
+  if env == "CAVE" then return "cave" end
+  if env == "DUNGEON" then return "floor" end
+  return "grass"
 end
+function Rows.isCave(map) return Rows.landKind(map) == "cave" end
 
 -- Every species of the map, over the three times of day and every way
 -- (all rods): { [species] = true } and the count.  The area's count of

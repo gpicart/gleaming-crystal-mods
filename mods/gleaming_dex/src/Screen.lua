@@ -16,6 +16,8 @@
 local here = (...):gsub("Screen$", "")
 local Dex = require(here .. "Dex")
 local ListView = require(here .. "ListView")
+local Entry = require(here .. "Entry")
+local EntryView = require(here .. "EntryView")
 
 local Screen = {}
 
@@ -90,18 +92,169 @@ function Screen.drawList(kit, menu)
   Screen.last = { view = view, list = list }
 end
 
+-- The footprint's colours: Crystal's sheet has the print in shade 1 on
+-- shade 4, so shade 1 is the ink and shade 4 the page's white.
+Screen.FOOTPRINT = { { 24, 24, 32 }, { 120, 128, 144 }, { 200, 208, 220 }, { 255, 255, 255 } }
+
+-- The footprint at (x, y): the dex's own (PokedexMenu:drawFootprint),
+-- through a stand-in whose palette is the page's.
+function Screen.drawFootprint(menu, d)
+  local G = love.graphics
+  local host = menu.gleamingFootHost
+  if not host then
+    host = setmetatable({ gfx = setmetatable({ palette = Screen.FOOTPRINT }, { __index = menu.gfx }) },
+      { __index = menu })
+    menu.gleamingFootHost = host
+  end
+  G.push()
+  G.translate(d.x, d.y)
+  host:drawFootprint(d.species, 0, 0)
+  G.pop()
+  G.setColor(1, 1, 1, 1)
+end
+
+-- What the entry's view needs from the engine and the kit.
+function Screen.entryOpts(kit, menu)
+  local Nests = require("src.core.gen2.Nests")
+  local HallOfFame = require("src.core.gen2.HallOfFame")
+  local save = menu.game and menu.game.save or menu.save
+  return {
+    width = kit.SmallFont.width, textW = EntryView.TEXT_W,
+    nests = function(species, region) return Nests.find(menu.data, species, region, save) end,
+    canKanto = HallOfFame.hasEntered(save),
+  }
+end
+
+local function ctxOf(menu)
+  return {
+    icon = function(d) Screen.drawIcon(menu, d) end,
+    pic = function(d) Screen.drawPic(menu, d) end,
+    footprint = function(d) Screen.drawFootprint(menu, d) end,
+  }
+end
+
+-- The entry's Info page, in place of the engine's entry (both pages of the
+-- new entry after a catch are this one).
+function Screen.drawEntry(kit, menu)
+  local view = Entry.view(menu, Screen.entryOpts(kit, menu))
+  if not view then return end
+  local list = EntryView.info(kit, view)
+  Screen.iconHost(menu).clock = Screen.iconHost(menu).clock + 1
+  kit.Draw.list(list, ctxOf(menu))
+  love.graphics.setColor(1, 1, 1, 1)
+  Screen.entryDrawn = Screen.entryDrawn + 1
+  Screen.last = { view = view, list = list }
+end
+
+-- The Area page: Crystal's map and its blinking nests, the frame over it.
+function Screen.drawArea(kit, menu)
+  local Nests = require("src.core.gen2.Nests")
+  local opts = Screen.entryOpts(kit, menu)
+  local view = Entry.view(menu, opts)
+  if not view then return end
+  -- Gleaming Pokegear's own drawing of the map (MAP GLEAMING) in place of
+  -- Crystal's inside, on the bar's navy; the nests keep Crystal's places.
+  local art = Screen.mapArt and Screen.mapArt(view.region, menu.data)
+  if art then
+    local navy = kit.Palette.COL.bar
+    love.graphics.setColor(navy[1] / 255, navy[2] / 255, navy[3] / 255, 1)
+    love.graphics.rectangle("fill", 0, 0, EntryView.W, EntryView.H)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(art, Screen.ART_X, Screen.ART_Y)
+  else
+    local maps = menu.mapGfx and menu.mapGfx.maps
+    local cells = maps and maps[view.region]
+    if cells then menu:drawTilemap(cells) end
+  end
+  Screen.artDrawn = art ~= nil
+  if ((menu.areaBlink or 0) % 32) < 16 then
+    for _, index in ipairs(opts.nests(view.species, view.region) or {}) do
+      local mark = Nests.landmark(menu.data, index)
+      if mark and mark.x and mark.y then menu:drawNestIcon(mark.x - 4, mark.y - 4) end
+    end
+  end
+  local list = EntryView.area(kit, view)
+  kit.Draw.list(list, ctxOf(menu))
+  love.graphics.setColor(1, 1, 1, 1)
+  Screen.entryDrawn = Screen.entryDrawn + 1
+  Screen.last = { view = view, list = list }
+end
+
+-- The entry's keys while it is GLEAMING: left and right go round the tabs,
+-- A cries on Info, SELECT changes the region on Area (once the Hall of
+-- Fame is entered), B goes back to the list.  Returns true when it handled
+-- the frame.  The new entry after a catch keeps the engine's keys.
+local KEYS = { "right", "left", "b", "a", "select" }
+
+-- The first of the entry's keys pressed this frame, or nil.
+local function keyOf(input)
+  for _, key in ipairs(KEYS) do
+    if input:wasPressed(key) then return key end
+  end
+  return nil
+end
+
+-- SELECT on Area: the other region, once the Hall of Fame is entered.
+local function switchRegion(menu)
+  local HallOfFame = require("src.core.gen2.HallOfFame")
+  local save = menu.game and menu.game.save or menu.save
+  if HallOfFame.hasEntered(save) then
+    menu.areaRegion = (menu.areaRegion or "johto") == "johto" and "kanto" or "johto"
+  end
+end
+
+function Screen.update(menu)
+  if menu.newEntry or menu.closeFade then return false end
+  local view = menu.view
+  if view ~= "entry" and view ~= "area" then return false end
+  local input = menu.game and menu.game.input
+  if not input then return false end
+  menu.entryBlink = (menu.entryBlink or 0) + 1
+  if view == "area" then menu.areaBlink = (menu.areaBlink or 0) + 1 end
+  local key = keyOf(input)
+  if key == "right" or key == "left" then
+    local tab = Entry.nextTab(Entry.pageOf(menu), key == "right" and 1 or -1)
+    if tab.view == "area" and view ~= "area" then menu.areaRegion = nil end
+    menu.view = tab.view
+  elseif key == "b" then
+    menu.view = "list"
+  elseif key == "a" and view == "entry" then
+    local row = menu.rows and menu.rows[menu.index or 1]
+    menu:playCry(row and row.species)
+  elseif key == "select" and view == "area" then
+    switchRegion(menu)
+  end
+  return true
+end
+
+Screen.entryDrawn = 0
+-- Where Gleaming Pokegear's map picture goes: Crystal's tile column 1,
+-- row 3.  Screen.mapArt(region, data) is set by main.lua.
+Screen.ART_X, Screen.ART_Y = 8, 24
+Screen.artDrawn = false
+
 -- The patch.  `kit` is gleaming_ui's exports, `on()` whether POKEDEX is
 -- GLEAMING now.  An error while drawing logs once and falls back to the
 -- engine's screen for the rest of the session.
+Screen.DRAWS = { list = "drawList", entry = "drawEntry", area = "drawArea" }
+
 function Screen.install(Patch, PokedexMenu, kit, on, log)
   local failed = false
   Patch.wrap(PokedexMenu, "drawPanel", Screen.TAG, function(original, self, ...)
-    if failed or not on() or (self.view or "list") ~= "list" then return original(self, ...) end
-    local ok, err = pcall(Screen.drawList, kit, self)
+    local draw = Screen.DRAWS[self.view or "list"]
+    if failed or not on() or not draw then return original(self, ...) end
+    local ok, err = pcall(Screen[draw], kit, self)
     if ok then return end
     failed = true
-    if log then log("pokedex: the list failed, Crystal's drawn: %s", tostring(err)) end
+    if log then log("pokedex: the screen failed, Crystal's drawn: %s", tostring(err)) end
     love.graphics.setColor(1, 1, 1, 1)
+    return original(self, ...)
+  end)
+  -- The entry's own keys, only while it is drawn as Gleaming's.
+  Patch.wrap(PokedexMenu, "update", Screen.TAG, function(original, self, ...)
+    if failed or not on() then return original(self, ...) end
+    local ok, handled = pcall(Screen.update, self)
+    if ok and handled then return end
     return original(self, ...)
   end)
 end

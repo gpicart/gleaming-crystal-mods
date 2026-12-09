@@ -70,6 +70,23 @@ return function(mod)
   exports.Map = function() return Gear.Map end
   exports.radioDrawn = function() return Gear.Radio.drawn or 0 end
   exports.failed = function() return Gear.failed end
+  -- The map's own drawing for another mod (Gleaming Dex's Area): the
+  -- region's 144 x 112 picture, drawn at (8, 24) over Crystal's tilemap
+  -- (columns 1-18, rows 3-16), or nil with MAP CRYSTAL or before install.
+  -- `data` is the game's data (game.data).
+  exports.mapArt = function(region, data)
+    if not (exports.installed and artOn() and Gear.Map and Gear.Map.art and data) then return nil end
+    local host = exports.mapArtHost
+    if not host or host.data ~= data then
+      local gfx = data.gen2MenuGfx and data.gen2MenuGfx.pokegear
+      if not gfx then return nil end
+      host = setmetatable({ data = data, gfx = gfx, landmarks = data.gen2Landmarks },
+        { __index = require("src.ui.gen2.Pokegear") })
+      exports.mapArtHost = host
+    end
+    local ok, image = pcall(Gear.Map.art, host, region)
+    return ok and image or nil
+  end
 
   local function unlimited() return mod.options:get("book") ~= "crystal" end
   local function keep() return mod.options:get("offers") ~= "daily" end

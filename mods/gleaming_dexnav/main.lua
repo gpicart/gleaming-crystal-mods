@@ -1,8 +1,7 @@
 -- Gleaming DexNav: what lives where the player stands, for Pokemon Crystal
 -- (docs/dev/dex-dexnav-box-plan.md).
 --
--- This file only puts the pieces in place.  PR 1 is the data, with no
--- screen yet:
+-- This file only puts the pieces in place:
 --   * src/Rows.lua: a map's ways of meeting Pokemon (the grass or a cave's
 --     floor at a time of day, the water, each rod, the Headbutt trees, the
 --     Rock Smash rocks), each with one row per species: its share, its
@@ -12,9 +11,14 @@
 --     (`mod.world:effectiveEncounters`), which carries any other mod's
 --     `encounter.table` change;
 --   * src/Scaled.lua: with Gleaming Scaling's WILD SCALING on, the rows show
---     the raised levels and the evolved species the battles will have.
--- Nothing here changes the game; other mods (and the screen to come) read
--- it through the exports at the end.
+--     the raised levels and the evolved species the battles will have;
+--   * src/Area.lua (drawn by src/AreaView.lua with gleaming_ui's kit): the
+--     area screen, opened from a DEXNAV row of START right after POKeDEX
+--     (`ui.start_menu.items`), there once the player has the Pokedex.  With
+--     Gleaming Menus' phone the row wears the phone's DexNav icon;
+--   * src/Card.lua (drawn by src/CardView.lua): A on a species opens its
+--     card (picture, types, levels, where by time of day).
+-- Other mods read the data through the exports at the end.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Rows = require(src .. "Rows")
@@ -24,8 +28,18 @@ return function(mod)
   local Clock = require("src.core.gen2.Clock")
   local Palettes = require("src.world.gen2.Palettes")
 
-  local game
-  mod.events:on("game.ready", function(payload) game = payload and payload.game end)
+  local Area = require(src .. "Area")
+
+  local game, kit
+  mod.events:on("game.ready", function(payload)
+    game = payload and payload.game
+    local ui = mod.find and mod.find("gleaming_ui")
+    kit = ui and ui.exports
+    if not (kit and kit.Draw and kit.Palette and kit.SmallFont) then
+      kit = nil
+      mod.log:warn("gleaming_ui's kit is missing: no DexNav screen")
+    end
+  end)
 
   -- The time of day the wild tables use now: the overworld's own (the one
   -- a step in the grass reads), else the clock's.
@@ -112,4 +126,37 @@ return function(mod)
     return all, n, caught
   end
   exports.daytime = daytimeNow
+
+  -- The area screen, pushed on the game's stack.  Answers it, or nil.
+  local function open(g, mapId)
+    g = g or game
+    if not (kit and g and g.stack) then return nil end
+    local screen = Area.new(g, { kit = kit, rows = exports.rows, area = exports.area, daytime = daytimeNow,
+      mapId = mapId })
+    g.stack:push(screen)
+    return screen
+  end
+  exports.open = open
+  exports.Area = Area
+  exports.Card = require(src .. "Card")
+  exports.CardView = require(src .. "CardView")
+  -- How many area screens and species cards were drawn (the drivers').
+  exports.drawn = function() return Area.drawn, exports.Card.drawn end
+
+  -- START's DEXNAV row, right after POKeDEX (so only once the player has it).
+  mod.hooks:wrap("ui.start_menu.items", function(nextFn, g, items)
+    local out = nextFn(g, items)
+    if type(out) ~= "table" or not kit then return out end
+    for i, item in ipairs(out) do
+      if item.value == "pokedex" then
+        table.insert(out, i + 1, {
+          label = "DEXNAV", mixedLabel = "DexNav", icon = "dexnav", gleamingDexNav = true,
+          desc = { "POK\195\169MON", "nearby" },
+          onSelect = function(game2) open(game2) end,
+        })
+        break
+      end
+    end
+    return out
+  end)
 end

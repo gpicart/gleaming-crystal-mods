@@ -229,6 +229,8 @@ function Cards.layout(w, h)
     player = { x = w - m - Cards.W, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H },
     playerMoves = { x = w - m - Cards.W, y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.PLAYER_H },
     moves = { x = w - m - Moves.W, y = movesY },
+    -- The coloured buttons at the bottom right (in place of the menu glass).
+    buttons = { x = w - m - 124, y = h - m - 42 },
     -- The INFO chip (PR 3) on the voxel mod's menu's top edge, at its right.
     chip = { x = w - m - 10 - 46, y = h - Cards.BOTTOM_H - 5 },
     -- gpicart (2026-12-09): a square on the foe's card's right side, beside

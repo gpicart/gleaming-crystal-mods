@@ -616,6 +616,8 @@ return function(mod)
   exports.PageJump = PageJump
   -- The item SELECT repeats in a battle, or nil.
   exports.lastBattleItem = function() return mod.save:get("lastBattleItem") end
+  -- Whether LAST ITEM is on (Gleaming Battle's SELECT chip asks).
+  exports.lastItemOn = function() return on("lastItem") end
   exports.Effectiveness = require(src .. "Effectiveness")
   -- Whether EFFECTIVENESS is on (Gleaming Battle's move box asks).
   exports.effectivenessOn = function() return on("effectiveness") end

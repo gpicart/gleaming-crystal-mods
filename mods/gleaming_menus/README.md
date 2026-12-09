@@ -4,11 +4,11 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's menus for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), the base of every Gleaming UI mod.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 pull requests; these are the first two).
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 pull requests, all in: 1.0.0).
 
 ## What it changes
 
-- **START MENU** PHONE (the default) or LIST, on the mod's own page under START > MODS. A change shows the next time START opens.
+- **START MENU** PHONE (the default) or LIST, on the mod's own page under START > MODS (and in OPTIONS > Look). All six of the mod's options sit there and take effect at once or on the next opening. A change shows the next time START opens.
 - With PHONE, START opens a phone on the right of the screen, over the map:
   - a bar on top with the day and the game's clock (24-hour);
   - the name of the row under the cursor, and under it an icon for each row of Crystal's menu, three a row: Pokedex, Pokemon, Pack, Pokegear, your card, Save, Option, Mods and Quit. A row only shows once Crystal shows it (the Pokedex after Oak gives it, and so on);
@@ -16,7 +16,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - **SELECT** picks the icon under the cursor up (blue frame, "Move" at the bottom left); the arrows carry it, the others shift; SELECT or A puts it down, B puts everything back. The order is kept in your save for every START; a row that appears later lands at the end;
   - in the Bug Contest the phone shows what you caught and your balls over the icons, as Crystal's menu does;
   - QUIT asks YES/NO first, as Crystal's QUIT does.
-- A row another mod adds to START gets a grey icon with its first letter, or its own drawing if that mod gives one (an `icon` field on the row: the name of one of this mod's drawings, or sixteen strings of sixteen characters, `#` for white).
+- A row another mod adds to START gets a grey icon with its first letter, or its own drawing if that mod gives one (an `icon` field on the row: the name of one of this mod's drawings, or sixteen strings of sixteen characters, `#` for white). A `mixedLabel` field gives the title the phone shows over the grid ("DexNav"); without one, the label in mixed case.
 - With LIST, START is Crystal's own menu, in Crystal's order.
 - **BAG** GLEAMING (the default) or CRYSTAL, on the same page. It changes at once, even with the bag open.
 - With GLEAMING the bag is a list of cards:
@@ -44,6 +44,10 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - saving shows a dark "Save" bar and your file's card over the map: your picture (Chris or Kris), your name, where you are, Badges, Pokedex and Time, and your party's icons along the bottom. Under it one question, "Save the game?", with two buttons, A Save and B Cancel (left and right or up and down pick one); Crystal's second question about the file already there is gone, the file is always this game's own. When it is written, a green "Saved" pill;
   - the title menu: the bar with the game's day and time, the card as the CONTINUE row (lit with "A Play" when picked), the other rows as buttons in rows of three (New Game, Option, Exit Game, and any row another mod adds, as Gleaming Comforts' AUTOSAVE); left and right move along a row of buttons. CONTINUE goes in on one press: the card shows what Crystal's second panel did;
   - with CRYSTAL both screens are Crystal's.
+
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Menus tab: the mod's options, then rows that open each screen over the menu. **Sample bag** puts an item of every kind the bag draws in the bag (balls, medicine, berries, an Apricorn, a stone, a treasure, held items, a Repel, an X item, mail, a key item, TMs and an HM). **Bag** opens the bag and **Bag view** switches its cards and grid; **Mart** and **TM Corner** open Cherrygrove's mart and Goldenrod's TM counter; **Options** opens OPTIONS; **Save screen** opens the save screen with a stand-in that writes nothing; **Title menu** opens the title menu with this game's card (any row closes it and changes nothing).
 
 ## Installing
 
