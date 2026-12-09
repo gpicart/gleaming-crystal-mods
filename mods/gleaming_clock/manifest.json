@@ -1,0 +1,22 @@
+{
+  "id": "gleaming_clock",
+  "name": "Gleaming Clock",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": [
+    "crystal"
+  ],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": [
+    "engine_internals"
+  ],
+  "description": "The game's own clock for Pokemon Crystal: one game day every 72 real minutes (DAY LENGTH: 24 min, 72 min, 3 h or the computer's clock), kept in the save and running only while you play. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
