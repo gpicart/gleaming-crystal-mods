@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The later games' abilities for the original Pokemon Crystal: each of the 251 Pokemon gets the abilities the later games gave it, hidden ones included, and they work in battle.
 
-> **In progress.** The table, each Pokemon's ability, the summary's ABILITY page, the battle's line, the first rules (Intimidate and the four pinch abilities), wave 1 (the 34 abilities that change a number), wave 2 (35 abilities: moves stopped or drunk, status, stat drops, trapping), wave 3 (entering, contact and the turn's end), wave 4 (the hard ones) and the trainers (their slot and a small layer on Crystal's AI). The other rules come in waves; an ability whose rule is not coded yet is shown and does nothing. The plan is [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md) (13 pull requests).
+Every ability works in battle as in the newest games: 130 of the 132. Pickup and Honey Gather only act outside battle and are shown and do nothing. Also here: the summary's ABILITY page, the battle's line, hidden abilities in the wild, two items to change an ability, trainers with mixed abilities and a small layer on Crystal's AI, and abilities on Gleaming Difficulty's bosses. The plan was [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md).
 
 ## What there is now
 
@@ -92,7 +92,7 @@ Only a foe's drops; a Pokemon's own (Close Combat) pass. Growl, Screech and Inti
 - **Cloud Nine**: says so on entering; while it is out the weather changes nothing (moves, speed, sandstorm damage), though it still counts down.
 - **Imposter**: on entering it transforms into the foe with Crystal's own Transform (after the send-outs, drawn as itself first), unless the foe is behind a Substitute, out of reach or transformed. A transformed Pokemon has the foe's ability, the move Transform's too.
 - **Magic Bounce**: a status move aimed at it (Growl, Thunder Wave, Toxic, Spikes, Roar, Leech Seed, Will-O-Wisp, Toxic Spikes...) goes back to its user, whose turn and PP are spent.
-- **Magic Guard**: only attacks hurt it: no recoil (Struggle's too), crash, poison, burn, Leech Seed, Curse, Nightmare, trap, Spikes or sandstorm damage. Another mod's damage asks `indirectOk`.
+- **Magic Guard**: only attacks hurt it: no recoil (Struggle's too), crash, poison, burn, Leech Seed, Curse, Nightmare, trap, Spikes, sandstorm or (Gleaming Moveset's) hail damage. Another mod's damage asks `indirectOk`.
 - **Unaware**: ignores the foe's stat stages in its own sums: the foe's Attack and accuracy when hit, its Defense and evasion when attacking.
 - **Contrary**: every stat change on it goes the other way.
 - **Sheer Force**: moves with an added effect (a status, a stat change, a flinch) are 30% stronger and the effect never comes.
@@ -103,7 +103,7 @@ Only a foe's drops; a Pokemon's own (Close Combat) pass. Growl, Screech and Inti
 - **Moody**: at each turn's end one stat rises two stages and another drops one (not accuracy or evasion).
 - **Harvest**: at each turn's end a Berry it ate grows back half the time, always in harsh sunlight.
 - **Pickpocket**: hit by a contact move while holding nothing, it takes the attacker's item. An item a foe takes this way from your Pokemon comes back after the battle.
-- **Sticky Hold**: Thief and Pickpocket cannot take its item. (Gleaming Moveset's Knock Off, Trick and Bug Bite do not ask it yet.)
+- **Sticky Hold**: Thief and Pickpocket cannot take its item; with Gleaming Moveset, Knock Off does not knock it off (it still hits harder), Trick fails and Bug Bite does not eat its Berry.
 - **Stench**: a damaging move with no flinch of its own flinches one time in ten.
 - **Liquid Ooze**: Absorb, Mega Drain, Giga Drain, Leech Life, Dream Eater and Leech Seed hurt the drainer instead of healing it.
 - **Anger Point**: a critical hit maxes its Attack.

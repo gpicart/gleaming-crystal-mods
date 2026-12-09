@@ -148,6 +148,7 @@ From gen1recomp's mod manager, or download `gleaming_moveset-<version>.zip` and 
 - Asks for gen1recomp's `engine_internals` permission, for what has no hook: the Pokedex type wheel; one of Crystal's move effects that no Crystal move uses (lowering Special Attack after a hit); hail, Toxic Spikes and Trick Room's end of turn; the moves that act after they hit, Triple Axel's kicks, Flare Blitz's thaw, Draining Kiss's drain and Phantom Force's first line; the moves learned on evolving; the TM/HM pocket's size, order and three-digit rows; and the tutors' sprite and its colour.
 - Another mod that also adds a Fairy type, or changes the same species' types, conflicts with this one.
 - Needs Gleaming Split 1.0.0 or newer: the lists are written for moves that are physical or special by themselves. With SPLIT turned off, the new moves follow their type like Crystal's.
+- Beside Gleaming Abilities: Sticky Hold keeps its item from Knock Off (the hit is still harder), Trick and Bug Bite; hail does not hurt a Pokemon with Magic Guard, Overcoat, Snow Cloak or Ice Body, nor anybody while a Cloud Nine Pokemon is out.
 
 ## License
 
