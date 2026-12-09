@@ -151,6 +151,28 @@ function Screen.install(Patch, PartyMenu, kit, on, log)
     if not on() then return original(self, ...) end
     return #(self.party or {}) == 0
   end)
+  -- The menu on a Pokemon in mixed case: "Stats", "Switch", "Cut".
+  Patch.wrap(PartyMenu, "submenuItems", Screen.TAG, function(original, self, ...)
+    local items = original(self, ...)
+    if not on() or type(items) ~= "table" then return items end
+    return Screen.mixedItems(items)
+  end)
+end
+
+-- A copy of the submenu's rows with their labels in mixed case.
+function Screen.mixedItems(items)
+  local out = {}
+  for i, row in ipairs(items) do
+    if type(row) == "table" and type(row.label) == "string" then
+      local copy = {}
+      for k, v in pairs(row) do copy[k] = v end
+      copy.label = Party.mixedCase(row.label)
+      out[i] = copy
+    else
+      out[i] = row
+    end
+  end
+  return out
 end
 
 return Screen

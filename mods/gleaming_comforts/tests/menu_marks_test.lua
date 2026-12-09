@@ -113,6 +113,19 @@ do
   marks[1](p)
   T.eq(#drawn, 1, "CAN EVOLVE off: no arrow")
   T.eq(MenuMarks.useParty({}, function() end, function() return true end), false, "an old Gleaming Party: nothing")
+  local tags = {}
+  local menus = { addTag = function(fn) tags[#tags + 1] = fn end }
+  local catchOn = true
+  T.check(MenuMarks.useBag(menus, function() return catchOn end), "Gleaming Menus' tag taken")
+  T.eq(#tags, 1, "one tag registered")
+  local pocketId = "ITEM"
+  local pack = { pocket = function() return { id = pocketId } end }
+  T.eq(tags[1]("POKE_BALL", pack), nil, "not the BALL pocket: no tag")
+  pocketId = "BALL"
+  T.eq(tags[1]("POKE_BALL", pack), nil, "no wild battle under the pack: no tag")
+  catchOn = false
+  T.eq(tags[1]("POKE_BALL", pack), nil, "CATCH RATE off: no tag")
+  T.eq(MenuMarks.useBag({}, function() return true end), false, "an old Gleaming Menus: nothing")
 end
 
 -- ----------------------------------------------------------- the mod loaded

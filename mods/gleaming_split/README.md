@@ -42,6 +42,7 @@ From gen1recomp's mod manager, or download `gleaming_split-<version>.zip` from t
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - Not together with Modern Johto (it has its own split): the two are marked as conflicting.
 - Gmarc's Gen 2 Voxel Mod: works beside it; the mark is drawn on the battle screen as in 2D. With [Gleaming Battle](../gleaming_battle/README.md) (BATTLE HUD GLEAMING) the move box, in 3D and on the flat screen, is that mod's card, and the mark sits on its tab instead.
+- [Gleaming Party](../gleaming_party/README.md) (SUMMARY GLEAMING): the summary's Moves page shows the same mark beside each move's type.
 - Other mods that add moves: an unknown move keeps its type's category unless the mod registers one (below).
 
 ## License

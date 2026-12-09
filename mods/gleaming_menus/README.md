@@ -21,12 +21,19 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
 - **BAG** GLEAMING (the default) or CRYSTAL, on the same page. It changes at once, even with the bag open.
 - With GLEAMING the bag is a list of cards:
   - a dark bar on top with a tile for each of Crystal's pockets (Items, Balls, Key items, TM/HM); the open one is wider and says its name. Left and right change the pocket, as in Crystal;
-  - a card for each item, five in view: a drawing of the item's kind on a coloured tile, its name, how many you have at the right and its description in two lines under it. Crystal has no item pictures, so the drawings go by kind: each of Crystal's twelve balls in its own colours, each potion (a round flask under a white sprayer) and status heal (a can under its head) in its own colours, each Apricorn and Berry in its own colour, each held item (and the trade items, the Escape Rope, the Town Map, the boxes and the Poke Doll) as its own object, the other medicine (potions, status heals, vitamins, Rare Candy), Berry, TM, HM, key item, mail, evolution stone (and the trade items), held item, battle item (an arrow up: the X items, Dire Hit, Guard Spec., Poke Doll), Repel, Apricorn, treasure (Nugget, Pearl, Stardust...) and a plain box for the rest;
+  - a card for each item, five in view: a drawing of the item's kind on a coloured tile, its name, how many you have at the right and its description in two lines under it. Crystal has no item pictures, so the drawings go by kind: each of Crystal's twelve balls in its own colours, each potion (a round flask under a white sprayer) and status heal (a can under its head) in its own colours, each Apricorn and Berry in its own colour, each held item (and the trade items, the Escape Rope, the Town Map, the boxes and the Poke Doll) as its own object, each treasure, evolution stone, vitamin, drink, herb, Revive, Ether, Repel and key item its own drawing, the machines' discs shaded in their move's type colour, another mod's medicine, Berry, TM, HM, key item, mail, evolution stone (and the trade items), held item, battle item (an arrow up: the X items, Dire Hit, Guard Spec., Poke Doll), Repel, Apricorn, treasure (Nugget, Pearl, Stardust...) and a plain box for the rest;
   - a TM or HM shows the move, the machine's number (TM01, HM02) and the move's description;
   - the picked card is yellow, with the cursor; Crystal's submenu (USE, GIVE, TOSS, SEL, QUIT), its quantity box and its YES/NO open over the cards, and a message comes up in a box at the bottom;
   - no CANCEL row: B closes the bag. An empty pocket says "Empty";
-  - the same cards in battle and when selling in a mart.
+  - the same cards in battle and when selling in a mart;
+  - START in the bag switches to the grid and back: six items a row, three rows in view, each with its drawing and how many you have on a small badge, the picked one outlined in orange, and under the grid its name, quantity and description. Up and down move a row, left and right a cell, and at a row's end change the pocket. The bag remembers the view;
+  - Gleaming Comforts' CATCH RATE is a small dark tag on each ball's card and cell ("12%").
 - With CRYSTAL the bag is Crystal's pack, with its CANCEL row.
+- **MART** GLEAMING (the default) or CRYSTAL, on the same page:
+  - BUY is a list of the bag's cards: a dark bar with the mart on a blue pill (Poke Mart, TM Corner, Herb Shop, Bargains, Pharmacy) and your money in gold; each card has the item's drawing, its name, how many you already have (a small blue bag and the count), its description and its price, red when you cannot pay it. A TM shows its move, its number and "Owned" when you have it; a bargain already bought says "Sold out". No CANCEL row: B leaves the list;
+  - "how many" is a panel over the list: the item, its price each, the count between two arrows, the total and your money after. The most you can pick is what your money pays for (up to 99);
+  - SELL is the bag's cards with what the clerk pays for one on a tag, and the same panel;
+  - the top menu reads Buy, Sell and Quit, and the clerks name the item in mixed case with its plural ("3 Potions will be ¥900." for Crystal's "3 POTION(S)"); the rest of their words are Crystal's. With CRYSTAL the mart is Crystal's, with its CANCEL row.
 
 ## Installing
 
@@ -38,8 +45,9 @@ From gen1recomp's mod manager, or download `gleaming_menus-<version>.zip` and `g
 - It replaces the START menu's screen (`Gen2StartMenu`) with the engine's own menu wearing the phone, so the rows still come from the engine's `ui.start_menu.items` hook and every mod that adds a row there keeps working. It reads the engine's modules (permission `engine_internals`).
 - With `pokegear_menu` (another author's START grid) installed the phone stands down: the START MENU row shows "LIST: OTHER MOD".
 - If the phone ever fails to draw, START is Crystal's list for the rest of the session and the log says why; the same for the bag.
+- The mart changes the engine's mart screen (`src/ui/gen2/MartMenu.lua`: its buy list, its row count without CANCEL, its quantity box, the quantity's ceiling) the same way; Gleaming Comforts' PAGE JUMP still turns pages of its buy list.
 - The bag changes the engine's PACK screen (`src/ui/gen2/PackMenu.lua`: its panel, its row count without CANCEL) through `engine_internals`; the model, the actions and the sounds stay Crystal's.
-- Gleaming Comforts' CATCH RATE marks on the Balls pocket are not shown on the cards yet (a later pull request draws them on the card). Gleaming Moveset's TMs 51 to 105 show on cards like the others.
+- Another mod can put a short tag on an item's card and cell: `exports.addTag(function(id, menu) return text or nil end)` (Gleaming Comforts' CATCH RATE uses it). Gleaming Moveset's TMs 51 to 105 show on cards like the others.
 
 ## License
 

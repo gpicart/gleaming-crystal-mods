@@ -26,6 +26,7 @@
 local MODULE = ...
 local PhoneGrid = require((MODULE:gsub("PhoneMenu$", "PhoneGrid")))
 local PhoneIcons = require((MODULE:gsub("PhoneMenu$", "PhoneIcons")))
+local Text = require((MODULE:gsub("PhoneMenu$", "Text")))
 
 local PhoneMenu = {}
 PhoneMenu.__index = PhoneMenu
@@ -366,7 +367,7 @@ function PhoneMenu:drawPhone()
   fill(COL.home, X + W / 2 - 8, SY1 + 4, 16, 1)
   -- The title.
   local item = self.list:current()
-  if item then centred(tostring(item.label or ""), TITLE_Y, COL.screen, COL.text) end
+  if item then centred(Text.mixedCase(item.label or ""), TITLE_Y, COL.screen, COL.text) end
   fill(COL.line, SX0 + 6, RULE_Y, SX1 - SX0 - 11, 1)
   -- The grid.
   local top = GRID_Y
