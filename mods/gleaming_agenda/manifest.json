@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_agenda",
+  "name": "Gleaming Agenda",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "UI",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": ["gleaming_ui@>=1.0.0#gpicart/gleaming-crystal-mods"],
+  "optional_dependencies": ["gleaming_clock", "gleaming_pokegear"],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Gleaming Crystal's AGENDA for Pokemon Crystal: what is on today and this week (the Bug-Catching Contest, the weekday siblings, Lapras, the Underground's sellers, the S.S. Aqua, the swarms, the Lucky Number, Buena's password, the phone's rematches and gifts, Kurt's Balls, the Day-Care's Egg), and a registry the other Gleaming events mods add their own rows to. Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
