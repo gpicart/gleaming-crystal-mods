@@ -35,7 +35,9 @@ local lines = Entry.wrap("aaaa bbbb cccc dddd", 36, width)
 T.eq(table.concat(lines, "|"), "aaaa bbbb|cccc dddd", "wrapped to the width")
 T.eq(#Entry.wrap("", 36, width), 0, "no text, no lines")
 
-T.eq(Entry.nextTab("info", 1).page, "area", "right from Info: Area")
+T.eq(Entry.nextTab("info", 1).page, "stats", "right from Info: Stats")
+T.eq(Entry.nextTab("info", 1, false).page, "area", "not caught: right from Info skips to Area")
+T.eq(Entry.nextTab("area", -1, false).page, "info", "not caught: left from Area skips to Info")
 T.eq(Entry.nextTab("area", 1).page, "info", "right from the last tab wraps")
 T.eq(Entry.nextTab("info", -1).page, "area", "left from the first tab wraps")
 T.eq(Entry.pageOf({ view = "area" }) .. "/" .. Entry.pageOf({ view = "entry" }), "area/info",
@@ -104,7 +106,7 @@ do
   local list = EntryView.info(kit, Entry.view(menuOf(1), opts()))
   local tabs = {}
   for _, d in ipairs(list) do if d.tab then tabs[#tabs + 1] = d.tab .. (d.open and "*" or "") end end
-  T.eq(table.concat(tabs, ","), "Info*,Area", "the tabs, Info open")
+  T.eq(table.concat(tabs, ","), "Info*,Stats,Bio,Area", "the tabs, Info open")
   T.check(find(list, function(d) return d.small == "Info" end) ~= nil, "the open tab's name")
   T.check(find(list, function(d) return d.small == "001" end) ~= nil, "the number on the bar")
   T.check(find(list, function(d) return d.call == "icon" and d.species == "CHIKORITA" end) ~= nil, "the icon")
@@ -141,7 +143,7 @@ do
   local list = EntryView.area(kit, Entry.view(menuOf(3, "area"), opts(true)))
   local tabs = {}
   for _, d in ipairs(list) do if d.tab then tabs[#tabs + 1] = d.tab .. (d.open and "*" or "") end end
-  T.eq(table.concat(tabs, ","), "Info,Area*", "Area open")
+  T.eq(table.concat(tabs, ","), "Info,Stats,Bio,Area*", "Area open")
   T.check(find(list, function(d) return d.small == "Johto" end) ~= nil, "the region on its pill")
   T.check(find(list, function(d) return d.small == "SEL Kanto" end) ~= nil, "SEL Kanto after the Hall of Fame")
   T.eq(find(list, function(d) return d.small == EntryView.LABELS.unknownArea end), nil, "nests: no Area unknown")
@@ -165,15 +167,18 @@ do
     return handled
   end
   T.eq(press("right"), true, "the entry's keys are the mod's")
-  T.eq(m.view, "area", "right: Area")
+  T.eq(m.view, "gleaming_stats", "right: Stats")
+  press("left")
+  press("left")
+  T.eq(m.view, "area", "left from Info: Area")
   T.eq(m.areaRegion, nil, "Area opens on Johto")
   press("select")
   T.eq(m.areaRegion, nil, "SELECT: nothing before the Hall of Fame")
   m.game.save.hallOfFame = { entered = true }
   press("select")
   T.eq(m.areaRegion, "kanto", "SELECT: Kanto after the Hall of Fame")
-  press("left")
-  T.eq(m.view, "entry", "left: Info")
+  press("right")
+  T.eq(m.view, "entry", "right from Area: Info")
   press("a")
   T.eq(cried, "PIDGEY", "A on Info: the cry")
   press("b")

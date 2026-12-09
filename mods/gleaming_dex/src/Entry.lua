@@ -3,9 +3,13 @@
 -- (its row under the cursor, its view "entry" or "area", the area's
 -- region, the new entry after a catch).
 --
---   Entry.view(menu, opts)  { page, tabs, species, name, number, newEntry,
---                             seen, caught, kind, types, height, weight,
---                             lines, region, otherRegion, nests }
+--   Entry.view(menu, opts)  { page, tabs, locked, species, name, number,
+--                             newEntry, seen, caught, kind, types, height,
+--                             weight, lines, region, otherRegion, nests }
+--                             and on Stats { stats, total, evs, abilities,
+--                             ability, abilityLines }, on Bio { catchRate,
+--                             baseExp, growth, eggGroups, hatch, female,
+--                             evolution, evoPage, evoPages, wildItems }
 --
 -- The entry's text is Crystal's two pages joined and wrapped again in the
 -- small font: it fits four lines for every species.
@@ -13,15 +17,26 @@
 -- Pure: tested without LOVE.
 local here = (...):gsub("Entry$", "")
 local Dex = require(here .. "Dex")
+local Facts = require(here .. "Facts")
 
 local Entry = {}
 
 -- The tabs, in their order on the bar, and the engine's view each is.
--- Stats, Bio and Moves come with their own pull requests.
+-- Stats and Bio open only once the species is caught (`caught`); Moves
+-- comes with its own pull request.  Their views are this mod's own names
+-- on the engine's menu (it draws and handles only "entry" and "area").
 Entry.TABS = {
   { page = "info", view = "entry" },
+  { page = "stats", view = "gleaming_stats", caught = true },
+  { page = "bio", view = "gleaming_bio", caught = true },
   { page = "area", view = "area" },
 }
+
+-- The views that are this mod's own (the engine knows none of them).
+Entry.OWN = { gleaming_stats = true, gleaming_bio = true }
+
+-- Evolution links a Bio page shows; A shows the next ones.
+Entry.EVO_ROWS = 4
 
 function Entry.pageOf(menu)
   for _, tab in ipairs(Entry.TABS) do
@@ -30,12 +45,25 @@ function Entry.pageOf(menu)
   return "info"
 end
 
--- The tab `delta` away from `page`, round the bar.
-function Entry.nextTab(page, delta)
+-- The tab `delta` (1 or -1) away from `page`, round the bar, skipping the
+-- ones that need a caught species when `caught` is false.
+function Entry.nextTab(page, delta, caught)
   local at = 1
   for i, tab in ipairs(Entry.TABS) do if tab.page == page then at = i end end
   local n = #Entry.TABS
-  return Entry.TABS[((at - 1 + delta) % n) + 1]
+  for step = 1, n do
+    local tab = Entry.TABS[((at - 1 + delta * step) % n) + 1]
+    if caught ~= false or not tab.caught then return tab end
+  end
+  return Entry.TABS[at]
+end
+
+-- The tabs a species not caught cannot open: { page = true }.
+function Entry.locked(caught)
+  local out = {}
+  if caught then return out end
+  for _, tab in ipairs(Entry.TABS) do if tab.caught then out[tab.page] = true end end
+  return out
 end
 
 -- Crystal's two pages as one text: its <NEXT> line breaks and page break
@@ -62,9 +90,61 @@ function Entry.wrap(text, max, width)
   return out
 end
 
+-- The Stats tab's facts.  opts.evYield(species) is Gleaming EVs' yield
+-- (nil without it), opts.abilities(species) Gleaming Abilities' list of
+-- { name, text, hidden } (nil without it or with ABILITIES off).
+function Entry.statsView(v, def, menu, opts)
+  v.stats, v.total = Facts.stats(def)
+  v.evs = opts.evYield and opts.evYield(v.species) or nil
+  v.abilities = opts.abilities and opts.abilities(v.species) or nil
+  if v.abilities and #v.abilities > 0 then
+    local pick = ((tonumber(menu.gleamingAbility) or 0) % #v.abilities) + 1
+    v.ability = pick
+    -- The small font has no semicolon.
+    local text = v.abilities[pick].text and v.abilities[pick].text:gsub(";", ",")
+    v.abilityLines = (text and opts.width) and Entry.wrap(text, opts.textW or 148, opts.width) or {}
+  else
+    v.abilities = nil
+  end
+end
+
+-- The Bio tab's facts and the evolution line (its links paged by A).
+function Entry.bioView(v, def, menu, opts)
+  v.catchRate = tonumber(def.catchRate) or 0
+  v.baseExp = tonumber(def.baseExp) or 0
+  v.growth = Facts.growth(def.growthRate)
+  v.eggGroups = Facts.eggGroups(def.eggGroups)
+  v.hatch = Facts.hatch(def)
+  v.female = Facts.femaleShare(def.genderRatio)
+  if v.female then
+    v.maleText = Facts.percent(1 - v.female) .. " \226\153\130"
+    v.femaleText = Facts.percent(v.female) .. " \226\153\128"
+  end
+  v.wildItems = Facts.wildItems(def, opts.itemName)
+  local evo = Facts.line(menu.pokemon or {}, v.species, opts.seen, opts.itemName)
+  local function name(sp) return Dex.name(menu, sp) end
+  for _, st in ipairs(evo.stages or {}) do st.name = name(st.species) end
+  for _, link in ipairs(evo.links or {}) do
+    link.fromName = link.fromSeen and name(link.from) or nil
+    link.intoName = link.intoSeen and name(link.into) or nil
+  end
+  if evo.links then
+    local pages = math.max(1, math.ceil(#evo.links / Entry.EVO_ROWS))
+    local page = (tonumber(menu.gleamingEvoPage) or 0) % pages
+    local shown = {}
+    for i = page * Entry.EVO_ROWS + 1, math.min(#evo.links, (page + 1) * Entry.EVO_ROWS) do
+      shown[#shown + 1] = evo.links[i]
+    end
+    evo.shown = shown
+    v.evoPage, v.evoPages = page, pages
+  end
+  v.evolution = evo
+end
+
 -- opts: width (the small font's), textW (the lines' width), nests (a
 -- function(species, region) answering the area's nests), canKanto (whether
--- Kanto's map opens: the Hall of Fame entered).
+-- Kanto's map opens: the Hall of Fame entered), seen(species), itemName(id),
+-- evYield(species), abilities(species).
 function Entry.view(menu, opts)
   opts = opts or {}
   local row = menu.rows and menu.rows[menu.index or 1]
@@ -73,7 +153,7 @@ function Entry.view(menu, opts)
   local card = Dex.cardView(menu, row, mode, Dex.isResults(menu))
   local page = Entry.pageOf(menu)
   local v = {
-    page = page, tabs = Entry.TABS,
+    page = page, tabs = Entry.TABS, locked = Entry.locked(card.caught),
     species = card.species, name = card.name, number = card.number,
     newEntry = menu.newEntry == true,
     seen = card.seen, caught = card.caught,
@@ -83,6 +163,9 @@ function Entry.view(menu, opts)
     local entry = menu.dex and menu.dex.entries and menu.dex.entries[row.species] or {}
     v.lines = Entry.wrap(Entry.text(entry), opts.textW or 148, opts.width)
   end
+  local def = menu.pokemon and menu.pokemon[row.species] or {}
+  if page == "stats" and card.caught then Entry.statsView(v, def, menu, opts) end
+  if page == "bio" and card.caught then Entry.bioView(v, def, menu, opts) end
   if page == "area" then
     v.region = menu.areaRegion or "johto"
     if opts.canKanto then v.otherRegion = v.region == "johto" and "kanto" or "johto" end
