@@ -9,7 +9,8 @@
 --
 -- A drawing may carry a `palette` (a character to { r, g, b }) for drawings
 -- in colour: the TM/HM disc, and the balls, each in its own colours
--- (ItemIcons.BALLS, on a slate tile).  '#' is white in every drawing.
+-- (ItemIcons.BALLS) and the potions and status heals (ItemIcons.BOTTLES), on
+-- a slate tile.  '#' is white in every drawing.
 --
 -- An item's kind comes from Crystal's own item data (pocket, field menu,
 -- held effect) and its id, ItemIcons.kind; an item another mod adds can
@@ -538,6 +539,72 @@ ItemIcons.BALLS = {
   } },
 }
 
+-- Crystal's potions and status heals, each bottle in its own colours.
+local BOTTLE = {
+  "................",
+  "......kkkk......",
+  "......kCCk......",
+  ".....kkCCkkkk...",
+  ".....kCCCCk.....",
+  "....kkkkkkkk....",
+  "....kWLLLLLk....",
+  "...kWLLLLLLLk...",
+  "...kWLLWWLLLk...",
+  "...kWLWWWWLLk...",
+  "...kWLLWWLLLk...",
+  "...kLLLLLLLLk...",
+  "...kLLLLLLLDk...",
+  "...kDDDDDDDDk...",
+  "....kkkkkkkk....",
+  "................",
+}
+ItemIcons.BOTTLES = {
+  POTION = { palette = {
+    C = { 232, 56, 48 }, D = { 112, 67, 151 }, L = { 160, 96, 216 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 },
+  }, rows = BOTTLE },
+  SUPER_POTION = { palette = {
+    C = { 232, 56, 48 }, D = { 173, 123, 28 }, L = { 248, 176, 40 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 },
+  }, rows = BOTTLE },
+  HYPER_POTION = { palette = {
+    C = { 232, 56, 48 }, D = { 168, 72, 117 }, L = { 240, 104, 168 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 },
+  }, rows = BOTTLE },
+  MAX_POTION = { palette = {
+    C = { 248, 200, 40 }, D = { 44, 89, 162 }, L = { 64, 128, 232 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 },
+  }, rows = BOTTLE },
+  FULL_RESTORE = { palette = {
+    C = { 248, 200, 40 }, D = { 44, 128, 67 }, L = { 64, 184, 96 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 },
+  }, rows = BOTTLE },
+  ANTIDOTE = { palette = {
+    C = { 128, 72, 176 }, D = { 106, 145, 44 }, L = { 152, 208, 64 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 },
+  }, rows = BOTTLE },
+  BURN_HEAL = { palette = {
+    C = { 248, 200, 40 }, D = { 168, 72, 33 }, L = { 240, 104, 48 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 },
+  }, rows = BOTTLE },
+  ICE_HEAL = { palette = {
+    C = { 48, 104, 216 }, D = { 84, 140, 173 }, L = { 120, 200, 248 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 },
+  }, rows = BOTTLE },
+  AWAKENING = { palette = {
+    C = { 248, 216, 72 }, D = { 50, 67, 140 }, L = { 72, 96, 200 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 },
+  }, rows = BOTTLE },
+  PARLYZ_HEAL = { palette = {
+    C = { 224, 128, 32 }, D = { 173, 156, 44 }, L = { 248, 224, 64 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 },
+  }, rows = BOTTLE },
+  FULL_HEAL = { palette = {
+    C = { 248, 200, 40 }, D = { 22, 117, 112 }, L = { 32, 168, 160 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 },
+  }, rows = BOTTLE },
+}
+
 -- Ids of the ITEM pocket that are not what their data says.
 ItemIcons.BY_ID = {
   -- Battle items (no field use, no held effect).
@@ -580,12 +647,14 @@ function ItemIcons.kind(id, def)
 end
 
 -- The tile of item `id`: { key (the drawing's cache key), kind, colour,
--- rows, palette (or nil) }.  A ball Crystal has gets its own drawing.
+-- rows, palette (or nil) }.  A ball, potion or status heal Crystal has
+-- gets its own drawing, on the slate tile.
 function ItemIcons.lookup(id, def)
   local kind = ItemIcons.kind(id, def)
-  local ball = kind == "ball" and ItemIcons.BALLS[tostring(id)]
-  if ball then
-    return { key = tostring(id), kind = kind, colour = ItemIcons.BALL_TILE, rows = ball.rows, palette = ball.palette }
+  local own = (kind == "ball" and ItemIcons.BALLS[tostring(id)])
+    or (kind == "medicine" and ItemIcons.BOTTLES[tostring(id)])
+  if own then
+    return { key = tostring(id), kind = kind, colour = ItemIcons.BALL_TILE, rows = own.rows, palette = own.palette }
   end
   local k = ItemIcons.KINDS[kind]
   return { key = kind, kind = kind, colour = k.colour, rows = k.rows, palette = k.palette }

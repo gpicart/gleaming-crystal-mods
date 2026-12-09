@@ -82,6 +82,20 @@ do
     end
     T.check(whole, id .. "'s drawing is 16x16 with a colour for every pixel")
   end
+  for _, id in ipairs({ "POTION", "SUPER_POTION", "HYPER_POTION", "MAX_POTION", "FULL_RESTORE", "ANTIDOTE",
+    "BURN_HEAL", "ICE_HEAL", "AWAKENING", "PARLYZ_HEAL", "FULL_HEAL" }) do
+    local icon = ItemIcons.lookup(id, { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY", heldEffect = "HELD_NONE" })
+    T.eq(icon.key, id, id .. " has its own bottle")
+    local whole = ItemIcons.valid(icon.rows)
+    for _, row in ipairs(icon.rows) do
+      for ch in row:gmatch("[^.]") do
+        if not ItemIcons.pixel(ch, icon.palette) then whole = false end
+      end
+    end
+    T.check(whole, id .. "'s bottle has a colour for every pixel")
+  end
+  T.eq(ItemIcons.lookup("ETHER", { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY" }).key, "medicine",
+    "the other medicine keeps the medicine drawing")
   T.eq(ItemIcons.lookup("MODS_BALL", { pocket = "BALL" }).key, "ball", "another mod's ball: the plain ball")
   local disc = ItemIcons.lookup("TM_01", { pocket = "TM_HM" })
   T.check(disc.palette ~= nil and disc.palette.D ~= nil, "the TM disc is drawn in colour")
