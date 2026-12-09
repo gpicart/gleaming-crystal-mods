@@ -127,6 +127,40 @@ do
   end
 end
 
+-- ---------------------------------------------------------- the grid
+
+do
+  T.eq(BagView.gridScroll(1, 20, 0), 0, "the first cell: no scroll")
+  T.eq(BagView.gridScroll(19, 20, 0), 6, "the fourth row: a row down")
+  T.eq(BagView.gridScroll(2, 20, 12), 0, "back on the first row: up again")
+  T.eq(BagView.gridScroll(20, 20, 0), 6, "never past the last row")
+  T.eq(BagView.gridStep(3, 20, 1), 9, "down: a row")
+  T.eq(BagView.gridStep(3, 20, -1), 3, "up on the top row stays")
+  T.eq(BagView.gridStep(17, 20, 1), 20, "down onto a short row: its last cell")
+  T.eq(BagView.gridStep(20, 20, 1), 20, "down on the last row stays")
+  T.eq(BagView.gridSide(1, 20, -1), nil, "left on a row's first cell: the pocket changes")
+  T.eq(BagView.gridSide(2, 20, -1), 1, "left: a cell")
+  T.eq(BagView.gridSide(6, 20, 1), nil, "right on a row's last cell: the pocket changes")
+  T.eq(BagView.gridSide(20, 20, 1), nil, "right on the last item: the pocket changes")
+  local rows = {}
+  for i = 1, 20 do rows[i] = { id = "POTION" } end
+  local cells = BagView.cells({ rows = rows, scroll = 6, index = 8 })
+  T.eq(#cells, 18, "eighteen cells")
+  T.eq(cells[1].index .. "," .. cells[1].x .. "," .. cells[1].y, "7,2,22", "from the scroll, under the bar")
+  T.eq(cells[2].picked, true, "the cursor's cell is picked")
+  T.eq(cells[15].row, nil, "past the last item: an empty cell")
+  local view = "grid"
+  local viewOf = BagView.viewOf
+  BagView.viewOf = function() return view end
+  T.eq(BagView.isGrid(), true, "the save says grid")
+  view = "odd"
+  T.eq(BagView.view(), "cards", "anything else: cards")
+  BagView.viewOf = viewOf
+  local tags = { function() error("boom") end, function(id) return id == "ULTRA_BALL" and "12%" or nil end }
+  T.eq(BagView.tagFor(tags, "ULTRA_BALL", {}), "12%", "a tag from another mod (one that fails is skipped)")
+  T.eq(BagView.tagFor(tags, "POTION", {}), nil, "no tag for the rest")
+end
+
 -- ---------------------------------------------------------- the pure parts
 
 do

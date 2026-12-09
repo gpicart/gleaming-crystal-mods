@@ -16,6 +16,13 @@
 --   PackMenu.isCancel   the bag), and an empty pocket still has a cursor
 --   PackMenu.rebuild    keeps the cursor on a row now that the row after the
 --                       last is not CANCEL
+--   PackMenu.ensureVisible, PackMenu.stepCursor
+--                       in the grid (PR 3): the scroll by rows of six, up
+--                       and down a row
+--   PackMenu.update     START switches cards and grid (`toggle`); in the
+--                       grid left and right move a cell, and change the
+--                       pocket at a row's end (not while SELECT moves an
+--                       item)
 --
 -- A draw error is logged once and the bag is Crystal's for the session.
 local MODULE = ...
@@ -37,8 +44,11 @@ end
 Pack.drawn = 0
 
 -- Patch: gleaming_ui-style Patch.wrap(owner, name, tag, fn).  on(): BAG
--- GLEAMING and not broken.  log(fmt, ...), broken(why).
-function Pack.install(Patch, PackMenu, Chrome, kit, on, log, broken)
+-- GLEAMING and not broken.  log(fmt, ...), broken(why).  `opts.toggle()`
+-- switches the view (BagView.viewOf reads it); `opts.tags` the other mods'
+-- tag functions (exports.addTag).
+function Pack.install(Patch, PackMenu, Chrome, kit, on, log, broken, opts)
+  opts = opts or {}
   BagView.use(kit)
   local TAG = "gleaming_menus.bag"
   Patch.wrap(PackMenu, "total", TAG, function(original, self, ...)
@@ -59,7 +69,44 @@ function Pack.install(Patch, PackMenu, Chrome, kit, on, log, broken)
     end
     return a, b
   end)
-  local ctx = { log = log }
+  local function grid() return on() and BagView.isGrid() end
+  Patch.wrap(PackMenu, "ensureVisible", TAG, function(original, self, ...)
+    if not grid() then return original(self, ...) end
+    self.scroll = BagView.gridScroll(self.index or 1, self:total(), self.scroll)
+  end)
+  Patch.wrap(PackMenu, "stepCursor", TAG, function(original, self, delta, edge, ...)
+    if not grid() then return original(self, delta, edge, ...) end
+    self.index = BagView.gridStep(self.index or 1, #(self.rows or {}), delta)
+    self:ensureVisible()
+  end)
+  Patch.wrap(PackMenu, "update", TAG, function(original, self, ...)
+    local input = self.game and self.game.input
+    if not (input and on()) then return original(self, ...) end
+    local busy = self.staleRows or self.qtyState or self.message or self.confirm or self.submenu
+    if not (busy or self.switching) and input:wasPressed("start") and opts.toggle then
+      opts.toggle()
+      if self.playSfx then self:playSfx("Sfx_ReadText2") end
+      self:ensureVisible()
+      self:storeCursor()
+      return
+    end
+    if BagView.isGrid() and (self.switching or not busy) then
+      for _, side in ipairs({ { "left", -1 }, { "right", 1 } }) do
+        if input:wasPressed(side[1]) then
+          local next = BagView.gridSide(self.index or 1, #(self.rows or {}), side[2])
+          if next then
+            self.index = next
+            self:ensureVisible()
+            return
+          end
+          -- At a row's end: the engine's pocket change, but not mid-move.
+          if self.switching then return end
+        end
+      end
+    end
+    return original(self, ...)
+  end)
+  local ctx = { log = log, tags = opts.tags }
   Patch.wrap(PackMenu, "drawPanel", TAG, function(original, self, ...)
     if not on() then return original(self, ...) end
     local ok, why = pcall(BagView.draw, self, ctx)

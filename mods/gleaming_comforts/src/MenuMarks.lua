@@ -83,6 +83,27 @@ function MenuMarks.useParty(exports, draw, on)
   return true
 end
 
+-- A ball's CATCH RATE tag on Gleaming Menus' bag: "12%", or nil.
+function MenuMarks.bagTag(id, pack)
+  local pocket = pack and pack.pocket and pack:pocket()
+  if not (pocket and pocket.id == "BALL") then return nil end
+  local screen = MenuMarks.catchScreen(pack)
+  if not screen then return nil end
+  local text = CatchRate.text(screen:catchChance(id))
+  return text and (text:gsub("^%s+", "") .. "%") or nil
+end
+
+-- At game.ready: `exports` is gleaming_menus'.  `on()` says whether CATCH
+-- RATE is on.
+function MenuMarks.useBag(exports, on)
+  if not (type(exports) == "table" and type(exports.addTag) == "function") then return false end
+  exports.addTag(function(id, pack)
+    if not on("catchRate") then return nil end
+    return MenuMarks.bagTag(id, pack)
+  end)
+  return true
+end
+
 function MenuMarks.install(Patch, on)
   local TAG = "gleaming_comforts.menus"
   local BattleState = require("src.ui.gen2.BattleState")
