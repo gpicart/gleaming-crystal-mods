@@ -120,12 +120,13 @@ through the exports; without them the mod draws on Crystal's screens.
 | `name(id)`, `text(id)` | The name in mixed case and the summary's line. |
 | `works(id)` | Whether the rule is coded. |
 | `setSlot(mon, slot)` | Writes the slot. `gleaming_difficulty` and `gleaming_debug` use it. |
-| `flags(moveId)`, `addFlags(moveId, flags)` | Contact, sound, punch, bite, pulse, powder, ball. `gleaming_moveset` adds its moves' with it. |
+| `flags(move)`, `hasFlag(move, mark)`, `addFlags(moveId, marks)` | Contact, sound, punch, bite, pulse, powder, ball. `gleaming_moveset`'s moves are in the mod's own table; another mod's moves get theirs with `addFlags`. |
 | `onShown(fn)` | Called when an ability's line is shown, for a HUD that draws it its own way. |
 
 Who uses them, each as an optional dependency in its own mod:
 
-- **`gleaming_moveset`**: the marks of its 94 moves.
+- **`gleaming_moveset`**: nothing to code: the marks of its 94 moves are in
+  this mod's table (pull request 3).
 - **`gleaming_ai`**: IMPROVED and SHARP read the abilities both ways (a move
   the player's ability stops, its own Intimidate on a switch, weather, a
   trapped Pokemon).
@@ -158,7 +159,9 @@ Who uses them, each as an optional dependency in its own mod:
    row, `onShown`. The first rules, to have something to show: Intimidate,
    the pinch abilities (Overgrow, Blaze, Torrent, Swarm).
 3. **Move marks.** Contact, sound, punch, bite, pulse, powder and ball for
-   Crystal's 251 moves, `flags` and `addFlags`. No rule yet; a table test.
+   Crystal's 251 moves and `gleaming_moveset`'s 94 (in this mod's own
+   table: they only come up with that mod installed), `flags`, `hasFlag`
+   and `addFlags`. No rule yet; a table test.
 4. **Wave 1: numbers.** Damage dealt and taken, criticals, accuracy, speed
    and priority (about 45 abilities).
 5. **Wave 2: stops and status.** Moves stopped or absorbed, status
@@ -174,7 +177,7 @@ Who uses them, each as an optional dependency in its own mod:
    before coding.
 9. **Trainers and Crystal's AI.** The trainer slot rule made final, the
    small AI layer, the AI simulator's report with the mod installed.
-10. **The other mods, part 1.** `gleaming_moveset`'s marks, `gleaming_party`
+10. **The other mods, part 1.** `gleaming_party`
     and `gleaming_battle`'s drawing (pictures first), `gleaming_debug`'s
     rows.
 11. **The other mods, part 2.** `gleaming_ai` reads abilities in IMPROVED
