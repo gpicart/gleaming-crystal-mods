@@ -1,0 +1,243 @@
+-- Gleaming Menus PR 2 (docs/dev/ui-plan.md): the bag's kinds of item, its
+-- pure parts (the bar, the descriptions, the cards in view), and the
+-- engine's PackMenu patched: no CANCEL row with BAG GLEAMING, Crystal's
+-- with BAG CRYSTAL, the cards drawn in place of Crystal's panel and
+-- Crystal's back after a draw error.  gleaming_ui's small font is a small
+-- fake (four pixels a character); the real one is the driver's
+-- (tests/drivers/bag.lua).
+package.path = "./?.lua;" .. package.path
+local ENGINE = os.getenv("ENGINE") or ".upstream"
+package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
+
+-- love.graphics, counting what is drawn; the game's font, counting what it
+-- prints.
+local G = { n = 0 }
+function G.setColor() end
+function G.rectangle() G.n = G.n + 1 end
+function G.polygon() end
+function G.draw() end
+function G.setLineWidth() end
+function G.push() end
+function G.pop() end
+function G.translate() end
+function G.newImage() return { setFilter = function() end } end
+_G.love = rawget(_G, "love") or {}
+love.graphics = G
+love.image = { newImageData = function() return { setPixel = function() end } end }
+
+local T = require("tests.modkit")
+local ItemIcons = require("mods.gleaming_menus.src.ItemIcons")
+local BagIcons = require("mods.gleaming_menus.src.BagIcons")
+local BagView = require("mods.gleaming_menus.src.BagView")
+local Pack = require("mods.gleaming_menus.src.Pack")
+local Patch = require("mods.gleaming_menus.src.Patch")
+
+local printed = {}
+local kit = { SmallFont = {
+  width = function(t) return #tostring(t) * 4 end,
+  fit = function(t, max) return tostring(t):sub(1, math.floor(max / 4)) end,
+  print = function(t) printed[#printed + 1] = t end,
+} }
+BagView.use(kit)
+
+-- ---------------------------------------------------------- the kinds
+
+do
+  local cases = {
+    { "POKE_BALL", { pocket = "BALL" }, "ball" },
+    { "BICYCLE", { pocket = "KEY_ITEM" }, "key" },
+    { "TM_01", { pocket = "TM_HM" }, "tm" },
+    { "HM_CUT", { pocket = "TM_HM" }, "hm" },
+    { "POTION", { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY", heldEffect = "HELD_NONE" }, "medicine" },
+    { "RARE_CANDY", { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY", heldEffect = "HELD_NONE" }, "medicine" },
+    { "MINT_BERRY", { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY", heldEffect = "HELD_HEAL_SLEEP" }, "berry" },
+    { "FIRE_STONE", { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY", heldEffect = "HELD_NONE" }, "stone" },
+    { "EVERSTONE", { pocket = "ITEM", fieldMenu = "ITEMMENU_NOUSE", heldEffect = "HELD_NONE" }, "held" },
+    { "LEFTOVERS", { pocket = "ITEM", fieldMenu = "ITEMMENU_NOUSE", heldEffect = "HELD_LEFTOVERS" }, "held" },
+    { "FLOWER_MAIL", { pocket = "ITEM" }, "mail" },
+    { "RED_APRICORN", { pocket = "ITEM" }, "apricorn" },
+    { "SUPER_REPEL", { pocket = "ITEM", fieldMenu = "ITEMMENU_CURRENT" }, "repel" },
+    { "X_ATTACK", { pocket = "ITEM" }, "battle" },
+    { "NUGGET", { pocket = "ITEM" }, "treasure" },
+    { "ESCAPE_ROPE", { pocket = "ITEM", fieldMenu = "ITEMMENU_CLOSE" }, "item" },
+    { "MODS_OWN", { pocket = "ITEM", iconKind = "berry" }, "berry" },
+  }
+  for _, c in ipairs(cases) do
+    T.eq(ItemIcons.kind(c[1], c[2]), c[3], c[1] .. " is drawn as " .. c[3])
+  end
+  T.eq(ItemIcons.kind("SOMETHING", nil), "item", "an item with no record: the plain box")
+  for _, k in ipairs(ItemIcons.ORDER) do
+    T.check(ItemIcons.valid(ItemIcons.KINDS[k].rows), k .. "'s drawing is 16 rows of 16")
+  end
+  local balls = { "POKE_BALL", "GREAT_BALL", "ULTRA_BALL", "MASTER_BALL", "LEVEL_BALL", "LURE_BALL",
+    "MOON_BALL", "FRIEND_BALL", "LOVE_BALL", "FAST_BALL", "HEAVY_BALL", "PARK_BALL" }
+  for _, id in ipairs(balls) do
+    local icon = ItemIcons.lookup(id, { pocket = "BALL" })
+    T.eq(icon.key, id, id .. " has its own drawing")
+    local whole = ItemIcons.valid(icon.rows)
+    for _, row in ipairs(icon.rows) do
+      for ch in row:gmatch("[^.]") do
+        if not ItemIcons.pixel(ch, icon.palette) then whole = false end
+      end
+    end
+    T.check(whole, id .. "'s drawing is 16x16 with a colour for every pixel")
+  end
+  for _, id in ipairs({ "POTION", "SUPER_POTION", "HYPER_POTION", "MAX_POTION", "FULL_RESTORE", "ANTIDOTE",
+    "BURN_HEAL", "ICE_HEAL", "AWAKENING", "PARLYZ_HEAL", "FULL_HEAL" }) do
+    local icon = ItemIcons.lookup(id, { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY", heldEffect = "HELD_NONE" })
+    T.eq(icon.key, id, id .. " has its own bottle")
+    local whole = ItemIcons.valid(icon.rows)
+    for _, row in ipairs(icon.rows) do
+      for ch in row:gmatch("[^.]") do
+        if not ItemIcons.pixel(ch, icon.palette) then whole = false end
+      end
+    end
+    T.check(whole, id .. "'s bottle has a colour for every pixel")
+  end
+  for _, c in ipairs({ { "RED_APRICORN", "apricorn" }, { "BLK_APRICORN", "apricorn" }, { "MINT_BERRY", "berry" },
+    { "GOLD_BERRY", "berry" } }) do
+    local icon = ItemIcons.lookup(c[1], { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY" })
+    T.eq(icon.key .. " " .. icon.kind, c[1] .. " " .. c[2], c[1] .. " has its own colours")
+  end
+  local objects = 0
+  for id, entry in pairs(ItemIcons.OBJECTS) do
+    objects = objects + 1
+    local whole = ItemIcons.valid(entry.rows)
+    for _, row in ipairs(entry.rows) do
+      for ch in row:gmatch("[^.]") do
+        if not ItemIcons.pixel(ch, entry.palette) then whole = false end
+      end
+    end
+    T.check(whole, id .. "'s drawing is 16x16 with a colour for every pixel")
+  end
+  T.eq(objects, 43, "43 hold, trade and field items have their own drawing")
+  for _, c in ipairs({ { "LEFTOVERS", { pocket = "ITEM", heldEffect = "HELD_LEFTOVERS" } },
+    { "ESCAPE_ROPE", { pocket = "ITEM", fieldMenu = "ITEMMENU_CLOSE" } }, { "POKE_DOLL", { pocket = "ITEM" } },
+    { "KINGS_ROCK", { pocket = "ITEM" } } }) do
+    T.eq(ItemIcons.lookup(c[1], c[2]).key, c[1], c[1] .. " has its own drawing")
+  end
+  T.eq(ItemIcons.lookup("BERRY_JUICE", { pocket = "ITEM" }).key, "berry", "Berry Juice keeps the berry drawing")
+  T.eq(ItemIcons.lookup("ETHER", { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY" }).key, "medicine",
+    "the other medicine keeps the medicine drawing")
+  T.eq(ItemIcons.lookup("MODS_BALL", { pocket = "BALL" }).key, "ball", "another mod's ball: the plain ball")
+  local disc = ItemIcons.lookup("TM_01", { pocket = "TM_HM" })
+  T.check(disc.palette ~= nil and disc.palette.D ~= nil, "the TM disc is drawn in colour")
+  for _, id in ipairs({ "ITEM", "BALL", "KEY_ITEM", "TM_HM" }) do
+    T.check(BagIcons.valid(BagIcons.lookup(id).rows), "Crystal's pocket " .. id .. " has a tile")
+  end
+end
+
+-- ---------------------------------------------------------- the pure parts
+
+do
+  local bar = BagView.barLayout({ { id = "ITEM" }, { id = "BALL" }, { id = "KEY_ITEM" }, { id = "TM_HM" } }, 2)
+  T.eq(bar[1].x .. "," .. bar[1].w, "3,14", "a closed pocket's tile, 14 wide")
+  T.eq(bar[2].x .. "," .. bar[2].w, "19,58", "the open one, 58 wide with its name")
+  T.eq(bar[4].x + bar[4].w <= BagView.W, true, "the four fit the bar")
+
+  T.eq(BagView.plain("Powers up fire-<NEXT>type moves. (HOLD)"), "Powers up fire-type moves. (HOLD)",
+    "a real hyphen at the break stays")
+  T.eq(BagView.plain("A BALL for catch-<NEXT>ing fast POKéMON."), "A BALL for catching fast POKéMON.",
+    "a word cut at the break is one word")
+  T.eq(BagView.plain("Restores HP<NEXT>by 20."), "Restores HP by 20.", "<NEXT> is a space")
+  local lines = BagView.describe("one two three four five six seven eight nine ten eleven", 2, 40)
+  T.eq(#lines, 2, "a long description is cut to two lines")
+  T.check(lines[2]:sub(-3) == "..." or #lines[2] <= 10, "the last line says it is cut")
+end
+
+do
+  local items = {
+    POTION = { name = "POTION", description = "Restores HP<NEXT>by 20.", pocket = "ITEM" },
+    TM_01 = { name = "TM01", teaches = "DYNAMICPUNCH", pocket = "TM_HM" },
+  }
+  local menu = { items = items, game = { data = { moves = { DYNAMICPUNCH = { description = "Hits hard." } } } } }
+  local card = BagView.card(menu, { id = "POTION", name = "POTION", count = 3, showCount = true }, "ITEM")
+  T.eq(card.name .. " " .. card.right, "Potion \xc3\x973", "an item's card: its name and quantity")
+  T.eq(card.lines[1], "Restores HP by 20.", "and its description")
+  card = BagView.card(menu, { id = "TM_01", name = "TM01", teaches = "DYNAMICPUNCH", tmhmLabel = "01", count = 1 },
+    "TM_HM")
+  T.eq(card.name .. " " .. card.right, "Dynamicpunch TM01", "a TM's card: the move and the machine")
+  T.eq(card.lines[1], "Hits hard.", "and the move's description")
+  card = BagView.card(menu, { id = "BICYCLE", name = "BICYCLE", count = 1, showCount = false }, "KEY_ITEM")
+  T.eq(card.right, nil, "no quantity on a key item")
+  local Text = require("mods.gleaming_menus.src.Text")
+  for _, c in ipairs({ { "SUPER POTION", "Super Potion" }, { "KING'S ROCK", "King's Rock" }, { "HP UP", "HP Up" },
+    { "POK\195\169 BALL", "Pok\195\169 Ball" }, { "EXP.SHARE", "EXP.Share" }, { "TM01", "TM01" },
+    { "Chris", "Chris" }, { "S.S.TICKET", "S.S.Ticket" } }) do
+    T.eq(Text.mixedCase(c[1]), c[2], c[1] .. " in mixed case")
+  end
+
+  local rows = {}
+  for i = 1, 8 do rows[i] = { id = "POTION", name = "R" .. i } end
+  local cards = BagView.cards({ rows = rows, scroll = 2, index = 4 })
+  T.eq(#cards, 5, "five cards in view")
+  T.eq(cards[1].index .. "," .. cards[1].y, "3,21", "from the scroll, under the bar")
+  T.eq(cards[2].picked, true, "the cursor's card is picked")
+end
+
+-- ---------------------------------------------------------- the engine's pack
+
+local PackMenu = require("src.ui.gen2.PackMenu")
+local Chrome = require("src.ui.gen2.Chrome")
+local state = { on = true, broken = nil }
+local origDraw = PackMenu.drawPanel
+local crystalDrawn = 0
+-- Crystal's own panel needs the ROM's tiles; counted instead.
+PackMenu.drawPanel = function() crystalDrawn = crystalDrawn + 1 end
+local texts = {}
+local Font = require("src.render.Font")
+local fontWidth = Font.width
+Font.width = function(t) return #tostring(t) * 8 end
+Chrome.printThrough = function(t) texts[#texts + 1] = t end
+local boxes = 0
+local chromeBox = Chrome.box
+Chrome.box = function() boxes = boxes + 1 end
+Pack.install(Patch, PackMenu, Chrome, kit, function() return state.on and not state.broken end,
+  function() end, function(why) state.broken = why end)
+
+local items = {
+  POTION = { name = "POTION", description = "Restores HP<NEXT>by 20.", pocket = "ITEM" },
+  ANTIDOTE = { name = "ANTIDOTE", description = "Cures poisoned<NEXT>POKéMON.", pocket = "ITEM" },
+}
+local save = { inventory = { POTION = 3, ANTIDOTE = 1 }, bagOrder = { "POTION", "ANTIDOTE" }, party = {} }
+local game = { save = save, data = { items = items, text = {} } }
+local ok, menu = pcall(PackMenu.new, game, { save = save, items = items })
+T.check(ok, "the engine's PACK opens (" .. tostring(not ok and menu) .. ")")
+if ok then
+  T.eq(#menu.rows, 2, "two items in the ITEM pocket")
+  T.eq(menu:total(), 2, "GLEAMING: no CANCEL row")
+  menu.index = 2
+  T.eq(menu:isCancel(), false, "the last row is an item")
+  G.n = 0
+  menu:drawPanel()
+  T.check(G.n > 0 and crystalDrawn == 0, "GLEAMING: the cards are drawn, not Crystal's panel")
+  T.eq(Pack.drawn, 1, "one bag drawn")
+  local seen = table.concat(texts, "|")
+  T.check(seen:find("Potion", 1, true) and seen:find("Antidote", 1, true) and true or false,
+    "each item's name on its card")
+  T.check(boxes == 0, "no message box while none is up")
+  menu.message = { "Hi" }
+  menu:drawPanel()
+  T.check(boxes > 0, "a message brings the engine's box")
+  menu.message = nil
+
+  state.on = false
+  T.eq(menu:total(), 3, "CRYSTAL: Crystal's CANCEL row")
+  menu:drawPanel()
+  T.eq(crystalDrawn, 1, "CRYSTAL: Crystal's panel")
+  state.on = true
+
+  -- A draw error: logged, Crystal's pack for the rest.
+  local plain = BagView.drawCards
+  BagView.drawCards = function() error("boom") end
+  menu:drawPanel()
+  BagView.drawCards = plain
+  T.check(state.broken ~= nil and tostring(state.broken):match("boom") ~= nil, "a draw error is reported")
+  T.eq(crystalDrawn, 2, "and Crystal's panel stands in")
+  T.eq(menu:total(), 3, "with Crystal's CANCEL row back")
+end
+PackMenu.drawPanel = origDraw
+Chrome.box = chromeBox
+Font.width = fontWidth
+
+T.finish("gleaming_menus bag")

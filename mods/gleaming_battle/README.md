@@ -12,7 +12,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4
 
 - **BATTLE HUD** GLEAMING (the default) or CRYSTAL, on the mod's own page under START > MODS. It changes at once.
 - With GLEAMING, in a battle the voxel mod stages in 3D, each Pokemon's HP box is a card:
-  - a navy bar with the name, the gender and, for a shiny Pokemon, a gold star;
+  - a navy bar with the name (a species' own name in mixed case, "Sentret", with Crystal's lower-case letters; a nickname as you wrote it), the gender and, for a shiny Pokemon, a gold star;
   - the level and the HP bar under it, the bar in Crystal's green, yellow and red at Crystal's own thresholds, moving as Crystal's does;
   - on your Pokemon's card, its HP as numbers and a thin blue line of experience along the bottom;
   - a wild Pokemon you have caught before shows a small Poke Ball before its level;
@@ -20,7 +20,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4
 - The foe's card is at the top left, yours at the right just over the menu, away from the foe.
 - Before a trainer sends out its first Pokemon, its balls (and yours) sit on a short card of their own.
 - The move box is a card at the bottom right, in place of the voxel mod's list and TYPE/ box, **on the flat screen too** (there the HP boxes stay Crystal's):
-  - each move with a stripe of its type's colour, the cursor, the name and its PP left; a move with no PP left or disabled is grey;
+  - each move with a stripe of its type's colour, the cursor, the name in mixed case ("Quick Attack") and its PP left; a move with no PP left or disabled is grey;
   - with [Gleaming Comforts](../gleaming_comforts/README.md)' EFFECTIVENESS on, its mark left of the PP (a green up arrow, a red down arrow, a grey x);
   - a navy tab over the card with the selected move's type as a pill, its power and its accuracy (`--` for none, and for a move that never misses), or "Disabled!"; on the flat screen the tab has two lines and sits over your Pokemon's back, where Crystal's TYPE/ box does;
   - with [Gleaming Split](../gleaming_split/README.md) installed and SPLIT on, the move's category mark first on the tab (Gleaming Split and Gleaming Comforts then leave their own marks out of Crystal's box);

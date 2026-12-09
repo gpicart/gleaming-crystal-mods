@@ -121,17 +121,19 @@ return function(game)
     press("left")
     ok(gear.gleamingDock == "phone", "left goes back to the phone")
 
-    local bars = exports.drawn().bar
+    local phones = exports.phoneDrawn()
     press("a", 12)
     ok(cardId(gear) == "phone", "A opens the phone (%s)", tostring(cardId(gear)))
-    ok(exports.drawn().bar > bars, "the phone has the bar")
+    ok(exports.phoneDrawn() > phones, "the phone is the mod's, with its bar")
     shot("phone")
     press("b", 12)
     ok(cardId(gear) == "clock" and gear.gleamingDock == "phone", "B on the phone comes home, cursor on it")
 
     press("right")
+    local bars = exports.drawn().bar
     press("a", 20)
     ok(cardId(gear) == "radio", "A opens the radio")
+    ok(exports.drawn().bar > bars, "the radio has the bar")
     shot("radio")
     press("b", 12)
     ok(cardId(gear) == "clock" and gear.gleamingDock == "radio", "B on the radio comes home, cursor on it")
