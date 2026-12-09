@@ -20,6 +20,7 @@ local Moves = require(here .. "Moves")
 local Weather = require(here .. "Weather")
 local Names = require(here .. "Names")
 local Info = require(here .. "Info")
+local LevelUp = require(here .. "LevelUp")
 local Buttons = require(here .. "Buttons")
 
 local Hud3d = {}
@@ -332,7 +333,9 @@ function Hud3d.draw(kit, modDraw, state, e, shot, w, h, capture, others)
   state.statusHUDVisible = hidden
   local hide = open or info or menu
   if hide then state.bottomUIVisible = hidden end
+  Hud3d.inVoxel = true
   local ok, r = pcall(modDraw, state, e, shot, w, h, capture)
+  Hud3d.inVoxel = false
   state.statusHUDVisible = own
   if hide then state.bottomUIVisible = ownBottom end
   if not ok then error(r, 0) end
@@ -342,6 +345,7 @@ function Hud3d.draw(kit, modDraw, state, e, shot, w, h, capture, others)
     else
       Hud3d.drawCards(kit, state, e, r, capture, open, others, chip, menu)
     end
+    Hud3d.drawLevelUp(kit, state, e, r, capture)
   end
   return r
 end
@@ -388,6 +392,32 @@ function Hud3d.drawInfo(kit, state, e, r, capture)
   paste(r, layer("info", Info.panel(kit, model, cx, cy, pw)), x, 4)
   paste(r, layer("infoMessage", Info.message(kit, model.lines, cx, cy, pw)), x, H - Info.MESSAGE_H - 4)
   Hud3d.infoDrawn = (Hud3d.infoDrawn or 0) + 1
+end
+
+-- The level-up card's draw list (src/LevelUp.lua) at (x, y).
+function Hud3d.levelUpList(kit, state, box, x, y)
+  local name = Hud3d.speciesCase(state, box.mon, state:name(box.mon))
+  return LevelUp.card(kit, box, tostring(name), x, y)
+end
+
+-- The level-up card over the 3D battle, top right, over the other cards.
+function Hud3d.drawLevelUp(kit, state, e, r, capture)
+  local box = state.phase == "stats-box" and state.statsBoxMon and rawget(state, "gleamingLevelBox")
+  if not box or box.mon ~= state.statsBoxMon then return end
+  local s = r.scale
+  if not (s and s > 0) then return end
+  local W = math.floor(r.w / s)
+  local list = Hud3d.levelUpList(kit, state, box, Cards.CAPTURE_X, Cards.CAPTURE_Y)
+  local Font = require("src.render.Font")
+  local ctx = Hud3d.context(kit, state)
+  local canvas = capture(e, "gleamingBattle.levelUp", function()
+    local wasBattle = Font.useBattleExtra(true)
+    local ok, err = pcall(kit.Draw.list, list, ctx)
+    Font.useBattleExtra(wasBattle)
+    if not ok then error(err, 0) end
+  end)
+  paste(r, canvas, W - 4 - LevelUp.W, 4)
+  Hud3d.levelUpDrawn = (Hud3d.levelUpDrawn or 0) + 1
 end
 
 -- Whether this mod draws `state`'s HP boxes as cards now: BATTLE HUD

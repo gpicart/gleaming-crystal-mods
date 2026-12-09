@@ -24,6 +24,7 @@ return function(mod)
   local Hud3d = require(src .. "Hud3d")
   local Flat = require(src .. "Flat")
   local Info = require(src .. "Info")
+  local LevelUp = require(src .. "LevelUp")
   local Patch = require(src .. "Patch")
 
   mod.options:define({
@@ -60,6 +61,8 @@ return function(mod)
   exports.infoOpen = function(state) return Info.isOpen(state) end
   -- The coloured buttons and SELECT's chip in 3D (drawn counts).
   exports.buttonsDrawn = function() return (Hud3d.buttonsDrawn or 0) + (Flat.buttonsDrawn or 0) end
+  exports.levelUpDrawn = function() return (LevelUp.drawn or 0) + (Hud3d.levelUpDrawn or 0) end
+  exports.levelUpBox = function(state) return rawget(state, "gleamingLevelBox") end
   exports.quickDrawn = function() return (Hud3d.quickDrawn or 0) + (Flat.quickDrawn or 0) end
 
   -- gleaming_split and Gleaming Comforts (both optional): the category on
@@ -85,6 +88,18 @@ return function(mod)
     exports.flatInstalled = Flat.install(kit, on, log, others, Hud3d.context)
     Info.install(mod.hooks, Patch, on, log)
     Flat.installHud(kit, on, log, others, Hud3d.context)
+    -- PR 4: the level-up box as a card, where Crystal's box was.
+    exports.levelUpInstalled = LevelUp.install(Patch, on, function(state, box, ox)
+      -- In 3D the voxel battle's own draw is running: the card comes
+      -- after it, as a layer over the 3D (Hud3d.drawLevelUp).
+      if Hud3d.inVoxel then return end
+      local list = Hud3d.levelUpList(kit, state, box, (20 + ox) * 8 - 4 - LevelUp.W, 4)
+      local Font = require("src.render.Font")
+      local wasBattle = Font.useBattleExtra(true)
+      local ok, err = pcall(kit.Draw.list, list, Hud3d.context(kit, state))
+      Font.useBattleExtra(wasBattle)
+      if not ok then error(err, 0) end
+    end, log)
     local voxel = mod.find and mod.find(Hud3d.VOXEL_ID)
     if not voxel then
       log("no voxel mod: the 3D battle's cards stay off")
