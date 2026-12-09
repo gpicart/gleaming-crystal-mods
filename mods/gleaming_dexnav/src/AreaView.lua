@@ -181,7 +181,7 @@ local function drawBar(b, state, kit)
 end
 
 -- One line of cells at `y`; `index` is its number among all the lines.
-local function drawLine(out, b, C, line, index, y, cur)
+local function drawLine(out, b, C, line, index, y, cur, chain)
   if line.first then
     local def = Icons.WAYS[Icons.forWay(line.way)]
     if def then
@@ -198,6 +198,7 @@ local function drawLine(out, b, C, line, index, y, cur)
     end
     out[#out + 1] = { call = "icon", species = row.species, seen = row.seen or row.caught, x = cx + 1, y = y + 1 }
     if row.caught then b.glyph(Icons.BALL_SMALL, cx + 11, y + 11) end
+    if chain and chain.species == row.species then b.glyph(Icons.LINK, cx + 13, y + 2) end
   end
   b.rect(C.rule, 3, y + AreaView.LINE_H - 1, AreaView.W - 6, 1)
 end
@@ -219,7 +220,9 @@ local function drawFooter(b, state, kit, picked, way)
     local fill = AreaView.barFill(picked.share, AreaView.BAR_W)
     if fill > 0 then b.rect(AreaView.SHARE, 5, fy + 16, fill, 4, 1) end
     b.small(AreaView.percent(picked.share), 5 + AreaView.BAR_W + 5, fy + 15, C.ink)
-    local stateLine = (picked.caught and "Caught. ") or (seen and "Seen. ") or "Not seen yet. "
+    local chain = state.chain
+    local stateLine = (chain and chain.species == picked.species and ("Chain x" .. chain.count .. ". "))
+      or (picked.caught and "Caught. ") or (seen and "Seen. ") or "Not seen yet. "
     b.small(stateLine .. AreaView.wayName(way), 5, fy + 24, C.grey)
   end
   local hint = AreaView.timeMatters(state.ways) and AreaView.HINT or AreaView.HINT_NO_TIME
@@ -228,7 +231,8 @@ end
 
 -- The draw list.  state: { place, daytime, now (the time shown is the
 -- clock's), caught, total, ways, cursor = { line, cell, scroll }, names
--- (species -> its name) }.  kit: gleaming_ui's exports.
+-- (species -> its name), chain ({ species, count } or nil: the DexNav
+-- chain, marked on its species' cell) }.  kit: gleaming_ui's exports.
 function AreaView.view(state, kit)
   local C, SF = kit.Palette.COL, kit.SmallFont
   local out = {}
@@ -243,7 +247,7 @@ function AreaView.view(state, kit)
   for k = 1, AreaView.LINES do
     local index = (cur.scroll or 0) + k
     if not lines[index] then break end
-    drawLine(out, b, C, lines[index], index, AreaView.LINE_Y + (k - 1) * AreaView.LINE_H, cur)
+    drawLine(out, b, C, lines[index], index, AreaView.LINE_Y + (k - 1) * AreaView.LINE_H, cur, state.chain)
   end
   if (cur.scroll or 0) > 0 then b.small("^", AreaView.W - 6, AreaView.LINE_Y, C.grey) end
   if (cur.scroll or 0) + AreaView.LINES < #lines then b.small("v", AreaView.W - 6, AreaView.FOOT_Y - 8, C.grey) end

@@ -72,6 +72,7 @@ function Area:state()
   return {
     place = self.place, daytime = self.daytime, now = self.daytime == self.nowTime,
     caught = self.caught, total = self.total, ways = self.ways, cursor = self.cursor, names = self.names,
+    chain = self.deps.chain and self.deps.chain() or nil,
   }
 end
 
