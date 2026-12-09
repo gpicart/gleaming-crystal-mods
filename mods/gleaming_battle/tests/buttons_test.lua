@@ -62,6 +62,10 @@ do
   T.eq(find(list, function(d) return d.count end).count, 3, "the count")
   T.eq(find(list, function(d) return d.name end).y, 32, "the name under them")
   T.eq(w, Buttons.quickWidth(kit, { name = "Potion", count = 3 }), "its width")
+  local _, wide = Buttons.quickChip(kit, { name = "Potion", count = 3 }, 10, 20, w + 12)
+  T.eq(wide, w + 12, "widened to line up with START's chip")
+  local _, narrow = Buttons.quickChip(kit, { name = "Potion", count = 3 }, 10, 20, 4)
+  T.eq(narrow, w, "never narrower than its text")
 end
 
 -- The flat screen's: wider and lower, across the bottom under the chips.
@@ -77,6 +81,8 @@ do
   local line, w = Buttons.quickLine(kit, { name = "Potion", count = 3 }, 6, 97)
   T.eq(find(line, function(d) return d.line end).w, w, "SELECT's chip on one line")
   T.check(find(line, function(d) return d.name == "Potion" end) ~= nil, "with the name")
+  local _, lw = Buttons.quickLine(kit, { name = "Potion", count = 3 }, 6, 97, w + 10)
+  T.eq(lw, w + 10, "widened to START's chip's width")
 end
 
 T.finish("gleaming_battle buttons")

@@ -100,10 +100,11 @@ end
 
 -- The chip at (x, y): a card, the navy key cap and the count on top, the
 -- item's name under them.
-function Buttons.quickChip(kit, hint, x, y)
+-- `w` (optional) widens it, to line up with START's chip.
+function Buttons.quickChip(kit, hint, x, y, w)
   local out = {}
   local C = kit.Palette.COL
-  local w = Buttons.quickWidth(kit, hint)
+  w = math.max(w or 0, Buttons.quickWidth(kit, hint))
   local keyW = kit.SmallFont.width(Buttons.QUICK_KEY) + 6
   local count = "\195\151" .. tostring(hint.count)
   kit.Draw.card(out, x, y, w, Buttons.QUICK_H)
@@ -123,10 +124,10 @@ function Buttons.lineWidth(kit, hint)
   return kit.SmallFont.width(Buttons.QUICK_KEY) + 6 + kit.SmallFont.width(hint.name) + 4
     + kit.SmallFont.width(count) + 6
 end
-function Buttons.quickLine(kit, hint, x, y)
+function Buttons.quickLine(kit, hint, x, y, w)
   local out = {}
   local C = kit.Palette.COL
-  local w = Buttons.lineWidth(kit, hint)
+  w = math.max(w or 0, Buttons.lineWidth(kit, hint))
   local keyW = kit.SmallFont.width(Buttons.QUICK_KEY) + 6
   local count = "\195\151" .. tostring(hint.count)
   out[#out + 1] = { rect = C.outline, x = x, y = y, w = w, h = Buttons.LINE_H, r = 4, line = true }

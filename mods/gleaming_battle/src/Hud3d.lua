@@ -250,11 +250,12 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, others, chip, menu)
   end
   local weather = Hud3d.weather(state)
   if weather then layers.weather = layer("weather", Weather.chip(kit, weather, cx, cy)) end
+  local quick = menu and Hud3d.menuLayers(kit, state, others.comforts, layers, layer, cx, cy)
   if chip then
-    layers.chip = layer("chip", Info.chip(kit, cx, cy))
+    -- With SELECT's chip, START's as wide, the two lined up on both sides.
+    layers.chip = layer("chip", Info.chip(kit, cx, cy, quick or nil))
     Hud3d.chipDrawn = (Hud3d.chipDrawn or 0) + 1
   end
-  local quick = menu and Hud3d.menuLayers(kit, state, others.comforts, layers, layer, cx, cy)
   Hud3d.drawn = (Hud3d.drawn or 0) + ((layers.enemy and 1 or 0) + (layers.player and 1 or 0))
   Hud3d.movesDrawn = (Hud3d.movesDrawn or 0) + (layers.moves and 1 or 0)
   Hud3d.weatherDrawn = (Hud3d.weatherDrawn or 0) + (layers.weather and 1 or 0)
@@ -284,7 +285,8 @@ function Hud3d.menuLayers(kit, state, comforts, layers, layer, cx, cy)
   Hud3d.buttonsDrawn = (Hud3d.buttonsDrawn or 0) + 1
   local hint = Buttons.quickHint(comforts, state.game)
   if not hint then return nil end
-  local list, w = Buttons.quickChip(kit, hint, cx, cy)
+  -- START's chip and SELECT's share one width, lined up on both sides.
+  local list, w = Buttons.quickChip(kit, hint, cx, cy, Info.chipWidth(kit))
   layers.quick = layer("quick", list)
   Hud3d.quickDrawn = (Hud3d.quickDrawn or 0) + 1
   return w
@@ -300,10 +302,11 @@ function Hud3d.putMenu(kit, put, layers, L, quickW)
   end
   local b = L.buttons
   put(layers.buttons, b)
-  put(layers.chip, { x = b.x - Buttons.CHIP_GAP - Info.chipWidth(kit),
+  put(layers.chip, { x = b.x - Buttons.CHIP_GAP - (quickW or Info.chipWidth(kit)),
     y = b.y + math.floor((Buttons.H - Info.CHIP_H) / 2) })
   if quickW then
-    put(layers.quick, { x = b.x - Buttons.CHIP_GAP - quickW, y = b.y + Buttons.ALL_H - Buttons.QUICK_H })
+    put(layers.quick, { x = b.x - Buttons.CHIP_GAP - quickW,
+      y = b.y + Buttons.ALL_H - Buttons.QUICK_H })
   end
 end
 

@@ -115,6 +115,8 @@ do
   T.check(find(msg, function(d) return d.back end) ~= nil, "and START Back")
   local chip = Info.chip(kit, 90, 91)
   T.eq(find(chip, function(d) return d.chip end).w, Info.chipWidth(kit), "the chip's width")
+  local wide = Info.chip(kit, 90, 91, Info.chipWidth(kit) + 9)
+  T.eq(find(wide, function(d) return d.chip end).w, Info.chipWidth(kit) + 9, "widened to SELECT's chip")
   T.check(find(chip, function(d) return d.small == "START" end) ~= nil, "START on the key cap")
 end
 
