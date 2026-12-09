@@ -25,7 +25,9 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - a TM or HM shows the move, the machine's number (TM01, HM02) and the move's description;
   - the picked card is yellow, with the cursor; Crystal's submenu (USE, GIVE, TOSS, SEL, QUIT), its quantity box and its YES/NO open over the cards, and a message comes up in a box at the bottom;
   - no CANCEL row: B closes the bag. An empty pocket says "Empty";
-  - the same cards in battle and when selling in a mart.
+  - the same cards in battle and when selling in a mart;
+  - START in the bag switches to the grid and back: six items a row, three rows in view, each with its drawing and how many you have on a small badge, the picked one outlined in orange, and under the grid its name, quantity and description. Up and down move a row, left and right a cell, and at a row's end change the pocket. The bag remembers the view;
+  - Gleaming Comforts' CATCH RATE is a small dark tag on each ball's card and cell ("12%").
 - With CRYSTAL the bag is Crystal's pack, with its CANCEL row.
 
 ## Installing
@@ -39,7 +41,7 @@ From gen1recomp's mod manager, or download `gleaming_menus-<version>.zip` and `g
 - With `pokegear_menu` (another author's START grid) installed the phone stands down: the START MENU row shows "LIST: OTHER MOD".
 - If the phone ever fails to draw, START is Crystal's list for the rest of the session and the log says why; the same for the bag.
 - The bag changes the engine's PACK screen (`src/ui/gen2/PackMenu.lua`: its panel, its row count without CANCEL) through `engine_internals`; the model, the actions and the sounds stay Crystal's.
-- Gleaming Comforts' CATCH RATE marks on the Balls pocket are not shown on the cards yet (a later pull request draws them on the card). Gleaming Moveset's TMs 51 to 105 show on cards like the others.
+- Another mod can put a short tag on an item's card and cell: `exports.addTag(function(id, menu) return text or nil end)` (Gleaming Comforts' CATCH RATE uses it). Gleaming Moveset's TMs 51 to 105 show on cards like the others.
 
 ## License
 
