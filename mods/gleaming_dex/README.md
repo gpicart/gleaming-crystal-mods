@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's Pokedex for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dex, 5 pull requests). In progress: the list, the entry's five pages, the option screen, the search and the Unown dex are in; the closing pull request (debug rows, docs review) comes next.
+The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dex, 5 pull requests, all in).
 
 ## What it changes
 
@@ -23,7 +23,11 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
   - the new entry after a catch shows Info with a red "New" in place of the number, and keeps Crystal's keys (A or B twice).
 - SELECT on the list opens the **option screen** in the same look: the orders as buttons (Johto order, National order, A to Z, and Unown words once you have the Unown dex), the one in use tagged `In use`, and a line about the picked one. START opens the **search**: Type 1 and Type 2 as type pills between arrows (`Any` for none), Search and Cancel; when none of the Pokemon you have seen match, a red line says so. The **Unown dex** shows the picked letter's picture and word and the 26 letters, the ones you caught marked. All three keep Crystal's keys.
 - Names are in mixed case, in the game's own font ("Chikorita", "Mr.Mime", "Ho-Oh").
-- With CRYSTAL Crystal's own list is back.
+- With CRYSTAL all of Crystal's own Pokedex screens are back.
+
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Dex tab: the POKEDEX option, then rows to set up the Pokedex and open it. **Fill the dex** marks every species seen and caught, **Only seen** every one seen and none caught (Stats, Bio and Moves dimmed), **Some caught** every one seen and one in three caught, **Empty dex** clears it. **Unown dex** unlocks the Unown dex with all 26 letters. **Pokedex** opens it as START does; **New entry** opens the new entry after a catch for your lead Pokemon (Chikorita with an empty party).
 
 ## Installing
 
@@ -45,6 +49,7 @@ From gen1recomp's mod manager, or download `gleaming_dex-<version>.zip` and `gle
 - `CRYSTAL_ROM=<your Crystal ROM> DRIVER_MODS="gleaming_ui gleaming_dex" tools/driver.sh mods/gleaming_dex/tests/drivers/list.lua`: the real game, the Pokedex opened from START with a part-filled Pokedex: the rows, the counts, a caught, a seen and an unseen species' card, the three orders, a search, the entry on A, and POKEDEX CRYSTAL.
 - `.../drivers/entry.lua` (same command): Info (Chikorita, Gengar's four lines, a seen Bayleef), Area (no nest, Pidgey's nests, Kanto after the Hall of Fame), the tabs round the bar, B, the new entry after a catch, and Crystal's entry with POKEDEX CRYSTAL.
 - `.../drivers/stats.lua` (best with `DRIVER_MODS="gleaming_ui gleaming_dex gleaming_evs gleaming_abilities"`; it also runs without the last two): Bulbasaur's Stats (stats, total, EVs, abilities, A) and Bio (facts, the line of three), up and down, Eevee's branched line paged by A, Pikachu, Tyrogue, Snorlax, Scyther, Chansey, Ditto and Golbat, a seen Hitmonlee with Stats and Bio skipped, and POKEDEX CRYSTAL on Stats.
+- `CRYSTAL_ROM=<your Crystal ROM> DRIVER_MODS="gleaming_debug gleaming_ui gleaming_dex" tools/driver.sh mods/gleaming_dex/tests/drivers/debug.lua`: the debug menu's Dex tab with the pad: every row, the Pokedex and the new entry it opens.
 - `.../drivers/moves.lua` (also with `gleaming_split gleaming_moveset`): Bulbasaur's and Gengar's Moves (level-up list from the game, pages, TMs with an HM on the last page), the option screen and a mode change, the Unown dex, the search with and without a match, and Crystal's option screen with POKEDEX CRYSTAL.
 
 ## License

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The later games' abilities for the original Pokemon Crystal: each of the 251 Pokemon gets the abilities the later games gave it, hidden ones included, and they work in battle.
 
-> **In progress.** The table, each Pokemon's ability, the summary's ABILITY page, the battle's line, the first rules (Intimidate and the four pinch abilities) and the third wave (entering, contact and the turn's end). The other rules come in waves; an ability whose rule is not coded yet is shown and does nothing. The plan is [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md) (13 pull requests).
+> **In progress.** The table, each Pokemon's ability, the summary's ABILITY page, the battle's line, the first rules (Intimidate and the four pinch abilities), wave 1, the 34 abilities that change a number, and wave 3 (entering, contact and the turn's end). The other rules come in waves; an ability whose rule is not coded yet is shown and does nothing. The plan is [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md) (13 pull requests).
 
 ## What there is now
 
@@ -29,9 +29,20 @@ The later games' abilities for the original Pokemon Crystal: each of the 251 Pok
 - **Static, Poison Point, Flame Body**: a contact move on it paralyzes, poisons or burns the attacker 30% of the time (not an Electric, Poison or Steel, or Fire type). **Effect Spore**: 30% for poison, paralysis or sleep (Grass types and Overcoat are immune). **Cute Charm**: 30% to make an attacker of the other gender fall in love. **Aftermath**: knocked out by a contact move, the attacker loses a quarter of its HP (Damp stops it). **Poison Touch**: its own contact moves poison 30% of the time.
 - **Weak Armor**: a physical hit lowers its Defense one and raises its Speed two. **Justified**: a Dark move raises its Attack. **Rattled**: a Bug, Ghost or Dark move, or Intimidate, raises its Speed.
 - **Speed Boost**: Speed up one at every turn's end, not on the turn it came in.
-- **Rain Dish**: a sixteenth of its HP back in the rain. **Dry Skin**: an eighth back in the rain and an eighth lost in the sun; Water moves heal it a quarter instead of hurting, Fire moves hit it a quarter harder. **Solar Power**: Sp. Atk half again in the sun, an eighth of its HP lost each turn there. **Ice Body**: a sixteenth back in hail (Crystal has none; it works with a mod that brings it).
+- **Rain Dish**: a sixteenth of its HP back in the rain. **Dry Skin**: an eighth back in the rain and an eighth lost in the sun; Water moves heal it a quarter instead of hurting, Fire moves hit it a quarter harder. **Solar Power**: Sp. Atk half again in the sun, an eighth of its HP lost each turn there. **Ice Body**: a sixteenth back in a hailstorm (Crystal has none; Gleaming Moveset's Hail brings it).
 - **Shed Skin**: 30% at each turn's end to heal its status. **Hydration**: its status heals at the turn's end in the rain.
-- **Sand Veil, Sand Rush, Sand Force, Overcoat**: the sandstorm does not hurt them (their other effects come in other waves).
+- **Sand Veil, Sand Rush, Sand Force, Overcoat**: the sandstorm does not hurt them (Sand Veil's, Sand Rush's and Sand Force's other effects are in wave 1 below; Overcoat's powder part comes with wave 2).
+
+### Wave 1: the numbers
+
+As in the newest games in a single battle, and silent there, except Sturdy. Cloud Nine on the field turns the weather off for all of them.
+
+- **Damage it deals.** Huge Power doubles its Attack. Hustle raises it by half, and its physical moves' accuracy falls to 80%. Guts raises it by half while it has a status, and a burn does not halve it. Technician: moves of 60 power or less hit half again as hard. Iron Fist: punching moves x1.2. Reckless: recoil and crash moves x1.2 (not Struggle). Sand Force: Rock, Ground and Steel moves x1.3 in a sandstorm. Rivalry: x1.25 against its own gender, x0.75 against the other, nothing against a Pokemon with none. Analytic: x1.3 when it moves after the foe. Adaptability: the same-type bonus is x2 instead of x1.5. Sniper: a critical hit does half again as much. Tinted Lens: a not-very-effective hit does double. Scrappy: Normal and Fighting moves hit Ghosts.
+- **Damage it takes.** Thick Fat halves Fire and Ice moves. Marvel Scale raises its Defense by half while it has a status. Filter: super-effective hits do three quarters. Multiscale: half damage at full HP. Sturdy: at full HP a hit that would knock it out leaves it on 1 HP ("GEODUDE's Sturdy!", then Crystal's "Endured the hit!"), and the one-hit KO moves do not affect it. Rock Head: no recoil (Struggle's still hurts).
+- **Critical hits.** Battle Armor and Shell Armor: none against it. Super Luck: one step up Crystal's critical ladder, as Scope Lens.
+- **Accuracy.** Compound Eyes x1.3. No Guard: every move by it or on it hits, even one aimed at a Pokemon up in the air (Fly) or underground (Dig). Keen Eye: the target's raised evasion is ignored. Sand Veil (in a sandstorm) and Snow Cloak (in hail, Gleaming Moveset's weather): moves on it x0.8. Tangled Feet: x0.5 while it is confused. Wonder Skin: status moves on it hit at most half the time.
+- **Speed and priority.** Swift Swim, Chlorophyll and Sand Rush double its Speed in rain, harsh sunlight and a sandstorm. Quick Feet raises it by half while it has a status, and paralysis does not cut it. Prankster: its status moves come one step sooner (the later games' rule that Dark types ignore them is not here: Crystal's moves do not say whom they aim at).
+- **Light Metal** halves its weight, and no move in Crystal reads weight, so it does nothing, as in a battle with no such move.
 
 ## Which ability a Pokemon has
 
