@@ -110,10 +110,11 @@ do
     end
     T.check(whole, id .. "'s drawing is 16x16 with a colour for every pixel")
   end
-  T.eq(objects, 86, "86 items have their own object drawing")
+  T.eq(objects, 108, "108 items have their own object drawing")
   for _, c in ipairs({ { "LEFTOVERS", { pocket = "ITEM", heldEffect = "HELD_LEFTOVERS" } },
     { "ESCAPE_ROPE", { pocket = "ITEM", fieldMenu = "ITEMMENU_CLOSE" } }, { "POKE_DOLL", { pocket = "ITEM" } },
-    { "KINGS_ROCK", { pocket = "ITEM" } } }) do
+    { "KINGS_ROCK", { pocket = "ITEM" } }, { "BICYCLE", { pocket = "KEY_ITEM" } },
+    { "GS_BALL", { pocket = "KEY_ITEM" } } }) do
     T.eq(ItemIcons.lookup(c[1], c[2]).key, c[1], c[1] .. " has its own drawing")
   end
   T.eq(ItemIcons.lookup("BERRY_JUICE", { pocket = "ITEM" }).key, "BERRY_JUICE", "Berry Juice is a bottle of its own")
