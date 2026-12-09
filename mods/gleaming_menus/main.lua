@@ -22,6 +22,16 @@
 -- and selling, the sell price as a tag on the bag's cards.  MART GLEAMING
 -- (the default) or CRYSTAL.
 --
+-- PR 5: OPTIONS (src/Options.lua, src/OptionsView.lua, src/ModOptions.lua):
+-- every mod's rows on pages (Rules, Exp., Comfort, Look for the Gleaming
+-- mods, one page for each other mod), and with OPTIONS GLEAMING (the
+-- default) every OPTIONS screen drawn as Gleaming's list.
+--
+-- PR 6: saving and the title menu (src/Saving.lua, src/FileCard.lua): the
+-- file card (the player, the place, badges, Pokedex, time, the party) on
+-- the save screen and as the title menu's CONTINUE row, the other rows as
+-- buttons.  FILE CARD GLEAMING (the default) or CRYSTAL.
+--
 -- Needs gleaming_ui (the base every Gleaming UI mod stands on: its cards
 -- frame the phone's yes/no and messages).  With `pokegear_menu` (another
 -- author's START grid) installed this mod's phone stands down and its row
@@ -42,6 +52,10 @@ return function(mod)
       choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
     { key = "mart", type = "choice", label = "MART", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+    { key = "options", type = "choice", label = "OPTIONS", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+    { key = "fileCard", type = "choice", label = "FILE CARD", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
   }
   mod.options:define(schema)
   local function log(fmt, ...) mod.log:info(fmt, ...) end
@@ -55,6 +69,43 @@ return function(mod)
   local tags = {}
   local bagBroken, bagInstalled = false, false
   local martBroken = false
+  local optionsBroken, optionsInstalled = false, false
+  local function optionsOn()
+    return optionsInstalled and not optionsBroken and mod.options:get("options") ~= "crystal"
+  end
+  local Options = require(src .. "Options")
+  local optionsEngine = {
+    OptionsMenu = require("src.ui.gen2.OptionsMenu"),
+    ManagerState = require("src.mods.ManagerState"),
+    Strings = require("src.core.Strings"),
+    log = function(fmt, ...) mod.log:info(fmt, ...) end,
+  }
+  mod.hooks:wrap("ui.options.rows", Options.hook(optionsEngine))
+
+  -- Saving and the title menu: patched now, the title menu comes before
+  -- game.ready.
+  local Saving = require(src .. "Saving")
+  local savingBroken, savingInstalled = false, false
+  local function savingOn()
+    return savingInstalled and not savingBroken and mod.options:get("fileCard") ~= "crystal"
+  end
+  local function installSaving()
+    if savingInstalled then return end
+    local ui = mod.find and mod.find("gleaming_ui")
+    local kit = ui and ui.exports
+    if not (kit and kit.Draw and kit.Palette) then return end
+    Saving.install(Patch, {
+      SaveMenu = require("src.ui.gen2.SaveMenu"), MainMenu = require("src.ui.gen2.MainMenu"),
+      Save = require("src.core.gen2.Save"), Chrome = require("src.ui.gen2.Chrome"),
+      Typer = require("src.ui.gen2.Typer"), Strings = require("src.core.Strings"),
+    }, kit, savingOn, function(why)
+      savingBroken = true
+      mod.log:error("the file card failed to draw, saving and the title are Crystal's for this session: %s",
+        tostring(why))
+    end)
+    savingInstalled = true
+  end
+  pcall(installSaving)
   local function martOn() return bagInstalled and not martBroken and mod.options:get("mart") ~= "crystal" end
   local function bagOn() return bagInstalled and not bagBroken and mod.options:get("bag") ~= "crystal" end
   local function phoneOn()
@@ -93,6 +144,12 @@ return function(mod)
   exports.bagsDrawn = function() return Pack.drawn end
   exports.martOn = martOn
   exports.martsDrawn = function() return require(src .. "Mart").drawn end
+  exports.optionsOn = optionsOn
+  exports.fileCardOn = savingOn
+  exports.fileCardsDrawn = function() return Saving.drawn end
+  exports.optionsDrawn = function() return Options.drawn end
+  -- The view (for drivers: what a row shows, whether a footer fits).
+  exports.OptionsView = require(src .. "OptionsView")
   -- The bag's view now ("cards" or "grid"), and START's switch.
   exports.bagView = function() return BagView.view() end
   exports.toggleBagView = toggleView
@@ -121,6 +178,12 @@ return function(mod)
           mod.log:error("the mart failed to draw, it is Crystal's for this session: %s", tostring(why))
         end, tags)
       bagInstalled = true
+      Options.install(Patch, optionsEngine, kit, optionsOn, function(why)
+        optionsBroken = true
+        mod.log:error("OPTIONS failed to draw, it is Crystal's for this session: %s", tostring(why))
+      end)
+      optionsInstalled = true
+      installSaving()
       log("the bag: the pocket bar and the cards (BAG CRYSTAL for Crystal's)")
     elseif not bagInstalled then
       log("gleaming_ui's kit is missing: the bag stays Crystal's")

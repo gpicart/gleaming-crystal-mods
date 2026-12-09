@@ -7,11 +7,12 @@ Status: gleaming_ui done (PR 1 the base: the kit, FRAME, every box as a
 card; PR 2 the speaker's tab, the YES/NO highlight; PR 3 closing);
 gleaming_battle PR 1 (the two cards in the 3D battle, BATTLE HUD) in;
 gleaming_menus PR 1 (START as a phone, START MENU), PR 2 (the bag as
-cards, BAG) and PR 3 (the bag's grid, CATCH RATE tags) and PR 4 (the marts, MART) in;
-gleaming_pokegear PR 1 (the title bar and the clock home with its dock,
-POKEGEAR), PR 2 (the phone list and a number's card, PHONE BOOK NO
-LIMIT, PHONE OFFERS KEEP), PR 3 (the map with the free cursor, MAP) and
-PR 4 (the radio's dial) in;
+cards, BAG) and PR 3 (the bag's grid, CATCH RATE tags) PR 4 (the marts, MART) and PR 5 (OPTIONS with every mod's rows) and PR 6 (saving and the title menu, FILE CARD) in;
+gleaming_pokegear done (PR 1 the title bar and the clock home with its
+dock, POKEGEAR; PR 2 the phone list and a number's card, PHONE BOOK NO
+LIMIT, PHONE OFFERS KEEP; PR 3 the map with the free cursor, MAP; PR 4
+the radio's dial, then Chill and Battle Channel, EXTRA STATIONS; PR 5
+closing);
 gleaming_party done (PR 1 the party menu, PARTY MENU; PR 2 the summary's
 Info and Stats, SUMMARY; PR 3 the summary's Moves; PR 4 the move lists;
 PR 5 closing).
@@ -119,7 +120,9 @@ CHANGELOG.
 2. The move box (type, PP, and the category with `gleaming_split`) and
    the weather chip.
 3. An INFO panel on START at the battle menu: both sides' stat changes,
-   weather, screens and other battle effects (mock first).
+   weather, screens and other battle effects (mock first; gpicart picked a
+   card per side with pills, the weather in the message box, a START chip
+   and arrows by the cards' names).
 4. The level-up box with the gains, closing.
 
 **gleaming_menus (7)**

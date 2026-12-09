@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_abilities",
+  "title": "Gleaming Abilities",
+  "author": "gpicart",
+  "summary": "The later games' abilities for Pokemon Crystal: each of the 251 Pokemon gets its abilities, hidden ones included.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "battle", "abilities"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

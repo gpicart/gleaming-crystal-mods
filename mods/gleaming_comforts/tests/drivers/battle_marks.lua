@@ -59,6 +59,10 @@ return function(game)
     loader.modOptions.gleaming_comforts = loader.modOptions.gleaming_comforts or {}
     loader.modOptions.gleaming_comforts[key] = value
   end
+  -- Crystal's own battle boxes (Gleaming Battle draws the marks on its
+  -- cards: its driver, mods/gleaming_battle/tests/drivers/cards.lua).
+  loader.modOptions.gleaming_battle = loader.modOptions.gleaming_battle or {}
+  loader.modOptions.gleaming_battle.hud = "crystal"
 
   local dvs = { attack = 15, defense = 15, speed = 15, special = 15 }
   local lead = Mon.new(data, "TYPHLOSION", 40, { dvs = dvs })

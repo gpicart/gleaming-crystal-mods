@@ -12,6 +12,7 @@
 local here = (...):gsub("Flat$", "")
 local Moves = require(here .. "Moves")
 local Patch = require(here .. "Patch")
+local Info = require(here .. "Info")
 
 local Flat = {}
 
@@ -88,6 +89,45 @@ function Flat.drawHud(kit, state, side, _, context)
   return true
 end
 
+-- ------------------------------------------------------------ INFO
+
+-- The panel (src/Info.lua) over the battle's top, the weather in Crystal's
+-- own message box under it.
+function Flat.drawInfo(kit, state, ox, _, context)
+  local Chrome = require("src.ui.gen2.Chrome")
+  local Hud3d = require(here .. "Hud3d")
+  local w = (20 + ox) * 8
+  local model = Info.model(state, function(side)
+    local m = Hud3d.mon(kit, state, side)
+    return m and m.name
+  end)
+  local G = love.graphics
+  G.setColor(1, 1, 1, 1)
+  G.rectangle("fill", 0, 0, w, 96)
+  local Font = require("src.render.Font")
+  local wasBattle = Font.useBattleExtra(true)
+  local ok, err = pcall(function()
+    kit.Draw.list(Info.panel(kit, model, 4, 3, w - 8), context(kit, state))
+    G.setColor(1, 1, 1, 1)
+    Chrome.paletteBox(0, 12, 20 + ox, 6, state:textboxPalette())
+    Chrome.box(0, 12, 20 + ox, 6)
+    for i, line in ipairs(model.lines) do
+      Chrome.printThrough(line, 1, 14 + (i - 1) * 2, Chrome.DEFAULT_BOX_PALETTE)
+    end
+    kit.Draw.list(Info.back(kit, {}, w - 10, 132))
+  end)
+  Font.useBattleExtra(wasBattle)
+  if not ok then error(err, 0) end
+  Flat.infoDrawn = (Flat.infoDrawn or 0) + 1
+end
+
+-- The "START Info" chip on the menu box's top edge, at its right.
+function Flat.drawChip(kit, _, ox)
+  local w = (20 + ox) * 8
+  kit.Draw.list(Info.chip(kit, w - 10 - Info.chipWidth(kit), 96 - 5))
+  Flat.chipDrawn = (Flat.chipDrawn or 0) + 1
+end
+
 -- Whether the flat screen's cards stand in for Crystal's HP boxes now.
 function Flat.hudWanted(state)
   local ok, mode = pcall(function() return state:bgMode() end)
@@ -131,7 +171,26 @@ function Flat.install(kit, on, log, others, context)
   Flat.installed, Flat.failed = true, false
   Patch.wrap(BattleState, "drawBottom", "gleaming_battle.flat", function(original, self, ox, ...)
     if Flat.failed or not on() then return original(self, ox, ...) end
-    if not Flat.wants(self) then return original(self, ox, ...) end
+    if Info.isOpen(self) and Flat.hudWanted(self) then
+      local ok, err = pcall(Flat.drawInfo, kit, self, ox or 0, others, context)
+      love.graphics.setColor(1, 1, 1, 1)
+      if ok then return end
+      Flat.failed = true
+      if log then log("INFO panel off for this session: %s", tostring(err)) end
+      return original(self, ox, ...)
+    end
+    if not Flat.wants(self) then
+      local r = original(self, ox, ...)
+      if Flat.hudWanted(self) and Info.chipShown(self) then
+        local ok, err = pcall(Flat.drawChip, kit, self, ox or 0)
+        love.graphics.setColor(1, 1, 1, 1)
+        if not ok then
+          Flat.failed = true
+          if log then log("INFO chip off for this session: %s", tostring(err)) end
+        end
+      end
+      return r
+    end
     local ok, err = pcall(Flat.draw, kit, self, ox, others, context)
     if ok then
       love.graphics.setColor(1, 1, 1, 1)
