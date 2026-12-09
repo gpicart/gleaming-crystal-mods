@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Small comforts for the original Pokemon Crystal, each with its own row in the mod's OPTIONS group. None of them changes how a battle is fought; some show more of it.
 
-The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_comforts, 8 pull requests). Pull request 1 brought the mod, its OPTIONS group and its first three rows; pull request 2 added AUTOSAVE; pull request 3 added RETRY BOSSES and GIFTS TO PC; pull request 4 added LAST ITEM, PAGE JUMP and INSTANT TEXT; pull request 5 added RUN and FREE HMS, and a later one UNLIMITED TMS; pull request 6 added EFFECTIVENESS and STAT TAGS; pull request 7 adds CATCH RATE and CAN EVOLVE.
+The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_comforts, 8 pull requests and UNLIMITED TMS, all done).
 
 ## What it changes
 
@@ -31,6 +31,10 @@ Other authors' mods already do these three: [Run](https://github.com/goldenrodde
 
 Every row is read when its comfort happens, so a change counts at once, with no restart.
 
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Comforts tab: every row of the mod, then **Repel: 1 step left** (the Repel's steps set to one, and a Repel in the bag when it has none, so the next step asks REPEL AGAIN's question), **Autosave now** (AUTOSAVE's own write at once; the row shows how many are kept and the newest's time), **Fight a boss** (the bosses RETRY BOSSES knows, each through the debug menu's trainer battle: lose it to see "Try again?"), **Fill the party** (Rattata at level 5 up to six), **Gift a Pokemon** (an Eevee at level 5 through Crystal's own `givepoke`: with a full party and GIFTS TO PC on, it goes to the PC), **Give the HMs** (the machines FREE HMS reads in the bag), and, to read only, **Last item** (what SELECT repeats) and **Nurse list** (whether QUICK HEAL's list is in place).
+
 ## For other mods
 
 The mod wraps engine functions no public hook reaches: `World:repelWoreOff` and `World:useRepel` (REPEL AGAIN), `World:playBikeMusic` and `Music.playMap` (RIDE MUSIC), the Gen 2 battle screen's `useItem` and `update` (LAST ITEM: `battle.menu_auxiliary` is START only), `MartMenu:updateBuy` and `ItemPcMenu:update` (PAGE JUMP), `TextBox:update` and the Gen 2 `Typer:delay` (INSTANT TEXT), `MainMenu:choose` and `MainMenu:update` (AUTOSAVE), `World:tickFrameClocks` and `BattleState:completeBattle` (RETRY BOSSES), `World:readVar`, `World:givePoke`, `World:giveEgg` and the `GiveShuckle` and `GiveOddEgg` specials (GIFTS TO PC). The item SELECT repeats is kept in the mod's save bucket (`lastBattleItem`) and exported as `lastBattleItem()`. For QUICK HEAL it moves Crystal's nurse std script (`PokecenterNurseScript`) to the key `gleaming_comforts:nurse:crystal` and puts a three-row dispatcher under the std key, which asks the `modcommand` verb `gleaming_comforts:quick_heal`; a mod that replaces the nurse's list before the game is ready leaves QUICK HEAL out. The kind of Repel used last is kept in the mod's save bucket (`lastRepel`).
@@ -44,3 +48,20 @@ EFFECTIVENESS and STAT TAGS wrap three draw steps of the battle screen (`BattleS
 CATCH RATE and CAN EVOLVE wrap `PackMenu:drawList` and `PartyMenu:drawPanel`, and `BattleState:openPack` to know which battle opened the pack. The ball's chance is `BattleState:catchChance` (the engine's `Catching.chance`); CAN EVOLVE asks the engine's `Evolution.checkMon`, so a mod's `evolution.check` hook is respected. Exported: `CatchRate.text(chance)`, `CanEvolve.now(data, mon, inventory, timeOfDay)`.
 
 RUN and FREE HMS use public hooks only: `movement.speed` (half the frames, after the chain's own answer), `fieldmove.eligibility` (asked only when the party's own answer is nobody) and `ui.party.submenu` (FLY and FLASH rows, out of battle, before STATS; CANCEL gives way at eight rows). UNLIMITED TMS wraps `Game2:consumeItem`, the one place a taught TM leaves the bag, and skips it for a `TM_` item. The locks are decided on `game.ready` with `mod.find`.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_comforts-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+
+## Compatibility
+
+- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Works alone, and beside every other mod of this repository. With Gleaming Split installed, EFFECTIVENESS still counts by type, as the split changes only which stats a move uses.
+- Run, Run Forrest, Running Shoes, Modern Field Moves and Infinite TMs: the matching row locks on OFF (see above), so the other mod's rule plays.
+- Another mod that changes the catch roll: CATCH RATE shows nothing rather than a wrong number.
+- Another mod that replaces the Pokemon Center nurse's script before the game is ready: QUICK HEAL leaves it alone.
+- Another autosave or "Try again" mod: use one or the other, not both.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
