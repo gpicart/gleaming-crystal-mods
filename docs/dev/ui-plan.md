@@ -8,8 +8,10 @@ card; PR 2 the speaker's tab, the YES/NO highlight; PR 3 closing);
 gleaming_battle done (PR 1 the two cards, BATTLE HUD; PR 2 the move box
 and the weather; PR 3 INFO and the coloured buttons; PR 4 the level-up
 card, closing);
-gleaming_menus PR 1 (START as a phone, START MENU), PR 2 (the bag as
-cards, BAG) and PR 3 (the bag's grid, CATCH RATE tags) PR 4 (the marts, MART) and PR 5 (OPTIONS with every mod's rows) and PR 6 (saving and the title menu, FILE CARD) in;
+gleaming_menus done (PR 1 START as a phone, START MENU; PR 2 the bag as
+cards, BAG; PR 3 the bag's grid, CATCH RATE tags; PR 4 the marts, MART;
+PR 5 OPTIONS with every mod's rows; PR 6 saving and the title menu, FILE
+CARD; PR 7 closing);
 gleaming_pokegear done (PR 1 the title bar and the clock home with its
 dock, POKEGEAR; PR 2 the phone list and a number's card, PHONE BOOK NO
 LIMIT, PHONE OFFERS KEEP; PR 3 the map with the free cursor, MAP; PR 4

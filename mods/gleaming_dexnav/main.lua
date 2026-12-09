@@ -15,7 +15,9 @@
 --   * src/Area.lua (drawn by src/AreaView.lua with gleaming_ui's kit): the
 --     area screen, opened from a DEXNAV row of START right after POKeDEX
 --     (`ui.start_menu.items`), there once the player has the Pokedex.  With
---     Gleaming Menus' phone the row wears the phone's DexNav icon.
+--     Gleaming Menus' phone the row wears the phone's DexNav icon;
+--   * src/Card.lua (drawn by src/CardView.lua): A on a species opens its
+--     card (picture, types, levels, where by time of day).
 -- Other mods read the data through the exports at the end.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
@@ -136,7 +138,10 @@ return function(mod)
   end
   exports.open = open
   exports.Area = Area
-  exports.drawn = function() return Area.drawn end
+  exports.Card = require(src .. "Card")
+  exports.CardView = require(src .. "CardView")
+  -- How many area screens and species cards were drawn (the drivers').
+  exports.drawn = function() return Area.drawn, exports.Card.drawn end
 
   -- START's DEXNAV row, right after POKeDEX (so only once the player has it).
   mod.hooks:wrap("ui.start_menu.items", function(nextFn, g, items)
