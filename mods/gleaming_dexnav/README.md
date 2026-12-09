@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's DexNav for the original Pokemon Crystal: what lives where you stand, by way of meeting it. Needs Gleaming UI.
 
-The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dexnav, 5 pull requests). In progress: the data (pull request 1), the area screen with its START row (pull request 2) and the species card (pull request 3) are in; the call and the chain come next.
+The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dexnav, 5 pull requests). In progress: the data (pull request 1), the area screen with its START row (pull request 2) the species card (pull request 3) and the call (pull request 4) are in; the chain comes next.
 
 ## The screen
 
@@ -21,6 +21,18 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
 - With Gleaming Scaling's WILD SCALING raising it, a line in orange says which species it was raised from ("Scaled from Pidgey").
 - **Where**: for the grass, a cave and the rods, one bar a time of day (morning, day, night; the time now in yellow) with its share; for the water, Headbutt and Rock Smash, one "All" bar.
 - LEFT and RIGHT go to the way's other species; B goes back to the area, with the cursor on the species shown last.
+
+## The call (DEXNAV CALL)
+
+An option, ON by default. With it on, the card has a button at the bottom right: **A Call** starts a wild battle with that species, at a level of its range at the time now (with WILD SCALING, the raised level and species the card shows). START and the DexNav close first. It works by what is in front of you:
+
+- **The grass, a cave's or a building's floor**: on foot, if the species comes out at this hour.
+- **The water**: while surfing.
+- **A rod**: surfing, or facing water, with the rod in the bag.
+- **Headbutt**: facing a Headbutt tree, with a party Pokemon that knows it. A tree Crystal makes rare calls only the rare species, any other tree the common ones.
+- **Rock Smash**: facing a breakable rock, with a party Pokemon that knows it.
+
+The tree is not shaken and the rock not smashed: the call goes straight to the battle. When a call cannot be made the button is grey and says why: "Face a tree!", "Face a rock!", "Face the water!", "Need Headbutt!", "Need Rock Smash!", "Not on this tree!", "Not this hour!", "Can't call here!" (the grass while surfing, the water on foot), "No one can fight!". With DEXNAV CALL OFF there is no button and the DexNav is a list only.
 
 ## What it knows
 

@@ -17,7 +17,9 @@
 --     (`ui.start_menu.items`), there once the player has the Pokedex.  With
 --     Gleaming Menus' phone the row wears the phone's DexNav icon;
 --   * src/Card.lua (drawn by src/CardView.lua): A on a species opens its
---     card (picture, types, levels, where by time of day).
+--     card (picture, types, levels, where by time of day);
+--   * src/Call.lua: with DEXNAV CALL on, A on the card calls the species
+--     into a wild battle, by what is in front of the player.
 -- Other mods read the data through the exports at the end.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
@@ -29,6 +31,13 @@ return function(mod)
   local Palettes = require("src.world.gen2.Palettes")
 
   local Area = require(src .. "Area")
+  local Call = require(src .. "Call")
+
+  mod.options:define({
+    { key = "call", type = "choice", label = "DEXNAV CALL", default = "on",
+      choices = { { "ON", "on" }, { "OFF", "off" } } },
+  })
+  local function callOn() return mod.options:get("call") ~= "off" end
 
   local game, kit
   mod.events:on("game.ready", function(payload)
@@ -132,7 +141,7 @@ return function(mod)
     g = g or game
     if not (kit and g and g.stack) then return nil end
     local screen = Area.new(g, { kit = kit, rows = exports.rows, area = exports.area, daytime = daytimeNow,
-      mapId = mapId })
+      mapId = mapId, call = { on = callOn, front = Call.front, start = Call.start } })
     g.stack:push(screen)
     return screen
   end
@@ -140,6 +149,8 @@ return function(mod)
   exports.Area = Area
   exports.Card = require(src .. "Card")
   exports.CardView = require(src .. "CardView")
+  exports.Call = Call
+  exports.callOn = callOn
   -- How many area screens and species cards were drawn (the drivers').
   exports.drawn = function() return Area.drawn, exports.Card.drawn end
 

@@ -4,9 +4,9 @@
 --     tools/driver.sh mods/gleaming_dex/tests/drivers/entry.lua
 --
 -- Checks: A on a caught species opens Info drawn by this mod (name, kind,
--- types, sizes, the text in at most four lines); right opens Area (Crystal's
--- map under the frame, the region's pill), right again wraps to Info, left
--- goes back; a seen species' Info has no sizes or text; a species with no
+-- types, sizes, the text in at most four lines); left opens Area (Crystal's
+-- map under the frame, the region's pill), right again wraps to Info, right
+-- opens Stats; a seen species' Info has no sizes or text; a species with no
 -- nest (a starter) shows "Area unknown"; SELECT opens Kanto once the Hall of
 -- Fame is entered; Gleaming Pokegear's map drawing when it is installed
 -- (MAP GLEAMING), Crystal's with MAP CRYSTAL; B goes back to the list; the new entry after a catch
@@ -92,9 +92,9 @@ return function(game)
     "Info: Chikorita, Leaf, Grass (%s, %s)", tostring(v.name), tostring(v.kind))
   ok(v.lines and #v.lines >= 2 and #v.lines <= 4, "the text in 2-4 lines (%d)", v.lines and #v.lines or -1)
 
-  -- Area and back round the tabs.
-  tap("right", 20)
-  ok(menu.view == "area", "right opens Area (%s)", tostring(menu.view))
+  -- Area and back round the tabs (Stats and Bio are tests/drivers/stats.lua's).
+  tap("left", 20)
+  ok(menu.view == "area", "left from Info opens Area (%s)", tostring(menu.view))
   ok(shoot("area") > 0, "Area is drawn by this mod")
   v = exports.last().view
   ok(v.page == "area" and v.region == "johto" and v.nests == 0,
@@ -104,8 +104,10 @@ return function(game)
   ok(menu.areaRegion == nil or menu.areaRegion == "johto", "SELECT does nothing before the Hall of Fame")
   tap("right", 20)
   ok(menu.view == "entry", "right on the last tab wraps to Info (%s)", tostring(menu.view))
+  tap("right", 20)
+  ok(menu.view == "gleaming_stats", "right from Info goes to Stats (%s)", tostring(menu.view))
   tap("left", 20)
-  ok(menu.view == "area", "left from Info goes to Area (%s)", tostring(menu.view))
+  tap("left", 20)
   tap("b", 20)
   ok(menu.view == "list", "B on Area goes back to the list (%s)", tostring(menu.view))
 
@@ -129,7 +131,7 @@ return function(game)
   -- Pidgey: its nests in Johto.
   goTo(menu, "PIDGEY")
   tap("a", 30)
-  tap("right", 20)
+  tap("left", 20)
   shoot("area-pidgey")
   v = exports.last().view
   ok(v.page == "area" and v.nests > 0, "Pidgey in Johto: %d nests", v.nests or -1)
