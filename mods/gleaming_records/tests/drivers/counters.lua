@@ -7,8 +7,8 @@
 -- Checks, each against Crystal's own battles and walking: a shiny wild
 -- Rattata knocked out counts one wild knock-out and one shiny met; a wild
 -- Sentret caught with a Master Ball counts one catch and no knock-out; a
--- trainer battle won counts one trainer win; five steps on Route 29 count
--- five.  No screen changes in this pull request, so no shots.
+-- trainer battle won counts one trainer win; each cell walked on Route 29
+-- counts one step.  No screen changes in this pull request, so no shots.
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
 
@@ -131,15 +131,21 @@ return function(game)
   local _, tw3 = counts()
   ok(tw3 == tw + 1, "one trainer win (%d -> %d)", tw, tw3)
 
-  -- Five steps west on Route 29.
-  local steps0 = ex.get("steps")
+  -- Steps west on Route 29: the counter grows by the cells the player
+  -- actually moved (a held button can carry one step more than asked).
+  local function cellX()
+    local p = world.player
+    return p and p.cellX or 0
+  end
+  local steps0, x0 = ex.get("steps"), cellX()
   for _ = 1, 5 do
     U.hold(game, "left", 18)
     U.wait(4)
   end
-  U.wait(20)
-  local steps = ex.get("steps")
-  ok(steps - steps0 == 5, "five steps walked count five (%d -> %d)", steps0, steps)
+  U.wait(30)
+  local steps, moved = ex.get("steps"), math.abs(cellX() - x0)
+  ok(moved >= 5, "the player walked at least five cells (%d)", moved)
+  ok(steps - steps0 == moved, "each cell walked counts one (%d -> %d, %d cells)", steps0, steps, moved)
 
   for _, row in ipairs(ex.rows()) do print(("[records] row %-10s %s"):format(row.label, row.value)) end
   finish()
