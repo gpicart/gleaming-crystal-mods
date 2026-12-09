@@ -8,7 +8,10 @@
 -- card (a shiny with an item, an Egg, the box's name); moving a Pokemon
 -- from the party into the box, from the box into the party, a swap, to
 -- another box; the refusals (the last Pokemon that can fight, MAIL); B
--- puts back and leaves; PC BOXES CRYSTAL gives Crystal's lists back.
+-- puts back and leaves; SELECT's modes; ITEM moving held items (an Egg
+-- refuses); the menu's Withdraw, Deposit, Summary, Item > Bag and Release
+-- (NO first, then YES; never an Egg); PC BOXES CRYSTAL gives Crystal's
+-- lists back.
 -- Shots in SHOT_DIR (box-<n>-<what>.png).
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
@@ -122,6 +125,10 @@ return function(game)
   local screen = openRow("withdraw")
   ok(screen ~= nil, "WITHDRAW opens the grid")
   ok(shoot("grid") > 0, "the screen is drawn by this mod")
+  ok(screen.state.mode == 0, "it opens in MENU mode")
+  -- SWAP for moving with A alone; the mode stays for the next opening.
+  press("select")
+  ok(screen.state.mode == 1, "SELECT: SWAP mode")
   local v = view()
   ok(v and v.boxCount == 16 and v.partyCount == 4, "box 16/20, party 4/6 (%s, %s)", tostring(v and v.boxCount),
     tostring(v and v.partyCount))
@@ -209,6 +216,110 @@ return function(game)
   shoot("other-box")
   press("a")
   ok(#Boxes.box(save, 2) == 2 and Boxes.box(save, 2)[2].species == "SENTRET", "Sentret moved to box 2")
+  press("b")
+  ok(waitTop(isPc) == pc, "B leaves to the PC")
+
+  -- PR 2: the modes and a Pokemon's menu.
+  screen = openRow("withdraw")
+  ok(screen.state.mode == 1, "the mode stays SWAP for the next opening")
+  press("select")
+  ok(screen.state.mode == 2, "SELECT: ITEM mode")
+  shoot("item-mode")
+  v = view()
+  ok(v.cells[2].dim and not v.party[1].dim, "ITEM: the Egg is dimmed, Quilava (Berry) is not")
+  -- Quilava's Berry onto Gyarados (party 2), Leftovers back to Quilava.
+  screen.state.cursor = { area = "party", slot = 1 }
+  press("a")
+  screen.state.cursor = { area = "party", slot = 2 }
+  shoot("item-held")
+  press("a")
+  ok(gyarados.item == "BERRY" and lead.item == "LEFTOVERS", "ITEM: the two items swap (%s, %s)",
+    tostring(gyarados.item), tostring(lead.item))
+  -- An Egg holds nothing.
+  screen.state.cursor = { area = "party", slot = 1 }
+  press("a")
+  screen.state.cursor = { area = "box", slot = 2 }
+  press("a")
+  ok(screen.message ~= nil and lead.item == "LEFTOVERS", "ITEM: an Egg refuses the item")
+  press("a")
+  press("b")
+  press("select")
+  ok(screen.state.mode == 0, "SELECT: back to MENU")
+
+  -- MENU on a boxed Pokemon: Withdraw.
+  local boxSize = #Boxes.box(save, 1)
+  screen.state.cursor = { area = "box", slot = 3 }
+  local hoothoot = Boxes.box(save, 1)[3]
+  press("a")
+  ok(screen.menu and screen.menu.kind == "box", "A: the boxed Pokemon's menu")
+  shoot("menu-box")
+  press("a")
+  ok(save.party[#save.party] == hoothoot and #Boxes.box(save, 1) == boxSize - 1,
+    "Withdraw: to the end of the party (%s)", tostring(save.party[#save.party].species))
+  -- MENU on a party Pokemon: Deposit.
+  screen.state.cursor = { area = "party", slot = #save.party }
+  press("a")
+  ok(screen.menu and screen.menu.kind == "party", "A: the party Pokemon's menu")
+  shoot("menu-party")
+  press("a")
+  ok(Boxes.box(save, 1)[boxSize] == hoothoot, "Deposit: to the end of the box shown")
+
+  -- Summary.
+  screen.state.cursor = { area = "box", slot = 1 }
+  press("a")
+  press("down")
+  press("a")
+  U.wait(20)
+  local sum = top()
+  ok(sum and sum ~= screen and sum.mon ~= nil, "Summary: the engine's summary opens")
+  shoot("summary")
+  press("b")
+  U.wait(20)
+  ok(waitTop(isBox) == screen, "B comes back to the boxes")
+
+  -- Item on a boxed Pokemon: Give is the bag; Bag takes its item.
+  local spinarak = Boxes.box(save, 1)[4]
+  spinarak.item = "MIRACLEBERRY"
+  screen.state.cursor = { area = "box", slot = 4 }
+  press("a")
+  press("down", 3)
+  press("a")
+  ok(screen.menu and screen.menu.kind == "item", "Item on a boxed Pokemon holding one: Move / Bag")
+  shoot("menu-item")
+  press("down")
+  press("a")
+  ok(spinarak.item == nil and (save.inventory.MIRACLEBERRY or 0) >= 1, "Bag: its item into the bag")
+  shoot("bag")
+  press("a")
+
+  -- Release (NO first; then yes).  The yes/no holds 15 frames after A.
+  local before = #Boxes.box(save, 1)
+  local function releaseRow()
+    screen.state.cursor = { area = "box", slot = 4 }
+    press("a")
+    press("down", 4)
+    press("a")
+    U.wait(20)
+  end
+  releaseRow()
+  shoot("release")
+  press("a")
+  U.wait(30)
+  ok(top() == screen and #Boxes.box(save, 1) == before, "Release: NO first keeps it")
+  releaseRow()
+  press("up")
+  press("a")
+  U.wait(30)
+  ok(#Boxes.box(save, 1) == before - 1, "Release: YES lets it go")
+  shoot("released")
+  for _ = 1, 4 do press("a") end
+  -- An Egg is never released.
+  screen.state.cursor = { area = "box", slot = 2 }
+  press("a")
+  press("down", 4)
+  press("a")
+  ok(screen.message ~= nil and Boxes.box(save, 1)[2] == egg, "an Egg is not released")
+  press("a")
   press("b")
   ok(waitTop(isPc) == pc, "B leaves to the PC")
 

@@ -3,14 +3,18 @@
 --
 --   the bar     20 px, dark: the box's tile (72 px from x 3: the box
 --               glyph, ◀ and ▶, the name centred between them) in the box's
---               colour, and how full the box is at the right ("12/20")
+--               colour; at the right, how full the box is ("12/20"), "SEL"
+--               and SELECT's mode on a pill (Menu red, Swap blue, Item
+--               orange)
 --   the grid    the box's 20 cells, five columns of 19 px by four rows 20
 --               px apart from y 22; an empty cell is a grey dot
 --   the party   a band from y 103: "Party" and "n/6", six cells of 16x19
 --               from y 119
---   the cursor  the picked cell lit with the highlight and outlined; the
---               Pokemon being moved is drawn 4 px above the cursor's cell
---               and its own cell shows the dot
+--   the cursor  the picked cell lit with the highlight and outlined in the
+--               mode's colour; the Pokemon being moved is drawn 4 px above
+--               the cursor's cell and its own cell shows the dot; an item
+--               being moved is a pouch on the cursor's corner.  In Item
+--               mode the Pokemon holding nothing are dimmed
 --   the card    x 96 to 159: a navy name line (the name, the gender at
 --               the right), the picture in a white box with the
 --               shiny star, the types as small pills with the level at
@@ -110,10 +114,37 @@ function BoxView.bar(kit, out, view)
   local name = Draw.fit(view.boxName or "", BoxView.NAME_W)
   out[#out + 1] = { small = name, x = BoxView.NAME_X + math.floor((BoxView.NAME_W - SmallFont.width(name)) / 2),
     y = 6, colour = C.white }
+  -- The mode's pill at the right, "SEL" before it, the count before that.
+  local pill = BoxView.pill(kit, view.mode)
+  out[#out + 1] = { rect = pill.colour, x = pill.x, y = 5, w = pill.w, h = 10, r = 4 }
+  out[#out + 1] = { small = pill.label, x = pill.x + 4, y = 6, colour = C.white }
+  out[#out + 1] = { small = BoxView.SEL, x = pill.selX, y = 6, colour = BoxView.COLOURS.dimGlyph }
   if view.boxCount then
     local note = ("%d/%d"):format(view.boxCount, BoxView.COLS * BoxView.ROWS)
-    out[#out + 1] = { small = note, x = BoxView.W - 5 - SmallFont.width(note), y = 6, colour = C.barNote }
+    out[#out + 1] = { small = note, x = pill.selX - 6 - SmallFont.width(note), y = 6, colour = C.barNote }
   end
+end
+
+-- SELECT's modes: the pill's word and colour, also the cursor's outline.
+BoxView.MODES = {
+  [0] = { name = "Menu", colour = { 216, 56, 48 } },
+  [1] = { name = "Swap", colour = { 48, 144, 216 } },
+  [2] = { name = "Item", colour = { 232, 152, 32 } },
+}
+BoxView.SEL = "SEL"
+BoxView.PILL_RIGHT = 156
+
+-- The mode's pill: { x, w, label, colour, selX }.
+function BoxView.pill(kit, mode)
+  local m = BoxView.MODES[mode or 0] or BoxView.MODES[0]
+  local w = kit.SmallFont.width(m.name) + 8
+  local x = BoxView.PILL_RIGHT - w + 1
+  return { x = x, w = w, label = m.name, colour = m.colour, selX = x - 4 - kit.SmallFont.width(BoxView.SEL) }
+end
+
+-- The cursor's outline: the mode's colour.
+function BoxView.cursorColour(mode)
+  return (BoxView.MODES[mode or 0] or BoxView.MODES[0]).colour
 end
 
 -- ------------------------------------------------------------ the left
@@ -124,12 +155,11 @@ local function cell(kit, out, rect, c, area, slot, view)
   local picked = view.cursor and view.cursor.area == area and view.cursor.slot == slot
   if picked then
     out[#out + 1] = { rect = C.picked, x = rect.x, y = rect.y, w = rect.w, h = rect.h, r = 3 }
-    out[#out + 1] = { outline = view.held and C.moving or C.pickedOutline,
-      x = rect.x, y = rect.y, w = rect.w, h = rect.h }
+    out[#out + 1] = { outline = BoxView.cursorColour(view.mode), x = rect.x, y = rect.y, w = rect.w, h = rect.h }
   end
   if c and c.mon and not c.held then
     local ix, iy = BoxView.iconAt(rect)
-    out[#out + 1] = { call = "icon", area = area, slot = slot, x = ix, y = iy, picked = picked }
+    out[#out + 1] = { call = "icon", area = area, slot = slot, x = ix, y = iy, picked = picked, dim = c.dim }
   else
     out[#out + 1] = { rect = BoxView.COLOURS.dot, x = rect.x + math.floor(rect.w / 2) - 1,
       y = rect.y + math.floor(rect.h / 2) - 1, w = 2, h = 2 }
@@ -255,8 +285,7 @@ function BoxView.layout(kit, view)
   BoxView.card(kit, out, view.card)
   if view.cursor and view.cursor.area == "name" then
     local r = BoxView.rect(view.cursor)
-    out[#out + 1] = { outline = view.held and kit.Palette.COL.moving or kit.Palette.COL.pickedOutline,
-      x = r.x - 1, y = r.y - 1, w = r.w + 2, h = r.h + 2 }
+    out[#out + 1] = { outline = BoxView.cursorColour(view.mode), x = r.x - 1, y = r.y - 1, w = r.w + 2, h = r.h + 2 }
   end
   -- The Pokemon being moved, over its new place.
   if view.held then
@@ -264,6 +293,13 @@ function BoxView.layout(kit, view)
     local ix, iy = BoxView.iconAt(r)
     if view.cursor.area == "name" then iy = r.y + r.h - 6 end
     out[#out + 1] = { call = "icon", held = true, x = ix, y = iy - BoxView.HELD_LIFT, picked = true }
+  end
+  -- The item being moved: the pouch on the cursor's corner, on a white chip.
+  if view.heldItem and view.cursor.area ~= "name" then
+    local r = BoxView.rect(view.cursor)
+    out[#out + 1] = { rect = kit.Palette.COL.paper, x = r.x + r.w - 8, y = r.y - 2, w = 8, h = 9, r = 2 }
+    out[#out + 1] = { outline = BoxView.cursorColour(view.mode), x = r.x + r.w - 8, y = r.y - 2, w = 8, h = 9 }
+    out[#out + 1] = { glyph = BoxView.POUCH, x = r.x + r.w - 7, y = r.y, colour = BoxView.MODES[2].colour }
   end
   return out
 end

@@ -247,4 +247,101 @@ do
   end
 end
 
+-- ------------------------------------------------------------ PR 2: modes, items, menus
+
+do
+  local s = Grid.new({})
+  T.eq(s.mode, Grid.MENU, "MENU by default")
+  T.eq(Grid.new({}, { mode = Grid.ITEM }).mode, Grid.ITEM, "the last mode when given")
+  Grid.nextMode(s)
+  T.eq(s.mode, Grid.SWAP, "SELECT: SWAP")
+  Grid.nextMode(s)
+  T.eq(s.mode, Grid.ITEM, "SELECT: ITEM")
+  Grid.nextMode(s)
+  T.eq(s.mode, Grid.MENU, "SELECT: back to MENU")
+  s.held = { area = "party", slot = 1 }
+  T.eq(Grid.nextMode(s), false, "no mode change with a Pokemon in hand")
+end
+
+do
+  -- WITHDRAW and DEPOSIT targets.
+  local save = { party = { mon("A"), mon("B") }, boxes = { { mon("X") }, {} } }
+  local s = Grid.new(save)
+  T.eq(Grid.withdrawTo(save).slot, 3, "WITHDRAW: the end of the party")
+  s.box = 2
+  local to = Grid.depositTo(s, Boxes, save)
+  T.eq(to.box .. ":" .. to.slot, "2:1", "DEPOSIT: the end of the box shown")
+  local full = {}
+  for i = 1, 6 do full[i] = mon("P" .. i) end
+  save.party = full
+  T.eq(select(2, Grid.move(save, Boxes, newMail(), { area = "box", box = 1, slot = 1 }, Grid.withdrawTo(save))),
+    "PCString_PartyFull", "WITHDRAW with six: the party is full")
+end
+
+do
+  -- ITEM mode.
+  local Mail = newMail()
+  Mail.isMail = function(id) return id == "FLOWER_MAIL" end
+  local a = mon("A", 20, { item = "BERRY" })
+  local b = mon("B", 20, { item = "LEFTOVERS" })
+  local c = mon("C")
+  local egg = mon("E", 0, { isEgg = true })
+  local m = mon("M", 20, { item = "FLOWER_MAIL" })
+  local save = { party = { a, m }, boxes = { { b, c, egg } } }
+  local s = Grid.new(save, { mode = Grid.ITEM })
+  s.cursor = { area = "box", slot = 2 }
+  T.eq(Grid.actItem(s, save, Boxes, Mail), "empty", "nothing to pick up from a Pokemon holding none")
+  s.cursor = { area = "party", slot = 1 }
+  T.eq(Grid.actItem(s, save, Boxes, Mail), "picked", "the item in hand")
+  s.cursor = { area = "box", slot = 2 }
+  T.eq(Grid.actItem(s, save, Boxes, Mail), "placed", "onto a Pokemon holding none")
+  T.eq(tostring(a.item) .. c.item, "nilBERRY", "it moved")
+  s.cursor = { area = "box", slot = 1 }
+  Grid.actItem(s, save, Boxes, Mail)
+  s.cursor = { area = "box", slot = 2 }
+  Grid.actItem(s, save, Boxes, Mail)
+  T.eq(b.item .. c.item, "BERRYLEFTOVERS", "onto a Pokemon holding one: they swap")
+  s.cursor = { area = "box", slot = 2 }
+  Grid.actItem(s, save, Boxes, Mail)
+  s.cursor = { area = "box", slot = 3 }
+  T.eq(select(2, Grid.actItem(s, save, Boxes, Mail)), "egg", "an Egg holds nothing")
+  Grid.cancel(s)
+  T.eq(s.heldItem, nil, "B puts the item back")
+  s.cursor = { area = "party", slot = 2 }
+  T.eq(select(2, Grid.actItem(s, save, Boxes, Mail)), "mail", "a letter is not picked up")
+  s.cursor = { area = "box", slot = 1 }
+  Grid.actItem(s, save, Boxes, Mail)
+  s.cursor = { area = "party", slot = 2 }
+  T.eq(select(2, Grid.actItem(s, save, Boxes, Mail)), "mail", "nor knocked off by another item")
+  local env = { Boxes = Boxes, boxName = function() return "BOX1" end }
+  local v = Box.view(s, save, env)
+  T.eq(tostring(v.cells[2].dim) .. tostring(v.cells[3].dim) .. tostring(v.heldItem), "falsetrueBERRY",
+    "ITEM: a Pokemon holding nothing is dimmed; the item in hand")
+  local list = BoxView.layout(kit, v)
+  local pouch = 0
+  for _, d in ipairs(list) do if d.glyph == BoxView.POUCH and d.y < BoxView.PARTY_Y then pouch = pouch + 1 end end
+  T.eq(pouch >= 1, true, "the item in hand on the cursor's corner")
+  local pill
+  for _, d in ipairs(list) do if d.small == "Item" then pill = d end end
+  T.eq(pill ~= nil, true, "the mode's pill says Item")
+end
+
+do
+  local rows = Box.menuRows("box")
+  T.eq(rows[1].label .. "/" .. rows[#rows].label, "Withdraw/Cancel", "a boxed Pokemon's menu")
+  T.eq(Box.menuRows("party")[1].label, "Deposit", "a party Pokemon's menu")
+  local b = Box.menuBox(rows)
+  T.eq(b.left + b.w, 20, "the menu ends at the screen's right edge")
+  T.eq(b.top + b.h, 18, "and its foot")
+  T.eq(b.top >= 0 and b.left >= 9, true, "it stays over the card's side")
+end
+
+do
+  local Screen = require("mods.gleaming_box.src.Screen")
+  T.eq(Screen.joinPages({ { "Took BERRY", "from A." }, { "Bye" } }), "Took BERRY\nfrom A.\fBye",
+    "a ROM text as one line")
+  T.eq(Screen.joinPages("plain"), "plain", "a string is kept")
+  T.eq(Screen.eggLabel(3) .. Screen.eggLabel(200), "EggSoonStringEggALotMoreTimeString", "the Egg's lines")
+end
+
 T.finish("gleaming_box")

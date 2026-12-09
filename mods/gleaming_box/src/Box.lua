@@ -3,8 +3,8 @@
 -- (src/Grid.lua) and the save.
 --
 --   Box.view(state, save, env)  { boxName, boxCount, tileColour, onName,
---                                 cells, party, partyCount, cursor, held,
---                                 card }
+--                                 mode, cells, party, partyCount, cursor,
+--                                 held, heldMon, heldItem, card }
 --
 -- `env` = { Boxes, data, pokemon, moves, items, boxName(i), eggText(mon) }:
 -- the engine's Boxes module and the game's tables.  Names are in mixed case
@@ -74,21 +74,26 @@ function Box.view(state, save, env)
   local list = Boxes.box(save, state.box)
   local party = (save and save.party) or {}
   local heldMon = state.held and Grid.monAt(save, Boxes, state.held) or nil
+  local itemFrom = state.heldItem and Grid.monAt(save, Boxes, state.heldItem) or nil
+  local itemMode = (state.mode or Grid.MENU) == Grid.ITEM
   local view = {
+    mode = state.mode or Grid.MENU, heldItem = itemFrom and itemFrom.item or nil,
     boxName = Box.mixedCase(env.boxName and env.boxName(state.box) or ("BOX" .. state.box)),
     boxCount = #list, partyCount = #party,
     onName = state.cursor.area == "name",
     cursor = state.cursor, held = state.held, heldMon = heldMon,
     cells = {}, party = {},
   }
+  local function isHeld(area, slot)
+    local h = state.held
+    return h ~= nil and h.area == area and h.slot == slot and (area == "party" or h.box == state.box)
+  end
+  local function dim(mon) return itemMode and mon ~= nil and not Grid.holds(mon) end
   for slot = 1, Grid.SLOTS do
-    local mon = list[slot]
-    view.cells[slot] = { mon = mon,
-      held = state.held and state.held.area == "box" and state.held.box == state.box and state.held.slot == slot }
+    view.cells[slot] = { mon = list[slot], dim = dim(list[slot]), held = isHeld("box", slot) }
   end
   for slot = 1, Grid.PARTY do
-    view.party[slot] = { mon = party[slot],
-      held = state.held and state.held.area == "party" and state.held.slot == slot }
+    view.party[slot] = { mon = party[slot], dim = dim(party[slot]), held = isHeld("party", slot) }
   end
   if state.cursor.area == "name" and not heldMon then
     view.card = { box = view.boxName, count = ("%d/%d"):format(#list, Grid.SLOTS) }
@@ -97,6 +102,72 @@ function Box.view(state, save, env)
     view.card = Box.card(heldMon or Grid.monAt(save, Boxes, Grid.at(state)), env)
   end
   return view
+end
+
+-- ------------------------------------------------------------ the menus
+
+-- The rows' labels, in mixed case in Crystal's font.
+Box.LABELS = {
+  WITHDRAW = "Withdraw", DEPOSIT = "Deposit", SUMMARY = "Summary", SWITCH = "Switch", ITEM = "Item",
+  RELEASE = "Release", CANCEL = "Cancel", MOVE = "Move", BAG = "Bag", GIVE = "Give", MAIL = "Mail",
+}
+-- A Pokemon's menu (Gleaming Crystal's): a boxed one's, a party one's.
+Box.MENUS = {
+  box = { "WITHDRAW", "SUMMARY", "SWITCH", "ITEM", "RELEASE", "CANCEL" },
+  party = { "DEPOSIT", "SUMMARY", "SWITCH", "ITEM", "RELEASE", "CANCEL" },
+  -- ITEM: holding one, holding none.
+  item = { "MOVE", "BAG", "CANCEL" },
+  noItem = { "GIVE", "CANCEL" },
+}
+
+-- A menu's rows: { id, label }.
+function Box.menuRows(kind)
+  local rows = {}
+  for i, id in ipairs(Box.MENUS[kind] or {}) do rows[i] = { id = id, label = Box.LABELS[id] or id } end
+  return rows
+end
+
+-- The menu's box in tiles, right-aligned over the card and bottom-aligned
+-- at row 17 (gleaming_party's submenu): { left, top, w, h, labelX, firstY }.
+function Box.menuBox(rows)
+  local longest = 0
+  for _, row in ipairs(rows) do longest = math.max(longest, #row.label) end
+  local left = math.max(0, math.min(12, 19 - 2 - longest))
+  local top = math.max(0, 18 - 2 * (#rows + 1))
+  return { left = left, top = top, w = 20 - left, h = 18 - top, labelX = left + 2, firstY = top + 2 }
+end
+
+-- ------------------------------------------------------------ the menus
+
+-- The rows' labels, in mixed case in Crystal's font.
+Box.LABELS = {
+  WITHDRAW = "Withdraw", DEPOSIT = "Deposit", SUMMARY = "Summary", SWITCH = "Switch", ITEM = "Item",
+  RELEASE = "Release", CANCEL = "Cancel", MOVE = "Move", BAG = "Bag", GIVE = "Give", MAIL = "Mail",
+}
+-- A Pokemon's menu (Gleaming Crystal's): a boxed one's, a party one's.
+Box.MENUS = {
+  box = { "WITHDRAW", "SUMMARY", "SWITCH", "ITEM", "RELEASE", "CANCEL" },
+  party = { "DEPOSIT", "SUMMARY", "SWITCH", "ITEM", "RELEASE", "CANCEL" },
+  -- ITEM: holding one, holding none.
+  item = { "MOVE", "BAG", "CANCEL" },
+  noItem = { "GIVE", "CANCEL" },
+}
+
+-- A menu's rows: { id, label }.
+function Box.menuRows(kind)
+  local rows = {}
+  for i, id in ipairs(Box.MENUS[kind] or {}) do rows[i] = { id = id, label = Box.LABELS[id] or id } end
+  return rows
+end
+
+-- The menu's box in tiles, right-aligned over the card and bottom-aligned
+-- at row 17 (gleaming_party's submenu): { left, top, w, h, labelX, firstY }.
+function Box.menuBox(rows)
+  local longest = 0
+  for _, row in ipairs(rows) do longest = math.max(longest, #row.label) end
+  local left = math.max(0, math.min(12, 19 - 2 - longest))
+  local top = math.max(0, 18 - 2 * (#rows + 1))
+  return { left = left, top = top, w = 20 - left, h = 18 - top, labelX = left + 2, firstY = top + 2 }
 end
 
 return Box

@@ -7,6 +7,9 @@
 -- MOVE lists while PC BOXES is GLEAMING (the default; CRYSTAL gives
 -- Crystal's lists back), on the mod's own page under START > MODS.
 --
+-- PR 2: SELECT's modes (Menu, Swap, Item) and a Pokemon's menu (Withdraw or
+-- Deposit, Summary, Switch, Item, Release).
+--
 -- The boxes are the engine's (Crystal's fourteen of twenty, the save's
 -- own) and so are the rules (src/core/gen2/Boxes.lua): removing the mod
 -- leaves every Pokemon where it is.
@@ -46,6 +49,7 @@ return function(mod)
       BoxMenu = require("src.ui.gen2.BoxMenu"), Boxes = require("src.core.gen2.Boxes"),
       Mail = require("src.core.gen2.Mail"), PartyMenu = require("src.ui.gen2.PartyMenu"),
       SummaryMenu = require("src.ui.gen2.SummaryMenu"), CommonText = require("src.core.gen2.CommonText"),
+      Bag = require("src.inventory.Bag"),
       kit = kit, log = log,
     }
     -- Opens the screen over `game` (the PC's rows, the debug menu, the
