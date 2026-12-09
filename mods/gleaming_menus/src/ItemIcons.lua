@@ -7,6 +7,10 @@
 -- repository README's "Use of AI" section covers.  Without LOVE but for
 -- ItemIcons.image.
 --
+-- A drawing may carry a `palette` (a character to { r, g, b }) for drawings
+-- in colour: the TM/HM disc, and the balls, each in its own colours
+-- (ItemIcons.BALLS, on a slate tile).  '#' is white in every drawing.
+--
 -- An item's kind comes from Crystal's own item data (pocket, field menu,
 -- held effect) and its id, ItemIcons.kind; an item another mod adds can
 -- name its kind in an `iconKind` field.
@@ -71,40 +75,46 @@ ItemIcons.KINDS = {
     "................",
     "................",
   } },
-  tm = { colour = { 136, 88, 200 }, rows = {
+  tm = { colour = { 136, 88, 200 }, palette = {
+    D = { 232, 232, 244 }, H = { 112, 112, 144 }, S = { 255, 255, 255 }, d = { 168, 168, 196 },
+    k = { 48, 40, 72 },
+  }, rows = {
     "................",
-    ".....######.....",
-    "...##########...",
-    "..############..",
-    ".##############.",
-    ".##############.",
-    ".#####....#####.",
-    ".#####.##.#####.",
-    ".#####.##.#####.",
-    ".#####....#####.",
-    ".##############.",
-    ".##############.",
-    "..############..",
-    "...##########...",
-    ".....######.....",
+    ".....kkkkkk.....",
+    "...kkDDDDDDkk...",
+    "..kDDSSDDDDDDk..",
+    "..kDSSDDDDDDdk..",
+    ".kDDSDDddDDDDdk.",
+    ".kDDDDdHHdDDDdk.",
+    ".kDDDdH..HdDDdk.",
+    ".kDDDdH..HdDDdk.",
+    ".kDDDDdHHdDDddk.",
+    ".kDDDDDddDDDddk.",
+    "..kDDDDDDDDddk..",
+    "..kdDDDDDDdddk..",
+    "...kkddddddkk...",
+    ".....kkkkkk.....",
     "................",
   } },
-  hm = { colour = { 88, 72, 168 }, rows = {
+  hm = { colour = { 88, 72, 168 }, palette = {
+    D = { 232, 232, 244 }, H = { 112, 112, 144 }, S = { 255, 255, 255 }, d = { 168, 168, 196 },
+    k = { 48, 40, 72 },
+  }, rows = {
     "................",
-    ".....######.....",
-    "...##########...",
-    "..############..",
-    ".##############.",
-    ".##############.",
-    ".#####....#####.",
-    ".#####.##.#####.",
-    ".#####.##.#####.",
-    ".#####....#####.",
-    ".##############.",
-    ".##############.",
-    "..############..",
-    "...##########...",
-    ".....######.....",
+    ".....kkkkkk.....",
+    "...kkDDDDDDkk...",
+    "..kDDSSDDDDDDk..",
+    "..kDSSDDDDDDdk..",
+    ".kDDSDDddDDDDdk.",
+    ".kDDDDdHHdDDDdk.",
+    ".kDDDdH..HdDDdk.",
+    ".kDDDdH..HdDDdk.",
+    ".kDDDDdHHdDDddk.",
+    ".kDDDDDddDDDddk.",
+    "..kDDDDDDDDddk..",
+    "..kdDDDDDDdddk..",
+    "...kkddddddkk...",
+    ".....kkkkkk.....",
     "................",
   } },
   key = { colour = { 232, 152, 24 }, rows = {
@@ -199,19 +209,19 @@ ItemIcons.KINDS = {
   } },
   battle = { colour = { 224, 104, 48 }, rows = {
     "................",
-    "................",
-    "..##........##..",
-    "..###......###..",
-    "...###....###...",
-    "....###..###....",
-    ".....######.....",
-    "......####......",
+    ".......##.......",
     "......####......",
     ".....######.....",
-    "....###..###....",
-    "...###....###...",
-    "..###......###..",
-    "..##........##..",
+    "....########....",
+    "...##########...",
+    "..############..",
+    "......####......",
+    "......####......",
+    "......####......",
+    "......####......",
+    "......####......",
+    "......####......",
+    "......####......",
     "................",
     "................",
   } },
@@ -271,6 +281,263 @@ ItemIcons.KINDS = {
   } },
 }
 
+-- Crystal's balls, each in its own colours.
+ItemIcons.BALL_TILE = { 88, 96, 120 }
+ItemIcons.BALLS = {
+  POKE_BALL = { palette = {
+    S = { 255, 160, 150 }, T = { 224, 56, 48 }, W = { 248, 248, 248 }, k = { 40, 40, 48 },
+    w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkTTTTTTkk...",
+    "..kTSSTTTTTTTk..",
+    "..kTSTTTTTTTTk..",
+    ".kTTTTTTTTTTTTk.",
+    ".kTTTTkkkkTTTTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+  GREAT_BALL = { palette = {
+    R = { 224, 56, 48 }, S = { 150, 190, 255 }, T = { 48, 104, 216 }, W = { 248, 248, 248 },
+    k = { 40, 40, 48 }, w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkRTTTTRkk...",
+    "..kRRRTTTTRRRk..",
+    "..kRRRTTTTRRRk..",
+    ".kTTTTTTTTTTTTk.",
+    ".kTTTTkkkkTTTTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+  ULTRA_BALL = { palette = {
+    S = { 120, 120, 136 }, T = { 48, 48, 56 }, W = { 248, 248, 248 }, Y = { 248, 200, 40 },
+    k = { 40, 40, 48 }, w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkTTTTTTkk...",
+    "..kYYSTTTTTYYk..",
+    "..kYYTTTTTTYYk..",
+    ".kTYYTTTTTTYYTk.",
+    ".kTYYTkkkkTYYTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+  MASTER_BALL = { palette = {
+    M = { 248, 248, 248 }, P = { 240, 104, 184 }, S = { 200, 150, 232 }, T = { 128, 56, 176 },
+    W = { 248, 248, 248 }, k = { 40, 40, 48 }, w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkTTTTTTkk...",
+    "..kPPSMTTMTPPk..",
+    "..kPSTMMMMTTPk..",
+    ".kTTTTMTTMTTTTk.",
+    ".kTTTTkkkkTTTTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+  LEVEL_BALL = { palette = {
+    R = { 224, 56, 48 }, S = { 120, 120, 136 }, T = { 48, 48, 56 }, W = { 248, 248, 248 },
+    Y = { 248, 200, 40 }, k = { 40, 40, 48 }, w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkTRRRRTkk...",
+    "..kTSSRRRRTTTk..",
+    "..kTSTRRRRTTTk..",
+    ".kTYTTRRRRTTYTk.",
+    ".kTTTTkkkkTTTTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+  LURE_BALL = { palette = {
+    R = { 224, 56, 48 }, S = { 150, 200, 248 }, T = { 56, 120, 200 }, W = { 248, 248, 248 },
+    k = { 40, 40, 48 }, w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkTTTTTTkk...",
+    "..kTSSTTTTTTTk..",
+    "..kRRRRRRRRRRk..",
+    ".kTTTTTTTTTTTTk.",
+    ".kTTTTkkkkTTTTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+  MOON_BALL = { palette = {
+    S = { 120, 136, 200 }, T = { 40, 56, 120 }, W = { 248, 248, 248 }, Y = { 248, 216, 72 },
+    k = { 40, 40, 48 }, w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkTTTTTYkk...",
+    "..kTSYYTTTTTTk..",
+    "..kTYYTTTTTYTk..",
+    ".kTTYYTTTTTTTTk.",
+    ".kTTTYkkkkTTTTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+  FRIEND_BALL = { palette = {
+    R = { 224, 56, 48 }, S = { 160, 224, 150 }, T = { 56, 168, 72 }, W = { 248, 248, 248 },
+    k = { 40, 40, 48 }, w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkTTRRTTkk...",
+    "..kTSSRRRRTTTk..",
+    "..kTSTTRRTTTTk..",
+    ".kTTTTTRRTTTTTk.",
+    ".kTTTTkkkkTTTTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+  LOVE_BALL = { palette = {
+    R = { 224, 40, 72 }, S = { 255, 200, 224 }, T = { 240, 128, 176 }, W = { 248, 248, 248 },
+    k = { 40, 40, 48 }, w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkTTTTTTkk...",
+    "..kTSSRTTRTTTk..",
+    "..kTSRRRRRRTTk..",
+    ".kTTTTRRRRTTTTk.",
+    ".kTTTTkkkkTTTTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+  FAST_BALL = { palette = {
+    R = { 224, 56, 48 }, S = { 255, 240, 160 }, T = { 248, 200, 40 }, W = { 248, 248, 248 },
+    k = { 40, 40, 48 }, w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkRTTTTRkk...",
+    "..kRRRTTTTRRRk..",
+    "..kRRRTTTTRRRk..",
+    ".kTRRRTTTTRRRTk.",
+    ".kTRRRkkkkRRRTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+  HEAVY_BALL = { palette = {
+    N = { 48, 64, 120 }, S = { 208, 212, 224 }, T = { 136, 144, 160 }, W = { 248, 248, 248 },
+    k = { 40, 40, 48 }, w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkTTTTTTkk...",
+    "..kTSSTTTTTTTk..",
+    "..kNNNNNNNNNNk..",
+    ".kNNNNNNNNNNNNk.",
+    ".kTTTTkkkkTTTTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+  PARK_BALL = { palette = {
+    G = { 64, 160, 80 }, S = { 255, 240, 170 }, T = { 248, 208, 56 }, W = { 248, 248, 248 },
+    k = { 40, 40, 48 }, w = { 200, 204, 216 },
+  }, rows = {
+    "................",
+    ".....kkkkkk.....",
+    "...kkTTTTTTkk...",
+    "..kTSSGGGGTTTk..",
+    "..kTSTGGGGTTTk..",
+    ".kTTTTGGGGTTTTk.",
+    ".kTTTTkkkkTTTTk.",
+    ".kkkkkkWWkkkkkk.",
+    ".kWWWWkWWkWWWWk.",
+    ".kWWWWWkkWWWWWk.",
+    ".kWWWWWWWWWWWWk.",
+    "..kWWWWWWWWWWk..",
+    "..kwWWWWWWWWwk..",
+    "...kkwwwwwwkk...",
+    ".....kkkkkk.....",
+    "................",
+  } },
+}
+
 -- Ids of the ITEM pocket that are not what their data says.
 ItemIcons.BY_ID = {
   -- Battle items (no field use, no held effect).
@@ -312,11 +579,16 @@ function ItemIcons.kind(id, def)
   return "item"
 end
 
--- The tile of item `id`: { kind, colour, rows }.
+-- The tile of item `id`: { key (the drawing's cache key), kind, colour,
+-- rows, palette (or nil) }.  A ball Crystal has gets its own drawing.
 function ItemIcons.lookup(id, def)
   local kind = ItemIcons.kind(id, def)
+  local ball = kind == "ball" and ItemIcons.BALLS[tostring(id)]
+  if ball then
+    return { key = tostring(id), kind = kind, colour = ItemIcons.BALL_TILE, rows = ball.rows, palette = ball.palette }
+  end
   local k = ItemIcons.KINDS[kind]
-  return { kind = kind, colour = k.colour, rows = k.rows }
+  return { key = kind, kind = kind, colour = k.colour, rows = k.rows, palette = k.palette }
 end
 
 -- True for SIZE strings of SIZE characters.
@@ -328,24 +600,33 @@ function ItemIcons.valid(rows)
   return true
 end
 
--- The kind's drawing as a LOVE image, white on clear, made once a kind.
+-- The colour of one character of a drawing (0..1 each, and alpha), or nil
+-- for a clear pixel.
+local WHITE = { 255, 255, 255 }
+function ItemIcons.pixel(ch, palette)
+  if ch == "#" then return WHITE end
+  return palette and palette[ch] or nil
+end
+
+-- A tile's drawing (ItemIcons.lookup) as a LOVE image, made once a key:
+-- drawn with white, it shows its own colours.
 local images = {}
-function ItemIcons.image(kind)
-  local def = ItemIcons.KINDS[kind]
-  if not def then return nil end
-  if images[kind] then return images[kind] end
+function ItemIcons.image(icon)
+  if not (icon and icon.rows) then return nil end
+  if images[icon.key] then return images[icon.key] end
   local n = ItemIcons.SIZE
   local data = love.image.newImageData(n, n)
   for y = 1, n do
-    local row = def.rows[y]
+    local row = icon.rows[y]
     for x = 1, n do
-      if row:sub(x, x) == "#" then data:setPixel(x - 1, y - 1, 1, 1, 1, 1)
+      local c = ItemIcons.pixel(row:sub(x, x), icon.palette)
+      if c then data:setPixel(x - 1, y - 1, c[1] / 255, c[2] / 255, c[3] / 255, 1)
       else data:setPixel(x - 1, y - 1, 0, 0, 0, 0) end
     end
   end
   local img = love.graphics.newImage(data)
   img:setFilter("nearest", "nearest")
-  images[kind] = img
+  images[icon.key] = img
   return img
 end
 

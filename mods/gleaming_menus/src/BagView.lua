@@ -236,7 +236,7 @@ function BagView.drawItem(id, def, x, y)
   local dark = { math.floor(c[1] * 0.6), math.floor(c[2] * 0.6), math.floor(c[3] * 0.6) }
   fill(dark, x, y, n, n, 3)
   fill(c, x, y, n, n - 2, 3)
-  local img = ItemIcons.image(icon.kind)
+  local img = ItemIcons.image(icon)
   if img then
     setColour(COL.white)
     love.graphics.draw(img, x + 2, y + 1)

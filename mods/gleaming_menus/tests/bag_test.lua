@@ -69,6 +69,22 @@ do
   for _, k in ipairs(ItemIcons.ORDER) do
     T.check(ItemIcons.valid(ItemIcons.KINDS[k].rows), k .. "'s drawing is 16 rows of 16")
   end
+  local balls = { "POKE_BALL", "GREAT_BALL", "ULTRA_BALL", "MASTER_BALL", "LEVEL_BALL", "LURE_BALL",
+    "MOON_BALL", "FRIEND_BALL", "LOVE_BALL", "FAST_BALL", "HEAVY_BALL", "PARK_BALL" }
+  for _, id in ipairs(balls) do
+    local icon = ItemIcons.lookup(id, { pocket = "BALL" })
+    T.eq(icon.key, id, id .. " has its own drawing")
+    local whole = ItemIcons.valid(icon.rows)
+    for _, row in ipairs(icon.rows) do
+      for ch in row:gmatch("[^.]") do
+        if not ItemIcons.pixel(ch, icon.palette) then whole = false end
+      end
+    end
+    T.check(whole, id .. "'s drawing is 16x16 with a colour for every pixel")
+  end
+  T.eq(ItemIcons.lookup("MODS_BALL", { pocket = "BALL" }).key, "ball", "another mod's ball: the plain ball")
+  local disc = ItemIcons.lookup("TM_01", { pocket = "TM_HM" })
+  T.check(disc.palette ~= nil and disc.palette.D ~= nil, "the TM disc is drawn in colour")
   for _, id in ipairs({ "ITEM", "BALL", "KEY_ITEM", "TM_HM" }) do
     T.check(BagIcons.valid(BagIcons.lookup(id).rows), "Crystal's pocket " .. id .. " has a tile")
   end
