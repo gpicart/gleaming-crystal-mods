@@ -28,6 +28,8 @@ return function(mod)
   local Rematch = require(src .. "Rematch")
   local Leaders = require(src .. "Leaders")
   local LeaderTeams = require(src .. "LeaderTeams")
+  local LeaderTeamsHard = require(src .. "LeaderTeamsHard")
+  local LeaderAbilities = require(src .. "LeaderAbilities")
 
   local schema = mod.options:define({
     { key = "rematch", type = "toggle", label = "REMATCH", default = true },
@@ -79,8 +81,22 @@ return function(mod)
 
   -- ---------------------------------------------------------- the leaders
 
-  -- { [class] = the second team's member number }, from game.ready.
-  local members = {}
+  -- { [class] = the second team's member number }, NORMAL's and HARD's,
+  -- from game.ready.
+  local members, hardMembers = {}, {}
+
+  -- Gleaming Difficulty's DIFFICULTY above NORMAL: the HARD teams.
+  local function hard()
+    local difficulty = mod.find and mod.find("gleaming_difficulty")
+    local ex = difficulty and difficulty.exports
+    local level = ex and type(ex.difficulty) == "function" and ex.difficulty() or nil
+    return level == "hard" or level == "ultra"
+  end
+  -- The member a leader's rematch fights now.
+  local function memberFor(class)
+    if hard() and hardMembers[class] then return hardMembers[class] end
+    return members[class]
+  end
 
   local function redBeaten() return mod.save:get("redBeaten") == true end
   local function leadersOn() return mod.options:get("leaders") == true end
@@ -97,6 +113,18 @@ return function(mod)
   -- beaten at least once.
   local function beatenDays() return mod.save:get("leaders") or {} end
   local function swept() return mod.save:get("leadersBeaten") or {} end
+
+  -- A second team's abilities, with Gleaming Abilities installed.  Further
+  -- out than Gleaming Scaling (0), so a Pokemon it evolved gets its own;
+  -- further in than Gleaming Difficulty (10).
+  mod.hooks:wrap("trainer.party", function(nextFn, classId, memberId, party)
+    party = nextFn(classId, memberId, party)
+    if Leaders.isRematch(memberId) then
+      local ab = mod.find and mod.find("gleaming_abilities")
+      Leaders.giveAbilities(party, ab and ab.exports, LeaderAbilities)
+    end
+    return party
+  end, 5)
 
   mod.commands:register(Leaders.WON, function(_, class)
     if type(class) ~= "string" then return nil end
@@ -119,13 +147,19 @@ return function(mod)
       data.gen2Text[Rematch.TEXT_ASK] = Rematch.ASK
       Leaders.installText(data.gen2Text)
       members = Leaders.install(data.trainers, LeaderTeams)
+      hardMembers = Leaders.install(data.trainers, LeaderTeamsHard, Leaders.HARD_SUFFIX)
     end
     local deps = {
       open = function() return leadersOn() and redBeaten() end,
       leadersOn = leadersOn, redBeaten = redBeaten,
       setRedBeaten = function(v) mod.save:set("redBeaten", v and true or false) end,
       list = Leaders.LIST, today = today, days = beatenDays, ever = swept,
-      members = function() return members end,
+      members = function()
+        local out = {}
+        for class in pairs(members) do out[class] = memberFor(class) end
+        return out
+      end,
+      hard = hard,
       clock = function() return mod.find and mod.find("gleaming_clock") ~= nil end,
       resetDays = function() mod.save:set("leaders", {}) end,
     }
@@ -177,7 +211,8 @@ return function(mod)
     if class then
       local data = world.game and world.game.data
       local index = data.trainers.classes[class].index
-      local rows = Leaders.script(class, index, members[class], Leaders.foughtToday(beatenDays(), class, today()))
+      local rows = Leaders.script(class, index, memberFor(class),
+        Leaders.foughtToday(beatenDays(), class, today()))
       return world:startTrainerScript(npc, rows, nil)
     end
     return nextFn(world, npc)
@@ -201,4 +236,6 @@ return function(mod)
   exports.leaderDays = beatenDays
   exports.leadersBeaten = swept
   exports.today = today
+  -- Whether the leaders bring their HARD teams now (Gleaming Difficulty).
+  exports.hard = hard
 end

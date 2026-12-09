@@ -20,6 +20,8 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
   - "A day" is Gleaming Clock's day when that mod is installed, otherwise your computer's date.
   - Red beaten is kept in the mod's own save data the moment you win (Crystal writes no mark of its own), so a game that beat Red before the mod was installed opens the rematches after beating him again.
   - With Gleaming Scaling installed the teams follow that mod's LEVEL SCALING row for bosses.
+  - With Gleaming Difficulty on HARD or ULTRA, each leader brings a HARD team instead: the same Pokemon at the same levels, with sets built to win (set-up moves, coverage, recovery, better held items), and that mod's boss DVs and EVs on top.
+  - With Gleaming Abilities installed, every Pokemon of both teams has an ability picked for its set (Politoed's Drizzle and Golduck's Swift Swim for Misty, Ninetales' Drought for Blaine, Tyranitar's Sand Stream for Brock, Dragonite's Multiscale, Machamp's No Guard...).
 - The rows are read on every talk, so a change counts at once, with no restart. It is on the mod's own page, under START > MODS.
 
 ## With Gleaming Agenda
@@ -53,7 +55,7 @@ Without it nothing changes.
 | Blaine | Ninetales 72, Rapidash 73, Flareon 73, Houndoom 74, Magmar 75, Arcanine 77 |
 | Blue | Exeggutor 75, Gyarados 76, Rhydon 76, Alakazam 77, Arcanine 78, Pidgeot 80 |
 
-Every Pokemon holds an item (no luck items such as Bright Powder or Quick Claw).
+Every Pokemon holds an item (no luck items such as Bright Powder or Quick Claw). The HARD teams (`src/LeaderTeamsHard.lua`) have the same Pokemon at the same levels with other sets; the abilities are in `src/LeaderAbilities.lua`.
 
 ## For other mods
 
@@ -70,7 +72,7 @@ The mod wraps the `world.talk` hook. An A press on a beaten trainer it covers st
 
 ## Debug
 
-With Gleaming Debug (a development tool, not in a Release) installed, the Mods page has a Rematch tab under the two options: Gym rematches (Open, Off or After Red), Red beaten (A flips it), Today (the day and whether it comes from Gleaming Clock or the PC), Leaders (the sixteen, each Ready, Done today or Never; A fights that leader's second team as a test battle that marks nothing) and Reset today.
+With Gleaming Debug (a development tool, not in a Release) installed, the Mods page has a Rematch tab under the two options: Gym rematches (Open, Off or After Red), Red beaten (A flips it), Teams (Normal or Hard), Today (the day and whether it comes from Gleaming Clock or the PC), Leaders (the sixteen, each Ready, Done today or Never; A fights that leader's second team as a test battle that marks nothing) and Reset today.
 
 ## Installing
 

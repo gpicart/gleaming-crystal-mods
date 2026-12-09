@@ -39,6 +39,8 @@ Leaders.LIST = {
 Leaders.RED = "RED"
 -- The second team's id in the roster.
 Leaders.MEMBER_SUFFIX = "_REMATCH"
+-- The HARD and ULTRA team's (src/LeaderTeamsHard.lua).
+Leaders.HARD_SUFFIX = "_REMATCH_HARD"
 Leaders.TEXT_PREFIX = "gleaming_rematch:leader:"
 Leaders.WON = "gleaming_rematch:leader_won"
 
@@ -97,9 +99,10 @@ end
 -- ------------------------------------------------------------ the roster
 
 -- Puts each leader's second team in the game's roster as one more member
--- of their class (TRAINERTYPE_ITEM_MOVES).  Returns { [class] = member
--- number } for the classes found; running it again adds nothing.
-function Leaders.install(trainers, teams)
+-- of their class (TRAINERTYPE_ITEM_MOVES), with the id CLASS .. `suffix`
+-- (MEMBER_SUFFIX by default).  Returns { [class] = member number } for the
+-- classes found; running it again adds nothing.
+function Leaders.install(trainers, teams, suffix)
   local members = {}
   local classes = type(trainers) == "table" and trainers.classes
   if type(classes) ~= "table" then return members end
@@ -108,7 +111,7 @@ function Leaders.install(trainers, teams)
     local team = teams[row[1]]
     if type(class) == "table" and team then
       class.trainers = class.trainers or {}
-      local id = row[1] .. Leaders.MEMBER_SUFFIX
+      local id = row[1] .. (suffix or Leaders.MEMBER_SUFFIX)
       local at
       for i, t in ipairs(class.trainers) do
         if t.id == id then at = i end
@@ -129,6 +132,32 @@ function Leaders.install(trainers, teams)
     end
   end
   return members
+end
+
+-- Whether `memberId` is one of the second teams (NORMAL's or HARD's).
+function Leaders.isRematch(memberId)
+  if type(memberId) ~= "string" then return false end
+  return memberId:sub(-#Leaders.MEMBER_SUFFIX) == Leaders.MEMBER_SUFFIX
+    or memberId:sub(-#Leaders.HARD_SUFFIX) == Leaders.HARD_SUFFIX
+end
+
+-- Gives each Pokemon of a second team its ability from `abilities`
+-- ({ [species] = ability id }) through Gleaming Abilities' exports `ab`
+-- (list, setSlot).  Answers how many were set.
+function Leaders.giveAbilities(party, ab, abilities)
+  if type(party) ~= "table" or type(ab) ~= "table" or not (ab.list and ab.setSlot) then return 0 end
+  local n = 0
+  for _, mon in ipairs(party) do
+    local id = type(mon) == "table" and abilities[mon.species]
+    local list = id and ab.list(mon.species)
+    for slot = 1, 3 do
+      if list and list[slot] == id then
+        if ab.setSlot(mon, slot) then n = n + 1 end
+        break
+      end
+    end
+  end
+  return n
 end
 
 -- Their lines in the game's text pool.
