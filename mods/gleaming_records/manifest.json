@@ -13,6 +13,6 @@
   "dependencies": [],
   "optional_dependencies": [],
   "conflicts": [],
-  "permissions": [],
+  "permissions": ["engine_internals"],
   "description": "Records for Pokemon Crystal: counters of what you have done (trainers beaten, wild Pokemon knocked out, Pokemon caught, Eggs hatched, shinies met, steps walked). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

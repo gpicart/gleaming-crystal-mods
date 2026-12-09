@@ -6,11 +6,13 @@
 --     knocked out, Pokemon caught, Eggs hatched, shiny wild Pokemon met and
 --     steps walked, kept in the mod's own save data and counted from the
 --     day the mod is installed; the play time is the save's own;
+--   * the RECORDS page of the trainer card, after the badge pages
+--     (src/CardPage.lua); no hook reaches the card, so it wraps three of
+--     the card's functions (src/Patch.lua, permission engine_internals);
 --   * the exports other mods read and add rows to.
 --
--- No engine function is changed: everything is heard through public
--- notices (`battle.started`, `battle.ended`, `pokemon.caught`,
--- `egg.hatched`, `world.stepped`).
+-- The counts are heard through public notices (`battle.started`,
+-- `battle.ended`, `pokemon.caught`, `egg.hatched`, `world.stepped`).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Counters = require(src .. "Counters")
@@ -26,6 +28,9 @@ return function(mod)
   end
 
   Counters.listen(mod.events, store)
+
+  require(src .. "CardPage").install(require("src.ui.gen2.TrainerCard"), require("src.ui.gen2.Chrome"),
+    require(src .. "Patch"), function() return Counters.rows(store(), game and game.save) end)
 
   local exports = mod.exports or {}
   mod.exports = exports
