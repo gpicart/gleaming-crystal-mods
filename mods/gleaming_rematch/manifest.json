@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_rematch",
+  "name": "Gleaming Rematch",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": ["gleaming_scaling"],
+  "conflicts": [],
+  "permissions": [],
+  "description": "Rematches in Pokemon Crystal: a trainer you have beaten asks \"Battle again?\" when you talk to them, and fights you with the same team (raised to your level with Gleaming Scaling). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
