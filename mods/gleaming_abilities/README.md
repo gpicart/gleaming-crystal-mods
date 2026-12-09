@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The later games' abilities for the original Pokemon Crystal: each of the 251 Pokemon gets the abilities the later games gave it, hidden ones included, and they work in battle.
 
-> **In progress.** The table, each Pokemon's ability, the summary's ABILITY page, the battle's line, the first rules (Intimidate and the four pinch abilities), wave 1 (the 34 abilities that change a number), wave 2 (35 abilities: moves stopped or drunk, status, stat drops, trapping), wave 3 (entering, contact and the turn's end) and wave 4 (the hard ones). The other rules come in waves; an ability whose rule is not coded yet is shown and does nothing. The plan is [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md) (13 pull requests).
+> **In progress.** The table, each Pokemon's ability, the summary's ABILITY page, the battle's line, the first rules (Intimidate and the four pinch abilities), wave 1 (the 34 abilities that change a number), wave 2 (35 abilities: moves stopped or drunk, status, stat drops, trapping), wave 3 (entering, contact and the turn's end), wave 4 (the hard ones) and the trainers (their slot and a small layer on Crystal's AI). The other rules come in waves; an ability whose rule is not coded yet is shown and does nothing. The plan is [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md) (13 pull requests).
 
 ## What there is now
 
@@ -116,10 +116,15 @@ Only a foe's drops; a Pokemon's own (Close Combat) pass. Growl, Screech and Inti
 
 A Pokemon keeps a **slot**, not a name: the first or second ordinary ability, or the hidden one. The ability is read from its species, so an evolving Pokemon keeps its slot and takes its new species' ability, as in the later games (a Bulbasaur with Chlorophyll becomes a Venusaur with Chlorophyll).
 
-- **A Pokemon without a slot** (one caught before the mod, a trade, a trainer's) gets the first or the second from its DVs: always the same answer for the same Pokemon, half of them each way. A species with one ordinary ability has it in both.
+- **A trainer's Pokemon** take the first or the second from the trainer and their place in the team, so a trainer's team is mixed and plays the same abilities in every rematch (Crystal gives a whole class the same DVs, so the DV rule below would hand a team one slot). Never the hidden one by this rule; a slot another mod writes (Gleaming Difficulty's bosses) is kept.
+- **A Pokemon without a slot** (one caught before the mod, a trade, a link opponent's) gets the first or the second from its DVs: always the same answer for the same Pokemon, half of them each way. A species with one ordinary ability has it in both.
 - **Your Pokemon get their slot written** the first time the mod sees them: when you load or save, when you catch one, receive one in a trade, or the Day-Care makes an Egg. A hatchling takes the Egg's slot.
 - **The slot is kept** in the save, in the boxes, at the Day-Care (which rebuilds the Pokemon when you take it back) and through evolution and hatching.
 - **Hidden abilities**: a wild Pokemon, a gift and an Egg roll their slot when they are made: the hidden one one time in twenty (when the species has one), else the first or second evenly. An Egg whose mother has her hidden ability gets it six times in ten (beside a Ditto, the other parent passes it). An item to get one comes later in the plan.
+
+## Trainers
+
+Crystal's trainer AI does not know abilities. The mod adds one small layer to it: once a trainer has seen your Pokemon's ability at work in this battle (its line in the text box), it no longer picks a move that ability makes useless: a Ground attack on a Levitate Pokemon, an Electric move on Volt Absorb, a sleep move on Insomnia, Growl on Clear Body or Hyper Cutter, a stat drop on Defiant or Competitive, a status move on Magic Bounce, a one-hit KO on Sturdy, Confuse Ray or Swagger on Own Tempo, Self-Destruct beside Damp. The first time it can still walk into it, as a person would. Its own Pokemon's ability it always knows: no Rest under Insomnia. With Gleaming AI at IMPROVED or SHARP the layer steps aside and that mod reads abilities itself.
 
 ## Removing the mod
 
@@ -127,6 +132,6 @@ The slot is one field on the Pokemon that nothing else reads. The save is Crysta
 
 ## For other mods
 
-`mod.find("gleaming_abilities").exports`: `on()`, `of(mon)` (the ability's id and slot), `list(species)` (the three slots), `name(id)`, `text(id)`, `works(id)` (whether its rule is coded yet), `setSlot(mon, slot)`, `active(battle, mon)` (its ability in this battle, after Transform, Imposter, Mold Breaker and Neutralizing Gas; nil with ABILITIES OFF), `weather(battle)` (the weather as abilities see it: none under Cloud Nine), `indirectOk(battle, mon)` (false for a Magic Guard Pokemon), `onShown(fn)` (fn(battle, mon, id) as an ability's line is queued, for a HUD that draws it its own way), `flags(move)` and `hasFlag(move, mark)` (a move's marks), `addFlags(moveId, marks)` (marks for a mod's own moves).
+`mod.find("gleaming_abilities").exports`: `on()`, `of(mon)` (the ability's id and slot), `list(species)` (the three slots), `name(id)`, `text(id)`, `works(id)` (whether its rule is coded yet), `setSlot(mon, slot)`, `active(battle, mon)` (its ability in this battle, after Transform, Imposter, Mold Breaker and Neutralizing Gas; nil with ABILITIES OFF), `weather(battle)` (the weather as abilities see it: none under Cloud Nine), `indirectOk(battle, mon)` (false for a Magic Guard Pokemon), `useless(battle, attacker, defender, moveId)` (the ability that makes a move useless, whoever holds it, or nil; the attacker's Mold Breaker counts), `seen(battle, mon[, id])` (whether that Pokemon's ability line was shown in this battle), `onShown(fn)` (fn(battle, mon, id) as an ability's line is queued, for a HUD that draws it its own way), `flags(move)` and `hasFlag(move, mark)` (a move's marks), `addFlags(moveId, marks)` (marks for a mod's own moves).
 
 The marks are contact, sound, punch, bite, pulse, powder and ball, as the later games give them, for Crystal's 251 moves and Gleaming Moveset's 94. A mod that adds other moves gives them their marks with `addFlags`.
