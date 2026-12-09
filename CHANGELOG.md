@@ -6,6 +6,7 @@ What the player notices, per release. All the mods in this repository share one 
 
 The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty, Gleaming Exp, Gleaming Shiny, Gleaming Comforts, Gleaming UI, Gleaming Battle, Gleaming Menus, Gleaming Pokegear, Gleaming Party, Gleaming Dex, Gleaming Abilities, Gleaming DexNav, Gleaming Box and Gleaming Clock.
 
+- Gleaming Daily: a new mod for things that change every day, decided by the day and your trainer ID, so a reload never changes them. Its OPTIONS page has an ON/OFF row for each event (OUTBREAK, DAILY WEATHER, ALPHA, WANDERER, CHALLENGER, MISSIONS, MARKET, DAILY GIFT), all ON. The day is Gleaming Clock's when that mod is installed, otherwise your computer's date. The events themselves come in the next pull requests.
 - Gleaming Split: damage follows each move's own category. Which Attack and Defense a move uses, its stat stages, burn, Reflect and Light Screen, Thick Club and Light Ball now go by the move (Crunch uses Attack, Shadow Ball Special Attack). The SPLIT option (on by default) turns it off without a restart.
 - Gleaming Split: Counter answers physical moves and Mirror Coat special moves by the move's category: Counter now returns a Crunch, Mirror Coat a Shadow Ball.
 - Gleaming Split: trainers judge your moves by category too: a player who attacks with Dark moves is seen as physical, so the AI reaches for Counter rather than Mirror Coat. Crystal's AI is otherwise unchanged.
