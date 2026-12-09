@@ -8,6 +8,11 @@
 -- takes and leaves), shows ELM's line and one where the player speaks on
 -- some pages only, talks to Youngster Mikey on Route 30 (his class and name
 -- on the tab) and asks the nurse YES/NO (the highlight on YES, then NO).
+-- With gleaming_debug installed beside it, the debug menu's UI tab: its
+-- rows, and its YES/NO row opening a real question over the menu.
+--
+--   CRYSTAL_ROM=... DRIVER_MODS="gleaming_debug gleaming_ui" tools/driver.sh ...
+--
 -- Shots in SHOT_DIR: speaker-<n>-<screen>.png.
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
@@ -105,7 +110,7 @@ return function(game)
   -- ELM's line, a real ROM text.
   local elm = texts["1e:53c8"]
   if ok(type(elm) == "string" and elm:find("^ELM: "), "ELM's line is in the ROM's texts") then
-    local box = TextBox.new(game, elm, function() game.stack:pop() end)
+    local box = TextBox.new(game, elm)
     game.stack:push(box)
     U.wait(90)
     ok(box.gleamingSpeaker == "ELM", "the box carries ELM (%s)", tostring(box.gleamingSpeaker))
@@ -117,7 +122,7 @@ return function(game)
   -- The player on pages 1, 3 and 4 only: page 2 has no tab.
   local doll = texts["62:7064"]
   if ok(type(doll) == "string" and doll:find("^{PLAYER}: "), "the POKé DOLL text is in the ROM's texts") then
-    local box = TextBox.new(game, doll, function() game.stack:pop() end)
+    local box = TextBox.new(game, doll)
     game.stack:push(box)
     U.wait(90)
     local name = Speaker.current(box)
@@ -207,6 +212,72 @@ return function(game)
     U.tap(game, "up")
     U.wait(10)
     closeAll()
+  end
+
+  -- The debug menu's UI tab.
+  local debug = loader.exports.gleaming_debug
+  if debug and debug.Debug then
+    local function top() return game.stack:top() end
+    local function tapWait(b, f) U.tap(game, b) U.wait(f or 6) end
+    debug.Debug.open(game)
+    U.wait(20)
+    local function goTo(label)
+      local page = top()
+      local want
+      for i, r in ipairs(page.rows or {}) do if r.label == label then want = i end end
+      if not want then return false end
+      for _ = 1, 300 do
+        if page.index == want then return true end
+        tapWait(page.index < want and "down" or "up", 2)
+      end
+      return page.index == want
+    end
+    if ok(top() and top().screenId == "GleamingDebugList", "the debug menu is open") then
+      goTo("Mods")
+      tapWait("a", 10)
+      local page = top()
+      for _ = 1, 20 do
+        if page.tabs and page.tabs[page.tab] == "UI" then break end
+        tapWait("select")
+      end
+      local values = {}
+      for _, r in ipairs(page.rows or {}) do values[r.label] = r.value end
+      ok(page.tabs and page.tabs[page.tab] == "UI", "the UI tab")
+      ok(tonumber(values["Names found"]) and tonumber(values["Names found"]) >= 250,
+        "Names found: %s", tostring(values["Names found"]))
+      ok(values.Kit == "KIT 1", "Kit: %s", tostring(values.Kit))
+      shot("debug-tab")
+      goTo("Trainer")
+      tapWait("a", 60)
+      local box = top()
+      ok(box and box.isTextBox and box.gleamingSpeaker == "PKMN TRAINER RED", "Trainer: the longest tab (%s)",
+        tostring(box and box.gleamingSpeaker))
+      shot("debug-trainer")
+      for _ = 1, 20 do
+        if top() == page then break end
+        tapWait("a", 10)
+      end
+      goTo("YES/NO")
+      tapWait("a", 10)
+      local asked
+      for _ = 1, 40 do
+        U.wait(10)
+        local t = top()
+        if t and t.labels and t.index then asked = t break end
+        U.tap(game, "a")
+      end
+      ok(asked ~= nil, "YES/NO opens a question over the menu")
+      U.wait(30)
+      shot("debug-yesno")
+      tapWait("a", 30)
+      ok(top() == page, "and answering goes back to the tab")
+      for _ = 1, 20 do
+        if top() == game.overworld then break end
+        tapWait("b", 8)
+      end
+    end
+  else
+    print("[speaker] note: gleaming_debug not installed, the debug tab is not checked")
   end
 
   finish()

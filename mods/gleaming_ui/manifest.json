@@ -14,5 +14,5 @@
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "Gleaming Crystal's look for Pokemon Crystal, the base: every box as a white card with rounded corners (FRAME GLEAMING, or CRYSTAL for the old frame), and the pieces the other Gleaming UI mods draw with. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Gleaming Crystal's look for Pokemon Crystal, the base: every box as a white card with rounded corners (FRAME GLEAMING, or CRYSTAL for the old frame), and the speaker's name on a tab over the dialogue box, a highlighted YES/NO, and the pieces the other Gleaming UI mods draw with. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }
