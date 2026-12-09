@@ -11,11 +11,12 @@ K.Palette = {
     picked = { 255, 232, 160 }, moving = { 88, 160, 248 }, bar = { 32, 36, 56 }, gold = { 255, 200, 64 },
     green = { 48, 184, 72 }, blue = { 64, 144, 248 },
     barRule = c(72), barNote = c(176), exp = { 64, 144, 248 },
-    male = { 64, 136, 232 }, female = { 232, 88, 112 },
+    male = { 64, 136, 232 }, female = { 232, 88, 112 }, red = { 224, 72, 56 }, outline = { 32, 36, 56 },
   },
 }
 
 K.Palette.tint = function(col) return col end
+K.Palette.type = function() return c(150) end
 
 K.SmallFont = { width = function(text) return #tostring(text) * 4 end }
 

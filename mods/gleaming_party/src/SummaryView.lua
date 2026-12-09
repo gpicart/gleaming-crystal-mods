@@ -1,4 +1,4 @@
--- The summary as a draw list (docs/dev/ui-plan.md, gleaming_party PR 2),
+-- The summary as a draw list (docs/dev/ui-plan.md, gleaming_party PRs 2 and 3),
 -- in gleaming_ui's format:
 --
 --   the bar    20 px, dark: three tabs (Info pink, Stats blue, Moves
@@ -12,6 +12,12 @@
 --              with their DVs and stat experience (or Gleaming EVs' EVs and
 --              their total); under a rule the held item and its
 --              description
+--   Moves      four rows of 20 px: the type's stripe, the name in the
+--              game's font, the PP; under it the type, the category's
+--              mark (with gleaming_split), power and accuracy; a footer
+--              with the picked move's description and the held item.  A
+--              (or SELECT) puts a cursor on the rows, A there picks a move
+--              up and A again swaps, as Crystal's move screen
 --   the egg    no tabs: the Egg's picture, "Egg", the hatch line
 --
 -- The picture is a { call = "pic" } entry the screen draws.  Ported from
@@ -43,6 +49,7 @@ SummaryView.LABELS = {
   pokerus = "PKRS", egg = "Egg", unknown = "?????",
   met = "Met in the %s", metAt = " at Lv%d", hatched = "Hatched in the %s", hatchedNoTime = "Hatched from an Egg",
   metNoTime = "Met at Lv%d", trade = "Came by trade",
+  pp = "PP", pow = "Pow", acc = "Acc", none = "--", pick = "A Choose", swap = "A Swap", where = "Swap with?",
 }
 local TEXT = SummaryView.LABELS
 
@@ -236,12 +243,93 @@ function SummaryView.egg(kit, out, view)
   end
 end
 
+-- ------------------------------------------------------------ Moves
+
+SummaryView.MOVE_Y, SummaryView.MOVE_H, SummaryView.FOOT_Y = 21, 20, 101
+
+-- "Pow 60  Acc 100"; "--" for no power (under 2) or a move that never misses.
+function SummaryView.powAcc(move)
+  local power = tonumber(move.power) or 0
+  local pow = power < 2 and TEXT.none or tostring(math.floor(power))
+  local acc = move.accuracy == nil and TEXT.none or tostring(math.floor(tonumber(move.accuracy) or 0))
+  return ("%s %s  %s %s"):format(TEXT.pow, pow, TEXT.acc, acc)
+end
+
+-- Darker, for a type's name on the highlight.
+local function darker(c)
+  return { math.floor(c[1] * 2 / 3), math.floor(c[2] * 2 / 3), math.floor(c[3] * 2 / 3) }
+end
+
+-- One move's row, the n-th from MOVE_Y: `picked` under the cursor, `held`
+-- picked up for a swap.
+function SummaryView.moveRow(kit, out, move, n, picked, held)
+  local C, SmallFont = kit.Palette.COL, kit.SmallFont
+  local y = SummaryView.MOVE_Y + (n - 1) * SummaryView.MOVE_H
+  local paper = picked and C.picked or C.paper
+  if picked then
+    out[#out + 1] = { rect = paper, x = 0, y = y, w = SummaryView.W, h = SummaryView.MOVE_H, row = n }
+  elseif n > 1 then
+    out[#out + 1] = { rect = C.rule, x = 8, y = y, w = 144, h = 1 }
+  end
+  if held then
+    out[#out + 1] = { outline = C.moving, x = 0, y = y, w = SummaryView.W, h = SummaryView.MOVE_H, held = n }
+  end
+  if not move then
+    out[#out + 1] = { call = "text", text = "-", x = 8, y = y + 2, paper = paper, ink = C.grey }
+    return
+  end
+  local colour = kit.Palette.type(move.type)
+  out[#out + 1] = { rect = colour, x = 0, y = y + 1, w = 4, h = SummaryView.MOVE_H - 1, stripe = n }
+  out[#out + 1] = { call = "text", text = move.name or "?", x = 8, y = y + 2, paper = paper, ink = C.ink }
+  local pp = ("%s %d/%d"):format(TEXT.pp, move.pp or 0, move.maxPp or 0)
+  right(kit, out, pp, SummaryView.RIGHT, y + 3, (move.pp or 0) <= 0 and C.red or C.ink)
+  local sub = C.grey
+  local tname = kit.Draw.typeName(move.type or "NORMAL")
+  out[#out + 1] = { small = tname, x = 8, y = y + 11, colour = picked and darker(colour) or colour }
+  if move.mark then
+    out[#out + 1] = { glyph = move.mark.rows, inks = move.mark.inks, x = 8 + SmallFont.width(tname) + 4, y = y + 11,
+      category = move.category }
+  end
+  right(kit, out, SummaryView.powAcc(move), SummaryView.RIGHT, y + 11, sub)
+end
+
+function SummaryView.moves(kit, out, view)
+  local C, Draw = kit.Palette.COL, kit.Draw
+  local moves = view.moves or {}
+  for n = 1, 4 do
+    SummaryView.moveRow(kit, out, moves[n] or nil, n, view.cursor == n, view.swap == n and view.swap ~= view.cursor)
+  end
+  local fy = SummaryView.FOOT_Y
+  out[#out + 1] = { rect = C.panel, x = 0, y = fy, w = SummaryView.W, h = SummaryView.H - fy }
+  out[#out + 1] = { rect = C.grey, x = 0, y = fy, w = SummaryView.W, h = 1 }
+  local move = moves[view.cursor or 1]
+  if view.swap and view.cursor == view.swap then
+    out[#out + 1] = { small = TEXT.where, x = 6, y = fy + 6, colour = C.ink }
+  elseif move and move.desc ~= "" then
+    for j, line in ipairs(SummaryView.lines(kit, move.desc, 148, 2)) do
+      out[#out + 1] = { small = line, x = 6, y = fy + 6 + (j - 1) * 9, colour = C.ink }
+    end
+  end
+  out[#out + 1] = { rect = C.rule, x = 4, y = 127, w = 152, h = 1 }
+  local hint = view.picking and TEXT.swap or TEXT.pick
+  local hintW = kit.SmallFont.width(hint)
+  if view.itemName then
+    out[#out + 1] = { glyph = PartyView.POUCH, x = 6, y = 131, colour = C.ink }
+    out[#out + 1] = { small = Draw.fit(view.itemName, SummaryView.RIGHT - hintW - 20), x = 13, y = 131, colour = C.ink }
+  else
+    out[#out + 1] = { small = TEXT.noItem, x = 6, y = 131, colour = C.grey }
+  end
+  right(kit, out, hint, SummaryView.RIGHT, 131, C.outline)
+end
+
 -- The whole screen.  `view` = Summary.view's.
 function SummaryView.layout(kit, view)
   local out = { { rect = kit.Palette.COL.paper, x = 0, y = 0, w = SummaryView.W, h = SummaryView.H } }
   SummaryView.bar(kit, out, view)
   if view.egg then
     SummaryView.egg(kit, out, view)
+  elseif view.picking or view.page == 2 then
+    SummaryView.moves(kit, out, view)
   elseif view.page == 3 then
     SummaryView.stats(kit, out, view)
   else
