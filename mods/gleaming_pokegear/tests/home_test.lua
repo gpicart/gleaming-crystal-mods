@@ -260,4 +260,23 @@ do
   Gear.failed = nil
 end
 
+-- ---------------------------------------------------------- another app
+
+do
+  local before = #Apps.ORDER
+  T.check(not Gear.addApp({ id = "x" }), "an app without update and draw is refused")
+  local def = { id = "agenda", name = "Agenda", colour = { 232, 128, 32 }, rows = {},
+    update = function() end, draw = function() end }
+  T.check(Gear.addApp(def), "another mod's app is added")
+  T.check(not Gear.addApp(def), "but only once")
+  T.check(not Gear.addApp({ id = "radio", update = def.update, draw = def.draw }), "a taken id is refused")
+  T.eq(#Apps.ORDER, before + 1, "one more app in the order")
+  T.eq(Home.DOCK[#Home.DOCK], "agenda", "its button last on the dock")
+  T.eq(#Home.DOCK_X, #Home.DOCK, "a place for each button")
+  local n = #Home.DOCK
+  local first, last = Home.DOCK_X[1], Home.DOCK_X[n] + Home.DOCK_SIZE
+  T.check(math.abs(first - (160 - last)) <= 1, "the dock centred (" .. first .. ", " .. (160 - last) .. ")")
+  for i = 2, n do T.eq(Home.DOCK_X[i] - Home.DOCK_X[i - 1], 30, "the same gap") end
+end
+
 T.finish("gleaming_pokegear home")

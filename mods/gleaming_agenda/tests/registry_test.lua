@@ -104,7 +104,7 @@ T.eq(marks[1].map .. " " .. marks[1].icon .. " " .. marks[1].id, "ROUTE_35 outbr
 reg:add({ id = "n.a", kind = "news", lines = function() return "Yanma on Route 35!" end })
 reg:add({ id = "n.b", kind = "news", lines = function() return { "Rain on Route 32.", "" } end })
 T.eq(table.concat(reg:news({}), "|"), "Yanma on Route 35!|Rain on Route 32.", "the news, one line or many")
-reg:add({ id = "k.open", kind = "call", when = function(c) return c.badges >= 2 end, lines = { "Hi, it's Mom." } })
+reg:add({ id = "k.open", kind = "call", when = function(c) return c.badges >= 2 end, lines = { "Hi, it's me." } })
 reg:add({ id = "k.later", kind = "call", when = function(c) return c.badges >= 8 end,
   lines = function() return { "Eight!" } end })
 T.eq(#reg:calls({ badges = 1 }), 0, "no call before its time")
