@@ -163,6 +163,9 @@ do
   local cave = byWay(Rows.forMap({ mapId = "UNION_CAVE_1F", map = maps.UNION_CAVE_1F, encounters = enc,
     daytime = "MORN" }))
   T.eq(cave.land.cave, true, "a cave's floor says so")
+  T.eq(cave.land.land, "cave", "its land: cave")
+  T.eq(Rows.landKind({ environment = "CAVE", tileset = "TILESET_FOREST" }), "grass", "Ilex Forest (CAVE) is grass")
+  T.eq(Rows.landKind({ environment = "DUNGEON" }), "floor", "a tower's floor")
   T.eq(row(cave.land, "ONIX").min .. "-" .. row(cave.land, "ONIX").max, "6-8", "Onix 6 to 8")
 end
 do
@@ -238,6 +241,8 @@ do
     path = "mods/gleaming_dexnav",
     exports = {},
     events = { on = function(_, name, fn) handlers[name] = fn end },
+    hooks = { wrap = function() end },
+    log = { warn = function() end },
     find = function() return nil end,
     world = {
       effectiveEncounters = function(_, mapId, terrain, opts)

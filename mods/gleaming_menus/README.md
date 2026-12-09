@@ -16,7 +16,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - **SELECT** picks the icon under the cursor up (blue frame, "Move" at the bottom left); the arrows carry it, the others shift; SELECT or A puts it down, B puts everything back. The order is kept in your save for every START; a row that appears later lands at the end;
   - in the Bug Contest the phone shows what you caught and your balls over the icons, as Crystal's menu does;
   - QUIT asks YES/NO first, as Crystal's QUIT does.
-- A row another mod adds to START gets a grey icon with its first letter, or its own drawing if that mod gives one (an `icon` field on the row: the name of one of this mod's drawings, or sixteen strings of sixteen characters, `#` for white).
+- A row another mod adds to START gets a grey icon with its first letter, or its own drawing if that mod gives one (an `icon` field on the row: the name of one of this mod's drawings, or sixteen strings of sixteen characters, `#` for white). A `mixedLabel` field gives the title the phone shows over the grid ("DexNav"); without one, the label in mixed case.
 - With LIST, START is Crystal's own menu, in Crystal's order.
 - **BAG** GLEAMING (the default) or CRYSTAL, on the same page. It changes at once, even with the bag open.
 - With GLEAMING the bag is a list of cards:
