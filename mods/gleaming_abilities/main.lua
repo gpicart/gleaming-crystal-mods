@@ -16,7 +16,9 @@
 --
 -- Pull request 2 adds the battle's line (src/Announce.lua), the summary's
 -- ABILITY page (src/SummaryPage.lua) and the first rules
--- (src/FirstRules.lua); the rest come in waves.
+-- (src/FirstRules.lua); the rest come in waves.  Wave 3 (pull request 6):
+-- src/EntryRules.lua, src/ContactRules.lua, src/TurnEndRules.lua and the
+-- hidden ability's chance (src/Hidden.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Abilities = require(src .. "Abilities")
@@ -28,11 +30,22 @@ return function(mod)
   local FirstRules = require(src .. "FirstRules")
   local SummaryPage = require(src .. "SummaryPage")
   local Flags = require(src .. "Flags")
+  local Wave3 = require(src .. "Wave3")
+  local EntryRules = require(src .. "EntryRules")
+  local ContactRules = require(src .. "ContactRules")
+  local TurnEndRules = require(src .. "TurnEndRules")
+  local Hidden = require(src .. "Hidden")
   local Mon = require("src.battle.gen2.Mon")
 
   mod.options:define({
     { key = "abilities", type = "toggle", label = "ABILITIES", default = true },
   })
+
+  -- The hidden ability's chance, ahead of the slot's DV fallback and of
+  -- every rule that reads a wild Pokemon's ability (pull request 6).
+  local okWorld, World = pcall(require, "src.world.gen2.World")
+  Hidden.install(mod.events, Patch, Slot, Species, okWorld and World or nil,
+    require("src.core.gen2.Gift"), FirstRules.isBattle)
 
   Saves.install(Patch, Slot, require("src.core.gen2.Breeding"), require("src.core.gen2.Gift"))
   Saves.listen(mod.events, Slot, Mon)
@@ -101,6 +114,32 @@ return function(mod)
   Announce.register(mod.content.rom_text)
   for _, id in ipairs(FirstRules.WORKS) do Abilities.WORKS[id] = true end
   FirstRules.install(mod.events, mod.hooks, exports.on, exports.active, Announce, Abilities.name)
+
+  -- Wave 3 (pull request 6): entering and leaving, contact and hits, the
+  -- turn's end and the weather abilities.
+  Wave3.register(mod.content.rom_text)
+  local Battle = require("src.battle.gen2.Battle")
+  local wave3 = {
+    abilityOf = exports.active,
+    nameOf = Abilities.name,
+    say = function(b, m, id) Announce.say(b, m, id, Abilities.name(id)) end,
+    entryFirst = function(b, m) FirstRules.entry(b, m, exports.active, Announce, Abilities.name) end,
+    hasFlag = Flags.has,
+    Effects = require("src.battle.gen2.Effects"),
+    Damage = require("src.battle.gen2.Damage"),
+  }
+  local Damage = wave3.Damage
+  local function isSpecial(b, kind)
+    local types = b.data and b.data.type_chart and b.data.type_chart.types
+    local ok, physical = pcall(Damage.isPhysical, kind, types)
+    return ok and not physical
+  end
+  for _, list in ipairs({ EntryRules.WORKS, ContactRules.WORKS, TurnEndRules.WORKS }) do
+    for _, id in ipairs(list) do Abilities.WORKS[id] = true end
+  end
+  EntryRules.install(mod.events, exports.on, FirstRules.isBattle, wave3)
+  ContactRules.install(mod.events, exports.on, FirstRules.isBattle, wave3)
+  TurnEndRules.install(Patch, Battle, mod.events, mod.hooks, exports.on, FirstRules.isBattle, wave3, isSpecial)
 
   -- The summary's ABILITY page, on Crystal's screen.
   SummaryPage.install(Patch, require("src.ui.gen2.SummaryMenu"), require("src.ui.gen2.Chrome"),
