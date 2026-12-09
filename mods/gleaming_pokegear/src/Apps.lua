@@ -22,7 +22,7 @@
 local Apps = {}
 
 Apps.ORDER = { "map", "phone", "radio" }
-Apps.NAMES = { clock = "POKéGEAR", map = "Map", phone = "Phone", radio = "Radio" }
+Apps.NAMES = { clock = "Pokégear", map = "Map", phone = "Phone", radio = "Radio" }
 
 Apps.APPS = {
   map = { colour = { 48, 152, 64 }, rows = {

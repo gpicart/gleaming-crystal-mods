@@ -150,6 +150,10 @@ local function engine()
   end
   function Pokegear:stopRadio() self.stopped = (self.stopped or 0) + 1 end
   function Pokegear.clockParts() return 14, 5, 4 end
+  function Pokegear.phoneSelection() return 0 end
+  function Pokegear.updatePhone() end
+  function Pokegear.updatePhoneSubmenu() end
+  function Pokegear.drawPhone() end
   local e = {
     Pokegear = Pokegear,
     Chrome = { printThrough = function() end },

@@ -15,6 +15,7 @@
 --   drawClock      the home (src/Home.lua) and its bar
 --   drawStrip      the bar of the card (src/Apps.lua) over Crystal's icons
 --   drawModeArrow  nothing: the bar says where the player is
+--   the phone      src/Phone.lua: its list, box, menu and a number's card
 --
 -- With POKEGEAR CRYSTAL every patch hands over to the engine, read each
 -- frame.  The Fly map and the wall's town map are the same screen and are
@@ -23,12 +24,14 @@
 local base = tostring(...):gsub("Gear$", "")
 local Home = require(base .. "Home")
 local Apps = require(base .. "Apps")
+local Phone = require(base .. "Phone")
 
 local Gear = {}
 
 Gear.TAG = "gleaming_pokegear"
 -- What the driver reads.
 Gear.drawn = { home = 0, bar = 0 }
+Gear.Phone = Phone
 Gear.failed = nil
 
 -- The owned apps of a gear: { map = true, ... } from its cards.
@@ -84,6 +87,44 @@ function Gear.install(Patch, engine, kit, on, log)
   end
   Gear.goHome = goHome
 
+  -- The home's buttons: the dock's cursor, A opens, B/START/SELECT close.
+  local function homeButtons(self, input)
+    -- Back home from an app by the engine's own paging (left on the map):
+    -- the cursor on that app.
+    if self.gleamingLast then
+      self.gleamingDock, self.gleamingLast = self.gleamingLast, nil
+    end
+    self.iconTimer = ((self.iconTimer or 0) + 1) % 32
+    if input:wasPressed("b") or input:wasPressed("start") or input:wasPressed("select") then
+      if self.onClose then self.onClose() end
+      return
+    end
+    local cursor, owned = Gear.cursor(self)
+    local delta = (input:wasPressed("left") and -1) or (input:wasPressed("right") and 1) or 0
+    if delta ~= 0 then
+      self.gleamingDock = Home.move(owned, cursor, delta)
+    elseif input:wasPressed("a") and cursor then
+      self:switchCard(cursor)
+    end
+  end
+
+  -- An app's B, answered here or nil: on a number's card it goes back to
+  -- the list (the engine's phone would close the gear); elsewhere home,
+  -- unless the phone is in a call or its menu (they take their own B).
+  -- The question comes first, since asking about B eats the press.
+  local function appBack(self, id, input)
+    local phone = id == "phone"
+    if phone and (self.call or self.phoneSubmenu) then return nil end
+    if not input:wasPressed("b") then return nil end
+    if phone and self.gleamingInfo then
+      self.gleamingInfo = nil
+      return true
+    end
+    goHome(self)
+    self.gleamingLast = nil
+    return true
+  end
+
   Patch.wrap(Pokegear, "update", Gear.TAG, function(update, self, dt, ...)
     if not active(self) then return update(self, dt, ...) end
     local input = self.game and self.game.input
@@ -92,35 +133,8 @@ function Gear.install(Patch, engine, kit, on, log)
     local id = card and card.id
     if id ~= "clock" and id then self.gleamingLast = id end
     if not input then return update(self, dt, ...) end
-    if id == "clock" then
-      -- Back home from an app by the engine's own paging (left on the
-      -- map): the cursor on that app.
-      if self.gleamingLast then
-        self.gleamingDock, self.gleamingLast = self.gleamingLast, nil
-      end
-      self.iconTimer = ((self.iconTimer or 0) + 1) % 32
-      if input:wasPressed("b") or input:wasPressed("start") or input:wasPressed("select") then
-        if self.onClose then self.onClose() end
-        return
-      end
-      local cursor, owned = Gear.cursor(self)
-      local delta = (input:wasPressed("left") and -1) or (input:wasPressed("right") and 1) or 0
-      if delta ~= 0 then
-        self.gleamingDock = Home.move(owned, cursor, delta)
-      elseif input:wasPressed("a") and cursor then
-        self:switchCard(cursor)
-      end
-      return
-    end
-    -- An app: B goes home, unless the phone is in a call or its menu (they
-    -- take their own B).  The question comes first, since asking about B
-    -- eats the press.
-    local busy = id == "phone" and (self.call ~= nil or self.phoneSubmenu ~= nil)
-    if not busy and input:wasPressed("b") then
-      goHome(self)
-      self.gleamingLast = nil
-      return
-    end
+    if id == "clock" then return homeButtons(self, input) end
+    if appBack(self, id, input) then return end
     return update(self, dt, ...)
   end)
 
@@ -160,6 +174,9 @@ function Gear.install(Patch, engine, kit, on, log)
   Patch.wrap(Pokegear, "drawModeArrow", Gear.TAG, function(drawModeArrow, self, ...)
     if not active(self) then return drawModeArrow(self, ...) end
   end)
+
+  -- The phone card (src/Phone.lua).
+  Phone.install(Patch, engine, kit, active, fail)
   return true
 end
 
