@@ -228,7 +228,8 @@ do
   local egg = mon("WEEZING", 5, ODD)
   egg.isEgg = true
   run.loader.events:emit("breeding.egg_created", { egg = egg })
-  T.eq(egg.abilitySlot, 2, "an Egg gets its slot when the Day-Care makes it")
+  local s = egg.abilitySlot
+  T.check(s == 1 or s == 2 or s == 3, "an Egg gets its slot when the Day-Care makes it (rolled, 1 in 20 hidden)")
   egg.abilitySlot = 3
   save.party = { mon("WEEZING", 30, EVEN), egg }
   local hatched = Breeding.hatch(data, save, 2, nil, {})
