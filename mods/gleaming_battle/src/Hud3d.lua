@@ -84,6 +84,23 @@ function Hud3d.list(kit, state, side, x, y)
   return nil
 end
 
+-- Gleaming Comforts' STAT TAGS for `side` while its card is up, as pills
+-- from (x, y), and their width, or nil (that mod or its option off, no
+-- change).  With `maxW` the pills wrap past that width; `limit` (default
+-- 4) is how many at most.
+function Hud3d.tagList(kit, state, side, comforts, x, y, maxW, limit)
+  if not (comforts and comforts.statTagsOn and comforts.StatTags) then return nil end
+  if not comforts.statTagsOn() then return nil end
+  if state.captureScreen or state.tutorial or not state:statusHUDVisible() then return nil end
+  local shown
+  if side == "enemy" then shown = state.showEnemyHud else shown = state.showPlayerHud end
+  if not shown or state:hudCleared(side) then return nil end
+  local stages = state.battle and state.battle.stages and state.battle.stages[side]
+  local ok, tags = pcall(comforts.StatTags.list, stages, limit or 4)
+  if not ok or type(tags) ~= "table" or #tags == 0 then return nil end
+  return Cards.tags(kit, tags, x, y, maxW)
+end
+
 -- ------------------------------------------------------------ the move box
 
 -- Whether the move box is open on `state`, as the battle draws it (the
@@ -265,6 +282,16 @@ function Hud3d.draw(kit, modDraw, state, e, shot, w, h, capture, others)
   if not ok then error(r, 0) end
   if type(r) == "table" then Hud3d.drawCards(kit, state, e, r, capture, open, others) end
   return r
+end
+
+-- Whether this mod draws `state`'s HP boxes as cards now: BATTLE HUD
+-- GLEAMING, and the 3D cards or the flat screen's in place with no error.
+function Hud3d.drawsHud(state, on)
+  if not (on and on()) then return false end
+  local ok, mode = pcall(function() return state:bgMode() end)
+  if ok and mode == "voxel" then return Hud3d.installed == true and not Hud3d.failed end
+  local Flat = require(here .. "Flat")
+  return Flat.hudInstalled == true and not Flat.hudFailed
 end
 
 -- Whether this mod draws `state`'s move box now: BATTLE HUD GLEAMING, and

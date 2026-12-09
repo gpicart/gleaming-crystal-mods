@@ -126,7 +126,15 @@ return function(game)
   if screen.shownStatus then screen.shownStatus.enemy, screen.shownStatus.player = "poison", "burn" end
   screen.battle.player.hp = math.floor(screen.battle.player.maxHp / 3)
   if screen.shownHp then screen.shownHp.player = screen.battle.player.hp end
+  loader.modOptions.gleaming_comforts = loader.modOptions.gleaming_comforts or {}
+  loader.modOptions.gleaming_comforts.statTags = true
+  if screen.battle.stages then
+    screen.battle.stages.enemy.attack = 2
+    screen.battle.stages.enemy.speed = -1
+    screen.battle.stages.player.defense = 1
+  end
   ok(shoot("status") >= 2, "with a status on each side and the player at a third of its HP")
+  ok(exports.drawsHud(screen) == true, "Gleaming Comforts is told to leave its stat tags off the cards")
 
   U.tap(game, "a")
   for _ = 1, 60 do
@@ -219,7 +227,13 @@ return function(game)
   if ok(flat ~= nil and toMenu(flat), "its menu") then
     U.wait(60)
     ok(flat:bgMode() ~= "voxel", "not staged in 3D (%s)", tostring(flat:bgMode()))
-    ok(shoot("flat") == 0, "no card on the flat screen")
+    if flat.battle.stages then
+      flat.battle.stages.enemy.attack = 1
+      flat.battle.stages.player.defense = 1
+    end
+    local hudBefore = exports.hudDrawn()
+    ok(shoot("flat") == 0, "no 3D card on the flat screen")
+    ok(exports.hudDrawn() > hudBefore, "the flat screen's HP boxes are cards")
     U.tap(game, "a")
     for _ = 1, 60 do
       if flat.phase == "moves" then break end

@@ -40,6 +40,8 @@ Cards.BOTTOM_H = 48
 Cards.CAPTURE_X, Cards.CAPTURE_Y = 8, 12
 -- How far the weather square tucks under the foe's card.
 Cards.WEATHER_TUCK = 3
+-- A stat tag's pill (gleaming_ui's Draw.PILL_H).
+Cards.TAG_H = 11
 
 local STAR = { "...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", "##...##" }
 local BALL = { ".#####.", "#rrrrr#", "#rrrrr#", "#######", "#wwwww#", "#wwwww#", ".#####." }
@@ -64,9 +66,13 @@ end
 local function title(kit, out, m, x, y)
   local C = kit.Palette.COL
   local name = tostring(m.name or "?")
-  out[#out + 1] = { call = "text", text = name, x = x + 5, y = y + 2, ink = C.white }
-  local nx = x + 5 + Cards.measure(name)
   local mark, colour = kit.Draw.gender(m.gender)
+  -- A long name (ten letters and a gender, on the flat screen's narrower
+  -- card) starts nearer the left edge to stay on the bar.
+  local total = Cards.measure(name) + (mark and 8 or 0) + (m.shiny and 9 or 0)
+  local tx = math.max(x + 2, math.min(x + 5, x + Cards.W - 2 - total))
+  out[#out + 1] = { call = "text", text = name, x = tx, y = y + 2, ink = C.white }
+  local nx = tx + Cards.measure(name)
   if mark then
     out[#out + 1] = { call = "text", text = mark, x = nx, y = y + 2, ink = colour, gender = m.gender }
     nx = nx + 8
@@ -148,6 +154,47 @@ function Cards.balls(kit, side, x, y)
   kit.Draw.card(out, x, y, Cards.W, Cards.BALLS_H)
   out[#out + 1] = { call = "balls", side = side, x = x + math.floor((Cards.W - 48) / 2), y = y + 3 }
   return out
+end
+
+-- Runs `fn` with the cards `w` wide (the flat screen's are narrower, to
+-- keep off the Pokemon's pictures) and answers what it answers.
+function Cards.withWidth(w, fn, ...)
+  local was = Cards.W
+  Cards.W = w
+  local ok, a = pcall(fn, ...)
+  Cards.W = was
+  if not ok then error(a, 0) end
+  return a
+end
+
+-- Gleaming Comforts' STAT TAGS as pills in a row from (x, y): `tags` =
+-- { { label = "ATK", stage = 2 } } (its StatTags.list).  "Atk+2" on green
+-- for a rise, "Spd-1" on red for a fall.
+function Cards.tags(kit, tags, x, y, maxW)
+  local out = {}
+  local C = kit.Palette.COL
+  local x0, px, width = x, x, 0
+  for _, tag in ipairs(tags or {}) do
+    local stage = tonumber(tag.stage) or 0
+    if stage ~= 0 then
+      local label = tostring(tag.label or "?")
+      label = label:sub(1, 1) .. label:sub(2):lower() .. (stage > 0 and "+" or "-") .. tostring(math.abs(stage))
+      local pill = {}
+      local w = kit.Draw.pill(pill, label, 0, 0, stage > 0 and C.green or C.red)
+      -- With `maxW` the pills wrap to a new row past that width.
+      if maxW and px > x0 and px - x0 + w > maxW then
+        px, y = x0, y + Cards.TAG_H + 2
+      end
+      for _, d in ipairs(pill) do
+        d.x, d.y = d.x + px, d.y + y
+        out[#out + 1] = d
+      end
+      out[#out].tag = label
+      width = math.max(width, px - x0 + w)
+      px = px + w + 2
+    end
+  end
+  return out, width
 end
 
 -- Where the cards go in the voxel mod's HUD frame, `w` x `h` GB pixels
