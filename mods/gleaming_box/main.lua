@@ -13,6 +13,8 @@
 -- PR 3: the box's menu (A on its name): Change, Rename, Colour.  The colour
 -- of each box is this mod's save data; the names are Crystal's own.
 --
+-- PR 4: the debug menu's Boxes tab (with gleaming_debug installed).
+--
 -- The boxes are the engine's (Crystal's fourteen of twenty, the save's
 -- own) and so are the rules (src/core/gen2/Boxes.lua): removing the mod
 -- leaves every Pokemon where it is.
@@ -79,5 +81,12 @@ return function(mod)
     end)
     installed = true
     log("PC boxes: Gleaming's (the grid, the party strip and the card)")
+    -- The debug menu's Boxes tab, only when gleaming_debug, a development
+    -- tool, is installed.  Asked here, when every mod has run: no manifest
+    -- entry names it, so a player's launcher never lists it.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, exports.open, function() mod.save:set("colours", nil) end)
+    end
   end)
 end
