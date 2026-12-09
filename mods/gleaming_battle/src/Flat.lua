@@ -121,6 +121,48 @@ function Flat.drawInfo(kit, state, ox, _, context)
   Flat.infoDrawn = (Flat.infoDrawn or 0) + 1
 end
 
+-- Whether the menu is up with no message on the flat screen (not a
+-- Contest's): the coloured buttons stand in for Crystal's boxes.
+function Flat.buttonsWanted(state)
+  if state.phase ~= "menu" or state.contest or state.captureScreen or Info.isOpen(state) then return false end
+  if state.message ~= nil and state.message ~= "" then return false end
+  return state:bottomUIVisible() == true and Flat.hudWanted(state)
+end
+
+-- The four buttons across the bottom, 16 px high, under a row for the
+-- chips (SELECT's item at the left, START's at the right) that keeps them
+-- off the player's card.
+Flat.BUTTON_H, Flat.BUTTON_GAP, Flat.CHIPS_Y = 16, 2, 97
+function Flat.drawButtons(kit, state, ox, others, context)
+  local Buttons = require(here .. "Buttons")
+  local w = (20 + ox) * 8
+  local bw = math.floor((w - 8 - Buttons.GAP) / 2)
+  local G = love.graphics
+  G.setColor(1, 1, 1, 1)
+  G.rectangle("fill", 0, 96, w, 48)
+  local Font = require("src.render.Font")
+  local wasBattle = Font.useBattleExtra(true)
+  local ok, err = pcall(function()
+    local labels = Buttons.labels(state:menuLabels(), state.contest)
+    local by = Flat.CHIPS_Y + Info.CHIP_H + 2
+    kit.Draw.list(Buttons.list(kit, labels, state.menuIndex, 4, by, bw, Flat.BUTTON_H, Flat.BUTTON_GAP),
+      context(kit, state))
+    if Info.chipShown(state) then
+      kit.Draw.list(Info.chip(kit, w - 6 - Info.chipWidth(kit), Flat.CHIPS_Y))
+      Flat.chipDrawn = (Flat.chipDrawn or 0) + 1
+    end
+    local o = others and others() or {}
+    local hint = Buttons.quickHint(o.comforts, state.game)
+    if hint then
+      kit.Draw.list((Buttons.quickLine(kit, hint, 6, Flat.CHIPS_Y)))
+      Flat.quickDrawn = (Flat.quickDrawn or 0) + 1
+    end
+  end)
+  Font.useBattleExtra(wasBattle)
+  if not ok then error(err, 0) end
+  Flat.buttonsDrawn = (Flat.buttonsDrawn or 0) + 1
+end
+
 -- The "START Info" chip on the menu box's top edge, at its right.
 function Flat.drawChip(kit, _, ox)
   local w = (20 + ox) * 8
@@ -177,6 +219,14 @@ function Flat.install(kit, on, log, others, context)
       if ok then return end
       Flat.failed = true
       if log then log("INFO panel off for this session: %s", tostring(err)) end
+      return original(self, ox, ...)
+    end
+    if Flat.buttonsWanted(self) then
+      local ok, err = pcall(Flat.drawButtons, kit, self, ox or 0, others, context)
+      love.graphics.setColor(1, 1, 1, 1)
+      if ok then return end
+      Flat.failed = true
+      if log then log("menu buttons off for this session, Crystal's menu instead: %s", tostring(err)) end
       return original(self, ox, ...)
     end
     if not Flat.wants(self) then
