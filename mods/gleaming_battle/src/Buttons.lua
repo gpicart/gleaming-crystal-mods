@@ -52,11 +52,13 @@ local function measure(text)
   return n * 8
 end
 
--- The buttons at (x, y), `index` the picked one (a gold outline).
-function Buttons.list(kit, labels, index, x, y)
+-- The buttons at (x, y), `index` the picked one (a gold outline); `bw`
+-- their size and `gap` the space between (default W, H and GAP: the flat
+-- screen's are wider and lower, across its bottom under the chips).
+function Buttons.list(kit, labels, index, x, y, bw, bh, gap)
   local out = {}
   local C = kit.Palette.COL
-  local bw, bh, gap = Buttons.W, Buttons.H, Buttons.GAP
+  bw, bh, gap = bw or Buttons.W, bh or Buttons.H, gap or Buttons.GAP
   for i = 1, 4 do
     local bx = x + ((i - 1) % 2) * (bw + gap)
     local by = y + math.floor((i - 1) / 2) * (bh + gap)
@@ -69,7 +71,8 @@ function Buttons.list(kit, labels, index, x, y)
     out[#out + 1] = { rect = darker(colour, 0.7), x = bx, y = by, w = bw, h = bh, r = 4 }
     out[#out + 1] = { rect = colour, x = bx, y = by, w = bw, h = bh - 2, r = 4, button = i }
     local label = labels[i] or ""
-    out[#out + 1] = { call = "text", text = label, x = bx + math.floor((bw - measure(label)) / 2), y = by + 5,
+    out[#out + 1] = { call = "text", text = label, x = bx + math.floor((bw - measure(label)) / 2),
+      y = by + math.floor((bh - 2 - 8) / 2),
       paper = colour, ink = C.white, label = label }
   end
   return out
@@ -109,6 +112,29 @@ function Buttons.quickChip(kit, hint, x, y)
   out[#out + 1] = { small = count, x = x + w - 4 - kit.SmallFont.width(count), y = y + 2, colour = C.grey,
     count = hint.count }
   out[#out + 1] = { small = hint.name, x = x + 5, y = y + 12, colour = C.ink, name = hint.name }
+  return out, w
+end
+
+-- The flat screen's chip on one line, `h` 10: the key cap, the name and
+-- the count on a small card.
+Buttons.LINE_H = 10
+function Buttons.lineWidth(kit, hint)
+  local count = "\195\151" .. tostring(hint.count)
+  return kit.SmallFont.width(Buttons.QUICK_KEY) + 6 + kit.SmallFont.width(hint.name) + 4
+    + kit.SmallFont.width(count) + 6
+end
+function Buttons.quickLine(kit, hint, x, y)
+  local out = {}
+  local C = kit.Palette.COL
+  local w = Buttons.lineWidth(kit, hint)
+  local keyW = kit.SmallFont.width(Buttons.QUICK_KEY) + 6
+  local count = "\195\151" .. tostring(hint.count)
+  out[#out + 1] = { rect = C.outline, x = x, y = y, w = w, h = Buttons.LINE_H, r = 4, line = true }
+  out[#out + 1] = { rect = C.paper, x = x + keyW, y = y + 1, w = w - keyW - 1, h = Buttons.LINE_H - 2, r = 3 }
+  out[#out + 1] = { small = Buttons.QUICK_KEY, x = x + 3, y = y + 2, colour = C.white }
+  out[#out + 1] = { small = hint.name, x = x + keyW + 3, y = y + 2, colour = C.ink, name = hint.name }
+  out[#out + 1] = { small = count, x = x + w - 4 - kit.SmallFont.width(count), y = y + 2, colour = C.grey,
+    count = hint.count }
   return out, w
 end
 

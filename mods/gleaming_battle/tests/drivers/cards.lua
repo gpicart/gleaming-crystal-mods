@@ -159,9 +159,16 @@ return function(game)
     scr.battle.enemy.volatile.confuseCount, scr.battle.enemy.volatile.leechSeed = nil, nil
     scr.battle.screens.player.reflect = nil
   end
+  -- Gleaming Comforts' LAST ITEM remembers a POTION, three in the bag.
+  loader.modSave.gleaming_comforts = loader.modSave.gleaming_comforts or {}
+  loader.modSave.gleaming_comforts.lastBattleItem = "POTION"
+  save.inventory = save.inventory or {}
+  save.inventory.POTION = 3
+  local quickBefore = exports.quickDrawn()
   local buttonsBefore = exports.buttonsDrawn()
   U.wait(10)
   ok(exports.buttonsDrawn() > buttonsBefore, "3d: the menu as the coloured buttons")
+  ok(exports.quickDrawn() > quickBefore, "3d: SELECT's item beside them")
   ok(rawget(screen, "bottomUIVisible") == nil, "the screen's own bottom answers as before")
   U.tap(game, "right")
   U.wait(10)
@@ -272,7 +279,9 @@ return function(game)
     infoCheck("flat", flat)
     local flatButtons = exports.buttonsDrawn()
     U.wait(10)
-    ok(exports.buttonsDrawn() == flatButtons, "flat: Crystal's menu, no buttons")
+    ok(exports.buttonsDrawn() > flatButtons, "flat: the menu as the coloured buttons too")
+    ok(exports.quickDrawn() > quickBefore, "flat: SELECT's item over them")
+    shoot("flat-buttons")
     U.tap(game, "a")
     for _ = 1, 60 do
       if flat.phase == "moves" then break end

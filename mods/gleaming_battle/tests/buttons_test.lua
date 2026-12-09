@@ -64,4 +64,19 @@ do
   T.eq(w, Buttons.quickWidth(kit, { name = "Potion", count = 3 }), "its width")
 end
 
+-- The flat screen's: wider and lower, across the bottom under the chips.
+do
+  local list = Buttons.list(kit, { "Fight", "Pok\195\169mon", "Pack", "Run" }, 1, 4, 109, 74, 16, 2)
+  local b = {}
+  for _, d in ipairs(list) do if d.button then b[d.button] = d end end
+  T.eq(b[2].x, 4 + 74 + 2, "74 wide, 2 apart")
+  T.eq(b[4].y + 16, 109 + 16 + 2 + 16, "16 high")
+  T.check(b[4].y + 16 <= 144, "on the 144 px screen")
+  local Flat = require("mods.gleaming_battle.src.Flat")
+  T.check(Flat.CHIPS_Y >= 96, "the chips' row under the player's card (it ends at 94)")
+  local line, w = Buttons.quickLine(kit, { name = "Potion", count = 3 }, 6, 97)
+  T.eq(find(line, function(d) return d.line end).w, w, "SELECT's chip on one line")
+  T.check(find(line, function(d) return d.name == "Potion" end) ~= nil, "with the name")
+end
+
 T.finish("gleaming_battle buttons")
