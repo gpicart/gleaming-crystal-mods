@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The later games' abilities for the original Pokemon Crystal: each of the 251 Pokemon gets the abilities the later games gave it, hidden ones included, and they work in battle.
 
-Every ability works in battle as in the newest games: 130 of the 132. Pickup and Honey Gather only act outside battle and are shown and do nothing. Also here: the summary's ABILITY page, the battle's line, hidden abilities in the wild, two items to change an ability, trainers with mixed abilities and a small layer on Crystal's AI, and abilities on Gleaming Difficulty's bosses. The plan was [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md).
+Every ability works as in the newest games, in battle and, for the ones that have a use there, outside it (below). Also here: the summary's ABILITY page, the battle's line, hidden abilities in the wild, two items to change an ability, trainers with mixed abilities and a small layer on Crystal's AI, and abilities on Gleaming Difficulty's bosses. The plan was [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md).
 
 ## What there is now
 
@@ -112,6 +112,23 @@ Only a foe's drops; a Pokemon's own (Close Combat) pass. Growl, Screech and Inti
 - **Moxie**: knocking a foe out raises its Attack.
 - **Unburden**: its Speed doubles once the item it held is gone.
 - **Plus, Friend Guard, Healer, Telepathy** only matter in double battles, and **Gluttony** only with Berries Crystal does not have: they have nothing to do here and are done as they are.
+
+## Outside battle
+
+As in the later games, the first Pokemon of the party (fainted or not, never an Egg) changes what happens on the way, with ABILITIES ON:
+
+- **Stench, Quick Feet, Infiltrator**: wild Pokemon turn up half as often. **Illuminate, Arena Trap, No Guard**: twice as often.
+- **Intimidate, Keen Eye**: a wild Pokemon five or more levels below it is turned away half the time.
+- **Hustle, Pressure, Vital Spirit**: half the time the wild Pokemon comes at the highest level of the place's list.
+- **Static, Lightning Rod** pull Electric Pokemon, **Magnet Pull** Steel, **Flash Fire** Fire, **Harvest** Grass: half the time the wild Pokemon is one of that type from the place's list, when it has any.
+- **Cute Charm**: two times in three the wild Pokemon is of its other gender (species with both).
+- **Compound Eyes, Super Luck**: a wild Pokemon holds its usual item 60 times in 100 and its rare one 20 (Crystal: about 23 and 2).
+- **Suction Cups, Sticky Hold**: a rod that would not bite gets a second try.
+- **Flame Body, Magma Armor**, anywhere in the party: Eggs hatch in half the steps.
+- **Pickup**: after every battle not lost, each Pokemon with Pickup and no held item has one chance in ten to be holding an item it found, silently, as in the games: Potions and Poke Balls at first, up to Rare Candy, PP Up, Max Elixer and Nuggets late (never a Master Ball or a key item).
+- **Honey Gather** and **Synchronize** do nothing: Crystal has no Honey and no natures.
+
+Sweet Scent and scripted encounters ignore the rate and Intimidate; the Bug-Catching Contest keeps its own list.
 
 ## Which ability a Pokemon has
 

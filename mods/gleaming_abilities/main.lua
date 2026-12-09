@@ -26,7 +26,8 @@
 -- (src/Wave4Core.lua, src/Wave4.lua); pull request 9 the trainers' slot and
 -- a layer on Crystal's trainer AI (src/TrainerAi.lua); pull request 8 the
 -- two items that change an ability (src/Items.lua); pull request 10 the
--- debug menu's rows (src/Debug.lua, with gleaming_debug).
+-- debug menu's rows (src/Debug.lua, with gleaming_debug); pull request 12
+-- the abilities outside battle (src/Field.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Abilities = require(src .. "Abilities")
@@ -270,6 +271,17 @@ return function(mod)
     Items.installRecords(ItemEffects, itemRecords, data)
     Items.stockMarts(data)
   end)
+
+  -- Outside battle (pull request 12): encounters, Pickup, Eggs, rods.
+  local Field = require(src .. "Field")
+  for _, id in ipairs(Field.WORKS) do Abilities.WORKS[id] = true end
+  local runningGame
+  mod.events:on("game.ready", function(payload) runningGame = payload and payload.game end)
+  Field.install({
+    on = exports.on, of = exports.of, hooks = mod.hooks, events = mod.events, Patch = Patch,
+    World = okWorld and World or nil, Mon = Mon, Breeding = require("src.core.gen2.Breeding"),
+    game = function() return runningGame end,
+  })
 
   -- The summary's ABILITY page, on Crystal's screen.
   SummaryPage.install(Patch, require("src.ui.gen2.SummaryMenu"), require("src.ui.gen2.Chrome"),
