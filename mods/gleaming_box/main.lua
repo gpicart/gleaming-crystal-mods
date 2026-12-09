@@ -15,6 +15,9 @@
 --
 -- PR 4: the debug menu's Boxes tab (with gleaming_debug installed).
 --
+-- START BOX (src/Start.lua): a BOX row in START, under POKeGEAR, that
+-- opens the boxes anywhere, as Gleaming Crystal does.  ON by default.
+--
 -- The boxes are the engine's (Crystal's fourteen of twenty, the save's
 -- own) and so are the rules (src/core/gen2/Boxes.lua): removing the mod
 -- leaves every Pokemon where it is.
@@ -22,10 +25,13 @@ return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Screen = require(src .. "Screen")
   local Patch = require(src .. "Patch")
+  local Start = require(src .. "Start")
 
   mod.options:define({
     { key = "boxes", type = "choice", label = "PC BOXES", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+    { key = "start", type = "choice", label = "START BOX", default = "on",
+      choices = { { "ON", "on" }, { "OFF", "off" } } },
   })
   local installed = false
   local function on() return installed and mod.options:get("boxes") ~= "crystal" end
@@ -79,6 +85,14 @@ return function(mod)
       if not (opens and self.game and self.game.stack) then return original(self, ...) end
       exports.open(self.game, { party = opens.party })
     end)
+    -- START's BOX row: this mod's screen, or with CRYSTAL Crystal's own
+    -- Bill's PC menu.
+    local function openAnywhere(game)
+      if on() then return exports.open(game, {}) end
+      require("src.ui.Screens").push(game, "Gen2PcMenu",
+        { save = game.save, bills = true, onClose = function() game.stack:pop() end })
+    end
+    exports.openAnywhere = openAnywhere
     installed = true
     log("PC boxes: Gleaming's (the grid, the party strip and the card)")
     -- The debug menu's Boxes tab, only when gleaming_debug, a development
@@ -88,5 +102,12 @@ return function(mod)
     if debug and debug.exports and debug.exports.addPage then
       require(src .. "Debug").register(debug.exports, exports.open, function() mod.save:set("colours", nil) end)
     end
+  end)
+
+  -- START's BOX row (asked when the game is ready; hooks are taken at load).
+  mod.hooks:wrap("ui.start_menu.items", function(nextFn, g, items)
+    local out = nextFn(g, items)
+    if type(out) ~= "table" or not exports.openAnywhere or mod.options:get("start") == "off" then return out end
+    return Start.add(out, exports.openAnywhere)
   end)
 end
