@@ -187,7 +187,7 @@ do
   local listed = 0
   local StatTagsMod = require("mods.gleaming_comforts.src.StatTags")
   local realList = StatTagsMod.list
-  StatTagsMod.list = function(...) listed = listed + 1; return {} end
+  StatTagsMod.list = function() listed = listed + 1; return {} end
   local menu = { phase = "menu", bottomUIVisible = function() return true end, messageLines = function() return {} end,
     battle = { stages = { player = {} }, matchupsAgainst = function() end },
     activeMon = function() return {} end }
