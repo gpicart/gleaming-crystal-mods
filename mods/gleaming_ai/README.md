@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A trainer AI for the original Pokemon Crystal that plays better, from Gleaming Crystal.
 
-IMPROVED, for every trainer: no turn wasted on a move that cannot work as the battle stands, a knock-out taken when it is there, no healing, switching or sacrifice moves when the battle does not call for them, and after a faint the Pokemon that suits the battle comes in, not just the next one. SHARP weighs every choice by how it changes the battle, also when you set up, switch or heal, and picks the Pokemon it sends in the same way. The AI reads the damage its moves and the moves you have shown would do, what your Pokemon's types suggest it carries, the HP, status and stat changes of both Pokemon, who moves first, the Pokemon each side has left, and what happened earlier in the battle. It never reads the move you chose this turn. What Crystal's AI does, and what each step changes, is measured in [docs/dev/ai-baseline.md](../../docs/dev/ai-baseline.md); the plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md).
+IMPROVED, for every trainer: no turn wasted on a move that cannot work as the battle stands, a knock-out taken when it is there, no healing, switching or sacrifice moves when the battle does not call for them, and after a faint the Pokemon that suits the battle comes in, not just the next one. SHARP weighs every choice by how it changes the battle, also when you set up, switch or heal, and picks the Pokemon it sends in the same way. The AI reads the damage its moves and the moves you have shown would do, what your Pokemon's types suggest it carries, the HP, status and stat changes of both Pokemon, who moves first, the Pokemon each side has left, and what happened earlier in the battle. It never reads the move you chose this turn. With Gleaming Abilities installed it also reads abilities: its own Pokemon's always, yours on SHARP from the start and on IMPROVED once your Pokemon's ability has shown itself in the battle. It counts the moves an ability stops or absorbs, Intimidate as a Pokemon comes in, the weather as Cloud Nine leaves it, and Shadow Tag, Arena Trap and Magnet Pull. What Crystal's AI does, and what each step changes, is measured in [docs/dev/ai-baseline.md](../../docs/dev/ai-baseline.md); the plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md).
 
 ## The option
 
@@ -37,7 +37,7 @@ From gen1recomp's mod manager, or download `gleaming_ai-<version>.zip` from the 
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
-- Gleaming Split, Gleaming Moveset and Gleaming Debug are optional. With Gleaming Split the AI reads each move's own category; Gleaming Moveset's moves are read like Crystal's.
+- Gleaming Split, Gleaming Moveset, Gleaming Abilities and Gleaming Debug are optional. With Gleaming Split the AI reads each move's own category; Gleaming Moveset's moves are read like Crystal's; with Gleaming Abilities (ABILITIES on) it reads abilities, and that mod's own small layer on Crystal's AI steps aside at IMPROVED and SHARP.
 - Changes one engine function no hook reaches (the Pokemon a trainer sends in after a faint), so it asks for the `engine_internals` permission.
 
 ## License

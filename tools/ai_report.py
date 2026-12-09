@@ -198,6 +198,15 @@ def measure(rows, level):
     if sp:
         m["Sucker Punch used / failed"] = "%d / %d" % (len(sp), sum(1 for r in sp if "failed" in r["result"]))
         m["  again after it failed on that Pokemon"] = sum(1 for r in sp if r.get("baited") == "1")
+    # Gleaming Abilities (abilities PR 11): moves the player's ability
+    # stopped or drank, and the enemy's Pokemon sent in with Intimidate.
+    if any(r.get("pAbility") for r in D):
+        stopped = [r for r in M if r.get("stoppedBy")]
+        m["moves the player's ability stopped"] = len(stopped)
+        m["  after the ability was shown"] = sum(1 for r in stopped if r.get("pAbilitySeen") == "1")
+        m["_stopped"] = C.Counter(r["stoppedBy"] for r in stopped)
+        came = [r for r in D if r.get("fresh") == "1"]
+        m["replacements with Intimidate"] = sum(1 for r in came if r.get("eAbility") == "INTIMIDATE")
     facing = [r for r in D if boost(r) >= 1]
     if facing:
         m["decisions facing a boosted player"] = len(facing)
@@ -252,6 +261,11 @@ def main():
         table("status moves (used / in the set on a free choice):",
               lambda x: "%d/%d" % (m["_uses"][x], m["_chances"][x]),
               bm and (lambda x: "%d/%d" % (bm["_uses"][x], bm["_chances"][x])), top(m["_uses"], bm and bm["_uses"]))
+        if "_stopped" in m:
+            empty = C.Counter()
+            table("moves the player's ability stopped, by ability:", lambda x: m["_stopped"][x],
+                  bm and (lambda x: bm.get("_stopped", empty)[x]),
+                  top(m["_stopped"], bm and bm.get("_stopped", empty)))
     return 0
 
 

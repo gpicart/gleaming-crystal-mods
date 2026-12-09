@@ -164,6 +164,12 @@ return function(mod)
   StatusGuard.install(wave2, Patch, Battle, mod.events)
   StageGuard.install(wave2, Patch, Battle)
   Trapping.install(wave2, Patch, Battle, mod.hooks)
+  -- The ability of `holder` that keeps `foe` from switching out or running
+  -- (Shadow Tag, Arena Trap, Magnet Pull), or nil.  Gleaming AI reads it.
+  exports.traps = function(battle, holder, foe)
+    if not exports.on() or not FirstRules.isBattle(battle) then return nil end
+    return Trapping.traps(wave2, battle, holder, foe)
+  end
   local function sweep(p)
     if exports.on() and p and FirstRules.isBattle(p.battle) then StatusGuard.sweepBoth(wave2, p.battle) end
   end

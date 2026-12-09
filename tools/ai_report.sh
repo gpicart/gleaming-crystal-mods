@@ -15,7 +15,9 @@
 # --only         a Lua pattern on the trainer class id
 # --mods         this repository's mods installed for the run (default
 #                gleaming_ai alone, so Crystal's own moves and data)
-# --player       a fixed player team (AUDIT_PLAYER, see tools/ai_audit.lua)
+# --player       a fixed player team (AUDIT_PLAYER, see tools/ai_audit.lua);
+#                "abilities" is a team whose abilities stop moves (put
+#                gleaming_abilities in --mods)
 # --policy       how the player plays (AUDIT_POLICY): attack (default) or
 #                setup (raises Attack, Sp. Atk or Speed first) or human
 #                (switches, heals, puts to sleep, sets up: its own team)
@@ -41,7 +43,7 @@ while [ $# -gt 0 ]; do
     --out) OUT="$2"; shift 2 ;;
     --base) BASE="$2"; shift 2 ;;
     --report-only) OUT="$2"; RUN=0; shift 2 ;;
-    -h|--help) sed -n 2,28p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,30p "$0"; exit 0 ;;
     *) echo "ai_report: unknown option $1" >&2; exit 2 ;;
   esac
 done
