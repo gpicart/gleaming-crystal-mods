@@ -17,7 +17,8 @@ do
   local page
   local view = "cards"
   Debug.register({ addPage = function(p) page = p return p end },
-    { bagView = function() return view end, toggleBagView = function() view = view == "grid" and "cards" or "grid" end })
+    { bagView = function() return view end,
+      toggleBagView = function() view = view == "grid" and "cards" or "grid" end })
   T.eq(page.id .. "/" .. page.title, "gleaming_menus/Menus", "the Menus tab")
   local rows = page.rows({})
   local labels = {}
