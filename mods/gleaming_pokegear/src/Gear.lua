@@ -16,6 +16,8 @@
 --   drawStrip      the bar of the card (src/Apps.lua) over Crystal's icons
 --   drawModeArrow  nothing: the bar says where the player is
 --   the phone      src/Phone.lua: its list, box, menu and a number's card
+--   the map        src/Map.lua: the free cursor and the map's drawing
+--   the radio      src/Radio.lua: the dial, station to station
 --
 -- With POKEGEAR CRYSTAL every patch hands over to the engine, read each
 -- frame.  The Fly map and the wall's town map are the same screen and are
@@ -26,6 +28,7 @@ local Home = require(base .. "Home")
 local Apps = require(base .. "Apps")
 local Phone = require(base .. "Phone")
 local Map = require(base .. "Map")
+local Radio = require(base .. "Radio")
 
 local Gear = {}
 
@@ -34,6 +37,7 @@ Gear.TAG = "gleaming_pokegear"
 Gear.drawn = { home = 0, bar = 0 }
 Gear.Phone = Phone
 Gear.Map = Map
+Gear.Radio = Radio
 Gear.failed = nil
 
 -- The owned apps of a gear: { map = true, ... } from its cards.
@@ -126,6 +130,10 @@ function Gear.install(Patch, engine, kit, on, log, artOn)
     self.gleamingLast = nil
     return true
   end
+
+  -- The radio card (src/Radio.lua): its update wrap goes in first, so the
+  -- home's and B's (below) run before it.
+  Radio.install(Patch, engine, kit, active, fail, ctx)
 
   Patch.wrap(Pokegear, "update", Gear.TAG, function(update, self, dt, ...)
     if not active(self) then return update(self, dt, ...) end
