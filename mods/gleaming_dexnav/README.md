@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's DexNav for the original Pokemon Crystal: what lives where you stand, by way of meeting it. Needs Gleaming UI.
 
-The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dexnav, 5 pull requests). In progress: the data (pull request 1) and the area screen with its START row (pull request 2) are in; the species card, the call and the chain come next.
+The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dexnav, 5 pull requests). In progress: the data (pull request 1), the area screen with its START row (pull request 2) and the species card (pull request 3) are in; the call and the chain come next.
 
 ## The screen
 
@@ -12,8 +12,15 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
 - The screen shows the place you stand on, in a dark bar with the time of day (a yellow pill when it is now, grey for another time; only where the time matters), how many of the area's species you have caught ("3/9") and a Poke Ball.
 - One line per way of meeting Pokemon, each with its tile: grass, a cave's mouth, floorboards, water, the Old, Good and Super Rods (brown, blue, red), a Headbutt tree, a Rock Smash rock. On the line, each species' icon (Crystal's party icon); a grey shape for one you have never seen; a small Poke Ball on the corner of one you have caught. A way with more than seven species goes on to a second line, and more than four lines scroll.
 - Below, the picked species: its name in the game's font ("?????" when never seen), its levels, its share as a bar and a percent, and whether you caught it, saw it or not, with the way ("Caught. Grass, day").
-- The arrows move between the species; SELECT shows the next time of day (morning, day, night); B goes back to START.
+- The arrows move between the species; A opens the picked one's card; SELECT shows the next time of day (morning, day, night); B goes back to START.
 - A map with no wild Pokemon says so.
+
+## The species card
+
+- A on a species opens its card: the place and the way (a pill with the way's tile and name) in the dark bar, Crystal's front picture (a grey shape when never seen), the name ("?????" when never seen), the types ("???" when never seen), the levels and whether you caught it, saw it or not.
+- With Gleaming Scaling's WILD SCALING raising it, a line in orange says which species it was raised from ("Scaled from Pidgey").
+- **Where**: for the grass, a cave and the rods, one bar a time of day (morning, day, night; the time now in yellow) with its share; for the water, Headbutt and Rock Smash, one "All" bar.
+- LEFT and RIGHT go to the way's other species; B goes back to the area, with the cursor on the species shown last.
 
 ## What it knows
 

@@ -1,11 +1,13 @@
 -- The DexNav's area screen: what lives on the map the player stands on.
 -- Opened from START (main.lua), pushed on the game's screen stack; B closes
--- it back to START.  The arrows move between the species, SELECT shows the
--- next time of day (morning, day, night) where the time matters.  The view
+-- it back to START.  The arrows move between the species, A opens the
+-- picked one's card (src/Card.lua), SELECT shows the next time of day
+-- (morning, day, night) where the time matters.  The view
 -- is src/AreaView.lua; this keeps the state, reads the input and draws.
 local base = (...):gsub("Area$", "")
 local AreaView = require(base .. "AreaView")
 local Rows = require(base .. "Rows")
+local Card = require(base .. "Card")
 
 local Area = {}
 Area.__index = Area
@@ -83,6 +85,33 @@ function Area:picked()
   return line and line.cells[self.cursor.cell], line and line.way
 end
 
+-- Puts the cursor on a way's row (the card's last species).
+function Area:showRow(way, index)
+  for i, line in ipairs(self.lines) do
+    if line.way == way then
+      local target = i + math.floor((index - 1) / AreaView.PER_LINE)
+      if self.lines[target] and self.lines[target].way == way then
+        self.cursor = { line = target, cell = (index - 1) % AreaView.PER_LINE + 1,
+          scroll = AreaView.scrollFor(target, self.cursor.scroll, #self.lines) }
+      end
+      return
+    end
+  end
+end
+
+-- Opens the picked species' card on top of the area.
+function Area:openCard()
+  local row, way = self:picked()
+  if not row then return nil end
+  local index = 1
+  for i, r in ipairs(way.rows) do if r == row then index = i end end
+  local card = Card.new(self, way, index)
+  local stack = self.game and self.game.stack
+  if stack and stack.push then stack:push(card) end
+  self.card = card
+  return card
+end
+
 function Area:playSfx(name)
   local data = self.game and self.game.data
   pcall(function() require("src.core.Sound").play(data, name) end)
@@ -102,6 +131,11 @@ function Area:step(pressed)
   if pressed("b") then
     self:playSfx("Sfx_ReadText2")
     return self:close()
+  end
+  if pressed("a") and self:picked() then
+    self:playSfx("Sfx_ReadText2")
+    self:openCard()
+    return
   end
   if pressed("select") and AreaView.timeMatters(self.ways) then
     self:playSfx("Sfx_ReadText2")
@@ -146,17 +180,20 @@ local function iconHost(game, seen)
   return host
 end
 
+-- The game's 8x8 font at a draw list's { call = "text" } entry.
+function Area.drawText(d)
+  local Chrome = require("src.ui.gen2.Chrome")
+  local G = love.graphics
+  G.push()
+  G.translate(d.x, d.y)
+  Chrome.printThrough(d.text, 0, 0, { d.paper, d.paper, d.paper, d.ink }, false, true)
+  G.pop()
+end
+
 function Area:drawList()
   local game = self.game
   self.deps.kit.Draw.list(self:view(), {
-    text = function(d)
-      local Chrome = require("src.ui.gen2.Chrome")
-      local G = love.graphics
-      G.push()
-      G.translate(d.x, d.y)
-      Chrome.printThrough(d.text, 0, 0, { d.paper, d.paper, d.paper, d.ink }, false, true)
-      G.pop()
-    end,
+    text = Area.drawText,
     icon = function(d)
       local host = iconHost(game, d.seen)
       host.game = game
