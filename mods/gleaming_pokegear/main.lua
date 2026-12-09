@@ -17,7 +17,10 @@
 -- src/MapCells.lua): a square at a time, every road, town and place named
 -- in a bar under the map, START for the next place on a shared square;
 -- MAP GLEAMING draws the map anew from Crystal's geography (src/MapArt.lua).
--- The radio keeps Crystal's look under the bar until its own pull request.
+--
+-- PR 4: the radio's dial (src/Radio.lua, src/RadioView.lua): a dot for each
+-- station heard here, up and down from station to station, down from the
+-- lowest turns it off.
 --
 -- The phone's rules (src/Book.lua): PHONE BOOK NO LIMIT (every contact
 -- fits, Crystal keeps ten) and PHONE OFFERS KEEP (rematches and kept items
@@ -55,6 +58,7 @@ return function(mod)
   exports.phoneDrawn = function() return Gear.Phone.drawn or 0 end
   exports.mapDrawn = function() return Gear.Map.drawn or 0 end
   exports.Map = function() return Gear.Map end
+  exports.radioDrawn = function() return Gear.Radio.drawn or 0 end
   exports.failed = function() return Gear.failed end
 
   local function unlimited() return mod.options:get("book") ~= "crystal" end
