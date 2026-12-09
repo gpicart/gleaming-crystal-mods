@@ -4,7 +4,7 @@ Gleaming Crystal's customizable options for the ORIGINAL Pokemon Crystal on
 gen1recomp, as three mods: how fast the team grows, how often a shiny
 appears, and the comforts that change no battle.
 
-Status: plan. Nothing coded yet.
+Status: done. The three mods are at 1.0.0.
 
 ## What exists today
 
@@ -168,8 +168,10 @@ mods), each mod adds a tab to its Mods page:
   member would be paid shown first).
 - **Shiny**: the row, "Roll 10,000" (how many shinies the current odds
   give), "Wild here" and "Gift" as SHINY ODDS would create them.
-- **Comforts**: every row, "Repel: 1 step left", "Write an autosave now",
-  "Lose to the next boss".
+- **Comforts**: every row, "Repel: 1 step left", "Autosave now", "Fight
+  a boss" (lose it to see "Try again?"), "Fill the party" and "Gift a
+  Pokemon" (for GIFTS TO PC), "Give the HMs" (for FREE HMS), and the last
+  item and the nurse's list to read.
 
 ## Pull requests
 

@@ -1,4 +1,4 @@
-Small comforts for the original Pokemon Crystal, each with its own row in the mod's OPTIONS group. None of them changes how a battle is fought.
+Small comforts for the original Pokemon Crystal, each with its own row in the mod's OPTIONS group. None of them changes how a battle is fought; some show more of it.
 
 - REPEL AGAIN (on): when a Repel wears off and the bag holds one, the game asks whether to use another, naming the kind.
 - QUICK HEAL (off): a Pokemon Center's nurse heals in one press, with one line and no question.
@@ -9,5 +9,12 @@ Small comforts for the original Pokemon Crystal, each with its own row in the mo
 - RUN (HOLD B): on foot, a step in half the time while B is held, or always with B to walk (ALWAYS).
 - FREE HMS (off): a field move works with its machine in the bag and its badge even if nobody in the party knows it.
 - UNLIMITED TMS (off): a TM stays in the bag after it teaches its move.
+- LAST ITEM (on): SELECT on the battle menu uses again the last item you chose from the PACK.
+- PAGE JUMP (on): left and right move a page in the marts' lists and the item PC.
+- INSTANT TEXT (off): every page of text appears whole at once.
+- EFFECTIVENESS (off): in battle, a mark beside each move for how it fares against the foe.
+- STAT TAGS (on): both sides' stat changes as small tags in battle.
+- CATCH RATE (off): each ball's chance of a catch in a wild battle's PACK.
+- CAN EVOLVE (on): a mark in the party list for a Pokemon that can evolve now.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
