@@ -18,6 +18,9 @@
 -- gender, the evolution line, wild items), once caught; up and down go
 -- to the seen species before and after.
 --
+-- PR 4: Moves (the level-up moves, SELECT the TMs and HMs, A the next
+-- page), and the option screen, the search and the Unown dex in the look.
+--
 -- With another author's Pokedex mod installed (`gen3_dex`, `useful_dex`)
 -- this one stands down and Crystal's (or that mod's) screen is drawn.
 return function(mod)
@@ -47,6 +50,8 @@ return function(mod)
   exports.entryDrawn = function() return Screen.entryDrawn end
   -- Whether the last Area drawn used Gleaming Pokegear's map.
   exports.artDrawn = function() return Screen.artDrawn end
+  -- How many times the option, search or Unown screen was drawn.
+  exports.menuDrawn = function() return Screen.menuDrawn end
 
   mod.events:on("game.ready", function()
     if installed then return end
@@ -91,6 +96,14 @@ return function(mod)
         end
       end
       return out
+    end
+    -- Gleaming Split's category (Moves), while SPLIT is on.
+    Screen.categoryOf = function(moveId, moveType)
+      local split = mod.find and mod.find("gleaming_split")
+      local x = split and split.exports
+      if not (x and x.categoryOf) then return nil end
+      if x.enabled and not x.enabled() then return nil end
+      return x.categoryOf(moveId, moveType)
     end
     installed = true
     log("pokedex: Gleaming's list")

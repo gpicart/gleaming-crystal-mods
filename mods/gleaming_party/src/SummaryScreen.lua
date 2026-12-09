@@ -100,6 +100,21 @@ function SummaryScreen.drawText(d)
   G.pop()
 end
 
+-- Gleaming Abilities' exports, or nil (main.lua sets the getter).
+SummaryScreen.abilities = function() return nil end
+
+-- A Pokemon's ability for the Stats page: { name, text, hidden, works },
+-- or nil without Gleaming Abilities, with ABILITIES OFF or for a species
+-- it does not know.
+function SummaryScreen.abilityOf(mon)
+  local ab = SummaryScreen.abilities()
+  if not (ab and ab.on and ab.of and ab.on()) then return nil end
+  local ok, id, slot = pcall(ab.of, mon)
+  if not ok or not id then return nil end
+  return { id = id, name = ab.name(id) or id, text = ab.text(id) or "", hidden = slot == 3,
+    works = ab.works(id) and true or false }
+end
+
 -- `evs()` answers Gleaming EVs' `get` when it is installed, else nil;
 -- `split()` gleaming_split's exports, else nil.
 function SummaryScreen.draw(kit, menu, evs, split)
@@ -115,6 +130,7 @@ function SummaryScreen.draw(kit, menu, evs, split)
     evs = get and function(mon) return get(mon, data) end or nil,
     placeName = world and world.landmarkName and function(byte) return world:landmarkName(byte) end or nil,
     expFraction = menu.mon and HpBar.expFraction(menu.mon, menu:growth(), Mon.experienceForLevel) or 0,
+    ability = SummaryScreen.abilityOf,
   })
   local list = SummaryView.layout(kit, view)
   local Font = require("src.render.Font")

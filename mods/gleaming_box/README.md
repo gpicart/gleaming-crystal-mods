@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's PC boxes for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_box, 4 pull requests; this is the third).
+The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_box, 4 pull requests, all done).
 
 ## What it changes
 
@@ -30,8 +30,12 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
 - The lines are Crystal's own, with the names in mixed case ("Took Miracleberry from Spinarak.").
 - Crystal's rules stay, with Crystal's lines: the last Pokemon that can fight never leaves the party, a Pokemon holding MAIL never goes into a box, a box holds twenty and the party six. A Pokemon going into a box is healed and gets its PP back; one coming out is healed, as Crystal's WITHDRAW does.
 - With CRYSTAL, Crystal's own lists are back.
+- **FULL BOX** NEXT (the default) or CRYSTAL: with NEXT, a catch with a full party and a full current box goes to the next box with room (after Box 14, Box 1), which becomes the current box, and a line after "sent to BILL's PC" says so ("Box1 was full. It went to Box2."). A catch that fills the box moves the current box on at once ("Box3 is full now. Next: Box4."), so Bill never calls about a full box while another has room. The Bug-Catching Contest's catch and the box room scripts ask about follow the same box, and so do the gifts Gleaming Comforts' GIFTS TO PC sends to the PC with a full party (Bill's Eevee into Box2 when Box1 is full). With every box full, Crystal's "The POKéMON BOX is full" stays. CRYSTAL keeps Crystal's rule: no ball until a PC's CHANGE BOX.
+- **START BOX** ON (the default) or OFF: a BOX row in START, under POKéGEAR (under POKéMON before you have the Pokégear), that opens the boxes anywhere, as in Gleaming Crystal. With PC BOXES CRYSTAL it opens Crystal's own Bill's PC. There is no row before you have a Pokemon, nor in the Bug-Catching Contest. With Gleaming Menus' phone it wears the phone's violet box icon. OFF keeps Crystal's rule: the boxes only at a PC.
 
-Coming in the last pull request: debug rows.
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Boxes tab: the option, then four rows. **Sample boxes** fills box 1 with seventeen Pokemon that show every kind of cell and card (a shiny holding Leftovers, an Egg, two more holding items), box 2 with twenty and box 3 with one. **Open boxes** opens the screen on Crystal's current box and **Open on party** with the cursor on the party. **Colours** puts every box back to green.
 
 ## Installing
 
@@ -42,8 +46,10 @@ From gen1recomp's mod manager, or download `gleaming_box-<version>.zip` and `gle
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - The boxes are the engine's: Crystal's fourteen boxes of twenty, in the save as they always were. Removing the mod leaves every Pokemon where it is.
 - It opens its screen from the PC's menu by wrapping `PcMenu:choose` (permission `engine_internals`) for the WITHDRAW, DEPOSIT and MOVE rows; any other row, one added by another mod included, is the engine's. The screen is the engine's `BoxMenu` with its own input and drawing, so the sounds, Crystal's lines and the message boxes are the engine's; the yes/no, the summary, the bag, GIVE / TAKE and MAIL are the engine's own screens.
+- FULL BOX wraps `BattleState:currentBox` (the ball's gate, the catch and the "box just filled" test all ask it), `BattleState:sentToPcText`, `World:readVar` (BOXSPACE) and `BugContest.collectCaughtMon`.
+- START's BOX row is added through the `ui.start_menu.items` hook, so other mods' rows stay.
 - Another mod that changes Crystal's WITHDRAW, DEPOSIT or MOVE lists is not seen while PC BOXES is GLEAMING.
 
 ## For other mods
 
-`exports.on()` says whether PC BOXES is GLEAMING now. `exports.open(game, { party = true })` opens the screen over the game (on the party with `party`).
+`exports.on()` says whether PC BOXES is GLEAMING now. `exports.open(game, { party = true })` opens the screen over the game (on the party with `party`). `exports.openAnywhere(game)` does what START's BOX row does.

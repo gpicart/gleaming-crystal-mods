@@ -206,7 +206,7 @@ do
     abilities = function(sp) return ABILITIES[sp] end })))
   local tabs = {}
   for _, d in ipairs(list) do if d.tab then tabs[#tabs + 1] = d.tab .. (d.open and "*" or "") end end
-  T.eq(table.concat(tabs, ","), "Info,Stats*,Bio,Area", "Stats open")
+  T.eq(table.concat(tabs, ","), "Info,Stats*,Bio,Moves,Area", "Stats open")
   T.check(find(list, function(d) return d.small == "Total 318" end) ~= nil, "the total")
   T.check(find(list, function(d) return d.small == "Sp.Atk" end) ~= nil, "a stat's name")
   T.check(find(list, function(d) return d.small == "+1" end) ~= nil, "the EV it gives")
@@ -239,7 +239,7 @@ do
   local mew = EntryView.bio(kit, Entry.view(menuOf(6, "gleaming_bio"), opts()))
   T.check(find(mew, function(d) return d.small == EntryView.LABELS.genderless end) ~= nil, "Unknown gender")
   local info = EntryView.info(kit, Entry.view(menuOf(2, "entry"), opts()))
-  T.eq(count(info, function(d) return d.rect == EntryView.DIM_TAB end), 2, "only seen: two dim tabs")
+  T.eq(count(info, function(d) return d.rect == EntryView.DIM_TAB end), 3, "only seen: three dim tabs")
 end
 
 -- ------------------------------------------------------------ the keys

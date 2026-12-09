@@ -106,7 +106,7 @@ do
   local list = EntryView.info(kit, Entry.view(menuOf(1), opts()))
   local tabs = {}
   for _, d in ipairs(list) do if d.tab then tabs[#tabs + 1] = d.tab .. (d.open and "*" or "") end end
-  T.eq(table.concat(tabs, ","), "Info*,Stats,Bio,Area", "the tabs, Info open")
+  T.eq(table.concat(tabs, ","), "Info*,Stats,Bio,Moves,Area", "the tabs, Info open")
   T.check(find(list, function(d) return d.small == "Info" end) ~= nil, "the open tab's name")
   T.check(find(list, function(d) return d.small == "001" end) ~= nil, "the number on the bar")
   T.check(find(list, function(d) return d.call == "icon" and d.species == "CHIKORITA" end) ~= nil, "the icon")
@@ -143,7 +143,7 @@ do
   local list = EntryView.area(kit, Entry.view(menuOf(3, "area"), opts(true)))
   local tabs = {}
   for _, d in ipairs(list) do if d.tab then tabs[#tabs + 1] = d.tab .. (d.open and "*" or "") end end
-  T.eq(table.concat(tabs, ","), "Info,Stats,Bio,Area*", "Area open")
+  T.eq(table.concat(tabs, ","), "Info,Stats,Bio,Moves,Area*", "Area open")
   T.check(find(list, function(d) return d.small == "Johto" end) ~= nil, "the region on its pill")
   T.check(find(list, function(d) return d.small == "SEL Kanto" end) ~= nil, "SEL Kanto after the Hall of Fame")
   T.eq(find(list, function(d) return d.small == EntryView.LABELS.unknownArea end), nil, "nests: no Area unknown")
@@ -204,17 +204,17 @@ do
   local on = true
   Screen.install(Patch, PokedexMenu, kit, function() return on end)
   local m = setmetatable({ view = "list" }, { __index = PokedexMenu })
-  for _, v in ipairs({ "list", "entry", "area", "search", "unown" }) do
+  for _, v in ipairs({ "list", "entry", "area", "another_mods_view" }) do
     m.view = v
     m:drawPanel()
   end
-  T.eq(table.concat(drew, ",") .. "/" .. engine, "list,entry,area/2", "list, entry and area are the mod's")
+  T.eq(table.concat(drew, ",") .. "/" .. engine, "list,entry,area/1", "list, entry and area are the mod's")
   m:update()
   T.eq(updated, 1, "an update the mod does not take goes to the engine")
   on = false
   m.view = "entry"
   m:drawPanel()
-  T.eq(engine, 3, "CRYSTAL: the engine's entry")
+  T.eq(engine, 2, "CRYSTAL: the engine's entry")
   Screen.drawList, Screen.drawEntry, Screen.drawArea = saved[1], saved[2], saved[3]
 end
 

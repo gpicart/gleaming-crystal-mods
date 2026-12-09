@@ -369,4 +369,96 @@ do
   T.eq(tile ~= nil and tile.x == BoxView.BOX_X, true, "the box's tile in its colour")
 end
 
+-- ------------------------------------------------------------ PR 4: the debug rows
+
+do
+  local Debug = require("mods.gleaming_box.src.Debug")
+  local Mon = {}
+  function Mon.new(_, species, level, opts)
+    return { species = species, level = level, maxHp = 10, shiny = opts and opts.shiny or false }
+  end
+  function Mon.stampOT(_, m) m.ot = "GOLD" end
+  local boxes = Debug.sample(Mon, {}, {})
+  T.eq(#boxes, 3, "three sample boxes")
+  T.eq(#boxes[1], #Debug.SAMPLE, "box 1: the sample")
+  T.eq(#boxes[1] < 20, true, "box 1 has room")
+  T.eq(#boxes[2], 20, "box 2 full")
+  T.eq(#boxes[3], 1, "box 3: one Pokemon")
+  T.eq(boxes[1][1].shiny and boxes[1][1].item, "LEFTOVERS", "a shiny with an item")
+  T.eq(boxes[1][2].isEgg, true, "an Egg second")
+  T.eq(boxes[1][3].ot, "GOLD", "the player's own")
+  local page
+  local api = { addPage = function(p) page = p return true end }
+  local opened = {}
+  local cleared = false
+  Debug.register(api, function(_, o) opened[#opened + 1] = o end, function() cleared = true end)
+  local rows = page.rows()
+  local labels = {}
+  for i, r in ipairs(rows) do labels[i] = r.label end
+  T.eq(page.title .. ": " .. table.concat(labels, ", "), "Boxes: Sample boxes, Open boxes, Open on party, Colours",
+    "the Boxes tab's rows")
+  local said
+  local ctx = { game = {}, touch = function() end, say = function(t) said = t end }
+  rows[3].action(ctx)
+  T.eq(opened[1].party, true, "Open on party: the cursor on the party")
+  rows[4].action(ctx)
+  T.eq(cleared and said, "Every box green", "Colours: back to green")
+end
+
+-- ------------------------------------------------------------ START's BOX row
+
+do
+  local Start = require("mods.gleaming_box.src.Start")
+  local function list(...)
+    local t = {}
+    for i, v in ipairs({ ... }) do t[i] = { value = v } end
+    return t
+  end
+  local function values(items)
+    local t = {}
+    for i, it in ipairs(items) do t[i] = it.value or it.label end
+    return table.concat(t, " ")
+  end
+  local opened
+  local open = function(g) opened = g end
+  T.eq(values(Start.add(list("pokedex", "pokemon", "pack", "pokegear", "status", "save"), open)),
+    "pokedex pokemon pack pokegear BOX status save", "under POKeGEAR")
+  T.eq(values(Start.add(list("pokemon", "pack", "status"), open)), "pokemon BOX pack status",
+    "no POKeGEAR: under POKeMON")
+  T.eq(values(Start.add(list("pack", "status", "save"), open)), "pack status save", "no Pokemon yet: no row")
+  T.eq(values(Start.add(list("pokemon", "pack", "quitContest"), open)), "pokemon pack quitContest",
+    "the contest: no row")
+  local twice = Start.add(Start.add(list("pokemon", "pokegear"), open), open)
+  T.eq(#twice, 3, "added once")
+  local row = twice[3]
+  T.eq(row.icon .. " " .. row.mixedLabel, "box Box", "the phone's box icon, Box in mixed case")
+  row.onSelect("game")
+  T.eq(opened, "game", "the row opens the boxes")
+end
+
+-- ------------------------------------------------------------ FULL BOX NEXT
+
+do
+  local Full = require("mods.gleaming_box.src.Full")
+  local B = { NUM_BOXES = 14 }
+  function B.isFull(save, i) return #(save.boxes[i] or {}) >= 20 end
+  function B.setCurrent(save, i) save.currentBox = i return true end
+  local function filled(n) local t = {} for i = 1, n do t[i] = i end return t end
+  local save = { currentBox = 1, boxes = { filled(20), filled(20), filled(3) } }
+  local from, to = Full.advance(B, save)
+  T.eq(tostring(from) .. ">" .. tostring(to) .. " " .. save.currentBox, "1>3 3", "a full box: the next with room")
+  T.eq(Full.advance(B, save), nil, "room: nothing moves")
+  save = { currentBox = 14, boxes = { filled(2) } }
+  save.boxes[14] = filled(20)
+  to = select(2, Full.advance(B, save))
+  T.eq(to, 1, "past the last box: back to the first with room")
+  local all = { currentBox = 5, boxes = {} }
+  for i = 1, 14 do all.boxes[i] = filled(20) end
+  T.eq(Full.advance(B, all), nil, "every box full: nothing moves")
+  T.eq(all.currentBox, 5, "and Crystal's refusal stays")
+  T.eq(Full.current(B, { currentBox = 99 }), 14, "the current box clamped")
+  T.eq(Full.line("was", "Box1", "Box2"), "Box1 was full.\nIt went to Box2.", "the catch went on")
+  T.eq(Full.line("now", "Box1", "Box2"), "Box1 is full now.\nNext: Box2.", "the catch filled it")
+end
+
 T.finish("gleaming_box")
