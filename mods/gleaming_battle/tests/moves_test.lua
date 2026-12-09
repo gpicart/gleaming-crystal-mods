@@ -112,8 +112,8 @@ do
   T.eq(L.moves.x .. "," .. L.moves.y, (160 - 4 - 150) .. "," .. (136 - 44), "the move box at the bottom right")
   T.check(L.playerMoves.y + Cards.PLAYER_H + Cards.GAP <= L.moves.y - Moves.TAB_LIFT,
     "the player's card over the tab while the box is open")
-  T.eq(L.weather.x, L.enemy.x + 4, "the weather square under the enemy's level")
-  T.eq(L.weather.y, L.enemy.y + Cards.ENEMY_H - Cards.WEATHER_TUCK, "hanging from its card")
+  T.eq(L.weather.x, L.enemy.x + Cards.W - Cards.WEATHER_TUCK, "the weather square on the enemy card's right side")
+  T.eq(L.weather.y, L.enemy.y, "level with its top")
 end
 
 -- ---------------------------------------------------------- in the voxel mod's draw

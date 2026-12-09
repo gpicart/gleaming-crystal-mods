@@ -25,7 +25,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4
   - a navy tab over the card with the selected move's type as a pill, its power and its accuracy (`--` for none, and for a move that never misses), or "Disabled!"; on the flat screen the tab has two lines and sits over your Pokemon's back, where Crystal's TYPE/ box does;
   - with [Gleaming Split](../gleaming_split/README.md) installed and SPLIT on, the move's category mark first on the tab (Gleaming Split and Gleaming Comforts then leave their own marks out of Crystal's box);
   - in 3D your card rises over the tab while the box is open.
-- While the battle menu is up in 3D, a small square hanging from the foe's card, below its level, shows the weather: rain, sun, sandstorm, and the hail of [Gleaming Moveset](../gleaming_moveset/README.md). The drawings are this mod's own; Crystal shows the weather only in its messages.
+- While the battle menu is up in 3D, a small square on the right side of the foe's card, beside its status, shows the weather: rain, sun, sandstorm, and the hail of [Gleaming Moveset](../gleaming_moveset/README.md). The drawings are this mod's own; Crystal shows the weather only in its messages.
 - The menu and the messages are still the voxel mod's.
 - With CRYSTAL the voxel mod's own HUD is back.
 

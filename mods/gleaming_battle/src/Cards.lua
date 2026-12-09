@@ -156,7 +156,7 @@ end
 -- at the right, just over the bottom zone (the menu and the messages),
 -- away from the enemy Pokemon.  While the move box is open (PR 2) it sits at
 -- the bottom right and the player's card rises over its tab.  The weather
--- square hangs under the enemy's card, below its level.
+-- square hangs on the enemy's card's right side.
 function Cards.layout(w, h)
   local m = Cards.MARGIN
   local movesY = h - Moves.H
@@ -165,9 +165,10 @@ function Cards.layout(w, h)
     player = { x = w - m - Cards.W, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H },
     playerMoves = { x = w - m - Cards.W, y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.PLAYER_H },
     moves = { x = w - m - Moves.W, y = movesY },
-    -- gpicart (2026-12-09): a square under the foe's level, off its picture,
-    -- hanging from the card (drawn under it: the card covers its top).
-    weather = { x = m + 4, y = Cards.BADGE_RISE + Cards.ENEMY_H - Cards.WEATHER_TUCK },
+    -- gpicart (2026-12-09): a square on the foe's card's right side, beside
+    -- its status, off the top middle (drawn under the card, which covers
+    -- its left edge).
+    weather = { x = m + Cards.W - Cards.WEATHER_TUCK, y = Cards.BADGE_RISE },
   }
 end
 
