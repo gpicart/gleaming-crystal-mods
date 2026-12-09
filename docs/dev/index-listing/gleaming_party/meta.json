@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_party",
+  "title": "Gleaming Party",
+  "author": "gpicart",
+  "summary": "Gleaming Crystal's party menu for Pokemon Crystal: rows with icon, HP bar and status badge, and a card for the picked Pokemon. Needs Gleaming UI.",
+  "categories": ["UI"],
+  "tags": ["crystal", "ui", "party", "menu"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

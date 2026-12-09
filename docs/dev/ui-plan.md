@@ -5,7 +5,8 @@ Crystal on gen1recomp, as five mods: one base and four areas of the game.
 
 Status: gleaming_ui done (PR 1 the base: the kit, FRAME, every box as a
 card; PR 2 the speaker's tab, the YES/NO highlight; PR 3 closing);
-gleaming_battle PR 1 (the two cards in the 3D battle, BATTLE HUD) in.
+gleaming_battle PR 1 (the two cards in the 3D battle, BATTLE HUD) in;
+gleaming_party PR 1 (the party menu, PARTY MENU) in.
 
 ## What exists today
 
