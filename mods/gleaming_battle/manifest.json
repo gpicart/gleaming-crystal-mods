@@ -14,5 +14,5 @@
   "optional_dependencies": ["gmarcs_gen2_voxel_mod", "gleaming_split"],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "Gleaming Crystal's battle HUD for Pokemon Crystal, in the 3D battle of Gmarc's Gen 2 Voxel Mod and on the flat screen: a card for each Pokemon with its name, level, HP and status, the move box as a card with the move's type, power and accuracy, and a weather chip (BATTLE HUD GLEAMING, or CRYSTAL for the voxel mod's own). Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Gleaming Crystal's battle HUD for Pokemon Crystal, in the 3D battle of Gmarc's Gen 2 Voxel Mod and on the flat screen: a card for each Pokemon with its name, level, HP and status, the move box as a card with the move's type, power and accuracy, a weather chip, and an INFO panel on START with each side's stat changes and effects (BATTLE HUD GLEAMING, or CRYSTAL for the voxel mod's own). Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

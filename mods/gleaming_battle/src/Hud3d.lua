@@ -19,6 +19,7 @@ local Cards = require(here .. "Cards")
 local Moves = require(here .. "Moves")
 local Weather = require(here .. "Weather")
 local Names = require(here .. "Names")
+local Info = require(here .. "Info")
 
 local Hud3d = {}
 
@@ -56,6 +57,8 @@ function Hud3d.mon(kit, state, side)
     maxHp = mon.maxHp or (mon.stats and mon.stats.hp) or 0,
     showLevel = LevelDisplay.visible(mon, "battle." .. side, state.game),
   }
+  local stages = state.battle and state.battle.stages and state.battle.stages[side]
+  m.up, m.down = require(here .. "Info").marks(stages)
   if side == "enemy" then
     m.caught = state:caughtMarkerVisible()
   else
@@ -218,7 +221,7 @@ end
 -- `open` says whether the move box is open (Hud3d.movesOpen before the
 -- voxel mod's draw); `others` = { split, comforts }: those mods' exports,
 -- each nil when it is not installed.
-function Hud3d.drawCards(kit, state, e, r, capture, open, others)
+function Hud3d.drawCards(kit, state, e, r, capture, open, others, chip)
   others = others or {}
   local s = r.scale
   if not (s and s > 0) then return end
@@ -246,6 +249,10 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, others)
   end
   local weather = Hud3d.weather(state)
   if weather then layers.weather = layer("weather", Weather.chip(kit, weather, cx, cy)) end
+  if chip then
+    layers.chip = layer("chip", Info.chip(kit, cx, cy))
+    Hud3d.chipDrawn = (Hud3d.chipDrawn or 0) + 1
+  end
   Hud3d.drawn = (Hud3d.drawn or 0) + ((layers.enemy and 1 or 0) + (layers.player and 1 or 0))
   Hud3d.movesDrawn = (Hud3d.movesDrawn or 0) + (layers.moves and 1 or 0)
   Hud3d.weatherDrawn = (Hud3d.weatherDrawn or 0) + (layers.weather and 1 or 0)
@@ -263,6 +270,7 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, others)
   put(layers.moves, L.moves, Moves.TAB_LIFT)
   put(layers.enemy, L.enemy)
   put(layers.player, layers.moves and L.playerMoves or L.player)
+  put(layers.chip, L.chip)
   G.pop()
 end
 
@@ -272,16 +280,68 @@ end
 -- this mod's move box takes their place.
 function Hud3d.draw(kit, modDraw, state, e, shot, w, h, capture, others)
   local open = Hud3d.movesOpen(state)
+  local info = Info.isOpen(state)
+  local chip = not info and Info.chipShown(state) and state:bottomUIVisible() == true
   local own = rawget(state, "statusHUDVisible")
   local ownBottom = rawget(state, "bottomUIVisible")
   state.statusHUDVisible = hidden
-  if open then state.bottomUIVisible = hidden end
+  if open or info then state.bottomUIVisible = hidden end
   local ok, r = pcall(modDraw, state, e, shot, w, h, capture)
   state.statusHUDVisible = own
-  if open then state.bottomUIVisible = ownBottom end
+  if open or info then state.bottomUIVisible = ownBottom end
   if not ok then error(r, 0) end
-  if type(r) == "table" then Hud3d.drawCards(kit, state, e, r, capture, open, others) end
+  if type(r) == "table" then
+    if info then
+      Hud3d.drawInfo(kit, state, e, r, capture)
+    else
+      Hud3d.drawCards(kit, state, e, r, capture, open, others, chip)
+    end
+  end
   return r
+end
+
+-- Pastes `canvas` at GB (x, y) of the frame `r` (its top left drawn at
+-- the capture's CAPTURE_X/Y).
+local function paste(r, canvas, x, y)
+  if not canvas then return end
+  local s = r.scale
+  local dpi = dpiOf()
+  local G = love.graphics
+  G.push("all")
+  G.scale(1 / dpi, 1 / dpi)
+  G.setShader()
+  G.setColor(1, 1, 1, 1)
+  G.setBlendMode("alpha", "premultiplied")
+  G.draw(canvas, r.x + (x - Cards.CAPTURE_X) * s, r.y + (y - Cards.CAPTURE_Y) * s, 0, s, s)
+  G.pop()
+end
+
+-- The INFO panel (src/Info.lua) over the 3D battle: the two cards at the
+-- top middle, the weather's message as a card at the bottom.
+function Hud3d.drawInfo(kit, state, e, r, capture)
+  local s = r.scale
+  if not (s and s > 0) then return end
+  local W, H = math.floor(r.w / s), math.floor(r.h / s)
+  local pw = 152
+  local x = math.floor((W - pw) / 2)
+  local model = Info.model(state, function(side)
+    local m = Hud3d.mon(kit, state, side)
+    return m and m.name
+  end)
+  local Font = require("src.render.Font")
+  local ctx = Hud3d.context(kit, state)
+  local function layer(key, list)
+    return capture(e, "gleamingBattle." .. key, function()
+      local wasBattle = Font.useBattleExtra(true)
+      local ok, err = pcall(kit.Draw.list, list, ctx)
+      Font.useBattleExtra(wasBattle)
+      if not ok then error(err, 0) end
+    end)
+  end
+  local cx, cy = Cards.CAPTURE_X, Cards.CAPTURE_Y
+  paste(r, layer("info", Info.panel(kit, model, cx, cy, pw)), x, 4)
+  paste(r, layer("infoMessage", Info.message(kit, model.lines, cx, cy, pw)), x, H - Info.MESSAGE_H - 4)
+  Hud3d.infoDrawn = (Hud3d.infoDrawn or 0) + 1
 end
 
 -- Whether this mod draws `state`'s HP boxes as cards now: BATTLE HUD
