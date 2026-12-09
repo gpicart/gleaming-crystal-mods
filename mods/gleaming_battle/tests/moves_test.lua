@@ -197,8 +197,8 @@ do
   T.eq(find(list, function(d) return d.pill end).pill, "FIRE", "its type")
   T.eq(find(list, function(d) return d.power end).power, "40", "its power")
   T.eq(find(list, function(d) return d.pp == "25/99" end) ~= nil, true, "a move's max PP from the engine")
-  T.eq(find(list, function(d) return d.call == "text" and d.text == "SWIFT" end).grey, true, "no PP left: grey")
-  T.eq(find(list, function(d) return d.call == "text" and d.text == "LEER" end).grey, true, "disabled: grey")
+  T.eq(find(list, function(d) return d.call == "text" and d.text == "Swift" end).grey, true, "no PP left: grey")
+  T.eq(find(list, function(d) return d.call == "text" and d.text == "Leer" end).grey, true, "disabled: grey")
   local L = Cards.layout(160, 136)
   local cx, cy = Cards.CAPTURE_X, Cards.CAPTURE_Y
   local where = {}
@@ -319,6 +319,15 @@ do
   Hud3d.failed = true
   T.eq(Hud3d.drawsMoveBox(screen(), function() return true end), false, "after an error: the voxel mod's")
   Hud3d.installed, Hud3d.failed = nil, nil
+end
+
+do
+  local Names = require("mods.gleaming_battle.src.Names")
+  T.eq(Names.mixedCase("QUICK ATTACK"), "Quick Attack", "move names in mixed case")
+  T.eq(Names.mixedCase("DOUBLE-EDGE"), "Double-Edge", "both halves of a hyphen")
+  T.eq(Names.mixedCase("Already"), "Already", "a mixed-case name kept")
+  local list = run(screen(), split)["gleamingBattle.moves"]
+  T.check(find(list, function(d) return d.call == "text" and d.text == "Tackle" end) ~= nil, "Tackle on the card")
 end
 
 T.finish("gleaming_battle moves")
