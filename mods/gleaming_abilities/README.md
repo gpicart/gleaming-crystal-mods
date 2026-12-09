@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The later games' abilities for the original Pokemon Crystal: each of the 251 Pokemon gets the abilities the later games gave it, hidden ones included, and they work in battle.
 
-> **In progress.** The table, each Pokemon's ability, the summary's ABILITY page, the battle's line and the first rules (Intimidate and the four pinch abilities). The other rules come in waves; an ability whose rule is not coded yet is shown and does nothing. The plan is [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md) (13 pull requests).
+> **In progress.** The table, each Pokemon's ability, the summary's ABILITY page, the battle's line, the first rules (Intimidate and the four pinch abilities) and wave 1, the 34 abilities that change a number. The other rules come in waves; an ability whose rule is not coded yet is shown and does nothing. The plan is [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md) (13 pull requests).
 
 ## What there is now
 
@@ -21,6 +21,17 @@ The later games' abilities for the original Pokemon Crystal: each of the 251 Pok
 
 - **Intimidate**: on entering battle (both leads, the faster first, after the send-outs) and on every switch-in, the foe's Attack drops one stage through Crystal's own rules (Mist stops it, a Substitute too). Inner Focus, Own Tempo, Oblivious and Scrappy keep their Attack, as in the newest games.
 - **Overgrow, Blaze, Torrent, Swarm**: at a third of its HP or less, its Grass, Fire, Water or Bug moves are half again as strong.
+
+### Wave 1: the numbers
+
+As in the newest games in a single battle, and silent there, except Sturdy. Cloud Nine on the field turns the weather off for all of them.
+
+- **Damage it deals.** Huge Power doubles its Attack. Hustle raises it by half, and its physical moves' accuracy falls to 80%. Guts raises it by half while it has a status, and a burn does not halve it. Technician: moves of 60 power or less hit half again as hard. Iron Fist: punching moves x1.2. Reckless: recoil and crash moves x1.2 (not Struggle). Sand Force: Rock, Ground and Steel moves x1.3 in a sandstorm. Rivalry: x1.25 against its own gender, x0.75 against the other, nothing against a Pokemon with none. Analytic: x1.3 when it moves after the foe. Adaptability: the same-type bonus is x2 instead of x1.5. Sniper: a critical hit does half again as much. Tinted Lens: a not-very-effective hit does double. Scrappy: Normal and Fighting moves hit Ghosts.
+- **Damage it takes.** Thick Fat halves Fire and Ice moves. Marvel Scale raises its Defense by half while it has a status. Filter: super-effective hits do three quarters. Multiscale: half damage at full HP. Sturdy: at full HP a hit that would knock it out leaves it on 1 HP ("GEODUDE's Sturdy!", then Crystal's "Endured the hit!"), and the one-hit KO moves do not affect it. Rock Head: no recoil (Struggle's still hurts).
+- **Critical hits.** Battle Armor and Shell Armor: none against it. Super Luck: one step up Crystal's critical ladder, as Scope Lens.
+- **Accuracy.** Compound Eyes x1.3. No Guard: every move by it or on it hits, even one aimed at a Pokemon up in the air (Fly) or underground (Dig). Keen Eye: the target's raised evasion is ignored. Sand Veil (in a sandstorm) and Snow Cloak (in hail, Gleaming Moveset's weather): moves on it x0.8. Tangled Feet: x0.5 while it is confused. Wonder Skin: status moves on it hit at most half the time.
+- **Speed and priority.** Swift Swim, Chlorophyll and Sand Rush double its Speed in rain, harsh sunlight and a sandstorm. Quick Feet raises it by half while it has a status, and paralysis does not cut it. Prankster: its status moves come one step sooner (the later games' rule that Dark types ignore them is not here: Crystal's moves do not say whom they aim at).
+- **Light Metal** halves its weight, and no move in Crystal reads weight, so it does nothing, as in a battle with no such move.
 
 ## Which ability a Pokemon has
 

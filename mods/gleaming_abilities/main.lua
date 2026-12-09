@@ -16,7 +16,8 @@
 --
 -- Pull request 2 adds the battle's line (src/Announce.lua), the summary's
 -- ABILITY page (src/SummaryPage.lua) and the first rules
--- (src/FirstRules.lua); the rest come in waves.
+-- (src/FirstRules.lua); pull request 4 the abilities that change a number
+-- (src/NumberRules.lua); the rest come in waves.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Abilities = require(src .. "Abilities")
@@ -26,6 +27,7 @@ return function(mod)
   local Patch = require(src .. "Patch")
   local Announce = require(src .. "Announce")
   local FirstRules = require(src .. "FirstRules")
+  local NumberRules = require(src .. "NumberRules")
   local SummaryPage = require(src .. "SummaryPage")
   local Flags = require(src .. "Flags")
   local Mon = require("src.battle.gen2.Mon")
@@ -101,6 +103,12 @@ return function(mod)
   Announce.register(mod.content.rom_text)
   for _, id in ipairs(FirstRules.WORKS) do Abilities.WORKS[id] = true end
   FirstRules.install(mod.events, mod.hooks, exports.on, exports.active, Announce, Abilities.name)
+
+  -- Wave 1: the abilities that change a number (pull request 4).
+  for _, id in ipairs(NumberRules.WORKS) do Abilities.WORKS[id] = true end
+  NumberRules.install(mod.hooks, Patch, require("src.battle.gen2.Battle"), require("src.battle.gen2.Effects"),
+    require("src.battle.gen2.Damage"), Flags, exports.on, exports.active, Announce, Abilities.name,
+    mod.content.rom_text)
 
   -- The summary's ABILITY page, on Crystal's screen.
   SummaryPage.install(Patch, require("src.ui.gen2.SummaryMenu"), require("src.ui.gen2.Chrome"),
