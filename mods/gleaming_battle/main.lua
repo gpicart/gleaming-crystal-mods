@@ -100,6 +100,13 @@ return function(mod)
       Font.useBattleExtra(wasBattle)
       if not ok then error(err, 0) end
     end, log)
+    -- The debug menu's Battle HUD tab, only when gleaming_debug, a
+    -- development tool, is installed (no manifest entry names it).
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports)
+      exports.debugTab = true
+    end
     local voxel = mod.find and mod.find(Hud3d.VOXEL_ID)
     if not voxel then
       log("no voxel mod: the 3D battle's cards stay off")
