@@ -319,7 +319,7 @@ function SummaryView.moves(kit, out, view)
   else
     out[#out + 1] = { small = TEXT.noItem, x = 6, y = 131, colour = C.grey }
   end
-  right(kit, out, hint, SummaryView.RIGHT, 131, C.outline)
+  right(kit, out, hint, SummaryView.RIGHT, 131, C.pickedOutline)
 end
 
 -- The whole screen.  `view` = Summary.view's.

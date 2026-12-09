@@ -8,7 +8,7 @@ local function c(n) return { n, n, n } end
 K.Palette = {
   COL = {
     paper = c(255), ink = c(24), grey = c(120), rule = c(200), white = c(248), panel = c(236),
-    picked = { 255, 232, 160 }, moving = { 88, 160, 248 }, bar = { 32, 36, 56 }, gold = { 255, 200, 64 },
+    picked = { 255, 232, 160 }, pickedOutline = { 248, 128, 16 }, moving = { 88, 160, 248 }, bar = { 32, 36, 56 }, gold = { 255, 200, 64 },
     green = { 48, 184, 72 }, blue = { 64, 144, 248 },
     barRule = c(72), barNote = c(176), exp = { 64, 144, 248 },
     male = { 64, 136, 232 }, female = { 232, 88, 112 }, red = { 224, 72, 56 }, outline = { 32, 36, 56 },

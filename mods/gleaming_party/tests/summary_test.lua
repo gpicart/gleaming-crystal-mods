@@ -151,7 +151,7 @@ do
   T.eq(SummaryView.powAcc(view.moves[2]), "Pow 60  Acc --", "power and accuracy")
   T.eq(SummaryView.powAcc({ power = 1, accuracy = 100 }), "Pow --  Acc 100", "power 1: none")
   local list = SummaryView.layout(kit, view)
-  T.check(find(list, function(d) return d.call == "text" and d.text == "SWIFT" end), "the name in the game's font")
+  T.check(find(list, function(d) return d.call == "text" and d.text == "Swift" end), "the name in the game's font")
   T.check(find(list, function(d) return d.small == "PP 0/35" end), "the PP")
   T.check(find(list, function(d) return d.row == 2 end), "the cursor's row lit")
   T.check(find(list, function(d) return d.held == 1 end), "the held move outlined")

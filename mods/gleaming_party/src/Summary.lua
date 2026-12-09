@@ -154,7 +154,7 @@ function Summary.moves(menu, maxPp, split)
     if entry then
       local def = menu.moveDef and menu:moveDef(entry.id) or {}
       local row = {
-        id = entry.id, name = (def and def.name) or tostring(entry.id), type = def.type,
+        id = entry.id, name = Party.mixedCase((def and def.name) or tostring(entry.id)), type = def.type,
         pp = entry.pp or 0, maxPp = maxPp and maxPp(entry) or entry.maxPp or entry.pp or 0,
         power = def.power or 0,
         accuracy = def.effect ~= "EFFECT_ALWAYS_HIT" and def.accuracy or nil,
