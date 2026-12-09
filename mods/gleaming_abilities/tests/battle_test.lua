@@ -63,7 +63,7 @@ T.check(type(ab.active) == "function" and type(ab.onShown) == "function", "activ
 for _, id in ipairs({ "INTIMIDATE", "OVERGROW", "BLAZE", "TORRENT", "SWARM" }) do
   T.eq(ab.works(id), true, id .. " works")
 end
-T.eq(ab.works("LEVITATE"), false, "a later wave's does not yet")
+T.eq(ab.works("NOT_AN_ABILITY"), false, "an unknown id does not work")
 
 local EVEN = { attack = 15, defense = 15, speed = 15, special = 15 }  -- slot 1
 local function mon(id, level, slot)
