@@ -37,4 +37,6 @@ The slot is one field on the Pokemon that nothing else reads. The save is Crysta
 
 ## For other mods
 
-`mod.find("gleaming_abilities").exports`: `on()`, `of(mon)` (the ability's id and slot), `list(species)` (the three slots), `name(id)`, `text(id)`, `works(id)` (whether its rule is coded yet), `setSlot(mon, slot)`, `active(battle, mon)` (its ability in this battle, nil with ABILITIES OFF), `onShown(fn)` (fn(battle, mon, id) as an ability's line is queued, for a HUD that draws it its own way).
+`mod.find("gleaming_abilities").exports`: `on()`, `of(mon)` (the ability's id and slot), `list(species)` (the three slots), `name(id)`, `text(id)`, `works(id)` (whether its rule is coded yet), `setSlot(mon, slot)`, `active(battle, mon)` (its ability in this battle, nil with ABILITIES OFF), `onShown(fn)` (fn(battle, mon, id) as an ability's line is queued, for a HUD that draws it its own way), `flags(move)` and `hasFlag(move, mark)` (a move's marks), `addFlags(moveId, marks)` (marks for a mod's own moves).
+
+The marks are contact, sound, punch, bite, pulse, powder and ball, as the later games give them, for Crystal's 251 moves and Gleaming Moveset's 94. A mod that adds other moves gives them their marks with `addFlags`.

@@ -150,6 +150,7 @@ local function screen(over)
   Class.__index = Class
   function Class.statusHUDVisible() return true end
   function Class.bottomUIVisible() return true end
+  function Class.menuLabels() return { "FIGHT", "PKMN", "PACK", "RUN" } end
   function Class:activeMon(side) return side == "enemy" and self.enemyMon or self.playerMon end
   function Class.hudHp(_, mon) return mon.hp end
   function Class.hudHpPixels(_, mon) return math.floor(48 * mon.hp / mon.maxHp) end
@@ -227,8 +228,13 @@ end
 do
   local s = screen({ phase = "menu" })
   local lists, seen = run(s, split)
-  T.eq(seen.bottom, true, "at the menu the voxel mod draws its own bottom")
+  T.eq(seen.bottom, false, "at the menu the voxel mod's bottom is hidden: the coloured buttons stand in")
+  T.check(lists["gleamingBattle.buttons"] ~= nil, "the buttons drawn")
   T.eq(lists["gleamingBattle.moves"], nil, "and no move box")
+  s.message = "What will CYNDAQUIL do?"
+  local _, withText = run(s, split)
+  T.eq(withText.bottom, true, "a message at the menu: the voxel mod draws its own bottom")
+  s.message = nil
   T.eq(lists["gleamingBattle.weather"], nil, "no weather: no chip")
   s.battle.weather = "rain"
   lists = run(s, split)

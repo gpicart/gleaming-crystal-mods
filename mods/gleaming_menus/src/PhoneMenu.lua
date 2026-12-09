@@ -365,9 +365,10 @@ function PhoneMenu:drawPhone()
   text(clock, SX1 - 2 - width(clock), SY0 + 3, COL.bar, COL.barText)
   -- The home bar under the screen.
   fill(COL.home, X + W / 2 - 8, SY1 + 4, 16, 1)
-  -- The title.
+  -- The title: a row's own `mixedLabel` (another mod's "DexNav"), else its
+  -- label in mixed case.
   local item = self.list:current()
-  if item then centred(Text.mixedCase(item.label or ""), TITLE_Y, COL.screen, COL.text) end
+  if item then centred(item.mixedLabel or Text.mixedCase(item.label or ""), TITLE_Y, COL.screen, COL.text) end
   fill(COL.line, SX0 + 6, RULE_Y, SX1 - SX0 - 11, 1)
   -- The grid.
   local top = GRID_Y

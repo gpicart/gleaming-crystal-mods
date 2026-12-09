@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's Pokedex for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dex, 5 pull requests). In progress: the list is in; the entry, its new pages, the search and option screens and the Unown dex come next.
+The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dex, 5 pull requests). In progress: the list and the entry's Info and Area pages are in; the Stats, Bio and Moves pages, the search and option screens and the Unown dex come next.
 
 ## What it changes
 
@@ -13,7 +13,12 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
   - a dark bar on top with a red Pokédex chip, the order on a pill after it (Johto, National or A-Z; on a search's results a red `Search 3`), and how many species you have seen and own, counted over the whole Pokedex;
   - seven rows: Crystal's icon of the species (the picked one moves, as in the party), its number, its name and a ball once you caught it. The number is the Johto one in Johto order and the national one in National and A-Z order and on a search's results. A species you have not seen yet is its number and `-----`;
   - on the right, a card for the species under the cursor: its name and number, its picture, and once caught its types, its kind, its height and its weight. One you have only seen shows its kind and `?????` for the rest, as Crystal does; one not seen yet is a grey question mark.
-- Crystal's three orders (SELECT, the option screen), its search (START) and A for the entry work as before; those screens, the entry and the area keep Crystal's look for now.
+- A on a species you have seen opens its entry, in the same look:
+  - a dark bar with the pages as tabs (Info pink, Area teal; the open one wider with its name), the species' number and Crystal's icon at the right. Left and right go from page to page, round the bar; B goes back to the list;
+  - **Info**: its picture, its name and a ball once caught, its kind ("Leaf Pokémon"), its types and Crystal's footprint, its height and weight, and under them the whole entry text on one page (Crystal's two pages joined: it fits four lines for every species). A plays its cry. One you have only seen shows its kind and footprint, `?????` for the sizes and no text, as Crystal does;
+  - **Area**: the map with the nests blinking, under the bar (with [Gleaming Pokegear](../gleaming_pokegear/README.md) installed and its MAP GLEAMING, its own drawing of the map; otherwise Crystal's), with the region on a pill at the foot, and "Area unknown" on a card when the region has none (the starters, the legendaries). Once you have entered the Hall of Fame, SELECT switches between Johto and Kanto;
+  - the new entry after a catch shows Info with a red "New" in place of the number, and keeps Crystal's keys (A or B twice).
+- Crystal's three orders (SELECT, the option screen) and its search (START) work as before; those two screens and the Unown dex keep Crystal's look for now.
 - Names are in mixed case, in the game's own font ("Chikorita", "Mr.Mime", "Ho-Oh").
 - With CRYSTAL Crystal's own list is back.
 
@@ -24,13 +29,15 @@ From gen1recomp's mod manager, or download `gleaming_dex-<version>.zip` and `gle
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
-- It draws the engine's Pokedex list in place of Crystal's (`PokedexMenu:drawPanel` while the list is on screen; permission `engine_internals`). The cursor, the orders, the search and everything A, B, SELECT and START do stay the engine's. If anything goes wrong while drawing, Crystal's screen is drawn instead for the rest of the session and the reason is logged.
+- It draws the engine's Pokedex list, entry and area in place of Crystal's (`PokedexMenu:drawPanel` while one of them is on screen; permission `engine_internals`), and takes the entry's and the area's keys (`PokedexMenu:update` there: tabs, cry, region, back; Crystal's PAGE / AREA / CRY / PRNT bar is not used while POKEDEX is GLEAMING). The cursor, the orders, the search and the list's keys stay the engine's. If anything goes wrong while drawing, Crystal's screen is drawn instead for the rest of the session and the reason is logged.
 - With another Pokedex mod installed (`gen3_dex`, `useful_dex`) this one stands down: the Pokedex stays that mod's or Crystal's.
 
 ## Testing
 
 - `scripts/test.sh mods/gleaming_dex/tests/list_test.lua`: the list's view and draw list, and the patch, with no ROM.
+- `scripts/test.sh mods/gleaming_dex/tests/entry_test.lua`: the entry's view, its Info and Area draw lists, its keys and the patch.
 - `CRYSTAL_ROM=<your Crystal ROM> DRIVER_MODS="gleaming_ui gleaming_dex" tools/driver.sh mods/gleaming_dex/tests/drivers/list.lua`: the real game, the Pokedex opened from START with a part-filled Pokedex: the rows, the counts, a caught, a seen and an unseen species' card, the three orders, a search, the entry on A, and POKEDEX CRYSTAL.
+- `.../drivers/entry.lua` (same command): Info (Chikorita, Gengar's four lines, a seen Bayleef), Area (no nest, Pidgey's nests, Kanto after the Hall of Fame), the tabs round the bar, B, the new entry after a catch, and Crystal's entry with POKEDEX CRYSTAL.
 
 ## License
 
