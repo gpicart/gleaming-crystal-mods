@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_box",
+  "title": "Gleaming Box",
+  "author": "gpicart",
+  "summary": "Gleaming Crystal's PC boxes for Pokemon Crystal: the box as a grid with your party under it and a card for the picked Pokemon; pick a Pokemon up and put it down anywhere. Crystal's fourteen boxes stay. Needs Gleaming UI.",
+  "categories": ["UI"],
+  "tags": ["crystal", "ui", "pc", "boxes", "storage"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
