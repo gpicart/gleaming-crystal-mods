@@ -9,7 +9,8 @@
 --              engine's own tuneRadio; down from the lowest is OFF.  The
 --              card opens on the nearest station when the knob sits on
 --              dead air.  Left, right and B are the engine's and
---              src/Gear.lua's.
+--              src/Gear.lua's.  A on Chill or Battle Channel plays the
+--              next song (src/Stations.lua).
 --   drawRadio  the dial, the tuned station and Crystal's box as cards
 --
 -- Everything hands over to the engine with POKEGEAR CRYSTAL or after a
@@ -17,6 +18,7 @@
 local base = tostring(...):gsub("Radio$", "")
 local RadioView = require(base .. "RadioView")
 local Apps = require(base .. "Apps")
+local Stations = require(base .. "Stations")
 
 local Radio = {}
 
@@ -35,6 +37,7 @@ function Radio.view(gear)
   local radio = gear.radio
   local lines = {}
   if row and row.station and radio then lines = { radio.top or "", radio.bottom or "" } end
+  lines = Stations.cardLines(gear) or lines
   return RadioView.view(gear:stations(), gear.tuningKnob or 0, Radio.show(gear), lines)
 end
 
@@ -64,7 +67,11 @@ function Radio.install(Patch, engine, kit, active, fail, ctx)
       Radio.tune(self, RadioView.snap(self:stations(), self.tuningKnob))
     end
     local delta = (input:wasPressed("up") and 1) or (input:wasPressed("down") and -1) or 0
-    if delta ~= 0 then Radio.tune(self, RadioView.step(self:stations(), self.tuningKnob, delta)) end
+    if delta ~= 0 then
+      Radio.tune(self, RadioView.step(self:stations(), self.tuningKnob, delta))
+    elseif input:wasPressed("a") then
+      Stations.skip(self)
+    end
     self:tickRadio()
   end)
 

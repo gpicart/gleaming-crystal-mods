@@ -22,6 +22,10 @@
 -- station heard here, up and down from station to station, down from the
 -- lowest turns it off.
 --
+-- EXTRA STATIONS ON (src/Stations.lua, src/Playlists.lua): Chill Channel
+-- (11.5) and Battle Channel (14.5) play Crystal's calm and battle themes in
+-- a shuffled list; works with either look and without gleaming_ui.
+--
 -- The phone's rules (src/Book.lua): PHONE BOOK NO LIMIT (every contact
 -- fits, Crystal keeps ten) and PHONE OFFERS KEEP (rematches and kept items
 -- wait past midnight).  Both work with either look and without gleaming_ui.
@@ -33,6 +37,7 @@ return function(mod)
   local Gear = require(src .. "Gear")
   local Patch = require(src .. "Patch")
   local Book = require(src .. "Book")
+  local Stations = require(src .. "Stations")
 
   mod.options:define({
     { key = "gear", type = "choice", label = "POKEGEAR", default = "gleaming",
@@ -43,6 +48,8 @@ return function(mod)
       choices = { { "NO LIMIT", "nolimit" }, { "CRYSTAL", "crystal" } } },
     { key = "offers", type = "choice", label = "PHONE OFFERS", default = "keep",
       choices = { { "KEEP", "keep" }, { "DAILY", "daily" } } },
+    { key = "stations", type = "choice", label = "EXTRA STATIONS", default = "on",
+      choices = { { "ON", "on" }, { "OFF", "off" } } },
   })
   local function on() return mod.options:get("gear") ~= "crystal" end
   local function artOn() return mod.options:get("map") ~= "crystal" end
@@ -66,6 +73,14 @@ return function(mod)
   exports.unlimited = unlimited
   exports.keepsOffers = keep
   exports.Book = Book
+  local function extraStations() return mod.options:get("stations") ~= "off" end
+  exports.extraStations = extraStations
+  exports.Stations = Stations
+  -- The stations' hook goes in at load, like every mod's hooks.
+  exports.stationsInstalled = Stations.install(Patch, {
+    Pokegear = require("src.ui.gen2.Pokegear"),
+    Music = require("src.core.Music"),
+  }, mod, extraStations, log)
 
   mod.events:on("game.ready", function()
     if not exports.bookInstalled then
@@ -76,6 +91,7 @@ return function(mod)
       }, unlimited, keep)
       exports.bookInstalled = true
     end
+    Stations.state.game = mod.game
     -- By now gleaming_ui (a dependency) has loaded and exported its kit.
     if exports.installed then return end
     local ui = mod.find and mod.find("gleaming_ui")
