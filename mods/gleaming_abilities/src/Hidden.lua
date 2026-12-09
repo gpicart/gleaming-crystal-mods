@@ -47,13 +47,14 @@ end
 -- events: the mod's bus; World and Gift: the engine's (gifts are wrapped,
 -- the engine raises nothing for them).
 function Hidden.install(events, Patch, Slot, Species, World, Gift, isBattle)
-  -- A wild Pokemon, before any rule reads it (this listener goes first).
+  -- A wild Pokemon, before any rule reads it (priority 1000: the bus sorts
+  -- listeners by priority only, so registration order is not kept).
   events:on("battle.started", function(p)
     local b = p and p.battle
     if isBattle(b) and b.wild and type(b.enemy) == "table" then
       Hidden.give(b.enemy, Slot, Species, b:roller())
     end
-  end)
+  end, 1000)
   events:on("breeding.egg_created", function(p)
     if p then Hidden.egg(p.egg, p.mother, p.father, Slot, Species) end
   end)
