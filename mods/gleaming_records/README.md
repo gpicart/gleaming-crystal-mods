@@ -1,0 +1,51 @@
+# Gleaming Records
+
+A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+
+Gleaming Crystal's records for the original Pokemon Crystal: counters of what you have done, and later the trainer card's RECORDS pages, achievements with prizes and a COMPLETION page.
+
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_records, 5 pull requests). In progress: the counters are in; nothing is shown yet (the RECORDS pages come in the next pull request).
+
+## What it changes
+
+- **Counters.** From the moment the mod is installed, it counts:
+  - **Trainers**: trainer battles won, the Battle Tower's too.
+  - **Wild KOs**: wild Pokemon knocked out. A Pokemon you catch or run from is not knocked out.
+  - **Caught**: Pokemon caught. The Bug-Catching Contest's are only held until the judging, so they do not count.
+  - **Hatched**: Eggs hatched.
+  - **Shinies**: shiny wild Pokemon met, caught or not.
+  - **Steps**: steps walked, on foot, on the bike or on the water.
+  - **Time**: the play time, read from your save, so it counts from the start of the game.
+- The catching tutorial and link battles count for nothing.
+- A counter stops at 9,999,999.
+- The counts are kept in your save file, in the mod's own part of it: each save has its own, and a save from before the mod starts at zero. Removing the mod leaves your save as Crystal reads it.
+
+## For other mods
+
+    local records = mod.find("gleaming_records")
+    if records then
+      local n = records.exports.get("caught")  -- an own counter, a number
+      local rows = records.exports.rows()      -- { key, label, value } in order, value as text
+      records.exports.register({               -- a row of your own
+        key = "alphas", label = "Alphas", after = "shiniesMet",
+        value = function(save) return tostring(myCount(save)) end,
+      })
+    end
+
+A registered row's value is yours to keep and to say; the mod only shows it. `after` names one of the own keys (`trainerWins`, `wildKOs`, `caught`, `hatched`, `shiniesMet`, `steps`, `playTime`); without it the row goes last. Registering the same key again replaces the row.
+
+The mod changes no engine function: it listens to `battle.started`, `battle.ended`, `pokemon.caught`, `egg.hatched` and `world.stepped`. gen1recomp announces a Crystal battle's start and end twice (the battle, then its screen); the mod reads the screen's notice only, once per battle.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_records-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+
+## Compatibility
+
+- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Works alone, and beside every other mod of this repository.
+- `recomp_achievements` (RetroAchievements' lists) is another thing; both can be installed.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).

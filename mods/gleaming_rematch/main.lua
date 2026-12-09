@@ -13,15 +13,22 @@
 --     `request`: while a rematch's team is built, LEVEL SCALING reads ALL
 --     for it (an ordinary trainer raised to the party's reference - 5);
 --   * the lock: with `trainer_rematch` installed the row reads "OFF: OTHER
---     MOD", cannot be changed and does nothing.
+--     MOD", cannot be changed and does nothing;
+--   * GYM REMATCHES (src/Leaders.lua): once Red is beaten, each of the
+--     sixteen leaders fights again in their gym, once a day, with a second
+--     team written by hand (src/LeaderTeams.lua).  Not locked by
+--     trainer_rematch: that mod leaves the leaders alone.
 --
 -- Public hooks only: nothing of the engine is patched.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Rematch = require(src .. "Rematch")
+  local Leaders = require(src .. "Leaders")
+  local LeaderTeams = require(src .. "LeaderTeams")
 
   local schema = mod.options:define({
     { key = "rematch", type = "toggle", label = "REMATCH", default = true },
+    { key = "leaders", type = "toggle", label = "GYM REMATCHES", default = true },
   })
 
   -- Set when another installed mod answers rematches: that mod's id.
@@ -56,7 +63,48 @@ return function(mod)
   local active = false
   mod.commands:register(Rematch.BEGIN, function() active = true return nil end)
   mod.commands:register(Rematch.DONE, function() active = false return nil end)
-  mod.events:on("battle.ended", function() active = false end)
+  mod.events:on("battle.ended", function(payload)
+    active = false
+    -- Red beaten: Crystal writes no flag for it, so the mod keeps one.
+    local b = type(payload) == "table" and payload.battle
+    if type(b) == "table" and b.battle then b = b.battle end
+    local trainer = type(b) == "table" and b.trainer
+    if trainer and payload.result == "win" and (trainer.classId or trainer.class) == Leaders.RED then
+      mod.save:set("redBeaten", true)
+    end
+  end)
+
+  -- ---------------------------------------------------------- the leaders
+
+  -- { [class] = the second team's member number }, from game.ready.
+  local members = {}
+
+  local function redBeaten() return mod.save:get("redBeaten") == true end
+  local function leadersOn() return mod.options:get("leaders") == true end
+
+  -- "Today": Gleaming Clock's day counter, else the computer's date.
+  local function today()
+    local clock = mod.find and mod.find("gleaming_clock")
+    local ex = clock and clock.exports
+    local day = ex and type(ex.day) == "function" and ex.day() or nil
+    return Leaders.today(day)
+  end
+
+  -- { [class] = day last beaten } and { [class] = true } for every leader
+  -- beaten at least once.
+  local function beatenDays() return mod.save:get("leaders") or {} end
+  local function swept() return mod.save:get("leadersBeaten") or {} end
+
+  mod.commands:register(Leaders.WON, function(_, class)
+    if type(class) ~= "string" then return nil end
+    local days = beatenDays()
+    days[class] = today()
+    mod.save:set("leaders", days)
+    local all = swept()
+    all[class] = true
+    mod.save:set("leadersBeaten", all)
+    return nil
+  end)
 
   -- Every mod has run by the time the game is ready, so mod.find sees them.
   mod.events:on("game.ready", function(payload)
@@ -66,6 +114,8 @@ return function(mod)
     if data then
       data.gen2Text = data.gen2Text or {}
       data.gen2Text[Rematch.TEXT_ASK] = Rematch.ASK
+      Leaders.installText(data.gen2Text)
+      members = Leaders.install(data.trainers, LeaderTeams)
     end
     local scaling = mod.find and mod.find("gleaming_scaling")
     local ex = scaling and scaling.exports
@@ -92,10 +142,29 @@ return function(mod)
     return t
   end
 
+  -- The leader a press reaches with the rematches open, or nil.
+  local function leader(world, npc)
+    local def = type(npc) == "table" and npc.def
+    if type(def) ~= "table" or def.trainer or npc.moving then return nil end
+    if not (leadersOn() and redBeaten()) then return nil end
+    local class = Leaders.at(world and world.map and world.map.id, def.sprite)
+    if not (class and members[class]) then return nil end
+    return class
+  end
+
   mod.hooks:wrap("world.talk", function(nextFn, world, npc)
     local t = rematchable(world, npc)
-    if not t then return nextFn(world, npc) end
-    world:startTrainerScript(npc, Rematch.script(t.scriptKey), nil)
+    if t then
+      return world:startTrainerScript(npc, Rematch.script(t.scriptKey), nil)
+    end
+    local class = leader(world, npc)
+    if class then
+      local data = world.game and world.game.data
+      local index = data.trainers.classes[class].index
+      local rows = Leaders.script(class, index, members[class], Leaders.foughtToday(beatenDays(), class, today()))
+      return world:startTrainerScript(npc, rows, nil)
+    end
+    return nextFn(world, npc)
   end)
 
   local exports = mod.exports or {}
@@ -107,4 +176,13 @@ return function(mod)
   exports.lockedBy = function() return lockedBy end
   -- Whether a rematch's battle is being built or fought now.
   exports.active = function() return active end
+  exports.Leaders = Leaders
+  -- Whether the leaders fight again now (the row and Red beaten).
+  exports.leadersOpen = function() return leadersOn() and redBeaten() end
+  exports.redBeaten = redBeaten
+  exports.setRedBeaten = function(v) mod.save:set("redBeaten", v and true or false) end
+  -- { [class] = day last beaten }, { [class] = true } and today's number.
+  exports.leaderDays = beatenDays
+  exports.leadersBeaten = swept
+  exports.today = today
 end
