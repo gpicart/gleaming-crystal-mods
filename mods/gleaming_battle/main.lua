@@ -42,10 +42,10 @@ return function(mod)
   -- shows them.
   exports.drawsMoveBox = function(state) return Hud3d.drawsMoveBox(state, on) end
   -- Whether this mod draws `state`'s HP boxes as cards now (3D or flat):
-  -- Gleaming Comforts then leaves its STAT TAGS to the cards' pills.
+  -- Gleaming Comforts then leaves its STAT TAGS off the cards (gpicart
+  -- 2026-12-09: they covered the Pokemon; an INFO panel on START is next).
   exports.drawsHud = function(state) return Hud3d.drawsHud(state, on) end
   exports.hudDrawn = function() return Flat.hudDrawn or 0 end
-  exports.tagsDrawn = function() return Flat.tagsDrawn or 0 end
 
   -- gleaming_split and Gleaming Comforts (both optional): the category on
   -- the move box's tab, the EFFECTIVENESS marks on its rows.

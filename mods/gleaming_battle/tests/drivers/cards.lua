@@ -134,7 +134,7 @@ return function(game)
     screen.battle.stages.player.defense = 1
   end
   ok(shoot("status") >= 2, "with a status on each side and the player at a third of its HP")
-  ok(exports.drawsHud(screen) == true, "Gleaming Comforts is told the cards carry the stat tags")
+  ok(exports.drawsHud(screen) == true, "Gleaming Comforts is told to leave its stat tags off the cards")
 
   U.tap(game, "a")
   for _ = 1, 60 do
@@ -234,7 +234,6 @@ return function(game)
     local hudBefore = exports.hudDrawn()
     ok(shoot("flat") == 0, "no 3D card on the flat screen")
     ok(exports.hudDrawn() > hudBefore, "the flat screen's HP boxes are cards")
-    ok(exports.tagsDrawn() > 0, "the player's tags in the menu box's empty left")
     U.tap(game, "a")
     for _ = 1, 60 do
       if flat.phase == "moves" then break end

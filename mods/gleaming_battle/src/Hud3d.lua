@@ -101,16 +101,6 @@ function Hud3d.tagList(kit, state, side, comforts, x, y, maxW, limit)
   return Cards.tags(kit, tags, x, y, maxW)
 end
 
--- Both sides' tags as `layer`s into `layers`; answers their widths.
-function Hud3d.tagLayers(kit, state, comforts, cx, cy, layers, layer)
-  local widths = {}
-  for _, side in ipairs({ "enemy", "player" }) do
-    local list, width = Hud3d.tagList(kit, state, side, comforts, cx, cy)
-    if list then layers[side .. "Tags"], widths[side] = layer(side .. "Tags", list), width end
-  end
-  return widths
-end
-
 -- ------------------------------------------------------------ the move box
 
 -- Whether the move box is open on `state`, as the battle draws it (the
@@ -249,7 +239,6 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, others)
     local list = Hud3d.list(kit, state, side, cx, cy)
     if list then layers[side] = layer(side, list) end
   end
-  local tagW = Hud3d.tagLayers(kit, state, others.comforts, cx, cy, layers, layer)
   if open then
     local rows, info = Hud3d.moves(state, others.split, others.comforts)
     layers.moves = layer("moves", Moves.list(kit, rows, state.moveIndex, state.moveSwapIndex, info, cx,
@@ -274,9 +263,6 @@ function Hud3d.drawCards(kit, state, e, r, capture, open, others)
   put(layers.moves, L.moves, Moves.TAB_LIFT)
   put(layers.enemy, L.enemy)
   put(layers.player, layers.moves and L.playerMoves or L.player)
-  put(layers.enemyTags, L.enemyTags)
-  local pt = layers.moves and L.playerMovesTags or L.playerTags
-  put(layers.playerTags, { x = pt.right - (tagW.player or 0), y = pt.y })
   G.pop()
 end
 

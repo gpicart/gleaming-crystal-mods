@@ -52,9 +52,7 @@ end
 -- cards are narrower there (W2D), the enemy's at the top left over
 -- Crystal's HUD rows 0-3, the player's at the right over rows 7-11, both
 -- off the Pokemon's pictures (gpicart 2026-12-09, tried with Onix and
--- Lugia).  The enemy's stat tags go under its card; the player's in the
--- empty left of Crystal's menu box, while the menu is up (anywhere else
--- they would cover a picture).
+-- Lugia).
 Flat.W2D = 92
 Flat.MARGIN_2D = 2
 
@@ -69,54 +67,24 @@ function Flat.hudLayout(ox)
   return {
     enemy = { x = m, y = Cards.BADGE_RISE },
     player = { x = w - m - Flat.W2D, y = playerY },
-    enemyTags = { x = m + 4, y = Cards.BADGE_RISE + Cards.ENEMY_H + 3 },
-    -- Inside the message box left of the menu (Crystal's MENU_BOX_X 8).
-    -- Room for three rows of one pill.
-    playerTags = { x = 10, y = 101, maxW = 52, limit = 3 },
   }
 end
 
--- Draws `side`'s card (and its tags) on the flat screen; answers whether
+-- Draws `side`'s card on the flat screen; answers whether
 -- anything was drawn.
-function Flat.drawHud(kit, state, side, others, context)
+function Flat.drawHud(kit, state, side, _, context)
   local Cards = require(here .. "Cards")
   local Hud3d = require(here .. "Hud3d")
   local L = Flat.hudLayout(state.hudOx or 0)
-  local o = others and others() or {}
   local at = L[side]
   local list = Cards.withWidth(Flat.W2D, Hud3d.list, kit, state, side, at.x, at.y)
   if not list then return false end
-  local T = L[side .. "Tags"]
-  -- The player's go with the menu box (Flat.drawPlayerTags), drawn after.
-  local tags = side == "enemy" and Hud3d.tagList(kit, state, side, o.comforts, T.x, T.y, T.maxW) or nil
   local Font = require("src.render.Font")
   local wasBattle = Font.useBattleExtra(true)
-  local ok, err = pcall(function()
-    kit.Draw.list(list, context(kit, state))
-    if tags then kit.Draw.list(tags) end
-  end)
+  local ok, err = pcall(kit.Draw.list, list, context(kit, state))
   Font.useBattleExtra(wasBattle)
   if not ok then error(err, 0) end
   Flat.hudDrawn = (Flat.hudDrawn or 0) + 1
-  return true
-end
-
--- Whether the player's tags have their room: the battle menu up (not a
--- Contest's, whose menu box is wider).
-function Flat.playerTagsShown(state)
-  return state.phase == "menu" and not state.contest and state:bottomUIVisible() == true
-end
-
--- The player's tags in the menu box's empty left, after Crystal's bottom
--- is drawn; answers whether any were.
-function Flat.drawPlayerTags(kit, state, others)
-  if not Flat.playerTagsShown(state) then return false end
-  local T = Flat.hudLayout(state.hudOx or 0).playerTags
-  local o = others and others() or {}
-  local tags = require(here .. "Hud3d").tagList(kit, state, "player", o.comforts, T.x, T.y, T.maxW, T.limit)
-  if not tags then return false end
-  kit.Draw.list(tags)
-  Flat.tagsDrawn = (Flat.tagsDrawn or 0) + 1
   return true
 end
 
@@ -163,18 +131,7 @@ function Flat.install(kit, on, log, others, context)
   Flat.installed, Flat.failed = true, false
   Patch.wrap(BattleState, "drawBottom", "gleaming_battle.flat", function(original, self, ox, ...)
     if Flat.failed or not on() then return original(self, ox, ...) end
-    if not Flat.wants(self) then
-      local r = original(self, ox, ...)
-      if Flat.hudInstalled and not Flat.hudFailed and Flat.hudWanted(self) then
-        local ok, err = pcall(Flat.drawPlayerTags, kit, self, others)
-        love.graphics.setColor(1, 1, 1, 1)
-        if not ok then
-          Flat.hudFailed = true
-          if log then log("flat screen cards off for this session, Crystal's HUD instead: %s", tostring(err)) end
-        end
-      end
-      return r
-    end
+    if not Flat.wants(self) then return original(self, ox, ...) end
     local ok, err = pcall(Flat.draw, kit, self, ox, others, context)
     if ok then
       love.graphics.setColor(1, 1, 1, 1)

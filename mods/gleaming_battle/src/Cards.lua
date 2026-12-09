@@ -212,12 +212,6 @@ function Cards.layout(w, h)
     player = { x = w - m - Cards.W, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.PLAYER_H },
     playerMoves = { x = w - m - Cards.W, y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.PLAYER_H },
     moves = { x = w - m - Moves.W, y = movesY },
-    -- The stat tags: under the enemy's card; left of the player's, along
-    -- its bottom (gpicart 2026-12-09: over it they covered the foe's
-    -- feet).  `right` is where the row ends.
-    enemyTags = { x = m + 4, y = Cards.BADGE_RISE + Cards.ENEMY_H + 3 },
-    playerTags = { right = w - m - Cards.W - 3, y = h - Cards.BOTTOM_H - Cards.GAP - Cards.TAG_H },
-    playerMovesTags = { right = w - m - Cards.W - 3, y = movesY - Moves.TAB_LIFT - Cards.GAP - Cards.TAG_H },
     -- gpicart (2026-12-09): a square on the foe's card's right side, beside
     -- its status, off the top middle (drawn under the card, which covers
     -- its left edge).

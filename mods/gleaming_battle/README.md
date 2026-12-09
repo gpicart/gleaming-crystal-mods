@@ -20,7 +20,6 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4
 - The foe's card is at the top left, yours at the right just over the menu, away from the foe.
 - Before a trainer sends out its first Pokemon, its balls (and yours) sit on a short card of their own.
 - On the flat screen the two cards stand in Crystal's HP boxes, as wide as those boxes so they keep off the Pokemon's pictures, even big ones like Onix or Lugia; the move box is no taller than Crystal's.
-- With [Gleaming Comforts](../gleaming_comforts/README.md)' STAT TAGS on, each change is a pill by the card ("Atk+2" on green, "Spd-1" on red): under the foe's card; left of yours in 3D, and on the flat screen in the empty left of the battle menu (up to three).
 - The move box is a card at the bottom right, in place of the voxel mod's list and TYPE/ box, on the flat screen too:
   - each move with a stripe of its type's colour, the cursor, the name in mixed case ("Quick Attack") and its PP left; a move with no PP left or disabled is grey;
   - with [Gleaming Comforts](../gleaming_comforts/README.md)' EFFECTIVENESS on, its mark left of the PP (a green up arrow, a red down arrow, a grey x);
@@ -39,8 +38,8 @@ From gen1recomp's mod manager, or download `gleaming_battle-<version>.zip` and `
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer; checked with Gmarc's Gen 2 Voxel Mod 1.0.19.
 - It takes over the voxel mod's HUD drawing (its `lib/GoldBattleHud.lua`, reached through the library that mod exports; permission `engine_internals`). If a newer voxel mod moves it, this mod logs why and the voxel mod's own HUD stays. If anything goes wrong while drawing a card, the voxel mod's own HUD takes over for the rest of the session.
-- Gleaming Comforts' STAT TAGS and EFFECTIVENESS are drawn on the cards; it leaves its own out of Crystal's boxes while this mod draws them.
-- On the flat screen it wraps the battle screen's `drawEnemyHud`, `drawPlayerHud` and `drawBottom` (the last for the move list, and for your stat tags at the menu); with BATTLE HUD CRYSTAL, or after an error there (logged once), Crystal's box is back.
+- Gleaming Comforts' EFFECTIVENESS is drawn on the move box's card; its STAT TAGS are left off the cards, which keep the Pokemon clear. In both cases it leaves its own out of Crystal's boxes while this mod draws the HUD.
+- On the flat screen it wraps the battle screen's `drawEnemyHud`, `drawPlayerHud` and `drawBottom` (the last only while the move list is open); with BATTLE HUD CRYSTAL, or after an error there (logged once), Crystal's box is back.
 
 ## License
 

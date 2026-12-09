@@ -246,9 +246,7 @@ do
   local b2 = find(wrapped, function(d) return d.tag == "Spd-1" end)
   T.eq(b2.x .. "," .. b2.y, "14," .. (22 + Cards.TAG_H + 2), "past maxW the next pill starts a new row")
   T.eq(ww, 28, "the widest row's width")
-  local L = Cards.layout(160, 144)
-  T.eq(L.playerTags.right, 160 - Cards.MARGIN - Cards.W - 3, "the player's tags end left of its card")
-  T.eq(L.playerTags.y + Cards.TAG_H, 144 - Cards.BOTTOM_H - Cards.GAP, "along its bottom")
+
 end
 
 -- The flat screen: the cards keep off the pictures (Crystal's back picture
@@ -259,7 +257,6 @@ do
   T.check(L.enemy.x + Flat.W2D <= 96, "the foe's card ends before its picture")
   T.check(L.player.x >= 64, "the player's card starts after its back picture")
   T.eq(L.player.y + Cards.PLAYER_H, 96 - 2, "the player's card just over the move box")
-  T.eq(L.playerTags.limit, 3, "three of the player's tags in the menu box's empty left")
   local long = Cards.withWidth(Flat.W2D, Cards.player, kit,
     { name = "Feraligatr", gender = "male", level = 50, hp = 1, maxHp = 1 }, 66, 62)
   local name = find(long, function(d) return d.call == "text" and d.text == "Feraligatr" end)
