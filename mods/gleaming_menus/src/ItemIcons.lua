@@ -77,43 +77,43 @@ ItemIcons.KINDS = {
     "................",
   } },
   tm = { colour = { 136, 88, 200 }, palette = {
-    D = { 232, 232, 244 }, H = { 112, 112, 144 }, S = { 255, 255, 255 }, d = { 168, 168, 196 },
-    k = { 48, 40, 72 },
+    D = { 232, 232, 244 }, H = { 236, 236, 246 }, S = { 255, 255, 255 }, d = { 168, 168, 196 },
+    W = { 255, 255, 255 }, k = { 48, 40, 72 },
   }, rows = {
     "................",
     ".....kkkkkk.....",
     "...kkDDDDDDkk...",
-    "..kDDSSDDDDDDk..",
-    "..kDSSDDDDDDdk..",
-    ".kDDSDDddDDDDdk.",
-    ".kDDDDdHHdDDDdk.",
-    ".kDDDdH..HdDDdk.",
-    ".kDDDdH..HdDDdk.",
-    ".kDDDDdHHdDDddk.",
-    ".kDDDDDddDDDddk.",
-    "..kDDDDDDDDddk..",
-    "..kdDDDDDDdddk..",
+    "..kDDSSSDDDDdk..",
+    ".kDDSSWSDDDDddk.",
+    ".kDSSWSDDDDDddk.",
+    "kDDSSSDHHHDDdddk",
+    "kDDDDDHk.kHDdddk",
+    "kDDDDDHk.kHddddk",
+    "kDDDDDDHHHdddddk",
+    ".kDDDDDDdddWddk.",
+    ".kdDDDDdddWSddk.",
+    "..kddddddSWddk..",
     "...kkddddddkk...",
     ".....kkkkkk.....",
     "................",
   } },
   hm = { colour = { 88, 72, 168 }, palette = {
-    D = { 232, 232, 244 }, H = { 112, 112, 144 }, S = { 255, 255, 255 }, d = { 168, 168, 196 },
-    k = { 48, 40, 72 },
+    D = { 232, 232, 244 }, H = { 236, 236, 246 }, S = { 255, 255, 255 }, d = { 168, 168, 196 },
+    W = { 255, 255, 255 }, k = { 48, 40, 72 },
   }, rows = {
     "................",
     ".....kkkkkk.....",
     "...kkDDDDDDkk...",
-    "..kDDSSDDDDDDk..",
-    "..kDSSDDDDDDdk..",
-    ".kDDSDDddDDDDdk.",
-    ".kDDDDdHHdDDDdk.",
-    ".kDDDdH..HdDDdk.",
-    ".kDDDdH..HdDDdk.",
-    ".kDDDDdHHdDDddk.",
-    ".kDDDDDddDDDddk.",
-    "..kDDDDDDDDddk..",
-    "..kdDDDDDDdddk..",
+    "..kDDSSSDDDDdk..",
+    ".kDDSSWSDDDDddk.",
+    ".kDSSWSDDDDDddk.",
+    "kDDSSSDHHHDDdddk",
+    "kDDDDDHk.kHDdddk",
+    "kDDDDDHk.kHddddk",
+    "kDDDDDDHHHdddddk",
+    ".kDDDDDDdddWddk.",
+    ".kdDDDDdddWSddk.",
+    "..kddddddSWddk..",
     "...kkddddddkk...",
     ".....kkkkkk.....",
     "................",
@@ -2354,17 +2354,20 @@ function ItemIcons.lookup(id, def, tint)
   return { key = kind, kind = kind, colour = k.colour, rows = k.rows, palette = k.palette }
 end
 
--- A machine's disc shaded in its move's type colour `c` ({ r, g, b }): the
--- shadow in the colour, the face a pale wash of it.
+-- A machine's disc (a CD: a glossy face, a white glint, a small hole with a
+-- pale ring) in its move's type colour `c` ({ r, g, b }): the shadow in
+-- the colour, the face a lighter wash of it.
 function ItemIcons.tinted(palette, c)
   local out = {}
   for ch, v in pairs(palette) do out[ch] = v end
   local function mix(t, w)
     return { math.floor(c[1] * t + 255 * w), math.floor(c[2] * t + 255 * w), math.floor(c[3] * t + 255 * w) }
   end
-  out.D = mix(0.3, 0.7)
+  out.D = mix(0.55, 0.45)
   out.d = { c[1], c[2], c[3] }
-  out.H = { math.floor(c[1] * 0.55), math.floor(c[2] * 0.55), math.floor(c[3] * 0.55) }
+  out.S = mix(0.25, 0.75)
+  out.H = { 235, 235, 245 }
+  out.k = { 40, 40, 56 }
   return out
 end
 
