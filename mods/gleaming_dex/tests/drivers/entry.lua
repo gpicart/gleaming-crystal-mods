@@ -8,7 +8,8 @@
 -- map under the frame, the region's pill), right again wraps to Info, left
 -- goes back; a seen species' Info has no sizes or text; a species with no
 -- nest (a starter) shows "Area unknown"; SELECT opens Kanto once the Hall of
--- Fame is entered; B goes back to the list; the new entry after a catch
+-- Fame is entered; Gleaming Pokegear's map drawing when it is installed
+-- (MAP GLEAMING), Crystal's with MAP CRYSTAL; B goes back to the list; the new entry after a catch
 -- has the "New" pill and leaves on two presses; POKEDEX CRYSTAL gives
 -- Crystal's entry back.  Shots in SHOT_DIR (entry-<n>-<what>.png).
 local U = require("tests.drivers.util")
@@ -132,6 +133,17 @@ return function(game)
   shoot("area-pidgey")
   v = exports.last().view
   ok(v.page == "area" and v.nests > 0, "Pidgey in Johto: %d nests", v.nests or -1)
+  local gear = loader.mods.gleaming_pokegear
+  local withGear = gear ~= nil and gear.state == "loaded"
+  ok(exports.artDrawn() == withGear, "Gleaming Pokegear's map %s (%s)", withGear and "drawn" or "absent: Crystal's",
+    tostring(exports.artDrawn()))
+  if withGear then
+    loader.modOptions.gleaming_pokegear = loader.modOptions.gleaming_pokegear or {}
+    loader.modOptions.gleaming_pokegear.map = "crystal"
+    shoot("area-crystal-map")
+    ok(exports.artDrawn() == false, "MAP CRYSTAL: Crystal's map on Area")
+    loader.modOptions.gleaming_pokegear.map = "gleaming"
+  end
   -- Kanto once the Hall of Fame is entered.
   save.hallOfFame = save.hallOfFame or {}
   save.hallOfFame.entered = true

@@ -152,9 +152,21 @@ function Screen.drawArea(kit, menu)
   local opts = Screen.entryOpts(kit, menu)
   local view = Entry.view(menu, opts)
   if not view then return end
-  local maps = menu.mapGfx and menu.mapGfx.maps
-  local cells = maps and maps[view.region]
-  if cells then menu:drawTilemap(cells) end
+  -- Gleaming Pokegear's own drawing of the map (MAP GLEAMING) in place of
+  -- Crystal's inside, on the bar's navy; the nests keep Crystal's places.
+  local art = Screen.mapArt and Screen.mapArt(view.region, menu.data)
+  if art then
+    local navy = kit.Palette.COL.bar
+    love.graphics.setColor(navy[1] / 255, navy[2] / 255, navy[3] / 255, 1)
+    love.graphics.rectangle("fill", 0, 0, EntryView.W, EntryView.H)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(art, Screen.ART_X, Screen.ART_Y)
+  else
+    local maps = menu.mapGfx and menu.mapGfx.maps
+    local cells = maps and maps[view.region]
+    if cells then menu:drawTilemap(cells) end
+  end
+  Screen.artDrawn = art ~= nil
   if ((menu.areaBlink or 0) % 32) < 16 then
     for _, index in ipairs(opts.nests(view.species, view.region) or {}) do
       local mark = Nests.landmark(menu.data, index)
@@ -216,6 +228,10 @@ function Screen.update(menu)
 end
 
 Screen.entryDrawn = 0
+-- Where Gleaming Pokegear's map picture goes: Crystal's tile column 1,
+-- row 3.  Screen.mapArt(region, data) is set by main.lua.
+Screen.ART_X, Screen.ART_Y = 8, 24
+Screen.artDrawn = false
 
 -- The patch.  `kit` is gleaming_ui's exports, `on()` whether POKEDEX is
 -- GLEAMING now.  An error while drawing logs once and falls back to the

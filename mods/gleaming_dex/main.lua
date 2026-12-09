@@ -40,6 +40,8 @@ return function(mod)
   exports.last = function() return Screen.last end
   -- How many times the entry (Info or Area) was drawn.
   exports.entryDrawn = function() return Screen.entryDrawn end
+  -- Whether the last Area drawn used Gleaming Pokegear's map.
+  exports.artDrawn = function() return Screen.artDrawn end
 
   mod.events:on("game.ready", function()
     if installed then return end
@@ -54,6 +56,13 @@ return function(mod)
       return
     end
     Screen.install(Patch, require("src.ui.gen2.PokedexMenu"), kit, on, log)
+    -- Gleaming Pokegear's map drawing on Area, when it is installed and
+    -- its MAP is GLEAMING; Crystal's map otherwise.
+    Screen.mapArt = function(region, data)
+      local gear = mod.find and mod.find("gleaming_pokegear")
+      local art = gear and gear.exports and gear.exports.mapArt
+      return art and art(region, data) or nil
+    end
     installed = true
     log("pokedex: Gleaming's list")
   end)

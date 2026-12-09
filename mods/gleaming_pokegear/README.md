@@ -38,6 +38,7 @@ From gen1recomp's mod manager, or download `gleaming_pokegear-<version>.zip` and
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - It changes the engine's Pokegear screen (`src/ui/gen2/Pokegear.lua`: `update`, `drawClock`, `drawStrip`, `drawModeArrow`, for the phone `phoneSelection`, `updatePhone`, `updatePhoneSubmenu`, `drawPhone`, and for the map `mapCursorIndex`, `moveMapCursor`, `drawMap`; permission `engine_internals`). If anything goes wrong while drawing, Crystal's Pokegear takes over for the rest of the session and the mod logs why.
 - Another mod that redraws the Pokegear's clock card, strip, phone or map card would clash with this one.
+- With MAP GLEAMING the map's drawing is lent to other mods: `exports.mapArt(region, game.data)` answers the region's picture (144 x 112, drawn at (8, 24) over Crystal's tilemap), or nil with MAP CRYSTAL. Gleaming Dex's Area page uses it.
 
 ## License
 
