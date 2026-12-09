@@ -6,7 +6,7 @@ Gleaming Crystal's battle HUD for the original Pokemon Crystal, in the 3D battle
 
 The cards are made for the 3D battle of the voxel mod, the way Gleaming Crystal is meant to be played, and the flat screen has them too.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4 pull requests; these are the first two).
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4 pull requests; these are the first three).
 
 ## What it changes
 
@@ -27,6 +27,8 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4
   - with [Gleaming Split](../gleaming_split/README.md) installed and SPLIT on, the move's category mark first on the tab (Gleaming Split and Gleaming Comforts then leave their own marks out of Crystal's box);
   - in 3D your card rises over the tab while the box is open.
 - While the battle menu is up in 3D, a small square on the right side of the foe's card, beside its status, shows the weather: rain, sun, sandstorm, and the hail of [Gleaming Moveset](../gleaming_moveset/README.md). The drawings are this mod's own; Crystal shows the weather only in its messages.
+- **INFO**: START on the battle menu (a "START Info" chip sits on the menu's edge) opens a panel over the battle, in 3D and on the flat screen. A card for each Pokemon shows its stat changes as pills ("Atk+2" on green, "Spd-1" on red; "No stat changes" when there are none) and the effects on it and on its side ("Confused", "Leech Seed", "Perish 2", "Reflect 3" with the turns left, "Spikes"...). The weather and its turns left are said in the message box: "Rain: 3 more turns." START, B or A closes it. It takes no turn.
+- A small green arrow after a card's name says one of its stats is up, a red one that one is down; INFO tells which.
 - The menu and the messages are still the voxel mod's.
 - With CRYSTAL the voxel mod's own HUD is back.
 
@@ -39,7 +41,7 @@ From gen1recomp's mod manager, or download `gleaming_battle-<version>.zip` and `
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer; checked with Gmarc's Gen 2 Voxel Mod 1.0.19.
 - It takes over the voxel mod's HUD drawing (its `lib/GoldBattleHud.lua`, reached through the library that mod exports; permission `engine_internals`). If a newer voxel mod moves it, this mod logs why and the voxel mod's own HUD stays. If anything goes wrong while drawing a card, the voxel mod's own HUD takes over for the rest of the session.
 - Gleaming Comforts' EFFECTIVENESS is drawn on the move box's card; its STAT TAGS are left off the cards, which keep the Pokemon clear. In both cases it leaves its own out of Crystal's boxes while this mod draws the HUD.
-- On the flat screen it wraps the battle screen's `drawEnemyHud`, `drawPlayerHud` and `drawBottom` (the last only while the move list is open); with BATTLE HUD CRYSTAL, or after an error there (logged once), Crystal's box is back.
+- On the flat screen it wraps the battle screen's `drawEnemyHud`, `drawPlayerHud` and `drawBottom` (the last while the move list or INFO is open, and for the chip at the menu), and the battle screen's `update` while INFO is open (nothing of the menu runs then). START comes in through the public `battle.menu_auxiliary` hook; SELECT stays Gleaming Comforts' LAST ITEM. With BATTLE HUD CRYSTAL, or after an error there (logged once), Crystal's box is back.
 
 ## License
 
