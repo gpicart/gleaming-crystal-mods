@@ -23,8 +23,10 @@
 -- request 6 entering, contact and the turn's end (src/EntryRules.lua,
 -- src/ContactRules.lua, src/TurnEndRules.lua) and the hidden ability's
 -- chance (src/Hidden.lua); pull request 7 wave 4, the hard ones
--- (src/Wave4Core.lua, src/Wave4.lua); pull request 10 the debug menu's
--- rows (src/Debug.lua, with gleaming_debug); the rest come in waves.
+-- (src/Wave4Core.lua, src/Wave4.lua); pull request 9 the trainers' slot and
+-- a layer on Crystal's trainer AI (src/TrainerAi.lua); pull request 8 the
+-- two items that change an ability (src/Items.lua); pull request 10 the
+-- debug menu's rows (src/Debug.lua, with gleaming_debug).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Abilities = require(src .. "Abilities")
@@ -48,6 +50,7 @@ return function(mod)
   local Hidden = require(src .. "Hidden")
   local Wave4Core = require(src .. "Wave4Core")
   local Wave4 = require(src .. "Wave4")
+  local TrainerAi = require(src .. "TrainerAi")
   local Mon = require("src.battle.gen2.Mon")
 
   mod.options:define({
@@ -210,6 +213,57 @@ return function(mod)
     Patch = Patch, Battle = require("src.battle.gen2.Battle"), Effects = require("src.battle.gen2.Effects"),
     Flags = Flags,
   })
+
+  -- Trainers and Crystal's AI (pull request 9): the trainer's slot, and a
+  -- layer that dismisses a move the player's ability makes useless once the
+  -- trainer has seen that ability.  With gleaming_ai at IMPROVED or SHARP
+  -- that mod reads abilities itself, through useless and seen.
+  local function gleamingAiSteps(b)
+    local ai = mod.find and mod.find("gleaming_ai")
+    local e = ai and ai.exports
+    if not (e and e.level and e.LEVELS) then return false end
+    local ok, level = pcall(e.level, b)
+    return ok and level ~= nil and level ~= e.LEVELS.CRYSTAL
+  end
+  local aiCtx = { abilityOf = exports.active, hasFlag = Flags.has }
+  TrainerAi.install({
+    events = mod.events, content = mod.content, isBattle = FirstRules.isBattle, Slot = Slot,
+    on = exports.on, abilityOf = exports.active, hasFlag = Flags.has,
+    onShown = Announce.onShown, steps = gleamingAiSteps,
+  })
+
+  -- Whether `mon`'s ability line was shown in `battle` (with `id`: that
+  -- ability's), as the trainer AI counts what it has seen.
+  exports.seen = function(battle, mon, id) return TrainerAi.seen(battle, mon, id) end
+
+  -- The ability that makes `moveId` (used by `attacker` on `defender`)
+  -- useless, whoever holds it, or nil: a move stopped or drunk, a status
+  -- the target is immune to, a stat drop it keeps (or answers, Defiant and
+  -- Competitive), Magic Bounce, Sturdy against a one-hit KO, Own Tempo
+  -- against confusion, Damp against an explosion, Rest under Insomnia.  The
+  -- attacker's Mold Breaker counts.  It does not ask whether it was seen.
+  exports.useless = function(battle, attacker, defender, moveId)
+    if not exports.on() then return nil end
+    return TrainerAi.useless(aiCtx, battle, attacker, defender, moveId)
+  end
+
+  -- Changing an ability (pull request 8): ABILITY CAP and ABILITYPATCH,
+  -- sold after the vitamins.
+  local Items = require(src .. "Items")
+  local ItemEffects = require("src.core.gen2.ItemEffects")
+  local template = mod.content.items:get(Items.TEMPLATE)
+  local itemRecords = {}
+  for _, entry in ipairs(Items.LIST) do
+    mod.content.items:register(entry.id, Items.item(template, entry))
+    itemRecords[entry.id] = Items.record(entry.id, { Slot = Slot, Species = Species, Mon = Mon,
+      ItemEffects = ItemEffects, nameOf = Abilities.name })
+  end
+  Items.installRecords(ItemEffects, itemRecords)
+  mod.events:on("game.ready", function(payload)
+    local data = payload and payload.game and payload.game.data
+    Items.installRecords(ItemEffects, itemRecords, data)
+    Items.stockMarts(data)
+  end)
 
   -- The summary's ABILITY page, on Crystal's screen.
   SummaryPage.install(Patch, require("src.ui.gen2.SummaryMenu"), require("src.ui.gen2.Chrome"),
