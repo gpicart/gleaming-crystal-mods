@@ -154,7 +154,7 @@ return function(game)
   -- Back to Crystal's list, in the order Crystal has.
   setMenu("list")
   list = openStart()
-  ok(list and list.isPhoneMenu == nil and list.items[1].value == "pokedex", 
+  ok(list and list.isPhoneMenu == nil and list.items[1].value == "pokedex",
     "LIST again: Crystal's list, Crystal's order")
   closeTo(overworld)
   setMenu("phone")
