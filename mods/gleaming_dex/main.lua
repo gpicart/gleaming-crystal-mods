@@ -13,6 +13,11 @@
 -- Info and Area; left and right go round the tabs, A cries, SELECT
 -- switches the area's region, B goes back.
 --
+-- PR 3: Stats (base stats, the EVs it gives with Gleaming EVs, the
+-- abilities with Gleaming Abilities) and Bio (catch rate, growth, eggs,
+-- gender, the evolution line, wild items), once caught; up and down go
+-- to the seen species before and after.
+--
 -- With another author's Pokedex mod installed (`gen3_dex`, `useful_dex`)
 -- this one stands down and Crystal's (or that mod's) screen is drawn.
 return function(mod)
@@ -62,6 +67,30 @@ return function(mod)
       local gear = mod.find and mod.find("gleaming_pokegear")
       local art = gear and gear.exports and gear.exports.mapArt
       return art and art(region, data) or nil
+    end
+    -- Gleaming EVs' yield (the gold "+n" on Stats) and Gleaming Abilities'
+    -- list (the pills on Stats, while ABILITIES is on).
+    Screen.evYield = function(species)
+      local evs = mod.find and mod.find("gleaming_evs")
+      local yield = evs and evs.exports and evs.exports.yield
+      return yield and yield(species) or nil
+    end
+    Screen.abilities = function(species)
+      local ab = mod.find and mod.find("gleaming_abilities")
+      local x = ab and ab.exports
+      if not (x and x.list and x.name) then return nil end
+      if x.on and not x.on() then return nil end
+      local ids = x.list(species)
+      if not ids then return nil end
+      local out, seen = {}, {}
+      for slot = 1, 3 do
+        local id = ids[slot]
+        if id and not seen[id] then
+          seen[id] = true
+          out[#out + 1] = { id = id, name = x.name(id) or id, text = x.text and x.text(id) or nil, hidden = slot == 3 }
+        end
+      end
+      return out
     end
     installed = true
     log("pokedex: Gleaming's list")

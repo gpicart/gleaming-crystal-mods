@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's Pokedex for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dex, 5 pull requests). In progress: the list and the entry's Info and Area pages are in; the Stats, Bio and Moves pages, the search and option screens and the Unown dex come next.
+The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dex, 5 pull requests). In progress: the list and the entry's Info, Stats, Bio and Area pages are in; the Moves page, the search and option screens and the Unown dex come next.
 
 ## What it changes
 
@@ -14,8 +14,10 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
   - seven rows: Crystal's icon of the species (the picked one moves, as in the party), its number, its name and a ball once you caught it. The number is the Johto one in Johto order and the national one in National and A-Z order and on a search's results. A species you have not seen yet is its number and `-----`;
   - on the right, a card for the species under the cursor: its name and number, its picture, and once caught its types, its kind, its height and its weight. One you have only seen shows its kind and `?????` for the rest, as Crystal does; one not seen yet is a grey question mark.
 - A on a species you have seen opens its entry, in the same look:
-  - a dark bar with the pages as tabs (Info pink, Area teal; the open one wider with its name), the species' number and Crystal's icon at the right. Left and right go from page to page, round the bar; B goes back to the list;
+  - a dark bar with the pages as tabs (Info pink, Stats blue, Bio orange, Area teal; the open one wider with its name), the species' number and Crystal's icon at the right. Left and right go from page to page, round the bar; Stats and Bio open once you caught the species (dimmed and skipped before). Up and down go to the species you have seen before and after it on the list, on the same page; B goes back to the list;
   - **Info**: its picture, its name and a ball once caught, its kind ("Leaf Pokémon"), its types and Crystal's footprint, its height and weight, and under them the whole entry text on one page (Crystal's two pages joined: it fits four lines for every species). A plays its cry. One you have only seen shows its kind and footprint, `?????` for the sizes and no text, as Crystal does;
+  - **Stats**: its picture and its six base stats from Crystal's data, each with a bar (green from 80, yellow from 60, orange under) and their total. With [Gleaming EVs](../gleaming_evs/README.md) installed, the EVs it gives as a gold `+1` by the stat. With [Gleaming Abilities](../gleaming_abilities/README.md) installed and on, its abilities as pills under a rule (the hidden one tagged `Hidden`) and the picked one's line; A picks the next one. Without it that part stays empty: Crystal has no abilities;
+  - **Bio**: catch rate, base experience, growth (`Medium Slow`), egg groups by the later games' names (`Monster, Grass`), the steps an egg takes to hatch (`---` for those that lay none) and the gender ratio as a bar (`87.5% ♂`, `Unknown`). Under a rule the whole evolution line with Crystal's icons, the species open highlighted, and what evolves each stage under the arrow (`Lv16`, `Thunderstone`, `Trade, Metal Coat`, `Happiness, night`, `Lv20, more Atk`); a line with branches (Eevee, Tyrogue, Gloom, Poliwhirl, Slowpoke) as rows, four at a time, A the next ones. A species you have not seen in the line is `?????`. At the foot, the items wild ones hold (Crystal's 23% and 2% slots; `Leftovers 25%` when both are the same);
   - **Area**: the map with the nests blinking, under the bar (with [Gleaming Pokegear](../gleaming_pokegear/README.md) installed and its MAP GLEAMING, its own drawing of the map; otherwise Crystal's), with the region on a pill at the foot, and "Area unknown" on a card when the region has none (the starters, the legendaries). Once you have entered the Hall of Fame, SELECT switches between Johto and Kanto;
   - the new entry after a catch shows Info with a red "New" in place of the number, and keeps Crystal's keys (A or B twice).
 - Crystal's three orders (SELECT, the option screen) and its search (START) work as before; those two screens and the Unown dex keep Crystal's look for now.
@@ -29,15 +31,18 @@ From gen1recomp's mod manager, or download `gleaming_dex-<version>.zip` and `gle
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
-- It draws the engine's Pokedex list, entry and area in place of Crystal's (`PokedexMenu:drawPanel` while one of them is on screen; permission `engine_internals`), and takes the entry's and the area's keys (`PokedexMenu:update` there: tabs, cry, region, back; Crystal's PAGE / AREA / CRY / PRNT bar is not used while POKEDEX is GLEAMING). The cursor, the orders, the search and the list's keys stay the engine's. If anything goes wrong while drawing, Crystal's screen is drawn instead for the rest of the session and the reason is logged.
+- It draws the engine's Pokedex list, entry and area in place of Crystal's (`PokedexMenu:drawPanel` while one of them is on screen; permission `engine_internals`), and takes the entry's and the area's keys (`PokedexMenu:update` there: tabs, species before and after, cry, abilities, evolutions, region, back; Crystal's PAGE / AREA / CRY / PRNT bar is not used while POKEDEX is GLEAMING). Stats and Bio are views of its own on the engine's menu (`gleaming_stats`, `gleaming_bio`); with POKEDEX CRYSTAL, or if drawing fails, they turn back into Crystal's entry.
+- It reads Gleaming EVs' `yield` and Gleaming Abilities' `list`, `name`, `text` and `on` exports when those mods are installed; it needs neither. The cursor, the orders, the search and the list's keys stay the engine's. If anything goes wrong while drawing, Crystal's screen is drawn instead for the rest of the session and the reason is logged.
 - With another Pokedex mod installed (`gen3_dex`, `useful_dex`) this one stands down: the Pokedex stays that mod's or Crystal's.
 
 ## Testing
 
 - `scripts/test.sh mods/gleaming_dex/tests/list_test.lua`: the list's view and draw list, and the patch, with no ROM.
 - `scripts/test.sh mods/gleaming_dex/tests/entry_test.lua`: the entry's view, its Info and Area draw lists, its keys and the patch.
+- `scripts/test.sh mods/gleaming_dex/tests/stats_test.lua`: the facts of Stats and Bio (growth, egg groups, hatch, gender, evolution conditions, lines straight and branched, wild items), their views, draw lists and keys, and the patch.
 - `CRYSTAL_ROM=<your Crystal ROM> DRIVER_MODS="gleaming_ui gleaming_dex" tools/driver.sh mods/gleaming_dex/tests/drivers/list.lua`: the real game, the Pokedex opened from START with a part-filled Pokedex: the rows, the counts, a caught, a seen and an unseen species' card, the three orders, a search, the entry on A, and POKEDEX CRYSTAL.
 - `.../drivers/entry.lua` (same command): Info (Chikorita, Gengar's four lines, a seen Bayleef), Area (no nest, Pidgey's nests, Kanto after the Hall of Fame), the tabs round the bar, B, the new entry after a catch, and Crystal's entry with POKEDEX CRYSTAL.
+- `.../drivers/stats.lua` (best with `DRIVER_MODS="gleaming_ui gleaming_dex gleaming_evs gleaming_abilities"`; it also runs without the last two): Bulbasaur's Stats (stats, total, EVs, abilities, A) and Bio (facts, the line of three), up and down, Eevee's branched line paged by A, Pikachu, Tyrogue, Snorlax, Scyther, Chansey, Ditto and Golbat, a seen Hitmonlee with Stats and Bio skipped, and POKEDEX CRYSTAL on Stats.
 
 ## License
 

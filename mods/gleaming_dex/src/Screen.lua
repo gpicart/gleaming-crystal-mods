@@ -118,10 +118,19 @@ function Screen.entryOpts(kit, menu)
   local Nests = require("src.core.gen2.Nests")
   local HallOfFame = require("src.core.gen2.HallOfFame")
   local save = menu.game and menu.game.save or menu.save
+  local data = menu.data or (menu.game and menu.game.data) or {}
+  local seen = save and save.pokedex and save.pokedex.seen or {}
   return {
     width = kit.SmallFont.width, textW = EntryView.TEXT_W,
     nests = function(species, region) return Nests.find(menu.data, species, region, save) end,
     canKanto = HallOfFame.hasEntered(save),
+    seen = function(species) return seen[species] == true end,
+    itemName = function(id)
+      local def = data.items and data.items[id]
+      return Dex.mixedCase(def and def.name or id)
+    end,
+    evYield = Screen.evYield,
+    abilities = Screen.abilities,
   }
 end
 
@@ -145,6 +154,21 @@ function Screen.drawEntry(kit, menu)
   Screen.entryDrawn = Screen.entryDrawn + 1
   Screen.last = { view = view, list = list }
 end
+
+-- Stats and Bio: this mod's own pages (EntryView.stats / EntryView.bio).
+function Screen.drawPage(kit, menu, page)
+  local view = Entry.view(menu, Screen.entryOpts(kit, menu))
+  if not view then return end
+  local list = EntryView.PAGES[page](kit, view)
+  Screen.iconHost(menu).clock = Screen.iconHost(menu).clock + 1
+  kit.Draw.list(list, ctxOf(menu))
+  love.graphics.setColor(1, 1, 1, 1)
+  Screen.entryDrawn = Screen.entryDrawn + 1
+  Screen.last = { view = view, list = list }
+end
+
+function Screen.drawStats(kit, menu) return Screen.drawPage(kit, menu, "stats") end
+function Screen.drawBio(kit, menu) return Screen.drawPage(kit, menu, "bio") end
 
 -- The Area page: Crystal's map and its blinking nests, the frame over it.
 function Screen.drawArea(kit, menu)
@@ -180,11 +204,17 @@ function Screen.drawArea(kit, menu)
   Screen.last = { view = view, list = list }
 end
 
--- The entry's keys while it is GLEAMING: left and right go round the tabs,
--- A cries on Info, SELECT changes the region on Area (once the Hall of
--- Fame is entered), B goes back to the list.  Returns true when it handled
--- the frame.  The new entry after a catch keeps the engine's keys.
-local KEYS = { "right", "left", "b", "a", "select" }
+-- The entry's keys while it is GLEAMING: left and right go round the tabs
+-- (Stats and Bio only once caught), up and down go to the seen species
+-- before and after on the list, A cries on Info, shows the next ability on
+-- Stats and the next evolutions on Bio, SELECT changes the region on Area
+-- (once the Hall of Fame is entered), B goes back to the list.  Returns
+-- true when it handled the frame.  The new entry after a catch keeps the
+-- engine's keys.
+local KEYS = { "right", "left", "up", "down", "b", "a", "select" }
+
+-- The views the entry's keys are this mod's on.
+Screen.ENTRY_VIEWS = { entry = true, area = true, gleaming_stats = true, gleaming_bio = true }
 
 -- The first of the entry's keys pressed this frame, or nil.
 local function keyOf(input)
@@ -203,24 +233,63 @@ local function switchRegion(menu)
   end
 end
 
+-- Up and down: the next seen species on the list, the cursor and its
+-- scroll moved with it.  A tab the new one cannot open goes back to Info.
+function Screen.step(menu, delta)
+  local rows = menu.rows or {}
+  local at = menu.index or 1
+  for _ = 1, #rows do
+    at = at + delta
+    if at < 1 or at > #rows then return end
+    if rows[at] and rows[at].seen then break end
+  end
+  if not (rows[at] and rows[at].seen) then return end
+  menu.index = at
+  if menu.ensureVisible then pcall(menu.ensureVisible, menu) end
+  menu.gleamingEvoPage, menu.gleamingAbility = 0, 0
+  if Entry.OWN[menu.view] and not rows[at].caught then menu.view = "entry" end
+  if menu.view == "area" then menu.areaRegion = nil end
+end
+
+-- A on the page: the cry on Info, the next ability on Stats, the next
+-- evolutions on Bio.
+local function pressA(menu, view)
+  if view == "entry" then
+    local row = menu.rows and menu.rows[menu.index or 1]
+    menu:playCry(row and row.species)
+  elseif view == "gleaming_stats" then
+    menu.gleamingAbility = (tonumber(menu.gleamingAbility) or 0) + 1
+  elseif view == "gleaming_bio" then
+    menu.gleamingEvoPage = (tonumber(menu.gleamingEvoPage) or 0) + 1
+  end
+end
+
+-- Left and right: the tab before or after (Stats and Bio only once caught).
+function Screen.turn(menu, delta)
+  local row = menu.rows and menu.rows[menu.index or 1]
+  local tab = Entry.nextTab(Entry.pageOf(menu), delta, row and row.caught == true)
+  if tab.view == "area" and menu.view ~= "area" then menu.areaRegion = nil end
+  menu.gleamingEvoPage = 0
+  menu.view = tab.view
+end
+
 function Screen.update(menu)
   if menu.newEntry or menu.closeFade then return false end
   local view = menu.view
-  if view ~= "entry" and view ~= "area" then return false end
+  if not Screen.ENTRY_VIEWS[view] then return false end
   local input = menu.game and menu.game.input
   if not input then return false end
   menu.entryBlink = (menu.entryBlink or 0) + 1
   if view == "area" then menu.areaBlink = (menu.areaBlink or 0) + 1 end
   local key = keyOf(input)
   if key == "right" or key == "left" then
-    local tab = Entry.nextTab(Entry.pageOf(menu), key == "right" and 1 or -1)
-    if tab.view == "area" and view ~= "area" then menu.areaRegion = nil end
-    menu.view = tab.view
+    Screen.turn(menu, key == "right" and 1 or -1)
+  elseif key == "up" or key == "down" then
+    Screen.step(menu, key == "up" and -1 or 1)
   elseif key == "b" then
     menu.view = "list"
-  elseif key == "a" and view == "entry" then
-    local row = menu.rows and menu.rows[menu.index or 1]
-    menu:playCry(row and row.species)
+  elseif key == "a" then
+    pressA(menu, view)
   elseif key == "select" and view == "area" then
     switchRegion(menu)
   end
@@ -236,23 +305,33 @@ Screen.artDrawn = false
 -- The patch.  `kit` is gleaming_ui's exports, `on()` whether POKEDEX is
 -- GLEAMING now.  An error while drawing logs once and falls back to the
 -- engine's screen for the rest of the session.
-Screen.DRAWS = { list = "drawList", entry = "drawEntry", area = "drawArea" }
+Screen.DRAWS = {
+  list = "drawList", entry = "drawEntry", area = "drawArea", gleaming_stats = "drawStats", gleaming_bio = "drawBio",
+}
 
 function Screen.install(Patch, PokedexMenu, kit, on, log)
   local failed = false
   Patch.wrap(PokedexMenu, "drawPanel", Screen.TAG, function(original, self, ...)
     local draw = Screen.DRAWS[self.view or "list"]
-    if failed or not on() or not draw then return original(self, ...) end
+    if failed or not on() or not draw then
+      -- Stats and Bio are this mod's: Crystal's screen shows the entry.
+      if Entry.OWN[self.view] then self.view = "entry" end
+      return original(self, ...)
+    end
     local ok, err = pcall(Screen[draw], kit, self)
     if ok then return end
     failed = true
     if log then log("pokedex: the screen failed, Crystal's drawn: %s", tostring(err)) end
     love.graphics.setColor(1, 1, 1, 1)
+    if Entry.OWN[self.view] then self.view = "entry" end
     return original(self, ...)
   end)
   -- The entry's own keys, only while it is drawn as Gleaming's.
   Patch.wrap(PokedexMenu, "update", Screen.TAG, function(original, self, ...)
-    if failed or not on() then return original(self, ...) end
+    if failed or not on() then
+      if Entry.OWN[self.view] then self.view = "entry" end
+      return original(self, ...)
+    end
     local ok, handled = pcall(Screen.update, self)
     if ok and handled then return end
     return original(self, ...)
