@@ -146,7 +146,8 @@ do
   T.eq(exports.list("WEEZING")[2], "NEUTRALIZING_GAS", "list")
   T.eq(exports.name("NEUTRALIZING_GAS"), "Neutralizing Gas", "name")
   T.eq(exports.text("LEVITATE"), "Floats: Ground moves miss.", "text")
-  T.eq(exports.works("LEVITATE"), false, "works")
+  T.eq(exports.works("LEVITATE"), true, "works (wave 2)")
+  T.eq(exports.works("NOT_AN_ABILITY"), false, "an unknown id does not")
   T.eq(exports.of(nil), nil, "of nothing: nil")
   T.eq(exports.of({ species = "TESTMON" }), nil, "of a species it does not know: nil")
 end
