@@ -4,7 +4,7 @@
 -- This file only puts the pieces in place:
 --   * src/Registry.lua: the registry other mods add to (rows of the AGENDA's
 --     Today and You pages, weekday lines, GUIDE entries, map marks, news,
---     Mom's calls), exported below; README.md "For other mods" is its
+--     calls of the plan's neighbour), exported below; README.md "For other mods" is its
 --     documentation;
 --   * src/Crystal.lua: Crystal's own weekly life, added to the registry
 --     like any other mod's entries;
@@ -14,7 +14,10 @@
 -- The maps the player enters are kept in the mod's save data, so an entry
 -- can wait until its place has been seen.
 --
--- No screen yet (pull request 1): the AGENDA card comes in pull request 2.
+--   * src/Card.lua, drawn by src/View.lua and src/Icons.lua with
+--     gleaming_ui's kit: the AGENDA card, its Today and You pages, after
+--     the radio in Crystal's Pokegear, or an app of Gleaming Pokegear's
+--     dock.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Registry = require(src .. "Registry")
@@ -29,11 +32,41 @@ return function(mod)
   local reg = Registry.new(warn)
   Crystal.register(reg, { Swarm = Roamers.Swarm, Buena = Buena })
 
-  local game, clock
+  local game, clock, installed
+  local function log(msg) if mod.log and mod.log.info then mod.log:info(msg) end end
+  local exports = mod.exports or {}
+  mod.exports = exports
+
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     local c = mod.find and mod.find("gleaming_clock")
     clock = c and c.exports or nil
+    if installed then return end
+    -- By now gleaming_ui (a dependency) has loaded and exported its kit.
+    local ui = mod.find and mod.find("gleaming_ui")
+    local kit = ui and ui.exports
+    if not (kit and kit.Draw and kit.SmallFont) then
+      warn("gleaming_ui's kit is missing: no AGENDA card")
+      return
+    end
+    local gear = mod.find and mod.find("gleaming_pokegear")
+    local Card = require(src .. "Card")
+    installed = Card.install(require(src .. "Patch"), {
+      Pokegear = require("src.ui.gen2.Pokegear"),
+      Chrome = require("src.ui.gen2.Chrome"),
+    }, kit, {
+      on = function() return true end,
+      rows = function(page) return exports.rows(page) end,
+      week = function(weekday) return exports.week(weekday) end,
+      detail = function(map, where, period) return Crystal.detail(exports.context(), map, where, period) end,
+      context = function() return exports.context() end,
+      -- SELECT's ALL / TO DO, kept in the mod's save.
+      filter = function() return mod.save and mod.save:get("filter") == "todo" and "todo" or "all" end,
+      setFilter = function(f) if mod.save then mod.save:set("filter", f) end end,
+      pokegear = gear and gear.exports or nil,
+      log = log,
+    })
+    exports.Card = Card
   end)
 
   -- The maps entered, in the mod's save data: visited[mapId] = true.
@@ -54,8 +87,6 @@ return function(mod)
     return Context.build({ game = game, clock = clock, visited = visited(), Clock = Clock })
   end
 
-  local exports = mod.exports or {}
-  mod.exports = exports
   exports.API = Registry.API
   exports.Registry, exports.Crystal, exports.Day, exports.Context = Registry, Crystal, Day, Context
   -- The registry (README.md, "For other mods").

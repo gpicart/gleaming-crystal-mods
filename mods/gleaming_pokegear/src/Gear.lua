@@ -18,6 +18,10 @@
 --   the phone      src/Phone.lua: its list, box, menu and a number's card
 --   the map        src/Map.lua: the free cursor and the map's drawing
 --   the radio      src/Radio.lua: the dial, station to station
+--   other apps     another mod's card added with Gear.addApp (Gleaming
+--                  Agenda's): its button on the dock and the bar, right
+--                  from the radio turns to it, B goes home, the rest of
+--                  its input and its drawing are its own
 --
 -- With POKEGEAR CRYSTAL every patch hands over to the engine, read each
 -- frame.  The Fly map and the wall's town map are the same screen and are
@@ -39,6 +43,18 @@ Gear.Phone = Phone
 Gear.Map = Map
 Gear.Radio = Radio
 Gear.failed = nil
+-- Other mods' apps by card id: { update(gear, input), draw(gear, ctx) }.
+Gear.APPS = {}
+
+-- Adds another mod's app (exports.addApp): `def` = { id, name, colour,
+-- rows, update, draw }.  The mod adds the card to the gear itself.
+function Gear.addApp(def)
+  if type(def) ~= "table" or type(def.update) ~= "function" or type(def.draw) ~= "function" then return false end
+  if not Apps.add(def) then return false end
+  Home.addToDock(def.id)
+  Gear.APPS[def.id] = { update = def.update, draw = def.draw }
+  return true
+end
 
 -- The owned apps of a gear: { map = true, ... } from its cards.
 function Gear.owned(gear)
@@ -145,11 +161,33 @@ function Gear.install(Patch, engine, kit, on, log, artOn)
     if not input then return update(self, dt, ...) end
     if id == "clock" then return homeButtons(self, input) end
     if appBack(self, id, input) then return end
+    local app = Gear.APPS[id]
+    if app then return app.update(self, input) end
+    -- Right from the radio, the last of Crystal's cards: the next app.
+    if id == "radio" and next(Gear.APPS) and input:wasPressed("right") then
+      for _, other in ipairs(Apps.ORDER) do
+        if Gear.APPS[other] and self:switchCard(other) then return end
+      end
+    end
     return update(self, dt, ...)
   end)
 
   Patch.wrap(Pokegear, "drawClock", Gear.TAG, function(drawClock, self, ...)
     if not active(self) then return drawClock(self, ...) end
+    local card = self:card()
+    local app = card and Gear.APPS[card.id]
+    if app then
+      -- Another mod's card: the bar's left part here, the rest its own.
+      local ok, err = pcall(function()
+        kit.Draw.list(Apps.bar({}, card.id, nil, width), ctx)
+        app.draw(self, ctx)
+      end)
+      if not ok then
+        fail(err)
+        return drawClock(self, ...)
+      end
+      return
+    end
     local ok, err = pcall(function()
       local hour, minute, weekday = self:clockParts()
       local data = self.game and self.game.data

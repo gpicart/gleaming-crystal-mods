@@ -1,7 +1,8 @@
 -- The AGENDA's registry (docs/dev/events-plan.md, decision 6): what other
--- mods add to the AGENDA, the GUIDE, the Pokegear's map, the news and Mom's
--- calls.  Gleaming Agenda's own entries (Crystal's weekly life,
--- src/Crystal.lua) go through it the same way.
+-- mods add to the AGENDA, the GUIDE, the Pokegear's map, the news and the
+-- announcing calls (the caller is the AGENDA's, never named here).
+-- Gleaming Agenda's own entries (Crystal's weekly life, src/Crystal.lua) go
+-- through it the same way.
 --
 -- Pure Lua: an entry's functions get the context the caller builds
 -- (src/Context.lua) and nothing else.
