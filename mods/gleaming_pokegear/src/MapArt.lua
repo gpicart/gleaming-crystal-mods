@@ -7,7 +7,8 @@
 --     the coasts smoothed (Crystal's are steps of whole tiles);
 --   * the roads thick and white with a dark edge, joining the squares
 --     Crystal draws as road, town or place; the sea routes blue;
---   * each town a rounded pink and red node, each place an icon of its
+--   * each town a little house (a city's roof blue, Goldenrod and
+--     Saffron a tower), each place an icon of its
 --     kind: a cave's arch, a tree for a forest, a blue node for a lake, a
 --     big snowy peak for Mt. Silver, a green node for the rest;
 --   * decoration of our own: hills on the mountains, trees on open land
@@ -50,6 +51,10 @@ MapArt.COLOURS = {
   { 216, 64, 72 },    -- 24 town's lower half
   { 40, 128, 48 },    -- 25 place's lower half
   { 64, 80, 200 },    -- 26 lake's lower half
+  { 232, 208, 160 },  -- 27 a house's wall
+  { 248, 216, 96 },   -- 28 a window
+  { 88, 96, 136 },    -- 29 a tower
+  { 152, 160, 200 },  -- 30 a tower's light side
 }
 local LAND, RIM, MOUNTAIN, SEA, SEA_LINE, ROAD, INK = 1, 2, 3, 4, 5, 6, 7
 local SEA_ROAD = 12
@@ -78,6 +83,42 @@ MapArt.ICONS = {
   tree = { "...kk...", "..ksfk..", ".ksfffk.", ".kfffffk", "ksfffffk", "kkkkkkkk", "...kk...", "...kk..." },
   hill = { "........", "...kk...", "..ksfk..", ".ksfffk.", ".kfffdk.", "kffffddk", "kkkkkkkk", "........" },
   whirl = { "........", "..wwww..", ".w....w.", ".w.ww.w.", ".w.w..w.", ".w.www..", "..w.....", "........" },
+  house = {
+    "....kk....",
+    "...kssk...",
+    "..ksfffk..",
+    ".kfffffffk",
+    "kkkkkkkkkk",
+    ".kwwwwwwk.",
+    ".kwwwwdwk.",
+    ".kwwwwdwk.",
+    ".kkkkkkkk.",
+  },
+  city = {
+    "....kk....",
+    "...kssk...",
+    "..ksfffk..",
+    ".kfffffffk",
+    "kkkkkkkkkk",
+    ".kwwwwwwk.",
+    ".kykwwdwk.",
+    ".kwwwwdwk.",
+    ".kkkkkkkk.",
+  },
+  building = {
+    "....kk....",
+    "...kssk...",
+    "..ksfffk..",
+    "..ksyfyk..",
+    "..ksfffk..",
+    "..ksyfyk..",
+    "..ksfffk..",
+    "kkksyfykkk",
+    "ksssfffffk",
+    "ksyfyfyfyk",
+    "ksffffdffk",
+    "kkkkkkkkkk",
+  },
   peak = {
     ".......kk.......",
     "......kwwk......",
@@ -101,7 +142,12 @@ MapArt.KINDS = {
   town = { "node", 8, 9, 24 }, place = { "node", 10, 11, 25 }, lake = { "node", 12, 13, 26 },
   cave = { "cave", 14, 15 }, forest = { "tree", 16, 17 }, hill = { "hill", 19, 20, 3 },
   tree = { "tree", 16, 17 }, whirl = { "whirl" }, peak = { "peak", 23, 6, 22 },
+  house = { "house", 24, 8, 14, 27 }, city = { "city", 26, 13, 14, 27 }, building = { "building", 29, 30, 14 },
 }
+-- Where each drawing sits on its square (x, y in pixels).
+MapArt.OFFSETS = { peak = { -4, -8 }, city = { -1, -1 }, house = { -1, -1 }, building = { -1, -4 } }
+-- The big cities' towers.
+MapArt.BUILDINGS = { GOLDENROD_CITY = true, SAFFRON_CITY = true }
 MapArt.PEAKS = { SILVER_CAVE = true }
 MapArt.WHIRLS = { WHIRL_ISLANDS = true }
 
@@ -313,7 +359,11 @@ end
 
 -- The kind of a drawn town or place square, from the landmark on it.
 function MapArt.kind(t, key)
-  if t == MapArt.TOWN then return "town" end
+  if t == MapArt.TOWN then
+    if MapArt.BUILDINGS[key] then return "building" end
+    if key and key:find("_CITY$") then return "city" end
+    return "house"
+  end
   if MapArt.PEAKS[key] then return "peak" end
   if MapArt.CAVES[key] then return "cave" end
   if MapArt.FORESTS[key] then return "forest" end
@@ -328,7 +378,7 @@ function MapArt.icon(px, x, y, kind)
     for i = 1, #row do
       local ch = row:sub(i, i)
       local c = (ch == "k" and INK) or (ch == "f" and k[2]) or (ch == "s" and k[3]) or (ch == "d" and k[4])
-        or (ch == "w" and 21) or nil
+        or (ch == "w" and (k[5] or 21)) or (ch == "y" and 28) or nil
       if c then fill(px, x + i - 1, y + j - 1, x + i - 1, y + j - 1, c) end
     end
   end
@@ -358,11 +408,8 @@ function MapArt.pixels(map, shade, palMap, keyAt)
   -- time.
   table.sort(places, function(a, b) return a[2] * 100 + a[1] < b[2] * 100 + b[1] end)
   for _, p in ipairs(places) do
-    if p[3] == "peak" then
-      MapArt.icon(px, p[1] * 8 - 4, p[2] * 8 - 8, "peak")
-    else
-      MapArt.icon(px, p[1] * 8, p[2] * 8, p[3])
-    end
+    local o = MapArt.OFFSETS[p[3]] or { 0, 0 }
+    MapArt.icon(px, p[1] * 8 + o[1], p[2] * 8 + o[2], p[3])
   end
   return px
 end
