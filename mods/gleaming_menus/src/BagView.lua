@@ -22,6 +22,7 @@
 local MODULE = ...
 local BagIcons = require((MODULE:gsub("BagView$", "BagIcons")))
 local ItemIcons = require((MODULE:gsub("BagView$", "ItemIcons")))
+local Text = require((MODULE:gsub("BagView$", "Text")))
 
 local BagView = {}
 
@@ -157,7 +158,7 @@ function BagView.card(menu, row, pocket, log, descW)
   elseif row.showCount ~= false and pocket ~= "KEY_ITEM" then
     right = "\xc3\x97" .. tostring(row.count or 1)
   end
-  return { name = name, right = right,
+  return { name = Text.mixedCase(name), right = right,
     lines = BagView.describe(BagView.rowText(menu, row), BagView.CARD_LINES, descW or BagView.DESC_W, log) }
 end
 
