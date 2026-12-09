@@ -14,5 +14,5 @@
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "Gleaming Crystal's menus for Pokemon Crystal: START opens a phone with an icon for each row (START MENU PHONE, or LIST for Crystal's), and SELECT moves the icons. Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Gleaming Crystal's menus for Pokemon Crystal: START opens a phone with an icon for each row (START MENU PHONE, or LIST for Crystal's), and SELECT moves the icons; the bag as cards with a drawing for each kind of item (BAG GLEAMING, or CRYSTAL for Crystal's pack). Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

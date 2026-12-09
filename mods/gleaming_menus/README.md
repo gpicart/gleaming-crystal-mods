@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's menus for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), the base of every Gleaming UI mod.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 pull requests; this is the first).
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 pull requests; these are the first two).
 
 ## What it changes
 
@@ -18,6 +18,15 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - QUIT asks YES/NO first, as Crystal's QUIT does.
 - A row another mod adds to START gets a grey icon with its first letter, or its own drawing if that mod gives one (an `icon` field on the row: the name of one of this mod's drawings, or sixteen strings of sixteen characters, `#` for white).
 - With LIST, START is Crystal's own menu, in Crystal's order.
+- **BAG** GLEAMING (the default) or CRYSTAL, on the same page. It changes at once, even with the bag open.
+- With GLEAMING the bag is a list of cards:
+  - a dark bar on top with a tile for each of Crystal's pockets (Items, Balls, Key items, TM/HM); the open one is wider and says its name. Left and right change the pocket, as in Crystal;
+  - a card for each item, five in view: a drawing of the item's kind on a coloured tile, its name, how many you have at the right and its description in two lines under it. Crystal has no item pictures, so the drawings go by kind: Poke Ball, medicine (potions, status heals, vitamins, Rare Candy), Berry, TM, HM, key item, mail, evolution stone (and the trade items), held item, battle item (the X items, Dire Hit, Guard Spec., Poke Doll), Repel, Apricorn, treasure (Nugget, Pearl, Stardust...) and a plain box for the rest;
+  - a TM or HM shows the move, the machine's number (TM01, HM02) and the move's description;
+  - the picked card is yellow, with the cursor; Crystal's submenu (USE, GIVE, TOSS, SEL, QUIT), its quantity box and its YES/NO open over the cards, and a message comes up in a box at the bottom;
+  - no CANCEL row: B closes the bag. An empty pocket says "Empty";
+  - the same cards in battle and when selling in a mart.
+- With CRYSTAL the bag is Crystal's pack, with its CANCEL row.
 
 ## Installing
 
@@ -28,7 +37,9 @@ From gen1recomp's mod manager, or download `gleaming_menus-<version>.zip` and `g
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - It replaces the START menu's screen (`Gen2StartMenu`) with the engine's own menu wearing the phone, so the rows still come from the engine's `ui.start_menu.items` hook and every mod that adds a row there keeps working. It reads the engine's modules (permission `engine_internals`).
 - With `pokegear_menu` (another author's START grid) installed the phone stands down: the START MENU row shows "LIST: OTHER MOD".
-- If the phone ever fails to draw, START is Crystal's list for the rest of the session and the log says why.
+- If the phone ever fails to draw, START is Crystal's list for the rest of the session and the log says why; the same for the bag.
+- The bag changes the engine's PACK screen (`src/ui/gen2/PackMenu.lua`: its panel, its row count without CANCEL) through `engine_internals`; the model, the actions and the sounds stay Crystal's.
+- Gleaming Comforts' CATCH RATE marks on the Balls pocket are not shown on the cards yet (a later pull request draws them on the card). Gleaming Moveset's TMs 51 to 105 show on cards like the others.
 
 ## License
 
