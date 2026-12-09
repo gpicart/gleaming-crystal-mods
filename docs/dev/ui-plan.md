@@ -8,7 +8,8 @@ card; PR 2 the speaker's tab, the YES/NO highlight; PR 3 closing);
 gleaming_battle PR 1 (the two cards in the 3D battle, BATTLE HUD) in;
 gleaming_menus PR 1 (START as a phone, START MENU) in;
 gleaming_pokegear PR 1 (the title bar and the clock home with its dock,
-POKEGEAR) in.
+POKEGEAR) in;
+gleaming_party PR 1 (the party menu, PARTY MENU) in.
 
 ## What exists today
 

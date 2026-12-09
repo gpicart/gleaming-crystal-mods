@@ -9,6 +9,11 @@
 -- Drawn by wrapping the screens' own draw steps (PackMenu:drawList,
 -- PartyMenu:drawPanel).  The pack does not know the battle under it, so
 -- BattleState:openPack is wrapped too, to remember which battle opened it.
+--
+-- With Gleaming Party's party menu on (gleaming_party, PARTY MENU GLEAMING)
+-- CAN EVOLVE is an orange arrow after the name on that screen's row, drawn
+-- through the place it exports (MenuMarks.useParty, at game.ready), in
+-- gleaming_ui's look; the tile mark is not drawn there.
 local Chrome = require("src.ui.gen2.Chrome")
 local here = (...):gsub("MenuMarks$", "")
 local CatchRate = require(here .. "CatchRate")
@@ -38,6 +43,44 @@ local function timeOfDay()
   local ok, Palettes = pcall(require, "src.world.gen2.Palettes")
   if ok and Palettes and Palettes.clockDaytime then return Palettes.clockDaytime() end
   return nil
+end
+
+-- The "can evolve" arrow of Gleaming Party's rows, 5x3.
+MenuMarks.EVOLVE = { "..#..", ".###.", "#####" }
+MenuMarks.EVOLVE_W = 5
+MenuMarks.EVOLVE_COLOUR = { 248, 128, 16 }
+
+-- Gleaming Party's exports when it is installed (nil otherwise).
+local party = nil
+
+-- Whether Gleaming Party's screen is the one drawn now.
+function MenuMarks.partyOn()
+  return party ~= nil and type(party.on) == "function" and party.on() == true
+end
+
+-- The arrow on a Gleaming Party row's free place, or nil: only room for it
+-- after the name, for a Pokemon that can evolve now.  `place` is the
+-- row's { mon, menu, x, y, room }.
+function MenuMarks.partyMark(place, inventory, time)
+  if not (place and place.mon and place.room and place.room >= MenuMarks.EVOLVE_W + 1) then return nil end
+  local menu = place.menu or {}
+  local data = menu.game and menu.game.data
+  if not CanEvolve.now(data, place.mon, inventory, time) then return nil end
+  return { glyph = MenuMarks.EVOLVE, x = place.x, y = place.y + 2, colour = MenuMarks.EVOLVE_COLOUR }
+end
+
+-- At game.ready: `exports` is gleaming_party's, `draw(list)` gleaming_ui's
+-- Draw.list.  `on()` says whether CAN EVOLVE is on.
+function MenuMarks.useParty(exports, draw, on)
+  if not (type(exports) == "table" and type(exports.addRowMark) == "function" and draw) then return false end
+  party = exports
+  exports.addRowMark(function(place)
+    if not on("canEvolve") then return end
+    local menu = place.menu or {}
+    local mark = MenuMarks.partyMark(place, menu.save and menu.save.inventory, timeOfDay())
+    if mark then draw({ mark }) end
+  end)
+  return true
 end
 
 function MenuMarks.install(Patch, on)
@@ -78,7 +121,7 @@ function MenuMarks.install(Patch, on)
 
   Patch.wrap(PartyMenu, "drawPanel", TAG, function(original, self, ...)
     local result = original(self, ...)
-    if not on("canEvolve") then return result end
+    if not on("canEvolve") or MenuMarks.partyOn() then return result end
     local data = self.game and self.game.data
     local inventory = self.save and self.save.inventory
     local time = timeOfDay()
