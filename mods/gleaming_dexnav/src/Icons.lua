@@ -236,4 +236,7 @@ function Icons.pixels(id)
   return out
 end
 
+-- The chain's mark (src/Chain.lua): two links, orange.
+Icons.LINK = { rows = { "xx.xx", "x.x.x", "xx.xx" }, ink = { x = { 248, 128, 16 } } }
+
 return Icons
