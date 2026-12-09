@@ -81,7 +81,7 @@ Status: plan, nothing coded.
 | Mod | What it adds | Depends on |
 | --- | --- | --- |
 | `gleaming_clock` | The game's own clock (DAY LENGTH), the bed, the slow dusk | nothing |
-| `gleaming_agenda` | The AGENDA in the Pokegear, the GUIDE, the announcing calls, the map's day icons, the news station | `gleaming_ui` |
+| `gleaming_agenda` | The AGENDA in the Pokegear, the GUIDE, the neighbour and their announcing calls, the map's day icons, the news station | `gleaming_ui` |
 | `gleaming_daily` | Outbreak, weather, alpha, wandering trainer, Champion's challenger, missions, market, daily gift | nothing |
 | `gleaming_rockets` | Team Rocket's heists and their teams | nothing |
 | `gleaming_rematch` | REMATCH and the leaders' daily rematches after Red | nothing |
@@ -121,9 +121,16 @@ they find each other at start-up, as the other Gleaming mods do.
    to announce by phone. Alone, the AGENDA lists Crystal's own weekly
    life, which is already worth a card. It is a fourth card of Crystal's
    Pokegear, and an app of the dock with Gleaming Pokegear.
-7. **Who calls.** Crystal has no Lyra. The announcing calls are Mom's
-   (she is in the phone from the start): once for each thing that opens,
-   only while the player is outside, never twice.
+7. **Who calls: the neighbour.** Crystal has two protagonists and the
+   player picks one. The other one lives next door, in the player's
+   neighbour's house in New Bark Town, under their own name: KRIS for a
+   player who is the boy, CHRIS for one who is the girl, with that
+   protagonist's own walking sprite from the player's ROM. They
+   introduce themselves there and give their number, which cannot be
+   deleted. The announcing calls are theirs: once for each thing that
+   opens, only while the player is outside, never twice. Until the
+   number is given, nothing is announced by phone (the AGENDA and the
+   GUIDE still show it).
 8. **The outbreak and Crystal's swarms are two things.** The outbreak is
    one species a day in a route's grass that does not live there; the
    phone's swarms stay as they are. Oak's talk or the news station tells
@@ -172,15 +179,17 @@ closing docs.
 3. The slow dusk, on the flat screen and with Gmarc's Gen 2 Voxel Mod.
 4. Closing.
 
-**gleaming_agenda (6)**
+**gleaming_agenda (7)**
 1. Skeleton, the registry, and the rows of Crystal's own weekly life as
    data, with tests against the game's events. No screen yet.
 2. The AGENDA card: Today and You, in Crystal's Pokegear and in Gleaming
    Pokegear's dock.
 3. The Week page and the TO DO filter.
 4. The day's icons on the Pokegear's map.
-5. The GUIDE and Mom's announcing calls.
-6. The news station, closing.
+5. The neighbour: at home in New Bark Town, the introduction, the
+   number, the lines by badges.
+6. The GUIDE and the neighbour's announcing calls.
+7. The news station, closing.
 
 **gleaming_daily (9)**
 1. Skeleton, the day's rule, the option rows.
@@ -218,40 +227,33 @@ family, `gleaming_clock` and `gleaming_agenda` go first when a choice has
 to be made: the clock gives the others short days to test with, and the
 agenda's registry is what the closing pull requests of the rest write to.
 
-## What Lyra would cost
+## The neighbour, and what Lyra would have cost
 
-Decision 7 gives the announcing calls to Mom because Crystal has no Lyra:
-she is a character of the later games, and neither her sprite nor her
-lines are in the ROM. Bringing her in can be done at three sizes.
+The first idea for the caller was Lyra, as in Gleaming Crystal. She is a
+character of the later games: neither her sprite nor her lines are in
+Crystal's ROM, so she needed a sprite drawn for the mod, the one piece of
+this plan that would have been art and not code. The owner's pick is
+better and cheaper: the protagonist the player did not choose.
 
-| Size | What the player gets | Cost |
-| --- | --- | --- |
-| A voice on the phone | LYRA is a number of the phone from the start (her first call says Prof. Elm gave her yours), and the announcing calls are hers | No pull request more: it is `gleaming_agenda` pull request 5 with another name on the calls. Mom's and Lyra's lines are written either way |
-| A neighbour | The same, and she lives in the player's neighbour's house in New Bark Town, a house Crystal already has: she introduces herself there, gives her number, and says a line that follows the story when visited | One pull request more in `gleaming_agenda` (7 in all), with a picture first. Her overworld sprite is the cost: see below |
-| A character | The same, and she battles and walks into the story as in Gleaming Crystal | A plan of its own, the size of the extra rivals': a trainer picture, teams, scenes on many maps. Not part of this plan |
+- **Nothing to draw and nothing borrowed.** Both protagonists' walking
+  sprites are in every Crystal ROM, whichever one is played. Gleaming
+  Pokegear's phone list shows the same sprite beside the number.
+- **A house that is already there.** The player's neighbour's house in
+  New Bark Town exists in Crystal; the people who live in it stay, and
+  the neighbour stands with them. A picture of the room comes first.
+- **Lines that follow the story.** Visited at home, the neighbour says a
+  line that changes with the badges, and repeats the last thing
+  announced.
+- **Cost: one pull request more** in `gleaming_agenda`, seven in all:
+  the neighbour at home and the number (pull request 5), then the GUIDE
+  and the calls (pull request 6), then the news station and the closing
+  (pull request 7).
+- **The neighbour as a full character** (battles, scenes along the
+  story) is not part of this plan: it is the size of the extra rivals'.
 
-**Her sprite.** Two ways, both without anything taken from another
-project:
-
-- Crystal's own second protagonist, read from the player's ROM: the game
-  has her walking sprite whichever protagonist is played, so it costs
-  nothing to draw. Played as the girl, the neighbour would look like the
-  player, so she takes another palette.
-- A sprite of Lyra drawn for the mod, in code as the other Gleaming mods
-  draw their icons: standing and walking in three directions. It is the
-  one piece of this plan that is art and not code, sent as a picture for
-  approval before anything else.
-
-With Gleaming Pokegear the phone list shows a sprite beside each number,
-so even the first size needs one of the two.
-
-**What does not change.** The registry of `gleaming_agenda` names no
-caller: a mod says what to announce and the agenda picks who says it. So
-the caller can change later without touching the other five mods, and the
-pull requests already started do not depend on this choice.
-
-Recommended: the neighbour, with Crystal's own sprite. Until the owner
-picks, decision 7 stands.
+The registry of `gleaming_agenda` names no caller: a mod says what to
+announce and the agenda picks who says it. So this choice does not touch
+the other five mods or the pull requests already started.
 
 ## Left out
 
