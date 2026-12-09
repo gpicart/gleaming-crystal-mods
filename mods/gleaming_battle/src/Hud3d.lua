@@ -14,7 +14,10 @@
 -- With BATTLE HUD CRYSTAL, before the battle screen has its HUD, or after
 -- an error in this mod's drawing (logged once), the mod's own draw stands.
 -- The flat screen is never touched: Crystal's HUD stays there.
-local Cards = require((...):gsub("Hud3d$", "Cards"))
+local here = (...):gsub("Hud3d$", "")
+local Cards = require(here .. "Cards")
+local Moves = require(here .. "Moves")
+local Weather = require(here .. "Weather")
 
 local Hud3d = {}
 
@@ -68,6 +71,78 @@ function Hud3d.list(kit, state, side, x, y)
   return nil
 end
 
+-- ------------------------------------------------------------ the move box
+
+-- Whether the move box is open on `state`, as the battle draws it (the
+-- screen's own answers: call it before the voxel mod's draw hides them).
+function Hud3d.movesOpen(state)
+  if state.phase ~= "moves" or state.captureScreen then return false end
+  return state:bottomUIVisible() == true
+end
+
+-- gleaming_split's category of `move` and its drawing, or nil
+-- (`split` = that mod's exports, or nil when it is not installed).
+function Hud3d.category(split, data, move, def)
+  if not (split and split.categoryOf and split.mark) then return nil end
+  if split.enabled and not split.enabled() then return nil end
+  local types = data and data.type_chart and data.type_chart.types
+  local ok, category = pcall(split.categoryOf, move.id, def and def.type, types)
+  if not (ok and category) then return nil end
+  local rows, inks = split.mark(category)
+  if not rows then return nil end
+  return category, { rows = rows, inks = inks }
+end
+
+-- The rows and the tab's record for the move box, read from the battle
+-- screen as Crystal's own box reads it (the move's type as the data has
+-- it, the PP left, "Disabled!" for a disabled move), with Gleaming
+-- Comforts' EFFECTIVENESS marks when that mod and its option are on.
+-- Gleaming Comforts' EFFECTIVENESS marks for the rows ({ [row] = "up",
+-- "down" or "none" }) and the multipliers' labels ("×2"), or nil when that
+-- mod or its option is off.
+function Hud3d.effectiveness(comforts, state)
+  local marks, labels = {}, {}
+  if not (comforts and comforts.effectivenessOn and comforts.BattleMarks and comforts.Effectiveness) then
+    return nil
+  end
+  if not comforts.effectivenessOn() then return nil end
+  local ok, rows = pcall(comforts.BattleMarks.moveRows, state)
+  if not ok or type(rows) ~= "table" then return nil end
+  for i, multiplier in pairs(rows) do
+    marks[i] = comforts.Effectiveness.mark(multiplier)
+    labels[i] = comforts.Effectiveness.label and comforts.Effectiveness.label(multiplier) or nil
+  end
+  return marks, labels
+end
+
+function Hud3d.moves(state, split, comforts)
+  local data = state.game and state.game.data
+  local defs = data and data.moves or {}
+  local battle = state.battle
+  local fighter = battle and battle.player
+  local Mon = require("src.battle.gen2.Mon")
+  local list = state:playerMoves() or {}
+  local rows, infos = {}, {}
+  local marks, labels = Hud3d.effectiveness(comforts, state)
+  marks, labels = marks or {}, labels or {}
+  for i, move in ipairs(list) do
+    local def = defs[move.id] or {}
+    local disabled = (fighter and battle.moveDisabled and battle:moveDisabled(fighter, move.id)) and true or false
+    rows[i] = {
+      name = def.name or move.id, type = def.type,
+      pp = move.pp or 0, maxPp = move.maxPp or Mon.maxPpOf(move, data),
+      grey = (move.pp or 0) <= 0 or disabled, mark = marks[i],
+    }
+    local category, mark = Hud3d.category(split, data, move, def)
+    local never = def.effect == "EFFECT_ALWAYS_HIT"
+    infos[i] = {
+      type = def.type, category = category, mark = mark, power = def.power,
+      accuracy = (not never) and def.accuracy or nil, disabled = disabled, label = labels[i],
+    }
+  end
+  return rows, infos[state.moveIndex or 1]
+end
+
 -- The `call` entries of a card's list, drawn by the battle's own font and
 -- ball tiles.
 function Hud3d.context(kit, state)
@@ -76,9 +151,10 @@ function Hud3d.context(kit, state)
   return {
     text = function(d)
       local G = love.graphics
+      local paper = d.paper or navy
       G.push()
       G.translate(d.x, d.y)
-      Chrome.printThrough(d.text, 0, 0, { navy, navy, navy, d.ink }, false, true)
+      Chrome.printThrough(d.text, 0, 0, { paper, paper, paper, d.ink }, false, true)
       G.pop()
     end,
     balls = function(d)
@@ -100,7 +176,20 @@ end
 
 -- The cards over a frame the mod's layout answered (`r`: x, y, w, h in
 -- device pixels and the whole `scale`).
-function Hud3d.drawCards(kit, state, e, r, capture)
+-- The weather to show on the chip now, or nil: only at the battle menu,
+-- with the HUD and the bottom up, for a weather with a drawing.
+function Hud3d.weather(state)
+  local weather = state.battle and state.battle.weather
+  if state.phase ~= "menu" or not (weather and Weather.known(weather)) or state.captureScreen then return nil end
+  if not (state:bottomUIVisible() and state:statusHUDVisible()) then return nil end
+  return weather
+end
+
+-- `open` says whether the move box is open (Hud3d.movesOpen before the
+-- voxel mod's draw); `others` = { split, comforts }: those mods' exports,
+-- each nil when it is not installed.
+function Hud3d.drawCards(kit, state, e, r, capture, open, others)
+  others = others or {}
   local s = r.scale
   if not (s and s > 0) then return end
   local L = Cards.layout(math.floor(r.w / s), math.floor(r.h / s))
@@ -108,18 +197,28 @@ function Hud3d.drawCards(kit, state, e, r, capture)
   local Font = require("src.render.Font")
   local ctx = Hud3d.context(kit, state)
   local layers = {}
+  local function layer(key, list)
+    return capture(e, "gleamingBattle." .. key, function()
+      local wasBattle = Font.useBattleExtra(true)
+      local ok, err = pcall(kit.Draw.list, list, ctx)
+      Font.useBattleExtra(wasBattle)
+      if not ok then error(err, 0) end
+    end)
+  end
   for _, side in ipairs({ "enemy", "player" }) do
     local list = Hud3d.list(kit, state, side, cx, cy)
-    if list then
-      layers[side] = capture(e, "gleamingBattle." .. side, function()
-        local wasBattle = Font.useBattleExtra(true)
-        local ok, err = pcall(kit.Draw.list, list, ctx)
-        Font.useBattleExtra(wasBattle)
-        if not ok then error(err, 0) end
-      end)
-    end
+    if list then layers[side] = layer(side, list) end
   end
+  if open then
+    local rows, info = Hud3d.moves(state, others.split, others.comforts)
+    layers.moves = layer("moves", Moves.list(kit, rows, state.moveIndex, state.moveSwapIndex, info, cx,
+      cy + Moves.TAB_LIFT))
+  end
+  local weather = Hud3d.weather(state)
+  if weather then layers.weather = layer("weather", Weather.chip(kit, weather, cx, cy)) end
   Hud3d.drawn = (Hud3d.drawn or 0) + ((layers.enemy and 1 or 0) + (layers.player and 1 or 0))
+  Hud3d.movesDrawn = (Hud3d.movesDrawn or 0) + (layers.moves and 1 or 0)
+  Hud3d.weatherDrawn = (Hud3d.weatherDrawn or 0) + (layers.weather and 1 or 0)
   local dpi = dpiOf()
   local G = love.graphics
   G.push("all")
@@ -127,31 +226,54 @@ function Hud3d.drawCards(kit, state, e, r, capture)
   G.setShader()
   G.setColor(1, 1, 1, 1)
   G.setBlendMode("alpha", "premultiplied")
-  for _, side in ipairs({ "enemy", "player" }) do
-    local canvas = layers[side]
-    if canvas then
-      local at = L[side]
-      G.draw(canvas, r.x + (at.x - cx) * s, r.y + (at.y - cy) * s, 0, s, s)
-    end
+  local function put(canvas, at, dy)
+    if canvas then G.draw(canvas, r.x + (at.x - cx) * s, r.y + (at.y - cy - (dy or 0)) * s, 0, s, s) end
   end
+  put(layers.weather, L.weather)
+  put(layers.moves, L.moves, Moves.TAB_LIFT)
+  put(layers.enemy, L.enemy)
+  put(layers.player, layers.moves and L.playerMoves or L.player)
   G.pop()
 end
 
 -- The replacement of GoldBattleHud.draw(state, e, shot, w, h, capture).
-function Hud3d.draw(kit, modDraw, state, e, shot, w, h, capture)
+-- While the move box is open the voxel mod is told the bottom is hidden as
+-- well: it draws no message box, list or TYPE/ box (nor their glass), and
+-- this mod's move box takes their place.
+function Hud3d.draw(kit, modDraw, state, e, shot, w, h, capture, others)
+  local open = Hud3d.movesOpen(state)
   local own = rawget(state, "statusHUDVisible")
+  local ownBottom = rawget(state, "bottomUIVisible")
   state.statusHUDVisible = hidden
+  if open then state.bottomUIVisible = hidden end
   local ok, r = pcall(modDraw, state, e, shot, w, h, capture)
   state.statusHUDVisible = own
+  if open then state.bottomUIVisible = ownBottom end
   if not ok then error(r, 0) end
-  if type(r) == "table" then Hud3d.drawCards(kit, state, e, r, capture) end
+  if type(r) == "table" then Hud3d.drawCards(kit, state, e, r, capture, open, others) end
   return r
 end
 
+-- Whether this mod draws `state`'s move box now: BATTLE HUD GLEAMING, and
+-- in 3D the cards in place with no error, on the flat screen its own box
+-- (src/Flat.lua) in place with no error.  gleaming_split and Gleaming
+-- Comforts ask it, to leave their marks out of Crystal's box
+-- (exports.drawsMoveBox).
+function Hud3d.drawsMoveBox(state, on)
+  if not (on and on()) then return false end
+  local ok, mode = pcall(function() return state:bgMode() end)
+  if ok and mode == "voxel" then return Hud3d.installed == true and not Hud3d.failed end
+  local Flat = require(here .. "Flat")
+  return Flat.installed == true and not Flat.failed
+end
+
 -- Replaces the voxel mod's HUD draw.  `V` is its library (exports.lib),
--- `on()` whether BATTLE HUD is GLEAMING, `log(fmt, ...)` the mod's log.
+-- `on()` whether BATTLE HUD is GLEAMING, `log(fmt, ...)` the mod's log,
+-- `others()` = { split, comforts }: gleaming_split's and Gleaming Comforts'
+-- exports, each nil when not installed (the category, the EFFECTIVENESS
+-- marks).
 -- Returns whether it is in place.
-function Hud3d.install(V, kit, on, log)
+function Hud3d.install(V, kit, on, log, others)
   if type(V) ~= "table" or type(V.require) ~= "function" then return false, "the voxel mod has no library" end
   local okH, H = pcall(V.require, "GoldBattleHud")
   if not (okH and type(H) == "table" and type(H.draw) == "function" and type(H.layout) == "function") then
@@ -159,14 +281,15 @@ function Hud3d.install(V, kit, on, log)
   end
   if H.gleamingBattle then return true end
   H.gleamingBattle = true
+  Hud3d.installed, Hud3d.failed = true, false
   local modDraw = H.draw
-  local failed = false
   H.draw = function(state, e, shot, w, h, capture)
-    if failed or not on() then return modDraw(state, e, shot, w, h, capture) end
-    local good, result = pcall(Hud3d.draw, kit, modDraw, state, e, shot, w, h, capture)
+    if Hud3d.failed or not on() then return modDraw(state, e, shot, w, h, capture) end
+    local good, result = pcall(Hud3d.draw, kit, modDraw, state, e, shot, w, h, capture, others and others())
     if good then return result end
-    failed = true
+    Hud3d.failed = true
     state.statusHUDVisible = rawget(state, "statusHUDVisible") == hidden and nil or rawget(state, "statusHUDVisible")
+    state.bottomUIVisible = rawget(state, "bottomUIVisible") == hidden and nil or rawget(state, "bottomUIVisible")
     if log then log("battle cards off for this session, the voxel mod's HUD instead: %s", tostring(result)) end
     return modDraw(state, e, shot, w, h, capture)
   end

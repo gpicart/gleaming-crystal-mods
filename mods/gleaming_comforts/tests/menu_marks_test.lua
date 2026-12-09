@@ -86,6 +86,35 @@ T.eq(CanEvolve.now(data, mon("TYROGUE", 20), {}, "DAY"), "level", "TYROGUE 20 wi
 T.eq(CanEvolve.now(data, mon("RAICHU"), bag, "DAY"), nil, "a last stage: no mark")
 T.eq(CanEvolve.now(data, mon("PIKACHU", 5, { isEgg = true }), bag, "DAY"), nil, "an Egg: no mark")
 
+-- ------------------------------------------ CAN EVOLVE on Gleaming Party's rows
+
+do
+  local MenuMarks = require("mods.gleaming_comforts.src.MenuMarks")
+  local menu = { game = { data = data } }
+  local function place(m, room) return { mon = m, menu = menu, x = 50, y = 23, room = room } end
+  local mark = MenuMarks.partyMark(place(mon("PIKACHU", 10), 30), bag, "DAY")
+  T.check(mark and mark.glyph == MenuMarks.EVOLVE and mark.x == 50 and mark.y == 25,
+    "a Pokemon that can evolve: the arrow on the row's free place")
+  T.eq(MenuMarks.partyMark(place(mon("PIKACHU", 10), 5), bag, "DAY"), nil, "no room after the name: no arrow")
+  T.eq(MenuMarks.partyMark(place(mon("RAICHU"), 30), bag, "DAY"), nil, "a last stage: no arrow")
+  T.eq(MenuMarks.partyOn(), false, "without Gleaming Party the tile mark is drawn")
+  local marks, drawn = {}, {}
+  local party = { on = function() return true end, addRowMark = function(fn) marks[#marks + 1] = fn end }
+  local enabled = true
+  T.check(MenuMarks.useParty(party, function(list) drawn[#drawn + 1] = list end,
+    function() return enabled end), "Gleaming Party's place taken")
+  T.eq(#marks, 1, "one drawer registered")
+  T.check(MenuMarks.partyOn(), "with Gleaming Party on, the tile mark is not drawn")
+  local p = place(mon("PIKACHU", 10), 30)
+  p.menu = { game = { data = data }, save = { inventory = bag } }
+  marks[1](p)
+  T.eq(#drawn, 1, "the arrow drawn through gleaming_ui's Draw.list")
+  enabled = false
+  marks[1](p)
+  T.eq(#drawn, 1, "CAN EVOLVE off: no arrow")
+  T.eq(MenuMarks.useParty({}, function() end, function() return true end), false, "an old Gleaming Party: nothing")
+end
+
 -- ----------------------------------------------------------- the mod loaded
 
 do
