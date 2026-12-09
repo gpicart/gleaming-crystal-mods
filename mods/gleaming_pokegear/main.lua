@@ -26,6 +26,9 @@
 -- (11.5) and Battle Channel (14.5) play Crystal's calm and battle themes in
 -- a shuffled list; works with either look and without gleaming_ui.
 --
+-- PR 5: the debug menu's Pokegear tab, with gleaming_debug installed
+-- (src/Debug.lua).
+--
 -- The phone's rules (src/Book.lua): PHONE BOOK NO LIMIT (every contact
 -- fits, Crystal keeps ten) and PHONE OFFERS KEEP (rematches and kept items
 -- wait past midnight).  Both work with either look and without gleaming_ui.
@@ -92,6 +95,13 @@ return function(mod)
       exports.bookInstalled = true
     end
     Stations.state.game = mod.game
+    -- The debug menu's Pokegear tab, only when gleaming_debug, a development
+    -- tool, is installed.  Asked when the game is ready, when every mod has run.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage and not exports.debugRegistered then
+      require(src .. "Debug").register(debug.exports, { Stations = Stations })
+      exports.debugRegistered = true
+    end
     -- By now gleaming_ui (a dependency) has loaded and exported its kit.
     if exports.installed then return end
     local ui = mod.find and mod.find("gleaming_ui")
