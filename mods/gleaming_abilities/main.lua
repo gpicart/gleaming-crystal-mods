@@ -22,7 +22,8 @@
 -- (src/StageGuard.lua), trapping and running (src/Trapping.lua); pull
 -- request 6 entering, contact and the turn's end (src/EntryRules.lua,
 -- src/ContactRules.lua, src/TurnEndRules.lua) and the hidden ability's
--- chance (src/Hidden.lua); the rest come in waves.
+-- chance (src/Hidden.lua); pull request 7 wave 4, the hard ones
+-- (src/Wave4Core.lua, src/Wave4.lua); the rest come in waves.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Abilities = require(src .. "Abilities")
@@ -44,6 +45,8 @@ return function(mod)
   local ContactRules = require(src .. "ContactRules")
   local TurnEndRules = require(src .. "TurnEndRules")
   local Hidden = require(src .. "Hidden")
+  local Wave4Core = require(src .. "Wave4Core")
+  local Wave4 = require(src .. "Wave4")
   local Mon = require("src.battle.gen2.Mon")
 
   mod.options:define({
@@ -107,12 +110,21 @@ return function(mod)
   -- Its ability in this battle: what a rule wrote on the battler for this
   -- battle (Trace and the like, from the waves), else its own.  Nil with
   -- ABILITIES OFF.
-  exports.active = function(_battle, mon)
+  -- Mold Breaker (during its user's move) and Neutralizing Gas (while its
+  -- holder stands) make abilities read as none (src/Wave4Core.lua).
+  exports.active = function(battle, mon)
     if not exports.on() or type(mon) ~= "table" then return nil end
-    local v = type(mon.volatile) == "table" and mon.volatile.gleamingAbility or nil
-    if v ~= nil then return v or nil end
-    return (exports.of(mon))
+    local id = Wave4Core.own(mon, exports.of)
+    if id and Wave4Core.suppressed(battle, mon, id, exports.of) then return nil end
+    return id
   end
+
+  -- The weather as abilities see it: none while a Cloud Nine Pokemon is out.
+  exports.weather = function(battle) return Wave4Core.weather(battle, exports.active) end
+
+  -- False for a Pokemon that only attacks can hurt (Magic Guard): a rule
+  -- dealing indirect damage asks first.
+  exports.indirectOk = function(battle, mon) return exports.active(battle, mon) ~= "MAGIC_GUARD" end
 
   -- fn(battle, mon, id) when an ability's line is queued in battle.
   exports.onShown = function(fn) Announce.onShown(fn) end
@@ -186,6 +198,17 @@ return function(mod)
   EntryRules.install(mod.events, exports.on, FirstRules.isBattle, wave3)
   ContactRules.install(mod.events, exports.on, FirstRules.isBattle, wave3)
   TurnEndRules.install(Patch, Battle, mod.events, mod.hooks, exports.on, FirstRules.isBattle, wave3, isSpecial)
+
+  -- Wave 4 (pull request 7): the hard ones and what was left.  Installed
+  -- after the other waves, so its wraps sit outside theirs (Contrary flips a
+  -- stage change before Clear Body sees it).
+  for _, id in ipairs(Wave4.WORKS) do Abilities.WORKS[id] = true end
+  Wave4.install({
+    events = mod.events, hooks = mod.hooks, on = exports.on, active = exports.active, of = exports.of,
+    Core = Wave4Core, Announce = Announce, nameOf = Abilities.name, romText = mod.content.rom_text,
+    Patch = Patch, Battle = require("src.battle.gen2.Battle"), Effects = require("src.battle.gen2.Effects"),
+    Flags = Flags,
+  })
 
   -- The summary's ABILITY page, on Crystal's screen.
   SummaryPage.install(Patch, require("src.ui.gen2.SummaryMenu"), require("src.ui.gen2.Chrome"),

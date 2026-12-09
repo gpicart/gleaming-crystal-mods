@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The later games' abilities for the original Pokemon Crystal: each of the 251 Pokemon gets the abilities the later games gave it, hidden ones included, and they work in battle.
 
-> **In progress.** The table, each Pokemon's ability, the summary's ABILITY page, the battle's line, the first rules (Intimidate and the four pinch abilities), wave 1 (the 34 abilities that change a number), wave 2 (35 abilities: moves stopped or drunk, status, stat drops, trapping) and wave 3 (entering, contact and the turn's end). The other rules come in waves; an ability whose rule is not coded yet is shown and does nothing. The plan is [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md) (13 pull requests).
+> **In progress.** The table, each Pokemon's ability, the summary's ABILITY page, the battle's line, the first rules (Intimidate and the four pinch abilities), wave 1 (the 34 abilities that change a number), wave 2 (35 abilities: moves stopped or drunk, status, stat drops, trapping), wave 3 (entering, contact and the turn's end) and wave 4 (the hard ones). The other rules come in waves; an ability whose rule is not coded yet is shown and does nothing. The plan is [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md) (13 pull requests).
 
 ## What there is now
 
@@ -84,6 +84,34 @@ Only a foe's drops; a Pokemon's own (Close Combat) pass. Growl, Screech and Inti
 - A Ghost is never trapped. Baton Pass, U-turn and a foe's Roar still take a trapped Pokemon out. A trainer does not switch out a trapped Pokemon; a trapped wild Pokemon does not flee.
 - **Run Away**: always gets away from a wild Pokemon, even from Mean Look, Wrap and the three above.
 
+### Wave 4: the hard ones
+
+- **Mold Breaker**: says so on entering; while its move runs, the target's defensive abilities (Levitate, Sturdy, Thick Fat, Magic Bounce, Unaware, Contrary, Sticky Hold and the like, as the later games list them) count for nothing.
+- **Neutralizing Gas**: says so on entering ("Neutralizing gas filled the area!"); while its holder is out every other ability does nothing. When it leaves or faints, "The neutralizing gas wore off!"; the other side's entry abilities do not run again then.
+- **Cloud Nine**: says so on entering; while it is out the weather changes nothing (moves, speed, sandstorm damage), though it still counts down.
+- **Imposter**: on entering it transforms into the foe with Crystal's own Transform (after the send-outs, drawn as itself first), unless the foe is behind a Substitute, out of reach or transformed. A transformed Pokemon has the foe's ability, the move Transform's too.
+- **Magic Bounce**: a status move aimed at it (Growl, Thunder Wave, Toxic, Spikes, Roar, Leech Seed, Will-O-Wisp, Toxic Spikes...) goes back to its user, whose turn and PP are spent.
+- **Magic Guard**: only attacks hurt it: no recoil (Struggle's too), crash, poison, burn, Leech Seed, Curse, Nightmare, trap, Spikes or sandstorm damage. Another mod's damage asks `indirectOk`.
+- **Unaware**: ignores the foe's stat stages in its own sums: the foe's Attack and accuracy when hit, its Defense and evasion when attacking.
+- **Contrary**: every stat change on it goes the other way.
+- **Sheer Force**: moves with an added effect (a status, a stat change, a flinch) are 30% stronger and the effect never comes.
+- **Skill Link**: two-to-five-hit moves hit five times; Triple Kick three.
+- **Infiltrator**: its moves go through Reflect, Light Screen, Safeguard, Mist and a Substitute.
+- **Pressure**: says so on entering; a foe's move aimed at it spends two PP.
+- **Unnerve**: says so on entering; the foe's Berries are not eaten while it is out.
+- **Moody**: at each turn's end one stat rises two stages and another drops one (not accuracy or evasion).
+- **Harvest**: at each turn's end a Berry it ate grows back half the time, always in harsh sunlight.
+- **Pickpocket**: hit by a contact move while holding nothing, it takes the attacker's item. An item a foe takes this way from your Pokemon comes back after the battle.
+- **Sticky Hold**: Thief and Pickpocket cannot take its item. (Gleaming Moveset's Knock Off, Trick and Bug Bite do not ask it yet.)
+- **Stench**: a damaging move with no flinch of its own flinches one time in ten.
+- **Liquid Ooze**: Absorb, Mega Drain, Giga Drain, Leech Life, Dream Eater and Leech Seed hurt the drainer instead of healing it.
+- **Anger Point**: a critical hit maxes its Attack.
+- **Steadfast**: flinching raises its Speed.
+- **Cursed Body**: three times in ten, the move that hit it is disabled for four turns.
+- **Moxie**: knocking a foe out raises its Attack.
+- **Unburden**: its Speed doubles once the item it held is gone.
+- **Plus, Friend Guard, Healer, Telepathy** only matter in double battles, and **Gluttony** only with Berries Crystal does not have: they have nothing to do here and are done as they are.
+
 ## Which ability a Pokemon has
 
 A Pokemon keeps a **slot**, not a name: the first or second ordinary ability, or the hidden one. The ability is read from its species, so an evolving Pokemon keeps its slot and takes its new species' ability, as in the later games (a Bulbasaur with Chlorophyll becomes a Venusaur with Chlorophyll).
@@ -99,6 +127,6 @@ The slot is one field on the Pokemon that nothing else reads. The save is Crysta
 
 ## For other mods
 
-`mod.find("gleaming_abilities").exports`: `on()`, `of(mon)` (the ability's id and slot), `list(species)` (the three slots), `name(id)`, `text(id)`, `works(id)` (whether its rule is coded yet), `setSlot(mon, slot)`, `active(battle, mon)` (its ability in this battle, nil with ABILITIES OFF), `onShown(fn)` (fn(battle, mon, id) as an ability's line is queued, for a HUD that draws it its own way), `flags(move)` and `hasFlag(move, mark)` (a move's marks), `addFlags(moveId, marks)` (marks for a mod's own moves).
+`mod.find("gleaming_abilities").exports`: `on()`, `of(mon)` (the ability's id and slot), `list(species)` (the three slots), `name(id)`, `text(id)`, `works(id)` (whether its rule is coded yet), `setSlot(mon, slot)`, `active(battle, mon)` (its ability in this battle, after Transform, Imposter, Mold Breaker and Neutralizing Gas; nil with ABILITIES OFF), `weather(battle)` (the weather as abilities see it: none under Cloud Nine), `indirectOk(battle, mon)` (false for a Magic Guard Pokemon), `onShown(fn)` (fn(battle, mon, id) as an ability's line is queued, for a HUD that draws it its own way), `flags(move)` and `hasFlag(move, mark)` (a move's marks), `addFlags(moveId, marks)` (marks for a mod's own moves).
 
 The marks are contact, sound, punch, bite, pulse, powder and ball, as the later games give them, for Crystal's 251 moves and Gleaming Moveset's 94. A mod that adds other moves gives them their marks with `addFlags`.

@@ -219,7 +219,9 @@ do
   list = SummaryPage.placements(ab, gy)
   T.eq(at(list, 14, 8), "HIDDEN", "the hidden slot says so")
   T.eq(at(list, 1, 10), "Moxie", "Moxie")
-  T.eq(at(list, 1, 16), "Not in effect yet.", "a rule not coded yet says so")
+  T.eq(at(list, 1, 16), nil, "Moxie works (wave 4): no note")
+  list = SummaryPage.placements(ab, { species = "MEOWTH", abilitySlot = 1, level = 30, dvs = EVEN })
+  T.eq(at(list, 1, 16), "Not in effect yet.", "a rule not coded yet (Pickup) says so")
   T.eq(SummaryPage.placements(ab, { species = "TESTMON" }), nil, "a species it does not know: no page")
   -- Every line fits: two rows of 18, every name in 18 columns.
   local bad = {}

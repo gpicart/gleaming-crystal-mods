@@ -164,20 +164,21 @@ function EntryRules.ended(b, abilityOf)
 end
 
 -- events: the mod's bus.  The opening runs from the engine's battle.started
--- (Battle.new); FirstRules' listener (installed first) runs Intimidate.
+-- (Battle.new); FirstRules' listener (priority 0, before these at -10: the
+-- bus sorts by priority only) runs Intimidate.
 function EntryRules.install(events, on, isBattle, ctx)
   events:on("battle.started", function(p)
     if not on() then return end
     local b = p and p.battle
     if isBattle(b) then EntryRules.entryBoth(b, ctx) end
-  end)
+  end, -10)
   events:on("battle.battler_switched", function(p)
     if not on() then return end
     local b = p and p.battle
     if not isBattle(b) or not p.battler then return end
     if p.previous and p.previous ~= p.battler then EntryRules.leaving(b, p.previous, ctx.abilityOf) end
     EntryRules.entry(b, p.battler, ctx)
-  end)
+  end, -10)
   events:on("battle.ended", function(p)
     if not on() then return end
     local b = p and p.battle
