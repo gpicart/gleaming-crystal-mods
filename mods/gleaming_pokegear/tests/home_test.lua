@@ -157,6 +157,7 @@ local function engine()
   function Pokegear.mapCursorIndex() return nil end
   function Pokegear.moveMapCursor() end
   function Pokegear.drawMap() end
+  function Pokegear.drawRadio() end
   local e = {
     Pokegear = Pokegear,
     Chrome = { printThrough = function() end },
