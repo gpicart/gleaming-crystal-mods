@@ -99,6 +99,23 @@ do
     local icon = ItemIcons.lookup(c[1], { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY" })
     T.eq(icon.key .. " " .. icon.kind, c[1] .. " " .. c[2], c[1] .. " has its own colours")
   end
+  local objects = 0
+  for id, entry in pairs(ItemIcons.OBJECTS) do
+    objects = objects + 1
+    local whole = ItemIcons.valid(entry.rows)
+    for _, row in ipairs(entry.rows) do
+      for ch in row:gmatch("[^.]") do
+        if not ItemIcons.pixel(ch, entry.palette) then whole = false end
+      end
+    end
+    T.check(whole, id .. "'s drawing is 16x16 with a colour for every pixel")
+  end
+  T.eq(objects, 43, "43 hold, trade and field items have their own drawing")
+  for _, c in ipairs({ { "LEFTOVERS", { pocket = "ITEM", heldEffect = "HELD_LEFTOVERS" } },
+    { "ESCAPE_ROPE", { pocket = "ITEM", fieldMenu = "ITEMMENU_CLOSE" } }, { "POKE_DOLL", { pocket = "ITEM" } },
+    { "KINGS_ROCK", { pocket = "ITEM" } } }) do
+    T.eq(ItemIcons.lookup(c[1], c[2]).key, c[1], c[1] .. " has its own drawing")
+  end
   T.eq(ItemIcons.lookup("BERRY_JUICE", { pocket = "ITEM" }).key, "berry", "Berry Juice keeps the berry drawing")
   T.eq(ItemIcons.lookup("ETHER", { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY" }).key, "medicine",
     "the other medicine keeps the medicine drawing")
