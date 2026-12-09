@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The game's own clock for the original Pokemon Crystal: morning, day and night come and go while you play, at the pace you pick, instead of following your computer's clock.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_clock, 4 pull requests). Done: 1, the clock, the day counter and DAY LENGTH; 2, the new game's start and the bed; 3, the slow dusk. Next: closing.
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_clock, 4 pull requests). All four done: 1, the clock, the day counter and DAY LENGTH; 2, the new game's start and the bed; 3, the slow dusk; 4, the debug tab, the AGENDA's rows and these docs.
 
 ## What it changes
 
@@ -19,6 +19,14 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_c
 - **A new game** starts on a Monday, at the time you tell Oak. When Mom hands you the POKEGEAR she no longer asks the day of the week or about daylight saving time: the clock is the game's, there is nothing to set. She still asks whether you know how to use the PHONE.
 - A save from before the mod takes, the first time, the hour and the weekday it was on.
 - **Removing the mod** gives the computer's clock back. The hour Oak or Mom last set is still in the save where Crystal reads it.
+
+## In the AGENDA
+
+With Gleaming Agenda installed, its Today page has a **Clock** row (the next part of the day and when it starts, and DAY LENGTH: "Night at 18:00 - 72 min days") and its GUIDE has **The clock** (DAY LENGTH, the bed, the slow dusk). Without it, nothing changes.
+
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Clock tab: DAY LENGTH, then, to read only, **Now** (weekday, hour and the day counter) and **Dusk** (the dusk's step, or off), and **Set the hour** (0 to 23, the same day), **Next hour**, **Next part** (the next 4:00, 10:00 or 18:00), **Next day** (the next midnight) and **Dusk preview** (17:45, half way from day to night).
 
 ## For other mods
 
@@ -49,3 +57,7 @@ From gen1recomp's mod manager, or download `gleaming_clock-<version>.zip` from t
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - Works alone, and beside every other mod of this repository.
 - Another mod that changes how the engine reads the clock would fight with this one; a mod that only reads the hour or listens to `clock.day_changed` follows it.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
