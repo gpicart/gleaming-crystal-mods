@@ -19,6 +19,9 @@
 --              (Crystal's icons and what evolves each stage, or the links
 --              of a branched line, four a page, A the next ones); the items
 --              wild ones hold
+--   Moves      the level-up moves or the TMs and HMs (SELECT), eleven a
+--              page (A the next ones): level or number, name, type,
+--              category, power, with the type's stripe
 --   Area       drawn over Crystal's own map and its nests: the bar, a navy
 --              footer with the region on a teal pill and "SEL Kanto" (or
 --              Johto) once the Hall of Fame is entered, "Area unknown" on a
@@ -74,6 +77,8 @@ EntryView.LABELS = {
   hatch = "Hatch", steps = "%d steps", none = "---", gender = "Gender", genderless = "Unknown",
   noEvolution = "Does not evolve.", more = "A More", wildItems = "Wild items",
   link = " \226\128\186 ", arrow = "\226\128\186",
+  levelOf = "Level %d-%d/%d", tmOf = "TMs %d-%d/%d", noLevel = "No level-up moves", noTm = "No TMs",
+  toTm = "SEL TMs", toLevel = "SEL Level", phys = "Phys", spec = "Spec", stat = "Stat",
 }
 local TEXT = EntryView.LABELS
 
@@ -398,7 +403,57 @@ function EntryView.bio(kit, view)
   return out
 end
 
-EntryView.PAGES = { info = EntryView.info, stats = EntryView.stats, bio = EntryView.bio }
+-- ------------------------------------------------------------ Moves
+
+EntryView.MOVE_Y, EntryView.MOVE_H, EntryView.MOVE_FOOT = 21, 10, 131
+
+function EntryView.categoryShort(category)
+  if category == "special" then return TEXT.spec end
+  if category == "status" then return TEXT.stat end
+  return TEXT.phys
+end
+
+function EntryView.moves(kit, view)
+  local C, Draw, Palette = kit.Palette.COL, kit.Draw, kit.Palette
+  local out = {}
+  EntryView.page(kit, out, view)
+  local rows = view.moves or {}
+  for i, m in ipairs(rows) do
+    local y = EntryView.MOVE_Y + (i - 1) * EntryView.MOVE_H
+    if i > 1 then out[#out + 1] = { rect = C.rule, x = 8, y = y, w = 144, h = 1 } end
+    local tc = m.type and Palette.type(m.type) or C.grey
+    out[#out + 1] = { rect = tc, x = 0, y = y + (i > 1 and 1 or 0), w = 4, h = i > 1 and 9 or 10 }
+    right(kit, out, m.label or "", 27, y + 2, C.grey)
+    out[#out + 1] = { small = Draw.fit(m.name or "", 51), x = 30, y = y + 2, colour = C.ink }
+    out[#out + 1] = { small = Draw.fit(Draw.typeName(m.type or ""), 36), x = 83, y = y + 2, colour = tc }
+    right(kit, out, EntryView.categoryShort(m.category), 140, y + 2, C.grey)
+    right(kit, out, m.power < 2 and TEXT.none or tostring(m.power), EntryView.RIGHT, y + 2, C.ink)
+  end
+  EntryView.movesFoot(kit, out, view, #rows)
+  return out
+end
+
+-- The Moves page's foot: which list, which rows of how many, the keys.
+function EntryView.movesFoot(kit, out, view, shown)
+  local C = kit.Palette.COL
+  local fy = EntryView.MOVE_FOOT
+  out[#out + 1] = { rect = C.panel, x = 0, y = fy, w = EntryView.W, h = EntryView.H - fy }
+  out[#out + 1] = { rect = C.rule, x = 0, y = fy, w = EntryView.W, h = 1 }
+  local tm = view.moveList == "tm"
+  local label
+  if (view.moveCount or 0) == 0 then
+    label = tm and TEXT.noTm or TEXT.noLevel
+  else
+    local first = view.moveFirst or 1
+    label = (tm and TEXT.tmOf or TEXT.levelOf):format(first, first + shown - 1, view.moveCount)
+  end
+  out[#out + 1] = { small = label, x = EntryView.LEFT, y = fy + 3, colour = C.grey }
+  local keys = tm and TEXT.toLevel or TEXT.toTm
+  if (view.movePages or 1) > 1 then keys = TEXT.more .. "  " .. keys end
+  right(kit, out, keys, EntryView.RIGHT, fy + 3, EntryView.ORANGE)
+end
+
+EntryView.PAGES = { info = EntryView.info, stats = EntryView.stats, bio = EntryView.bio, moves = EntryView.moves }
 
 -- The Area page's frame, drawn over Crystal's map.
 function EntryView.area(kit, view)
