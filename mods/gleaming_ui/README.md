@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's look for the original Pokemon Crystal, the base. Four more mods are planned on top of it (the battle, the menus, the party and the Pokegear), each needing this one.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_ui, 3 pull requests; this is the second).
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_ui, 3 pull requests, all in).
 
 ## What it changes
 
@@ -40,6 +40,10 @@ The other Gleaming UI mods draw with the pieces this mod exports, and so do the 
 - `kit.tabOn()`: whether SPEAKER TAB is on now.
 - `kit.Speaker.as(name, fn, ...)`: runs `fn(...)` with the tab armed with `name` for the dialogue box it opens, for a mod's own lines (a line that starts with "NAME: " needs nothing).
 - `kit.KIT`: the kit's version, 1.
+
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a UI tab: the two options, then rows that open a real dialogue box over the menu: **Named line** (ELM's line, with his tab), **Page by page** (the player named on some pages only), **Trainer** (the longest trainer tab Crystal has, PKMN TRAINER RED) and **YES/NO** (a question, to see the highlight). **Names found** counts the paragraphs of your ROM's texts that start with a name, **Kit** shows the kit's version.
 
 ## Installing
 

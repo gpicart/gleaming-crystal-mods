@@ -9,6 +9,7 @@
 --   * SPEAKER TAB (on by default): who speaks on a tab over the dialogue
 --     box, the "NAME: " of Crystal's texts and a trainer's class and name
 --     (src/Speaker.lua);
+--   * the debug menu's UI tab, with gleaming_debug installed (src/Debug.lua);
 --   * the kit the other Gleaming UI mods and the marks of the other mods
 --     draw with, as exports: the small font, the palette, the card and the
 --     draw list with its pieces (src/Draw.lua).
@@ -52,7 +53,15 @@ return function(mod)
     UIVisibility = require("src.battle.UIVisibility"),
   }, tabOn, frameOn)
   local game = nil
-  mod.events:on("game.ready", function(payload) game = payload and payload.game or game end)
+  mod.events:on("game.ready", function(payload)
+    game = payload and payload.game or game
+    -- The debug menu's rows, only when gleaming_debug, a development tool,
+    -- is installed.  Asked when the game is ready, when every mod has run.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, { TextBox = TextBox, Speaker = Speaker, KIT = mod.exports.KIT })
+    end
+  end)
   Speaker.hook(mod, TextBox, function() return game end)
 
   local exports = mod.exports or {}

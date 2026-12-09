@@ -195,5 +195,20 @@ do
   T.check(not has(Palette.COL.picked), "a box outside YES/NO gets none")
 end
 
+-- ---------------------------------------------------------- the debug tab
+
+do
+  local Debug = require("mods.gleaming_ui.src.Debug")
+  T.eq(Debug.countNames({ a = "ELM: Hi!\fBye.\fKURT: Yo.", b = "LEADER: CHUCK", c = 5 }, Speaker.split), 2,
+    "Names found counts named paragraphs, not signs")
+  local page
+  local api = { addPage = function(p) page = p return p end }
+  Debug.register(api, { TextBox = {}, Speaker = Speaker, KIT = 1 })
+  T.eq(page and page.id, "gleaming_ui", "the UI tab is the mod's page")
+  local labels = {}
+  for _, r in ipairs(page.rows()) do labels[#labels + 1] = r.label end
+  T.eq(table.concat(labels, ","), "Named line,Page by page,Trainer,YES/NO,Names found,Kit", "its rows")
+end
+
 run.release()
 T.finish("gleaming_ui speaker")
