@@ -4,7 +4,8 @@ Gleaming Crystal's visual overhaul (GleamingUI) for the ORIGINAL Pokemon
 Crystal on gen1recomp, as five mods: one base and four areas of the game.
 
 Status: gleaming_ui PR 1 (the base: the kit, FRAME, every box as a card) in;
-gleaming_battle PR 1 (the two cards in the 3D battle, BATTLE HUD) in.
+gleaming_battle PR 1 (the two cards in the 3D battle, BATTLE HUD) in;
+gleaming_menus PR 1 (START as a phone, START MENU) in.
 
 ## What exists today
 
