@@ -1,0 +1,10 @@
+{
+  "id": "gleaming_debug",
+  "name": "Stand-in for Gleaming Debug",
+  "version": "1.0.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "games": ["crystal"],
+  "description": "A test stand-in: only Gleaming Debug's addPage, list and battle."
+}
