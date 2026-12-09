@@ -120,7 +120,16 @@ A Pokemon keeps a **slot**, not a name: the first or second ordinary ability, or
 - **A Pokemon without a slot** (one caught before the mod, a trade, a link opponent's) gets the first or the second from its DVs: always the same answer for the same Pokemon, half of them each way. A species with one ordinary ability has it in both.
 - **Your Pokemon get their slot written** the first time the mod sees them: when you load or save, when you catch one, receive one in a trade, or the Day-Care makes an Egg. A hatchling takes the Egg's slot.
 - **The slot is kept** in the save, in the boxes, at the Day-Care (which rebuilds the Pokemon when you take it back) and through evolution and hatching.
-- **Hidden abilities**: a wild Pokemon, a gift and an Egg roll their slot when they are made: the hidden one one time in twenty (when the species has one), else the first or second evenly. An Egg whose mother has her hidden ability gets it six times in ten (beside a Ditto, the other parent passes it). An item to get one comes later in the plan.
+- **Hidden abilities**: a wild Pokemon, a gift and an Egg roll their slot when they are made: the hidden one one time in twenty (when the species has one), else the first or second evenly. An Egg whose mother has her hidden ability gets it six times in ten (beside a Ditto, the other parent passes it). ABILITYPATCH gives one (below).
+
+## Changing an ability
+
+Two new items, sold right after the vitamins at Goldenrod Dept. Store 4F and Celadon Dept. Store 5F (after Gleaming EVs' Zinc and Fresh Mochi when that mod is installed). Use them from the PACK on a Pokemon in the party.
+
+- **ABILITY CAP** (¥6000) swaps the Pokemon's two ordinary abilities (a Staryu with Illuminate gets Natural Cure, and back).
+- **ABILITYPATCH** (¥14000) gives the Pokemon its hidden ability, or takes it back to the first one.
+
+A Pokemon the item would not change refuses it with "It won't have any effect." and the item is kept: the cap on a hidden ability or on a species with one ordinary ability, the patch on a species with no hidden one. Not on an Egg.
 
 ## Trainers
 

@@ -24,7 +24,8 @@
 -- src/ContactRules.lua, src/TurnEndRules.lua) and the hidden ability's
 -- chance (src/Hidden.lua); pull request 7 wave 4, the hard ones
 -- (src/Wave4Core.lua, src/Wave4.lua); pull request 9 the trainers' slot and
--- a layer on Crystal's trainer AI (src/TrainerAi.lua).
+-- a layer on Crystal's trainer AI (src/TrainerAi.lua); pull request 8 the
+-- two items that change an ability (src/Items.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Abilities = require(src .. "Abilities")
@@ -244,6 +245,24 @@ return function(mod)
     if not exports.on() then return nil end
     return TrainerAi.useless(aiCtx, battle, attacker, defender, moveId)
   end
+
+  -- Changing an ability (pull request 8): ABILITY CAP and ABILITYPATCH,
+  -- sold after the vitamins.
+  local Items = require(src .. "Items")
+  local ItemEffects = require("src.core.gen2.ItemEffects")
+  local template = mod.content.items:get(Items.TEMPLATE)
+  local itemRecords = {}
+  for _, entry in ipairs(Items.LIST) do
+    mod.content.items:register(entry.id, Items.item(template, entry))
+    itemRecords[entry.id] = Items.record(entry.id, { Slot = Slot, Species = Species, Mon = Mon,
+      ItemEffects = ItemEffects, nameOf = Abilities.name })
+  end
+  Items.installRecords(ItemEffects, itemRecords)
+  mod.events:on("game.ready", function(payload)
+    local data = payload and payload.game and payload.game.data
+    Items.installRecords(ItemEffects, itemRecords, data)
+    Items.stockMarts(data)
+  end)
 
   -- The summary's ABILITY page, on Crystal's screen.
   SummaryPage.install(Patch, require("src.ui.gen2.SummaryMenu"), require("src.ui.gen2.Chrome"),
