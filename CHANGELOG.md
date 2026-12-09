@@ -4,7 +4,7 @@ What the player notices, per release. All the mods in this repository share one 
 
 ## 1.0.0 (not released yet)
 
-The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty, Gleaming Exp, Gleaming Shiny, Gleaming Comforts and Gleaming UI.
+The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty, Gleaming Exp, Gleaming Shiny, Gleaming Comforts, Gleaming UI and Gleaming Battle.
 
 - Gleaming Split: damage follows each move's own category. Which Attack and Defense a move uses, its stat stages, burn, Reflect and Light Screen, Thick Club and Light Ball now go by the move (Crunch uses Attack, Shadow Ball Special Attack). The SPLIT option (on by default) turns it off without a restart.
 - Gleaming Split: Counter answers physical moves and Mirror Coat special moves by the move's category: Counter now returns a Crunch, Mirror Coat a Shadow Ball.
@@ -56,3 +56,4 @@ The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming 
 - Gleaming Comforts: UNLIMITED TMS (off by default): a TM stays in the bag after it teaches its move, as an HM does. With Infinite TMs installed the row stays OFF.
 - Gleaming Shiny: SHINY ODDS also rolls gifts and Eggs: your starter, Bill's Eevee, Dratini, Tyrogue, the Togepi Egg and every Day-Care Egg (rolled when the couple has it, so it hatches as it was rolled). A shiny Egg hatches shiny. Kenya the Spearow and Shuckie, another trainer's Pokemon, and the Odd Egg keep Crystal's odds.
 - Gleaming UI: Gleaming Crystal's look for Crystal begins. FRAME GLEAMING (the default) draws every framed box, the dialogue box, YES/NO, START, the marts and their lists, the battle's boxes, as a white card with rounded corners, a thin navy outline and a soft shadow, with a small blue "more" arrow; FRAME CRYSTAL keeps Crystal's frame. It changes at once. The other Gleaming UI mods will need this one.
+- Gleaming Battle: in the 3D battle of Gmarc's Gen 2 Voxel Mod, each Pokemon's HP box is a card: a navy bar with the name, the gender and a gold star for a shiny, then the level and the HP bar, and on yours the HP numbers and a thin line of experience. The status is a coloured badge over the card's corner, a caught wild Pokemon shows a small Poke Ball, and a trainer's balls sit on a card of their own before the first send-out. The foe's card is at the top left, yours at the right over the menu. BATTLE HUD (GLEAMING, or CRYSTAL for the voxel mod's own) changes at once. The flat screen keeps Crystal's HUD. Needs Gleaming UI.

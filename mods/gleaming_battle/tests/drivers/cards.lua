@@ -1,0 +1,190 @@
+-- Gleaming Battle PR 1 in the real game: Crystal from the player's own ROM,
+-- the mods loaded by gen1recomp's loader, Gmarc's Gen 2 Voxel Mod beside
+-- them (another author's mod, unpacked from its own Release, never
+-- committed here).
+--
+--   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_battle/tests/drivers/cards.lua <voxel mod folder>
+--
+-- Checks, in a 3D battle: the cards replace the voxel mod's HP boxes (the
+-- mod's own HUD draw is the one replaced, and the screen's status HUD is
+-- itself again after it), at the battle menu, in the move list, with a
+-- status on each side and a shiny foe; a trainer's balls before its first
+-- send-out; BATTLE HUD CRYSTAL gives the voxel mod's own HUD back; the flat
+-- screen draws no card.  A 16:9 window as well as the default.  Shots in SHOT_DIR (battle-<n>-<what>.png).
+local U = require("tests.drivers.util")
+local Mon = require("src.battle.gen2.Mon")
+
+return function(game)
+  local out = os.getenv("POKEPORT_SHOT_DIR") or "/tmp/gleaming-mods-shots"
+  local fails = 0
+  local function ok(cond, fmt, ...)
+    if not cond then fails = fails + 1 end
+    print("[battle] " .. (cond and "PASS " or "FAIL ") .. fmt:format(...))
+    return cond
+  end
+  local function finish()
+    print("[battle] " .. (fails == 0 and "PASS all claims" or (fails .. " claims failed")) .. " -- shots in " .. out)
+    love.event.quit(fails == 0 and 0 or 1)
+  end
+
+  U.wait(60)
+  local loader = game.mods
+  local entry = loader and loader.mods and loader.mods.gleaming_battle
+  ok(entry ~= nil and entry.state == "loaded", "the mod loaded (%s%s)", tostring(entry and entry.state),
+    entry and entry.error and (": " .. tostring(entry.error)) or "")
+  local voxel = loader and loader.mods and loader.mods.gmarcs_gen2_voxel_mod
+  local voxelOk = voxel ~= nil and voxel.state == "loaded"
+  if not ok(voxelOk, "the voxel mod is installed (%s)", tostring(voxel and voxel.state)) then
+    return finish()
+  end
+  local exports = loader.exports.gleaming_battle
+  ok(exports and exports.on() == true, "BATTLE HUD is GLEAMING by default")
+  ok(exports and exports.installed == true, "the cards are in place over the voxel mod's HUD")
+  if not exports then return finish() end
+  local world, data, save = game.world, game.data, game.save
+  if not ok(world and world.map and data, "the Crystal world booted") then return finish() end
+  local Pipelines = require("src.render.Pipelines")
+  local function setHud(value)
+    loader.modOptions.gleaming_battle = loader.modOptions.gleaming_battle or {}
+    loader.modOptions.gleaming_battle.hud = value
+  end
+
+  local n = 0
+  -- Cards drawn over a few frames, then the shot.
+  local function shoot(name)
+    n = n + 1
+    U.wait(3)
+    local before = exports.drawn()
+    U.wait(20)
+    local drawn = exports.drawn() - before
+    U.shot(game, ("%s/battle-%d-%s.png"):format(out, n, name))
+    return drawn
+  end
+  local function screenUp()
+    for _ = 1, 900 do
+      local top = game.stack:top()
+      if top and top.battle then return top end
+      U.wait(1)
+    end
+  end
+  local function toMenu(screen)
+    for _ = 1, 1500 do
+      if screen.phase == "menu" then return true end
+      U.tap(game, "a")
+      U.wait(2)
+    end
+    return false
+  end
+  local function leave(screen)
+    screen.battle.enemy.hp = 0
+    for _ = 1, 900 do
+      local inside = false
+      for _, st in ipairs(game.stack.states or {}) do if st == screen then inside = true end end
+      if not inside then return end
+      U.tap(game, "a")
+      U.wait(2)
+    end
+  end
+
+  local function mk(sp, lv)
+    local m = Mon.new(data, sp, lv)
+    Mon.stampOT(save, m)
+    m.hp = m.maxHp
+    return m
+  end
+  local lead = mk("CYNDAQUIL", 14)
+  lead.nickname = nil
+  save.party = { lead, mk("PIDGEOTTO", 17) }
+  world:warpToMapId("ROUTE_29", 50, 8, "left")
+  U.wait(200)
+  Pipelines.setLevel("voxel", 1)
+  U.wait(60)
+
+  -- A wild battle in 3D.
+  local wild = Mon.new(data, "SENTRET", 6, { wild = true, shiny = true })
+  ok(world:startBattle({ wild = wild }), "a wild battle starts")
+  local screen = screenUp()
+  if not ok(screen ~= nil, "the battle screen is up") then return finish() end
+  ok(toMenu(screen), "reached the battle menu")
+  U.wait(90)
+  ok(screen:bgMode() == "voxel", "the battle is staged in 3D (%s)", tostring(screen:bgMode()))
+  ok(shoot("menu") >= 2, "the two cards are drawn at the menu")
+  ok(screen:statusHUDVisible() == true, "the screen's own status HUD answers as before")
+  ok(rawget(screen, "statusHUDVisible") == nil, "nothing of this mod's left on the screen")
+
+  screen.battle.enemy.status = "poison"
+  screen.battle.player.status = "burn"
+  if screen.shownStatus then screen.shownStatus.enemy, screen.shownStatus.player = "poison", "burn" end
+  screen.battle.player.hp = math.floor(screen.battle.player.maxHp / 3)
+  if screen.shownHp then screen.shownHp.player = screen.battle.player.hp end
+  ok(shoot("status") >= 2, "with a status on each side and the player at a third of its HP")
+
+  U.tap(game, "a")
+  for _ = 1, 60 do
+    if screen.phase == "moves" then break end
+    U.wait(1)
+  end
+  ok(screen.phase == "moves", "the move list is open")
+  ok(shoot("moves") >= 2, "the cards stay over the move list")
+  U.tap(game, "b")
+  U.wait(20)
+
+  -- A wide window: the player's card stays at the right, over the menu.
+  love.window.setMode(1280, 720, { resizable = true })
+  if love.resize then love.resize(1280, 720) end
+  U.wait(10)
+  ok(shoot("wide") >= 2, "the cards in a 16:9 window")
+  love.window.setMode(1024, 768, { resizable = true })
+  if love.resize then love.resize(1024, 768) end
+  U.wait(10)
+
+  setHud("crystal")
+  ok(shoot("crystal") == 0, "BATTLE HUD CRYSTAL: no card, the voxel mod's own HUD")
+  setHud("gleaming")
+  ok(shoot("gleaming-again") >= 2, "and GLEAMING again at once")
+  leave(screen)
+  U.wait(60)
+
+  -- A trainer: the balls before the send-out.
+  local trainer = {
+    class = 1, classId = "YOUNGSTER", memberId = "JOEY",
+    name = "YOUNGSTER JOEY", trainerName = "JOEY", className = "YOUNGSTER",
+    party = { Mon.new(data, "RATTATA", 4), Mon.new(data, "PIDGEY", 5) },
+    baseMoney = 12,
+  }
+  ok(world:startBattle({ trainer = trainer }), "a trainer battle starts")
+  local tscreen = screenUp()
+  if ok(tscreen ~= nil, "the trainer battle screen is up") then
+    local balls = false
+    for _ = 1, 900 do
+      if tscreen.ballRows and tscreen.ballRows.enemy and tscreen:statusHUDVisible() then balls = true break end
+      U.wait(1)
+    end
+    if ok(balls, "the trainer's balls are up") then
+      local before = exports.drawn()
+      U.wait(10)
+      ok(exports.drawn() > before, "drawn as a card")
+      U.shot(game, ("%s/battle-%d-%s.png"):format(out, n + 1, "trainer-balls"))
+      n = n + 1
+    end
+    ok(toMenu(tscreen), "the trainer battle reaches its menu")
+    U.wait(60)
+    ok(shoot("trainer") >= 2, "the trainer's Pokemon on a card")
+    leave(tscreen)
+    U.wait(60)
+  end
+
+  -- The flat screen: Crystal's HUD.
+  Pipelines.setLevel("voxel", 0)
+  U.wait(30)
+  ok(world:startBattle({ wild = Mon.new(data, "RATTATA", 5, { wild = true }) }), "a wild battle on the flat screen")
+  local flat = screenUp()
+  if ok(flat ~= nil and toMenu(flat), "its menu") then
+    U.wait(60)
+    ok(flat:bgMode() ~= "voxel", "not staged in 3D (%s)", tostring(flat:bgMode()))
+    ok(shoot("flat") == 0, "no card on the flat screen")
+    leave(flat)
+  end
+
+  finish()
+end
