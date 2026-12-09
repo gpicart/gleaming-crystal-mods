@@ -1,0 +1,71 @@
+-- Gleaming Box: Gleaming Crystal's PC boxes for Pokemon Crystal
+-- (docs/dev/dex-dexnav-box-plan.md, gleaming_box).
+--
+-- PR 1: the screen (src/Screen.lua): the box as a grid of twenty, the party
+-- as a strip of six under it, the picked Pokemon's card, and moving a
+-- Pokemon with A.  It opens in place of Crystal's WITHDRAW, DEPOSIT and
+-- MOVE lists while PC BOXES is GLEAMING (the default; CRYSTAL gives
+-- Crystal's lists back), on the mod's own page under START > MODS.
+--
+-- The boxes are the engine's (Crystal's fourteen of twenty, the save's
+-- own) and so are the rules (src/core/gen2/Boxes.lua): removing the mod
+-- leaves every Pokemon where it is.
+return function(mod)
+  local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  local Screen = require(src .. "Screen")
+  local Patch = require(src .. "Patch")
+
+  mod.options:define({
+    { key = "boxes", type = "choice", label = "PC BOXES", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+  })
+  local installed = false
+  local function on() return installed and mod.options:get("boxes") ~= "crystal" end
+  local function log(fmt, ...) mod.log:info(fmt, ...) end
+
+  local exports = mod.exports or {}
+  mod.exports = exports
+  exports.on = on
+  exports.installed = function() return installed end
+  -- How many times the screen was drawn, and the last view (the driver's).
+  exports.drawn = function() return Screen.drawn end
+  exports.last = function() return Screen.last end
+
+  -- The PC's rows that open the grid, and where its cursor starts.
+  local OPENS = { withdraw = { party = false }, deposit = { party = true }, move = { party = false } }
+
+  mod.events:on("game.ready", function()
+    if installed then return end
+    local ui = mod.find and mod.find("gleaming_ui")
+    local kit = ui and ui.exports
+    if not (kit and kit.Draw and kit.Palette and kit.SmallFont) then
+      log("gleaming_ui's kit is missing: the PC keeps Crystal's lists")
+      return
+    end
+    local deps = {
+      BoxMenu = require("src.ui.gen2.BoxMenu"), Boxes = require("src.core.gen2.Boxes"),
+      Mail = require("src.core.gen2.Mail"), PartyMenu = require("src.ui.gen2.PartyMenu"),
+      SummaryMenu = require("src.ui.gen2.SummaryMenu"), CommonText = require("src.core.gen2.CommonText"),
+      kit = kit, log = log,
+    }
+    -- Opens the screen over `game` (the PC's rows, the debug menu, the
+    -- driver).  opts = { party = true to start on the party }.
+    exports.open = function(game, opts)
+      opts = opts or {}
+      if not (game and game.stack) then return nil end
+      local screen
+      screen = Screen.new(deps, game, { save = game.save, party = opts.party,
+        onClose = opts.onClose or function() if game.stack:top() == screen then game.stack:pop() end end })
+      game.stack:push(screen)
+      return screen
+    end
+    Patch.wrap(require("src.ui.gen2.PcMenu"), "choose", "gleaming_box.pc", function(original, self, ...)
+      local entry = self.entries and self.entries[self.index]
+      local opens = on() and entry and not entry.onSelect and OPENS[entry.id]
+      if not (opens and self.game and self.game.stack) then return original(self, ...) end
+      exports.open(self.game, { party = opens.party })
+    end)
+    installed = true
+    log("PC boxes: Gleaming's (the grid, the party strip and the card)")
+  end)
+end
