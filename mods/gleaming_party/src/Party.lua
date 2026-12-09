@@ -66,7 +66,7 @@ function Party.rowView(menu, i, mon, statusKey)
   if isEgg(mon) then return { name = "Egg", egg = true } end
   local hp = menu:shownHpFor(i, mon) or 0
   return {
-    name = mon.nickname or mon.name or mon.species or "?",
+    name = Party.mixedCase(mon.nickname or mon.name or mon.species or "?"),
     hp = hp, maxHp = Party.maxHp(mon), gender = mon.gender,
     status = statusKey(mon.status, hp), fainted = hp <= 0,
     label = menu.tmhm and Party.tmhmLabel(menu, mon) or nil,

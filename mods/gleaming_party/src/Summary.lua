@@ -87,7 +87,7 @@ end
 
 local function identity(view, menu, mon)
   local def = menu.speciesDef and menu:speciesDef() or {}
-  view.nickname = mon.nickname or mon.name or mon.species or "?"
+  view.nickname = Party.mixedCase(mon.nickname or mon.name or mon.species or "?")
   view.speciesName = Party.mixedCase(def.name or mon.species or "")
   view.dex = def.dex or 0
   view.level = mon.level or 1
@@ -105,7 +105,7 @@ local function identity(view, menu, mon)
 end
 
 local function trainer(view, menu, mon, opts)
-  view.ot = menu.otName and menu:otName() or ""
+  view.ot = Party.mixedCase(menu.otName and menu:otName() or "")
   view.id = menu.otId and menu:otId() or 0
   view.met = Summary.met(mon, opts.placeName)
   view.experience = mon.experience or 0
