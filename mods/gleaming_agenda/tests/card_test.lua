@@ -124,6 +124,7 @@ do
   Card.input(s, press("down"), 5)
   T.eq(s.cursor, 2, "down moves the cursor")
   T.eq(Card.input(s, press("select"), 5), "filter", "SELECT on Today: the filter")
+  T.eq(Card.input(s, press("a"), 5), "open", "A: the row's place")
 
   -- The Week page.
   s = { page = "you", cursor = 1, top = 1 }
