@@ -78,9 +78,9 @@ do
   T.eq(#all(out, function(d) return d.arrow == "down" end), 1, "an arrow down: more below")
   T.eq(#all(out, function(d) return d.arrow == "up" end), 0, "no arrow up at the top")
   local tabs = all(out, function(d) return d.tab end)
-  T.eq(#tabs, 2, "two tabs")
-  T.eq(tabs[2].tab, "today", "Today after You, drawn right to left")
-  T.eq(tabs[2].colour, View.COLOURS.white, "the page shown in white")
+  T.eq(#tabs, 3, "three tabs")
+  T.eq(tabs[3].tab, "today", "Today last, drawn right to left")
+  T.eq(tabs[3].colour, View.COLOURS.white, "the page shown in white")
   local bar = out[1]
   T.check(bar.rect and bar.x >= 72, "the tabs' bar leaves the app's name alone (x " .. tostring(bar.x) .. ")")
   T.check(#all(out, function(d) return d.small == "Lucky No.41207" end) == 1, "the head's right text")
@@ -117,13 +117,39 @@ do
   s = { page = "today", cursor = 3, top = 1 }
   T.eq(Card.input(s, press("right"), 5), nil, "right on Today")
   T.eq(s.page .. s.cursor, "you1", "turns to You, cursor on top")
-  T.eq(Card.input(s, press("right"), 5), nil, "right on You does nothing")
   T.eq(Card.input(s, press("left"), 5), nil, "left on You")
   T.eq(s.page, "today", "turns back to Today")
   T.eq(Card.input(s, press("left"), 5), "left", "left on Today: the card before")
   T.eq(Card.input(s, press("b"), 5), "back", "B: back")
   Card.input(s, press("down"), 5)
   T.eq(s.cursor, 2, "down moves the cursor")
+  T.eq(Card.input(s, press("select"), 5), "filter", "SELECT on Today: the filter")
+
+  -- The Week page.
+  s = { page = "you", cursor = 1, top = 1 }
+  Card.input(s, press("right"), 5, 4)
+  T.eq(s.page .. s.day, "week4", "right on You: Week, on today (Thursday)")
+  Card.input(s, press("right"), 5, 4)
+  T.eq(s.day, 5, "right: the next day")
+  Card.input(s, press("right"), 5, 4)
+  Card.input(s, press("right"), 5, 4)
+  T.eq(s.day, 0, "Sunday last")
+  Card.input(s, press("right"), 5, 4)
+  T.eq(s.day, 0, "nothing after Sunday")
+  T.eq(Card.input(s, press("select"), 5, 4), nil, "SELECT does nothing on Week")
+  s.day = 1
+  Card.input(s, press("left"), 5, 4)
+  T.eq(s.page, "you", "left from Monday: back to You")
+  s = { page = "week", day = 3, cursor = 1, top = 1 }
+  Card.move(s, 9, 8)
+  T.eq(s.top, 6, "Week scrolls by four rows")
+  T.eq(Card.when(2, 2), "Today", "when: today")
+  T.eq(Card.when(2, 3), "Tomorrow", "when: tomorrow")
+  T.eq(Card.when(6, 1), "In 2 days", "when: across the weekend")
+  local wr = Card.weekRows({ { icon = "ship", title = "S.S. Aqua", map = "OLIVINE_PORT", period = "day" },
+    { title = "Dojo", note = "Kiyo, Lao" } }, function(map, _, period) return map .. "/" .. tostring(period) end)
+  T.eq(wr[1].detail, "OLIVINE_PORT/day", "a week line's place and period")
+  T.eq(wr[2].detail, "Kiyo, Lao", "or its note")
 
   T.eq(Card.time(0, 5), "12:05 AM", "midnight")
   T.eq(Card.time(14, 5), "2:05 PM", "afternoon")
@@ -136,6 +162,28 @@ do
     "Lucky No.00007", "five digits")
   T.eq(Card.head("you", ctx, { { done = true }, {}, {} }).right, "2 to do", "You: what is left")
   T.eq(Card.head("you", ctx, { { done = true } }).right, "All done", "You: all done")
+  local t = Card.head("today", ctx, {}, true)
+  T.check(t.right == "To do only" and t.todo, "TO DO on Today: said in green")
+
+  -- The Week page's screen.
+  local out = View.screen({ page = "week", rows = rows(6), cursor = 1, top = 1,
+    week = { today = 2, chosen = 4, dots = { [1] = 2, [2] = 5, [4] = 1 } },
+    day = { name = "Thursday", when = "In 2 days" } }, kit)
+  T.eq(#all(out, function(d) return d.day ~= nil end), 7, "seven days")
+  local firstDay = all(out, function(d) return d.day ~= nil end)[1]
+  T.eq(firstDay.small, "Mo", "Monday first")
+  T.eq(#all(out, function(d) return d.dot == 2 end), 3, "three dots at most")
+  T.eq(#all(out, function(d) return d.today end), 1, "today marked")
+  T.eq(#all(out, function(d) return d.dayName and d.text == "Thursday" end), 1, "the chosen day's name")
+  T.eq(#all(out, function(d) return d.call == "text" and not d.dayName end), 4, "four rows under it")
+  for _, lay in ipairs({ View.GLEAMING, View.CRYSTAL }) do
+    local o = View.screen({ page = "week", rows = rows(4), cursor = 1, top = 1, week = { today = 1, chosen = 1 },
+      day = { name = "Monday" } }, kit, lay)
+    local ts = all(o, function(d) return d.call == "text" and not d.dayName end)
+    T.check(ts[4].y + lay.rowH <= lay.list.y + lay.list.h, "the fourth Week row inside the card")
+  end
+  local e = View.screen({ page = "today", rows = {}, head = {}, todo = true }, kit)
+  T.eq(#all(e, function(d) return d.empty and d.small == "All done" end), 1, "TO DO with nothing left: all done")
 end
 
 T.finish("gleaming_agenda card")

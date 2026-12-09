@@ -7,16 +7,23 @@
 --   Card.move(state, rows, d)     the cursor `d` rows on, the scroll kept
 --                                 round it
 --   Card.input(state, input, n)   what a press does: "left" (to the card
---                                 before), "back", or nil (handled here)
---   Card.head(page, ctx, rows)    the head's two texts
+--                                 before), "back", "filter" (SELECT on
+--                                 Today or You), or nil (handled here)
+--   Card.head(page, ctx, rows, todo)
+--                                 the head's two texts
+--   Card.when(today, weekday)     "Today", "Tomorrow", "In 3 days"
+--   Card.weekRows(lines, detail)
+--                                 the registry's week lines as rows
 --   Card.install(Patch, engine, kit, deps)
 --                                 the patches: the card in the gear's list,
 --                                 its input and drawing; with Gleaming
 --                                 Pokegear, the app
 --
--- Pages: Today and You (Week comes in pull request 3).  Up and down move
--- the cursor; left and right turn the page, left from Today to the card
--- before (the radio).  B is the gear's: back to Crystal's icon strip, or
+-- Pages: Today, You and Week.  Up and down move the cursor; left and right
+-- turn the page, left from Today to the card before (the radio).  On Week
+-- left and right pick the day, Monday to Sunday; left from Monday is You.
+-- SELECT on Today or You switches ALL and TO DO (done rows hidden), kept
+-- in the mod's save.  B is the gear's: back to Crystal's icon strip, or
 -- home with Gleaming Pokegear.
 local base = tostring(...):gsub("Card$", "")
 local View = require(base .. "View")
@@ -44,11 +51,12 @@ function Card.move(state, n, d)
     state.cursor, state.top = 1, 1
     return state
   end
+  local rows = View.shown(state.page)
   state.cursor = math.max(1, math.min(n, (state.cursor or 1) + (d or 0)))
   local top = state.top or 1
   if state.cursor < top then top = state.cursor end
-  if state.cursor > top + View.ROWS - 1 then top = state.cursor - View.ROWS + 1 end
-  state.top = math.max(1, math.min(top, math.max(1, n - View.ROWS + 1)))
+  if state.cursor > top + rows - 1 then top = state.cursor - rows + 1 end
+  state.top = math.max(1, math.min(top, math.max(1, n - rows + 1)))
   return state
 end
 
@@ -56,21 +64,64 @@ local function turn(state, page)
   state.page, state.cursor, state.top = page, 1, 1
 end
 
--- `n` the page's rows.  `input:wasPressed(button)` consumes the press, so
--- each button is asked once.
-function Card.input(state, input, n)
+-- The Week page's day `d` on in View.WEEK_ORDER; nil past either end.
+local function stepDay(weekday, d)
+  for i, wd in ipairs(View.WEEK_ORDER) do
+    if wd == weekday then return View.WEEK_ORDER[i + d] end
+  end
+  return View.WEEK_ORDER[1]
+end
+
+-- `n` the page's rows, `today` the weekday (for Week's first day).
+-- `input:wasPressed(button)` consumes the press, so each button is asked
+-- once.
+function Card.input(state, input, n, today)
   if input:wasPressed("b") then return "back" end
   if input:wasPressed("left") then
+    if state.page == "week" then
+      local day = stepDay(state.day or today or 1, -1)
+      if day then state.day, state.cursor, state.top = day, 1, 1 else turn(state, "you") end
+      return nil
+    end
     if state.page == "you" then turn(state, "today") return nil end
     return "left"
   end
   if input:wasPressed("right") then
-    if state.page == "today" then turn(state, "you") end
+    if state.page == "today" then turn(state, "you")
+    elseif state.page == "you" then
+      turn(state, "week")
+      state.day = today or 1
+    else
+      local day = stepDay(state.day or today or 1, 1)
+      if day then state.day, state.cursor, state.top = day, 1, 1 end
+    end
     return nil
+  end
+  if input:wasPressed("select") then
+    return state.page ~= "week" and "filter" or nil
   end
   if input:wasPressed("up") then Card.move(state, n, -1)
   elseif input:wasPressed("down") then Card.move(state, n, 1) end
   return nil
+end
+
+-- From `today` to `weekday` in the week ahead.
+function Card.when(today, weekday)
+  local n = (weekday - today) % 7
+  if n == 0 then return "Today" end
+  if n == 1 then return "Tomorrow" end
+  return ("In %d days"):format(n)
+end
+
+-- The registry's week lines (reg:week) as rows: the place and the period
+-- under the title, or the line's note.  `detail(map, where, period)`.
+function Card.weekRows(lines, detail)
+  local out = {}
+  for _, l in ipairs(lines or {}) do
+    out[#out + 1] = { icon = l.icon, title = l.title, detail = l.note or detail(l.map, l.where, l.period),
+      map = l.map }
+  end
+  return out
 end
 
 -- "2:05 PM", Crystal's twelve hours.
@@ -80,13 +131,16 @@ function Card.time(hour, minute)
   return ("%d:%02d %s"):format(h, minute, hour < 12 and "AM" or "PM")
 end
 
-function Card.head(page, ctx, rows)
+-- `todo`: the TO DO filter is on (the right text in green; on Today it
+-- says so in place of the Lucky Number, a row of the page anyway).
+function Card.head(page, ctx, rows, todo)
   local left = ("%s %s"):format(Day.WEEKDAY_NAME[ctx.weekday] or "", Card.time(ctx.hour or 0, ctx.minute or 0))
   if page == "you" then
     local left_ = 0
     for _, r in ipairs(rows) do if not r.done then left_ = left_ + 1 end end
-    return { left = left, right = left_ == 0 and "All done" or (left_ .. " to do") }
+    return { left = left, right = left_ == 0 and "All done" or (left_ .. " to do"), todo = todo or nil }
   end
+  if todo then return { left = left, right = "To do only", todo = true } end
   local lucky = tonumber(ctx.save and ctx.save.luckyNumber)
   return { left = left, right = lucky and ("Lucky No.%05d"):format(lucky % 100000) or nil }
 end
@@ -117,16 +171,29 @@ function Card.install(Patch, engine, kit, deps)
     end,
   }
 
-  local function rowsOf(state)
-    return deps.rows(state.page) or {}
+  local function todo() return deps.filter and deps.filter() == "todo" end
+  local function rowsOf(state, ctx)
+    if state.page == "week" then
+      state.day = state.day or ctx.weekday or 1
+      return Card.weekRows(deps.week(state.day) or {}, deps.detail)
+    end
+    local rows = deps.rows(state.page) or {}
+    if not todo() then return rows end
+    local out = {}
+    for _, r in ipairs(rows) do if not r.done then out[#out + 1] = r end end
+    return out
   end
 
   local function update(gear, input)
     local state = Card.state(gear)
-    local rows = rowsOf(state)
+    local ctx = deps.context()
+    local rows = rowsOf(state, ctx)
     Card.move(state, #rows, 0)
-    local what = Card.input(state, input, #rows)
-    if what == "left" then
+    local what = Card.input(state, input, #rows, ctx.weekday)
+    if what == "filter" then
+      if deps.setFilter then deps.setFilter(todo() and "all" or "todo") end
+      Card.move(state, #rowsOf(state, ctx), -1000)
+    elseif what == "left" then
       gear:switchCard("radio", "phone", "map", "clock")
     elseif what == "back" then
       if asApp() and deps.pokegear.goHome then return deps.pokegear.goHome(gear) end
@@ -137,10 +204,19 @@ function Card.install(Patch, engine, kit, deps)
   -- `crystal`: on Crystal's Pokegear, under its icon strip.
   local function draw(gear, ctx, crystal)
     local state = Card.state(gear)
-    local rows = rowsOf(state)
+    local c = deps.context()
+    local rows = rowsOf(state, c)
     Card.move(state, #rows, 0)
-    local v = { page = state.page, rows = rows, cursor = state.cursor, top = state.top,
-      head = Card.head(state.page, deps.context(), rows) }
+    local v = { page = state.page, rows = rows, cursor = state.cursor, top = state.top, todo = todo() }
+    if state.page == "week" then
+      local dots = {}
+      for wd = 0, 6 do dots[wd] = #(deps.week(wd) or {}) end
+      v.week = { today = c.weekday, chosen = state.day, dots = dots }
+      v.day = { name = Day.WEEKDAY_NAME[state.day] or "", when = Card.when(c.weekday or 0, state.day) }
+    else
+      local all = state.page == "you" and todo() and deps.rows("you") or rows
+      v.head = Card.head(state.page, c, all, todo())
+    end
     local list = {}
     if crystal then gear:drawStrip() end
     for _, e in ipairs(View.screen(v, kit, crystal and View.CRYSTAL or View.GLEAMING)) do list[#list + 1] = e end
