@@ -62,6 +62,10 @@ return function(game)
   -- its driver, mods/gleaming_party/tests/drivers/party.lua).
   loader.modOptions.gleaming_party = loader.modOptions.gleaming_party or {}
   loader.modOptions.gleaming_party.party = "crystal"
+  -- And Crystal's pack (Gleaming Menus shows CATCH RATE as a tag: checked
+  -- at the end through its exports).
+  loader.modOptions.gleaming_menus = loader.modOptions.gleaming_menus or {}
+  loader.modOptions.gleaming_menus.bag = "crystal"
 
   local dvs = { attack = 15, defense = 15, speed = 15, special = 15 }
   local function mk(species, level)
@@ -156,5 +160,21 @@ return function(game)
     and seen.LEVEL_BALL == " 12" and seen.FAST_BALL == "  6",
     "the numbers: POKE 6, GREAT 9, ULTRA 12, LEVEL 12 (Dratini is not below half), FAST 6")
   U.still(game, out .. "/menus-2-balls.png")
+  local mexp = loader.exports.gleaming_menus
+  if mexp and mexp.tagFor then
+    loader.modOptions.gleaming_menus.bag = "gleaming"
+    U.wait(10)
+    ok(mexp.tagFor("ULTRA_BALL", pack) == "12%", "Gleaming Menus' bag: ULTRA_BALL's tag is 12%% (%s)",
+      tostring(mexp.tagFor("ULTRA_BALL", pack)))
+    U.still(game, out .. "/menus-3-bag-tags.png")
+    if mexp.toggleBagView then
+      mexp.toggleBagView() pack:ensureVisible() U.wait(10)
+      U.still(game, out .. "/menus-4-bag-grid-tags.png")
+      mexp.toggleBagView() pack:ensureVisible()
+    end
+    setOption("catchRate", false)
+    ok(mexp.tagFor("ULTRA_BALL", pack) == nil, "CATCH RATE off: no tag")
+    loader.modOptions.gleaming_menus.bag = "crystal"
+  end
   return finish()
 end

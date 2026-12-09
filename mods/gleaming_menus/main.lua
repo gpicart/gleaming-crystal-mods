@@ -12,6 +12,11 @@
 -- read on every frame.  The engine's PackMenu changes through src/Patch.lua
 -- (permission engine_internals).
 --
+-- PR 3: the bag's grid (START in the bag switches cards and grid; the view
+-- is kept in this mod's save as "bagView") and the other mods' tags on an
+-- item (exports.addTag(fn(id, menu) -> text or nil): gleaming_comforts'
+-- CATCH RATE).
+--
 -- Needs gleaming_ui (the base every Gleaming UI mod stands on: its cards
 -- frame the phone's yes/no and messages).  With `pokegear_menu` (another
 -- author's START grid) installed this mod's phone stands down and its row
@@ -35,6 +40,12 @@ return function(mod)
   local function log(fmt, ...) mod.log:info(fmt, ...) end
 
   local broken = false
+  local BagView = require(src .. "BagView")
+  BagView.viewOf = function() return mod.save:get("bagView") end
+  local function toggleView()
+    mod.save:set("bagView", BagView.view() == "grid" and "cards" or "grid")
+  end
+  local tags = {}
   local bagBroken, bagInstalled = false, false
   local function bagOn() return bagInstalled and not bagBroken and mod.options:get("bag") ~= "crystal" end
   local function phoneOn()
@@ -71,6 +82,16 @@ return function(mod)
   exports.drawn = function() return PhoneMenu.drawn end
   exports.bagOn = bagOn
   exports.bagsDrawn = function() return Pack.drawn end
+  -- The bag's view now ("cards" or "grid"), and START's switch.
+  exports.bagView = function() return BagView.view() end
+  exports.toggleBagView = toggleView
+  -- Another mod's word on an item's card and cell: fn(id, menu) returns a
+  -- short text (a few small-font characters) or nil.
+  exports.addTag = function(fn)
+    if type(fn) == "function" then tags[#tags + 1] = fn end
+  end
+  -- The tag the bag shows on item `id` in `menu` now (for drivers and tests).
+  exports.tagFor = function(id, menu) return BagView.tagFor(tags, id, menu) end
 
   mod.events:on("game.ready", function()
     -- The bag: drawn with gleaming_ui's small font.
@@ -82,7 +103,7 @@ return function(mod)
         bagOn, log, function(why)
           bagBroken = true
           mod.log:error("the bag failed to draw, it is Crystal's for this session: %s", tostring(why))
-        end)
+        end, { toggle = toggleView, tags = tags })
       bagInstalled = true
       log("the bag: the pocket bar and the cards (BAG CRYSTAL for Crystal's)")
     elseif not bagInstalled then
