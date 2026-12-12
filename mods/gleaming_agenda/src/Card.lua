@@ -7,21 +7,33 @@
 --   Card.move(state, rows, d)     the cursor `d` rows on, the scroll kept
 --                                 round it
 --   Card.input(state, input, n)   what a press does: "left" (to the card
---                                 before), "back", or nil (handled here)
---   Card.head(page, ctx, rows)    the head's two texts
+--                                 before), "back", "filter" (SELECT on
+--                                 Today or You), "open" (A: the row's
+--                                 place on the map), or nil (handled here)
+--   Card.landmarks(gear, data)    the map's landmarks: { byIndex, where
+--                                 (map id -> index), regionOf(index) }
+--   Card.head(page, ctx, rows, todo)
+--                                 the head's two texts
+--   Card.when(today, weekday)     "Today", "Tomorrow", "In 3 days"
+--   Card.weekRows(lines, detail)
+--                                 the registry's week lines as rows
 --   Card.install(Patch, engine, kit, deps)
 --                                 the patches: the card in the gear's list,
 --                                 its input and drawing; with Gleaming
 --                                 Pokegear, the app
 --
--- Pages: Today and You (Week comes in pull request 3).  Up and down move
--- the cursor; left and right turn the page, left from Today to the card
--- before (the radio).  B is the gear's: back to Crystal's icon strip, or
+-- Pages: Today, You and Week.  Up and down move the cursor; left and right
+-- turn the page, left from Today to the card before (the radio).  On Week
+-- left and right pick the day, Monday to Sunday; left from Monday is You.
+-- A on a row with a place in the player's region opens the map card on it.
+-- SELECT on Today or You switches ALL and TO DO (done rows hidden), kept
+-- in the mod's save.  B is the gear's: back to Crystal's icon strip, or
 -- home with Gleaming Pokegear.
 local base = tostring(...):gsub("Card$", "")
 local View = require(base .. "View")
 local Icons = require(base .. "Icons")
 local Day = require(base .. "Day")
+local MapMarks = require(base .. "MapMarks")
 
 local Card = {}
 
@@ -33,6 +45,9 @@ Card.ICON_X = 8
 -- What the driver reads.
 Card.drawn = { card = 0, strip = 0 }
 Card.failed = nil
+-- The gear's updates, counted (A on a row needs the update before it to
+-- have seen A up).
+Card.tick = 0
 
 function Card.state(gear)
   gear.gleamingAgenda = gear.gleamingAgenda or { page = "today", cursor = 1, top = 1 }
@@ -44,11 +59,12 @@ function Card.move(state, n, d)
     state.cursor, state.top = 1, 1
     return state
   end
+  local rows = View.shown(state.page)
   state.cursor = math.max(1, math.min(n, (state.cursor or 1) + (d or 0)))
   local top = state.top or 1
   if state.cursor < top then top = state.cursor end
-  if state.cursor > top + View.ROWS - 1 then top = state.cursor - View.ROWS + 1 end
-  state.top = math.max(1, math.min(top, math.max(1, n - View.ROWS + 1)))
+  if state.cursor > top + rows - 1 then top = state.cursor - rows + 1 end
+  state.top = math.max(1, math.min(top, math.max(1, n - rows + 1)))
   return state
 end
 
@@ -56,21 +72,65 @@ local function turn(state, page)
   state.page, state.cursor, state.top = page, 1, 1
 end
 
--- `n` the page's rows.  `input:wasPressed(button)` consumes the press, so
--- each button is asked once.
-function Card.input(state, input, n)
+-- The Week page's day `d` on in View.WEEK_ORDER; nil past either end.
+local function stepDay(weekday, d)
+  for i, wd in ipairs(View.WEEK_ORDER) do
+    if wd == weekday then return View.WEEK_ORDER[i + d] end
+  end
+  return View.WEEK_ORDER[1]
+end
+
+-- `n` the page's rows, `today` the weekday (for Week's first day).
+-- `input:wasPressed(button)` consumes the press, so each button is asked
+-- once.
+function Card.input(state, input, n, today)
   if input:wasPressed("b") then return "back" end
   if input:wasPressed("left") then
+    if state.page == "week" then
+      local day = stepDay(state.day or today or 1, -1)
+      if day then state.day, state.cursor, state.top = day, 1, 1 else turn(state, "you") end
+      return nil
+    end
     if state.page == "you" then turn(state, "today") return nil end
     return "left"
   end
   if input:wasPressed("right") then
-    if state.page == "today" then turn(state, "you") end
+    if state.page == "today" then turn(state, "you")
+    elseif state.page == "you" then
+      turn(state, "week")
+      state.day = today or 1
+    else
+      local day = stepDay(state.day or today or 1, 1)
+      if day then state.day, state.cursor, state.top = day, 1, 1 end
+    end
     return nil
   end
+  if input:wasPressed("select") then
+    return state.page ~= "week" and "filter" or nil
+  end
+  if input:wasPressed("a") then return "open" end
   if input:wasPressed("up") then Card.move(state, n, -1)
   elseif input:wasPressed("down") then Card.move(state, n, 1) end
   return nil
+end
+
+-- From `today` to `weekday` in the week ahead.
+function Card.when(today, weekday)
+  local n = (weekday - today) % 7
+  if n == 0 then return "Today" end
+  if n == 1 then return "Tomorrow" end
+  return ("In %d days"):format(n)
+end
+
+-- The registry's week lines (reg:week) as rows: the place and the period
+-- under the title, or the line's note.  `detail(map, where, period)`.
+function Card.weekRows(lines, detail)
+  local out = {}
+  for _, l in ipairs(lines or {}) do
+    out[#out + 1] = { icon = l.icon, title = l.title, detail = l.note or detail(l.map, l.where, l.period),
+      map = l.map }
+  end
+  return out
 end
 
 -- "2:05 PM", Crystal's twelve hours.
@@ -80,15 +140,53 @@ function Card.time(hour, minute)
   return ("%d:%02d %s"):format(h, minute, hour < 12 and "AM" or "PM")
 end
 
-function Card.head(page, ctx, rows)
+-- `todo`: the TO DO filter is on (the right text in green; on Today it
+-- says so in place of the Lucky Number, a row of the page anyway).
+function Card.head(page, ctx, rows, todo)
   local left = ("%s %s"):format(Day.WEEKDAY_NAME[ctx.weekday] or "", Card.time(ctx.hour or 0, ctx.minute or 0))
   if page == "you" then
     local left_ = 0
     for _, r in ipairs(rows) do if not r.done then left_ = left_ + 1 end end
-    return { left = left, right = left_ == 0 and "All done" or (left_ .. " to do") }
+    return { left = left, right = left_ == 0 and "All done" or (left_ .. " to do"), todo = todo or nil }
   end
+  if todo then return { left = left, right = "To do only", todo = true } end
   local lucky = tonumber(ctx.save and ctx.save.luckyNumber)
   return { left = left, right = lucky and ("Lucky No.%05d"):format(lucky % 100000) or nil }
+end
+
+-- The landmarks as the map card sees them.  A map's `landmark` is its
+-- index in the landmarks' order, whose record has the screen x and y.
+function Card.landmarks(gear, data)
+  local records = gear.landmarks and gear.landmarks.landmarks
+  local order = gear.landmarks and gear.landmarks.order
+  if type(records) ~= "table" then return nil end
+  local cache = gear.gleamingAgendaMarks
+  if cache and cache.records == records then return cache end
+  local byIndex = {}
+  for _, e in pairs(records) do
+    if type(e) == "table" and e.index then byIndex[e.index] = e end
+  end
+  local maps = data and data.gen2Maps
+  maps = maps and (maps.maps or maps) or {}
+  local where = setmetatable({}, { __index = function(t, map)
+    local def = maps[map]
+    local lm = def and def.landmark
+    local id = type(lm) == "number" and type(order) == "table" and order[lm + 1]
+    local e = id and records[id]
+    local index = e and e.index or false
+    rawset(t, map, index)
+    return index
+  end })
+  local okP, pallet = pcall(gear.landmarkIndex, gear, "PALLET_TOWN")
+  local okF, fast = pcall(gear.landmarkIndex, gear, "FAST_SHIP")
+  local function regionOf(index)
+    if okF and index == fast then return "johto" end
+    if okP and index >= pallet then return "kanto" end
+    return "johto"
+  end
+  cache = { records = records, byIndex = byIndex, where = where, regionOf = regionOf }
+  gear.gleamingAgendaMarks = cache
+  return cache
 end
 
 function Card.install(Patch, engine, kit, deps)
@@ -117,16 +215,42 @@ function Card.install(Patch, engine, kit, deps)
     end,
   }
 
-  local function rowsOf(state)
-    return deps.rows(state.page) or {}
+  local function todo() return deps.filter and deps.filter() == "todo" end
+  local function rowsOf(state, ctx)
+    if state.page == "week" then
+      state.day = state.day or ctx.weekday or 1
+      return Card.weekRows(deps.week(state.day) or {}, deps.detail)
+    end
+    local rows = deps.rows(state.page) or {}
+    if not todo() then return rows end
+    local out = {}
+    for _, r in ipairs(rows) do if not r.done then out[#out + 1] = r end end
+    return out
   end
 
   local function update(gear, input)
     local state = Card.state(gear)
-    local rows = rowsOf(state)
+    local ctx = deps.context()
+    local rows = rowsOf(state, ctx)
     Card.move(state, #rows, 0)
-    local what = Card.input(state, input, #rows)
-    if what == "left" then
+    local what = Card.input(state, input, #rows, ctx.weekday)
+    -- A opens only once the card has just seen A up: the press that opened
+    -- the card (Crystal's strip, the dock) is still down for that frame's
+    -- other updates.
+    local armed = state.upTick == Card.tick - 1
+    if not input:wasPressed("a") then state.upTick = Card.tick end
+    if what == "open" and armed then
+      local row = rows[state.cursor]
+      local lm = row and row.map and Card.landmarks(gear, gear.game and gear.game.data)
+      local index = lm and lm.where[row.map]
+      if index and lm.regionOf(index) == gear:region() and gear:switchCard("map") then
+        gear.mapCursor = index
+        Card.opened = row.map
+      end
+    elseif what == "filter" then
+      if deps.setFilter then deps.setFilter(todo() and "all" or "todo") end
+      Card.move(state, #rowsOf(state, ctx), -1000)
+    elseif what == "left" then
       gear:switchCard("radio", "phone", "map", "clock")
     elseif what == "back" then
       if asApp() and deps.pokegear.goHome then return deps.pokegear.goHome(gear) end
@@ -137,10 +261,19 @@ function Card.install(Patch, engine, kit, deps)
   -- `crystal`: on Crystal's Pokegear, under its icon strip.
   local function draw(gear, ctx, crystal)
     local state = Card.state(gear)
-    local rows = rowsOf(state)
+    local c = deps.context()
+    local rows = rowsOf(state, c)
     Card.move(state, #rows, 0)
-    local v = { page = state.page, rows = rows, cursor = state.cursor, top = state.top,
-      head = Card.head(state.page, deps.context(), rows) }
+    local v = { page = state.page, rows = rows, cursor = state.cursor, top = state.top, todo = todo() }
+    if state.page == "week" then
+      local dots = {}
+      for wd = 0, 6 do dots[wd] = #(deps.week(wd) or {}) end
+      v.week = { today = c.weekday, chosen = state.day, dots = dots }
+      v.day = { name = Day.WEEKDAY_NAME[state.day] or "", when = Card.when(c.weekday or 0, state.day) }
+    else
+      local all = state.page == "you" and todo() and deps.rows("you") or rows
+      v.head = Card.head(state.page, c, all, todo())
+    end
     local list = {}
     if crystal then gear:drawStrip() end
     for _, e in ipairs(View.screen(v, kit, crystal and View.CRYSTAL or View.GLEAMING)) do list[#list + 1] = e end
@@ -159,6 +292,7 @@ function Card.install(Patch, engine, kit, deps)
   end)
 
   Patch.wrap(Pokegear, "update", Card.TAG, function(original, self, dt, ...)
+    Card.tick = Card.tick + 1
     if not on() or asApp() or self.fly or self.townMap then return original(self, dt, ...) end
     local input = self.game and self.game.input
     if not input then return original(self, dt, ...) end
@@ -207,6 +341,28 @@ function Card.install(Patch, engine, kit, deps)
       Card.drawn.strip = Card.drawn.strip + 1
     end)
     if not ok2 then fail(err2) end
+  end)
+
+  -- The day's marks on the map card, under the player's icon (the map card
+  -- draws it after the map, in Crystal's and in Gleaming Pokegear's).
+  Card.drawn.marks = 0
+  Patch.wrap(Pokegear, "drawPlayerIcon", Card.TAG, function(drawPlayerIcon, self, ...)
+    local card = self.card and self:card()
+    if on() and card and card.id == "map" and not (self.fly or self.townMap) then
+      local ok, err = pcall(function()
+        local lm = Card.landmarks(self, self.game and self.game.data)
+        if not lm then return end
+        local list = MapMarks.collect(deps.rows("today"), deps.marks and deps.marks() or {})
+        local placed = MapMarks.place(list, lm.where, lm.byIndex, lm.regionOf, self:region())
+        local out = {}
+        for _, m in ipairs(placed) do MapMarks.add(out, m.icon, m.x, m.y) end
+        if #out > 0 then kit.Draw.list(out) end
+        Card.marks = placed
+        Card.drawn.marks = Card.drawn.marks + 1
+      end)
+      if not ok then fail(err) end
+    end
+    return drawPlayerIcon(self, ...)
   end)
 
   -- With Gleaming Pokegear: an app of the dock.

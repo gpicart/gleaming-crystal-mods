@@ -4,13 +4,17 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's AGENDA for the original Pokemon Crystal: what is on today and this week, in one place. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_agenda, 7 pull requests). **In progress**: the registry, Crystal's own weekly life and the AGENDA card with its Today and You pages are in; the Week page, the map's marks, the neighbour's calls, the GUIDE and the news come next.
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_agenda, 7 pull requests). **In progress**: the registry, Crystal's own weekly life and the AGENDA card with its Today, You and Week pages and the map's marks are in; the neighbour and their calls, the GUIDE and the news come next.
 
 ## What it changes
 
 - **The AGENDA card in the Pokegear.** With [Gleaming Pokegear](../gleaming_pokegear/README.md) it is a fourth button of the dock, an orange calendar after the radio; with Crystal's Pokegear (or without that mod) it is a fifth card after the radio, a calendar in Crystal's icon strip.
-- Two pages, **Today** and **You**, named at the right of the title bar. A head card says the weekday and the time, and on Today the week's Lucky Number, on You how many things are left (`4 to do`, `All done`). Under it, five rows at a time: each has its own coloured icon, a title in mixed case, a line under it (the place, the names) and at the right a tick once done, a count, or `n/of` over a bar.
-- Up and down move the cursor (the list scrolls, with arrows when there is more); right turns to You, left back to Today and, from Today, to the radio; right from the radio comes to the AGENDA. B goes back home (Gleaming Pokegear) or to the icon strip (Crystal's).
+- Three pages, **Today**, **You** and **Week**, named at the right of the title bar. A head card says the weekday and the time, and on Today the week's Lucky Number, on You how many things are left (`4 to do`, `All done`). Under it, five rows at a time: each has its own coloured icon, a title in mixed case, a line under it (the place, the names) and at the right a tick once done, a count, or `n/of` over a bar.
+- **Week**: the seven days, Monday first, in the head card, today's name in blue, the chosen day on a yellow plate, a dot under each day for each thing on it (up to three). Under them the chosen day's name, when it is (`Today`, `Tomorrow`, `In 3 days`) and its lines: the place and, when it matters, the time of day.
+- **TO DO**: SELECT on Today or You hides what is done; the head says `To do only` (or what is left) in green. SELECT again shows all. Kept in the mod's save.
+- **The map's marks**: the Pokegear's map shows what is on today, each thing of Today with a place and not done yet as a small drawing on a white plate beside its place (above and to the right, or the next free spot when that covers another town or mark; two at a place at most). Other mods add theirs through the registry's `mark` kind.
+- **A on a row** with a place opens the map with the cursor there, when the place is in the region you are in.
+- Up and down move the cursor (the list scrolls, with arrows when there is more); right turns the page (Today, You, Week), left turns back and, from Today, goes to the radio; on Week left and right pick the day, and left from Monday goes back to You. Right from the radio comes to the AGENDA. B goes back home (Gleaming Pokegear) or to the icon strip (Crystal's).
 
 
 ## What it knows
@@ -78,7 +82,7 @@ From gen1recomp's mod manager, or download `gleaming_agenda-<version>.zip` and `
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
-- It wraps the engine's Pokegear (`src/ui/gen2/Pokegear.lua`: `visibleCards`, `update`, `drawClock`, `drawStrip`; permission `engine_internals`) and changes nothing else in the game; it keeps the maps you enter in its own save data.
+- It wraps the engine's Pokegear (`src/ui/gen2/Pokegear.lua`: `visibleCards`, `update`, `drawClock`, `drawStrip`, and `drawPlayerIcon` on the map card to draw the marks under the player's icon; permission `engine_internals`) and changes nothing else in the game; it keeps the maps you enter in its own save data.
 - With Gleaming Pokegear, it is that mod's app (Gleaming Pokegear's `exports.addApp`); without it, or with POKEGEAR CRYSTAL, its own card. A drawing error leaves the AGENDA out for the rest of the session and logs it.
 
 ## License

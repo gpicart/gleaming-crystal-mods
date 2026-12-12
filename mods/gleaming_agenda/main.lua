@@ -57,7 +57,13 @@ return function(mod)
     }, kit, {
       on = function() return true end,
       rows = function(page) return exports.rows(page) end,
+      week = function(weekday) return exports.week(weekday) end,
+      marks = function() return exports.marks() end,
+      detail = function(map, where, period) return Crystal.detail(exports.context(), map, where, period) end,
       context = function() return exports.context() end,
+      -- SELECT's ALL / TO DO, kept in the mod's save.
+      filter = function() return mod.save and mod.save:get("filter") == "todo" and "todo" or "all" end,
+      setFilter = function(f) if mod.save then mod.save:set("filter", f) end end,
       pokegear = gear and gear.exports or nil,
       log = log,
     })

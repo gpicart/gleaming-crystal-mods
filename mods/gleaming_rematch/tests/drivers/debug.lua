@@ -98,7 +98,7 @@ return function(game)
     if page.tabs and page.tabs[page.tab] == "Rematch" then break end
     tapWait("select")
   end
-  ok(labels(page) == "REMATCH, GYM REMATCHES, Gym rematches, Red beaten, Today, Leaders, Reset today",
+  ok(labels(page) == "REMATCH, GYM REMATCHES, Gym rematches, Red beaten, Teams, Today, Leaders, Reset today",
     "the Rematch rows (%s)", labels(page))
   print("[rematch-debug] values: " .. values(page))
   ok(rowValue(page, "Gym rematches") == "After Red", "closed before Red (%s)",

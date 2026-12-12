@@ -1,0 +1,221 @@
+-- Gleaming Rockets PR 2 (docs/dev/events-plan.md): the squads' posts,
+-- lines, teams and prize against gen1recomp's Crystal manifest (no ROM),
+-- and Install's objects, flags, rows and songs on a dataset shaped as the
+-- engine's import writes it.
+package.path = "./?.lua;" .. package.path
+local ENGINE = os.getenv("ENGINE") or ".upstream"
+package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
+
+local T = require("tests.modkit")
+local Json = dofile(ENGINE .. "/src/link/Json.lua")
+local Events = require("src.world.gen2.Events")
+local Places = require("mods.gleaming_rockets.src.Places")
+local Posts = require("mods.gleaming_rockets.src.Posts")
+local Lines = require("mods.gleaming_rockets.src.Lines")
+local Teams = require("mods.gleaming_rockets.src.Teams")
+local Squad = require("mods.gleaming_rockets.src.Squad")
+local Install = require("mods.gleaming_rockets.src.Install")
+local Rotation = require("mods.gleaming_rockets.src.Rotation")
+
+local f = assert(io.open(ENGINE .. "/tools/rom_manifest_crystal.json", "rb"))
+local manifest = Json.decode(f:read("*a"), 64 * 1024 * 1024)
+f:close()
+local C = manifest.constants
+local function set(list) local s = {} for _, v in ipairs(list) do s[v] = true end return s end
+local MOVES, ITEMS, SPECIES = set(C.moveOrder), set(C.itemOrder), set(C.speciesOrder)
+
+-- ---------------------------------------------------------- posts
+
+local johto = { "slowpoke_well", "underground", "hideout", "union_cave" }
+for _, id in ipairs(johto) do
+  local spec = Posts.of(id)
+  T.check(spec ~= nil and #spec.posts == 4, id .. ": four posts")
+  for slot, post in ipairs(spec.posts) do
+    T.check(Places.on(Places.BY_ID[id], post.map), id .. " " .. slot .. ": on one of the place's maps")
+    T.check(Posts.MOVEMENT[post.facing] ~= nil, id .. " " .. slot .. ": a facing")
+    T.check(post.sight >= 1 and post.sight <= 4, id .. " " .. slot .. ": sees 1 to 4 cells")
+  end
+end
+T.eq(#Posts.sight({ x = 5, y = 5, facing = "left", sight = 3 }), 3, "a post's sight line")
+T.eq(Posts.sight({ x = 5, y = 5, facing = "left", sight = 3 })[3][1], 2, "three cells left")
+
+-- ---------------------------------------------------------- lines
+
+local function fits(text, what)
+  for line in (text .. "\n"):gmatch("([^\n\v\f]*)[\n\v\f]") do
+    T.check(#line <= 18, what .. ": '" .. line .. "' fits 18")
+  end
+end
+for id, lines in pairs(Lines.PLACES) do
+  T.eq(#lines.greetings, 3, id .. ": three greetings")
+  for i, l in ipairs(lines.greetings) do fits(l, id .. " greeting " .. i) end
+  fits(lines.exec, id .. " executive")
+end
+for _, k in ipairs({ "GRUNT_WIN", "GRUNT_LOSS", "EXEC_WIN", "EXEC_LOSS", "EXEC_WAIT", "EXEC_PRIZE", "EXEC_LEAVES" }) do
+  fits(Lines[k], k)
+end
+for i, l in ipairs(Lines.GRUNT_LEAVES) do fits(l, "leaves " .. i) end
+
+-- ---------------------------------------------------------- teams
+
+for _, line in ipairs(Teams.LINES) do
+  for _, s in ipairs(line.stages) do
+    T.check(SPECIES[s.species] == true, s.species .. " is one of Crystal's 251")
+    T.check(ITEMS[s.item] == true, s.species .. ": " .. s.item .. " is a Crystal item")
+    T.eq(#s.moves, 4, s.species .. ": four moves")
+    for _, m in ipairs(s.moves) do T.check(MOVES[m] == true, s.species .. ": " .. m .. " is a Crystal move") end
+  end
+end
+for _, ace in ipairs(Teams.ACES) do T.check(Teams.BY_ID[ace] ~= nil, "ace line " .. ace) end
+T.eq(Teams.stage(Teams.BY_ID.koffing, 34).species, "KOFFING", "Koffing below 35")
+T.eq(Teams.stage(Teams.BY_ID.koffing, 35).species, "WEEZING", "Weezing from 35")
+T.eq(Teams.stage(Teams.BY_ID.zubat, 45).species, "CROBAT", "Crobat from 42")
+
+do
+  local g = Teams.rows(Rotation.hash, 1234, false, 40, 8)
+  T.eq(#g, 2, "a grunt brings two")
+  T.eq(g[1].level, 38, "at the party's highest minus 2")
+  T.eq(#Teams.rows(Rotation.hash, 1234, false, 40, 12), 3, "three from twelve badges")
+  local e = Teams.rows(Rotation.hash, 99, true, 50, 8)
+  T.eq(#e, 4, "an executive brings four")
+  T.eq(#Teams.rows(Rotation.hash, 99, true, 50, 12), 5, "five from twelve badges")
+  local six = Teams.rows(Rotation.hash, 99, true, 50, 16)
+  T.eq(#six, 6, "six from sixteen badges")
+  T.eq(six[6].level, 51, "the ace one over the party's highest")
+  T.eq(six[1].level, 49, "the rest one under")
+  local aces = set({ "HOUNDOOM", "WEEZING", "MUK", "CROBAT" })
+  T.check(aces[six[6].species] == true, "the ace is one of the aces (" .. six[6].species .. ")")
+  local seen = {}
+  for _, r in ipairs(six) do
+    T.check(not seen[r.species], "no Pokemon twice (" .. r.species .. ")")
+    seen[r.species] = true
+  end
+  local low = Teams.rows(Rotation.hash, 5, false, 5, 0)
+  T.eq(low[1].level, 5, "never below level 5")
+end
+
+-- ---------------------------------------------------------- the squad
+
+do
+  local masters, kinds = 0, {}
+  for p = 0, 999 do
+    local prize = Squad.prize(p, 4321)
+    T.check(ITEMS[prize[1]] == true, "prize " .. prize[1] .. " is a Crystal item")
+    if prize[1] == "MASTER_BALL" then masters = masters + 1 end
+    kinds[prize[1]] = true
+  end
+  T.check(masters >= 60 and masters <= 140, "about one in ten is the Master Ball (" .. masters .. "/1000)")
+  local n = 0
+  for _ in pairs(kinds) do n = n + 1 end
+  T.eq(n, #Squad.PRIZES + 1, "every prize comes up")
+  T.eq(Squad.member(10, 1, 4).class, "EXECUTIVEM", "even periods: the male executive")
+  T.eq(Squad.member(11, 1, 4).class, "EXECUTIVEF", "odd periods: the female executive")
+  local classes = {}
+  for p = 0, 50 do classes[Squad.member(p, 7, 1).class] = true end
+  T.check(classes.GRUNTM and classes.GRUNTF, "grunts of both kinds")
+end
+
+-- ---------------------------------------------------------- Install on data
+
+local function dataset()
+  local maps = {}
+  for _, place in ipairs(Places.LIST) do
+    for _, m in ipairs(place.maps) do maps[m] = { id = m, music = 12, objects = { { index = 1, x = 0, y = 0 } } } end
+  end
+  local classes = {}
+  for i, c in ipairs(Install.CLASSES) do
+    classes[c] = { index = 30 + i, name = "ROCKET",
+      trainers = { { id = c .. "_1", name = c:find("EXEC") and "EXECUTIVE" or "GRUNT", party = {} } } }
+  end
+  local items = {}
+  for i, id in ipairs(C.itemOrder) do items[id] = { index = i } end
+  return { gen2Maps = maps, trainers = { classes = classes }, items = items,
+    gen2Constants = { musicOrder = C.musicOrder } }
+end
+
+do
+  local data = dataset()
+  T.check(Install.apply(data), "applied")
+  T.check(Install.apply(data), "applied again")
+  local well = data.gen2Maps.SLOWPOKE_WELL_B1F.objects
+  T.eq(#well, 1 + 5, "the well: four posts and the waiting executive, once")
+  T.eq(#data.trainers.classes.GRUNTM.trainers, 1 + 4, "four members in GRUNTM, once")
+  local obj = Install.object(data.gen2Maps, "slowpoke_well", 1)
+  T.eq(obj.type, 2, "a trainer object")
+  T.eq(obj.sight, 1, "with its sight")
+  T.eq(obj.movement, 6, "standing down")
+  T.eq(obj.index, 2, "indexed after Crystal's objects")
+  T.check(data.gen2Text[obj.trainer.seenText]:find("Slowpoke"), "its greeting is the well's")
+  local after = data.gen2Scripts[obj.trainer.scriptKey]
+  T.eq(after[5].verb, Install.LEAVE, "after the battle the Rocket leaves")
+  T.eq(after[6].op, "end", "and the leave command takes it off the map")
+  local exec = data.gen2Scripts[Install.key("after", 4)]
+  local ifs = 0
+  for _, row in ipairs(exec) do if row.op == "ifequal" then ifs = ifs + 1 end end
+  T.eq(ifs, #Squad.allPrizes(), "the executive's script has a branch per prize")
+  local give = data.gen2Scripts[Install.key("give", #Squad.allPrizes())]
+  T.eq(give[1].item, data.items.MASTER_BALL.index, "the last branch gives the Master Ball")
+  for _, place in ipairs(Places.LIST) do
+    for slot = 1, 4 do
+      if Posts.of(place.id) then
+        T.check(Install.hideFlag(place.id, slot) >= 4200 and Install.beatenFlag(place.id, slot) < 4300,
+          "flags past Gleaming Moveset's")
+      end
+    end
+  end
+
+  -- No heist: everything hidden, the songs Crystal's.
+  local events = Events.new()
+  local env = { data = data, events = events, member = Install.member, top = 40, badges = 8, trainerId = 1, songs = {} }
+  Install.sync(nil, env)
+  for _, id in ipairs(johto) do
+    for slot = 1, 4 do T.check(events:get(Install.hideFlag(id, slot)), id .. " " .. slot .. " hidden") end
+    T.check(events:get(Install.waitFlag(id)), id .. " waiting executive hidden")
+  end
+  T.eq(data.gen2Maps.SLOWPOKE_WELL_B1F.music, 12, "the well's own song")
+
+  -- The well's heist: grunts shown, the executive waiting, Rocket song.
+  local rec = { period = 21, place = "slowpoke_well", beaten = { false, false, false, false }, done = false }
+  local heist = { period = 21, place = Places.BY_ID.slowpoke_well, record = rec, done = false }
+  Install.sync(heist, env)
+  for slot = 1, 3 do T.check(not events:get(Install.hideFlag("slowpoke_well", slot)), "grunt " .. slot .. " shown") end
+  T.check(events:get(Install.hideFlag("slowpoke_well", 4)), "the executive's trainer hidden")
+  T.check(not events:get(Install.waitFlag("slowpoke_well")), "the waiting executive shown")
+  T.check(events:get(Install.hideFlag("union_cave", 1)), "other places hidden")
+  local rocket
+  for i, n in ipairs(C.musicOrder) do if n == "Music_RocketTheme" then rocket = i - 1 end end
+  T.eq(data.gen2Maps.SLOWPOKE_WELL_B1F.music, rocket, "Team Rocket's song on the well")
+  local e = Install.object(data.gen2Maps, "slowpoke_well", 4)
+  T.eq(e.trainer.class, data.trainers.classes.EXECUTIVEF.index, "period 21: the female executive")
+  T.eq(e.sprite, "SPRITE_ROCKET_GIRL", "dressed as one")
+  local row = data.trainers.classes.EXECUTIVEF.trainers[e.trainer.member]
+  T.eq(#row.party, 4, "her rows written: four Pokemon")
+  T.eq(row.party[4].level, 41, "the ace at the party's highest plus one")
+  local g = Install.object(data.gen2Maps, "slowpoke_well", 2)
+  local grow = data.trainers.classes[g.sprite == "SPRITE_ROCKET" and "GRUNTM" or "GRUNTF"].trainers[g.trainer.member]
+  T.eq(grow.party[1].level, 38, "a grunt's rows at the highest minus 2")
+
+  -- Two grunts beaten: still waiting; three: the executive fights.
+  rec.beaten = { true, true, false, false }
+  Install.sync(heist, env)
+  T.check(events:get(Install.hideFlag("slowpoke_well", 1)), "a beaten grunt stays hidden")
+  T.check(events:get(Install.beatenFlag("slowpoke_well", 1)), "and counts as beaten")
+  T.check(not events:get(Install.beatenFlag("slowpoke_well", 3)), "the one standing does not")
+  rec.beaten[3] = true
+  local state = Install.sync(heist, env)
+  T.check(state.slowpoke_well.show[4], "the three down: the executive")
+  T.check(not events:get(Install.hideFlag("slowpoke_well", 4)), "shown")
+  T.check(events:get(Install.waitFlag("slowpoke_well")), "the waiting one gone")
+  -- The executive beaten: the heist is done, the well's song back.
+  rec.beaten[4], rec.done = true, true
+  heist.done = true
+  Install.sync(heist, env)
+  T.check(events:get(Install.hideFlag("slowpoke_well", 4)), "the executive gone")
+  T.eq(data.gen2Maps.SLOWPOKE_WELL_B1F.music, 12, "the well's song back")
+  -- A new period: the beaten flags clear.
+  Install.sync({ period = 22, place = Places.BY_ID.slowpoke_well, record = { period = 22,
+    place = "slowpoke_well", beaten = { false, false, false, false }, done = false }, done = false }, env)
+  T.check(not events:get(Install.beatenFlag("slowpoke_well", 1)), "a new squad: not beaten")
+end
+
+T.finish("gleaming_rockets squads")
