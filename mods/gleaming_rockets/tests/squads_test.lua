@@ -194,7 +194,7 @@ do
   T.eq(give[2].verb, Install.COINS, "then asks whether coins go too")
   local coins = data.gen2Scripts[give[3].script]
   T.eq(coins[3].op, "givecoins", "the Game Corner's coins")
-  T.eq(coins[3].args[1] + coins[3].args[2] * 0x100, Install.COIN_PRIZE, "500 of them")
+  T.eq(coins[3].args[1] + coins[3].args[2] * 0x100, Install.COIN_PRIZE, "3000 of them")
   for _, place in ipairs(Places.LIST) do
     for slot = 1, 4 do
       if Posts.of(place.id) then
