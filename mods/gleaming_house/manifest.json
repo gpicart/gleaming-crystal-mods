@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_house",
+  "name": "Gleaming House",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": ["gleaming_ui"],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "A house of your own for Pokemon Crystal, in Cherrygrove City's north-east clearing, with a fenced yard behind it. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

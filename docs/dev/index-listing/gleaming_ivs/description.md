@@ -1,0 +1,7 @@
+Modern individual values for the original Pokemon Crystal.
+
+- Six IVs from 0 to 31 in place of Crystal's four DVs from 0 to 15: HP and Special Defense get their own, and an IV of 31 is worth a point more than Crystal's best DV.
+- Your Pokemon are converted when you load or save (each IV is the DV x 2 + 1): no stat goes down, and shininess, gender and Unown's letter stay what they were.
+- Enemy trainers, the Battle Tower and link opponents keep Crystal's DVs.
+
+Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
