@@ -223,6 +223,7 @@ return function(mod)
     return f ~= nil and f() == true
   end
   local function done(n) return event(Meetings.doneFlag(n)) end
+  local startMeeting
   exports.meetingDue = function(map)
     return Meetings.dueOn(map, holds, done)
   end
@@ -238,6 +239,20 @@ return function(mod)
         return nil
       end)
     end
+  end
+
+  -- The debug tab's start: onto meeting n's first cell, the way the story
+  -- walks there, and its script runs once the map is up (whatever is due).
+  startMeeting = function(n)
+    local world = game and game.world
+    local m = Meetings.LIST[n]
+    if not (world and m) then return nil, "No game" end
+    if game.stack and game.stack.clear then game.stack:clear() end
+    local cell = m.triggers[1]
+    world.events:set(Meetings.doneFlag(n), false)
+    world:warpToMapId(m.map, cell.x, cell.y, Meetings.WALK[n])
+    world.queuedScript = Meetings.scriptAt(n, cell.x, cell.y)
+    return true
   end
 
   -- Before a map is built, so its objects come up right.
@@ -273,6 +288,24 @@ return function(mod)
       pcall(world.rebuildPeople, world)
     end
     KrisTrainer.ready(game and game.data, mod.find)
+    local debugMod = mod.find and mod.find("gleaming_debug")
+    if debugMod and debugMod.exports and debugMod.exports.addPage and not exports.debugAdded then
+      exports.debugAdded = true
+      require(src .. "Debug").register(debugMod.exports, {
+        Meetings = Meetings, holds = holds, done = done, member = exports.member,
+        who = function() return Kris.who(gender()).name end,
+        hasNumber = function() return exports.hasNumber() end,
+        labState = labState,
+        due = function(n) return Meetings.due(n, holds, done) end,
+        start = function(n) return startMeeting(n) end,
+        again = function()
+          local events = game and game.world and game.world.events
+          for _, n in ipairs(Meetings.ORDER) do
+            if events then events:set(Meetings.doneFlag(n), false) end
+          end
+        end,
+      })
+    end
     if not exports.partyWrapped and mod.hooks and mod.hooks.wrap then
       exports.partyWrapped = true
       -- Nicknames and abilities; further out than Gleaming Scaling (0), so a

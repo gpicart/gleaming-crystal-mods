@@ -122,6 +122,9 @@ Meetings.LIST = {
   },
 }
 Meetings.ORDER = { 2, 3, 4, 5, 6, 7, 8 }
+-- The way the story walks onto each meeting's cells (the debug tab and the
+-- driver step on the first one that way).
+Meetings.WALK = { [2] = "down", [3] = "up", [4] = "down", [5] = "down", [6] = "up", [7] = "right", [8] = "up" }
 
 -- Due: its condition holds, not done, and the next one's does not hold yet.
 function Meetings.due(n, holds, done)
