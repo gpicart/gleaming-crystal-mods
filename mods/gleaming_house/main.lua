@@ -136,7 +136,8 @@ return function(mod)
       local okYard, errYard = pcall(Yard.apply, data, { room = room.id, roomGroup = room.group, roomMap = room.map,
         roomWarp = back, looks = Garden.looks(mod.save, today()),
         gardener = Garden.gardenerDay(mod.save) ~= nil, pen = exports.penTalk ~= nil,
-        visitors = exports.penTalk and game and exports.penTalk.visitors(game.world) or nil })
+        visitors = exports.penTalk and game and exports.penTalk.visitors(game.world) or nil,
+        lot = exports.lotTalk and game and exports.lotTalk.objects(game.world) or nil })
       if not okYard then warn("the yard is not laid out: " .. tostring(errYard)) end
     end
     return res
@@ -301,6 +302,9 @@ return function(mod)
   -- The garden's talks (pull request 5).
   exports.yardTalk = require(src .. "YardTalk").install(mod, { game = function() return game end,
     today = today })
+  -- The lot (pull request 7).
+  exports.Lot = require(src .. "Lot")
+  exports.lotTalk = require(src .. "LotTalk").install(mod, { game = function() return game end, today = today })
   -- The pen and the honey tree (pull request 6).
   exports.Pen = require(src .. "Pen")
   exports.penTalk = require(src .. "PenTalk").install(mod, { game = function() return game end,
