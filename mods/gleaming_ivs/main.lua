@@ -8,6 +8,9 @@
 --     loaded or written (src/Saves.lua);
 --   * new Pokemon roll IVs, and the shiny, the gender and Unown's letter are
 --     kept apart from them (src/Identity.lua);
+--   * a Day-Care Egg inherits three IVs from its parents, is shiny 1 in 64
+--     with a shiny parent, and Crystal's "too alike" rule is gone
+--     (src/Breeding.lua);
 --   * Hidden Power takes the modern type from the six IVs, power 60
 --     (src/HiddenPower.lua);
 --   * the exports other mods use: MAX, ORDER, get, set, perfect, isIvs,
@@ -32,6 +35,9 @@ return function(mod)
   local e = { Ivs = Ivs, Mon = Mon, Unown = Unown, Patch = Patch, hooks = mod.hooks,
     Catalog = require("src.box.Catalog"), Gift = require("src.core.gen2.Gift"), dataOf = dataOf }
   Identity.install(e)
+  require(src .. "Breeding").install({ Ivs = Ivs, Mon = Mon, hooks = mod.hooks, events = mod.events,
+    Engine = require("src.core.gen2.Breeding"), dataOf = dataOf,
+    random = function(a, b) return Identity.random(a, b) end })
   -- A Pokemon converted from Crystal's DVs gets its marks as it shows them.
   Saves.stamp = function(mon, data) return Identity.stamp(e, mon, data) end
   mod.events:on("game.ready", function(payload)
