@@ -26,6 +26,10 @@ Kris.MAP = "PLAYERS_NEIGHBORS_HOUSE"
 -- The lower right stool, beside the table, facing it (left).
 Kris.X, Kris.Y = 5, 4
 Kris.STANDING_LEFT = 8
+-- The house object's event flag: set while Kris is away (before Elm's lab,
+-- and in the lab until the battle).  Past Crystal's 2048, beside the lab's
+-- (src/Lab.lua).
+Kris.FLAG_AWAY = 4603
 Kris.TAG = "gleaming_rivals:kris"
 Kris.KEY = "gleaming_rivals:kris"
 -- The mod command the house's script asks: 0 before the number is given,
@@ -156,12 +160,13 @@ function Kris.apply(data, gender)
   if not object then
     object = {
       type = 0, movement = Kris.STANDING_LEFT, x = Kris.X, y = Kris.Y,
-      radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0, eventFlag = 0xFFFF,
+      radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0, eventFlag = Kris.FLAG_AWAY,
       scriptKey = Kris.KEY, index = nextIndex(def), gleamingAgenda = Kris.TAG,
     }
     table.insert(def.objects, object)
   end
   object.sprite = who.sprite
+  object.eventFlag = Kris.FLAG_AWAY
   return true
 end
 
