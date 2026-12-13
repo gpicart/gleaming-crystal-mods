@@ -99,7 +99,8 @@ INVERSE's chart, RENTAL, the rival, prizes, AGENDA/RECORDS/debug, docs.
   money.
 - **A Hyper Trainer** in Celadon (a man in a house that has room, picture
   first). He asks which Pokemon and which stat, takes a cap, sets the IV to
-  31; only for a Pokemon at level 100, as in the later games. The house
+  31; any level, no level rule (the game should not ask for grinding).
+  The house
   TRAINER's HYPER TRAIN row (gleaming_house) calls the same code.
 - **Where caps come from**: the BP shop's TRAINING shelf (BOTTLE CAP 48 BP,
   through `gleaming_frontier`'s `addRow`), the cup (GOLD CAP), COMPLETION at
