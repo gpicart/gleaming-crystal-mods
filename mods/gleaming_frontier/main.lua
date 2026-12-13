@@ -215,13 +215,17 @@ return function(mod)
   end
   -- The port's sailor sails from the fourth badge.
   local EngineFlags = require("src.core.gen2.EngineFlags")
-  mod.commands:register(Isle.CAN_SAIL, function(ctx)
-    local vm = ctx and ctx.vm
+  -- The badges the sailor counts (Johto's or Kanto's).
+  local function badgeCount()
     local world = game and game.world
-    local n = Isle.badges(function(name)
+    return Isle.badges(function(name)
       local ok, id = pcall(EngineFlags.id, "ENGINE_" .. name .. "BADGE")
       return ok and id ~= nil and world ~= nil and world.engineFlag ~= nil and world:engineFlag(id) == true
     end)
+  end
+  mod.commands:register(Isle.CAN_SAIL, function(ctx)
+    local vm = ctx and ctx.vm
+    local n = badgeCount()
     if vm then vm.scriptVar = n >= Isle.BADGES and 1 or 0 end
     return nil
   end)
@@ -628,4 +632,49 @@ return function(mod)
     state = function() return Hall.state(store() and store():get(Scenes.KEY)) end,
     arcadeState = function() return Arcade.state(store() and store():get("arcade")) end,
   }
+
+  -- ------------------------------------------------------------ RECORDS, AGENDA, DEBUG
+  -- What Gleaming Records (src/Records.lua), the AGENDA (src/Agenda.lua) and
+  -- the debug tab (src/Debug.lua) read and change, when those mods are
+  -- installed (pull requests 8 and 9).
+  local function kept(key, State)
+    local st = store()
+    return State(st and st:get(key))
+  end
+  local links = {
+    R = R, Bosses = require(src .. "Bosses"), Hall = Hall, Arcade = Arcade,
+    MAX_BP = Points.MAX, MAX_ARCADE = Arcade.MAX_STREAK,
+    LOBBY = Run.LOBBY, HALL = Run.HALL, AT = Run.AT,
+    count = count,
+    setCount = function(n) return Points.set(store(), n) end,
+    run = function()
+      local st = store()
+      return st and R.state(st) or R.state({})
+    end,
+    hall = function() return kept(Scenes.KEY, Hall.state) end,
+    arcade = function() return kept("arcade", Arcade.state) end,
+    saveHall = function(s) if store() then store():set(Scenes.KEY, s) end end,
+    saveArcade = function(s) if store() then store():set("arcade", s) end end,
+    types = types,
+    hasKris = function() return env.hasKris() end,
+    canSail = function() return badgeCount() >= Isle.BADGES end,
+    warp = function(map, x, y)
+      local w = world()
+      if not (w and w.warpToMapId) then return end
+      if game.stack and game.stack.clear then game.stack:clear() end
+      local okF, FieldMoves = pcall(require, "src.world.gen2.FieldMoves")
+      if okF and w.applyPlayerState and FieldMoves.PLAYER_NORMAL then w:applyPlayerState(FieldMoves.PLAYER_NORMAL) end
+      w:warpToMapId(map, x, y, "up")
+    end,
+  }
+  exports.links = links
+  exports.Agenda = require(src .. "Agenda")
+  mod.events:on("game.ready", function()
+    local records = exportsOf("gleaming_records")
+    if records then require(src .. "Records").register(records, links) end
+    local agenda = exportsOf("gleaming_agenda")
+    if agenda then require(src .. "Agenda").register(agenda, links) end
+    local debug = exportsOf("gleaming_debug")
+    if debug and debug.addPage then require(src .. "Debug").register(debug, links) end
+  end)
 end

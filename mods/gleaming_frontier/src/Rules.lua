@@ -301,7 +301,8 @@ end
 -- ------------------------------------------------------------ the state
 
 -- The save's "run": the run (`active`, `floor`, `doors`, `room`, `bag`,
--- `seed`, `bp`), the records (`best`, `wins`, `runs`, `noBag`, `mostBp`) and
+-- `seed`, `bp`; the debug tab's `debugBoss` and `debugMystery`, picks that
+-- stand in for the rolls), the records (`best`, `wins`, `runs`, `noBag`, `mostBp`) and
 -- `last`, how the last run ended, for the lobby's line; `prize`, a
 -- species won with no room for it, kept by the receptionist.  `store` is the
 -- mod's save (get(key), set(key, value)), or a plain table in the tests.
@@ -335,6 +336,7 @@ function R.start(store, bag, seed)
   s.best = math.max(s.best, 1)
   s.doors = R.rollDoors(seed, 1)
   s.last = nil
+  s.debugBoss, s.debugMystery = nil, nil
   return s
 end
 
