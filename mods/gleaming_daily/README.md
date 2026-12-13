@@ -44,6 +44,17 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
 - Winning pays Crystal's money for the class and a small prize: a PP UP, a NUGGET, a RARE CANDY, a MAX REVIVE or a MAX ETHER.
 - WANDERER OFF: no wanderer.
 
+## The Champion's challenger
+
+- Once you have beaten Red, every day one trainer waits in the Indigo Plateau's Pokemon Center to take your title. Talk to it to fight, once a day.
+- You can lose without blacking out: no money lost, and your party is healed after the fight, won or lost.
+- Your streak: every win adds one, a loss sets it back to 0, a day without a fight leaves it as it is. The best streak is kept too.
+- Twenty-four teams of six, written by hand with Crystal's Pokemon, in four tiers by your streak: fully evolved Pokemon from 0, stronger ones from 5, with Dragonite or Tyranitar from 10, with a legendary bird or beast or Mewtwo from 20. They always have their written moves and held items; Gleaming Difficulty's HARD and ULTRA train them like that mod's bosses, and with Gleaming Abilities each has its written ability.
+- Its level is the higher of 70 and your strongest Pokemon's, plus one for each defense in your streak, up to 100.
+- Winning pays Crystal's money for the class and a NUGGET; every fifth win in a row adds a PP UP or a RARE CANDY, in turn.
+- Crystal keeps no record of Red beaten, so this mod notes it: a save that beat Red before the mod was installed fights him again on Mt. Silver (he is always there).
+- CHALLENGER OFF: no challenger.
+
 ## The day
 
 - With Gleaming Clock installed, the day is that mod's day: a short day of 72 minutes means a new outbreak every 72 minutes of play.
