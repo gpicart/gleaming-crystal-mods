@@ -2,9 +2,9 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's records for the original Pokemon Crystal: counters of what you have done, and later the trainer card's RECORDS pages, achievements with prizes and a COMPLETION page.
+Gleaming Crystal's records for the original Pokemon Crystal: counters of what you have done, marks for what is done once, achievements that pay Crystal's items, and a COMPLETION page, all on three pages more of the trainer card.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_records, 5 pull requests). In progress: the counters, the trainer card's RECORDS pages and the achievements are in; COMPLETION comes next.
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_records, 5 pull requests, all in: 1.0.0).
 
 ## What it changes
 
@@ -61,6 +61,12 @@ No hook reaches the trainer card, so the mod wraps three of its functions, `page
 ## Installing
 
 From gen1recomp's mod manager, or download `gleaming_records-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+
+## With other mods
+
+- **Gleaming Agenda**: the AGENDA's You page gets two rows, *Completion* (the COMPLETION share over a bar, a tick at 100) and *Next prize* (the counter closest to its next tier, as "8/10"), and its GUIDE an entry, *Records*. Without the agenda, nothing changes.
+- **Gleaming Debug** (a development tool): a Records tab on its Mods page, with the counters (A sets one, and its prize then pays on the map as in a game), the prizes paid (A makes every tier reached pay again), Red beaten (A flips it), the marks and the COMPLETION rows.
+- Neither is named in the manifest: the mod looks for them once the game is ready.
 
 ## Compatibility
 
