@@ -4,7 +4,8 @@
 --     tools/driver.sh mods/gleaming_rivals/tests/drivers/kris.lua
 --
 -- NB_GENDER=female plays as the girl (Kris is then Chris).
--- In the neighbour's house of New Bark (Kris's home): the protagonist not chosen stands
+-- A save past Elm's lab that never saw the scene (src/Lab.lua). In the
+-- neighbour's house of New Bark (Kris's home): the protagonist not chosen stands
 -- by the stools with that protagonist's sprite; talking asks for the
 -- number, A (yes) registers it; the number can't be deleted; talking again
 -- gives the line for the badges; with two badges the line moves on; from
@@ -43,6 +44,10 @@ return function(game)
     local id = Kris.PHONE_INDEX
     local world, save = game.world, game.save
 
+    -- A save already past Elm's lab without the scene (the mod installed
+    -- later): Kris is at home and asks for the number there.
+    local ids = require("src.core.gen2.FlagIds").events(game.data.gen2Constants)
+    world.events:set(ids.EVENT_GOT_A_POKEMON_FROM_ELM, true)
     world:warpToMapId("NEW_BARK_TOWN", 13, 6, "down")
     U.wait(40)
     world:warpToMapId("PLAYERS_NEIGHBORS_HOUSE", 5, 5, "up")

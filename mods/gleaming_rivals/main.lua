@@ -7,6 +7,11 @@
 -- The object, its scripts and texts follow the save's player: they are put
 -- in place again on every map entered.
 --
+-- Kris in Elm's lab (src/Lab.lua): walks in at Elm's "choose", takes the
+-- ball weak against the player's, battles at the door, gives the number and
+-- a Potion; the lab and the house are set before each map is built (a wrap
+-- of World.setMap), the flags in Crystal's event table.
+--
 -- Kris as a trainer (src/KrisTrainer.lua, src/KrisTeams.lua): the classes
 -- KRIS and CHRIS (the portrait is Crystal's own picture of that
 -- protagonist), eight meetings, nicknames and abilities; the first meeting
@@ -19,6 +24,7 @@ return function(mod)
   local Kris = require(src .. "Kris")
   local KrisTeams = require(src .. "KrisTeams")
   local KrisTrainer = require(src .. "KrisTrainer")
+  local Lab = require(src .. "Lab")
   local Phone = require("src.core.gen2.Phone")
   local exports = mod.exports or {}
   mod.exports = exports
@@ -27,16 +33,67 @@ return function(mod)
 
   exports.API = 1
   exports.Kris = Kris
+  exports.Lab = Lab
   local function gender()
     return game and game.save and game.save.player and game.save.player.gender
+  end
+  local FlagIds = require("src.core.gen2.FlagIds")
+  local function eventIds()
+    local data = game and game.data
+    local ok, ids = pcall(FlagIds.events, data and data.gen2Constants)
+    return ok and ids or {}
+  end
+  local function event(id)
+    local events = game and game.world and game.world.events
+    return id ~= nil and events ~= nil and events:get(id) == true
+  end
+  -- Where Kris is in the story: walked into the lab, the player has a
+  -- starter, the battle is over.
+  local function labState()
+    return {
+      met = event(Lab.FLAG_MET),
+      got = event(eventIds().EVENT_GOT_A_POKEMON_FROM_ELM or Lab.EVENT_GOT_A_POKEMON),
+      done = event(Lab.FLAG_DONE),
+    }
+  end
+  exports.labState = labState
+  -- The objects' flags for the state: Kris is in the lab only once they
+  -- walked in, at home once the player has a starter and the lab is behind.
+  local function syncFlags()
+    local events = game and game.world and game.world.events
+    if not events then return end
+    local st = labState()
+    if not st.met then events:set(Lab.FLAG_HIDDEN, true) end
+    events:set(Kris.FLAG_AWAY, not (st.got and (not st.met or st.done)))
+  end
+  -- Kris's song: the class's encounter music, as a playmusic id.
+  local function musicId()
+    local data = game and game.data
+    local classes = data and data.trainers and data.trainers.classes
+    local class = classes and classes[KrisTrainer.classFor(gender())]
+    local order = data and data.audio and data.audio.musicOrder
+    for i, name in ipairs(order or {}) do
+      if class and name == class.encounterMusic then return i - 1 end
+    end
+    return nil
+  end
+  local function specialId(name)
+    local order = game and game.data and game.data.gen2Constants and game.data.gen2Constants.specialOrder
+    for i, n in ipairs(order or {}) do if n == name then return i - 1 end end
+    return nil
   end
   local function placeKris()
     local data = game and game.data
     if not data then return end
+    pcall(syncFlags)
     local ok, err = pcall(Kris.apply, data, gender())
     if not ok then warn("Kris is not at home: " .. tostring(err)) end
     local c = Phone.CONTACTS[Kris.PHONE_INDEX]
     if c then c.name = Kris.who(gender()).name end
+    local okLab, lab = pcall(Lab.apply, data, Kris.who(gender()), {
+      music = musicId(), phone = Kris.PHONE_INDEX, heal = specialId("HealParty"), state = labState(),
+    })
+    if not okLab then warn("Kris is not in Elm's lab: " .. tostring(lab)) end
   end
 
   if mod.content and mod.content.phone_contacts then
@@ -56,7 +113,6 @@ return function(mod)
   local JOHTO = { "ZEPHYR", "HIVE", "PLAIN", "FOG", "STORM", "MINERAL", "GLACIER", "RISING" }
   local KANTO = { "BOULDER", "CASCADE", "THUNDER", "RAINBOW", "SOUL", "MARSH", "VOLCANO", "EARTH" }
   local EngineFlags = require("src.core.gen2.EngineFlags")
-  local FlagIds = require("src.core.gen2.FlagIds")
   -- Badges through the world: they live in save.player, not the flag table.
   local function badge(name)
     local world = game and game.world
@@ -108,20 +164,51 @@ return function(mod)
     return ex and type(ex.difficulty) == "function" and ex.difficulty() or nil
   end
   function exports.member(n)
-    local data = game and game.data
-    local ok, FlagIds2 = pcall(require, "src.core.gen2.FlagIds")
-    local events = game and game.world and game.world.events
-    local ids = ok and data and FlagIds2.events(data.gen2Constants) or {}
-    local function got(name)
-      local id = ids["EVENT_GOT_" .. name .. "_FROM_ELM"]
-      return id ~= nil and events ~= nil and events:get(id) == true
-    end
+    local ids = eventIds()
+    local function got(name) return event(ids["EVENT_GOT_" .. name .. "_FROM_ELM"]) end
     return KrisTrainer.member(n, gender(), got, difficulty())
+  end
+
+  if mod.commands then
+    -- Which ball Kris takes: the one weak against the player's.
+    mod.commands:register(Lab.PICK, function(ctx)
+      local vm = ctx and ctx.vm
+      local ids = eventIds()
+      local mine = KrisTrainer.playerStarter(function(name)
+        return event(ids["EVENT_GOT_" .. name .. "_FROM_ELM"])
+      end)
+      if vm then vm.scriptVar = Lab.ballFor(KrisTeams.krisStarter(mine or "")) end
+      return nil
+    end)
+    -- The first battle: meeting 1's team.
+    mod.commands:register(Lab.BATTLE, function(ctx)
+      local vm = ctx and ctx.vm
+      local m = exports.member(1)
+      if vm and m and m.member and vm.lookupTrainer then
+        vm.trainer = vm:lookupTrainer(m.class, m.member)
+      end
+      return nil
+    end)
+  end
+
+  -- Before a map is built, so its objects come up right.
+  local okW, World = pcall(require, "src.world.gen2.World")
+  if okW and type(World) == "table" then
+    require(src .. "Patch").wrap(World, "setMap", "gleaming_rivals.place", function(original, self, ...)
+      if game and self == game.world then placeKris() end
+      return original(self, ...)
+    end)
   end
 
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     placeKris()
+    -- A save loaded in the house or the lab: the map was built before.
+    local world = game and game.world
+    local here = world and world.map and world.map.id
+    if (here == Kris.MAP or here == Lab.MAP) and world.rebuildPeople then
+      pcall(world.rebuildPeople, world)
+    end
     KrisTrainer.ready(game and game.data, mod.find)
     if not exports.partyWrapped and mod.hooks and mod.hooks.wrap then
       exports.partyWrapped = true
