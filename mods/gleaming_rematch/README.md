@@ -16,7 +16,7 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
 - Not offered: the leaders, the Elite Four, the Champion, Red, your rival and Team Rocket's executives, whose battles are the story's; and the Battle Tower, the Trainer House and the Elite Four's rooms. They talk as in Crystal.
 - **GYM REMATCHES** ON (the default) or OFF. Once you have beaten Red on Mt. Silver, each of the sixteen gym leaders fights you again in their own gym, once a day, with a second team written for this mod (six Pokemon, Lv 72 to 80, every move one Crystal lets them have).
   - Talk to the leader: a new line of theirs, the battle, then "Let's battle again tomorrow!". Talked to again that day, only that line.
-  - The money is paid as for any leader. No badge or TM again, and the gym's trainers do not come back.
+  - The money is paid as for any leader, and 2 Battle Points (BP) with Gleaming Frontier installed. No badge or TM again, and the gym's trainers do not come back.
   - "A day" is Gleaming Clock's day when that mod is installed, otherwise your computer's date.
   - Red beaten is kept in the mod's own save data the moment you win (Crystal writes no mark of its own), so a game that beat Red before the mod was installed opens the rematches after beating him again.
   - With Gleaming Scaling installed the teams follow that mod's LEVEL SCALING row for bosses.

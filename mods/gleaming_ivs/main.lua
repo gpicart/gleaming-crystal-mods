@@ -6,7 +6,10 @@
 --   * the stats formula reads them (src/Stats.lua);
 --   * the player's Pokemon are converted from Crystal's DVs when a save is
 --     loaded or written (src/Saves.lua);
---   * the exports other mods use: MAX, ORDER, get, set, perfect, isIvs.
+--   * new Pokemon roll IVs, and the shiny, the gender and Unown's letter are
+--     kept apart from them (src/Identity.lua);
+--   * the exports other mods use: MAX, ORDER, get, set, perfect, isIvs,
+--     isShiny, setShiny, gender, setGender.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Ivs = require(src .. "Ivs")
@@ -18,6 +21,14 @@ return function(mod)
 
   local game
   local function dataOf() return game and game.data end
+
+  local Identity = require(src .. "Identity")
+  local Unown = require("src.core.gen2.Unown")
+  local e = { Ivs = Ivs, Mon = Mon, Unown = Unown, Patch = Patch, hooks = mod.hooks,
+    Catalog = require("src.box.Catalog"), Gift = require("src.core.gen2.Gift"), dataOf = dataOf }
+  Identity.install(e)
+  -- A Pokemon converted from Crystal's DVs gets its marks as it shows them.
+  Saves.stamp = function(mon, data) return Identity.stamp(e, mon, data) end
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
   end)
@@ -47,6 +58,7 @@ return function(mod)
   -- Returns what was written.
   exports.set = function(mon, ivs, data)
     if type(mon) ~= "table" then return nil end
+    Saves.convert(Ivs, Mon, mon, data or dataOf())
     mon.dvs = Ivs.pack(ivs, Ivs.converted(mon.dvs))
     data = data or dataOf()
     if data then Mon.refreshStats(mon, data) end
@@ -58,4 +70,43 @@ return function(mod)
 
   -- Whether a `dvs` table is on IVs (false for Crystal's DVs).
   exports.isIvs = Ivs.isIvs
+
+  -- The shiny mark, apart from the IVs.  Both convert a Pokemon still on
+  -- Crystal's DVs first.
+  exports.isShiny = function(mon, data)
+    if type(mon) ~= "table" then return false end
+    Saves.convert(Ivs, Mon, mon, data or dataOf())
+    local mark = Ivs.shinyMark(mon.dvs)
+    if mark == nil then return mon.shiny == true end
+    return mark
+  end
+  exports.setShiny = function(mon, yes, data)
+    if type(mon) ~= "table" then return nil end
+    Saves.convert(Ivs, Mon, mon, data or dataOf())
+    if not Ivs.isIvs(mon.dvs) then return nil end
+    mon.shiny = Ivs.setShinyMark(mon.dvs, yes)
+    return mon.shiny
+  end
+
+  -- The kept gender ("male", "female" or "unknown").  setGender writes it
+  -- within what the species allows (a genderless species stays "unknown",
+  -- an all-female one "female") and answers what was written.
+  exports.gender = function(mon, data)
+    if type(mon) ~= "table" then return nil end
+    Saves.convert(Ivs, Mon, mon, data or dataOf())
+    return Ivs.genderMark(mon.dvs) or mon.gender
+  end
+  exports.setGender = function(mon, gender, data)
+    if type(mon) ~= "table" then return nil end
+    data = data or dataOf()
+    Saves.convert(Ivs, Mon, mon, data)
+    if not Ivs.isIvs(mon.dvs) then return nil end
+    local def = data and data.pokemon and data.pokemon[mon.species]
+    local wrote = def and Ivs.genderFor(def.genderRatio, gender)
+      or (not def and (gender == "male" or gender == "female" or gender == "unknown") and gender)
+      or Ivs.genderMark(mon.dvs) or mon.gender
+    Ivs.setGenderMark(mon.dvs, wrote)
+    mon.gender = wrote
+    return wrote
+  end
 end

@@ -43,6 +43,10 @@ Leaders.MEMBER_SUFFIX = "_REMATCH"
 Leaders.HARD_SUFFIX = "_REMATCH_HARD"
 Leaders.TEXT_PREFIX = "gleaming_rematch:leader:"
 Leaders.WON = "gleaming_rematch:leader_won"
+-- Battle Points a leader's daily rematch pays with Gleaming Frontier, on
+-- top of the money, through this verb.
+Leaders.PAY_BP = "gleaming_rematch:pay_bp"
+Leaders.BP = 2
 
 -- Their lines, 18 glyphs a line (\n the second line, \v a scroll).
 Leaders.LINES = {
@@ -182,8 +186,9 @@ end
 
 -- The script a talk to `class` runs once the rematches are open:
 -- `classIndex` the class's number, `member` the second team's.  With the
--- day's rematch done, the "tomorrow" line only.
-function Leaders.script(class, classIndex, member, foughtToday)
+-- day's rematch done, the "tomorrow" line only.  `bp` (Gleaming Frontier
+-- installed): the win pays that many Battle Points.
+function Leaders.script(class, classIndex, member, foughtToday, bp)
   local tomorrow = Leaders.TEXT_PREFIX .. "tomorrow"
   local rows = { { op = "faceplayer" } }
   if foughtToday then
@@ -200,6 +205,10 @@ function Leaders.script(class, classIndex, member, foughtToday)
     -- Reached only after a win: a loss whites out and unwinds the list.
     { op = "modcommand", verb = Leaders.WON, args = { class } },
   })
+  if bp and bp > 0 then
+    append(rows, { { op = "opentext" }, { op = "modcommand", verb = Leaders.PAY_BP, args = { bp } },
+      { op = "closetext" } })
+  end
   append(rows, say(tomorrow))
   rows[#rows + 1] = { op = "end" }
   return rows

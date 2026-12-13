@@ -66,6 +66,12 @@ return function(mod)
       local found = mod.find and mod.find("gleaming_records")
       return found and found.exports or nil
     end
+    -- Gleaming Frontier's Battle Points, when that mod is installed.
+    local function bp()
+      local found = mod.find and mod.find("gleaming_frontier")
+      local e = found and found.exports
+      return e and e.count and e.count() or nil
+    end
     deps = {
       TrainerCard = TrainerCard,
       Chrome = require("src.ui.gen2.Chrome"),
@@ -76,6 +82,7 @@ return function(mod)
       Badges = require(src .. "Badges"),
       kit = kit,
       records = records,
+      bp = bp,
       onBroken = function(why)
         mod.log:error("the trainer card failed to draw, it is Crystal's for this session: %s", tostring(why))
       end,
