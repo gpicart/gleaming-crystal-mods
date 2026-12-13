@@ -161,9 +161,9 @@ end
 do
   local TrainerCard = require("src.ui.gen2.TrainerCard")
   local card = setmetatable({ save = { player = { kantoBadges = {} } }, page = 1, frames = 0 }, TrainerCard)
-  T.eq(card:pages(), 4, "Crystal's two pages, RECORDS and RECORDS 2")
+  T.eq(card:pages(), 5, "Crystal's two pages, RECORDS, RECORDS 2 and COMPLETION")
   card.save.player.kantoBadges = { BOULDER = true }
-  T.eq(card:pages(), 5, "with Kanto's page: five")
+  T.eq(card:pages(), 6, "with Kanto's page: six")
   local pressed = {}
   card.game = { input = { wasPressed = function(_, b) return pressed[b] end } }
   card.page = 3
@@ -173,7 +173,9 @@ do
   card:update(0)
   T.eq(card.page, 5, "RIGHT again: RECORDS 2")
   card:update(0)
-  T.eq(card.page, 1, "RIGHT from RECORDS 2: back to the status page")
+  T.eq(card.page, 6, "RIGHT again: COMPLETION")
+  card:update(0)
+  T.eq(card.page, 1, "RIGHT from COMPLETION: back to the status page")
 end
 
 -- ---------------------------------------------------------- the marks
@@ -238,6 +240,51 @@ do
       end
     end
   end
+end
+
+-- ---------------------------------------------------------- the completion
+
+local Completion = require("mods.gleaming_records.src.Completion")
+do
+  local data = {
+    pokemon = { BULBASAUR = { baseStats = {} }, MEW = { baseStats = {} }, CELEBI = { baseStats = {} },
+      LUGIA = { baseStats = {} }, EGG = { baseStats = {} } },
+    gen2Constants = { eventFlagOrder = { [11] = "EVENT_BEAT_YOUNGSTER_JOEY", [12] = "EVENT_BEAT_X",
+      [21] = "EVENT_ROUTE_30_ANTIDOTE" } },
+    gen2Maps = { maps = {
+      A = { objects = { { trainer = { event = 10 } }, { trainer = { event = 11 } }, { trainer = { event = 10 } },
+        { trainer = { event = 65535 } }, { itemball = {}, eventFlag = 20 }, { itemball = {}, eventFlag = 65535 } } },
+    } },
+  }
+  local f = Completion.flags(data)
+  T.eq(#f.trainers, 2, "trainers by their own flag, each once, no flagless one")
+  T.eq(#f.items, 1, "item balls by the flag that hides them")
+  local set = { [10] = true, [20] = true }
+  local mid = { pokedex = { caught = { BULBASAUR = true, MEW = true, LUGIA = true } },
+    player = { badges = { ZEPHYR = true }, kantoBadges = {} }, unownDex = { 1, 2 } }
+  local rows = Completion.rows(mid, { data = data, flag = function(id) return set[id] == true end,
+    marks = { { done = true }, { done = false } }, prizes = { 5, 25 } })
+  local by = {}
+  for _, r in ipairs(rows) do by[r.key] = r end
+  T.eq(by.dex.have .. "/" .. by.dex.all, "2/2", "the Pokedex leaves Mew, Celebi and the Egg out")
+  T.eq(by.badges.have .. "/" .. by.badges.all, "1/16", "badges of both regions")
+  T.eq(by.unown.have, 2, "Unown forms")
+  T.eq(by.legends.have, 1, "Lugia is a legend")
+  T.eq(by.trainers.have .. "/" .. by.trainers.all, "1/2", "trainers beaten")
+  T.eq(by.items.have .. "/" .. by.items.all, "1/1", "item balls taken")
+  T.eq(by.marks.have .. "/" .. by.marks.all, "1/2", "marks done")
+  T.eq(by.prizes.have .. "/" .. by.prizes.all, "5/25", "prizes paid")
+  T.eq(Completion.total({ { have = 1, all = 1 }, { have = 0, all = 2 }, { have = 0, all = 0 } }), 50,
+    "the total: the mean of the rows' shares, empty rows left out")
+  T.eq(Completion.total({ { have = 2, all = 3 } }), 66, "floored")
+  T.eq(Completion.register({ key = "alphas", label = "Alphas", count = function() return 3, 4 end, after = "legends" }),
+    true, "another mod's row")
+  T.eq(Completion.register({ key = "dex", count = function() return 1, 1 end }), false, "never over an own row")
+  rows = Completion.rows(mid, { data = data })
+  T.eq(rows[5].key, "alphas", "the row after the one it names")
+  Completion.extra = {}
+  local counts = CardPage.counts({ { key = "dex", label = "Pokédex", have = 61, all = 249 } })
+  T.eq(counts[1].value, "61/249", "have/all on the page")
 end
 
 T.finish("gleaming_records")
