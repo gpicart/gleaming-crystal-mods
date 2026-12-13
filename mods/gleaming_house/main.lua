@@ -8,6 +8,9 @@
 --   * the house on the town (src/Town.lua): the front, the fenced yard and
 --     the sign in Cherrygrove's north-east clearing, set before each map is
 --     built (a wrap of World.setMap) and again when the option changes.
+--   * the room (src/Room.lua): a map of the mod's own behind the door, with
+--     the bed (it heals; with Gleaming Clock, "Sleep until..." after), the
+--     bedroom's PC and radio, the table's line and the shut stairs.
 --   * Nora and the house advisor at their desk in Goldenrod's Dept. Store
 --     1F (src/Nora.lua): buying the house and its upgrades (save key
 --     `upgrades`, src/Upgrades.lua).
@@ -15,6 +18,7 @@ return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Patch = require(src .. "Patch")
   local Town = require(src .. "Town")
+  local Room = require(src .. "Room")
   local exports = mod.exports or {}
   mod.exports = exports
   local function warn(msg) if mod.log and mod.log.warn then mod.log:warn(msg) end end
@@ -33,14 +37,35 @@ return function(mod)
   -- The house is the player's (Nora sells it, pull request 3).
   local function owned() return mod.save ~= nil and mod.save:get("owned") == true end
   exports.owned = owned
-  -- Where the door leads once the house is owned: the room (pull request
-  -- 2).  `nil` keeps the door shut.
+  exports.Room = Room
+  -- Where the door leads once the house is owned: the room, a map of the
+  -- mod's own.  `nil` (the map could not be registered) keeps the door shut.
   exports.room = nil
+  if mod.content and mod.content.maps then
+    local ok, err = pcall(function() mod.content.maps:register(Room.ID, Room.record()) end)
+    if ok then
+      exports.room = { id = Room.ID, group = Room.GROUP, map = Room.MAP }
+    else
+      warn("the house has no room: " .. tostring(err))
+    end
+  end
 
+  -- Inside the house the lot stays, whatever HOUSE says, so the way out
+  -- always has a door to come out of.
+  local function inside()
+    local world = game and game.world
+    return world ~= nil and world.map ~= nil and world.map.id == Room.ID
+  end
   local function state()
     local room = exports.room
-    return { on = on(), owned = owned(), room = room and room.id,
+    return { on = on() or inside(), owned = owned(), room = room and room.id,
       roomGroup = room and room.group, roomMap = room and room.map }
+  end
+  local function special(name)
+    local data = game and game.data
+    local order = data and data.gen2Constants and data.gen2Constants.specialOrder
+    for i, n in ipairs(order or {}) do if n == name then return i - 1 end end
+    return nil
   end
   local function place()
     local data = game and game.data
@@ -48,6 +73,9 @@ return function(mod)
     local ok, res = pcall(Town.apply, data, state())
     if not ok then warn("the house is not on the town: " .. tostring(res)) return false end
     if res == false then warn("Cherrygrove is not the map the house was planned on: left alone") end
+    local town = data.gen2Maps and data.gen2Maps[Town.MAP]
+    local okRoom, err = pcall(Room.apply, data, { townWarp = Town.warpIndex(town), special = special })
+    if not okRoom then warn("the room is not furnished: " .. tostring(err)) end
     return res
   end
   -- Puts the lot as the state says now and redraws the town if the player
@@ -73,6 +101,16 @@ return function(mod)
     Patch.wrap(World, "setMap", "gleaming_house.town", function(original, self, ...)
       if game and self == game.world then place() end
       return original(self, ...)
+    end)
+  end
+  -- The bed: Gleaming Clock's "Sleep until..." follows the rest when that
+  -- mod is there.
+  if mod.commands then
+    mod.commands:register(Room.HAS_CLOCK, function(ctx)
+      local vm = ctx and ctx.vm
+      local scripts = game and game.data and game.data.gen2Scripts
+      if vm then vm.scriptVar = (scripts and scripts[Room.CLOCK_BED]) and 1 or 0 end
+      return nil
     end)
   end
   mod.events:on("mod.options_changed", function(payload)

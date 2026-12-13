@@ -23,6 +23,8 @@ local Missions = {}
 Missions.SALT = "missions"
 Missions.COUNT = 3
 Missions.MONEY = 1000
+-- What a mission pays in place of the money with Gleaming Frontier.
+Missions.BP = 3
 Missions.MAX_MONEY = 999999
 
 -- kind -> { the N choices, the board's line, the AGENDA's label, needs }
@@ -49,6 +51,7 @@ Missions.RODS = { "OLD_ROD", "GOOD_ROD", "SUPER_ROD" }
 -- 18 glyphs a line.
 Missions.TEXT = {
   header = "DAILY MISSIONS\nEach: item+¥%d.",
+  headerBP = "DAILY MISSIONS\nEach: item+%d BP.",
   none = "No missions yet.\nGet a POKéGEAR!",
   off = "The board is\nempty today.",
   done = "Done!",
@@ -56,6 +59,9 @@ Missions.TEXT = {
   -- the mission's line, the player's name, the item's name, the money
   complete = "Mission complete!\n%s\f%s got\n%s!\fAnd ¥%d too!",
   toPc = "Mission complete!\n%s\f%s got\n%s!\fAnd ¥%d too!\fThe item went to\nthe PC.",
+  -- the same, paid in Battle Points
+  completeBP = "Mission complete!\n%s\f%s got\n%s!\fAnd %d BP too!",
+  toPcBP = "Mission complete!\n%s\f%s got\n%s!\fAnd %d BP too!\fThe item went to\nthe PC.",
 }
 
 -- "PSYCHIC_TYPE" -> "PSYCHIC".
@@ -138,11 +144,12 @@ function Missions.label(row)
   return k.label
 end
 
--- The board's pages for a record (nil before the Pokegear).
-function Missions.board(rec, counts)
+-- The board's pages for a record (nil before the Pokegear); `bp` true when
+-- missions pay Battle Points (Gleaming Frontier).
+function Missions.board(rec, counts, bp)
   if not rec then return { Missions.TEXT.none } end
   if #rec.rows == 0 then return { Missions.TEXT.off } end
-  local pages = { Missions.TEXT.header:format(Missions.MONEY) }
+  local pages = { bp and Missions.TEXT.headerBP:format(Missions.BP) or Missions.TEXT.header:format(Missions.MONEY) }
   for _, row in ipairs(rec.rows) do
     local state = Missions.isDone(counts, row) and Missions.TEXT.done
       or Missions.TEXT.sofar:format(Missions.progress(counts, row), row.n)

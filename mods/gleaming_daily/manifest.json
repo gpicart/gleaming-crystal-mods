@@ -14,7 +14,8 @@
   "priority": 100,
   "dependencies": [],
   "optional_dependencies": [
-    "gleaming_clock"
+    "gleaming_clock",
+    "gleaming_frontier"
   ],
   "conflicts": [],
   "permissions": [

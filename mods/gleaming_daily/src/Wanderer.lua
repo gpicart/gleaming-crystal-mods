@@ -35,6 +35,8 @@ Wanderer.GREETINGS = {
 Wanderer.WIN = "Well fought! I'll\nfind another road\vtomorrow."
 Wanderer.LOSS = "The road was\nmine today."
 Wanderer.AFTER = "Take this too.\nYou earned it!"
+-- Battle Points a win pays with Gleaming Frontier, on top of the rest.
+Wanderer.BP = 3
 Wanderer.PRIZES = { "PP_UP", "NUGGET", "RARE_CANDY", "MAX_REVIVE", "MAX_ETHER" }
 
 -- { leader class, badge, position in wJohtoBadges / wKantoBadges }, as

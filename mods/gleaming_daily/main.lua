@@ -65,6 +65,21 @@ return function(mod)
     return type(player) == "table" and tonumber(player.id) or 0
   end
 
+  -- Gleaming Frontier's exports, when it is installed: then the events pay
+  -- Battle Points (docs/dev/frontier-plan.md).
+  local function frontier()
+    local found = mod.find and mod.find("gleaming_frontier")
+    local e = found and found.exports
+    return (e and e.give) and e or nil
+  end
+  local PAY_BP = "gleaming_daily:pay_bp"
+
+  -- Rows that pay `n` BP in an open text box, or none without the mod.
+  local function bpRows(n)
+    if not frontier() or (tonumber(n) or 0) <= 0 then return {} end
+    return { { op = "modcommand", verb = PAY_BP, args = { n } } }
+  end
+
   local function on(key)
     return Rows.KEYS[key] == true and Rows.on(mod.options:get(key))
   end
@@ -527,11 +542,15 @@ return function(mod)
       { op = "startbattle" },
       { op = "reloadmapafterbattle" },
     }
-    if prize then
+    local pay = bpRows(Wanderer.BP)
+    if prize or #pay > 0 then
       rows[#rows + 1] = { op = "opentext" }
-      rows[#rows + 1] = { op = "writetext", text = WANDERER_TEXT.after }
-      rows[#rows + 1] = { op = "promptbutton" }
-      rows[#rows + 1] = { op = "verbosegiveitem", item = prize.index, quantity = 1 }
+      if prize then
+        rows[#rows + 1] = { op = "writetext", text = WANDERER_TEXT.after }
+        rows[#rows + 1] = { op = "promptbutton" }
+        rows[#rows + 1] = { op = "verbosegiveitem", item = prize.index, quantity = 1 }
+      end
+      for _, r in ipairs(pay) do rows[#rows + 1] = r end
       rows[#rows + 1] = { op = "closetext" }
     end
     rows[#rows + 1] = { op = "disappear", object = 254 }
@@ -740,6 +759,7 @@ return function(mod)
       { op = "promptbutton" },
     }
     for _, r in ipairs(prizes) do rows[#rows + 1] = r end
+    for _, r in ipairs(bpRows(Challenger.bp(c.streak + 1))) do rows[#rows + 1] = r end
     rows[#rows + 1] = { op = "closetext" }
     rows[#rows + 1] = { op = "disappear", object = 254 }
     rows[#rows + 1] = { op = "end" }
@@ -944,6 +964,22 @@ return function(mod)
   -- The prize: at the next step on the map (never over a warp's fade),
   -- one box after another.
   local paying = false
+  -- A mission's money (or Battle Points with Gleaming Frontier) and its line.
+  local function payMission(world, row, inBag)
+    local data, save, T = game.data, game.save, Missions.TEXT
+    local fr = frontier()
+    local text, amount
+    if fr then
+      fr.give(Missions.BP)
+      text, amount = inBag and T.completeBP or T.toPcBP, Missions.BP
+    else
+      world:setMoney(0, math.min(Missions.MAX_MONEY, world:money(0) + Missions.MONEY))
+      text, amount = inBag and T.complete or T.toPc, Missions.MONEY
+    end
+    local item = data.items and data.items[row.item]
+    local name = (save.player and save.player.name) or "YOU"
+    return text:format(Missions.line(row), name, (item and item.name) or row.item, amount)
+  end
   local function payMissions()
     local world = game and game.world
     if paying or not (world and world.showText and game.save) then return end
@@ -959,11 +995,7 @@ return function(mod)
     for _, row in ipairs(rows) do
       local inBag = okB and Bag.add(save, row.item, 1, data) and true or false
       if not inBag and okB then Bag.pcAdd(save, row.item, 1, data) end
-      world:setMoney(0, math.min(Missions.MAX_MONEY, world:money(0) + Missions.MONEY))
-      local item = data.items and data.items[row.item]
-      local name = (save.player and save.player.name) or "YOU"
-      lines[#lines + 1] = (inBag and Missions.TEXT.complete or Missions.TEXT.toPc)
-        :format(Missions.line(row), name, (item and item.name) or row.item, Missions.MONEY)
+      lines[#lines + 1] = payMission(world, row, inBag)
     end
     paying = true
     local function nextBox(i)
@@ -1036,7 +1068,7 @@ return function(mod)
   mod.commands:register(BOARD_READ, function(ctx)
     local vm = ctx and ctx.vm
     if not vm then return nil end
-    for _, page in ipairs(Missions.board(missions(), missionCounts())) do vm:showRaw(page) end
+    for _, page in ipairs(Missions.board(missions(), missionCounts(), frontier() ~= nil)) do vm:showRaw(page) end
     return nil
   end)
 
@@ -1107,6 +1139,19 @@ return function(mod)
       return self
     end)
   end
+
+  -- `n` Battle Points through Gleaming Frontier, and the line that says so.
+  mod.commands:register(PAY_BP, function(ctx, n)
+    local fr = frontier()
+    local vm = ctx and ctx.vm
+    local given = fr and fr.give(tonumber(n) or 0) or 0
+    if given > 0 and vm then
+      local save = game and game.save
+      local name = (save and save.player and save.player.name) or "YOU"
+      vm:showRaw(("%s got\n%d BP!"):format(name, given))
+    end
+    return nil
+  end)
 
   mod.commands:register(MARKET_OPEN, function(ctx)
     local vm = ctx and ctx.vm
