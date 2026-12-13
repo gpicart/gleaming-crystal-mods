@@ -1,0 +1,47 @@
+-- What the squads say (Gleaming Crystal's own lines), in the game's text
+-- format: \n the second line, \v a scroll, \f a new box; at most 18
+-- characters a line (the test checks it).
+local Lines = {}
+
+-- Each place's: three grunts' greetings (one per post) and the
+-- executive's.
+Lines.PLACES = {
+  slowpoke_well = {
+    greetings = { "Slowpoke tails\nsell for a lot.\vGet lost!", "This well is\nRocket turf now!",
+      "No Kurt to save\nthem this time!" },
+    exec = "Back for the\nSlowpoke again?\vNot this time!",
+  },
+  underground = {
+    greetings = { "This tunnel's a\ntoll road now.\vPay up, kid!", "Nobody shops down\nhere without our\vsay-so!",
+      "Lost, kid? The\nwarehouse is ours!" },
+    exec = "Our old warehouse\nis open again.\vKeep out, kid!",
+  },
+  hideout = {
+    greetings = { "The lab's back in\nbusiness. Scram!", "Those statues\nsee everything!",
+      "Mahogany's ours\nagain, kid!" },
+    exec = "Our research is\nnot done yet.\vYou're in the way!",
+  },
+  union_cave = {
+    greetings = { "Lapras fetch a\nfine price. Move!", "Nobody crosses\nthis cave today!",
+      "The water down\nhere is ours!" },
+    exec = "Poaching pays\nbetter than radio.\vNow get lost!",
+  },
+}
+
+Lines.GRUNT_WIN = "Urgh! I'm out of\nhere!"
+Lines.GRUNT_LOSS = "Ha! Now scram!"
+Lines.EXEC_WIN = "We'll be back.\nTeam Rocket never\vgives up!"
+Lines.EXEC_LOSS = "Know your place,\nkid."
+-- Before the three grunts are beaten, the executive only talks.
+Lines.EXEC_WAIT = "Deal with my\ngrunts first."
+Lines.EXEC_PRIZE = "Fine, take it and\nleave us alone!"
+-- The parting line back on the map, before the Rocket warps out: one per
+-- grunt post, the executive's after the prize.
+Lines.GRUNT_LEAVES = {
+  "Mark my words,\nwe'll be back!",
+  "Retreat! Team\nRocket never\vforgets a face!",
+  "This isn't over,\nkid! Later!",
+}
+Lines.EXEC_LEAVES = "Team Rocket,\nmove out!"
+
+return Lines

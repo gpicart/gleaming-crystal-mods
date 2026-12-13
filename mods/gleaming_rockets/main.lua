@@ -11,13 +11,22 @@
 --   * the exports other mods and the next pull requests read: today(),
 --     beat(slot), on().
 --
--- The squads on the maps, the song, the prize, the people's lines and the
--- story's Rocket teams come in the following pull requests.
+--   * the squads (src/Install.lua over src/Posts.lua, src/Teams.lua,
+--     src/Squad.lua, src/Lines.lua): trainer objects on the places' maps,
+--     shown, hidden and dressed for the period before each map loads;
+--     Team Rocket's song on the place's maps while the squad is there; the
+--     parting line and the Rocket leaving after each battle; the
+--     executive's prize.
+--
+-- The Radio Tower taken whole, the Kanto places and the story's Rocket
+-- teams come in the following pull requests.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Day = require(src .. "Day")
   local Places = require(src .. "Places")
   local Rotation = require(src .. "Rotation")
+  local Install = require(src .. "Install")
+  local Squad = require(src .. "Squad")
 
   mod.options:define({
     { key = "heists", type = "toggle", label = "ROCKET HEISTS", default = true },
@@ -25,7 +34,6 @@ return function(mod)
   local function on() return mod.options:get("heists") ~= false end
 
   local game
-  mod.events:on("game.ready", function(payload) game = payload and payload.game end)
 
   -- An event flag's number from its name in constants/event_flags.asm:
   -- its place in the imported game's eventFlagOrder, counted from 0 (as
@@ -102,9 +110,83 @@ return function(mod)
     return counted
   end
 
-  -- Each map entered settles the period's record (a new period starts its
-  -- heist; a squad kept past its days leaves once the player is out).
-  mod.events:on("map.entered", function() pcall(today) end)
+  local function badges(save)
+    local n = 0
+    for _, v in pairs(save and save.player and save.player.badges or {}) do if v then n = n + 1 end end
+    return n
+  end
+  local function topLevel(save)
+    local top = 5
+    for _, mon in ipairs(save and save.party or {}) do
+      if type(mon) == "table" and (tonumber(mon.level) or 0) > top then top = mon.level end
+    end
+    return top
+  end
+
+  -- The squads' objects, flags, rows and songs for now (src/Install.lua).
+  -- Run before each map loads and when the game is ready.
+  local songs = {}
+  local installed = false
+  local function sync()
+    local data, world, save = game and game.data, game and game.world, game and game.save
+    if not (installed and data and world and world.events and save) then return nil end
+    return Install.sync(today(), {
+      data = data, events = world.events, member = Install.member,
+      top = topLevel(save), badges = badges(save), trainerId = save.player and save.player.id or 0,
+      songs = songs,
+    })
+  end
+
+  mod.events:on("game.ready", function(payload)
+    game = payload and payload.game
+    local data = game and game.data
+    if data then installed = Install.apply(data) end
+    pcall(sync)
+  end)
+  -- Before the next map loads its objects (and its song), and once it has
+  -- loaded (a new period starts its heist; a squad kept past its days
+  -- leaves once the player is out).
+  mod.events:on("map.exited", function() pcall(sync) end)
+  mod.events:on("map.entered", function() pcall(sync) end)
+
+  -- After a battle won: the Rocket leaves (its script then hides it).  The
+  -- third grunt down brings the executive out to fight; the executive down
+  -- ends the heist and gives the place its own song back.
+  local function toggle(placeId, slot, visible)
+    local world = game and game.world
+    local _, index, mapId = Install.object(world and world.maps, placeId, slot)
+    if index and world.map and world.map.id == mapId and mod.world and mod.world.toggleObject then
+      pcall(mod.world.toggleObject, mod.world, mapId, index, visible)
+    end
+  end
+  mod.commands:register(Install.LEAVE, function(_, slot)
+    slot = tonumber(slot)
+    local heist = today()
+    if not (heist and slot) then return nil end
+    beat(slot)
+    local state = sync()
+    local s = state and state[heist.place.id]
+    toggle(heist.place.id, slot, false)
+    if s and slot < Rotation.SQUAD and s.show[Rotation.SQUAD] then
+      toggle(heist.place.id, "wait", false)
+      toggle(heist.place.id, Rotation.SQUAD, true)
+    end
+    if slot == Rotation.SQUAD and game.world and game.world.playMapMusic then
+      pcall(game.world.playMapMusic, game.world)
+    end
+    return nil
+  end)
+  -- Which prize the executive gives: its place in Squad.allPrizes().
+  mod.commands:register(Install.PRIZE, function(ctx)
+    local heist = today()
+    local vm = ctx and ctx.vm
+    if not vm then return nil end
+    local save = game and game.save
+    local prize = heist and Squad.prize(heist.period, save and save.player and save.player.id or 0)
+    vm.scriptVar = 0
+    for i, p in ipairs(Squad.allPrizes()) do if prize and p[1] == prize[1] then vm.scriptVar = i end end
+    return nil
+  end)
 
   local exports = mod.exports or {}
   mod.exports = exports
@@ -115,4 +197,18 @@ return function(mod)
   exports.on = on
   exports.today = today
   exports.beat = beat
+  exports.Install = Install
+  exports.Squad = Squad
+  -- The squads' state now (Install.state), after syncing the flags.
+  exports.sync = sync
+  -- For the drivers and the debug menu: the period's heist at place
+  -- `placeId` from now on (a new record), then synced.
+  exports.force = function(placeId)
+    local heist = today()
+    if not (heist and Places.BY_ID[placeId] and mod.save) then return false end
+    mod.save:set("heist", { period = heist.period, place = placeId,
+      beaten = { false, false, false, false }, done = false })
+    sync()
+    return true
+  end
 end

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's records for the original Pokemon Crystal: counters of what you have done, and later the trainer card's RECORDS pages, achievements with prizes and a COMPLETION page.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_records, 5 pull requests). In progress: the counters are in; nothing is shown yet (the RECORDS pages come in the next pull request).
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_records, 5 pull requests). In progress: the counters and the trainer card's RECORDS page are in; the achievements and COMPLETION come next.
 
 ## What it changes
 
@@ -16,6 +16,7 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
   - **Shinies**: shiny wild Pokemon met, caught or not.
   - **Steps**: steps walked, on foot, on the bike or on the water.
   - **Time**: the play time, read from your save, so it counts from the start of the game.
+- **The RECORDS page.** The trainer card has one page more, after the badge pages, in Crystal's own look: the top half of the card stays, and the lower box lists the counters, one a row, with the number on the right (the play time is on the first page already). RIGHT from the last badge page reaches it, RIGHT again goes back to the first page; A and B close the card. When other mods add rows and they do not fit, UP and DOWN scroll and an arrow shows there is more.
 - The catching tutorial and link battles count for nothing.
 - A counter stops at 9,999,999.
 - The counts are kept in your save file, in the mod's own part of it: each save has its own, and a save from before the mod starts at zero. Removing the mod leaves your save as Crystal reads it.
@@ -34,7 +35,7 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
 
 A registered row's value is yours to keep and to say; the mod only shows it. `after` names one of the own keys (`trainerWins`, `wildKOs`, `caught`, `hatched`, `shiniesMet`, `steps`, `playTime`); without it the row goes last. Registering the same key again replaces the row.
 
-The mod changes no engine function: it listens to `battle.started`, `battle.ended`, `pokemon.caught`, `egg.hatched` and `world.stepped`. gen1recomp announces a Crystal battle's start and end twice (the battle, then its screen); the mod reads the screen's notice only, once per battle.
+No hook reaches the trainer card, so the mod wraps three of its functions, `pages`, `update` and `drawPanel` (permission `engine_internals`). The counts are heard through public notices: the mod listens to `battle.started`, `battle.ended`, `pokemon.caught`, `egg.hatched` and `world.stepped`. gen1recomp announces a Crystal battle's start and end twice (the battle, then its screen); the mod reads the screen's notice only, once per battle.
 
 ## Installing
 
