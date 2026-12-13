@@ -34,10 +34,13 @@ View.CRYSTAL = { head = { x = 4, y = 27, w = 152, h = 14 }, list = { x = 4, y = 
   rowY = 45, rowH = 19 }
 View.ROWS = 5
 View.ICON_X, View.TEXT_X, View.RIGHT = 9, 29, 150
-View.TABS_RIGHT, View.TABS_Y, View.TAB_GAP = 156, 5, 6
-View.PAGES = { "today", "you", "week" }
-View.PAGE_NAME = { today = "Today", you = "You", week = "Week" }
-View.EMPTY = { today = "Nothing on today", you = "Nothing to do", week = "Nothing fixed this day" }
+View.TABS_RIGHT, View.TABS_Y, View.TAB_GAP = 156, 5, 4
+View.PAGES = { "today", "you", "week", "guide" }
+View.PAGE_NAME = { today = "Today", you = "You", week = "Week", guide = "Guide" }
+View.EMPTY = { today = "Nothing on today", you = "Nothing to do", week = "Nothing fixed this day",
+  guide = "Nothing to read yet" }
+-- The GUIDE's reader: lines of the small font, 9 px apart.
+View.READ_W, View.LINE_H = 140, 9
 -- With the TO DO filter an empty page is all done.
 View.EMPTY_TODO = "All done"
 -- The Week page: the days Monday first, cells of 20 px in the head card,
@@ -70,19 +73,31 @@ function View.fit(row, max, width, fit)
   return fit(d, max)
 end
 
--- The bar's right part: the pages, the shown one white.
+-- The bar's right part: the pages, the shown one white.  The GUIDE's tab
+-- is a small book (the four names would run into the app's name).
+View.BOOK = { "###.###", "#..#..#", "#.##.##", "#..#..#", "#.##.##", "#..#..#", "###.###" }
+local function tabWidth(p, width)
+  if p == "guide" then return #View.BOOK[1] end
+  return width(View.PAGE_NAME[p])
+end
+
 function View.tabs(out, page, width)
   local C = View.COLOURS
   local all = -View.TAB_GAP
-  for _, p in ipairs(View.PAGES) do all = all + width(View.PAGE_NAME[p]) + View.TAB_GAP end
+  for _, p in ipairs(View.PAGES) do all = all + tabWidth(p, width) + View.TAB_GAP end
   rect(out, C.bar, View.TABS_RIGHT - all - 2, 0, 160 - (View.TABS_RIGHT - all - 2), 16)
   local right = View.TABS_RIGHT
   for i = #View.PAGES, 1, -1 do
     local p = View.PAGES[i]
-    local name = View.PAGE_NAME[p]
-    right = right - width(name)
-    out[#out + 1] = { small = name, x = right, y = View.TABS_Y, colour = p == page and C.white or C.dim, tab = p }
-    if p == page then rect(out, C.white, right, View.TABS_Y + 8, width(name), 1) end
+    local w = tabWidth(p, width)
+    right = right - w
+    local colour = p == page and C.white or C.dim
+    if p == "guide" then
+      out[#out + 1] = { glyph = View.BOOK, x = right, y = View.TABS_Y - 1, colour = colour, tab = p }
+    else
+      out[#out + 1] = { small = View.PAGE_NAME[p], x = right, y = View.TABS_Y, colour = colour, tab = p }
+    end
+    if p == page then rect(out, C.white, right, View.TABS_Y + 8, w, 1) end
     right = right - View.TAB_GAP
   end
 end
@@ -203,6 +218,29 @@ function View.list(out, v, kit, lay)
   end
 end
 
+-- An entry of the GUIDE: `read` = { lines (the screen's), more (another
+-- screen after it), before (one before it) }.
+function View.reader(out, read, kit, lay)
+  lay = lay or View.GLEAMING
+  local C, L = View.COLOURS, lay.list
+  kit.Draw.card(out, L.x, L.y, L.w, L.h)
+  for i, line in ipairs(read.lines or {}) do
+    out[#out + 1] = { small = line, x = L.x + 6, y = L.y + 5 + (i - 1) * View.LINE_H, colour = C.ink, line = i }
+  end
+  if read.before then
+    out[#out + 1] = { glyph = { ".#", "##", ".#" }, x = L.x + 2, y = L.y + L.h - 8, colour = C.grey, arrow = "left" }
+  end
+  if read.more then
+    out[#out + 1] = { glyph = { "#.", "##", "#." }, x = L.x + L.w - 5, y = L.y + L.h - 8, colour = C.grey,
+      arrow = "right" }
+  end
+end
+
+-- How many lines the reader shows.
+function View.readLines(lay)
+  return math.floor(((lay or View.GLEAMING).list.h - 8) / View.LINE_H)
+end
+
 -- The whole card but the bar's left part (Gleaming Pokegear's app bar,
 -- or Crystal's icon strip).  `v` = { page, head, rows, cursor, top, todo };
 -- on Week also `week` (View.days) and `day` = { name, when }.  `lay`
@@ -211,7 +249,7 @@ function View.screen(v, kit, lay)
   local out = {}
   View.tabs(out, v.page, kit.SmallFont.width)
   if v.page == "week" then View.days(out, v.week or {}, kit, lay) else View.head(out, v.head or {}, kit, lay) end
-  View.list(out, v, kit, lay)
+  if v.read then View.reader(out, v.read, kit, lay) else View.list(out, v, kit, lay) end
   return out
 end
 

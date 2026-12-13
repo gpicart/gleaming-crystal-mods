@@ -4,17 +4,19 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's AGENDA for the original Pokemon Crystal: what is on today and this week, in one place. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_agenda, 7 pull requests). **In progress**: the registry, Crystal's own weekly life and the AGENDA card with its Today, You and Week pages and the map's marks are in; the neighbour and their calls, the GUIDE and the news come next.
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_agenda, 7 pull requests). **In progress**: the registry, Crystal's own weekly life, the AGENDA card with its Today, You, Week and GUIDE pages, the map's marks and the announcing calls are in; the news comes next. The plan's neighbour is now Kris in [Gleaming Rivals](../gleaming_rivals/README.md).
 
 ## What it changes
 
 - **The AGENDA card in the Pokegear.** With [Gleaming Pokegear](../gleaming_pokegear/README.md) it is a fourth button of the dock, an orange calendar after the radio; with Crystal's Pokegear (or without that mod) it is a fifth card after the radio, a calendar in Crystal's icon strip.
-- Three pages, **Today**, **You** and **Week**, named at the right of the title bar. A head card says the weekday and the time, and on Today the week's Lucky Number, on You how many things are left (`4 to do`, `All done`). Under it, five rows at a time: each has its own coloured icon, a title in mixed case, a line under it (the place, the names) and at the right a tick once done, a count, or `n/of` over a bar.
+- Four pages, **Today**, **You**, **Week** and the **GUIDE** (a small book), at the right of the title bar. A head card says the weekday and the time, and on Today the week's Lucky Number, on You how many things are left (`4 to do`, `All done`). Under it, five rows at a time: each has its own coloured icon, a title in mixed case, a line under it (the place, the names) and at the right a tick once done, a count, or `n/of` over a bar.
 - **Week**: the seven days, Monday first, in the head card, today's name in blue, the chosen day on a yellow plate, a dot under each day for each thing on it (up to three). Under them the chosen day's name, when it is (`Today`, `Tomorrow`, `In 3 days`) and its lines: the place and, when it matters, the time of day.
 - **TO DO**: SELECT on Today or You hides what is done; the head says `To do only` (or what is left) in green. SELECT again shows all. Kept in the mod's save.
 - **The map's marks**: the Pokegear's map shows what is on today, each thing of Today with a place and not done yet as a small drawing on a white plate beside its place (above and to the right, or the next free spot when that covers another town or mark; two at a place at most). Other mods add theirs through the registry's `mark` kind.
+- **The GUIDE**: right from Week's Sunday. Each mod's entries (the AGENDA's own first), a book icon, the title and the first words. A opens one: its text in the small font, a screen at a time (the head says `1/3`); right or A turn the screen, left goes back, A on the last screen or B closes it.
+- **The calls**: with [Gleaming Rivals](../gleaming_rivals/README.md) installed and Kris's number held, Kris calls when something another mod announces opens (the leaders' rematches after Red, the first wanderer...): once for each, only while you are outside (a town or a route), never twice in a row without a walk between. Without Gleaming Rivals, or before the number, nobody calls; the AGENDA and the GUIDE still show it all.
 - **A on a row** with a place opens the map with the cursor there, when the place is in the region you are in.
-- Up and down move the cursor (the list scrolls, with arrows when there is more); right turns the page (Today, You, Week), left turns back and, from Today, goes to the radio; on Week left and right pick the day, and left from Monday goes back to You. Right from the radio comes to the AGENDA. B goes back home (Gleaming Pokegear) or to the icon strip (Crystal's).
+- Up and down move the cursor (the list scrolls, with arrows when there is more); right turns the page (Today, You, Week, GUIDE), left turns back and, from Today, goes to the radio; on Week left and right pick the day, left from Monday goes back to You and right from Sunday goes on to the GUIDE. Right from the radio comes to the AGENDA. B goes back home (Gleaming Pokegear) or to the icon strip (Crystal's).
 
 
 ## What it knows

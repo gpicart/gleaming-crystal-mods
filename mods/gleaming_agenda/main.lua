@@ -65,6 +65,7 @@ return function(mod)
       filter = function() return mod.save and mod.save:get("filter") == "todo" and "todo" or "all" end,
       setFilter = function(f) if mod.save then mod.save:set("filter", f) end end,
       pokegear = gear and gear.exports or nil,
+      guide = function() return exports.guide() end,
       log = log,
     })
     exports.Card = Card
@@ -95,6 +96,67 @@ return function(mod)
   local function context()
     return Context.build({ game = game, clock = clock, visited = visited(), Clock = Clock })
   end
+
+  -- The caller: Gleaming Rivals' Kris, once their number is held.
+  local function caller()
+    local r = mod.find and mod.find("gleaming_rivals")
+    local ex = r and r.exports
+    if not (ex and type(ex.hasNumber) == "function" and ex.Kris and ex.Kris.PHONE_INDEX) then return nil end
+    return ex
+  end
+
+  -- The AGENDA's own GUIDE entry, first.
+  local Guide = require(src .. "Guide")
+  reg:add({ id = "gleaming_agenda.guide", kind = "guide", order = 0, title = Guide.OWN.title,
+    pages = function()
+      local pages = { Guide.OWN.pages[1], Guide.OWN.pages[2] }
+      if caller() then pages[3] = Guide.OWN.pages[3] end
+      return pages
+    end })
+
+  -- The calls: on a step outside, with phone service, nothing else going
+  -- on, the first due call not told yet rings, once in a save; told ones
+  -- are kept in the mod's save ("told").
+  local Calls = require(src .. "Calls")
+  local sinceCall = Calls.GAP
+  local function toldSet()
+    local t = mod.save and mod.save:get("told")
+    if type(t) ~= "table" then
+      t = {}
+      if mod.save then mod.save:set("told", t) end
+    end
+    return t
+  end
+  local function ring()
+    local world = game and game.world
+    local who = caller()
+    if not (world and world.map and world.vm and who and who.hasNumber(game.save)) then return end
+    if world:busy() or world:scriptRunning() or world.queuedScript then return end
+    if game.stack and game.overworld and game.stack:top() ~= game.overworld then return end
+    local def = world.map.def or {}
+    local okM, Map = pcall(require, "src.world.gen2.Map")
+    if not (okM and Map.isOutside(def)) then return end
+    local call = Calls.pick(exports.calls(toldSet()), toldSet())
+    if not call then return end
+    local rows, texts = Calls.script(call.id, call.lines)
+    local data = game.data
+    for k, v in pairs(texts) do data.gen2Text[k] = v end
+    local key = Calls.KEY .. ":" .. call.id
+    data.gen2Scripts[key] = rows
+    if world.vm.scripts then world.vm.scripts[key] = rows end
+    local t = toldSet()
+    t[call.id] = true
+    if mod.save then mod.save:set("told", t) end
+    sinceCall = 0
+    world:receivePhoneCall({ contact = who.Kris.PHONE_INDEX, scriptKey = key })
+  end
+  mod.events:on("world.stepped", function()
+    sinceCall = sinceCall + 1
+    if sinceCall < Calls.GAP then return end
+    local ok, err = pcall(ring)
+    if not ok then warn("a call failed: " .. tostring(err)) end
+  end)
+  exports.ring = ring
 
   exports.API = Registry.API
   exports.Registry, exports.Crystal, exports.Day, exports.Context = Registry, Crystal, Day, Context

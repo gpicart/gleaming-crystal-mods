@@ -22,9 +22,12 @@
 --                                 its input and drawing; with Gleaming
 --                                 Pokegear, the app
 --
--- Pages: Today, You and Week.  Up and down move the cursor; left and right
--- turn the page, left from Today to the card before (the radio).  On Week
--- left and right pick the day, Monday to Sunday; left from Monday is You.
+-- Pages: Today, You, Week and Guide.  Up and down move the cursor; left
+-- and right turn the page, left from Today to the card before (the radio).
+-- On Week left and right pick the day, Monday to Sunday; left from Monday
+-- is You, right from Sunday the GUIDE.  On the GUIDE A opens an entry:
+-- right or A turn its screens (A on the last closes it), left goes back a
+-- screen, B closes it.
 -- A on a row with a place in the player's region opens the map card on it.
 -- SELECT on Today or You switches ALL and TO DO (done rows hidden), kept
 -- in the mod's save.  B is the gear's: back to Crystal's icon strip, or
@@ -34,6 +37,7 @@ local View = require(base .. "View")
 local Icons = require(base .. "Icons")
 local Day = require(base .. "Day")
 local MapMarks = require(base .. "MapMarks")
+local Guide = require(base .. "Guide")
 
 local Card = {}
 
@@ -94,6 +98,11 @@ function Card.input(state, input, n, today)
       return nil
     end
     if state.page == "you" then turn(state, "today") return nil end
+    if state.page == "guide" then
+      turn(state, "week")
+      state.day = View.WEEK_ORDER[#View.WEEK_ORDER]
+      return nil
+    end
     return "left"
   end
   if input:wasPressed("right") then
@@ -102,17 +111,32 @@ function Card.input(state, input, n, today)
       turn(state, "week")
       state.day = today or 1
     else
+      if state.page == "guide" then return nil end
       local day = stepDay(state.day or today or 1, 1)
-      if day then state.day, state.cursor, state.top = day, 1, 1 end
+      if day then state.day, state.cursor, state.top = day, 1, 1 else turn(state, "guide") end
     end
     return nil
   end
   if input:wasPressed("select") then
-    return state.page ~= "week" and "filter" or nil
+    return (state.page == "today" or state.page == "you") and "filter" or nil
   end
   if input:wasPressed("a") then return "open" end
   if input:wasPressed("up") then Card.move(state, n, -1)
   elseif input:wasPressed("down") then Card.move(state, n, 1) end
+  return nil
+end
+
+-- An open GUIDE entry: `screens` its count.  Answers "closed" when it
+-- closes.
+function Card.readInput(state, input, screens)
+  if input:wasPressed("b") then state.reading = nil return "closed" end
+  local at = state.screen or 1
+  if input:wasPressed("left") then state.screen = math.max(1, at - 1) return nil end
+  if input:wasPressed("right") then state.screen = math.min(screens, at + 1) return nil end
+  if input:wasPressed("a") then
+    if at >= screens then state.reading = nil return "closed" end
+    state.screen = at + 1
+  end
   return nil
 end
 
@@ -219,6 +243,7 @@ function Card.install(Patch, engine, kit, deps)
 
   local function todo() return deps.filter and deps.filter() == "todo" end
   local function rowsOf(state, ctx)
+    if state.page == "guide" then return Guide.rows(deps.guide and deps.guide() or {}) end
     if state.page == "week" then
       state.day = state.day or ctx.weekday or 1
       return Card.weekRows(deps.week(state.day) or {}, deps.detail)
@@ -230,11 +255,38 @@ function Card.install(Patch, engine, kit, deps)
     return out
   end
 
+  local function screensOf(row)
+    return Guide.screens(row and row.entry and row.entry.pages, View.READ_W, kit.SmallFont.width, View.readLines())
+  end
+
+  -- A on a row: a GUIDE entry opens; a row with a place in the player's
+  -- region opens the map card on it.
+  local function openRow(gear, state, rows)
+    local row = rows[state.cursor]
+    if state.page == "guide" then
+      if row then state.reading, state.screen = state.cursor, 1 end
+      return
+    end
+    local lm = row and row.map and Card.landmarks(gear, gear.game and gear.game.data)
+    local index = lm and lm.where[row.map]
+    if index and lm.regionOf(index) == gear:region() and gear:switchCard("map") then
+      gear.mapCursor = index
+      Card.opened = row.map
+    end
+  end
+
   local function update(gear, input)
     local state = Card.state(gear)
     local ctx = deps.context()
     local rows = rowsOf(state, ctx)
     Card.move(state, #rows, 0)
+    if state.page == "guide" and state.reading then
+      local row = rows[state.reading]
+      if not row then state.reading = nil return end
+      if not input:wasPressed("a") then state.upStep = Card.steps or Card.tick end
+      Card.readInput(state, input, #screensOf(row))
+      return
+    end
     local what = Card.input(state, input, #rows, ctx.weekday)
     -- A opens only once the card has just seen A up: the press that opened
     -- the card (Crystal's strip, the dock) is still down for that frame's
@@ -248,13 +300,7 @@ function Card.install(Patch, engine, kit, deps)
     if not input:wasPressed("a") then state.upStep = step end
     state.seenStep = step
     if what == "open" and armed then
-      local row = rows[state.cursor]
-      local lm = row and row.map and Card.landmarks(gear, gear.game and gear.game.data)
-      local index = lm and lm.where[row.map]
-      if index and lm.regionOf(index) == gear:region() and gear:switchCard("map") then
-        gear.mapCursor = index
-        Card.opened = row.map
-      end
+      openRow(gear, state, rows)
     elseif what == "filter" then
       if deps.setFilter then deps.setFilter(todo() and "all" or "todo") end
       Card.move(state, #rowsOf(state, ctx), -1000)
@@ -273,7 +319,17 @@ function Card.install(Patch, engine, kit, deps)
     local rows = rowsOf(state, c)
     Card.move(state, #rows, 0)
     local v = { page = state.page, rows = rows, cursor = state.cursor, top = state.top, todo = todo() }
-    if state.page == "week" then
+    if state.page == "guide" then
+      local row = state.reading and rows[state.reading]
+      if row then
+        local screens = screensOf(row)
+        local at = math.min(state.screen or 1, #screens)
+        v.read = { lines = screens[at], more = at < #screens, before = at > 1 }
+        v.head = { left = row.title, right = #screens > 1 and ("%d/%d"):format(at, #screens) or nil }
+      else
+        v.head = { left = "Guide", right = #rows == 1 and "1 entry" or (#rows .. " entries") }
+      end
+    elseif state.page == "week" then
       local dots = {}
       for wd = 0, 6 do dots[wd] = #(deps.week(wd) or {}) end
       v.week = { today = c.weekday, chosen = state.day, dots = dots }
@@ -376,6 +432,8 @@ function Card.install(Patch, engine, kit, deps)
   -- With Gleaming Pokegear: an app of the dock.
   if deps.pokegear and deps.pokegear.addApp then
     deps.pokegear.addApp({ id = Card.ID, name = Card.NAME, colour = Icons.APP.colour, rows = Icons.APP.rows,
+      -- An open GUIDE entry takes B (it closes the entry, not the app).
+      ownsBack = function(gear) return Card.state(gear).reading ~= nil end,
       update = function(gear, input)
         local ok, err = pcall(update, gear, input)
         if not ok then fail(err) end

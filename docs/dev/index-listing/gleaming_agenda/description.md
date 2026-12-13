@@ -4,6 +4,8 @@ Gleaming Crystal's AGENDA for the original Pokemon Crystal: what is on today and
 - Today: what is on today, ticked once done; the swarms; the rooftop sale; the week's Lucky Number; Buena's password once heard.
 - You: the trainers who want a rematch, the gifts the phone's trainers keep for you, Kurt's Ball, the Day-Care's Egg.
 - Other mods add their own rows through a small registry (documented in the mod's README).
-- Needs Gleaming UI. In progress: the AGENDA card is not drawn yet.
+- The AGENDA card in the Pokegear: Today, You, Week and the GUIDE, the day's marks on the map.
+- With Gleaming Rivals, Kris calls you once when something new opens.
+- Needs Gleaming UI. In progress: the news station comes next.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
