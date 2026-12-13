@@ -60,6 +60,8 @@ Room.PC = { x = 2, y = 1 }
 Room.RADIO = { x = 3, y = 1 }
 Room.TABLE = { { x = 4, y = 4 }, { x = 5, y = 4 }, { x = 4, y = 5 }, { x = 5, y = 5 } }
 Room.STAIRS = { x = 11, y = 0 }
+-- The stairs' warp: the third, after the two cells of the rug.
+Room.STAIRS_WARP = 3
 -- The bedroom's own scripts: its PC (PlayersHousePC) and its radio.
 Room.PC_FROM = { x = 2, y = 1 }
 Room.RADIO_FROM = { x = 3, y = 1 }
@@ -197,17 +199,18 @@ local function look(def, maps)
   end
 end
 
-local function events(def, tiles)
+local function events(def, tiles, open)
   def.bgEvents = {}
   for _, c in ipairs(Room.BED) do table.insert(def.bgEvents, bg(BG_READ, c, Room.SCRIPT_BED)) end
   for _, c in ipairs(Room.TABLE) do table.insert(def.bgEvents, bg(BG_READ, c, Room.SCRIPT_TABLE)) end
-  table.insert(def.bgEvents, bg(BG_UP, Room.STAIRS, Room.SCRIPT_STAIRS))
+  if not open then table.insert(def.bgEvents, bg(BG_UP, Room.STAIRS, Room.SCRIPT_STAIRS)) end
   local pc, radio = scriptAt(tiles, Room.PC_FROM), scriptAt(tiles, Room.RADIO_FROM)
   if pc then table.insert(def.bgEvents, bg(BG_UP, Room.PC, pc)) end
   if radio then table.insert(def.bgEvents, bg(BG_READ, Room.RADIO, radio)) end
 end
 
--- o = { townWarp = the town door's warp index, special = function(name) }
+-- o = { townWarp = the town door's warp index, special = function(name),
+--       basement = the basement's map id, or nil: the stairs shut }
 function Room.apply(data, o)
   o = o or {}
   local maps = data and data.gen2Maps
@@ -217,8 +220,11 @@ function Room.apply(data, o)
   local ts = data.gen2Tilesets and data.gen2Tilesets[def.tileset]
   if not (ts and ts.blocks and ts.collision) then return false end
   local rug, shut = Room.madeBlocks(ts)
+  -- With the basement (pull request 8) the stairs are Crystal's own block
+  -- and lead down.
+  local open = o.basement ~= nil
   for i, b in ipairs(Room.BLOCKS) do
-    def.blocks[i] = (b == Room.RUG and rug) or (b == Room.SHUT and shut) or b
+    def.blocks[i] = (b == Room.RUG and rug) or (b == Room.SHUT and (open and B.STAIRS or shut)) or b
   end
   -- The way out, to the town's door (its warp is the lot's, Town.lua).
   def.warps = {}
@@ -226,7 +232,11 @@ function Room.apply(data, o)
     def.warps[#def.warps + 1] = { x = c.x, y = c.y, destMap = Room.TOWN, destWarp = o.townWarp or 1,
       gleamingHouse = Room.TAG }
   end
-  events(def, maps[Room.TILES_FROM])
+  if open then
+    def.warps[#def.warps + 1] = { x = Room.STAIRS.x, y = Room.STAIRS.y, destMap = o.basement, destWarp = 1,
+      gleamingHouse = Room.TAG }
+  end
+  events(def, maps[Room.TILES_FROM], open)
   data.gen2Text = data.gen2Text or {}
   data.gen2Scripts = data.gen2Scripts or {}
   for name, body in pairs(Room.TEXT) do data.gen2Text[key(name)] = body end

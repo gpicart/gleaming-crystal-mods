@@ -54,7 +54,7 @@ Agent.SOURCE = {
 
 -- What Nora calls each upgrade when she asks.
 Agent.WHAT_SOURCE = {
-  record = "A record player / for your room",
+  record = "A record player / in the basement",
   dummy = "A practice dummy / in the basement",
   daycare = "A Day-Care in a / second basement",
   tms = "A TM counter in / the basement",
@@ -84,7 +84,7 @@ Agent.ADVISOR_SOURCE = {
 -- What each row's upgrade does.  The TRAINER's rows follow the mods
 -- installed (Agent.trainerAbout).
 Agent.ABOUT_SOURCE = {
-  record = "A record player / for your room. // Pick the music / that plays in / your house.",
+  record = "A record player / in the basement. // Pick the music / that plays in / your house.",
   dummy = "A practice dummy / in the basement. // "
     .. "Pick any Pokémon / you've seen and / hit it. It shows / the damage, and / it never fights / back.",
   daycare = "Your own Day-Care / in a second / basement, apart / from ROUTE 34's.",
