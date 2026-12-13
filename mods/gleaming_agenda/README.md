@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's AGENDA for the original Pokemon Crystal: what is on today and this week, in one place. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_agenda, 7 pull requests). **In progress**: the registry, Crystal's own weekly life and the AGENDA card with its Today, You and Week pages, the map's marks and the neighbour are in; the neighbour's calls, the GUIDE and the news come next.
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_agenda, 7 pull requests). **In progress**: the registry, Crystal's own weekly life and the AGENDA card with its Today, You and Week pages and the map's marks are in; the neighbour and their calls, the GUIDE and the news come next.
 
 ## What it changes
 
@@ -14,7 +14,6 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_a
 - **TO DO**: SELECT on Today or You hides what is done; the head says `To do only` (or what is left) in green. SELECT again shows all. Kept in the mod's save.
 - **The map's marks**: the Pokegear's map shows what is on today, each thing of Today with a place and not done yet as a small drawing on a white plate beside its place (above and to the right, or the next free spot when that covers another town or mark; two at a place at most). Other mods add theirs through the registry's `mark` kind.
 - **A on a row** with a place opens the map with the cursor there, when the place is in the region you are in.
-- **The neighbour.** In New Bark Town, in the house next to yours, lives the protagonist you did not choose: Kris when you play the boy, Chris when you play the girl, with Crystal's own walking sprite, by the stools. Talking to them the first time, they introduce themselves and offer their number (yes or no; a full phone gets a "come back"). The number cannot be deleted, like Mom's and Elm's. After that, talking to them or calling them gives a line that follows your badges: Goldenrod at two, Ecruteak at four, the Lake of Rage at six, the League at eight, the Champion, and all sixteen.
 - Up and down move the cursor (the list scrolls, with arrows when there is more); right turns the page (Today, You, Week), left turns back and, from Today, goes to the radio; on Week left and right pick the day, and left from Monday goes back to You. Right from the radio comes to the AGENDA. B goes back home (Gleaming Pokegear) or to the icon strip (Crystal's).
 
 
@@ -84,7 +83,6 @@ From gen1recomp's mod manager, or download `gleaming_agenda-<version>.zip` and `
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - It wraps the engine's Pokegear (`src/ui/gen2/Pokegear.lua`: `visibleCards`, `update`, `drawClock`, `drawStrip`, and `drawPlayerIcon` on the map card to draw the marks under the player's icon; permission `engine_internals`; it counts the logic steps through the public `input.step` hook) and changes nothing else in the game; it keeps the maps you enter in its own save data.
-- The neighbour is one more object in `PLAYERS_NEIGHBORS_HOUSE` (its script and texts added to the game's own tables), a phone contact of the engine's `phone_contacts` registry (index 38, kept for save stability), and a wrap of `Phone.canDelete` (`src/core/gen2/Phone.lua`) that keeps their number out of Delete. A mod that also puts something on that map, or a contact at index 38, can collide.
 - With Gleaming Pokegear, it is that mod's app (Gleaming Pokegear's `exports.addApp`); without it, or with POKEGEAR CRYSTAL, its own card. A drawing error leaves the AGENDA out for the rest of the session and logs it.
 
 ## License
