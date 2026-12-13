@@ -100,6 +100,8 @@ Yard.PLOT_COMMAND = "gleaming_house:plot"
 Yard.PEN_COMMAND = "gleaming_house:pen"
 Yard.SIGN_COMMAND = "gleaming_house:pen_sign"
 Yard.HONEY_COMMAND = "gleaming_house:honey"
+Yard.LOT_COMMAND = "gleaming_house:lot"
+function Yard.lotScript(i) return key("lot" .. i) end
 function Yard.visitorScript(cell) return key("visitor" .. cell) end
 Yard.GARDENER_COMMAND = "gleaming_house:gardener"
 
@@ -132,6 +134,7 @@ function Yard.scripts(pen)
       { op = "modcommand", verb = Yard.PLOT_COMMAND, args = { i } }, { op = "closetext" }, { op = "end" } }
   end
   for n = 1, 3 do s[Yard.visitorScript(n)] = command(Yard.PEN_COMMAND, { n }, true) end
+  for n = 1, 4 do s[Yard.lotScript(n)] = command(Yard.LOT_COMMAND, { n }, true) end
   return s
 end
 
@@ -270,18 +273,20 @@ end
 
 -- The pen's visitors: { { cell = { x, y }, n = Pen cell number, sprite =
 -- the species' icon sprite def (World:breedmonSpriteDef) } }.
-local function visitors(def, list)
+-- The lot's Pokemon (pull request 7) the same way, `n` their lot cell.
+local function visitors(def, list, lot)
   for _, v in ipairs(list or {}) do
-    local obj = person(#def.objects + 1, v.sprite, v.cell, Yard.visitorScript(v.n))
+    local obj = person(#def.objects + 1, v.sprite, v.cell, lot and Yard.lotScript(v.n) or Yard.visitorScript(v.n))
     obj.movement = Yard.MOVE_POKEMON
-    obj.penCell = v.n
+    if lot then obj.lotCell = v.n else obj.penCell = v.n end
     def.objects[#def.objects + 1] = obj
   end
 end
 
 -- o = { roomWarp = the room's back door's warp index, roomGroup,
 --       roomMap, looks = Garden.looks, gardener = true when hired,
---       visitors = the pen's (see above), pen = true: the sign and the
+--       visitors = the pen's (see above), lot = the lot's (the same
+--       shape, `n` the lot's cell), pen = true: the sign and the
 --       tree run the pen's commands }
 function Yard.apply(data, o)
   o = o or {}
@@ -317,6 +322,7 @@ function Yard.apply(data, o)
     def.objects[1] = person(1, "SPRITE_GRAMPS", Yard.GARDENER, Yard.SCRIPT_GARDENER)
   end
   visitors(def, o.visitors)
+  visitors(def, o.lot, true)
   data.gen2Text = data.gen2Text or {}
   data.gen2Scripts = data.gen2Scripts or {}
   for name, body in pairs(Yard.TEXT) do data.gen2Text[key(name)] = body end

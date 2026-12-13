@@ -237,3 +237,15 @@ Pull request 6 (the pen and the honey tree):
 - **The visitors' level** follows the badges (5 with none, about 3 more
   each, 57 to 59 with 16).
 
+Pull request 7 (the lot):
+
+- **The lot's four keep their cells** for the day: the cells the day gave
+  are saved, and one withdrawn is replaced by the next of the ranking
+  without moving the others (Gleaming's ranking alone moved them up).
+- **They stand still**, bouncing like the pen's visitors: Crystal's icon
+  sprites have no walking frames.
+- **The finds are Crystal's**: its seven common Berries, TinyMushroom,
+  Stardust and Silver Leaf (no Sweet Honey in Crystal).
+- **Happiness**: one point a day each (Crystal has no smaller step event
+  to reuse).
+
