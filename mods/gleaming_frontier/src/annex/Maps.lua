@@ -21,7 +21,8 @@ local Maps = {}
 
 Maps.LOBBY = "GLEAMING_FRONTIER_ANNEX"
 Maps.HALL_ROOM = "GLEAMING_FRONTIER_HALL_ROOM"
-Maps.GROUP, Maps.LOBBY_MAP, Maps.HALL_MAP = 1, 106, 107
+Maps.ARCADE_ROOM = "GLEAMING_FRONTIER_ARCADE_ROOM"
+Maps.GROUP, Maps.LOBBY_MAP, Maps.HALL_MAP, Maps.ARCADE_MAP = 1, 106, 107, 108
 Maps.LOBBY_TEMPLATE, Maps.ROOM_TEMPLATE = "BATTLE_TOWER_1F", "BATTLE_TOWER_BATTLE_ROOM"
 Maps.ISLE = "GLEAMING_TRIAL_ISLE"
 
@@ -36,7 +37,7 @@ function Maps.key(name) return Maps.KEY .. ":" .. name end
 -- in by the top (`door`) and walks down to `opponent`.
 Maps.AT = {
   hallDesk = { x = 7, y = 6 }, arcadeDesk = { x = 12, y = 6 }, records = { x = 6, y = 6 },
-  hallFront = { x = 7, y = 7 },
+  hallFront = { x = 7, y = 7 }, arcadeFront = { x = 12, y = 7 },
   roomEnter = { x = 4, y = 7 }, player = { x = 4, y = 4 },
   door = { x = 4, y = 0 }, opponent = { x = 4, y = 3 },
 }
@@ -66,7 +67,8 @@ end
 -- The maps as registered: the templates' sizes, a plain floor; apply()
 -- puts the templates' own blocks in.
 function Maps.records()
-  return { blank(Maps.LOBBY, Maps.LOBBY_MAP, 8, 5), blank(Maps.HALL_ROOM, Maps.HALL_MAP, 4, 4) }
+  return { blank(Maps.LOBBY, Maps.LOBBY_MAP, 8, 5), blank(Maps.HALL_ROOM, Maps.HALL_MAP, 4, 4),
+    blank(Maps.ARCADE_ROOM, Maps.ARCADE_MAP, 4, 4) }
 end
 
 local function copy(v)
@@ -210,11 +212,13 @@ function Maps.apply(data, texts, scripts)
   local landmark = isle and isle.landmark
   if isleWarp then Maps.fillLobby(maps, isleWarp) end
   Maps.fillRoom(maps, Maps.HALL_ROOM)
-  for _, id in ipairs({ Maps.LOBBY, Maps.HALL_ROOM }) do
+  Maps.fillRoom(maps, Maps.ARCADE_ROOM)
+  for _, id in ipairs({ Maps.LOBBY, Maps.HALL_ROOM, Maps.ARCADE_ROOM }) do
     if landmark and type(maps[id]) == "table" then maps[id].landmark = landmark end
   end
   people(maps[Maps.LOBBY])
   opponent(maps[Maps.HALL_ROOM])
+  opponent(maps[Maps.ARCADE_ROOM])
   return true
 end
 
