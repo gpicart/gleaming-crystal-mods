@@ -43,6 +43,19 @@ return function(game)
     end
     return cond()
   end
+  -- The driver wins a battle: the foe kept at 1 HP and the player's at full
+  -- every tap (a foe's ability or a critical hit cannot turn it).
+  local function winBattle(cond, n)
+    return tapUntil(function()
+      local st = top()
+      local b = st and st.battle
+      if b then
+        for _, m in ipairs(b.enemyParty or {}) do if m.hp and m.hp > 1 then m.hp = 1 end end
+        for _, m in ipairs(b.party or {}) do if m.maxHp then m.hp = m.maxHp end end
+      end
+      return cond()
+    end, n)
+  end
 
   U.wait(60)
   local ex = game.mods.exports.gleaming_frontier
@@ -54,8 +67,10 @@ return function(game)
   ok(world:mapIdByGroupMap(Maps.GROUP, Maps.LOBBY_MAP) == Maps.LOBBY, "the lobby is found by its group and number")
 
   local Mon = require("src.battle.gen2.Mon")
+  -- Thunderbolt first (A picks it): no FIRE type is immune (Psychic misses
+  -- Houndoom).
   local lead = Mon.new(data, "MEWTWO", 70, { moves = {
-    { id = "PSYCHIC_M", pp = 10, maxPp = 10 }, { id = "THUNDERBOLT", pp = 15, maxPp = 15 },
+    { id = "THUNDERBOLT", pp = 15, maxPp = 15 }, { id = "PSYCHIC_M", pp = 10, maxPp = 10 },
     { id = "ICE_BEAM", pp = 10, maxPp = 10 }, { id = "FLAMETHROWER", pp = 15, maxPp = 15 } } })
   Mon.stampOT(game.save, lead)
   local second = Mon.new(data, "PIDGEY", 5, {})
@@ -127,8 +142,7 @@ return function(game)
   local mine = battled and top().battle and top().battle.party and top().battle.party[1]
   ok(mine and mine.level == 50, "the player's Pokemon battles at level 50 (%s)", tostring(mine and mine.level))
   -- The driver wins it: the foe at 1 HP.
-  if foe then foe.hp = 1 end
-  tapUntil(function() return topId() == "GleamingFrontierHallTypes" end, 1500)
+  winBattle(function() return topId() == "GleamingFrontierHallTypes" end, 1500)
   s = Annex.state()
   ok(s.ranks.FIRE == 2, "the win raised FIRE to rank 2 (%s)", tostring(s.ranks.FIRE))
   ok(s.active and s.active.battle == 1, "one battle won")
@@ -154,9 +168,7 @@ return function(game)
   Annex.state().active.battle = 9
   U.tap(game, "a")
   ok(tapUntil(function() return topId() == "Gen2BattleState" end, 300), "the tenth battle")
-  local b = top().battle
-  if b and b.enemyParty and b.enemyParty[1] then b.enemyParty[1].hp = 1 end
-  tapUntil(function() return idle(world) and world.map.id == Maps.LOBBY end, 2500)
+  winBattle(function() return idle(world) and world.map.id == Maps.LOBBY end, 2500)
   s = Annex.state()
   ok(world.map.id == Maps.LOBBY and s.active == nil, "ten wins: back in the lobby, the challenge over")
   ok(s.streak == 2 and s.record == 2, "streak %d, record %d", s.streak, s.record)

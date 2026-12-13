@@ -1,3 +1,4 @@
+-- luacheck: no max line length
 -- The Battle Hall's and the Battle Arcade's sets (docs/dev/frontier-plan.md,
 -- decision 8): every fully evolved Pokemon of Crystal and the ones that do
 -- not evolve, but the legendaries, Ditto, Unown, Smeargle and Wobbuffet.
@@ -83,8 +84,8 @@ Sets.LIST = {
   set("MUK", "LEFTOVERS", ev(HP, AT, SD), { "SLUDGE_BOMB", "FIRE_BLAST", "CURSE", "REST" }, "STICKY_HOLD"),
   set("CLOYSTER", "NEVERMELTICE", ev(SA, HP, DF), { "ICE_BEAM", "SURF", "SPIKES", "RAPID_SPIN" }, "SKILL_LINK"),
   set("CLOYSTER", "LEFTOVERS", ev(HP, DF, SA), { "BLIZZARD", "SURF", "BARRIER", "REST" }, "SKILL_LINK"),
-  set("GENGAR", "SPELL_TAG", ev(SA, SP, HP), { "THUNDERBOLT", "ICE_PUNCH", "HYPNOSIS", "DREAM_EATER" }, "LEVITATE"),
-  set("GENGAR", "LEFTOVERS", ev(SA, SP, HP), { "SHADOW_BALL", "THUNDERBOLT", "FIRE_PUNCH", "CONFUSE_RAY" }, "LEVITATE"),
+  set("GENGAR", "SPELL_TAG", ev(SA, SP, HP), { "THUNDERBOLT", "ICE_PUNCH", "HYPNOSIS", "DREAM_EATER" }, "CURSED_BODY"),
+  set("GENGAR", "LEFTOVERS", ev(SA, SP, HP), { "SHADOW_BALL", "THUNDERBOLT", "FIRE_PUNCH", "CONFUSE_RAY" }, "CURSED_BODY"),
   set("HYPNO", "LEFTOVERS", ev(HP, SA, SD), { "PSYCHIC_M", "HYPNOSIS", "DREAM_EATER", "FIRE_PUNCH" }, "INSOMNIA"),
   set("KINGLER", "MYSTIC_WATER", ev(AT, SP, HP), { "CRABHAMMER", "STOMP", "AMNESIA", "ICE_BEAM" }, "HYPER_CUTTER"),
   set("ELECTRODE", "MAGNET", ev(SA, SP, HP), { "THUNDERBOLT", "LIGHT_SCREEN", "EXPLOSION", "MIRROR_COAT" }, "STATIC"),
@@ -142,7 +143,7 @@ Sets.LIST = {
   set("SUDOWOODO", "HARD_STONE", ev(AT, HP, DF), { "ROCK_SLIDE", "EARTHQUAKE", "SELFDESTRUCT", "CURSE" }, "ROCK_HEAD"),
   set("POLITOED", "LEFTOVERS", ev(HP, SA, SD), { "SURF", "ICE_BEAM", "HYPNOSIS", "PERISH_SONG" }, "DRIZZLE"),
   set("JUMPLUFF", "LEFTOVERS", ev(SP, HP, SD), { "SLEEP_POWDER", "LEECH_SEED", "GIGA_DRAIN", "COTTON_SPORE" }, "CHLOROPHYLL"),
-  set("AIPOM", "PINK_BOW", ev(AT, SP, HP), { "SLAM", "SHADOW_BALL", "IRON_TAIL", "AGILITY" }, "TECHNICIAN"),
+  set("AIPOM", "PINK_BOW", ev(AT, SP, HP), { "SLAM", "SHADOW_BALL", "IRON_TAIL", "AGILITY" }, "SKILL_LINK"),
   set("SUNFLORA", "MIRACLE_SEED", ev(SA, HP, SD), { "SOLARBEAM", "SUNNY_DAY", "SYNTHESIS", "SLUDGE_BOMB" }, "CHLOROPHYLL"),
   set("YANMA", "SILVERPOWDER", ev(SA, SP, HP), { "WING_ATTACK", "GIGA_DRAIN", "SCREECH", "REVERSAL" }, "SPEED_BOOST"),
   set("QUAGSIRE", "LEFTOVERS", ev(HP, AT, DF), { "EARTHQUAKE", "SURF", "CURSE", "REST" }, "WATER_ABSORB"),

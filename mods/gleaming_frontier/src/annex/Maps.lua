@@ -45,7 +45,7 @@ Maps.OPPONENT = 2
 Maps.RECEPTIONIST = "SPRITE_RECEPTIONIST"
 
 -- Crystal's object movements and the steps of `applymovement`.
-local STANDING_DOWN, STANDING_UP = 6, 7
+local STANDING_DOWN = 6
 Maps.STEP = 0x0c
 Maps.STEP_DOWN, Maps.STEP_UP = 0, 1
 Maps.STEP_END = 0x47
@@ -150,10 +150,15 @@ local function mine(def, what)
   return false
 end
 
--- `texts` and `scripts` are the scenes' (src/annex/Scenes.lua).
-function Maps.apply(data, texts, scripts)
-  local maps = data and data.gen2Maps
-  if type(maps) ~= "table" then return false end
+local function walk(dir, n)
+  local out = {}
+  for i = 1, n do out[i] = Maps.STEP + dir end
+  out[#out + 1] = Maps.STEP_END
+  return out
+end
+
+-- The scripts, the texts and the steps the room's people walk.
+local function install(data, texts, scripts)
   data.gen2Text = data.gen2Text or {}
   data.gen2Scripts = data.gen2Scripts or {}
   for name, body in pairs(texts or {}) do data.gen2Text[Maps.key(name)] = body end
@@ -161,19 +166,45 @@ function Maps.apply(data, texts, scripts)
   data.gen2Scripts[Maps.key("hide")] = {
     { op = "disappear", object = Maps.OPPONENT }, { op = "endcallback" },
   }
-  -- The steps the room's people walk.
   data.gen2Scripts.movements = data.gen2Scripts.movements or {}
-  local mv = data.gen2Scripts.movements
-  local function walk(dir, n)
-    local out = {}
-    for i = 1, n do out[i] = Maps.STEP + dir end
-    out[#out + 1] = Maps.STEP_END
-    return out
-  end
-  local A = Maps.AT
+  local mv, A = data.gen2Scripts.movements, Maps.AT
   mv[Maps.key("playerIn")] = walk(Maps.STEP_UP, A.roomEnter.y - A.player.y)
   mv[Maps.key("opponentIn")] = walk(Maps.STEP_DOWN, A.opponent.y - A.door.y)
   mv[Maps.key("opponentOut")] = walk(Maps.STEP_UP, A.opponent.y - A.door.y)
+end
+
+-- The lobby's two desks and the records' board, once.
+local function people(lobby)
+  if not (type(lobby) == "table" and lobby.filled) then return end
+  local A = Maps.AT
+  lobby.objects = lobby.objects or {}
+  for _, what in ipairs({ "hallDesk", "arcadeDesk" }) do
+    if not mine(lobby, what) then
+      table.insert(lobby.objects, person(#lobby.objects + 1, Maps.RECEPTIONIST, STANDING_DOWN, A[what],
+        Maps.key(what), { annex = what }))
+    end
+  end
+  for _, b in ipairs(lobby.bgEvents or {}) do
+    if b.x == A.records.x and b.y == A.records.y then return end
+  end
+  lobby.bgEvents = lobby.bgEvents or {}
+  table.insert(lobby.bgEvents, { kind = 1, x = A.records.x, y = A.records.y, scriptKey = Maps.key("records") })
+end
+
+-- The room's opponent, first of its people (object 2 to the scripts).
+local function opponent(room)
+  if type(room) == "table" and room.filled and not mine(room, "opponent") then
+    room.objects = room.objects or {}
+    table.insert(room.objects, 1, person(1, "SPRITE_YOUNGSTER", STANDING_DOWN, Maps.AT.door, nil,
+      { annex = "opponent" }))
+  end
+end
+
+-- `texts` and `scripts` are the scenes' (src/annex/Scenes.lua).
+function Maps.apply(data, texts, scripts)
+  local maps = data and data.gen2Maps
+  if type(maps) ~= "table" then return false end
+  install(data, texts, scripts)
   local isle = maps[Maps.ISLE]
   local isleWarp = type(isle) == "table" and Maps.islandDoor(isle, Isle.ANNEX_DOOR)
   local landmark = isle and isle.landmark
@@ -182,31 +213,8 @@ function Maps.apply(data, texts, scripts)
   for _, id in ipairs({ Maps.LOBBY, Maps.HALL_ROOM }) do
     if landmark and type(maps[id]) == "table" then maps[id].landmark = landmark end
   end
-  local lobby = maps[Maps.LOBBY]
-  if type(lobby) == "table" and lobby.filled then
-    lobby.objects = lobby.objects or {}
-    if not mine(lobby, "hallDesk") then
-      table.insert(lobby.objects, person(#lobby.objects + 1, Maps.RECEPTIONIST, STANDING_DOWN, A.hallDesk,
-        Maps.key("hallDesk"), { annex = "hallDesk" }))
-    end
-    if not mine(lobby, "arcadeDesk") then
-      table.insert(lobby.objects, person(#lobby.objects + 1, Maps.RECEPTIONIST, STANDING_DOWN, A.arcadeDesk,
-        Maps.key("arcadeDesk"), { annex = "arcadeDesk" }))
-    end
-    local has = false
-    for _, b in ipairs(lobby.bgEvents or {}) do
-      if b.x == A.records.x and b.y == A.records.y then has = true end
-    end
-    if not has then
-      lobby.bgEvents = lobby.bgEvents or {}
-      table.insert(lobby.bgEvents, { kind = 1, x = A.records.x, y = A.records.y, scriptKey = Maps.key("records") })
-    end
-  end
-  local room = maps[Maps.HALL_ROOM]
-  if type(room) == "table" and room.filled and not mine(room, "opponent") then
-    room.objects = room.objects or {}
-    table.insert(room.objects, 1, person(1, "SPRITE_YOUNGSTER", STANDING_DOWN, A.door, nil, { annex = "opponent" }))
-  end
+  people(maps[Maps.LOBBY])
+  opponent(maps[Maps.HALL_ROOM])
   return true
 end
 

@@ -20,7 +20,9 @@ Scenes.KEY = "hall"
 -- At most 18 glyphs a line.
 Scenes.TEXT = {
   hallHello = "Welcome to the\nBATTLE HALL!",
-  hallRules = "Enter one POKéMON.\nIt battles at\vLv.50 and comes\nback unchanged.\fBefore each of ten\nbattles, pick a\vtype to face.\fEach win raises\nthat type's rank,\vand the foes get\ntougher.",
+  hallRules = "Enter one POKéMON.\nIt battles at\vLv.50 and comes\nback unchanged."
+    .. "\fBefore each of ten\nbattles, pick a\vtype to face."
+    .. "\fEach win raises\nthat type's rank,\vand the foes get\ntougher.",
   hallAsk = "Would you like to\ntry the challenge?",
   hallChoose = "Which POKéMON will\nyou enter?",
   hallEgg = "An EGG can't\nbattle!",

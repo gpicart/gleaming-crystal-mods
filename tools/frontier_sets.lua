@@ -34,7 +34,6 @@ return function(game)
   end
   local Annex = frontier.Annex
   local abilities = exports.gleaming_abilities
-  local moveset = exports.gleaming_moveset
   local movesetOn = Annex.movesetOn and Annex.movesetOn() or false
   say("abilities %s, moveset lists %s", abilities and "installed" or "not installed", movesetOn and "on" or "off")
 
