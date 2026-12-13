@@ -9,7 +9,7 @@
 --   * it never acts: each turn ends with "The dummy stands still." and its
 --     HP filled again.  A hit that would knock it out leaves it on 1 HP; the
 --     line after each hit gives the damage the hit would have done and its
---     share of the target's HP ("123 damage, 45%");
+--     share of the target's HP ("123 damage, 45/100 of its HP");
 --   * RUN always works; a ball is refused and kept ("It's only a dummy!");
 --   * the battle can be lost (BATTLETYPE_CANLOSE: no white-out);
 --   * nothing the game counts changes: the save is copied before the battle
@@ -34,7 +34,8 @@ Dummy.TEXT = {
   pick = "Which POKéMON\nshall it be?",
   none = "You haven't seen\nany POKéMON yet.",
   still = "The dummy stands\nstill.",
-  hit = "%d damage, %d%%",
+  -- Crystal's font has no % sign: the share is out of 100.
+  hit = "%d damage,\n%d/100 of its HP",
   ball = "It's only a\ndummy!",
   done = "The dummy is as\ngood as new.",
   noParty = "None of your\nPOKéMON can fight!",
