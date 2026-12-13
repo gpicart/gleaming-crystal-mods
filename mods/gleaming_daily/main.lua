@@ -34,6 +34,7 @@ return function(mod)
   local Weather = require(src .. "Weather")
   local Spots = require(src .. "Spots")
   local Alpha = require(src .. "Alpha")
+  local Wanderer = require(src .. "Wanderer")
 
   mod.options:define(Rows.schema())
 
@@ -311,6 +312,14 @@ return function(mod)
     }
   end
 
+  -- The daily objects: fn(data, mapId) -> an object for that map, or nil.
+  local objectProviders = {
+    function(data, mapId)
+      local a = alpha()
+      return a and a.map == mapId and alphaObject(data, a) or nil
+    end,
+  }
+
   -- Takes every daily object out of its map, then puts today's in on `mapId`
   -- (last in the list, so no other object's index moves).
   local function placeObjects(mapId)
@@ -325,10 +334,10 @@ return function(mod)
         end
       end
     end
-    local a = alpha()
     local def = maps[mapId]
-    if a and a.map == mapId and type(def) == "table" then
-      local o = alphaObject(data, a)
+    if type(def) ~= "table" then return end
+    for _, provider in ipairs(objectProviders) do
+      local o = provider(data, mapId)
       if o then
         local n = 0
         def.objects = def.objects or {}
@@ -359,10 +368,14 @@ return function(mod)
   mod.events:on("game.ready", function()
     local world = game and game.world
     local map = world and world.map
-    local a = map and alpha()
-    if a and a.map == map.id and world.rebuildPeople then
-      pcall(placeObjects, map.id)
-      pcall(world.rebuildPeople, world)
+    if not (map and world.rebuildPeople and game.data) then return end
+    for _, provider in ipairs(objectProviders) do
+      local ok, o = pcall(provider, game.data, map.id)
+      if ok and o then
+        pcall(placeObjects, map.id)
+        pcall(world.rebuildPeople, world)
+        return
+      end
     end
   end)
 
@@ -402,6 +415,219 @@ return function(mod)
       return mon
     end)
   end
+
+  -- ------------------------------------------------------------ WANDERER
+
+  local WANDERER_SCRIPT = "gleaming_daily:wanderer"
+  local WANDERER_START = "gleaming_daily:wanderer_start"
+  local WANDERER_TEXT = {
+    greet = "gleaming_daily:wanderer_greet", win = "gleaming_daily:wanderer_win",
+    loss = "gleaming_daily:wanderer_loss", after = "gleaming_daily:wanderer_after",
+  }
+
+  -- The badges: how many, and the beaten leaders' aces (Crystal's own
+  -- teams: the class's first trainer's strongest Pokemon).
+  local function aceOf(data, classId)
+    local class = data and data.trainers and data.trainers.classes and data.trainers.classes[classId]
+    local first = class and class.trainers and class.trainers[1]
+    local top
+    for _, row in ipairs(first and first.party or {}) do
+      local level = tonumber(row.level)
+      if level and (not top or level > top) then top = level end
+    end
+    return top
+  end
+  local function hasBadge(set, name, position)
+    return type(set) == "table" and (set[name] == true or set[name .. "BADGE"] == true or set[position] == true)
+  end
+  local function badgesAndAces()
+    local save, data = game and game.save, game and game.data
+    local player = save and save.player or {}
+    local n, aces = 0, {}
+    for _, row in ipairs(Wanderer.JOHTO) do
+      if hasBadge(player.badges, row[2], row[3]) then
+        n = n + 1
+        aces[#aces + 1] = aceOf(data, row[1])
+      end
+    end
+    for _, row in ipairs(Wanderer.KANTO) do
+      if hasBadge(player.kantoBadges, row[2], row[3]) then
+        n = n + 1
+        aces[#aces + 1] = aceOf(data, row[1])
+      end
+    end
+    if hofEntered() then aces[#aces + 1] = aceOf(data, "CHAMPION") end
+    return n, aces
+  end
+
+  -- The day's wanderer, or nil: row OFF, under two badges, no route
+  -- walked.  Kept for the day once chosen (the routes walked later do not
+  -- move it).
+  local function wanderer()
+    if not on("wanderer") or not (game and game.save and game.world and mod.save) then return nil end
+    local badges = badgesAndAces()
+    if Wanderer.tier(badges) == 0 then return nil end
+    local day = today()
+    local kept = mod.save:get("wanderer")
+    if type(kept) == "table" and kept.day == day and kept.trainerId == trainerId() then
+      local w = Wanderer.fromSave(kept)
+      if w then return w end
+    end
+    local p = outbreakPools()
+    if not p then return nil end
+    local routes = {}
+    for _, m in ipairs(p.johto) do routes[#routes + 1] = m end
+    if hofEntered() then
+      for _, m in ipairs(p.kanto) do routes[#routes + 1] = m end
+    end
+    local a = alphaToday()
+    local world, data = game.world, game.data
+    local w = Wanderer.pick({
+      routes = routes, visited = visited, avoid = a and a.map,
+      cells = function(map) return Spots.tilesOf(world, map, false) end,
+      day = day, trainerId = trainerId(), items = data.items,
+    })
+    if w then mod.save:set("wanderer", Wanderer.toSave(w, trainerId())) end
+    return w
+  end
+  local function wandererWaiting()
+    local w = wanderer()
+    if not w then return nil end
+    local kept = mod.save:get("wanderer")
+    if type(kept) == "table" and kept.done then return nil end
+    return w
+  end
+
+  local function wandererObject(data, w)
+    local row = w.classRow
+    if not (data.gen2Sprites and data.gen2Sprites[row.sprite]) then return nil end
+    data.gen2Text = data.gen2Text or {}
+    data.gen2Text[WANDERER_TEXT.greet] = Wanderer.GREETINGS[w.greeting] or Wanderer.GREETINGS[1]
+    data.gen2Text[WANDERER_TEXT.win] = Wanderer.WIN
+    data.gen2Text[WANDERER_TEXT.loss] = Wanderer.LOSS
+    data.gen2Text[WANDERER_TEXT.after] = Wanderer.AFTER
+    local prize = w.prize and data.items and data.items[w.prize]
+    local rows = {
+      { op = "faceplayer" },
+      { op = "opentext" },
+      { op = "writetext", text = WANDERER_TEXT.greet },
+      { op = "waitbutton" },
+      { op = "closetext" },
+      { op = "winlosstext", winText = WANDERER_TEXT.win, lossText = WANDERER_TEXT.loss },
+      { op = "modcommand", verb = WANDERER_START, args = {} },
+      { op = "startbattle" },
+      { op = "reloadmapafterbattle" },
+    }
+    if prize then
+      rows[#rows + 1] = { op = "opentext" }
+      rows[#rows + 1] = { op = "writetext", text = WANDERER_TEXT.after }
+      rows[#rows + 1] = { op = "promptbutton" }
+      rows[#rows + 1] = { op = "verbosegiveitem", item = prize.index, quantity = 1 }
+      rows[#rows + 1] = { op = "closetext" }
+    end
+    rows[#rows + 1] = { op = "disappear", object = 254 }
+    rows[#rows + 1] = { op = "end" }
+    data.gen2Scripts = data.gen2Scripts or {}
+    data.gen2Scripts[WANDERER_SCRIPT] = rows
+    return {
+      type = 0, sprite = row.sprite, movement = 6, x = w.x, y = w.y,
+      radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0,
+      eventFlag = 0xFFFF, scriptKey = WANDERER_SCRIPT, gleamingDaily = "wanderer",
+    }
+  end
+  objectProviders[#objectProviders + 1] = function(data, mapId)
+    local w = wandererWaiting()
+    return w and w.map == mapId and wandererObject(data, w) or nil
+  end
+
+  -- Gleaming Difficulty's level, read each battle (NORMAL without it).
+  local function difficultyNow()
+    local found = mod.find and mod.find("gleaming_difficulty")
+    local d = found and found.exports
+    if not (d and d.difficulty and d.LEVELS) then return "NORMAL", nil end
+    local value = d.difficulty()
+    for name, v in pairs(d.LEVELS) do
+      if v == value then return name, d end
+    end
+    return "NORMAL", d
+  end
+
+  -- The fight: the trainer record the battle reads, its roster built here.
+  local pendingWanderer
+  mod.commands:register(WANDERER_START, function(ctx)
+    local vm = ctx and ctx.vm
+    local w = wandererWaiting()
+    local data = game and game.data
+    if not (vm and w and data) then return nil end
+    local class = data.trainers and data.trainers.classes and data.trainers.classes[w.classRow.class]
+    if not class then return nil end
+    local badges, aces = badgesAndAces()
+    local level = Wanderer.level(aces)
+    local mode = difficultyNow()
+    local hard = mode == "HARD" or mode == "ULTRA"
+    local team = Wanderer.Teams.team(w.classRow, Wanderer.tier(badges), mode == "ULTRA")
+    local roster = {}
+    for i, row in ipairs(team) do
+      roster[i] = {
+        species = Alpha.grow(data.pokemon, row.species, level), level = level,
+        moves = hard and row.moves or nil, item = hard and row.item or nil,
+      }
+    end
+    -- One fight a day, won or lost.
+    local kept = mod.save:get("wanderer")
+    if type(kept) == "table" then
+      local done = {}
+      for k, v in pairs(kept) do done[k] = v end
+      done.done = true
+      mod.save:set("wanderer", done)
+    end
+    pendingWanderer = { team = team, hard = hard }
+    vm.trainer = {
+      class = class.index, classId = w.classRow.class, className = class.name,
+      member = Wanderer.MEMBER, id = Wanderer.MEMBER, name = w.name, roster = roster,
+      attributes = class.attributes, items = {}, baseMoney = class.baseMoney,
+    }
+    return nil
+  end)
+
+  -- Innermost on `trainer.party`: abilities and HARD's EVs on the written
+  -- team before Gleaming Scaling and the others see it.
+  mod.hooks:wrap("trainer.party", function(nextFn, classId, memberId, party)
+    party = nextFn(classId, memberId, party)
+    local pend = pendingWanderer
+    if memberId ~= Wanderer.MEMBER or not pend or type(party) ~= "table" then return party end
+    pendingWanderer = nil
+    local data = game and game.data
+    local found = mod.find and mod.find("gleaming_abilities")
+    local ab = found and found.exports
+    for i, mon in ipairs(party) do
+      local row = pend.team[i]
+      if row and ab and ab.setSlot and type(mon) == "table" then
+        local list = ab.list and ab.list(mon.species)
+        local slot = row.slot
+        if type(list) == "table" and not list[slot] then slot = 1 end
+        ab.setSlot(mon, slot)
+      end
+    end
+    if pend.hard then
+      local _, d = difficultyNow()
+      local evsMod = mod.find and mod.find("gleaming_evs")
+      local evs = evsMod and evsMod.exports
+      if d and d.Difficulty and evs and evs.set and data then
+        Wanderer.train(party, d.Difficulty, d.difficulty(), badgesAndAces(), {
+          base = function(species) local def = data.pokemon[species] return def and def.baseStats end,
+          categoryOf = function(_, def)
+            local types = data.type_chart and data.type_chart.types
+            local record = types and def and types[def.type]
+            return record and record.category or nil
+          end,
+          moves = data.moves,
+          setEvs = function(mon, spread, first) evs.set(mon, spread, first, data) end,
+        })
+      end
+    end
+    return party
+  end, -1000)
 
   local exports = mod.exports or {}
   mod.exports = exports
@@ -444,6 +670,15 @@ return function(mod)
     return a ~= nil and mod.save:get("alphaGone") == a.day
   end
   exports.Alpha = Alpha
+  -- The day's wandering trainer: { map, x, y, classRow, name, ... } or nil
+  -- (WANDERER OFF, under two badges, no route walked), and whether it was
+  -- fought today.
+  exports.wanderer = wanderer
+  exports.wandererDone = function()
+    local kept = mod.save and mod.save:get("wanderer")
+    return wanderer() ~= nil and type(kept) == "table" and kept.done == true
+  end
+  exports.Wanderer = Wanderer
   exports.Spots = Spots
   -- Look for a new day now (the events call it before they read the day).
   exports.check = check

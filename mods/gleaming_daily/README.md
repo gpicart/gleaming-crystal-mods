@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Things that change every day in the original Pokemon Crystal: an outbreak, the weather, an alpha Pokemon, a wandering trainer, the Champion's challenger, missions, an Underground market and a daily gift. Each day's are decided by the day and your trainer ID, so reloading never changes them and two players see different ones.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_daily, 9 pull requests). Status: pull request 4 of 9: the day's rule, the options, the outbreak, the weather and the alpha; the other events come in the next ones.
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_daily, 9 pull requests). Status: pull request 4 of 9: the day's rule, the options, the outbreak, the weather, the alpha and the wandering trainer; the other events come in the next ones.
 
 ## Options
 
@@ -35,6 +35,15 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
 - Talk to it: "The wild ... looks far stronger than the others!", its cry, and a wild battle. Win, catch it or run, and it is gone until tomorrow's. Lose, and it waits for you.
 - ALPHA OFF: no alpha.
 
+## The wandering trainer
+
+- From your second badge, every day one trainer waits on a route you have walked (never the alpha's), standing outside the grass where it blocks no path. It does not see you: talk to it to fight. One fight a day, won or lost.
+- Ten of Crystal's classes (Cooltrainers, Black Belt, Psychic, Bird Keeper, Gentleman, Sage, Hiker, Beauty, Pokefan), each with its own team written by hand with Crystal's Pokemon: three Pokemon with two or three badges, four with four or five, five with six or seven, six from eight on.
+- Its level is the strongest leader you have beaten's ace + 2. With Gleaming Scaling installed, that mod raises the team as it raises any trainer's.
+- With Gleaming Difficulty on HARD or ULTRA the team has its written moves and held items and is trained like that mod's bosses; ULTRA brings six from your sixth badge on. On NORMAL, or without that mod, the Pokemon have Crystal's own moves for their level and hold nothing. With Gleaming Abilities each one has its written ability.
+- Winning pays Crystal's money for the class and a small prize: a PP UP, a NUGGET, a RARE CANDY, a MAX REVIVE or a MAX ETHER.
+- WANDERER OFF: no wanderer.
+
 ## The day
 
 - With Gleaming Clock installed, the day is that mod's day: a short day of 72 minutes means a new outbreak every 72 minutes of play.
@@ -58,6 +67,8 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
       e.weatherHere()           -- the weather where the player stands, or nil
       e.alpha()                 -- { map, x, y, species, level, item, day } or nil
       e.alphaGone()             -- whether today's alpha was fought
+      e.wanderer()              -- { map, x, y, classRow, name, ... } or nil
+      e.wandererDone()          -- whether today's wanderer was fought
     end
 
 The mod keeps the last day it saw in its own save data and hears a new day on loading a game, entering a map and on Crystal's `clock.day_changed`. The outbreak goes through `encounter.roll` (priority -5, inside Gleaming Scaling's link), and Oak's line through a wrap of the radio's `printLine` (permission `engine_internals`: no hook hands over a radio line). The weather is drawn on `render.hud` while no screen is open over the map, and set on the engine's battle at `battle.started`.
