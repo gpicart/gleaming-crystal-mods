@@ -7,6 +7,7 @@
 -- game; src/Nora.lua gives them the real ones.
 local base = (...):gsub("Agent$", "")
 local Upgrades = require(base .. "Upgrades")
+local Catalogue = require(base .. "Catalogue")
 
 local Agent = {}
 
@@ -50,7 +51,13 @@ Agent.SOURCE = {
   none = "How's the house? / Plant some berries / in the garden!",
   later = "How's the house? // With {N} badges, / I'll have more / for you.",
   laterHof = "How's the house? // Once you're in the / HALL OF FAME, I'll / have more for you.",
+  -- The furniture (pull request 4).
+  furniture = "Which piece shall / I deliver?",
+  furnitureAsk = "The {WHAT}: / ¥{PRICE}. Shall I?",
+  delivered = "Delivered! Set it / up from your / table or your PC.",
+  soldOut = "You have all the / furniture I sell!",
 }
+Agent.FURNITURE = "FURNITURE"
 
 -- What Nora calls each upgrade when she asks.
 Agent.WHAT_SOURCE = {
@@ -194,15 +201,24 @@ function Agent.upgrades(vm, env)
   local T = Agent.TEXT
   local progress = env.progress()
   local open, later = Upgrades.offers(env.store, progress)
-  if #open == 0 then
+  -- FURNITURE: a row before CANCEL while she has pieces to sell.
+  local furniture = env.furniture and #Catalogue.forSale(env.store) > 0
+  if #open == 0 and not furniture then
     vm:showRaw(Agent.laterText(later))
     return "later"
   end
   local labels = {}
   for i, key in ipairs(open) do labels[i] = Upgrades.LIST[key].label end
+  if furniture then labels[#labels + 1] = Agent.FURNITURE end
   labels[#labels + 1] = "CANCEL"
-  local key = open[env.menu(T.upgrades, labels) or 0]
+  local pick = env.menu(T.upgrades, labels) or 0
+  if furniture and pick == #open + 1 then return "furniture:" .. Agent.furniture(vm, env) end
+  local key = open[pick]
   if not key then
+    if #open == 0 then
+      vm:showRaw(Agent.laterText(later))
+      return "later"
+    end
     vm:showRaw(T.notYet)
     return "cancel"
   end
@@ -224,6 +240,43 @@ function Agent.upgrades(vm, env)
   vm:showRaw(T.done)
   if Upgrades.opensMore(env.store, key, progress) then vm:showRaw(T.opens) end
   return "bought:" .. key
+end
+
+-- Nora's furniture (src/Catalogue.lua): one piece bought at a time, at
+-- its price whatever CHEAP IMPROVEMENTS says.  Answers "soldout", "cancel",
+-- "no", "poor" or the piece's id.
+function Agent.furniture(vm, env)
+  local T = Agent.TEXT
+  local list = Catalogue.forSale(env.store)
+  if #list == 0 then
+    vm:showRaw(T.soldOut)
+    return "soldout"
+  end
+  local labels = {}
+  for i, p in ipairs(list) do labels[i] = p.label end
+  labels[#labels + 1] = "CANCEL"
+  local p = list[env.menu(T.furniture, labels) or 0]
+  if not p then
+    vm:showRaw(T.notYet)
+    return "cancel"
+  end
+  local ask = Agent.lines(Agent.fill(Agent.SOURCE.furnitureAsk, { WHAT = p.label, PRICE = Agent.thousands(p.price) }))
+  if not env.yesNo(ask) then
+    vm:showRaw(T.notYet)
+    return "no"
+  end
+  local ok, why = Catalogue.buy(env.store, p.id, env)
+  if not ok then
+    if why == "poor" then
+      vm:showRaw(Agent.fill(T.poor, { PRICE = Agent.thousands(p.price) }))
+      return "poor"
+    end
+    vm:showRaw(T.notYet)
+    return why
+  end
+  if env.sfx then env.sfx("Sfx_Transaction") end
+  vm:showRaw(T.delivered)
+  return p.id
 end
 
 -- ------------------------------------------------------------ the advisor

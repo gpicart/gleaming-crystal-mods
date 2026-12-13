@@ -13,7 +13,11 @@
 --     bedroom's PC and radio, the table's line and the shut stairs.
 --   * Nora and the house advisor at their desk in Goldenrod's Dept. Store
 --     1F (src/Nora.lua): buying the house and its upgrades (save key
---     `upgrades`, src/Upgrades.lua).
+--     `upgrades`, src/Upgrades.lua), and her furniture (src/Catalogue.lua).
+--   * the decorations (src/DecorRoom.lua): the room's own tiles with the
+--     furniture (src/Tiles.lua), the pieces and the way kept open
+--     (src/Decor.lua), the mode (src/DecorMode.lua) from the table and the
+--     PC's DECORATION row; save key `decor`.
 --   * the visitors and the guest book (src/Guests.lua, src/Visitors.lua):
 --     one visitor a day in the room, gifts or a battle; the table opens the
 --     guest book (save keys `visitor`, `lastVisitor`, `guests`).
@@ -57,6 +61,19 @@ return function(mod)
     end
   end
 
+  -- The basement (pull request 8): down the room's stairs.
+  local Basement = require(src .. "Basement")
+  exports.Basement = Basement
+  exports.basement = nil
+  if exports.room and mod.content and mod.content.maps then
+    local ok, err = pcall(function() mod.content.maps:register(Basement.ID, Basement.record()) end)
+    if ok then
+      exports.basement = { id = Basement.ID, group = Basement.GROUP, map = Basement.MAP }
+    else
+      warn("the house has no basement: " .. tostring(err))
+    end
+  end
+
   exports.Yard, exports.Garden, exports.GardenTiles = Yard, Garden, Tiles
   -- The yard, behind the room's back door (pull request 5).  `nil` (not
   -- registered) keeps the back door a wall.
@@ -84,7 +101,7 @@ return function(mod)
   local function inside()
     local world = game and game.world
     local id = world ~= nil and world.map ~= nil and world.map.id
-    return id == Room.ID or id == Yard.ID
+    return id == Room.ID or id == Basement.ID or id == Yard.ID
   end
   local function state()
     local room = exports.room
@@ -104,9 +121,15 @@ return function(mod)
     if not ok then warn("the house is not on the town: " .. tostring(res)) return false end
     if res == false then warn("Cherrygrove is not the map the house was planned on: left alone") end
     local town = data.gen2Maps and data.gen2Maps[Town.MAP]
+    local decor = exports.decor
     local okRoom, err = pcall(Room.apply, data, { townWarp = Town.warpIndex(town), special = special,
-      yard = exports.yard })
+      basement = exports.basement and Basement.ID, record = exports.has ~= nil and exports.has("record"),
+      tileset = decor and decor.tileset(), decor = decor and decor.layoutFor, yard = exports.yard })
     if not okRoom then warn("the room is not furnished: " .. tostring(err)) end
+    if exports.basement and exports.services then
+      local okB, errB = pcall(exports.services.apply, data)
+      if not okB then warn("the basement is not set: " .. tostring(errB)) end
+    end
     if exports.yard then
       local room = exports.room
       local back = Room.backWarp(data.gen2Maps and data.gen2Maps[Room.ID]) or Room.BACK_WARP
@@ -196,6 +219,64 @@ return function(mod)
     if payload and payload.mod == "gleaming_house" and payload.key == "house" then refresh() end
   end)
 
+  -- The decorations (pull request 4): the room's furniture, the mode from
+  -- the table's DECORATE and from the PC's DECORATION row in the house.
+  local DecorRoom = require(src .. "DecorRoom")
+  exports.Decor = require(src .. "Decor")
+  exports.Catalogue = require(src .. "Catalogue")
+  exports.decor = DecorRoom.install(mod, { Room = Room, game = function() return game end, place = place })
+  if mod.commands then
+    mod.commands:register(Room.DECORATE, function(ctx)
+      local vm = ctx and ctx.vm
+      if not vm then return nil end
+      local okS, Specials = pcall(require, "src.script.gen2.Specials")
+      if not (okS and Specials.shared and Specials.shared.block) then return nil end
+      Specials.shared.block(vm, function(done) exports.decor.open(function() done(true) end) end)
+      return nil
+    end)
+    -- The table's menu: 1 DECORATE, 2 GUEST BOOK, 0 CANCEL (or B).
+    mod.commands:register(Room.TABLE_MENU, function(ctx)
+      local vm = ctx and ctx.vm
+      if not vm then return nil end
+      local okS, Specials = pcall(require, "src.script.gen2.Specials")
+      if not (okS and Specials.shared and Specials.shared.block and game and game.stack) then
+        vm.scriptVar = 0
+        return nil
+      end
+      local ListBox = require(src .. "ListBox")
+      local text = "Your own table."
+      vm.scriptVar = Specials.shared.block(vm, function(done)
+        local TextBox = require("src.render.TextBox")
+        local box = TextBox.new(game, text, nil, { instant = true, stay = {} })
+        game.stack:push(box)
+        if game.world then game.world.lastText = text end
+        game.stack:push(ListBox.new(game, { labels = { "DECORATE", "GUEST BOOK", "CANCEL" },
+          onDone = function(index)
+            if game.stack:top() == box then game.stack:pop() end
+            done((index == 1 or index == 2) and index or 0)
+          end }))
+      end) or 0
+      return nil
+    end)
+  end
+  local okScreens, Screens = pcall(require, "src.ui.Screens")
+  if okScreens and type(Screens) == "table" then
+    Patch.wrap(Screens, "push", "gleaming_house.decor", function(original, g, id, opts, ...)
+      if id == "Gen2DecorationMenu" and inside() and g == game then
+        local below = {}
+        for i = #g.stack.states, 1, -1 do
+          local s = g.stack.states[i]
+          if s == g.overworld then break end
+          below[#below + 1] = s
+        end
+        local onDone = opts and opts.onDone
+        exports.decor.open(function(changed) if onDone then onDone(changed) end end, below, true)
+        return g.stack:top()
+      end
+      return original(g, id, opts, ...)
+    end)
+  end
+
   -- Nora, the advisor and the upgrades (pull request 3).
   local Upgrades = require(src .. "Upgrades")
   exports.Upgrades = Upgrades
@@ -205,6 +286,14 @@ return function(mod)
     Patch = Patch, on = on, owned = owned, setOwned = exports.setOwned,
     game = function() return game end,
   })
+  -- The basement's services (pull request 8).
+  exports.services = require(src .. "Services").install(mod, {
+    Patch = Patch, Basement = Basement, Upgrades = Upgrades, Room = Room, roomWarp = Room.STAIRS_WARP,
+    game = function() return game end,
+  })
+  exports.Dummy = require(src .. "Dummy")
+  exports.Shop = require(src .. "Shop")
+  exports.Songs = require(src .. "Songs")
   -- The garden's talks (pull request 5).
   exports.yardTalk = require(src .. "YardTalk").install(mod, { game = function() return game end,
     today = today })

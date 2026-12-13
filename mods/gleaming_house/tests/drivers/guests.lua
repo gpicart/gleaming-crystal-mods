@@ -229,6 +229,11 @@ return function(game)
   -- The guest book.
   world:warpToMapId(Room.ID, Room.TABLE[3].x, Room.TABLE[3].y + 1, "up")
   settle()
+  -- The table's menu: DECORATE, GUEST BOOK, CANCEL.
+  U.tap(game, "a")
+  U.wait(30)
+  U.tap(game, "down")
+  U.wait(8)
   U.tap(game, "a")
   U.wait(40)
   local screen = game.stack:top()
@@ -241,5 +246,6 @@ return function(game)
   shot("book")
   U.tap(game, "b")
   settle()
+  for _ = 1, 10 do if not world:scriptRunning() then break end U.tap(game, "b") U.wait(10) end
   finish()
 end
