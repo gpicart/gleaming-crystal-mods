@@ -7,8 +7,8 @@
 --   (DRIVER_MODS="gleaming_clock gleaming_house" for the bed's clock)
 --
 -- Phase 1: owned, the door leads into the room onto the rug; the bed heals
--- (and with Gleaming Clock asks "Sleep until..."); the table and the shut
--- stairs read; the PC opens; the rug leads out to the door; a save in the
+-- (and with Gleaming Clock asks "Sleep until..."); the table reads; the
+-- stairs lead down and back; the PC opens; the rug leads out to the door; a save in the
 -- room.  Phase 2: CONTINUE in the room, out again.
 --
 -- Shots in SHOT_DIR (room<phase>-<k>-<what>.png).
@@ -35,16 +35,6 @@ return function(game)
   local world
   local function idle()
     return not world:scriptRunning() and game.stack:top() == game.overworld
-  end
-  -- Press A through a script until it ends; `onShot` takes a picture on
-  -- the first box.
-  local function through(onShot)
-    for i = 1, 400 do
-      if idle() then break end
-      if i == 1 and onShot then shot(onShot) end
-      U.tap(game, "a") U.wait(6)
-    end
-    U.wait(20)
   end
   -- A menu's rows hold this label somewhere.
   local function has(t, label, depth)
@@ -135,16 +125,15 @@ return function(game)
       end
     end
     ok(decorating and idle(), "the table's DECORATE opens the decorating mode, B leaves it")
-    -- The stairs are shut.
+    -- The stairs lead down to the basement (pull request 8), and back.
     at(Room.ID, Room.STAIRS.x, Room.STAIRS.y + 1, "up")
     U.hold(game, "up", 20)
-    U.wait(60)
-    ok(world.map.id == Room.ID and world.player.cellY == Room.STAIRS.y + 1, "the stairs are shut (%d,%d)",
-      world.player.cellX, world.player.cellY)
-    world.player.facing = "up"
-    U.tap(game, "a") U.wait(30)
-    ok(world:scriptRunning(), "the stairs read")
-    through("stairs")
+    U.wait(150)
+    ok(world.map.id == ex.Basement.ID, "the stairs lead down (%s)", world.map.id)
+    at(ex.Basement.ID, ex.Basement.STAIRS.x, ex.Basement.STAIRS.y + 1, "up")
+    U.hold(game, "up", 20)
+    U.wait(150)
+    ok(world.map.id == Room.ID, "and back up (%s)", world.map.id)
     -- The PC.
     at(Room.ID, Room.PC.x, Room.PC.y + 1, "up")
     U.tap(game, "a") U.wait(60)

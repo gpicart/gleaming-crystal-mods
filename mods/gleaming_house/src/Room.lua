@@ -60,6 +60,8 @@ Room.PC = { x = 2, y = 1 }
 Room.RADIO = { x = 3, y = 1 }
 Room.TABLE = { { x = 4, y = 4 }, { x = 5, y = 4 }, { x = 4, y = 5 }, { x = 5, y = 5 } }
 Room.STAIRS = { x = 11, y = 0 }
+-- The stairs' warp: the third, after the two cells of the rug.
+Room.STAIRS_WARP = 3
 -- The bedroom's own scripts: its PC (PlayersHousePC) and its radio.
 Room.PC_FROM = { x = 2, y = 1 }
 Room.RADIO_FROM = { x = 3, y = 1 }
@@ -78,6 +80,9 @@ Room.DECORATE = "gleaming_house:decorate"
 -- The house's own blocks by Decor.FIXED's names, at Room.BLOCKS' places.
 Room.FIXED_AT = { pc = 2, backdoor = 4, stairs = 6, table = 15, door = 21 }
 Room.TABLE_MENU = "gleaming_house:table"
+Room.SCRIPT_RADIO = key("radio")
+-- The mod command the radio asks once the RECORD PLAYER is bought.
+Room.RADIO_MENU = "gleaming_house:radio_menu"
 -- The mod command the table runs: the guest book (src/Guests.lua).
 Room.GUEST_BOOK = "gleaming_house:guest_book"
 -- The mod command the bed asks: 1 when Gleaming Clock's bed is there.
@@ -216,14 +221,16 @@ local function look(def, maps)
   end
 end
 
-local function events(def, tiles, bed)
+local function events(def, tiles, bed, open, record)
   def.bgEvents = {}
   for _, c in ipairs(bed or Room.BED) do table.insert(def.bgEvents, bg(BG_READ, c, Room.SCRIPT_BED)) end
   for _, c in ipairs(Room.TABLE) do table.insert(def.bgEvents, bg(BG_READ, c, Room.SCRIPT_TABLE)) end
-  table.insert(def.bgEvents, bg(BG_UP, Room.STAIRS, Room.SCRIPT_STAIRS))
+  if not open then table.insert(def.bgEvents, bg(BG_UP, Room.STAIRS, Room.SCRIPT_STAIRS)) end
   local pc, radio = scriptAt(tiles, Room.PC_FROM), scriptAt(tiles, Room.RADIO_FROM)
   if pc then table.insert(def.bgEvents, bg(BG_UP, Room.PC, pc)) end
-  if radio then table.insert(def.bgEvents, bg(BG_READ, Room.RADIO, radio)) end
+  -- With the RECORD PLAYER the radio asks first: RADIO (the bedroom's
+  -- script) or the record player.
+  if radio then table.insert(def.bgEvents, bg(BG_READ, Room.RADIO, record and Room.SCRIPT_RADIO or radio)) end
 end
 
 -- The decorations' objects: the old ones out, `objects` ({ key, x, y,
@@ -282,7 +289,30 @@ local function bedCells(bed)
   return { { x = bed.x * 2, y = bed.y * 2 }, { x = bed.x * 2, y = bed.y * 2 + 1 } }
 end
 
+-- The radio with the RECORD PLAYER: the mod command asks RADIO or RECORD
+-- PLAYER (and plays the record player itself), its answer 1 for the radio.
+function Room.radioScript(radio)
+  return {
+    { op = "opentext" },
+    { op = "modcommand", verb = Room.RADIO_MENU, args = {} },
+    { op = "closetext" },
+    { op = "iftrue", script = radio },
+    { op = "end" },
+  }
+end
+
+-- The room's texts and scripts into the game's tables.
+local function write(data, special, radio)
+  data.gen2Text = data.gen2Text or {}
+  data.gen2Scripts = data.gen2Scripts or {}
+  for name, body in pairs(Room.TEXT) do data.gen2Text[key(name)] = body end
+  for k, rows in pairs(Room.scripts(special or function() return nil end)) do data.gen2Scripts[k] = rows end
+  if radio then data.gen2Scripts[Room.SCRIPT_RADIO] = Room.radioScript(radio) end
+end
+
 -- o = { townWarp = the town door's warp index, special = function(name),
+--       basement = the basement's map id, or nil: the stairs shut,
+--       record = true: the RECORD PLAYER bought, the radio asks first,
 --       tileset = the room's own tileset id (src/Tiles.lua),
 --       decor = function(fixed) -> { blocks, objects, bed } (src/Decor.lua's
 --       layout, `fixed` the house's own blocks by name) }
@@ -296,19 +326,26 @@ function Room.apply(data, o)
   local ts = data.gen2Tilesets and data.gen2Tilesets[def.tileset]
   if not (ts and ts.blocks and ts.collision) then return false end
   local rug, shut = Room.madeBlocks(ts)
+  -- With the basement (pull request 8) the stairs are Crystal's own block
+  -- and lead down.
+  local open = o.basement ~= nil
   local blocks = {}
   for i, b in ipairs(Room.BLOCKS) do
-    blocks[i] = (b == Room.RUG and rug) or (b == Room.SHUT and shut) or b
+    blocks[i] = (b == Room.RUG and rug) or (b == Room.SHUT and (open and B.STAIRS or shut)) or b
   end
   local bed
   if o.decor then blocks, bed = Room.decorate(data, def, blocks, o.decor) end
   for i, b in ipairs(blocks) do def.blocks[i] = b end
   Room.doors(def, o.townWarp)
-  events(def, maps[Room.TILES_FROM], bedCells(bed))
-  data.gen2Text = data.gen2Text or {}
-  data.gen2Scripts = data.gen2Scripts or {}
-  for name, body in pairs(Room.TEXT) do data.gen2Text[key(name)] = body end
-  for k, rows in pairs(Room.scripts(o.special or function() return nil end)) do data.gen2Scripts[k] = rows end
+  if open then
+    def.warps[#def.warps + 1] = { x = Room.STAIRS.x, y = Room.STAIRS.y, destMap = o.basement, destWarp = 1,
+      gleamingHouse = Room.TAG }
+  end
+  local tiles = maps[Room.TILES_FROM]
+  local radio = scriptAt(tiles, Room.RADIO_FROM)
+  local record = o.record == true and radio ~= nil
+  events(def, tiles, bedCells(bed), open, record)
+  write(data, o.special, radio)
   return true
 end
 

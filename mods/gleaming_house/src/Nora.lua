@@ -138,18 +138,7 @@ function Nora.install(mod, deps)
 
   -- The question in the text box, the list over it (src/ListBox.lua).
   local function menu(vm, text, labels, showMoney)
-    local g = game()
-    if not (g and g.stack) then return 0 end
-    return S().block(vm, function(done)
-      local TextBox = require("src.render.TextBox")
-      local box = TextBox.new(g, text, nil, { instant = true, stay = {} })
-      g.stack:push(box)
-      if g.world then g.world.lastText = text end
-      g.stack:push(ListBox.new(g, { labels = labels, money = showMoney and money or nil, onDone = function(index)
-        if g.stack:top() == box then g.stack:pop() end
-        done(index or 0)
-      end }))
-    end) or 0
+    return ListBox.ask(game(), S(), vm, text, labels, { money = showMoney and money or nil })
   end
 
   local function env(vm)

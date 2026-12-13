@@ -7,9 +7,12 @@
 -- it stays up with the question, and with `money` the player's money shows
 -- top left, in the box a mart's counter shows it in.
 --
---   ListBox.new(game, { labels, money, onDone = function(index) end })
+--   ListBox.new(game, { labels, money, start, onDone = function(index) end })
+--   ListBox.ask(game, S, vm, text, labels, opts)   the same, from a script:
+--                                                 the question in the text
+--                                                 box, the row chosen back
 --
--- `index` is the row chosen, 0 on B.
+-- `index` is the row chosen, 0 on B; `start` the row the cursor starts on.
 local ListBox = {}
 ListBox.__index = ListBox
 ListBox.isOpaque = false
@@ -50,6 +53,7 @@ function ListBox.new(game, opts)
   for i, l in ipairs(self.labels) do items[i] = { label = l, value = i } end
   self.list = Chrome.List.new({
     items = items, x = self.box.x + 2, y = self.box.y + 1, spacing = 2, rows = self.box.rows, wrap = false,
+    index = opts.start,
     onChoose = function(value) self:finish(value) end,
     onCancel = function() self:finish(0) end,
   })
@@ -92,6 +96,25 @@ function ListBox:draw()
   -- Chrome.List puts the ▼ under the cursor's column; the ▲ goes over it.
   if self.list.scroll > 0 then Chrome.print(UP_ARROW, b.x + 1, b.y) end
   love.graphics.setColor(1, 1, 1, 1)
+end
+
+-- From a script's mod command: `text` in the text box, the list over it,
+-- the row chosen (0 on B).  `S`: the engine's Specials.shared; `opts`:
+-- money (a function answering the player's money), start.
+function ListBox.ask(game, S, vm, text, labels, opts)
+  opts = opts or {}
+  if not (game and game.stack) then return 0 end
+  return S.block(vm, function(done)
+    local TextBox = require("src.render.TextBox")
+    local box = TextBox.new(game, text, nil, { instant = true, stay = {} })
+    game.stack:push(box)
+    if game.world then game.world.lastText = text end
+    game.stack:push(ListBox.new(game, { labels = labels, money = opts.money, start = opts.start,
+      onDone = function(index)
+        if game.stack:top() == box then game.stack:pop() end
+        done(index or 0)
+      end }))
+  end) or 0
 end
 
 return ListBox
