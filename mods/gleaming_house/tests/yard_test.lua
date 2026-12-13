@@ -10,7 +10,7 @@ package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
 
 local T = require("tests.modkit")
 local Yard = require("mods.gleaming_house.src.Yard")
-local Tiles = require("mods.gleaming_house.src.Tiles")
+local Tiles = require("mods.gleaming_house.src.GardenTiles")
 local Room = require("mods.gleaming_house.src.Room")
 
 -- Crystal's TILESET_JOHTO collisions (top left, top right, bottom left,

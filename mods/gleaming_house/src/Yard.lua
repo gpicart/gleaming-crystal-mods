@@ -31,7 +31,7 @@
 -- block numbers are Crystal's; the field's blocks are made at `apply` from
 -- the drawn tiles.  Pure but for the game's data tables `apply` writes.
 local base = (...):gsub("Yard$", "")
-local Tiles = require(base .. "Tiles")
+local Tiles = require(base .. "GardenTiles")
 
 local Yard = {}
 

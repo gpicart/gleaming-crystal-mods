@@ -24,7 +24,7 @@ return function(mod)
   local Room = require(src .. "Room")
   local Yard = require(src .. "Yard")
   local Garden = require(src .. "Garden")
-  local Tiles = require(src .. "Tiles")
+  local Tiles = require(src .. "GardenTiles")
   local Day = require(src .. "Day")
   local exports = mod.exports or {}
   mod.exports = exports
@@ -57,7 +57,7 @@ return function(mod)
     end
   end
 
-  exports.Yard, exports.Garden, exports.Tiles = Yard, Garden, Tiles
+  exports.Yard, exports.Garden, exports.GardenTiles = Yard, Garden, Tiles
   -- The yard, behind the room's back door (pull request 5).  `nil` (not
   -- registered) keeps the back door a wall.
   exports.yard = nil
@@ -130,7 +130,7 @@ return function(mod)
     refresh()
   end
 
-  -- The garden's tiles (src/Tiles.lua): their palettes in the Johto
+  -- The garden's tiles (src/GardenTiles.lua): their palettes in the Johto
   -- tileset, and the sheet the game draws Johto's maps from repainted with
   -- them each time the game makes it (once per tileset and roof colours).
   local function tilesInstall()
