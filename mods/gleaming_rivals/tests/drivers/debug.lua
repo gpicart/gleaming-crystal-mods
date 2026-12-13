@@ -4,7 +4,7 @@
 --     tools/driver.sh mods/gleaming_rivals/tests/drivers/debug.lua
 --
 -- Checks: the tab's rows by the pad; the Meetings list (seven, each with
--- its state); A on meeting 6 goes to Route 26 and Kris's meeting runs to
+-- its state); A on meeting 6 goes to Route 27 and Kris's meeting runs to
 -- the end (present given, marked done) whatever the story says; "Meetings
 -- again" clears it; the Teams list (eight) and a test battle against the
 -- Mt. Silver team.  Screenshots in SHOT_DIR (rivals-debug-*.png).
@@ -105,7 +105,7 @@ return function(game)
     print("[rivals-debug] meetings: " .. values(list))
     ok(list.rows[1].value == "due" and list.rows[2].value == "later", "2 due, 3 later (%s, %s)",
       tostring(list.rows[1].value), tostring(list.rows[2].value))
-    goTo("6 ROUTE_26")
+    goTo("6 ROUTE_27")
     U.wait(10)
     shot("rivals-debug-2-meetings.png")
     local itemId
@@ -115,7 +115,7 @@ return function(game)
     local before = (save.inventory and save.inventory[itemId]) or 0
     tapWait("a", 30)
     U.wait(60)
-    ok(world.map and (world.map.def and world.map.def.id or world.map.id) == "ROUTE_26", "on Route 26")
+    ok(world.map and (world.map.def and world.map.def.id or world.map.id) == "ROUTE_27", "on Route 27")
     ok(world:scriptRunning(), "the meeting runs")
     U.wait(150)
     shot("rivals-debug-3-meeting.png")
