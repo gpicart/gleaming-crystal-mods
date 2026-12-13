@@ -12,6 +12,10 @@
 -- a Potion; the lab and the house are set before each map is built (a wrap
 -- of World.setMap), the flags in Crystal's event table.
 --
+-- Kris on the way (src/Meetings.lua): meetings 2 to 5 start when the
+-- player steps on their cells (a wrap of World.tryCoordScript), one at a
+-- time.
+--
 -- Kris as a trainer (src/KrisTrainer.lua, src/KrisTeams.lua): the classes
 -- KRIS and CHRIS (the portrait is Crystal's own picture of that
 -- protagonist), eight meetings, nicknames and abilities; the first meeting
@@ -25,6 +29,7 @@ return function(mod)
   local KrisTeams = require(src .. "KrisTeams")
   local KrisTrainer = require(src .. "KrisTrainer")
   local Lab = require(src .. "Lab")
+  local Meetings = require(src .. "Meetings")
   local Phone = require("src.core.gen2.Phone")
   local exports = mod.exports or {}
   mod.exports = exports
@@ -34,6 +39,7 @@ return function(mod)
   exports.API = 1
   exports.Kris = Kris
   exports.Lab = Lab
+  exports.Meetings = Meetings
   local function gender()
     return game and game.save and game.save.player and game.save.player.gender
   end
@@ -64,6 +70,8 @@ return function(mod)
     if not events then return end
     local st = labState()
     if not st.met then events:set(Lab.FLAG_HIDDEN, true) end
+    -- A meeting's Kris shows only inside its script.
+    for _, n in ipairs(Meetings.ORDER) do events:set(Meetings.hiddenFlag(n), true) end
     events:set(Kris.FLAG_AWAY, not (st.got and (not st.met or st.done)))
   end
   -- Kris's song: the class's encounter music, as a playmusic id.
@@ -94,6 +102,8 @@ return function(mod)
       music = musicId(), phone = Kris.PHONE_INDEX, heal = specialId("HealParty"), state = labState(),
     })
     if not okLab then warn("Kris is not in Elm's lab: " .. tostring(lab)) end
+    local okMeet, meet = pcall(Meetings.apply, data, Kris.who(gender()), { music = musicId() })
+    if not okMeet then warn("Kris's meetings are off: " .. tostring(meet)) end
   end
 
   if mod.content and mod.content.phone_contacts then
@@ -191,11 +201,62 @@ return function(mod)
     end)
   end
 
+  -- The meetings' conditions (src/Meetings.lua): badges and story events.
+  local function anyEvent(...)
+    local ids = eventIds()
+    for _, name in ipairs({ ... }) do
+      if event(ids[name]) then return true end
+    end
+    return false
+  end
+  local HOLDS = {
+    [2] = function() return badge("ZEPHYR") end,
+    [3] = function() return badge("HIVE") end,
+    [4] = function() return anyEvent("EVENT_RELEASED_THE_BEASTS") end,
+    [5] = function() return anyEvent("EVENT_DECIDED_TO_HELP_LANCE", "EVENT_REFUSED_TO_HELP_LANCE_AT_LAKE_OF_RAGE") end,
+    [6] = function() return badge("RISING") end,
+  }
+  local function holds(n)
+    local f = HOLDS[n]
+    return f ~= nil and f() == true
+  end
+  local function done(n) return event(Meetings.doneFlag(n)) end
+  exports.meetingDue = function(map)
+    return Meetings.dueOn(map, holds, done)
+  end
+
+  if mod.commands then
+    for _, n in ipairs(Meetings.ORDER) do
+      mod.commands:register(Meetings.battleVerb(n), function(ctx)
+        local vm = ctx and ctx.vm
+        local m = exports.member(n)
+        if vm and m and m.member and vm.lookupTrainer then
+          vm.trainer = vm:lookupTrainer(m.class, m.member)
+        end
+        return nil
+      end)
+    end
+  end
+
   -- Before a map is built, so its objects come up right.
   local okW, World = pcall(require, "src.world.gen2.World")
   if okW and type(World) == "table" then
     require(src .. "Patch").wrap(World, "setMap", "gleaming_rivals.place", function(original, self, ...)
       if game and self == game.world then placeKris() end
+      return original(self, ...)
+    end)
+    -- A meeting starts where the player steps on one of its cells, whatever
+    -- the map's scene (Crystal's coord events check it).
+    require(src .. "Patch").wrap(World, "tryCoordScript", "gleaming_rivals.meet", function(original, self, ...)
+      if game and self == game.world and self.map and self.player and self.vm
+          and not self.player.moving and not self:busy() then
+        local okDue, n = pcall(exports.meetingDue, self.map.def and self.map.def.id or self.map.id)
+        local key = okDue and n and Meetings.scriptAt(n, self.player.cellX, self.player.cellY)
+        if key then
+          self.talkNpc = nil
+          return self.vm:start(key)
+        end
+      end
       return original(self, ...)
     end)
   end
