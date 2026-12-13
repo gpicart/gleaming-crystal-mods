@@ -18,8 +18,11 @@
 --     so a raised outbreak evolves like any other slot), and Oak's Pokemon
 --     Talk naming it once a day (the radio's printLine, through
 --     src/Patch.lua: no hook hands over a radio line).
+--   * DAILY WEATHER (src/Weather.lua): three routes a day in rain or harsh
+--     sunlight, drawn over the overworld (`render.hud`) and every battle
+--     there starting in it (`battle.started`).
 --
--- The other events (the weather, the alpha, the wandering trainer, the
+-- The other events (the alpha, the wandering trainer, the
 -- Champion's challenger, the missions, the market and the daily gift) come
 -- in the plan's later pull requests.
 return function(mod)
@@ -28,6 +31,9 @@ return function(mod)
   local Rows = require(src .. "Rows")
   local Outbreak = require(src .. "Outbreak")
   local Patch = require(src .. "Patch")
+  local Weather = require(src .. "Weather")
+  local Spots = require(src .. "Spots")
+  local Alpha = require(src .. "Alpha")
 
   mod.options:define(Rows.schema())
 
@@ -135,6 +141,268 @@ return function(mod)
     end)
   end
 
+  -- ------------------------------------------------------- DAILY WEATHER
+
+  local function weatherToday()
+    if not on("weather") or not (game and game.save) then return {} end
+    return Weather.pick(outbreakPools(), today(), trainerId(), hofEntered())
+  end
+  -- Today's weather where the player stands, or nil.
+  local function weatherHere()
+    local map = game and game.world and game.world.map
+    return map and map.id and weatherToday()[map.id] or nil
+  end
+
+  -- The engine raises battle.started from Battle.new, before the screen
+  -- has queued the send-outs, and the screen raises its own after them: the
+  -- weather's line, queued at the first, is moved behind the send-outs at
+  -- the second ("Go! CYNDAQUIL!" then "A downpour started!"), as Gleaming
+  -- Abilities does with its entry lines.
+  mod.events:on("battle.started", function(payload)
+    if type(payload) ~= "table" then return end
+    local b = payload.battle
+    if type(b) == "table" and type(b.pushAll) == "function" and type(b.battle) == "table"
+        and b.battle.gleamingDailyWeatherLine and type(b.battle.takeEvents) == "function" then
+      b.battle.gleamingDailyWeatherLine = nil
+      local queued = b.battle:takeEvents()
+      if #queued > 0 then b:pushAll(queued) end
+      return
+    end
+    if payload.kind ~= "wild" and payload.kind ~= "trainer" then return end
+    if type(b) ~= "table" or type(b.emit) ~= "function" or b.gleamingDailyWeather then return end
+    b.gleamingDailyWeather = true
+    if b.link or b.battleTower then return end
+    local kind = weatherHere()
+    if not kind then return end
+    local okE, Effects = pcall(require, "src.battle.gen2.Effects")
+    local okT, text = false, nil
+    if okE and Effects.weatherText then okT, text = pcall(Effects.weatherText, game.data, "start", kind) end
+    if not okT or type(text) ~= "string" then text = Weather.FALLBACK[kind] end
+    if Weather.startBattle(b, kind, text) then b.gleamingDailyWeatherLine = true end
+  end)
+
+  mod.hooks:wrap("render.hud", function(nextFn, g, vp)
+    local r = nextFn(g, vp)
+    local world = g and g.world
+    -- Over the overworld alone, and above a text box the overworld shows
+    -- (a person talking, a sign), as Crystal's own box covers the map.
+    local top = g and g.stack and g.stack:top()
+    local bottom = top == nil and 144 or (type(top) == "table" and top.pages and tonumber(top.boxTy)
+      and tonumber(top.boxTy) * 8) or nil
+    if world and world.map and bottom then
+      local kind = weatherHere()
+      if kind and rawget(_G, "love") then
+        Weather.draw(love.graphics, vp, kind, love.timer and love.timer.getTime() or 0, bottom)
+      end
+    end
+    return r
+  end)
+
+  -- --------------------------------------------------------------- ALPHA
+
+  local ALPHA_SCRIPT = "gleaming_daily:alpha"
+  local ALPHA_TEXT = "gleaming_daily:alpha"
+  local ALPHA_START = "gleaming_daily:alpha_start"
+  local ALPHA_DONE = "gleaming_daily:alpha_done"
+
+  -- The routes the player has entered, kept in the mod's save data.
+  local function visited(map)
+    local list = mod.save and mod.save:get("visited")
+    return type(list) == "table" and list[map] == true
+  end
+  local function visit(map)
+    local p = outbreakPools()
+    if not (map and p and p.level[map] and mod.save) or visited(map) then return end
+    local list = mod.save:get("visited")
+    local copy = {}
+    for k, v in pairs(type(list) == "table" and list or {}) do copy[k] = v end
+    copy[map] = true
+    mod.save:set("visited", copy)
+  end
+
+  local alphaTables, alphaOf
+  local function alphaPools()
+    local data = game and game.data
+    local p = outbreakPools()
+    if not (data and p) then return nil end
+    if alphaOf ~= data then
+      local routes = {}
+      for _, m in ipairs(p.johto) do routes[#routes + 1] = m end
+      for _, m in ipairs(p.kanto) do routes[#routes + 1] = m end
+      alphaTables = Alpha.build(data.gen2Encounters, routes)
+      alphaOf = data
+    end
+    return alphaTables
+  end
+
+  -- Gleaming Scaling's WILD SCALING, when installed and ON: the route's
+  -- highest level raised as its wild Pokemon are.
+  local function raiseWild()
+    local found = mod.find and mod.find("gleaming_scaling")
+    local s = found and found.exports
+    if not (s and s.wild and s.wild() and s.Scaling and s.Scaling.wildLevel and s.reference) then return nil end
+    local ref = s.reference()
+    return function(top) return tonumber(s.Scaling.wildLevel(top, top, ref)) or top end
+  end
+
+  -- The day's alpha, or nil: row OFF, no route walked yet, fought today.
+  -- The day's pick is kept until the day, the Hall of Fame or the routes
+  -- walked change.
+  local alphaCache
+  local function alphaToday()
+    if not on("alpha") or not (game and game.save and game.world and mod.save) then return nil end
+    local day, tid = today(), trainerId()
+    local kanto = hofEntered()
+    local visits = mod.save:get("visited")
+    local key = ("%d:%d:%s"):format(day, tid, tostring(kanto))
+    if not (alphaCache and alphaCache.key == key and alphaCache.visits == visits) then
+      local world, data = game.world, game.data
+      local a = Alpha.pick({
+        pools = outbreakPools(), alpha = alphaPools(), visited = visited, kanto = kanto,
+        cells = function(map) return Spots.tilesOf(world, map, true, Spots.WALK) end,
+        pokemon = data.pokemon, items = data.items, day = day, trainerId = tid,
+        raise = raiseWild(),
+      })
+      alphaCache = { key = key, value = a, visits = visits }
+    end
+    return alphaCache.value
+  end
+  local function alpha()
+    local a = alphaToday()
+    if a and mod.save:get("alphaGone") == a.day then return nil end
+    return a
+  end
+
+  -- The object, its sprite, script and text for alpha `a`.
+  local function alphaObject(data, a)
+    local def = data.pokemon[a.species]
+    local icons = data.gen2Icons
+    local iconId = icons and icons.species and icons.species[a.species]
+    local entry = iconId and icons.icons and icons.icons[iconId]
+    if not (def and entry and entry.image and data.gen2Sprites) then return nil end
+    data.gen2Sprites[Alpha.SPRITE] = {
+      id = Alpha.SPRITE, image = entry.image, frames = 2, walker = false,
+      spriteType = "POKEMON_SPRITE", palette = "PAL_OW_RED", paletteId = 0,
+      species = a.species, icon = iconId,
+    }
+    data.gen2Text = data.gen2Text or {}
+    data.gen2Text[ALPHA_TEXT] = Alpha.line(def.name or a.species)
+    data.gen2Scripts = data.gen2Scripts or {}
+    data.gen2Scripts[ALPHA_SCRIPT] = {
+      { op = "opentext" },
+      { op = "cry", id = def.index },
+      { op = "writetext", text = ALPHA_TEXT },
+      { op = "waitbutton" },
+      { op = "closetext" },
+      { op = "modcommand", verb = ALPHA_START, args = {} },
+      { op = "loadwildmon", species = def.index, level = a.level },
+      { op = "startbattle" },
+      { op = "reloadmapafterbattle" },
+      { op = "modcommand", verb = ALPHA_DONE, args = {} },
+      { op = "disappear", object = 254 },
+      { op = "end" },
+    }
+    return {
+      -- Wandering one cell round its own (SPRITEMOVEDATA_WANDER), inside
+      -- the free square Spots.WALK found.
+      type = 0, sprite = Alpha.SPRITE, movement = 2, x = a.x, y = a.y,
+      radius = { x = 1, y = 1 }, hours = { -1, -1 }, palette = 0, sight = 0,
+      eventFlag = 0xFFFF, scriptKey = ALPHA_SCRIPT, gleamingDaily = "alpha",
+    }
+  end
+
+  -- Takes every daily object out of its map, then puts today's in on `mapId`
+  -- (last in the list, so no other object's index moves).
+  local function placeObjects(mapId)
+    local data = game and game.data
+    local maps = data and data.gen2Maps
+    if type(maps) ~= "table" then return end
+    for _, def in pairs(maps) do
+      local list = type(def) == "table" and def.objects
+      if list then
+        for i = #list, 1, -1 do
+          if type(list[i]) == "table" and list[i].gleamingDaily then table.remove(list, i) end
+        end
+      end
+    end
+    local a = alpha()
+    local def = maps[mapId]
+    if a and a.map == mapId and type(def) == "table" then
+      local o = alphaObject(data, a)
+      if o then
+        local n = 0
+        def.objects = def.objects or {}
+        for _, other in ipairs(def.objects) do n = math.max(n, other.index or 0) end
+        o.index = n + 1
+        table.insert(def.objects, o)
+      end
+    end
+  end
+
+  local okW, World = pcall(require, "src.world.gen2.World")
+  if okW and type(World) == "table" then
+    Patch.wrap(World, "setMap", "gleaming_daily.objects", function(original, self, mapId, ...)
+      if game and self == game.world then
+        local ok, err = pcall(placeObjects, mapId)
+        if not ok and mod.log then mod.log:warn("daily objects: %s", tostring(err)) end
+      end
+      return original(self, mapId, ...)
+    end)
+  end
+
+  mod.events:on("map.entered", function()
+    local map = game and game.world and game.world.map
+    if map then visit(map.id) end
+  end)
+  -- A save loaded on the alpha's own map: the map was set before the mod
+  -- had the game, so the alpha is put in now.
+  mod.events:on("game.ready", function()
+    local world = game and game.world
+    local map = world and world.map
+    local a = map and alpha()
+    if a and a.map == map.id and world.rebuildPeople then
+      pcall(placeObjects, map.id)
+      pcall(world.rebuildPeople, world)
+    end
+  end)
+
+  -- The one wild mon the alpha's battle builds: all DVs 15, its item, its
+  -- hidden ability (Gleaming Abilities).
+  local pendingAlpha
+  mod.commands:register(ALPHA_START, function()
+    pendingAlpha = alpha()
+    return nil
+  end)
+  mod.commands:register(ALPHA_DONE, function()
+    if pendingAlpha and mod.save then mod.save:set("alphaGone", pendingAlpha.day) end
+    pendingAlpha = nil
+    return nil
+  end)
+  local okM, Mon = pcall(require, "src.battle.gen2.Mon")
+  if okM and type(Mon) == "table" then
+    Patch.wrap(Mon, "new", "gleaming_daily.alpha", function(original, data, species, level, opts)
+      local a = pendingAlpha
+      if not (a and type(opts) == "table" and opts.wild and species == a.species and level == a.level) then
+        return original(data, species, level, opts)
+      end
+      local mine = {}
+      for k, v in pairs(opts) do mine[k] = v end
+      mine.dvs = {}
+      for k, v in pairs(Alpha.DVS) do mine.dvs[k] = v end
+      local mon = original(data, species, level, mine)
+      if type(mon) == "table" then
+        mon.item = a.item
+        mon.gleamingDailyAlpha = true
+        -- With Gleaming Abilities: its hidden ability when it has one.
+        local found = mod.find and mod.find("gleaming_abilities")
+        local ab = found and found.exports
+        local list = ab and ab.list and ab.list(species)
+        if type(list) == "table" and list[3] and ab.setSlot then ab.setSlot(mon, 3) end
+      end
+      return mon
+    end)
+  end
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Today = Today
@@ -163,6 +431,20 @@ return function(mod)
     return o ~= nil and mod.save ~= nil and mod.save:get("outbreakTold") == o.day
   end
   exports.Outbreak = Outbreak
+  -- Today's weather: { [map] = "rain" | "sun" } ({} with DAILY WEATHER
+  -- OFF), and the one where the player stands.
+  exports.weather = weatherToday
+  exports.weatherHere = weatherHere
+  exports.Weather = Weather
+  -- The day's alpha: { map, x, y, species, level, item, day } or nil
+  -- (ALPHA OFF, no route walked yet, or fought today), and whether it was.
+  exports.alpha = alpha
+  exports.alphaGone = function()
+    local a = alphaToday()
+    return a ~= nil and mod.save:get("alphaGone") == a.day
+  end
+  exports.Alpha = Alpha
+  exports.Spots = Spots
   -- Look for a new day now (the events call it before they read the day).
   exports.check = check
 end

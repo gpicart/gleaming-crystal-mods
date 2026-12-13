@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_rivals",
+  "title": "Gleaming Rivals",
+  "author": "gpicart",
+  "summary": "Rivals for Pokemon Crystal beside Silver. The first is Kris, the protagonist you did not choose: an optimistic rival next door in New Bark Town with an undeletable number and lines that follow your badges.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "rival", "story", "phone", "kris"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
