@@ -2,9 +2,9 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Shiny odds for the original Pokemon Crystal: the SHINY ODDS option makes shiny Pokemon as common as you want, from Crystal's own 1 in 8192 to every one.
+Shiny odds for the original Pokemon Crystal: the SHINY ODDS option makes shiny Pokemon as common as you want, from Crystal's own 1 in 8192 to every one. SHINY TRAINERS gives some trainers a shiny Pokemon of their own.
 
-The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_shiny, 2 pull requests, both done).
+The plans are [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_shiny, 2 pull requests, both done) and part 2 of [docs/dev/casual-cup-shiny-plan.md](../../docs/dev/casual-cup-shiny-plan.md) (SHINY TRAINERS, 1 pull request, done).
 
 ## What it changes
 
@@ -16,6 +16,18 @@ The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming
 - **Raikou and Entei** are rolled once, the first time you meet each, when Crystal makes them; after that they come back as they were, shiny or not.
 - **Left as Crystal has them**: trainers' Pokemon, the Battle Tower's, a trade's, a link opponent's, a Pokemon another trainer gives you as their own (Kenya the Spearow, Shuckie the Shuckle: they keep that trainer's name, like a trade), the Odd Egg (it has its own shiny odds), the catching tutorial's Rattata and the red Gyarados (shiny already).
 - A change counts from the next Pokemon, with no restart.
+
+## Shiny trainers
+
+- **SHINY TRAINERS**: ON (the default) or OFF, in the OPTIONS menu, counted from the next battle.
+- Some trainers carry one shiny Pokemon, always the same one, in every battle and every save. It shows the shiny colours and comes out with the sparkle.
+- **Looks only.** Its DVs, and so its stats, are the ones Crystal gives it (and Gleaming Difficulty's on HARD and ULTRA): nothing gets stronger or weaker.
+- **Who**:
+  - Silver's starter, from the Cherrygrove battle, through its evolutions; with Gleaming Rivals, Kris's (Chris's) starter too;
+  - Bugsy's Scyther, Morty's Gengar, Clair's Kingdra, Misty's Starmie, Blaine's Rapidash, Sabrina's Alakazam, Karen's Houndoom and Blue's Arcanine, in the first battle and the rematches (when another mod has evolved it, as Gleaming Scaling turns Scyther into Scizor, the last Pokemon of its line);
+  - about one ordinary trainer in forty, picked by its class and name, shows its last Pokemon shiny, in its phone rematches too. Trainers that share one name (Team Rocket's grunts) are picked one by one.
+- One shiny a team at most. Lance, Red and the other leaders and Elite Four keep Crystal's teams.
+- **Left out**: the Battle Tower, and every trainer another mod builds (Gleaming Frontier's, the wanderer and the challenger of Gleaming Daily, the Rockets' squads of Gleaming Rockets).
 
 ## Crystal's shiny DVs
 
@@ -33,13 +45,16 @@ In Crystal a shiny is its DVs: Defense, Speed and Special 10, and Attack one of 
     if shiny then
       local n = shiny.exports.odds()        -- 0 for CRYSTAL, 1 for ALWAYS, else the 1/n of the option
       local made = shiny.exports.apply(mon) -- the rule on a Pokemon you create for the player: true if it made it shiny
+      local on = shiny.exports.trainers()     -- SHINY TRAINERS as it is now
     end
 
-The mod listens to `battle.started` (the wild Pokemon, before the battle shows it), `roamer.encountered` (a first meeting with a roaming beast) and `breeding.egg_created` (the Day-Care's Egg). For gifts it wraps the engine's `World:givePoke` and `World:giveEgg` (permission `engine_internals`): the public `pokemon.before_give` comes before the Pokemon exists and hands over no DVs. It does not wrap `shiny.roll`: the engine asks that hook every time a Pokemon is drawn, so a roll there would change its answer from one screen to the next.
+A trainer your mod builds is left out of SHINY TRAINERS when its member id (the second argument of `trainer.party`) starts with `GLEAMING_` or is not a string.
+
+SHINY TRAINERS is one link on the engine's `trainer.party` chain (priority 50, after Gleaming Scaling, Gleaming Rivals and Gleaming Difficulty): it sets the shiny mark (`mon.shiny`) the battle screen reads, on the team as the other mods left it, and never the DVs. The mod listens to `battle.started` (the wild Pokemon, before the battle shows it), `roamer.encountered` (a first meeting with a roaming beast) and `breeding.egg_created` (the Day-Care's Egg). For gifts it wraps the engine's `World:givePoke` and `World:giveEgg` (permission `engine_internals`): the public `pokemon.before_give` comes before the Pokemon exists and hands over no DVs. It does not wrap `shiny.roll`: the engine asks that hook every time a Pokemon is drawn, so a roll there would change its answer from one screen to the next.
 
 ## Debug rows
 
-With Gleaming Debug installed (a development tool, never in a Release), its Mods page has a Shiny tab: SHINY ODDS, the chance now (Crystal's and the mod's roll together: 1 in 482 at 1/512), **Fight a wild** (any species at level 5, through the game's wild battle, so it takes the roll), **Gift a Pokemon** and **Gift an Egg** (any species, through Crystal's own `givepoke` and `giveegg`, saying whether it came out shiny).
+With Gleaming Debug installed (a development tool, never in a Release), its Mods page has a Shiny tab: SHINY ODDS, the chance now (Crystal's and the mod's roll together: 1 in 482 at 1/512), **Fight a wild** (any species at level 5, through the game's wild battle, so it takes the roll), **Gift a Pokemon** and **Gift an Egg** (any species, through Crystal's own `givepoke` and `giveegg`, saying whether it came out shiny), and **Shiny trainer here** (ON: the next trainer battle shows its last Pokemon shiny, whoever the trainer is).
 
 ## Installing
 

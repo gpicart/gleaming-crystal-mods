@@ -7,12 +7,14 @@
 --   * wild Pokemon: on `battle.started`, the wild Pokemon Crystal just built
 --     takes the extra roll (src/Odds.lua) before the battle shows it;
 --   * gifts, gift Eggs and the Day-Care's Eggs (src/Gifts.lua);
+--   * SHINY TRAINERS: some trainers show one Pokemon shiny, looks only
+--     (src/Trainers.lua), on the engine's `trainer.party` chain;
 --   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua).
 --
 -- Every engine function changed here goes through src/Patch.lua (permission
 -- engine_internals), only where no public hook hands over the Pokemon.
 --
--- Left as Crystal has them: trainers' Pokemon, the Battle Tower's, a
+-- SHINY ODDS leaves as Crystal has them: trainers' Pokemon, the Battle Tower's, a
 -- trade's, a link opponent's, a gift carrying another trainer's name (Kenya
 -- the Spearow, Shuckie), the Odd Egg (its own odds), the catching
 -- tutorial's Rattata and the red Gyarados (already shiny).  A roaming beast
@@ -21,6 +23,7 @@
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Odds = require(src .. "Odds")
+  local Trainers = require(src .. "Trainers")
   local Battle = require("src.battle.gen2.Battle")
   local Roamers = require("src.core.gen2.Roamers")
   local Unown = require("src.core.gen2.Unown")
@@ -28,7 +31,11 @@ return function(mod)
   mod.options:define({
     { key = "shinyOdds", type = "choice", label = "SHINY ODDS", default = Odds.DEFAULT,
       choices = Odds.CHOICES },
+    { key = "shinyTrainers", type = "toggle", label = "SHINY TRAINERS", default = true },
   })
+  local function trainersOn()
+    return mod.options:get("shinyTrainers") ~= false
+  end
   local function denominator()
     local value = tonumber(mod.options:get("shinyOdds"))
     if value == nil then return Odds.DEFAULT end
@@ -36,6 +43,8 @@ return function(mod)
   end
 
   local game
+  -- The debug row "Shiny trainer here": the next trainer's last Pokemon.
+  local forceNext = false
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
@@ -43,7 +52,8 @@ return function(mod)
     -- player's launcher never lists it.
     local debug = mod.find and mod.find("gleaming_debug")
     if debug and debug.exports and debug.exports.addPage then
-      require(src .. "Debug").register(debug.exports, { Odds = Odds, odds = denominator })
+      require(src .. "Debug").register(debug.exports, { Odds = Odds, odds = denominator,
+        forceTrainer = function(on) forceNext = on end, forced = function() return forceNext end })
     end
   end)
 
@@ -117,6 +127,24 @@ return function(mod)
   require(src .. "Gifts").install(require(src .. "Patch"), require("src.world.gen2.World"), mod.events,
     function(mon) return Odds.apply(mon, context()) end)
 
+  -- SHINY TRAINERS, on the team every other mod has built (the outermost
+  -- link: after Gleaming Scaling 0, Gleaming Rivals 5 and Gleaming
+  -- Difficulty 10), so the shiny is whatever stands in the slot in the end.
+  local root, rootData
+  Trainers.PRIORITY = 50
+  mod.hooks:wrap("trainer.party", function(nextFn, classId, memberId, party)
+    party = nextFn(classId, memberId, party)
+    local force = forceNext
+    if type(party) ~= "table" or not (trainersOn() or force) then return party end
+    local data = game and game.data
+    if data and rootData ~= data then root, rootData = Trainers.roots(data.pokemon), data end
+    local classes = data and data.trainers and data.trainers.classes
+    Trainers.apply(classId, memberId, party, {
+      root = root, class = classes and classes[classId], force = force })
+    if force then forceNext = false end
+    return party
+  end, Trainers.PRIORITY)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Odds = Odds
@@ -126,4 +154,10 @@ return function(mod)
   -- The rule on any Pokemon another mod creates for the player: true when
   -- it made it shiny.
   exports.apply = function(mon) return Odds.apply(mon, context()) end
+  exports.Trainers = Trainers
+  -- SHINY TRAINERS as it counts now.
+  exports.trainers = trainersOn
+  -- The debug row's switch: the next trainer battle shows its last Pokemon
+  -- shiny, whoever the trainer is.
+  exports.forceNextTrainer = function(on) forceNext = on and true or false end
 end
