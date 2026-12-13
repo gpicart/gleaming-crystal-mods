@@ -40,6 +40,24 @@ do
   T.eq(cap.battles[6].at[1] * 100 + cap.battles[6].at[2], 2130, "Vermilion: beside the port's door")
 end
 
+-- Laser's five, his Route 42 for Gleaming's Cliff Cave, his Route 26 too.
+do
+  local laser = Places.byKey("laser")
+  T.eq(#laser.battles, 5, "Laser: five battles")
+  for n in ipairs(laser.battles) do
+    T.check(Teams.party("laser", n) ~= nil, ("Laser %d has a team"):format(n))
+  end
+  T.eq(laser.battles[3].map, "ROUTE_42", "the third on Route 42")
+  T.check(laser.battles[1].canLose and laser.lines[1].afterLoss, "his first can be lost")
+  T.eq(laser.battles[4].also.map, "ROUTE_26", "Blackthorn's also waits on Route 26")
+  local st = story()
+  st.badges.RISING = true
+  st.won.laser1, st.won.laser2, st.won.laser3 = true, true, true
+  local r, rn, place = Encounters.triggerAt("ROUTE_26", 9, 51, st.env)
+  T.check(r == laser and rn == 4 and place == 2, "Route 26's cells start the same battle")
+  T.eq(Encounters.objectFlag("laser", 4, 2), 4689, "with its own object")
+end
+
 -- Active, one at a time; owed after its lapse.
 do
   local st = story()

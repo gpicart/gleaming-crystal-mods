@@ -2,7 +2,8 @@
 -- (docs/dev/cap-laser-plan.md, pull requests 2 and 3).  Gleaming Crystal's
 -- rivals/Cap.lua and rivals/Laser.lua, on Crystal's maps: the cells are
 -- Gleaming's wherever Crystal's map has floor there, and the owner's picks
--- where it has not (Cap's Route 36 and Vermilion cells).
+-- where it has not (Cap's Route 36 and Vermilion cells, Laser's Lavender
+-- cell, and Route 42 for Gleaming's Cliff Cave).
 --
 -- A rival's record:
 --   key, walkUp            "cap" / "laser"; walkUp: the encounter song
@@ -117,8 +118,102 @@ local CAP = {
   late = "There you are!\fYou walked right\npast me back\vthere!\fNobody skips CAP.\nWe do this now!",
 }
 
-CapLaserPlaces.LIST = { CAP }
-CapLaserPlaces.BY_KEY = { cap = CAP }
+local LASER = {
+  key = "laser",
+  walkUp = true,
+  battles = {
+    {
+      map = "ROUTE_33", at = { 13, 15 }, facing = "up",
+      triggers = { { 10, 10 }, { 11, 10 }, { 12, 10 }, { 13, 10 },
+        { 10, 11 }, { 12, 11 }, { 13, 11 }, { 13, 12 } },
+      leave = { 0, 15 },
+      when = { always = true }, lapse = { event = "EVENT_BEAT_MORTY" }, canLose = true,
+    },
+    {
+      -- Inside Olivine's lighthouse, by the east stairs; the door's
+      -- corridor is the only way to either stair.
+      map = "OLIVINE_LIGHTHOUSE_1F", at = { 13, 13 }, facing = "down",
+      triggers = { { 10, 16 }, { 11, 16 } }, leave = { 16, 13 },
+      when = { event = "EVENT_BEAT_MORTY" }, lapse = { event = "EVENT_BEAT_CHUCK" },
+    },
+    {
+      -- Gleaming's Cliff Cave is not in Crystal: Route 42, out of the
+      -- Ecruteak gate, on the way to Mahogany (the owner's pick).
+      map = "ROUTE_42", at = { 6, 8 }, facing = "left",
+      triggers = { { 2, 8 }, { 2, 9 } }, leave = { 13, 8 },
+      when = { event = "EVENT_BEAT_CHUCK" }, lapse = { badge = "RISING" },
+    },
+    {
+      -- (20, 0): the step north of the Den's door; he cannot walk there
+      -- from the shore, so he comes in from a cell near the player.
+      map = "BLACKTHORN_CITY", at = { 17, 15 }, facing = "up",
+      triggers = { { 12, 14 }, { 13, 14 }, { 14, 14 }, { 15, 14 }, { 16, 12 }, { 16, 13 },
+        { 22, 12 }, { 23, 12 }, { 24, 12 }, { 25, 12 }, { 20, 0 } },
+      leave = { 13, 17 },
+      when = { badge = "RISING" }, lapse = { event = "EVENT_BEAT_ELITE_FOUR" },
+      -- A player who flies off with the badge meets him on Route 26, past
+      -- the rest house, up the narrow path to the League's gate.
+      also = {
+        map = "ROUTE_26", at = { 9, 46 }, facing = "down",
+        triggers = { { 8, 51 }, { 9, 51 } }, leave = { 7, 41 },
+      },
+    },
+    {
+      -- The street west of the Soul House (Gleaming's cell is a wall here).
+      map = "LAVENDER_TOWN", at = { 14, 14 }, facing = "left",
+      triggers = { { 10, 13 }, { 11, 13 }, { 10, 14 }, { 10, 15 }, { 11, 15 } },
+      leave = { 13, 12 },
+      when = { event = "EVENT_BEAT_ELITE_FOUR" },
+    },
+  },
+  lines = {
+    {
+      before = "You. Out of the\ncave at last.\fName's LASER.\nFrom LAVENDER\vTOWN, in KANTO.\f"
+        .. "I don't do long\nbattles. Three\vturns. Done.\fMet a loud guy\ncalled CAP yet?\f"
+        .. "My rival. He\nslows you down\vand waits.\fWe started a\nbattle when we\vwere six.\f"
+        .. "It never ended.\nLong story.\fYou'll be a\nshort one. Let's\vgo.",
+      win = "What? That fast?",
+      loss = "Quick. Told you.",
+      after = "Fine. You're\nquick. Good.\fDid CAP fight you\nyet? Let me guess.\fIt took all day.\f"
+        .. "Don't fall\nbehind.",
+      afterLoss = "Too easy.\fCome back when\nyou can keep up.\fDon't fall\nbehind.",
+    },
+    {
+      before = "{PLAYER}. You saw\nthat, at the gate.\fEvery battle we\nstart gets cut\vshort. Always.\f"
+        .. "He stalls. I get\nbored. Somebody\vwalks in.\fMORTY? Gone\nbefore he blinked.\f"
+        .. "You won't last\nlonger. Begin.",
+      win = "…That took too\nlong.",
+      after = "You don't fight\nlike him. Or like\vme.\fInteresting.\fDon't fall\nbehind.",
+    },
+    {
+      before = "Took the long way,\nhuh?\fI saw CAP on the\nway. He asked how\vyou fight.\f"
+        .. "I said: like him,\nbut you finish.\fHe laughed. He\nalways laughs.\fI don't have all\nday. You're\vnext.",
+      win = "Tch. Too slow.\nMe, I mean.",
+      after = "You waited for\nyour moment. I\vnever do.\fCAP does that.\nAnnoying.\fDon't fall\nbehind.",
+    },
+    {
+      before = "Back from the DEN,\n{PLAYER}?\fI got that badge\nages ago. Well,\vyesterday.\f"
+        .. "%KRIS% tried to\nstop me on the\vway. Didn't take\vlong.\fMy team's fully\ngrown. Nothing\v"
+        .. "slows it down.\fCAP would call\nthat a dare.\vTake it.",
+      win = "You slowed it\ndown. How?",
+      after = "…You set that up\nturns ago. I\vdidn't see it.\fCAP's kind of\nmove. Hm.\f"
+        .. "See you at the\nLEAGUE. Don't\vfall behind.",
+    },
+    {
+      before = "Oh. It's you.\fThis is my town.\nMy first POKéMON\vrests in that\vtower.\f"
+        .. "That's why I\ntrain ghosts. So\vit's never alone.\fIt fell ill in\nthe middle of a\v"
+        .. "battle. With CAP.\fWe stopped. We\nnever picked it\vback up.\fEnough. Take all\n"
+        .. "the turns you\vwant.\fShow me a\nCHAMPION!",
+      win = "Heh… Worth every\nturn.",
+      after = "You earned it,\n{PLAYER}.\fI'll be up there\nfor a while.\fCAP's back in\nKANTO. I'll have\v"
+        .. "to face him.\fDon't fall\nbehind.",
+    },
+  },
+  late = "You. Slowpoke.\fI waited for you.\nI hate waiting.\fNobody skips me.\nBattle. Now.",
+}
+
+CapLaserPlaces.LIST = { CAP, LASER }
+CapLaserPlaces.BY_KEY = { cap = CAP, laser = LASER }
 
 function CapLaserPlaces.byKey(key) return CapLaserPlaces.BY_KEY[key] end
 

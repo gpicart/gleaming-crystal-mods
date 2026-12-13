@@ -53,7 +53,7 @@ no DIFFICULTY, at any setting, like Silver's first.
    stretch, at a place the player must pass. Kris's team size follows
    Silver's at the same point of the story (never more), levels a little
    under his. Kris's starter is the one weak against yours; the rest is
-   fixed, every Pokemon nicknamed: HOPE (Togepi line), BEACON (Mareep line),
+   fixed, every Pokemon nicknamed: HOPE (Togepi line), SPARK (Eevee, Jolteon from meeting 4),
    CHAMP (Heracross), BUBBLES (Marill line; Azumarill with HUGE POWER when
    gleaming_abilities is installed), DREAM (Dratini line), and the starter
    SPROUT / EMBER / SPLASH. Two Water types when Kris has Totodile: accepted.
@@ -61,13 +61,13 @@ no DIFFICULTY, at any setting, like Silver's first.
    | # | Where (badges) | Kris (NORMAL, before scaling) |
    |---|---|---|
    | 1 | Elm's lab (0) | starter 5 |
-   | 2 | Route 32 (1) | Togepi 11, Mareep 11, starter 13 |
-   | 3 | Route 34 (2) | Togepi 16, Mareep 16, Heracross 17, starter 19 |
-   | 4 | Ecruteak, after the Burned Tower | Togetic 24, Flaaffy 24, Heracross 25, Marill 24, starter 27 |
-   | 5 | Route 43, after the Lake of Rage | Togetic 30, Ampharos 31, Heracross 31, Azumarill 33, starter 34 |
-   | 6 | Route 27, before Victory Road | Togetic 36, Ampharos 37, Heracross 37, Azumarill 37, Dragonair 36, starter 40 |
-   | 7 | Route 25, Kanto | Togetic 45, Ampharos 46, Heracross 46, Azumarill 46, Dragonair 46, starter 49 |
-   | 8 | Mt. Silver (16) | Togetic 60, Ampharos 61, Heracross 61, Azumarill 61, Dragonite 62, starter 64 |
+   | 2 | Route 32 (1) | Togepi 11, Eevee 11, starter 13 |
+   | 3 | Route 34 (2) | Togepi 16, Eevee 16, Heracross 17, starter 19 |
+   | 4 | Ecruteak, after the Burned Tower | Togetic 24, Jolteon 24, Heracross 25, Marill 24, starter 27 |
+   | 5 | Route 43, after the Lake of Rage | Togetic 30, Jolteon 31, Heracross 31, Azumarill 33, starter 34 |
+   | 6 | Route 27, before Victory Road | Togetic 36, Jolteon 37, Heracross 37, Azumarill 37, Dragonair 36, starter 40 |
+   | 7 | Route 25, Kanto | Togetic 45, Jolteon 46, Heracross 46, Azumarill 46, Dragonair 46, starter 49 |
+   | 8 | Mt. Silver (16) | Togetic 60, Jolteon 61, Heracross 61, Azumarill 61, Dragonite 62, starter 64 |
 
    Each one: Kris walks up, a few lines (cheering on, a hint for what comes
    next), the battle, a small present (Potion, Super Potion, a TM...).

@@ -46,7 +46,7 @@ end
 -- The nicknames, by evolution line.
 KrisTeams.NICKNAMES = {
   TOGEPI = "HOPE", TOGETIC = "HOPE",
-  MAREEP = "BEACON", FLAAFFY = "BEACON", AMPHAROS = "BEACON",
+  EEVEE = "SPARK", JOLTEON = "SPARK",
   HERACROSS = "CHAMP",
   MARILL = "BUBBLES", AZUMARILL = "BUBBLES",
   DRATINI = "DREAM", DRAGONAIR = "DREAM", DRAGONITE = "DREAM",
@@ -58,7 +58,7 @@ KrisTeams.NICKNAMES = {
 -- With Gleaming Abilities: the ability each one has (all difficulties).
 KrisTeams.ABILITIES = {
   AZUMARILL = "HUGE_POWER",
-  AMPHAROS = "STATIC", FLAAFFY = "STATIC", MAREEP = "STATIC",
+  JOLTEON = "VOLT_ABSORB",
   HERACROSS = "GUTS",
   TOGETIC = "SERENE_GRACE", TOGEPI = "SERENE_GRACE",
 }
@@ -71,15 +71,15 @@ end
 -- appearance; the starter comes last.
 KrisTeams.TEAM = {
   [1] = { starter = 5 },
-  [2] = { starter = 13, m("TOGEPI", 11), m("MAREEP", 11) },
-  [3] = { starter = 19, m("TOGEPI", 16), m("MAREEP", 16), m("HERACROSS", 17) },
-  [4] = { starter = 27, m("TOGETIC", 24), m("FLAAFFY", 24), m("HERACROSS", 25), m("MARILL", 24) },
-  [5] = { starter = 34, m("TOGETIC", 30), m("AMPHAROS", 31), m("HERACROSS", 31), m("AZUMARILL", 33) },
-  [6] = { starter = 40, m("TOGETIC", 36), m("AMPHAROS", 37), m("HERACROSS", 37), m("AZUMARILL", 37),
+  [2] = { starter = 13, m("TOGEPI", 11), m("EEVEE", 11) },
+  [3] = { starter = 19, m("TOGEPI", 16), m("EEVEE", 16), m("HERACROSS", 17) },
+  [4] = { starter = 27, m("TOGETIC", 24), m("JOLTEON", 24), m("HERACROSS", 25), m("MARILL", 24) },
+  [5] = { starter = 34, m("TOGETIC", 30), m("JOLTEON", 31), m("HERACROSS", 31), m("AZUMARILL", 33) },
+  [6] = { starter = 40, m("TOGETIC", 36), m("JOLTEON", 37), m("HERACROSS", 37), m("AZUMARILL", 37),
     m("DRAGONAIR", 36) },
-  [7] = { starter = 49, m("TOGETIC", 45), m("AMPHAROS", 46), m("HERACROSS", 46), m("AZUMARILL", 46),
+  [7] = { starter = 49, m("TOGETIC", 45), m("JOLTEON", 46), m("HERACROSS", 46), m("AZUMARILL", 46),
     m("DRAGONAIR", 46) },
-  [8] = { starter = 64, m("TOGETIC", 60), m("AMPHAROS", 61), m("HERACROSS", 61), m("AZUMARILL", 61),
+  [8] = { starter = 64, m("TOGETIC", 60), m("JOLTEON", 61), m("HERACROSS", 61), m("AZUMARILL", 61),
     m("DRAGONITE", 62) },
 }
 
@@ -89,14 +89,14 @@ local function s(moves, item) return { moves = moves, item = item } end
 KrisTeams.HARD = {
   [2] = {
     TOGEPI = s({ "METRONOME", "PRESENT", "CHARM", "GROWL" }, "BERRY"),
-    MAREEP = s({ "THUNDERSHOCK", "TACKLE", "GROWL", "REFLECT" }, "BERRY"),
+    EEVEE = s({ "QUICK_ATTACK", "SAND_ATTACK", "TAIL_WHIP", "TACKLE" }, "BERRY"),
     CHIKORITA = s({ "RAZOR_LEAF", "REFLECT", "TACKLE", "GROWL" }, "BERRY"),
     CYNDAQUIL = s({ "EMBER", "SMOKESCREEN", "TACKLE", "LEER" }, "BERRY"),
     TOTODILE = s({ "WATER_GUN", "RAGE", "SCRATCH", "LEER" }, "BERRY"),
   },
   [3] = {
     TOGEPI = s({ "METRONOME", "PRESENT", "CHARM", "MUD_SLAP" }, "BERRY"),
-    MAREEP = s({ "THUNDERSHOCK", "THUNDER_WAVE", "TACKLE", "REFLECT" }, "BERRY"),
+    EEVEE = s({ "QUICK_ATTACK", "SAND_ATTACK", "GROWL", "HEADBUTT" }, "BERRY"),
     HERACROSS = s({ "HORN_ATTACK", "ENDURE", "FLAIL", "LEER" }, "BERRY"),
     BAYLEEF = s({ "RAZOR_LEAF", "REFLECT", "POISONPOWDER", "HEADBUTT" }, "BERRY"),
     QUILAVA = s({ "EMBER", "QUICK_ATTACK", "SMOKESCREEN", "LEER" }, "BERRY"),
@@ -104,7 +104,7 @@ KrisTeams.HARD = {
   },
   [4] = {
     TOGETIC = s({ "SWEET_KISS", "METRONOME", "PRESENT", "ROLLOUT" }, "PINK_BOW"),
-    FLAAFFY = s({ "THUNDERSHOCK", "THUNDER_WAVE", "HEADBUTT", "REFLECT" }, "MAGNET"),
+    JOLTEON = s({ "THUNDERSHOCK", "QUICK_ATTACK", "SAND_ATTACK", "HEADBUTT" }, "MAGNET"),
     HERACROSS = s({ "HORN_ATTACK", "FURY_ATTACK", "ENDURE", "FLAIL" }, "PINK_BOW"),
     MARILL = s({ "BUBBLEBEAM", "ROLLOUT", "DEFENSE_CURL", "BELLY_DRUM" }, "MYSTIC_WATER"),
     BAYLEEF = s({ "RAZOR_LEAF", "SYNTHESIS", "POISONPOWDER", "REFLECT" }, "MIRACLE_SEED"),
@@ -113,7 +113,7 @@ KrisTeams.HARD = {
   },
   [5] = {
     TOGETIC = s({ "FLY", "ENCORE", "SWEET_KISS", "METRONOME" }, "PINK_BOW"),
-    AMPHAROS = s({ "THUNDERPUNCH", "THUNDER_WAVE", "COTTON_SPORE", "REFLECT" }, "MAGNET"),
+    JOLTEON = s({ "THUNDERSHOCK", "DOUBLE_KICK", "QUICK_ATTACK", "SAND_ATTACK" }, "MAGNET"),
     HERACROSS = s({ "ENDURE", "FLAIL", "FURY_ATTACK", "COUNTER" }, "PINK_BOW"),
     AZUMARILL = s({ "BUBBLEBEAM", "ROLLOUT", "DEFENSE_CURL", "BELLY_DRUM" }, "MYSTIC_WATER"),
     MEGANIUM = s({ "RAZOR_LEAF", "BODY_SLAM", "SYNTHESIS", "REFLECT" }, "MIRACLE_SEED"),
@@ -122,7 +122,7 @@ KrisTeams.HARD = {
   },
   [6] = {
     TOGETIC = s({ "FLY", "ENCORE", "SWEET_KISS", "METRONOME" }, "PINK_BOW"),
-    AMPHAROS = s({ "THUNDERBOLT", "THUNDER_WAVE", "COTTON_SPORE", "REFLECT" }, "MAGNET"),
+    JOLTEON = s({ "THUNDERBOLT", "DOUBLE_KICK", "PIN_MISSILE", "QUICK_ATTACK" }, "MAGNET"),
     HERACROSS = s({ "TAKE_DOWN", "FLAIL", "ENDURE", "COUNTER" }, "PINK_BOW"),
     AZUMARILL = s({ "BELLY_DRUM", "DOUBLE_EDGE", "SURF", "ROLLOUT" }, "LEFTOVERS"),
     DRAGONAIR = s({ "DRAGONBREATH", "SLAM", "THUNDER_WAVE", "SURF" }, "DRAGON_FANG"),
@@ -132,7 +132,7 @@ KrisTeams.HARD = {
   },
   [7] = {
     TOGETIC = s({ "FLY", "DOUBLE_EDGE", "ENCORE", "SWEET_KISS" }, "PINK_BOW"),
-    AMPHAROS = s({ "THUNDERBOLT", "THUNDER_WAVE", "COTTON_SPORE", "REFLECT" }, "MAGNET"),
+    JOLTEON = s({ "THUNDERBOLT", "PIN_MISSILE", "DOUBLE_KICK", "THUNDER_WAVE" }, "MAGNET"),
     HERACROSS = s({ "REVERSAL", "EARTHQUAKE", "ENDURE", "TAKE_DOWN" }, "PINK_BOW"),
     AZUMARILL = s({ "BELLY_DRUM", "DOUBLE_EDGE", "SURF", "ROLLOUT" }, "LEFTOVERS"),
     DRAGONAIR = s({ "DRAGONBREATH", "SLAM", "THUNDER_WAVE", "AGILITY" }, "DRAGON_FANG"),
@@ -142,7 +142,7 @@ KrisTeams.HARD = {
   },
   [8] = {
     TOGETIC = s({ "DOUBLE_EDGE", "FLY", "ENCORE", "SAFEGUARD" }, "LEFTOVERS"),
-    AMPHAROS = s({ "THUNDERBOLT", "THUNDER_WAVE", "COTTON_SPORE", "LIGHT_SCREEN" }, "MAGNET"),
+    JOLTEON = s({ "THUNDERBOLT", "SHADOW_BALL", "PIN_MISSILE", "THUNDER_WAVE" }, "MAGNET"),
     HERACROSS = s({ "MEGAHORN", "EARTHQUAKE", "REVERSAL", "ENDURE" }, "SILVERPOWDER"),
     AZUMARILL = s({ "BELLY_DRUM", "DOUBLE_EDGE", "SURF", "ICE_BEAM" }, "LEFTOVERS"),
     DRAGONITE = s({ "OUTRAGE", "WING_ATTACK", "THUNDER_WAVE", "AGILITY" }, "DRAGON_FANG"),
