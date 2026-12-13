@@ -5,7 +5,8 @@
 --     tools/driver.sh mods/gleaming_rivals/tests/drivers/encounter.lua
 --
 -- RIVAL=cap|laser and RIVAL_BATTLE=n pick the battle (default cap 1);
--- RIVAL_CELL=k its k-th trigger cell (default the first).
+-- RIVAL_CELL=k its k-th trigger cell (default the first with a free cell
+-- beside it); RIVAL_ALSO=1 its second place (Laser's Route 26).
 -- The save is put where the battle is the active one (the battles before
 -- it won, its `when` holding) with a strong party; the player steps off
 -- the trigger cell and back on: he walks up next to the player, battles
@@ -81,13 +82,13 @@ return function(game)
     local level = late and 45 or 100
     local function make(species, lv, moves)
       local list = {}
-      for i, id in ipairs(moves) do list[i] = { id = id, pp = 15, maxPp = 15 } end
+      for i, id in ipairs(moves) do list[i] = { id = id, pp = 40, maxPp = 40 } end
       local m = Mon.new(data, species, lv, { moves = list })
       Mon.stampOT(save, m)
       return m
     end
     save.party = {
-      make("MEWTWO", level, { "PSYCHIC_M", "THUNDERBOLT", "ICE_BEAM", "FLAMETHROWER" }),
+      make("MEWTWO", level, { "ICE_BEAM", "PSYCHIC_M", "THUNDERBOLT", "FLAMETHROWER" }),
     }
     local before = 0
     for _, row in ipairs(ex.CapLaserTeams.party(key, n)) do before = math.max(before, row.level) end
@@ -110,9 +111,11 @@ return function(game)
         U.wait(10)
       end
     else
+      local p = b
+      if os.getenv("RIVAL_ALSO") == "1" and b.also then p = b.also end
       local trig = {}
-      for _, t in ipairs(b.triggers) do trig[t[1] .. "," .. t[2]] = true end
-      world:warpToMapId(b.map, b.triggers[1][1], b.triggers[1][2], "down")
+      for _, t in ipairs(p.triggers) do trig[t[1] .. "," .. t[2]] = true end
+      world:warpToMapId(p.map, p.triggers[1][1], p.triggers[1][2], "down")
       U.wait(60)
       -- A trigger cell with a free cell beside it that is no trigger.
       local function freeAway(cell)
@@ -129,17 +132,17 @@ return function(game)
       end
       local want = tonumber(os.getenv("RIVAL_CELL") or "")
       local cell, away
-      for i, t in ipairs(b.triggers) do
+      for i, t in ipairs(p.triggers) do
         if (not want or want == i) and not cell then
           local dir = freeAway(t)
           if dir then cell, away = t, dir end
         end
       end
-      cell = cell or b.triggers[1]
-      world:warpToMapId(b.map, cell[1], cell[2], "down")
+      cell = cell or p.triggers[1]
+      world:warpToMapId(p.map, cell[1], cell[2], "down")
       U.wait(60)
-      ok(rivalNpc() ~= nil or b.hidden, "he stands at his place")
-      if b.hidden then ok(rivalNpc() == nil or rivalNpc().hidden, "out of sight") end
+      ok(rivalNpc() ~= nil or p.hidden, "he stands at his place")
+      if p.hidden then ok(rivalNpc() == nil or rivalNpc().hidden, "out of sight") end
       shot("waits")
       if not ok(away ~= nil, "a free cell beside the trigger") then return finish() end
       U.hold(game, away, 12)

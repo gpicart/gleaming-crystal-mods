@@ -290,7 +290,7 @@ return function(mod)
   end
   exports.rivalEnv = rivalEnv
   -- PAL_NPC_* (constants/sprite_data_constants.asm): 8 + the PAL_OW_ row.
-  local PAL_NPC = { PAL_NPC_RED = 8, PAL_NPC_BLUE = 9, PAL_NPC_GREEN = 10, PAL_NPC_BROWN = 11 }
+  local PAL_NPC = { PAL_NPC_RED = 8, PAL_NPC_BLUE = 9, PAL_NPC_GREEN = 10, PAL_NPC_BROWN = 11, PAL_NPC_PINK = 12 }
   local function songId(label)
     local order = game and game.data and game.data.audio and game.data.audio.musicOrder
     for i, name in ipairs(order or {}) do if name == label then return i - 1 end end
@@ -388,6 +388,17 @@ return function(mod)
       if game and self == game.world then placeKris(select(1, ...)) end
       return original(self, ...)
     end)
+    -- Laser's purple: his objects' colours (Crystal has no purple palette).
+    local okP, Palettes = pcall(require, "src.world.gen2.Palettes")
+    if okP and type(Palettes) == "table" then
+      require(src .. "Patch").wrap(Palettes, "spritePalette", "gleaming_rivals.purple",
+        function(original, pdata, daytime, spriteDef, objDef, ...)
+          local colors = original(pdata, daytime, spriteDef, objDef, ...)
+          local who = type(objDef) == "table" and objDef.gleamingRivalsWho
+          if who then return CapLaserTrainer.objectColors(who, colors) end
+          return colors
+        end)
+    end
     -- A meeting starts where the player steps on one of its cells, whatever
     -- the map's scene (Crystal's coord events check it).
     require(src .. "Patch").wrap(World, "tryCoordScript", "gleaming_rivals.meet", function(original, self, ...)

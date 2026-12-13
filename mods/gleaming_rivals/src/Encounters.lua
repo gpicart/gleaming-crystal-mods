@@ -412,6 +412,7 @@ function Encounters.apply(data, opts)
           object.eventFlag = Encounters.objectFlag(rival.key, n, place)
           object.sprite = look.sprite or object.sprite
           object.palette = look.palette or 0
+          object.gleamingRivalsWho = rival.key
           local obj = object.index + 1
           numbers[tag] = obj
           object.scriptKey = scriptKey(rival, n, place, "talk")
@@ -483,6 +484,7 @@ function Encounters.placeLate(data, mapId, env, opts)
   local look = (opts.sprites or {})[rival.key] or {}
   object.sprite = look.sprite or object.sprite
   object.palette = look.palette or 0
+  object.gleamingRivalsWho = rival.key
   object.eventFlag = Encounters.LATE_FLAG
   local obj = object.index + 1
   local key = scriptKey(rival, n, 0, "late")

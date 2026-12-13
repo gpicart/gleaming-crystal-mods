@@ -44,11 +44,13 @@ CapLaserTrainer.PALETTE = {
   CAP = { { 222, 165, 123 }, { 66, 115, 231 } },
   LASER = { { 230, 140, 115 }, { 132, 49, 181 } },
 }
--- Crystal has no purple object palette: Laser's sprite takes PAL_NPC_RED's
--- slot with its dark colour turned purple (pull request 2 draws it).
+-- Crystal has no purple object palette: Laser's objects take PAL_NPC_PINK's
+-- slot (no Rocker of Crystal's wears it, so the sprite's colour cache keeps
+-- them apart) and the mod paints its middle colour purple
+-- (CapLaserTrainer.objectColors).
 CapLaserTrainer.SPRITE = {
   cap = { sprite = "SPRITE_COOLTRAINER_M", palette = "PAL_NPC_BLUE" },
-  laser = { sprite = "SPRITE_ROCKER", palette = "PAL_NPC_RED", dark = { 144, 64, 200 } },
+  laser = { sprite = "SPRITE_ROCKER", palette = "PAL_NPC_PINK", dark = { 144, 64, 200 } },
 }
 
 CapLaserTrainer.ENCOUNTER_MUSIC = "Music_MysticalmanEncounter"
@@ -127,6 +129,18 @@ end
 function CapLaserTrainer.ready(data, find)
   dressClasses(data)
   markBosses(find)
+end
+
+-- An object's colours ({ white, light, dark, black }, 8-bit RGB) for
+-- rival `key`: the dark one his own when he has one.  Answers a new list,
+-- or `colors` itself.
+function CapLaserTrainer.objectColors(key, colors)
+  local look = CapLaserTrainer.SPRITE[key]
+  if not (look and look.dark and type(colors) == "table" and colors[3]) then return colors end
+  local out = {}
+  for i, c in ipairs(colors) do out[i] = c end
+  out[3] = { look.dark[1], look.dark[2], look.dark[3] }
+  return out
 end
 
 function CapLaserTrainer.member(key, n)

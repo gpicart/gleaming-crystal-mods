@@ -190,4 +190,14 @@ do
   T.check(true, "alone: no error")
 end
 
+-- Laser's purple: the middle colour of his objects.
+do
+  local red = { { 255, 255, 255 }, { 248, 184, 136 }, { 232, 80, 48 }, { 0, 0, 0 } }
+  local purple = Trainer.objectColors("laser", red)
+  T.eq(purple[3][1] * 1000000 + purple[3][2] * 1000 + purple[3][3], 144064200, "Laser's jacket purple")
+  T.eq(red[3][1], 232, "the palette itself untouched")
+  T.eq(purple[2], red[2], "his skin kept")
+  T.eq(Trainer.objectColors("cap", red), red, "Cap keeps the blue palette")
+end
+
 T.finish("gleaming_rivals caplaser")
