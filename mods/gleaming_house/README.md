@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A house of your own for the original Pokemon Crystal: bought in Goldenrod, standing in Cherrygrove City, laid out by you, with a yard behind it.
 
-The plan is [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull requests). In so far: the house on the town, Nora, who sells it, its upgrades and its furniture, the room and its decorations, the basement with its first services, the visitors with their guest book, and the yard with its garden, its pen, its honey tree and its lot.
+The plan is [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull requests). In so far: the house on the town, Nora, who sells it, its upgrades and its furniture, the room and its decorations, the basement with its first services, the visitors with their guest book, the trophy case, Nora's phone, and the yard with its garden, its pen, its honey tree and its lot.
 
 ## What it changes
 
@@ -49,10 +49,11 @@ The plan is [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull requ
 
   With Gleaming Agenda, the You page shows who waits ("Kurt at home", "Whitney wants a battle") and the GUIDE has a Visitors entry.
 - **The guest book.** The room's table opens it (its GUEST BOOK row): a card for everyone who has visited, with their sprite, their name and their visits, and for those who fight, their wins (green) and losses (red). The bar counts the guests out of everyone who can come with your mods. Up and down scroll, left and right turn a page, A or B close it. Without Gleaming UI the table says how many guests signed it.
-- **Decorating.** The table offers DECORATE and GUEST BOOK; DECORATE, or the PC's DECORATION row in the house, opens the mode. A cursor moves over the room: green on a free cell, yellow on a piece, red on the house's own (the PC with the radio, the table, the stairs, the rug at the door and the back door's place). A on a free cell lists the categories with something to set up (CARPET, PLANT, POSTER, CONSOLE, DOLL, BIG DOLL, FURNITURE), then the pieces; A on a piece offers MOVE and PUT AWAY; SELECT puts everything away after a yes; B leaves. Posters and wall furniture go on the north wall (three free slots), everything else on the floor: a plant, a flower box or a carpet takes a block, the dining table two, a doll, a console or a trophy one cell, a big doll two cells by two. A doll may stand on a carpet. Nothing is set up where it would cut the way from the door to the PC, the bed, the table, the stairs, the back door or the cell where visitors stand, and never on your own cell; a line says why.
+- **Decorating.** The table offers DECORATE, GUEST BOOK and TROPHIES; DECORATE, or the PC's DECORATION row in the house, opens the mode. A cursor moves over the room: green on a free cell, yellow on a piece, red on the house's own (the PC with the radio, the table, the stairs, the rug at the door and the back door's place). A on a free cell lists the categories with something to set up (CARPET, PLANT, POSTER, CONSOLE, DOLL, BIG DOLL, FURNITURE), then the pieces; A on a piece offers MOVE and PUT AWAY; SELECT puts everything away after a yes; B leaves. Posters and wall furniture go on the north wall (three free slots), everything else on the floor: a plant, a flower box or a carpet takes a block, the dining table two, a doll, a console or a trophy one cell, a big doll two cells by two. A doll may stand on a carpet. Nothing is set up where it would cut the way from the door to the PC, the bed, the table, the stairs, the back door or the cell where visitors stand, and never on your own cell; a line says why.
   - **Crystal's decorations**, shared with your bedroom: what you own serves both rooms, and each piece stands in one. Set up in the house, it leaves the bedroom; set up in the bedroom (from its PC), it leaves the house. A carpet is a square of one block you walk on; side by side they make a bigger one.
   - **The bed** is the house's own: always there (it heals), it can be moved and never put away. A on it offers COVER: any bed you own (FEATHERY, PINK, POLKADOT, PIKACHU), which stays in your bedroom too.
   - **The TV shelf and the plant** the room came with are the house's own pieces: they can be moved or put away and set up again.
+  - **The trophy case** is the house's own piece of wall furniture too (a new house has it on the wall beside the PC).
 - **Nora's FURNITURE.** Once the house is yours, a FURNITURE row in Nora's list (before CANCEL, also when no upgrade is open) sells the furniture of Crystal's other homes, one of each:
 
   | Piece | Where it goes | Price |
@@ -89,6 +90,23 @@ The plan is [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull requ
   One visitor in ten is rare. Nora's PEN LVL 1, 2 and 3 raise that to 15, 20 and 30 in 100, and the shiny chance from 1 in 512 to 1 in 128, 32 and 6. A visitor that is not shiny has 3, 4, 5 or 6 perfect stats by the level: Crystal's DVs at 15 (four DVs at most, so from PEN LVL 1 all four), or IVs at 31 with Gleaming IVs, which also lets a shiny one have them; without it a shiny has Crystal's shiny DVs. The pen's sign tells the chances and, from a list of the groups, who may come; the ones you have not seen read ?????.
 - **The honey tree.** The lone tree by the pen has honey for sale (Crystal has no Sweet Honey to bring): its menu shows your money. HONEY (¥300) makes rare visitors twice as likely for the next three arrivals; each group's honey (BABY ¥500, MEADOW ¥1,000, WILD ¥1,500, STARTER ¥2,500 for the starters and 12 badges, AMBER ¥2,000, EXOTIC ¥3,000 for Red's) does the same and makes the rare ones of its group. A group's honey is sold once its group is open. A new honey takes the place of the one on the tree.
 - **The lot.** Each day four Pokemon of your PC boxes (never an Egg) stand in the yard with their party icons: by the honey tree, south of the field, west of it and between two plots. The day and your trainer ID choose them, so a reload keeps the day's four; one you withdraw or release is replaced by the next and the others keep their places. Talk to one: its cry and a line by its happiness, as the Name Rater's (under 50 it "glances at you warily", from 150 it "looks so happy to see you", between it enjoys the morning sun, the sun or the cool night air), and once a day each a point of happiness. One of the four has found something each day: a Berry three days in four, else a TinyMushroom, a Stardust or a Silver Leaf, given once; with a full PACK it goes to the PC.
+- **The trophy case.** A glass case on the room's wall (Gleaming Crystal's drawing): A on it, or the table's TROPHIES, opens a wooden case of three boards, four trophies a board, a page after another (left and right past a board's end turn the page, A or B close it). Each trophy is its own figure on a pedestal: gold once a mark is won, and for a count bronze, silver, gold, platinum, then crystal at its last tier; one not won yet is a dark silhouette. Under the case: its name, its tier ("Won", "Gold", "Not yet"), what it is for and, for a count, "137/250" with a bar to the next tier. The bar counts the trophies won out of all.
+
+  | Trophy | Won |
+  |---|---|
+  | Champion | the Hall of Fame entered |
+  | Badges | 8 and 16 badges |
+  | Pokédex | 50, 100, 150, 200 species caught, then every species but Mew and Celebi |
+  | With Gleaming Records: Red | Red beaten on Mt. Silver |
+  | Shinies | 1, 5, 10, 25, 50 shiny Pokemon met |
+  | Trainers, Wild KOs, Caught, Hatched, Steps | the achievements' own tiers (Trainers 10, 50, 100, 250, 500...) |
+  | Tower, Unown, Beasts, Lugia, Ho-Oh, Gyarados, Sudowoodo, Snorlax, Lv. 100, Eeveelutions | RECORDS 2's marks |
+  | another mod's mark on RECORDS 2 | as it says, with a plain figure |
+
+  Nothing is counted anew: the case reads your save and Gleaming Records. Without Gleaming UI the case says how many trophies are won.
+- **Nora's phone.** When you buy the house Nora gives you her number (NORA, with the register jingle). It can't be deleted. With the phone full she says so, and gives it at the next talk once there is room. She calls when one of her upgrades opens by your badges or the Hall of Fame while you are outside (a town or a route), once, naming all that opened together: in practice at five badges (GARDEN, GARDENER), six (CATALOGUE) and the Hall of Fame (the TRAINER, with its mods). An upgrade that opens through another one you bought (the BOUTIQUE, the pen's next level) is said at her desk instead. Call her and she names what she can set up now, or says nothing is new.
+
+  With Gleaming Agenda, the You page has two rows more: House upgrades (how many Nora sells now) and Garden (the ripe plots).
 - **CHEAP IMPROVEMENTS** (OPTIONS, off by default). Every upgrade costs ¥100. The house keeps its price.
 - **HOUSE** (OPTIONS, on by default). Off, Cherrygrove is as Crystal made it, pond included, and Nora and her desk are not in the store. A house you bought stays bought, with all in it, and comes back when you turn it on again.
 
@@ -111,6 +129,8 @@ From gen1recomp's mod manager, or download `gleaming_house-<version>.zip` from t
 - The clerk opens the engine's own mart (`Gen2MartMenu`) on a list of the mod's; a wrap of `MartMenu.new` puts the BOUTIQUE's prices on its rows, and only on a mart the mod opened.
 - The DUMMY's battle is the engine's `World:startBattle` with a wild Pokemon marked as the dummy. Wraps of `Battle.takeTurn`, `Battle.dealDamage`, `Battle.resolveFaints`, `Battle.runRoll` (`src/battle/gen2/Battle.lua`) and `BattleState.useItemBody` (`src/ui/gen2/BattleState.lua`) do nothing in any other battle.
 - The visitors' battles use the game's own trainers (the leaders' classes, `RIVAL2`, Gleaming Rivals' Kris) and a `trainer.party` hook that raises their levels, just outside Gleaming Scaling's. The first win's decoration sets Crystal's own decoration flag. A gift that does not fit in the bag goes to `save.pcItems`.
+- The trophy case's eight tiles are drawn in code (`src/CaseArt.lua`) into free slots of the room's own sheet, after the furniture's, each tile row in one of the room's palettes (yellow, red, grey, blue); its block follows the furniture's in `TILESET_GLEAMING_HOUSE`. Its screen (`GleamingHouseTrophies`) reads Gleaming Records' exports (`marks`, `get`, `Achievements`) when it is there.
+- Nora's number is a contact of the engine's `phone_contacts` registry (`PHONE_GLEAMING_NORA`, index 39, after Gleaming Rivals' Kris at 38), answering at any hour; a wrap of the engine's `Phone.canDelete` (permission `engine_internals`) keeps it out of Delete. Her calls ring through `World:receivePhoneCall` on a step outside, 64 steps at least after the last, as Gleaming Agenda's calls do. What was told is kept in the mod's save (`phone`).
 - Nothing of the ROM is shipped: every block is taken from your own game.
 
 ## License

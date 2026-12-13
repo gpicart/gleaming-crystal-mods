@@ -90,6 +90,7 @@ function DecorRoom.install(mod, deps)
       attributes = D and D.ATTRIBUTES or {},
       spriteOrder = constants.spriteOrder,
       furniture = built.blocks,
+      case = built.blocks and built.blocks.case,
       catalogue = Catalogue,
       coll = function(b) return ts and ts.collision and ts.collision[(b or 0) + 1] end,
     })
@@ -168,7 +169,7 @@ function DecorRoom.install(mod, deps)
       if w and w.dropMapImages then pcall(w.dropMapImages, w, Room.ID) end
     end
     d.lastBlocks = sig
-    return { blocks = blocks, objects = objects, bed = bed }
+    return { blocks = blocks, objects = objects, bed = bed, reads = Decor.reads(layout, r) }
   end
 
   -- The room again, live: the blocks changed, the people rebuilt.

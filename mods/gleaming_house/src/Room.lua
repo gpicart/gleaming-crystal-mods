@@ -85,6 +85,9 @@ Room.SCRIPT_BED = key("bed")
 Room.SCRIPT_TABLE = key("table")
 Room.SCRIPT_STAIRS = key("stairs")
 Room.SCRIPT_PIECE = key("piece")
+Room.SCRIPT_TROPHIES = key("trophies")
+-- The mod command the case and the table's TROPHIES run (src/TrophyRoom.lua).
+Room.TROPHIES = "gleaming_house:trophies"
 -- The mod commands the table runs: its menu (DECORATE, GUEST BOOK), the
 -- decorating mode.
 Room.DECORATE = "gleaming_house:decorate"
@@ -119,16 +122,21 @@ function Room.scripts(special)
   end
   local s = {}
   s[key("no")] = { { op = "closetext" }, { op = "end" } }
-  -- The table: its menu (1 DECORATE, 2 GUEST BOOK, 0 CANCEL), then the
-  -- mode or the guest book.
+  -- The table: its menu (1 DECORATE, 2 GUEST BOOK, 3 TROPHIES, 0 CANCEL),
+  -- then the mode, the guest book or the trophy case.
   s[Room.SCRIPT_TABLE] = {
     { op = "opentext" }, { op = "modcommand", verb = Room.TABLE_MENU },
     { op = "ifequal", value = 1, script = key("decorate") },
     { op = "ifequal", value = 2, script = key("guests") },
+    { op = "ifequal", value = 3, script = Room.SCRIPT_TROPHIES .. ":table" },
     { op = "closetext" }, { op = "end" },
   }
   s[key("decorate")] = { { op = "closetext" }, { op = "modcommand", verb = Room.DECORATE }, { op = "end" } }
   s[key("guests")] = { { op = "modcommand", verb = Room.GUEST_BOOK }, { op = "closetext" }, { op = "end" } }
+  s[Room.SCRIPT_TROPHIES .. ":table"] = { { op = "modcommand", verb = Room.TROPHIES }, { op = "closetext" },
+    { op = "end" } }
+  s[Room.SCRIPT_TROPHIES] = { { op = "opentext" }, { op = "modcommand", verb = Room.TROPHIES }, { op = "closetext" },
+    { op = "end" } }
   s[Room.SCRIPT_STAIRS] = close({ { op = "opentext" }, { op = "writetext", text = key("stairs") } })
   local bed = { { op = "opentext" }, { op = "writetext", text = key("bed") }, { op = "yesorno" },
     { op = "iffalse", script = key("no") }, { op = "closetext" } }
@@ -293,7 +301,7 @@ function Room.decorate(data, def, blocks, decor)
     data.gen2Scripts[k] = { { op = "opentext" }, { op = "writetext", text = k }, { op = "waitbutton" },
       { op = "closetext" }, { op = "end" } }
   end
-  return d.blocks or blocks, d.bed
+  return d.blocks or blocks, d.bed, d.reads
 end
 
 -- The way out, to the town's door (its warp is the lot's, Town.lua).
@@ -379,8 +387,8 @@ function Room.apply(data, o)
   if not (ts and ts.blocks and ts.collision) then return false end
   local open = o.basement ~= nil
   local blocks = Room.blocks(ts, open, o.yard ~= nil)
-  local bed
-  if o.decor then blocks, bed = Room.decorate(data, def, blocks, o.decor) end
+  local bed, reads
+  if o.decor then blocks, bed, reads = Room.decorate(data, def, blocks, o.decor) end
   for i, b in ipairs(blocks) do def.blocks[i] = b end
   Room.doors(def, o.townWarp)
   Room.innerWarps(def, o.basement, o.yard)
@@ -388,6 +396,10 @@ function Room.apply(data, o)
   local radio = scriptAt(tiles, Room.RADIO_FROM)
   local record = o.record == true and radio ~= nil
   events(def, tiles, bedCells(bed), open, record)
+  -- The trophy case (pull request 11): A on it opens the trophies.
+  for _, r in ipairs(reads or {}) do
+    if r.opens == "trophies" then table.insert(def.bgEvents, bg(BG_READ, r, Room.SCRIPT_TROPHIES)) end
+  end
   write(data, o.special, radio)
   return true
 end

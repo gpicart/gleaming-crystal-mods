@@ -17,12 +17,15 @@
 -- `wall`, that tileset's floor and wall tile ids.  Its collision is the
 -- source block's.
 local Tiles = {}
+local CaseArt = require((...):gsub("Tiles$", "") .. "CaseArt")
 
 Tiles.ID = "TILESET_GLEAMING_HOUSE"
 Tiles.BASE = "TILESET_PLAYERS_ROOM"
 Tiles.IMAGE = "gleaming_house/room_tiles.png"
 -- The bedroom's floor and wall tiles.
 Tiles.FLOOR, Tiles.WALL = 0x01, 0x02
+-- The bedroom's plain wall block (its collision lends the case's).
+Tiles.WALL_BLOCK = 0x04
 
 -- Where Crystal's tilesets keep their floor and wall.
 Tiles.FROM = {
@@ -126,7 +129,7 @@ end
 
 -- The sheet, made when the engine first asks for it: the bedroom's picture
 -- with the copied tiles pasted in.
-function Tiles.compose(Assets, base, tilesets, copies)
+function Tiles.compose(Assets, base, tilesets, copies, drawn)
   Assets.compose(Tiles.IMAGE, function()
     local out = Assets.imageData(base.image):clone()
     local cache = {}
@@ -135,8 +138,66 @@ function Tiles.compose(Assets, base, tilesets, copies)
       cache[from] = cache[from] or Assets.imageData(from)
       blit(out, cache[from], c.sheet or c.tile, c.slot)
     end
+    Tiles.paint(out, drawn or {})
     return out
   end)
+end
+
+-- ------------------------------------------------------------ drawn tiles
+-- The trophy case (pull request 11) is drawn, not copied: src/CaseArt.lua.
+-- Its block: the case's two tile columns on the left, the bedroom's wall
+-- (top half) and floor (bottom half) on the right; the case's two cells
+-- solid, the floor's walked on.
+
+-- The case's eight tiles in the free slots after `used` copied ones:
+-- { { slot, tx, ty, palette } }, or nil when there is no room.
+function Tiles.caseTiles(base, used)
+  local free = Tiles.freeSlots(base)
+  local out = {}
+  for ty = 0, 3 do
+    for tx = 0, 1 do
+      local slot = free[used + #out + 1]
+      if not slot then return nil end
+      out[#out + 1] = { slot = slot, tx = tx, ty = ty, palette = CaseArt.PALETTES[ty + 1] }
+    end
+  end
+  return out
+end
+
+-- The case's block (16 tile ids, four rows of four) and its collision.
+function Tiles.caseBlock(tiles, wallColl)
+  local at = {}
+  for _, t in ipairs(tiles) do at[t.ty * 2 + t.tx] = t.slot end
+  local out = {}
+  for r = 0, 3 do
+    for c = 0, 3 do
+      if c < 2 then out[#out + 1] = at[r * 2 + c]
+      elseif r < 2 then out[#out + 1] = Tiles.WALL
+      else out[#out + 1] = Tiles.FLOOR end
+    end
+  end
+  local solid = (wallColl and wallColl[1]) or 7
+  return out, { solid, solid, solid, 0 }
+end
+
+-- The sheet's grey for a shade: 0 white .. 3 black (the palette is put on
+-- when the map is baked).
+function Tiles.grey(shade) return (3 - shade) * 85 / 255 end
+
+-- Draws the drawn tiles into a picture of the sheet (an ImageData, or
+-- anything with setPixel), 16 tiles a row.
+function Tiles.paint(data, drawn)
+  for _, t in ipairs(drawn) do
+    local px = CaseArt.tile(t.tx, t.ty)
+    local x0, y0 = (t.slot % 16) * 8, math.floor(t.slot / 16) * 8
+    for y = 1, 8 do
+      for x = 1, 8 do
+        local g = Tiles.grey(px[y][x])
+        data:setPixel(x0 + x - 1, y0 + y - 1, g, g, g, 1)
+      end
+    end
+  end
+  return data
 end
 
 -- Each copied tile's palette and flips, from its own tileset's.
@@ -171,7 +232,18 @@ function Tiles.build(data, pieces, o)
     ids[p.id] = n
     n = n + 1
   end
-  if o and o.Assets and o.Assets.compose then Tiles.compose(o.Assets, base, tilesets, plan.copies) end
+  -- The trophy case, after the furniture.
+  local drawn = Tiles.caseTiles(base, plan.used)
+  if drawn then
+    for _, t in ipairs(drawn) do
+      ts.tileAttrs[t.slot + 1] = { palette = t.palette, vramBank = t.slot >= 0x80 and 1 or 0,
+        priority = false, xFlip = false, yFlip = false }
+      ts.tilePalettes[t.slot + 1] = t.palette
+    end
+    ts.blocks[n + 1], ts.collision[n + 1] = Tiles.caseBlock(drawn, base.collision[Tiles.WALL_BLOCK + 1])
+    ids.case = n
+  end
+  if o and o.Assets and o.Assets.compose then Tiles.compose(o.Assets, base, tilesets, plan.copies, drawn) end
   return { id = Tiles.ID, blocks = ids, used = plan.used }
 end
 
