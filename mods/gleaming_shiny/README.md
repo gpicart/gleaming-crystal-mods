@@ -25,6 +25,8 @@ In Crystal a shiny is its DVs: Defense, Speed and Special 10, and Attack one of 
 - A species that is one female in eight (the starters, Eevee, Snorlax, Marill...) is always male when shiny.
 - Unown's letter comes from its DVs too, and a shiny Unown can only be an I or a V. A shiny Unown is made only when that letter is one you have unlocked.
 
+**With Gleaming IVs** none of this applies: a Pokemon on IVs keeps its shininess as a mark apart from its IVs, so a shiny made by this mod keeps its IVs, its gender and its letter (any Unown can be shiny). The mod sets that mark through Gleaming IVs' `setShiny`; a Pokemon still on Crystal's DVs gets Crystal's shiny DVs as above.
+
 ## For other mods
 
     local shiny = mod.find("gleaming_shiny")

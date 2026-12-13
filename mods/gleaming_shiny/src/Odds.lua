@@ -57,8 +57,19 @@ end
 -- table), and works its stats, gender and Unown letter out again.  A
 -- Pokemon at full health stays at full health; an Egg keeps its zero HP.  Answers false when the
 -- species can take no shiny DVs (an Unown with neither I nor V unlocked).
-function Odds.makeShiny(mon, data, random, unlocked)
+--
+-- With Gleaming IVs (`ivs`, its exports) a Pokemon on IVs keeps its IVs,
+-- gender and letter: the mod's shiny mark is set (ivs.setShiny) instead,
+-- and any Unown letter can be shiny.
+function Odds.makeShiny(mon, data, random, unlocked, ivs)
   if type(mon) ~= "table" then return false end
+  if Odds.onIvs(mon, ivs) then
+    local full = not mon.isEgg and (mon.hp == nil or mon.maxHp == nil or mon.hp >= mon.maxHp)
+    ivs.setShiny(mon, true, data)
+    if data then Mon.refreshStats(mon, data) end
+    if full then mon.hp = mon.maxHp end
+    return mon.shiny == true
+  end
   local choices = Odds.attackChoices(mon.species, unlocked)
   if #choices == 0 then return false end
   local full = not mon.isEgg and (mon.hp == nil or mon.maxHp == nil or mon.hp >= mon.maxHp)
@@ -80,11 +91,23 @@ end
 --   ctx.data         the game's data (species records)
 --   ctx.random       random(n) -> 1..n
 --   ctx.unlocked     letter -> bool, for Unown (nil: every letter)
+--   ctx.ivs          Gleaming IVs' exports, when it is installed
 function Odds.apply(mon, ctx)
   if type(mon) ~= "table" or type(ctx) ~= "table" then return false end
-  if mon.shiny or Mon.vanillaShiny(mon.dvs) then return false end
+  if mon.shiny then return false end
+  if Odds.onIvs(mon, ctx.ivs) then
+    if ctx.ivs.isShiny(mon, ctx.data) then return false end
+  elseif Mon.vanillaShiny(mon.dvs) then
+    return false
+  end
   if not Odds.roll(ctx.denominator, ctx.random) then return false end
-  return Odds.makeShiny(mon, ctx.data, ctx.random, ctx.unlocked)
+  return Odds.makeShiny(mon, ctx.data, ctx.random, ctx.unlocked, ctx.ivs)
+end
+
+-- Whether a Pokemon is on Gleaming IVs (whose shiny is a mark, not DVs).
+function Odds.onIvs(mon, ivs)
+  return type(ivs) == "table" and type(ivs.isIvs) == "function" and type(ivs.setShiny) == "function"
+    and type(mon) == "table" and ivs.isIvs(mon.dvs) == true
 end
 
 -- The chance that a new Pokemon is shiny, Crystal's 1 in 8192 and the extra

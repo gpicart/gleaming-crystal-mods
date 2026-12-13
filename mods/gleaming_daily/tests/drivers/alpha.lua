@@ -130,6 +130,13 @@ return function(game)
   local dv = foe and foe.dvs or {}
   ok(dv.attack == 15 and dv.defense == 15 and dv.speed == 15 and dv.special == 15, "all DVs 15 (%s/%s/%s/%s)",
     tostring(dv.attack), tostring(dv.defense), tostring(dv.speed), tostring(dv.special))
+  local ivs = loader.exports and loader.exports.gleaming_ivs
+  if ivs and foe and ivs.isIvs(foe.dvs) then
+    local got = ivs.get(foe)
+    local all = true
+    for _, k in ipairs(ivs.ORDER) do if got[k] ~= ivs.MAX then all = false end end
+    ok(all, "with Gleaming IVs, all six IVs 31")
+  end
   ok(foe and foe.item == a.item, "holding %s (%s)", a.item, tostring(foe and foe.item))
   local abilities = loader.exports.gleaming_abilities
   if abilities and foe then

@@ -131,6 +131,38 @@ end
 T.check(not Odds.apply((function() local m = plain() m.shiny = true return m end)(),
   { denominator = 1, data = data, random = math.random }), "an already shiny Pokemon is left alone")
 
+-- With Gleaming IVs: a stand-in for its exports (a test only uses its own
+-- mod), whose Pokemon are on IVs when their table says so.
+do
+  local calls = 0
+  local ivs = {
+    isIvs = function(dvs) return type(dvs) == "table" and dvs.standInIvs == true end,
+    isShiny = function(mon) return mon.dvs.standInShiny == true end,
+    setShiny = function(mon, yes) calls = calls + 1 mon.dvs.standInShiny = yes mon.shiny = yes return yes end,
+  }
+  local m = plain("SENTRET", 30)
+  m.dvs.standInIvs = true
+  local before = { m.dvs.attack, m.dvs.defense, m.dvs.speed, m.dvs.special }
+  m.hp = m.maxHp
+  T.check(Odds.apply(m, { denominator = 1, data = data, random = math.random, ivs = ivs }),
+    "with Gleaming IVs, a Pokemon on IVs is made shiny")
+  T.eq(calls, 1, "through its setShiny")
+  T.eq(table.concat({ m.dvs.attack, m.dvs.defense, m.dvs.speed, m.dvs.special }, ","), table.concat(before, ","),
+    "and its DVs (the top bits of its IVs) are not touched")
+  T.check(m.shiny == true and m.hp == m.maxHp, "it reads as shiny, at full health")
+  T.check(not Odds.apply(m, { denominator = 1, data = data, random = math.random, ivs = ivs }),
+    "an IVs shiny is left alone")
+  local u = plain("UNOWN", 10)
+  u.dvs.standInIvs = true
+  local letter = u.unownLetter
+  T.check(Odds.makeShiny(u, data, math.random, function() return false end, ivs),
+    "with Gleaming IVs any Unown can be shiny (its letter is kept apart)")
+  T.eq(u.unownLetter, letter, "and keeps its letter")
+  local crystal = plain("SENTRET", 30)
+  Odds.apply(crystal, { denominator = 1, data = data, random = math.random, ivs = ivs })
+  T.check(isCrystalShiny(crystal), "a Pokemon still on Crystal's DVs gets Crystal's shiny DVs, as before")
+end
+
 -- ---------------------------------------------------------- the mod
 
 local run = T.sdk.loadMods({ MOD }, { data = data, generation = 2 })

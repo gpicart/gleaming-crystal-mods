@@ -7,7 +7,8 @@
 --
 -- Checks: a chain of Pidgey x20 on Route 29 marks Pidgey's cell on the area
 -- and its card shows "Chain x20"; entering Route 30 ends it; a Pidgey
--- called with the chain at 20 has three DVs at 15 (or a shiny's Attack)
+-- called with the chain at 20 has three DVs at 15 (or a shiny's Attack;
+-- three IVs at 31 with Gleaming IVs)
 -- and one of its egg moves; the battle won adds one (21); DEXNAV CHAIN OFF
 -- hides it; the debug menu has the DexNav tab.  Shots in SHOT_DIR
 -- (dexnav-chain-<n>-<name>.png).
@@ -93,12 +94,21 @@ return function(game)
   end
   if not ok(state ~= nil, "the battle is up") then return finish() end
   local foe = state.battle.enemy
-  local fifteen = 0
-  for _, k in ipairs({ "attack", "defense", "speed", "special" }) do
-    if foe.dvs and foe.dvs[k] == 15 then fifteen = fifteen + 1 end
+  -- With Gleaming IVs installed (every mod is, by default) the chain raises
+  -- IVs: three of the six at 31.
+  local ivs = loader.exports and loader.exports.gleaming_ivs
+  if ivs and ivs.isIvs(foe.dvs) then
+    local got, top = ivs.get(foe), 0
+    for _, k in ipairs(ivs.ORDER) do if got[k] == ivs.MAX then top = top + 1 end end
+    ok(top >= 3, "with Gleaming IVs, three IVs at 31 (%d; shiny %s)", top, tostring(ivs.isShiny(foe)))
+  else
+    local fifteen = 0
+    for _, k in ipairs({ "attack", "defense", "speed", "special" }) do
+      if foe.dvs and foe.dvs[k] == 15 then fifteen = fifteen + 1 end
+    end
+    local shiny = ex.Chain.isShiny(foe.dvs)
+    ok(fifteen >= 3 or (shiny and foe.dvs.attack == 15), "three DVs at 15 (%d; shiny %s)", fifteen, tostring(shiny))
   end
-  local shiny = ex.Chain.isShiny(foe.dvs)
-  ok(fifteen >= 3 or (shiny and foe.dvs.attack == 15), "three DVs at 15 (%d; shiny %s)", fifteen, tostring(shiny))
   local eggs, has = {}, false
   for _, id in ipairs(data.pokemon.PIDGEY.eggMoves or {}) do eggs[id] = true end
   for _, mv in ipairs(foe.moves or {}) do if eggs[type(mv) == "table" and mv.id or mv] then has = true end end
