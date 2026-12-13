@@ -157,7 +157,14 @@ end
 function Entry.movesView(v, def, menu, opts)
   local data = opts.data or {}
   local list = menu.gleamingMoveList == "tm" and "tm" or "level"
-  local all = list == "tm" and Moves.machines(def, data, opts) or Moves.level(def, data, opts)
+  -- The level-up list: Gleaming Moveset's full list (its pre-evolutions'
+  -- moves too) when that mod answers, else the species' own.
+  local levelDef = def
+  if list ~= "tm" and opts.lineMoves then
+    local ok, rows = pcall(opts.lineMoves, v.species)
+    if ok and type(rows) == "table" then levelDef = { levelMoves = rows } end
+  end
+  local all = list == "tm" and Moves.machines(def, data, opts) or Moves.level(levelDef, data, opts)
   -- Without Gleaming Unlocks' MOVE CHIP the level-up list stops at the
   -- party's highest level.
   if list == "level" and opts.has and not opts.has("MOVE_CHIP") then
@@ -174,7 +181,8 @@ Entry.PAGE_VIEWS = { stats = "statsView", bio = "bioView", moves = "movesView" }
 -- function(species, region) answering the area's nests), canKanto (whether
 -- Kanto's map opens: the Hall of Fame entered), seen(species), itemName(id),
 -- evYield(species), abilities(species), data (the game's), categoryOf(move,
--- type) (Gleaming Split's, when it is on).
+-- type) (Gleaming Split's, when it is on), lineMoves(species) (Gleaming
+-- Moveset's full level-up list, when installed).
 function Entry.view(menu, opts)
   opts = opts or {}
   local row = menu.rows and menu.rows[menu.index or 1]

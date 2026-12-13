@@ -6,7 +6,9 @@
 -- level-up moves of the Pokemon's species at or below its level, in the
 -- list's order, minus the moves it knows, each once.  It reads the game's
 -- own list (data.pokemon[species].levelMoves), so with Gleaming Moveset's
--- MOVESETS GLEAMING it offers Gleaming's moves, with CRYSTAL Crystal's.
+-- MOVESETS GLEAMING it offers Gleaming's moves, with CRYSTAL Crystal's;
+-- with Gleaming Moveset installed it reads that mod's `lineMoves`, so an
+-- evolved Pokemon also gets back its pre-evolutions' moves.
 --
 -- The row goes right after MOVE, so the menu reads STATS, SWITCH, MOVE,
 -- RELEARN, ITEM, CANCEL.  Crystal's menu holds eight rows at most
@@ -45,10 +47,17 @@ function Relearn.forgotten(def, level, known)
 end
 
 -- The list for a party Pokemon, from the game's data (`data.pokemon`).
-function Relearn.movesFor(data, mon)
+-- `lineMoves(species)`, when given, is Gleaming Moveset's export of the
+-- full list (its pre-evolutions' moves too); its
+-- rows are read instead of the species' own.
+function Relearn.movesFor(data, mon, lineMoves)
   if type(mon) ~= "table" or isEgg(mon) then return {} end
   local pokemon = data and data.pokemon
   local def = type(pokemon) == "table" and pokemon[mon.species] or nil
+  if type(lineMoves) == "function" then
+    local ok, rows = pcall(lineMoves, mon.species)
+    if ok and type(rows) == "table" then def = { levelMoves = rows } end
+  end
   return Relearn.forgotten(def, mon.level, mon.moves)
 end
 

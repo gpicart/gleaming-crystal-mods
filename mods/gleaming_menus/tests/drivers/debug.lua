@@ -40,7 +40,8 @@ return function(game)
   local rows = page.rows(ctx)
   local labels = {}
   for i, r in ipairs(rows) do labels[i] = r.label end
-  ok(table.concat(labels, ",") == "Sample bag,Bag,Bag view,Mart,TM Corner,Options,Save screen,Title menu",
+  ok(table.concat(labels, ",")
+    == "Sample bag,Bag,Bag view,Every item,Mix the bag,Mart,TM Corner,Options,Save screen,Title menu",
     "its rows (%s)", table.concat(labels, ","))
   local byLabel = {}
   for _, r in ipairs(rows) do byLabel[r.label] = r end
@@ -58,6 +59,11 @@ return function(game)
 
   byLabel["Sample bag"].action(ctx)
   ok(said and said:match("^%d+ items added") and tonumber(said:match("^(%d+)")) >= 20, "Sample bag: %s", tostring(said))
+  byLabel["Every item"].action(ctx)
+  ok(said and tonumber(said:match("^(%d+)") or 0) > 20, "Every item: more than Crystal's 20 kinds (%s)", tostring(said))
+  local first = game.save.bagOrder[1]
+  byLabel["Mix the bag"].action(ctx)
+  ok(game.save.bagOrder[1] ~= first, "Mix the bag turns the order round")
   local before = menus.bagsDrawn()
   byLabel.Bag.action(ctx)
   U.wait(30)

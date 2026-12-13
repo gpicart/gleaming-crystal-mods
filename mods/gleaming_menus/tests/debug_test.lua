@@ -23,12 +23,31 @@ do
   local rows = page.rows({})
   local labels = {}
   for i, r in ipairs(rows) do labels[i] = r.label end
-  T.eq(table.concat(labels, ","), "Sample bag,Bag,Bag view,Mart,TM Corner,Options,Save screen,Title menu", "its rows")
+  T.eq(table.concat(labels, ","),
+    "Sample bag,Bag,Bag view,Every item,Mix the bag,Mart,TM Corner,Options,Save screen,Title menu", "its rows")
   local said
   rows[3].action({ say = function(t) said = t end })
   T.eq(view .. "/" .. said, "grid/The grid", "Bag view switches")
-  rows[4].action({ game = {}, say = function(t) said = t end })
+  rows[6].action({ game = {}, say = function(t) said = t end })
   T.eq(said, "No world", "Mart without a world says so")
+end
+
+do
+  local added = {}
+  local Bag = { add = function(_, id) added[#added + 1] = id return true end }
+  local data = { items = {
+    POTION = { pocket = "ITEM", name = "POTION", index = 18 },
+    MASTER_BALL = { pocket = "BALL", name = "MASTER BALL", index = 1 },
+    LEFTOVERS = { pocket = "ITEM", name = "LEFTOVERS", index = 146 },
+    BRIGHTPOWDER = { pocket = "ITEM", name = "BRIGHTPOWDER", index = 3 },
+    ZEPHYRBADGE = { name = "ZEPHYRBADGE" },
+  } }
+  T.eq(Debug.fillAll(Bag, {}, data), 3, "Every item: the ITEM pocket's items")
+  T.eq(table.concat(added, ","), "BRIGHTPOWDER,POTION,LEFTOVERS", "in Crystal's order, no ball, no badge")
+  local save = { bagOrder = { "A", "B", "C" } }
+  T.eq(Debug.mix(save), 3, "Mix the bag")
+  T.eq(table.concat(save.bagOrder, ","), "C,B,A", "turns the order round")
+  T.eq(Debug.mix({}), 0, "no order: nothing")
 end
 
 T.finish("gleaming_menus debug")

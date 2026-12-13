@@ -1,4 +1,4 @@
-Small comforts for the original Pokemon Crystal, each with its own row in the mod's OPTIONS group. None of them changes how a battle is fought; some show more of it.
+Small comforts for the original Pokemon Crystal, each with its own row in the mod's OPTIONS group. None of them changes how a battle is fought (CRITICAL CATCH adds the later games' critical capture to a ball's roll); some show more of it.
 
 - REPEL AGAIN (on): when a Repel wears off and the bag holds one, the game asks whether to use another, naming the kind.
 - QUICK HEAL (off): a Pokemon Center's nurse heals in one press, with one line and no question.
@@ -15,6 +15,7 @@ Small comforts for the original Pokemon Crystal, each with its own row in the mo
 - EFFECTIVENESS (off): in battle, a mark beside each move for how it fares against the foe.
 - STAT TAGS (on): both sides' stat changes as small tags in battle.
 - CATCH RATE (off): each ball's chance of a catch in a wild battle's PACK.
+- CRITICAL CATCH (on): the later games' critical capture, more likely the more species you have caught; it always catches, with stars and one shake.
 - CAN EVOLVE (on): a mark in the party list for a Pokemon that can evolve now.
 - RELEARN (on): a RELEARN row in a Pokemon's menu lists the level-up moves it can learn again, free, as in Gleaming Crystal.
 - CASUAL (off): trainers pay double prize money; the Gleaming mods' own prices are halved.

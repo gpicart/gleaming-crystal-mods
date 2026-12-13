@@ -217,4 +217,18 @@ do
   T.eq(Entry.view(menuOf(), o).moveCount, 13, "with the MOVE CHIP: the whole list")
 end
 
+-- Gleaming Moveset's lineMoves: the level list is the line's full list.
+do
+  local v = { species = "IVYSAUR" }
+  local line = { { level = 1, move = "TACKLE" }, { level = 7, move = "VINE_WHIP" } }
+  Entry.movesView(v, DEF, { gleamingMoveList = "level" }, { data = DATA,
+    lineMoves = function(species) return species == "IVYSAUR" and line or nil end })
+  T.eq(v.moveCount, 2, "lineMoves answers: its rows")
+  T.eq(v.moves[2] and v.moves[2].label, "Lv7", "with the line's levels")
+  Entry.movesView(v, DEF, { gleamingMoveList = "level" }, { data = DATA, lineMoves = function() return nil end })
+  T.eq(v.moveCount, #DEF.levelMoves, "no answer: the species' own list")
+  Entry.movesView(v, DEF, { gleamingMoveList = "tm" }, { data = DATA, lineMoves = function() return line end })
+  T.eq(v.moveList, "tm", "the TM list does not read it")
+end
+
 T.finish("gleaming_dex moves")

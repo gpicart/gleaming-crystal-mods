@@ -136,6 +136,7 @@ function Screen.entryOpts(kit, menu)
     categoryOf = Screen.categoryOf,
     has = Screen.unlocks(),
     partyLevel = Screen.partyLevel(save),
+    lineMoves = Screen.lineMoves,
   }
 end
 
