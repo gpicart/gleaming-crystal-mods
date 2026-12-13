@@ -184,6 +184,8 @@ end
 local row = Chain.row(12)
 T.eq(row.text, "Chain x12", "the count")
 T.check(row.pills[1].lit and row.pills[2].lit and not row.pills[3].lit and not row.pills[4].lit, "12: 1 DV, 2 DV lit")
+T.eq(row.pills[1].label .. "|" .. row.pills[3].label .. "|" .. row.pills[4].label, "1 DV|3 DV|Egg", "Crystal's DVs")
+T.eq(Chain.row(5, "IV").pills[2].label, "2 IV", "with Gleaming IVs the pills say IV")
 local land = { way = "land", daytime = "DAY", rows = { R("PIDGEY", 0.5, true, true) } }
 local cardList = CardView.view({ place = "ROUTE 29", way = land, row = land.rows[1], name = "PIDGEY",
   types = { "NORMAL" }, where = {}, more = true, chain = 12 }, kit)

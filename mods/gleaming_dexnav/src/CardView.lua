@@ -181,7 +181,7 @@ local function drawWhere(b, state, kit)
   local C = kit.Palette.COL
   b.rect(C.rule, 4, CardView.WHERE_Y, CardView.W - 8, 1)
   if state.chain then
-    local row = Chain.row(state.chain)
+    local row = Chain.row(state.chain, state.chainUnit)
     b.glyph(Icons.LINK, 5, CardView.WHERE_Y + 6)
     b.small(row.text, 12, CardView.WHERE_Y + 4, CardView.SCALED)
     local x = CardView.W - 5

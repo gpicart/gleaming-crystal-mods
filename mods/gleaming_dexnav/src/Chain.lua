@@ -38,10 +38,11 @@ Chain.STEPS = {
   { from = 10, perfect = 2 },
   { from = 5, perfect = 1 },
 }
--- The card's pills: the rewards and the count that lights each.
+-- The card's pills: the rewards and the count that lights each.  A pill
+-- with `n` names how many DVs (IVs with Gleaming IVs) go up.
 Chain.PILLS = {
-  { label = "1 DV", from = 5 }, { label = "2 DV", from = 10 },
-  { label = "3 DV", from = 20 }, { label = "Egg", from = 20 },
+  { n = 1, from = 5 }, { n = 2, from = 10 },
+  { n = 3, from = 20 }, { label = "Egg", from = 20 },
 }
 
 -- A chain worth showing: { species, count >= 1 }, or nil.
@@ -203,9 +204,12 @@ function Chain.bless(mon, b, ctx)
 end
 
 -- The card's row for a count: { text, pills = { { label, lit } } }.
-function Chain.row(count)
+-- `unit`: "IV" with Gleaming IVs, else "DV".
+function Chain.row(count, unit)
   local pills = {}
-  for i, p in ipairs(Chain.PILLS) do pills[i] = { label = p.label, lit = count >= p.from } end
+  for i, p in ipairs(Chain.PILLS) do
+    pills[i] = { label = p.label or (p.n .. " " .. (unit or "DV")), lit = count >= p.from }
+  end
   return { text = "Chain x" .. tostring(count), pills = pills }
 end
 
