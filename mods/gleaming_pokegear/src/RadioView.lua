@@ -233,6 +233,7 @@ RadioView.STATIONS = {
   EVOLUTION_RADIO = { icon = "eye", colour = { 128, 80, 192 }, who = "???" },
   GLEAMING_CHILL = { name = "Chill Channel", icon = "wave", colour = { 40, 168, 200 }, who = "Calm themes" },
   GLEAMING_BATTLE = { name = "Battle Channel", icon = "swords", colour = { 232, 112, 24 }, who = "Battle themes" },
+  GLEAMING_NEWS = { name = "Gleaming News", icon = "mic", colour = { 232, 128, 32 }, who = "Today's news" },
   ROCKET_RADIO = { name = "Team Rocket", icon = "rocket", colour = { 200, 40, 40 }, who = "They took the tower!" },
 }
 -- A station another mod adds: a grey dot, a note, the engine's name.

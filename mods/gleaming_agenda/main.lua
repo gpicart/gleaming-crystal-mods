@@ -69,6 +69,47 @@ return function(mod)
       log = log,
     })
     exports.Card = Card
+    -- The news station on the radio (src/News.lua).
+    local News = require(src .. "News")
+    News.install(require(src .. "Patch"), require("src.ui.gen2.Pokegear"), {
+      on = function() return true end,
+      lines = function() return exports.news() end,
+      context = function() return exports.context() end,
+      quiet = function()
+        local st = gear and gear.exports and gear.exports.Stations
+        if st and st.stop then st.stop(false) end
+      end,
+    })
+    exports.News = News
+    local dbg = mod.find and mod.find("gleaming_debug")
+    if dbg and dbg.exports and dbg.exports.addPage then
+      require(src .. "Debug").register(dbg.exports, {
+        today = function()
+          local now = exports.context()
+          return ("%s %s  day %s"):format(Day.WEEKDAY_NAME[now.weekday] or "?",
+            Card.time(now.hour or 0, now.minute or 0),
+            tostring(exports.today()))
+        end,
+        rows = function(page) return exports.rows(page) end,
+        guide = function() return exports.guide() end,
+        news = function() return exports.news() end,
+        caller = function()
+          local r = mod.find and mod.find("gleaming_rivals")
+          if not r then return "no Gleaming Rivals" end
+          local ex = r.exports
+          return ex and ex.hasNumber and ex.hasNumber(game and game.save) and "Kris, held" or "no number"
+        end,
+        calls = function() return reg:list("call") end,
+        told = function() return mod.save and mod.save:get("told") or {} end,
+        due = function()
+          local set = {}
+          for _, call in ipairs(exports.calls({})) do set[call.id] = true end
+          return set
+        end,
+        ringNow = function(id) return exports.ringNow(id) end,
+        again = function() return exports.callsAgain() end,
+      })
+    end
     -- The logic steps, for the card's A (src/Card.lua).
     if mod.hooks and mod.hooks.wrap then
       Card.steps = 0
@@ -127,6 +168,20 @@ return function(mod)
     end
     return t
   end
+  -- The call's script in the game's tables; answers its key.
+  local function prepare(call)
+    local rows, texts = Calls.script(call.id, call.lines)
+    local data = game.data
+    for k, v in pairs(texts) do data.gen2Text[k] = v end
+    local key = Calls.KEY .. ":" .. call.id
+    data.gen2Scripts[key] = rows
+    return key
+  end
+  local function markTold(id, v)
+    local t = toldSet()
+    t[id] = v or nil
+    if mod.save then mod.save:set("told", t) end
+  end
   local function ring()
     local world = game and game.world
     local who = caller()
@@ -138,18 +193,38 @@ return function(mod)
     if not (okM and Map.isOutside(def)) then return end
     local call = Calls.pick(exports.calls(toldSet()), toldSet())
     if not call then return end
-    local rows, texts = Calls.script(call.id, call.lines)
-    local data = game.data
-    for k, v in pairs(texts) do data.gen2Text[k] = v end
-    local key = Calls.KEY .. ":" .. call.id
-    data.gen2Scripts[key] = rows
-    if world.vm.scripts then world.vm.scripts[key] = rows end
-    local t = toldSet()
-    t[call.id] = true
-    if mod.save then mod.save:set("told", t) end
+    local key = prepare(call)
+    markTold(call.id, true)
     sinceCall = 0
     world:receivePhoneCall({ contact = who.Kris.PHONE_INDEX, scriptKey = key })
   end
+  -- The debug tab's: call `id` now, wherever the player is (the menus
+  -- close; the ring runs once the map is free).
+  local function ringNow(id)
+    local world = game and game.world
+    local who = caller()
+    if not (world and who) then return nil, "No Gleaming Rivals" end
+    if not who.hasNumber(game.save) then return nil, "No number from Kris" end
+    local entry = reg:get(id)
+    local ok, lines = pcall(function()
+      local l = entry and entry.lines
+      if type(l) == "function" then l = l(context()) end
+      return l
+    end)
+    if not (ok and type(lines) == "table" and #lines > 0) then return nil, "No lines now" end
+    if game.stack and game.stack.clear then game.stack:clear() end
+    local key = prepare({ id = id, lines = lines })
+    markTold(id, true)
+    local Phone = require("src.core.gen2.Phone")
+    local contact = who.Kris.PHONE_INDEX
+    local name, className = Phone.contactName(contact, game.data and game.data.trainers)
+    world.queuedScript = require("src.core.gen2.PhoneRing").script({ contact = contact, scriptKey = key },
+      name, className)
+    return true
+  end
+  exports.ringNow = ringNow
+  exports.callsAgain = function() if mod.save then mod.save:set("told", {}) end end
+
   mod.events:on("world.stepped", function()
     sinceCall = sinceCall + 1
     if sinceCall < Calls.GAP then return end
