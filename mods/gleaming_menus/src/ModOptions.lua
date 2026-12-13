@@ -21,7 +21,7 @@ ModOptions.PAGES = {
     mods = { "gleaming_difficulty", "gleaming_ai", "gleaming_scaling", "gleaming_split", "gleaming_moveset",
       "gleaming_evs", "gleaming_abilities" } },
   { id = "gleaming.exp", title = "Exp.", mods = { "gleaming_exp", "gleaming_shiny" } },
-  { id = "gleaming.comfort", title = "Comfort", mods = { "gleaming_comforts" } },
+  { id = "gleaming.comfort", title = "Comfort", mods = { "gleaming_comforts", "gleaming_house" } },
   { id = "gleaming.look", title = "Look",
     mods = { "gleaming_ui", "gleaming_battle", "gleaming_menus", "gleaming_party", "gleaming_pokegear" } },
 }
@@ -30,7 +30,7 @@ ModOptions.PAGES = {
 ModOptions.PAGE_DESC = {
   ["gleaming.rules"] = "Difficulty, the trainers' AI, scaling and the moves.",
   ["gleaming.exp"] = "Experience, the Exp. Share, the level cap and shinies.",
-  ["gleaming.comfort"] = "Small helps: repels, healing, saving, battle marks.",
+  ["gleaming.comfort"] = "Small helps: repels, healing, saving, your house.",
   ["gleaming.look"] = "Gleaming's look or Crystal's, screen by screen.",
 }
 
@@ -69,6 +69,8 @@ ModOptions.DESC = {
   ["gleaming_exp.expShare"] = "Held: as Crystal. Party: everyone gets it.",
   ["gleaming_exp.levelCap"] = "No experience past the next leader's ace.",
   ["gleaming_shiny.shinyOdds"] = "The chance a Pokemon is shiny.",
+  ["gleaming_house.house"] = "Your house in Cherrygrove, and Nora who sells it.",
+  ["gleaming_house.cheap"] = "Every upgrade of the house costs ¥100.",
   ["gleaming_comforts.repelAgain"] = "When a Repel wears off, offers another.",
   ["gleaming_comforts.quickHeal"] = "The nurse heals without the long talk.",
   ["gleaming_comforts.rideMusic"] = "The bike's music keeps playing on the bike.",
@@ -99,6 +101,7 @@ ModOptions.DESC = {
   ["gleaming_pokegear.gear"] = "The Pokegear as Gleaming's clock and apps.",
   ["gleaming_pokegear.map"] = "The map redrawn, with a free cursor.",
   ["gleaming_pokegear.book"] = "No limit: every number fits in the phone.",
+  ["gleaming_pokegear.stations"] = "Two more radio stations: calm and battle themes.",
   ["gleaming_pokegear.offers"] = "Keep: calls about rematches and gifts wait.",
 }
 
