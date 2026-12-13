@@ -78,6 +78,12 @@ do
   local withEvs = Summary.view(menu(mon), { evs = function()
     return { hp = 252, attack = 252, defense = 6, specialAttack = 0, specialDefense = 0, speed = 0 } end })
   T.eq(withEvs.extraMode .. "/" .. withEvs.evTotal, "evs/510", "with Gleaming EVs: its EVs and the total")
+  T.eq(view.hiddenPower, "DARK", "Hidden Power from Crystal's DVs when nothing else answers")
+  local asked = Summary.view(menu(mon), { hiddenPower = function() return "ICE" end })
+  T.eq(asked.hiddenPower, "ICE", "Hidden Power as the battle's rule answers it (Gleaming IVs)")
+  local unasked = Summary.view(menu(mon), { hiddenPower = function() return nil end })
+  T.eq(unasked.hiddenPower, "DARK", "no answer from the battle: Crystal's DVs")
+  T.eq(SummaryScreen.hiddenPower(mon), "DARK", "the screen asks the engine's Battle:hiddenPower")
   local egg = Summary.view(menu({ isEgg = true, eggSteps = 3 }))
   T.check(egg.egg and egg.eggText:find("sounds"), "an Egg: its hatch line")
 end
