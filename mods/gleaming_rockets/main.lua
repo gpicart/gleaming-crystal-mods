@@ -125,7 +125,7 @@ return function(mod)
 
   -- The squads' objects, flags, rows and songs for now (src/Install.lua).
   -- Run before each map loads and when the game is ready.
-  local songs = {}
+  local songs, scripts = {}, {}
   local installed = false
   local function sync()
     local data, world, save = game and game.data, game and game.world, game and game.save
@@ -133,7 +133,7 @@ return function(mod)
     return Install.sync(today(), {
       data = data, events = world.events, member = Install.member,
       top = topLevel(save), badges = badges(save), trainerId = save.player and save.player.id or 0,
-      songs = songs,
+      songs = songs, scripts = scripts,
     })
   end
 
@@ -174,6 +174,13 @@ return function(mod)
     if slot == Rotation.SQUAD and game.world and game.world.playMapMusic then
       pcall(game.world.playMapMusic, game.world)
     end
+    return nil
+  end)
+  -- Whether the executive also gives coins back: 1 in the Game Corner.
+  mod.commands:register(Install.COINS, function(ctx)
+    local heist = today()
+    local vm = ctx and ctx.vm
+    if vm then vm.scriptVar = (heist and heist.place and heist.place.id == "game_corner") and 1 or 0 end
     return nil
   end)
   -- Which prize the executive gives: its place in Squad.allPrizes().

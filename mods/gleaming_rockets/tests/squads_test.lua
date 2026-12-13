@@ -10,6 +10,7 @@ local T = require("tests.modkit")
 local Json = dofile(ENGINE .. "/src/link/Json.lua")
 local Events = require("src.world.gen2.Events")
 local Places = require("mods.gleaming_rockets.src.Places")
+local People = require("mods.gleaming_rockets.src.People")
 local Posts = require("mods.gleaming_rockets.src.Posts")
 local Lines = require("mods.gleaming_rockets.src.Lines")
 local Teams = require("mods.gleaming_rockets.src.Teams")
@@ -26,8 +27,8 @@ local MOVES, ITEMS, SPECIES = set(C.moveOrder), set(C.itemOrder), set(C.speciesO
 
 -- ---------------------------------------------------------- posts
 
-local johto = { "slowpoke_well", "underground", "hideout", "union_cave" }
-for _, id in ipairs(johto) do
+for _, place in ipairs(Places.LIST) do
+  local id = place.id
   local spec = Posts.of(id)
   T.check(spec ~= nil and #spec.posts == 4, id .. ": four posts")
   for slot, post in ipairs(spec.posts) do
@@ -35,6 +36,12 @@ for _, id in ipairs(johto) do
     T.check(Posts.MOVEMENT[post.facing] ~= nil, id .. " " .. slot .. ": a facing")
     T.check(post.sight >= 1 and post.sight <= 4, id .. " " .. slot .. ": sees 1 to 4 cells")
   end
+end
+-- The Radio Tower's grunts stand on the landing of the stairs up: the
+-- stairs' only way in.
+for slot, cell in ipairs(Posts.of("radio_tower").guards) do
+  local post = Posts.of("radio_tower").posts[slot]
+  T.eq(math.abs(post.x - cell[1]) + math.abs(post.y - cell[2]), 1, "radio tower " .. slot .. ": on the stairs' landing")
 end
 T.eq(#Posts.sight({ x = 5, y = 5, facing = "left", sight = 3 }), 3, "a post's sight line")
 T.eq(Posts.sight({ x = 5, y = 5, facing = "left", sight = 3 })[3][1], 2, "three cells left")
@@ -51,10 +58,31 @@ for id, lines in pairs(Lines.PLACES) do
   for i, l in ipairs(lines.greetings) do fits(l, id .. " greeting " .. i) end
   fits(lines.exec, id .. " executive")
 end
-for _, k in ipairs({ "GRUNT_WIN", "GRUNT_LOSS", "EXEC_WIN", "EXEC_LOSS", "EXEC_WAIT", "EXEC_PRIZE", "EXEC_LEAVES" }) do
+for _, k in ipairs({ "GRUNT_WIN", "GRUNT_LOSS", "EXEC_WIN", "EXEC_LOSS", "EXEC_WAIT", "EXEC_PRIZE", "EXEC_COINS",
+  "EXEC_LEAVES" }) do
   fits(Lines[k], k)
 end
 for i, l in ipairs(Lines.GRUNT_LEAVES) do fits(l, "leaves " .. i) end
+for _, place in ipairs(Places.LIST) do T.check(Lines.PLACES[place.id] ~= nil, place.id .. ": its lines") end
+for id, rows in pairs(People.BY_PLACE) do
+  T.check(Places.BY_ID[id] ~= nil, id .. ": a place")
+  for _, which in ipairs({ "people", "thanks" }) do
+    local seen = {}
+    for i, row in ipairs(rows[which] or {}) do
+      fits(row.text, id .. " " .. which .. " " .. i)
+      T.check(Places.on(Places.BY_ID[id], row.map), id .. " " .. which .. " " .. i .. ": on the place's maps")
+      local cell = row.map .. ":" .. row.x .. ":" .. row.y
+      T.check(not seen[cell], id .. " " .. which .. " " .. i .. ": one line a person")
+      seen[cell] = true
+    end
+  end
+  -- Whoever gives thanks was frightened before.
+  for i, row in ipairs(rows.thanks or {}) do
+    local found = false
+    for _, p in ipairs(rows.people) do if p.map == row.map and p.x == row.x and p.y == row.y then found = true end end
+    T.check(found, id .. " thanks " .. i .. ": one of the people")
+  end
+end
 
 -- ---------------------------------------------------------- teams
 
@@ -122,6 +150,14 @@ local function dataset()
   for _, place in ipairs(Places.LIST) do
     for _, m in ipairs(place.maps) do maps[m] = { id = m, music = 12, objects = { { index = 1, x = 0, y = 0 } } } end
   end
+  -- Crystal's people at the cells People.lua names, with their own scripts.
+  for _, rows in pairs(People.BY_PLACE) do
+    for _, row in ipairs(rows.people) do
+      local objects = maps[row.map].objects
+      objects[#objects + 1] = { index = #objects + 1, x = row.x, y = row.y,
+        scriptKey = "own:" .. row.x .. "," .. row.y }
+    end
+  end
   local classes = {}
   for i, c in ipairs(Install.CLASSES) do
     classes[c] = { index = 30 + i, name = "ROCKET",
@@ -155,6 +191,10 @@ do
   T.eq(ifs, #Squad.allPrizes(), "the executive's script has a branch per prize")
   local give = data.gen2Scripts[Install.key("give", #Squad.allPrizes())]
   T.eq(give[1].item, data.items.MASTER_BALL.index, "the last branch gives the Master Ball")
+  T.eq(give[2].verb, Install.COINS, "then asks whether coins go too")
+  local coins = data.gen2Scripts[give[3].script]
+  T.eq(coins[3].op, "givecoins", "the Game Corner's coins")
+  T.eq(coins[3].args[1] + coins[3].args[2] * 0x100, Install.COIN_PRIZE, "500 of them")
   for _, place in ipairs(Places.LIST) do
     for slot = 1, 4 do
       if Posts.of(place.id) then
@@ -168,7 +208,8 @@ do
   local events = Events.new()
   local env = { data = data, events = events, member = Install.member, top = 40, badges = 8, trainerId = 1, songs = {} }
   Install.sync(nil, env)
-  for _, id in ipairs(johto) do
+  for _, place in ipairs(Places.LIST) do
+    local id = place.id
     for slot = 1, 4 do T.check(events:get(Install.hideFlag(id, slot)), id .. " " .. slot .. " hidden") end
     T.check(events:get(Install.waitFlag(id)), id .. " waiting executive hidden")
   end
@@ -216,6 +257,36 @@ do
   Install.sync({ period = 22, place = Places.BY_ID.slowpoke_well, record = { period = 22,
     place = "slowpoke_well", beaten = { false, false, false, false }, done = false }, done = false }, env)
   T.check(not events:get(Install.beatenFlag("slowpoke_well", 1)), "a new squad: not beaten")
+end
+
+-- The people of a taken place.
+do
+  local data = dataset()
+  Install.apply(data)
+  local env = { data = data, events = Events.new(), member = Install.member, top = 30, badges = 8, trainerId = 7,
+    songs = {}, scripts = {} }
+  local function said(map, x, y)
+    for _, o in ipairs(data.gen2Maps[map].objects) do
+      if not o[Install.TAG] and o.x == x and o.y == y then return o.scriptKey end
+    end
+  end
+  local rec = { period = 30, place = "radio_tower", beaten = { false, false, false, false }, done = false }
+  local heist = { period = 30, place = Places.BY_ID.radio_tower, record = rec, done = false }
+  Install.sync(heist, env)
+  T.eq(said("RADIO_TOWER_1F", 8, 6), Install.key("radio_tower", "people", 2), "the Lucky Number man is frightened")
+  T.eq(data.gen2Text[said("RADIO_TOWER_1F", 8, 6)]:sub(1, 9), "No Lucky ", "and says so")
+  T.eq(said("RADIO_TOWER_5F", 13, 5), Install.key("radio_tower", "people", 17), "DJ Ben on 5F too")
+  T.eq(said("POWER_PLANT", 14, 10), "own:14,10", "the Power Plant is not taken")
+  local grunt = Install.object(data.gen2Maps, "radio_tower", 3)
+  T.eq(grunt.x, 17, "the third grunt on 3F")
+  rec.beaten = { true, true, true, true }
+  rec.done, heist.done = true, true
+  Install.sync(heist, env)
+  T.eq(said("RADIO_TOWER_1F", 5, 6), Install.key("radio_tower", "thanks", 1), "driven out: the receptionist thanks you")
+  T.eq(said("RADIO_TOWER_1F", 8, 6), "own:8,6", "the Lucky Number is back")
+  Install.sync(nil, env)
+  T.eq(said("RADIO_TOWER_1F", 5, 6), "own:5,6", "another period: everyone's own script")
+  T.eq(data.gen2Maps.RADIO_TOWER_5F.music, 12, "and the tower's own song")
 end
 
 T.finish("gleaming_rockets squads")
