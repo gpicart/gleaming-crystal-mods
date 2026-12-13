@@ -47,12 +47,13 @@ Gear.failed = nil
 Gear.APPS = {}
 
 -- Adds another mod's app (exports.addApp): `def` = { id, name, colour,
--- rows, update, draw }.  The mod adds the card to the gear itself.
+-- rows, update, draw, ownsBack (optional: true while the app takes its
+-- own B) }.  The mod adds the card to the gear itself.
 function Gear.addApp(def)
   if type(def) ~= "table" or type(def.update) ~= "function" or type(def.draw) ~= "function" then return false end
   if not Apps.add(def) then return false end
   Home.addToDock(def.id)
-  Gear.APPS[def.id] = { update = def.update, draw = def.draw }
+  Gear.APPS[def.id] = { update = def.update, draw = def.draw, ownsBack = def.ownsBack }
   return true
 end
 
@@ -132,11 +133,15 @@ function Gear.install(Patch, engine, kit, on, log, artOn)
 
   -- An app's B, answered here or nil: on a number's card it goes back to
   -- the list (the engine's phone would close the gear); elsewhere home,
-  -- unless the phone is in a call or its menu (they take their own B).
+  -- unless the phone is in a call or its menu, or the app says it takes
+  -- its own B (they take their own B).
   -- The question comes first, since asking about B eats the press.
   local function appBack(self, id, input)
     local phone = id == "phone"
     if phone and (self.call or self.phoneSubmenu) then return nil end
+    -- An app that takes its own B for now (ownsBack(gear) true).
+    local app = Gear.APPS[id]
+    if app and type(app.ownsBack) == "function" and app.ownsBack(self) then return nil end
     if not input:wasPressed("b") then return nil end
     if phone and self.gleamingInfo then
       self.gleamingInfo = nil

@@ -78,9 +78,9 @@ do
   T.eq(#all(out, function(d) return d.arrow == "down" end), 1, "an arrow down: more below")
   T.eq(#all(out, function(d) return d.arrow == "up" end), 0, "no arrow up at the top")
   local tabs = all(out, function(d) return d.tab end)
-  T.eq(#tabs, 3, "three tabs")
-  T.eq(tabs[3].tab, "today", "Today last, drawn right to left")
-  T.eq(tabs[3].colour, View.COLOURS.white, "the page shown in white")
+  T.eq(#tabs, 4, "four tabs")
+  T.eq(tabs[4].tab, "today", "Today last, drawn right to left")
+  T.eq(tabs[4].colour, View.COLOURS.white, "the page shown in white")
   local bar = out[1]
   T.check(bar.rect and bar.x >= 72, "the tabs' bar leaves the app's name alone (x " .. tostring(bar.x) .. ")")
   T.check(#all(out, function(d) return d.small == "Lucky No.41207" end) == 1, "the head's right text")
@@ -135,10 +135,29 @@ do
   Card.input(s, press("right"), 5, 4)
   Card.input(s, press("right"), 5, 4)
   T.eq(s.day, 0, "Sunday last")
-  Card.input(s, press("right"), 5, 4)
-  T.eq(s.day, 0, "nothing after Sunday")
   T.eq(Card.input(s, press("select"), 5, 4), nil, "SELECT does nothing on Week")
-  s.day = 1
+  Card.input(s, press("right"), 5, 4)
+  T.eq(s.page, "guide", "right from Sunday: the GUIDE")
+  T.eq(Card.input(s, press("select"), 5, 4), nil, "SELECT does nothing on the GUIDE")
+  Card.input(s, press("right"), 5, 4)
+  T.eq(s.page, "guide", "nothing after the GUIDE")
+  Card.input(s, press("left"), 5, 4)
+  T.eq(s.page .. s.day, "week0", "left from the GUIDE: Week on Sunday")
+  -- An open entry of three screens.
+  local r = { page = "guide", reading = 2, screen = 1 }
+  Card.readInput(r, press("right"), 3)
+  T.eq(r.screen, 2, "right: the next screen")
+  Card.readInput(r, press("left"), 3)
+  Card.readInput(r, press("left"), 3)
+  T.eq(r.screen, 1, "left: back, not before the first")
+  Card.readInput(r, press("a"), 3)
+  Card.readInput(r, press("a"), 3)
+  T.eq(r.screen, 3, "A: on to the last")
+  T.eq(Card.readInput(r, press("a"), 3), "closed", "A on the last closes it")
+  T.eq(r.reading, nil, "closed")
+  r.reading = 1
+  T.eq(Card.readInput(r, press("b"), 3), "closed", "B closes it")
+  s.page, s.day = "week", 1
   Card.input(s, press("left"), 5, 4)
   T.eq(s.page, "you", "left from Monday: back to You")
   s = { page = "week", day = 3, cursor = 1, top = 1 }
