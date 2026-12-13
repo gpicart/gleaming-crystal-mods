@@ -205,8 +205,9 @@ Pull request 5 (the yard and the garden):
   Polished's for nearly all of it; Polished's cherry trees became Crystal's
   trees, its footprints plain sand.
 - **The garden's look is drawn in code** (decision 13): Crystal has no
-  tilled soil and draws no fruit on its trees, so three cells (soil, a
-  sprout, a tree in blossom with its fruit) are twelve tiles drawn in
+  tilled soil and draws no fruit on its trees, so four cells (the path's
+  plain earth, a plot's bed of furrows in a dark frame, a sprout, a tree in
+  blossom with its fruit) are sixteen tiles drawn in
   Crystal's four shades into free slots of the Johto sheet, with the soil's
   and the flowers' palettes. The plots are tiles of the map (a block per
   plot, changed as it grows), not objects.

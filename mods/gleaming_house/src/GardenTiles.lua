@@ -21,48 +21,89 @@ local Tiles = {}
 
 -- Free slots of the 256-tile sheet (bank 0 past what Crystal fills).
 Tiles.FIRST = 0xe0
-Tiles.CELLS = { "soil", "sprout", "tree" }
+Tiles.CELLS = { "soil", "sprout", "tree", "ground" }
 
 -- Which Crystal tile's palette each half wears: the soil's (0x48, the
 -- mountains' brown) and the flowers' (0x03).
 Tiles.PALETTE_FROM = { soil = 0x48, crown = 0x03 }
 
-local SOIL_ROWS = {
+-- Two grounds: the plain earth you walk on between the plots (flat, light,
+-- a pebble here and there) and a plot's bed (a dark rim round raised
+-- furrows), so a plot never looks like the path beside it.
+Tiles.ART = {}
+Tiles.ART.ground = {
   "1111111111111111",
-  "1121112111211121",
-  "2222222222222222",
-  "2232223222322232",
+  "1111111101111111",
+  "1121111111111111",
+  "1111111111111211",
+  "1111011111111111",
+  "1111111111111111",
+  "1111111112111111",
+  "1111111111110111",
+  "1111111111111111",
+  "1011111111111111",
+  "1111111211111111",
+  "1111111111111111",
+  "1111111111101111",
+  "1112111111111111",
+  "1111111111111121",
+  "1111111111111111",
+}
+Tiles.ART.soil = {
+  "1333333333333331",
+  "3322222222222233",
+  "3211111111111123",
+  "3222222222222223",
+  "3233333333333323",
+  "3211111111111123",
+  "3222222222222223",
+  "3233333333333323",
+  "3211111111111123",
+  "3222222222222223",
+  "3233333333333323",
+  "3211111111111123",
+  "3222222222222223",
+  "3233333333333323",
+  "3322222222222233",
+  "1333333333333331",
 }
 
-local function soil(n)
+-- A picture drawn over the bed, from its row `from` (1 when left out):
+-- '.' keeps the bed's pixel.
+local function onBed(over, from)
   local out = {}
-  for i = 1, n do out[i] = SOIL_ROWS[(i - 1) % 4 + 1] end
+  for y = 1, #over do
+    local bed, row, line = Tiles.ART.soil[(from or 1) + y - 1], over[y], {}
+    for x = 1, 16 do
+      local c = row:sub(x, x)
+      line[x] = c == "." and bed:sub(x, x) or c
+    end
+    out[y] = table.concat(line)
+  end
   return out
 end
 
-Tiles.ART = {}
-Tiles.ART.soil = soil(16)
-Tiles.ART.sprout = {
-  "1111111111111111",
-  "1121112111211121",
-  "2222222222333222",
-  "2232222223000322",
-  "1133311130000311",
-  "1300031300003111",
-  "2300003303333222",
-  "2230000330222232",
-  "1111111331111111",
-  "1121112331211121",
-  "2222222332222222",
-  "2232223333322232",
-  "1111111111111111",
-  "1121112111211121",
-  "2222222222222222",
-  "2232223222322232",
-}
+Tiles.ART.sprout = onBed({
+  "................",
+  "................",
+  "..........333...",
+  ".........30003..",
+  "..33311130000311",
+  ".3000313000031..",
+  ".3000033033333..",
+  "..300003302.....",
+  "....3333033.....",
+  ".......33.......",
+  ".......33.......",
+  "......3333......",
+  "................",
+  "................",
+  "................",
+  "................",
+})
 -- The crown (top half) in the flowers' palette: 0 the light ground, 1
 -- pink blossom, 2 red fruit, 3 the outline.  The trunk (bottom half) on
--- the soil.
+-- the bed.
 Tiles.ART.tree = {
   "0000333333330000",
   "0033111111113300",
@@ -72,15 +113,17 @@ Tiles.ART.tree = {
   "3112211111111113",
   "3112211112211113",
   "0311111112211130",
-  "1113333333333111",
-  "1121133333311121",
-  "2222223333222222",
-  "2232223333222232",
-  "1111113333111111",
-  "1121133333311121",
-  "2222333223332222",
-  "2232223222322232",
 }
+for y, row in ipairs(onBed({
+  "......3333......",
+  ".....333333.....",
+  "......3333......",
+  "......3333......",
+  "......3333......",
+  ".....333333.....",
+  "....3332233.....",
+  "................",
+}, 9)) do Tiles.ART.tree[8 + y] = row end
 -- Which half of each cell is the crown's (its top two tiles).
 Tiles.CROWN = { tree = true }
 

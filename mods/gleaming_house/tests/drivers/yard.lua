@@ -58,7 +58,7 @@ return function(game)
   U.wait(60)
   local ex = game.mods and game.mods.exports and game.mods.exports.gleaming_house
   if not ok(ex and ex.Yard, "the mod is loaded") then return finish() end
-  local Room, Yard, Garden, Tiles = ex.Room, ex.Yard, ex.Garden, ex.Tiles
+  local Room, Yard, Garden, Tiles = ex.Room, ex.Yard, ex.Garden, ex.GardenTiles
   if phase == 2 then
     game:showMainMenu()
     U.wait(60)

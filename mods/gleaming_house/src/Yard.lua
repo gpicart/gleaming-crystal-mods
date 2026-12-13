@@ -14,7 +14,7 @@
 -- the town's trees.  Inside:
 --
 --   * the garden: the field of plots, cells 8..19 by 12..15 (src/Garden.lua
---     for the rules; src/Tiles.lua draws the soil, the sprout and the tree).
+--     for the rules; src/GardenTiles.lua draws the path's earth, the plot's bed, the sprout and the tree).
 --     Two rows of six plots, a free cell between two plots, two rows to walk
 --     between the rows.  Plots 9 to 12 (the GARDEN upgrade) are grass until
 --     bought;
@@ -175,12 +175,12 @@ local FLOOR, WALL = 0x00, 0x07
 
 -- The field's block with its plot in the top right (`top`) or bottom
 -- right cell, the plot looking `look` ("soil", "sprout", "tree"); the
--- other three cells soil to walk on.
+-- other three cells plain earth to walk on.
 function Yard.fieldBlock(ts, top, look)
-  local soil = Tiles.ids("soil")
+  local ground = Tiles.ids("ground")
   local tiles = {}
-  for q = 1, 4 do setCell(tiles, q, soil) end
-  setCell(tiles, top and 2 or 4, Tiles.ids(look) or soil)
+  for q = 1, 4 do setCell(tiles, q, ground) end
+  setCell(tiles, top and 2 or 4, Tiles.ids(look) or Tiles.ids("soil"))
   local coll = top and { FLOOR, WALL, FLOOR, FLOOR } or { FLOOR, FLOOR, FLOOR, WALL }
   return Yard.block(ts, tiles, coll)
 end
