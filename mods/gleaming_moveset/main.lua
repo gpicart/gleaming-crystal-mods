@@ -19,7 +19,8 @@
 --     TM, HM and tutor move (src/Machines.lua), switched with MOVESETS too;
 --   * where the new TMs are found and the five new tutors (src/Places.lua),
 --     in the tutors' own sprite (src/TutorSprite.lua), whatever MOVESETS
---     says (the items and the moves exist either way).
+--     says (the items and the moves exist either way), and the egg-move
+--     tutor in the Day-Care's house (src/EggTutor.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Moves = require(src .. "Moves")
@@ -41,6 +42,7 @@ return function(mod)
   local Places = require(src .. "Places")
   local TutorSprite = require(src .. "TutorSprite")
   local LineMoves = require(src .. "LineMoves")
+  local EggTutor = require(src .. "EggTutor")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
@@ -240,6 +242,24 @@ return function(mod)
       local def = data.moves and data.moves[move]
       return def and def.name or move
     end)
+    EggTutor.apply(data, TutorSprite.NAME)
+  end)
+  -- The egg-move tutor (src/EggTutor.lua), in the Day-Care's house on
+  -- Route 34; the price is Gleaming Comforts' when installed (half with
+  -- CASUAL).
+  local function eggTutor(vm, opts)
+    return EggTutor.run({
+      game = game, S = require("src.script.gen2.Specials").shared,
+      price = function(n)
+        local comforts = mod.find and mod.find("gleaming_comforts")
+        local x = comforts and comforts.exports
+        return x and x.price and x.price(n) or n
+      end,
+    }, vm, opts)
+  end
+  mod.commands:register(EggTutor.TALK, function(ctx)
+    eggTutor(ctx and ctx.vm)
+    return nil
   end)
   mod.commands:register(Places.TEACH, function(ctx, move)
     local vm = ctx and ctx.vm
@@ -270,6 +290,10 @@ return function(mod)
   -- rows and its pre-evolutions' in the lists in use (src/LineMoves.lua).  Gleaming Comforts' RELEARN and
   -- Gleaming Dex's Moves tab read it.
   exports.lineMoves = function(species) return lineMoves.rows(species) end
+  -- The egg-move tutor's talk, from another mod's script command
+  -- (Gleaming House's Tutor Master: `eggTutor(vm, { price = 0 })`, free).
+  exports.eggTutor = eggTutor
+  exports.EggTutor = EggTutor
 
   -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
   -- development tool, is installed.  Asked when the game is ready, when
@@ -279,7 +303,7 @@ return function(mod)
     local debug = mod.find and mod.find("gleaming_debug")
     if debug and debug.exports and debug.exports.addPage then
       require(src .. "Debug").register(debug.exports, { Moves = Moves, Machines = Machines,
-        TmItems = TmItems, Bag = require("src.inventory.Bag") })
+        TmItems = TmItems, Bag = require("src.inventory.Bag"), EggTutor = EggTutor })
     end
   end)
 end

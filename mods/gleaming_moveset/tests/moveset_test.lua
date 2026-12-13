@@ -253,7 +253,7 @@ do
   run.loader.events:emit("game.ready", { game = { data = run.data } })
   local page = api.pages.gleaming_moveset
   T.check(page ~= nil and page.title == "Moveset", "the Moveset tab when the game is ready")
-  T.eq(page and #page.rows, 3, "three rows")
+  T.eq(page and #page.rows, 4, "four rows (the egg-move tutor last)")
   run.release()
 end
 

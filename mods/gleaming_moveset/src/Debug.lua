@@ -11,6 +11,8 @@
 --   Give the new TMs   TM51 to TM105 (src/Machines.lua), one each
 --   Mechanic tests     a wild battle per new mechanic, at the lead's level,
 --                      the wild Pokemon knowing the move to watch
+--   Egg-move tutor     a warp in front of the egg-move tutor, in the
+--                      Day-Care's house on Route 34 (src/EggTutor.lua)
 --
 -- The battles are the debug menu's own: the party and the bag come back
 -- after them.  Every change backs the save up first (ctx.touch).
@@ -145,7 +147,7 @@ end
 -- ------------------------------------------------------------ the page
 
 -- Adds the Moveset tab.  `api` is gleaming_debug's exports; deps =
--- { Moves, Machines, TmItems, Bag }.
+-- { Moves, Machines, TmItems, Bag, EggTutor }.
 function Debug.register(api, deps)
   local all = Debug.newMoves(deps.Moves)
   local tmIds = Debug.tmIds(deps.Machines, deps.TmItems)
@@ -231,6 +233,19 @@ function Debug.register(api, deps)
           ctx.say(n > 0 and (n .. " TMs added") or "The bag has them all")
         end },
       { label = "Mechanic tests", value = #Debug.TESTS .. " battles", action = openTests },
+      deps.EggTutor and { label = "Egg-move tutor", value = "Route 34", action = function(ctx)
+        local game = ctx.game
+        local world = game and game.world
+        if not world then return ctx.say("No world") end
+        ctx.touch()
+        if game.stack and game.stack.clear then game.stack:clear() end
+        local okF, FieldMoves = pcall(require, "src.world.gen2.FieldMoves")
+        if okF and world.applyPlayerState and FieldMoves.PLAYER_NORMAL then
+          world:applyPlayerState(FieldMoves.PLAYER_NORMAL)
+        end
+        local t = deps.EggTutor
+        world:warpToMapId(t.MAP, t.X, t.Y + 1, "up")
+      end } or nil,
     },
   })
 end

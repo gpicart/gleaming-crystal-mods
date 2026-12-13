@@ -10,8 +10,9 @@
 -- there walk her floor, they grow and breed on the player's steps (Route
 -- 34's pair untouched), and the egg is handed over.  The TM man's mart
 -- with the badges' TMs.  The Tutor Master's moves of the towns visited,
--- Crystal's tutor screen.  The trainer's EFFORT (the editor, ¥500), HYPER
--- TRAIN (free) and NICKNAME rows.
+-- Crystal's tutor screen, and EGG MOVE (gleaming_moveset's egg-move tutor,
+-- free) teaches a Cyndaquil an egg move.  The trainer's EFFORT (the editor,
+-- ¥500), HYPER TRAIN (free) and NICKNAME rows.
 --
 -- Shots in SHOT_DIR (basement2-<k>-<what>.png).
 local U = require("tests.drivers.util")
@@ -222,7 +223,8 @@ return function(game)
   ok(tapUntil(listed, 120), "he lists moves (%s)",
     tostring(ex.counters.state.tutor and ex.counters.state.tutor.offered))
   labels = top() and top().labels or {}
-  ok(#labels == 1 and labels[1] == data.moves.SIGNAL_BEAM.name, "Azalea's move alone (%s)", table.concat(labels, ","))
+  ok(#labels == 2 and labels[1] == data.moves.SIGNAL_BEAM.name and labels[2] == "EGG MOVE",
+    "Azalea's move, then gleaming_moveset's EGG MOVE (%s)", table.concat(labels, ","))
   shot("tutor-moves")
   U.tap(game, "a") U.wait(60)
   ok(tapUntil(function() return topId() ~= nil and topId():find("Tutor") ~= nil or (top() and top().move ~= nil) end,
@@ -230,6 +232,32 @@ return function(game)
   shot("tutor-screen")
   tapUntil(idle, 200, "b")
   ok(idle(), "and back")
+  -- EGG MOVE: free, a Cyndaquil alone in the party learns its line's first
+  -- egg move.
+  local EggTutor = game.mods.exports.gleaming_moveset.EggTutor
+  local saved = game.save.party
+  local cynda = mon("CYNDAQUIL", 30)
+  game.save.party = { cynda }
+  local eggMoves = EggTutor.movesFor(data, cynda)
+  local money1 = game.save.player.money
+  talk(Basement.ID, TU.x, TU.y + 1, "up")
+  ok(tapUntil(listed, 120), "the rows again")
+  U.tap(game, "down") U.wait(6)
+  U.tap(game, "a") U.wait(30)
+  ok(pickFirst(listed, 80), "EGG MOVE: the party, then its egg moves (%s)", table.concat(eggMoves, ","))
+  labels = top() and top().labels or {}
+  ok(#labels == #eggMoves and #labels > 0, "%d egg moves listed", #labels)
+  shot("tutor-egg-moves")
+  U.tap(game, "a") U.wait(30)
+  local function knows(m, move)
+    for _, mv in ipairs(m.moves or {}) do if mv.id == move then return true end end
+    return false
+  end
+  tapUntil(function() return knows(cynda, eggMoves[1]) and idle() end, 200)
+  ok(knows(cynda, eggMoves[1]), "Cyndaquil learns %s", tostring(eggMoves[1]))
+  ok(game.save.player.money == money1, "for free (%d)", money1 - game.save.player.money)
+  tapUntil(idle, 200, "b")
+  game.save.party = saved
 
   -- The trainer.
   ex.markUpgrade("trainer", true)
