@@ -125,7 +125,7 @@ return function(mod)
 
   -- The squads' objects, flags, rows and songs for now (src/Install.lua).
   -- Run before each map loads and when the game is ready.
-  local songs = {}
+  local songs, scripts = {}, {}
   local installed = false
   local function sync()
     local data, world, save = game and game.data, game and game.world, game and game.save
@@ -133,7 +133,7 @@ return function(mod)
     return Install.sync(today(), {
       data = data, events = world.events, member = Install.member,
       top = topLevel(save), badges = badges(save), trainerId = save.player and save.player.id or 0,
-      songs = songs,
+      songs = songs, scripts = scripts,
     })
   end
 
