@@ -75,11 +75,7 @@ return function(game)
     local cell
     for _, t in ipairs(m.triggers) do if t.x == want then cell = t end end
     cell = cell or m.triggers[1]
-    -- The way the story walks there: down to Union Cave, up from Ilex,
-    -- down out of the Burned Tower, down to Mahogany, up to Victory Road,
-    -- right to Bill's, up to the cave.
-    local walk = ({ [2] = "down", [3] = "up", [4] = "down", [5] = "down", [6] = "up", [7] = "right",
-      [8] = "up" })[meeting]
+    local walk = Meetings.WALK[meeting]
     local from = Meetings.OPPOSITE[walk]
     local d = ({ up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } })[from]
     local sx, sy = cell.x + d[1], cell.y + d[2]

@@ -1,0 +1,161 @@
+-- Gleaming Rivals PR 6 in the real game: the Rivals tab of gleaming_debug.
+--
+--   CRYSTAL_ROM=<Crystal 1.1 ROM> DRIVER_MODS="gleaming_rivals gleaming_debug gleaming_ui" \
+--     tools/driver.sh mods/gleaming_rivals/tests/drivers/debug.lua
+--
+-- Checks: the tab's rows by the pad; the Meetings list (seven, each with
+-- its state); A on meeting 6 goes to Route 26 and Kris's meeting runs to
+-- the end (present given, marked done) whatever the story says; "Meetings
+-- again" clears it; the Teams list (eight) and a test battle against the
+-- Mt. Silver team.  Screenshots in SHOT_DIR (rivals-debug-*.png).
+local U = require("tests.drivers.util")
+local Mon = require("src.battle.gen2.Mon")
+
+return function(game)
+  local out = os.getenv("POKEPORT_SHOT_DIR") or "/tmp/gleaming-mods-shots"
+  local fails = 0
+  local function ok(cond, fmt, ...)
+    if not cond then fails = fails + 1 end
+    print("[rivals-debug] " .. (cond and "PASS " or "FAIL ") .. fmt:format(...))
+    return cond
+  end
+  local function finish()
+    local verdict = fails == 0 and "PASS all claims" or (fails .. " claims failed")
+    print("[rivals-debug] " .. verdict .. " -- shots in " .. out)
+    love.event.quit(fails == 0 and 0 or 1)
+  end
+  local function top() return game.stack:top() end
+  local function labels(page)
+    local t = {}
+    for i, r in ipairs(page and page.rows or {}) do t[i] = tostring(r.label) end
+    return table.concat(t, ", ")
+  end
+  local function values(page)
+    local t = {}
+    for i, r in ipairs(page and page.rows or {}) do t[i] = tostring(r.value) end
+    return table.concat(t, ", ")
+  end
+  local function tapWait(btn, n)
+    U.tap(game, btn)
+    U.wait(n or 6)
+  end
+  local function shot(name) ok(U.shot(game, out .. "/" .. name), "shot %s", name) end
+  local function goTo(label)
+    local page = top()
+    local want
+    for i, r in ipairs(page.rows or {}) do if r.label == label then want = i end end
+    if not want then return false end
+    for _ = 1, 300 do
+      if page.index == want then return true end
+      if page.index < want then tapWait("down", 2) else tapWait("up", 2) end
+    end
+    return page.index == want
+  end
+  local function openTab()
+    -- Crystal's START menu keeps its cursor: from the top, up is the last row.
+    require("src.ui.gen2.StartMenu").lastIndex = 1
+    for _ = 1, 30 do
+      if top() and top().items then break end
+      tapWait("start", 10)
+    end
+    tapWait("up", 8)
+    tapWait("a", 10)
+    if not (top() and top().screenId == "GleamingDebugList") then return nil end
+    goTo("Mods")
+    tapWait("a", 10)
+    local page = top()
+    for _ = 1, 40 do
+      if page.tabs and page.tabs[page.tab] == "Rivals" then break end
+      tapWait("select")
+    end
+    return page
+  end
+
+  local run = function()
+    U.wait(60)
+    local loader = game.mods
+    local ex = loader.exports.gleaming_rivals
+    if not ok(ex and ex.Meetings and loader.exports.gleaming_debug, "both mods loaded") then return finish() end
+    local data, save, world = game.data, game.save, game.world
+    local ids = require("src.core.gen2.FlagIds").events(data.gen2Constants)
+    for _, id in ipairs({ ids.EVENT_GOT_A_POKEMON_FROM_ELM, ids.EVENT_GOT_CYNDAQUIL_FROM_ELM,
+        ex.Lab.FLAG_MET, ex.Lab.FLAG_DONE }) do
+      world.events:set(id, true)
+    end
+    save.player.badges = save.player.badges or {}
+    save.player.badges.ZEPHYR = true
+    save.party = { Mon.new(data, "TYPHLOSION", 100, { moves = { { id = "FLAMETHROWER", pp = 60, maxPp = 60 } } }) }
+    Mon.stampOT(save, save.party[1])
+    ok(loader.exports.gleaming_debug.Debug.warp(game, "VIOLET_CITY"), "warped to Violet City")
+    U.wait(60)
+
+    local page = openTab()
+    if not ok(page and page.tabs and page.tabs[page.tab] == "Rivals", "the Rivals tab is open") then return finish() end
+    ok(labels(page):find("Kris, Number, Lab, Next meeting, Meetings, Teams, Meetings again", 1, true) ~= nil,
+      "the rows (%s)", labels(page))
+    print("[rivals-debug] values: " .. values(page))
+    goTo("Next meeting")
+    U.wait(10)
+    shot("rivals-debug-1-tab.png")
+
+    goTo("Meetings")
+    tapWait("a", 10)
+    local list = top()
+    ok(list.title == "Meetings" and #(list.rows or {}) == 7, "the Meetings list (%s)", labels(list))
+    print("[rivals-debug] meetings: " .. values(list))
+    ok(list.rows[1].value == "due" and list.rows[2].value == "later", "2 due, 3 later (%s, %s)",
+      tostring(list.rows[1].value), tostring(list.rows[2].value))
+    goTo("6 ROUTE_26")
+    U.wait(10)
+    shot("rivals-debug-2-meetings.png")
+    local itemId
+    for id, item in pairs(data.items) do
+      if type(item) == "table" and item.index == ex.Meetings.LIST[6].present.item then itemId = id end
+    end
+    local before = (save.inventory and save.inventory[itemId]) or 0
+    tapWait("a", 30)
+    U.wait(60)
+    ok(world.map and (world.map.def and world.map.def.id or world.map.id) == "ROUTE_26", "on Route 26")
+    ok(world:scriptRunning(), "the meeting runs")
+    U.wait(150)
+    shot("rivals-debug-3-meeting.png")
+    for _ = 1, 3000 do
+      U.tap(game, "a")
+      U.wait(6)
+      if world.events:get(ex.Meetings.doneFlag(6)) and not world:scriptRunning()
+          and game.stack:top() == game.overworld then break end
+    end
+    ok(world.events:get(ex.Meetings.doneFlag(6)), "meeting 6 done")
+    local now = (save.inventory and save.inventory[itemId]) or 0
+    ok(now == before + 2, "the present (%d -> %d)", before, now)
+
+    page = openTab()
+    print(("[rivals-debug] reopened: %s tab %s"):format(tostring(top() and top().screenId),
+      tostring(page and page.tabs and page.tabs[page.tab])))
+    goTo("Meetings again")
+    tapWait("a", 10)
+    ok(not world.events:get(ex.Meetings.doneFlag(6)), "Meetings again: 6 not done")
+    goTo("Teams")
+    tapWait("a", 10)
+    list = top()
+    ok(list.title == "Teams" and #(list.rows or {}) == 8, "the Teams list (%s)", labels(list))
+    goTo("8 SILVER_CAVE_OUTSIDE")
+    tapWait("a", 30)
+    local battle
+    for _ = 1, 200 do
+      local t = top()
+      if t and t.battle then battle = t.battle break end
+      U.wait(5)
+    end
+    ok(battle ~= nil and battle.enemyParty and #battle.enemyParty == 6, "a test battle with the Mt. Silver team (%s)",
+      tostring(battle and battle.enemyParty and #battle.enemyParty))
+    U.wait(120)
+    shot("rivals-debug-4-battle.png")
+    finish()
+  end
+  local okRun, err = xpcall(run, debug.traceback)
+  if not okRun then
+    print("[rivals-debug] FAIL error: " .. tostring(err))
+    love.event.quit(1)
+  end
+end
