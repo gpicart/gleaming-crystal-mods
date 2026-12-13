@@ -53,11 +53,25 @@ return function(mod)
     end
   end
 
+  -- The basement (pull request 8): down the room's stairs.
+  local Basement = require(src .. "Basement")
+  exports.Basement = Basement
+  exports.basement = nil
+  if exports.room and mod.content and mod.content.maps then
+    local ok, err = pcall(function() mod.content.maps:register(Basement.ID, Basement.record()) end)
+    if ok then
+      exports.basement = { id = Basement.ID, group = Basement.GROUP, map = Basement.MAP }
+    else
+      warn("the house has no basement: " .. tostring(err))
+    end
+  end
+
   -- Inside the house the lot stays, whatever HOUSE says, so the way out
   -- always has a door to come out of.
   local function inside()
     local world = game and game.world
-    return world ~= nil and world.map ~= nil and world.map.id == Room.ID
+    local id = world ~= nil and world.map ~= nil and world.map.id
+    return id == Room.ID or id == Basement.ID
   end
   local function state()
     local room = exports.room
@@ -77,8 +91,13 @@ return function(mod)
     if not ok then warn("the house is not on the town: " .. tostring(res)) return false end
     if res == false then warn("Cherrygrove is not the map the house was planned on: left alone") end
     local town = data.gen2Maps and data.gen2Maps[Town.MAP]
-    local okRoom, err = pcall(Room.apply, data, { townWarp = Town.warpIndex(town), special = special })
+    local okRoom, err = pcall(Room.apply, data, { townWarp = Town.warpIndex(town), special = special,
+      basement = exports.basement and Basement.ID, record = exports.has ~= nil and exports.has("record") })
     if not okRoom then warn("the room is not furnished: " .. tostring(err)) end
+    if exports.basement and exports.services then
+      local okB, errB = pcall(exports.services.apply, data)
+      if not okB then warn("the basement is not set: " .. tostring(errB)) end
+    end
     return res
   end
   -- Puts the lot as the state says now and redraws the town if the player
@@ -129,6 +148,14 @@ return function(mod)
     Patch = Patch, on = on, owned = owned, setOwned = exports.setOwned,
     game = function() return game end,
   })
+  -- The basement's services (pull request 8).
+  exports.services = require(src .. "Services").install(mod, {
+    Patch = Patch, Basement = Basement, Upgrades = Upgrades, Room = Room, roomWarp = Room.STAIRS_WARP,
+    game = function() return game end,
+  })
+  exports.Dummy = require(src .. "Dummy")
+  exports.Shop = require(src .. "Shop")
+  exports.Songs = require(src .. "Songs")
   -- The visitors and the guest book (pull request 10).
   exports.Visitors = require(src .. "Visitors")
   exports.guests = require(src .. "Guests").install(mod, {
