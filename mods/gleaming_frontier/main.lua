@@ -639,6 +639,7 @@ return function(mod)
   exports.Cup = require(src .. "cup.Install").install(mod, {
     game = function() return game end,
     store = store, exportsOf = exportsOf, Patch = Patch, warn = warn, S = S, Mon = Mon,
+    Points = Points, Copy = Copy, sets = sets, R = R,
   })
 
   -- ------------------------------------------------------------ RECORDS, AGENDA, DEBUG
@@ -666,6 +667,7 @@ return function(mod)
     types = types,
     hasKris = function() return env.hasKris() end,
     canSail = function() return badgeCount() >= Isle.BADGES end,
+    cup = exports.Cup,
     warp = function(map, x, y)
       local w = world()
       if not (w and w.warpToMapId) then return end

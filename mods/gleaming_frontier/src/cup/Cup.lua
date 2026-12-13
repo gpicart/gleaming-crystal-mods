@@ -41,16 +41,35 @@ Cup.TEXT = {
   refuseMono = "Those three don't\nshare a type.",
   refuseSpecies = "Two of the same\n#MON can't\venter.",
   refuseItems = "Two #MON can't\nhold the same\vitem.",
-  -- Until the cup's battles (pull request 2): the entry is checked, not
-  -- spent.
-  ok = "Your three may\nenter!",
-  soon = "The CUP's battles\nstart soon.\fCome back then!",
-  rentalSoon = "The rental #MON\narrive soon.\fCome back then!",
+  rentalPick = "Pick three of my\n#MON.",
+  stripped = "Your #MON will\nbattle without\vtheir items.",
+  ready = "Three battles in\na row, healed in\vbetween.\fGood luck!",
+  next = "Battle %d of 3!",
+  lost = "That's the CUP\nover for you.",
+  won = "You won the\n%s CUP!",
+  bp = "{PLAYER} got\n%d BP!",
+  item = "{PLAYER} received\n%s!",
+  win = "You're too good!",
+  loss = "The CUP is mine!",
   results = "CUPS won:",
   resultRow = "%s %d",
   rivalRow = "Finals VS %s %d",
   noResults = "No CUPS won yet.",
 }
+-- The prizes: BP_CUP for the cup, BP_FIGHT for each battle won short of
+-- it; every cup won a GOLD CAP with Gleaming IVs, or BP_NO_CAP more.
+Cup.FIGHTS = 3
+Cup.BP_CUP, Cup.BP_FIGHT, Cup.BP_NO_CAP = 8, 2, 16
+
+function Cup.points(wins)
+  wins = math.floor(tonumber(wins) or 0)
+  if wins >= Cup.FIGHTS then return Cup.BP_CUP end
+  return Cup.BP_FIGHT * math.max(0, wins)
+end
+
+-- The rival waits in the final every other week.
+function Cup.rivalWeek(day) return Cup.week(day) % 2 == 1 end
+
 Cup.MENU = { "ENTER", "RESULTS", "CANCEL" }
 Cup.MENU_DONE = { "RESULTS", "CANCEL" }
 

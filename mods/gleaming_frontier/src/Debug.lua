@@ -16,6 +16,9 @@
 --   Hall rank        A picks a type, then its rank
 --   Hall streak      the streak and its record; A sets the streak
 --   Arcade streak    the same for the Arcade
+--   Cup rule         the weekly cup's rule; A picks one (or the calendar's)
+--   Cup rival        Kris in the final: every other week, or forced in/out
+--   Cup entry        this week's entry spent or free; A frees it
 local Debug = {}
 
 Debug.ID = "gleaming_frontier"
@@ -188,6 +191,39 @@ function Debug.register(api, d)
         end },
         streakRow("Hall streak", d.hall, d.saveHall, d.Hall.MAX_STREAK),
         streakRow("Arcade streak", d.arcade, d.saveArcade, d.MAX_ARCADE),
+        { label = "Cup rule", value = function()
+          local c = d.cup
+          return c.Cup.NAMES[c.rule()] .. (c.debug.debugRule() and "" or " (week)")
+        end, action = function()
+          local c = d.cup
+          local rows = { { label = "THE WEEK'S" } }
+          for _, r in ipairs(c.Cup.RULES) do rows[#rows + 1] = { label = c.Cup.NAMES[r], rule = r } end
+          pickList("Cup rule", rows, function(row, ctx)
+            ctx.touch()
+            c.debug.setRule(row.rule)
+            ctx.say("Cup rule " .. c.Cup.NAMES[c.rule()])
+          end)
+        end },
+        { label = "Cup rival", value = function()
+          local forced = d.cup.debug.debugRival()
+          local now = d.cup.debug.rivalIn() and "in" or "out"
+          return forced == nil and (now .. " (week)") or now
+        end, action = function()
+          pickList("Cup rival", { { label = "EVERY OTHER WEEK" }, { label = "IN", v = true },
+            { label = "OUT", v = false } }, function(row, ctx)
+            ctx.touch()
+            d.cup.debug.setRival(row.v)
+            ctx.say("Rival " .. row.label)
+          end)
+        end },
+        { label = "Cup entry", value = function()
+          local c = d.cup
+          return c.Cup.entered(c.record(), c.day()) and "spent" or "free"
+        end, action = function(ctx)
+          ctx.touch()
+          d.cup.debug.clearEntry()
+          ctx.say("Entry free")
+        end },
       }
     end,
   })
