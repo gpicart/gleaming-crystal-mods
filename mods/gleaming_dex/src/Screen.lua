@@ -134,6 +134,7 @@ function Screen.entryOpts(kit, menu)
     abilities = Screen.abilities,
     data = data,
     categoryOf = Screen.categoryOf,
+    lineMoves = Screen.lineMoves,
   }
 end
 

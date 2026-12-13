@@ -260,7 +260,9 @@ return function(mod)
   -- learned goes back to the party list.  Free, any number of times.
   local function openRelearn(g, mon)
     if not (g and g.stack and type(mon) == "table") then return end
-    local moves = Relearn.movesFor(g.data, mon)
+    local moveset = mod.find and mod.find("gleaming_moveset")
+    local lineMoves = moveset and moveset.exports and moveset.exports.lineMoves
+    local moves = Relearn.movesFor(g.data, mon, lineMoves)
     if #moves == 0 then
       RelearnScreen.sfx(g.data, "Sfx_Wrong")
       local Mon = require("src.battle.gen2.Mon")

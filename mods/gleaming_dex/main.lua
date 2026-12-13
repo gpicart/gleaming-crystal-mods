@@ -107,6 +107,14 @@ return function(mod)
       if x.enabled and not x.enabled() then return nil end
       return x.categoryOf(moveId, moveType)
     end
+    -- Gleaming Moveset's full level-up list (the pre-evolutions' moves
+    -- too, under its MOVESETS GLEAMING), for the Moves tab.
+    Screen.lineMoves = function(species)
+      local moveset = mod.find and mod.find("gleaming_moveset")
+      local x = moveset and moveset.exports
+      if not (x and x.lineMoves) then return nil end
+      return x.lineMoves(species)
+    end
     installed = true
     log("pokedex: Gleaming's list")
     -- The debug menu's Dex tab, only when gleaming_debug, a development
