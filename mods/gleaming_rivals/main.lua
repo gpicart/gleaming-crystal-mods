@@ -20,6 +20,12 @@
 -- docs/dev/cap-laser-plan.md): Gleaming Crystal's two rivals, their story
 -- teams with Crystal stand-ins for the moves Gleaming Moveset adds.
 --
+-- Cap and Laser on the way (src/Encounters.lua, src/CapLaserPlaces.lua):
+-- their objects and flags are set with Kris's before each map is built,
+-- their trigger cells and catch-up steps go through the same
+-- World.tryCoordScript wrap, and five mod commands work out their walks
+-- while a scene plays.
+--
 -- Kris as a trainer (src/KrisTrainer.lua, src/KrisTeams.lua): the classes
 -- KRIS and CHRIS (the portrait is Crystal's own picture of that
 -- protagonist), eight meetings, nicknames and abilities; the first meeting
@@ -36,6 +42,7 @@ return function(mod)
   local CapLaserTrainer = require(src .. "CapLaserTrainer")
   local Lab = require(src .. "Lab")
   local Meetings = require(src .. "Meetings")
+  local Encounters = require(src .. "Encounters")
   local Phone = require("src.core.gen2.Phone")
   local exports = mod.exports or {}
   mod.exports = exports
@@ -46,6 +53,7 @@ return function(mod)
   exports.Kris = Kris
   exports.Lab = Lab
   exports.Meetings = Meetings
+  exports.Encounters = Encounters
   local function gender()
     return game and game.save and game.save.player and game.save.player.gender
   end
@@ -96,7 +104,8 @@ return function(mod)
     for i, n in ipairs(order or {}) do if n == name then return i - 1 end end
     return nil
   end
-  local function placeKris()
+  local placeRivals
+  local function placeKris(mapId)
     local data = game and game.data
     if not data then return end
     pcall(syncFlags)
@@ -110,6 +119,8 @@ return function(mod)
     if not okLab then warn("Kris is not in Elm's lab: " .. tostring(lab)) end
     local okMeet, meet = pcall(Meetings.apply, data, Kris.who(gender()), { music = musicId() })
     if not okMeet then warn("Kris's meetings are off: " .. tostring(meet)) end
+    local okEnc, enc = pcall(placeRivals, mapId)
+    if not okEnc then warn("Cap and Laser are off: " .. tostring(enc)) end
   end
 
   if mod.content and mod.content.phone_contacts then
@@ -266,11 +277,115 @@ return function(mod)
     return true
   end
 
+  -- Cap and Laser on the way (src/Encounters.lua, src/CapLaserPlaces.lua):
+  -- the story as they read it, their objects, flags and catch-up, the four
+  -- commands their scripts run and the trigger cells.
+  local function rivalEnv()
+    local ids = eventIds()
+    return {
+      event = function(name) return event(ids[name]) end,
+      badge = badge,
+      won = function(key, n) return event(Encounters.wonFlag(key, n)) end,
+    }
+  end
+  exports.rivalEnv = rivalEnv
+  -- PAL_NPC_* (constants/sprite_data_constants.asm): 8 + the PAL_OW_ row.
+  local PAL_NPC = { PAL_NPC_RED = 8, PAL_NPC_BLUE = 9, PAL_NPC_GREEN = 10, PAL_NPC_BROWN = 11 }
+  local function songId(label)
+    local order = game and game.data and game.data.audio and game.data.audio.musicOrder
+    for i, name in ipairs(order or {}) do if name == label then return i - 1 end end
+    return nil
+  end
+  local steps = { map = nil, n = 0 }
+  local function rivalOpts()
+    local sprites = {}
+    for key, look in pairs(CapLaserTrainer.SPRITE) do
+      sprites[key] = { sprite = look.sprite, palette = PAL_NPC[look.palette] or 0 }
+    end
+    local song = songId(CapLaserTrainer.ENCOUNTER_MUSIC)
+    return {
+      kris = Kris.who(gender()).name, music = { cap = song, laser = song },
+      heal = specialId("HealParty"), sprites = sprites,
+    }
+  end
+  placeRivals = function(mapId)
+    local data = game and game.data
+    if not data then return end
+    local world = game.world
+    local opts = rivalOpts()
+    Encounters.apply(data, opts)
+    local env = rivalEnv()
+    if mapId then
+      Encounters.leftScene(mapId)
+      Encounters.placeLate(data, mapId, env, opts)
+      if steps.map ~= mapId then steps.map, steps.n, steps.cell = mapId, 0, nil end
+    end
+    Encounters.sync(world and world.events, env)
+  end
+
+  if mod.commands then
+    local function world() return game and game.world end
+    mod.commands:register(Encounters.PREP, function(ctx, key, n, place, obj, mode)
+      local vm = ctx and ctx.vm
+      if vm and world() then Encounters.runPrep(world(), vm, key, n, place, obj, mode) end
+      return nil
+    end)
+    mod.commands:register(Encounters.FACE, function(_, obj)
+      if world() then Encounters.runFace(world(), obj) end
+      return nil
+    end)
+    mod.commands:register(Encounters.BATTLE, function(ctx, key, n, mode)
+      local vm = ctx and ctx.vm
+      local m = CapLaserTrainer.member(key, n)
+      if not (vm and m and vm.lookupTrainer) then return nil end
+      local classes = game and game.data and game.data.trainers and game.data.trainers.classes
+      local class = classes and classes[m.classId]
+      if class then class.battleTheme = CapLaserTrainer.battleMusic(key, n) end
+      vm.trainer = vm:lookupTrainer(m.class, m.member)
+      local b = CapLaserTeams.battles(key)[n]
+      if type(vm.trainer) == "table" and b and b.items then
+        local items = {}
+        for i, id in ipairs(b.items) do items[i] = id end
+        vm.trainer.items = items
+      end
+      Encounters.state.raise = mode == Encounters.LATE or nil
+      return nil
+    end)
+    mod.commands:register(Encounters.WON, function(ctx, key, n, obj)
+      local vm = ctx and ctx.vm
+      local w = world()
+      if vm and w then Encounters.runWon(w, vm, w.events, key, n, obj) end
+      return nil
+    end)
+    mod.commands:register(Encounters.DONE, function()
+      Encounters.runDone()
+      return nil
+    end)
+  end
+
+  -- A catch-up's team: the highest level the player's highest.
+  local Mon = require("src.battle.gen2.Mon")
+  local function raiseParty(party)
+    local data = game and game.data
+    local save = game and game.save
+    if not (data and save and Encounters.state.raise) then return end
+    local top = 0
+    for _, mon in ipairs(save.party or {}) do top = math.max(top, mon.level or 0) end
+    Encounters.raise(party, top, function(mon, level)
+      local def = data.pokemon and data.pokemon[mon.species]
+      if not def then return end
+      mon.level = level
+      mon.experience = Mon.experienceForLevel(Mon.growthFor(data, def.growthRate), level)
+      mon.hp = nil
+      Mon.refreshStats(mon, data)
+    end)
+  end
+
   -- Before a map is built, so its objects come up right.
   local okW, World = pcall(require, "src.world.gen2.World")
   if okW and type(World) == "table" then
     require(src .. "Patch").wrap(World, "setMap", "gleaming_rivals.place", function(original, self, ...)
-      if game and self == game.world then placeKris() end
+      if game and self == game.world then placeKris(select(1, ...)) end
       return original(self, ...)
     end)
     -- A meeting starts where the player steps on one of its cells, whatever
@@ -278,7 +393,23 @@ return function(mod)
     require(src .. "Patch").wrap(World, "tryCoordScript", "gleaming_rivals.meet", function(original, self, ...)
       if game and self == game.world and self.map and self.player and self.vm
           and not self.player.moving and not self:busy() then
-        local okDue, n = pcall(exports.meetingDue, self.map.def and self.map.def.id or self.map.id)
+        local mapId = self.map.def and self.map.def.id or self.map.id
+        local cell = self.player.cellX .. "," .. self.player.cellY
+        if steps.map == mapId and steps.cell ~= cell then
+          steps.n, steps.cell = steps.n + (steps.cell and 1 or 0), cell
+        end
+        local env = rivalEnv()
+        local rival, rn, place = Encounters.triggerAt(mapId, self.player.cellX, self.player.cellY, env)
+        if rival then
+          self.talkNpc = nil
+          return self.vm:start(Encounters.scriptKey(rival, rn, place, "seen"))
+        end
+        local late = Encounters.lateStep(self, steps.n)
+        if late then
+          self.talkNpc = nil
+          return self.vm:start(late)
+        end
+        local okDue, n = pcall(exports.meetingDue, mapId)
         local key = okDue and n and Meetings.scriptAt(n, self.player.cellX, self.player.cellY)
         if key then
           self.talkNpc = nil
@@ -336,6 +467,7 @@ return function(mod)
             moves = data and data.moves,
             setEvs = set and function(mon, evs) set(mon, evs, nil, data) end,
           })
+          raiseParty(party)
         end
         return party
       end, 5)

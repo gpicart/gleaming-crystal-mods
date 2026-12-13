@@ -43,7 +43,8 @@ end
 
 -- Each meeting: the map, the cells that start it, where Kris comes from
 -- (gate(px) = the start column, y = the start row) and the row Kris walks
--- to (`lane`), the condition, the present and the lines.
+-- to (`lane`, or lane(py) from the player's row), the condition, the
+-- present and the lines.
 --
 -- Kris walks from the start straight to the lane row, then along it to the
 -- player.  When the lane is the player's own row, Kris stops beside them;
@@ -90,11 +91,14 @@ Meetings.LIST = {
     bye = "%NAME%: I'll be\ncheering for you!",
   },
   [6] = {
-    map = "ROUTE_26", triggers = row(9, 12, 13), cond = "rising",
-    gate = function() return 7 end, y = 5, lane = 8,
+    -- Out of Tohjo Falls' west door behind the player, at the shore they
+    -- surf west from (Route 26 is Cap's: docs/dev/cap-laser-plan.md).
+    map = "ROUTE_27", triggers = { { x = 24, y = 6 }, { x = 24, y = 7 }, { x = 24, y = 8 }, { x = 24, y = 9 } },
+    cond = "rising",
+    gate = function() return 26 end, y = 5, lane = function(py) return py end,
     present = { item = ITEM.FULL_RESTORE, name = "FULL RESTORE", quantity = 2 },
-    seen = "%NAME%: {PLAYER}!\nEight badges!\fVICTORY ROAD's\nright through\vthat gate!\f"
-      .. "The LEAGUE! I\nknow you can do\vit!\fOne last warm-up\nbefore you go?",
+    seen = "%NAME%: {PLAYER}!\nEight badges!\fI came through\nTOHJO FALLS too!\f"
+      .. "The LEAGUE's not\nfar now. I know\vyou can do it!\fOne last warm-up\nbefore you go?",
     win = "You're ready for\nthe LEAGUE!",
     after = "%NAME%: Take these\nfor the LEAGUE!",
     bye = "%NAME%: Go become\nCHAMPION,\v{PLAYER}!",
@@ -124,7 +128,7 @@ Meetings.LIST = {
 Meetings.ORDER = { 2, 3, 4, 5, 6, 7, 8 }
 -- The way the story walks onto each meeting's cells (the debug tab and the
 -- driver step on the first one that way).
-Meetings.WALK = { [2] = "down", [3] = "up", [4] = "down", [5] = "down", [6] = "up", [7] = "right", [8] = "up" }
+Meetings.WALK = { [2] = "down", [3] = "up", [4] = "down", [5] = "down", [6] = "left", [7] = "right", [8] = "up" }
 
 -- Due: its condition holds, not done, and the next one's does not hold yet.
 function Meetings.due(n, holds, done)
@@ -154,7 +158,8 @@ Meetings.OPPOSITE = OPPOSITE
 
 -- { start = {x, y}, moves = {{kind, dir, n}...}, kris = dir, player = dir }
 function Meetings.path(m, px, py)
-  local gx, sy, lane = m.gate(px), m.y, m.lane
+  local gx, sy = m.gate(px), m.y
+  local lane = type(m.lane) == "function" and m.lane(py) or m.lane
   local moves = {}
   local vdir = lane < sy and "up" or "down"
   local vsteps = math.abs(lane - sy)

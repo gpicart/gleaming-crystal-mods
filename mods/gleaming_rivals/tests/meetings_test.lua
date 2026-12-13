@@ -28,9 +28,9 @@ do
   T.eq(Meetings.dueOn("ROUTE_43", holds, done), 5, "Route 43 due")
   holding[6] = true
   T.eq(Meetings.dueOn("ROUTE_43", holds, done), nil, "eight badges: missed")
-  T.eq(Meetings.dueOn("ROUTE_26", holds, done), 6, "eight badges: Victory Road's gate")
+  T.eq(Meetings.dueOn("ROUTE_27", holds, done), 6, "eight badges: Route 27, out of Tohjo Falls")
   holding[7] = true
-  T.eq(Meetings.dueOn("ROUTE_26", holds, done), nil, "champion: the gate is missed")
+  T.eq(Meetings.dueOn("ROUTE_27", holds, done), nil, "champion: Route 27 is missed")
   T.eq(Meetings.dueOn("ROUTE_25", holds, done), 7, "champion: Route 25")
   holding[8] = true
   T.eq(Meetings.dueOn("ROUTE_25", holds, done), nil, "Mt. Silver open: Route 25 missed")
@@ -62,10 +62,14 @@ do
   p = Meetings.path(Meetings.LIST[4], 5, 7)
   T.eq(p.moves[1][2] .. p.moves[1][3], "down1", "Ecruteak: one down out of the tower")
   T.eq(p.player, "up", "the player turns up")
-  p = Meetings.path(Meetings.LIST[6], 12, 9)
-  T.eq(p.start.x * 100 + p.start.y, 705, "Route 26: out of Victory Road's gate (7,5)")
-  T.eq(p.moves[1][2] .. p.moves[1][3] .. p.moves[2][2] .. p.moves[2][3], "down3right5", "down, then over the player")
-  T.eq(p.kris, "down", "facing down")
+  p = Meetings.path(Meetings.LIST[6], 24, 8)
+  T.eq(p.start.x * 100 + p.start.y, 2605, "Route 27: out of Tohjo Falls' west door (26,5)")
+  T.eq(p.moves[1][2] .. p.moves[1][3] .. p.moves[2][2] .. p.moves[2][3], "down3left1",
+    "down to the player's row, then beside")
+  T.eq(p.kris, "left", "facing left")
+  p = Meetings.path(Meetings.LIST[6], 24, 6)
+  T.eq(p.moves[1][2] .. p.moves[1][3] .. p.moves[2][2] .. p.moves[2][3], "down1left1",
+    "the top cell: one down, one left")
   p = Meetings.path(Meetings.LIST[7], 47, 6)
   T.eq(#p.moves, 1, "Route 25 under the door: Kris only turns")
   T.eq(p.kris, "down", "facing down from Bill's door")
