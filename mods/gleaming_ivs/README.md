@@ -28,6 +28,12 @@ On Crystal's blue page (ID and OT), press SELECT and the five stats on the right
 
 With [Gleaming Party](../gleaming_party/README.md)'s summary, the Stats page's DV column becomes IV: the six IVs from 0 to 31, a 31 in gold, and its Hidden Power pill shows the modern type.
 
+## Bottle Caps and the Hyper Trainer
+
+- **Two new items**, in the ITEM pocket: **BOTTLE CAP** (one IV to 31) and **GOLD CAP** (all six to 31). They are not used from the bag and no mart sells them; a mart pays nothing for them.
+- **The Hyper Trainer** stands in Celadon Mansion 2F, in the meeting room nobody uses in Crystal. Talk to him with a cap: with both kinds he asks which one, then the Pokemon, and with a BOTTLE CAP the stat, each shown with its IV. He sets it to 31 and keeps the cap; a GOLD CAP does all six. Any level: there is no level rule. A stat already at 31 costs nothing, and B at any question keeps the cap. Without a cap he only says what he does.
+- **Where caps come from** is the next pull request of [the plan](../../docs/dev/casual-cup-shiny-plan.md): the BP shop with Gleaming Frontier, the weekly cup, COMPLETION with Gleaming Records, and Gleaming Daily's market.
+
 ## Trading
 
 - **With a game without the mod**, your Pokemon travels as Crystal's DVs worth about the same stats (each DV is half the IV, the Special DV half the two special IVs together), so the other game reads it as a normal Pokemon. A shiny leaves with one of Crystal's shiny DV patterns and arrives shiny; a Pokemon that is not shiny never arrives shiny. Its gender and Unown's letter come along too where Crystal's DVs can show them: a shiny Unown can only be a few letters, and a shiny female of a mostly male species does not exist in Crystal, so those keep the shiny and lose the rest.
@@ -53,6 +59,8 @@ The IVs are kept inside the Pokemon's DVs: Crystal's four DVs hold the top part 
 | `isIvs(dvs)` | Whether a `dvs` table is on IVs. |
 | `isShiny(mon)`, `setShiny(mon, yes)` | The shiny mark, apart from the IVs. |
 | `hiddenPower(mon)` | Hidden Power's type and power, as the battle works them out (`"DARK", 60` for six 31s; Crystal's rule for a Pokemon on DVs). |
+| `hyperTrain(mon, stat)` | Sets one IV (`stat`, one of `ORDER`) or all six (`stat` nil) to 31 and works the stats out again; asks for no cap and takes none. Answers the new IVs, or nil when nothing changed (already 31, an Egg). |
+| `BOTTLE_CAP`, `GOLD_CAP` | The two items' ids. |
 | `gender(mon)`, `setGender(mon, gender)` | The kept gender (`"male"`, `"female"`, `"unknown"`), within what the species allows; `setGender` answers what it wrote. |
 
 Each call converts a Pokemon still on Crystal's DVs first, and takes the game's data as a last argument when called before the game is ready. A shiny female with six 31s: `set(mon, perfect())`, `setShiny(mon, true)`, `setGender(mon, "female")`.
