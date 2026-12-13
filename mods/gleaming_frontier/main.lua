@@ -9,7 +9,10 @@
 --   * the BP shop (src/Shop.lua's shelves, src/ShopMenu.lua's buy list):
 --     Crystal's mart paid in points, in Crystal's look or Gleaming Menus';
 --   * the clerk in the Battle Tower's lobby (src/Clerk.lua);
---   * Crystal's Battle Tower pays points (src/Tower.lua).
+--   * Crystal's Battle Tower pays points (src/Tower.lua);
+--   * Trial Isle (src/Isle.lua): the island and the tower's lobby, maps of
+--     the mod's own registered through the engine's maps registry, and the
+--     sailor in Olivine's port who sails there from the fourth badge.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Patch = require(src .. "Patch")
@@ -192,4 +195,33 @@ return function(mod)
   exports.addRow = Shop.addRow
   exports.shelf = shelf
   exports.openShelf = openShelf
+
+  -- ------------------------------------------------------------ Trial Isle
+  local Isle = require(src .. "Isle")
+  exports.Isle = Isle
+  local function warn(msg) if mod.log and mod.log.warn then mod.log:warn(msg) end end
+  if mod.content and mod.content.maps then
+    for _, rec in ipairs(Isle.records()) do
+      local ok, err = pcall(function() mod.content.maps:register(rec.id, rec) end)
+      if not ok then warn(rec.id .. " is not on the map: " .. tostring(err)) end
+    end
+  end
+  -- The port's sailor sails from the fourth badge.
+  local EngineFlags = require("src.core.gen2.EngineFlags")
+  mod.commands:register(Isle.CAN_SAIL, function(ctx)
+    local vm = ctx and ctx.vm
+    local world = game and game.world
+    local n = Isle.badges(function(name)
+      local ok, id = pcall(EngineFlags.id, "ENGINE_" .. name .. "BADGE")
+      return ok and id ~= nil and world ~= nil and world.engineFlag ~= nil and world:engineFlag(id) == true
+    end)
+    if vm then vm.scriptVar = n >= Isle.BADGES and 1 or 0 end
+    return nil
+  end)
+  local function placeIsle()
+    local ok, err = pcall(Isle.apply, game and game.data)
+    if not ok then warn("Trial Isle's people are not in place: " .. tostring(err)) end
+  end
+  mod.events:on("game.ready", function() placeIsle() end)
+  mod.events:on("map.entered", function() placeIsle() end)
 end
