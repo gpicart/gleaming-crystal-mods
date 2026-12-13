@@ -40,7 +40,7 @@ end
 
 do
   local page = Summary.place(Evs, { mon = trained, gleamingEvsView = true }, crystalPage())
-  T.eq(at(page, 11, 8), nil, "EV view: the stats go")
+  T.eq(at(page, 11, 8), "EVs", "EV view: the stats go, the title in their place")
   T.eq(at(page, 17, 9), "  6", "EV view: HP's 6 at the stats' column")
   local names = {}
   for i = 9, 14 do names[#names + 1] = at(page, 11, i) .. "=" .. at(page, 17, i) end

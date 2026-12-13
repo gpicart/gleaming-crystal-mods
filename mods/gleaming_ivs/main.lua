@@ -13,6 +13,7 @@
 --     (src/Breeding.lua);
 --   * Hidden Power takes the modern type from the six IVs, power 60
 --     (src/HiddenPower.lua);
+--   * the stats screen shows them, SELECT on the blue page (src/Summary.lua);
 --   * the exports other mods use: MAX, ORDER, get, set, perfect, isIvs,
 --     isShiny, setShiny, gender, setGender, hiddenPower.
 return function(mod)
@@ -40,8 +41,18 @@ return function(mod)
     random = function(a, b) return Identity.random(a, b) end })
   -- A Pokemon converted from Crystal's DVs gets its marks as it shows them.
   Saves.stamp = function(mon, data) return Identity.stamp(e, mon, data) end
+  local summary = false
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
+    -- Put on when every mod has loaded, so it sits outside Gleaming EVs'
+    -- own SELECT on the same page (src/Summary.lua).
+    if summary then return end
+    summary = true
+    local TypeChart = require("src.battle.TypeChart")
+    require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"), Ivs,
+      function() return mod.find ~= nil and mod.find("gleaming_evs") ~= nil end,
+      function(id, data) return TypeChart.displayName(id, data) end,
+      function(mon) return select(2, Battle.hiddenPower(nil, mon)) end)
   end)
   mod.events:on("save.loaded", function(payload)
     Saves.convertAll(Ivs, Mon, payload and payload.save, dataOf())

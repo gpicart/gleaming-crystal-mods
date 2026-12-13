@@ -6,13 +6,17 @@
 --   Summary.view(menu, opts)  { page, egg, nickname, speciesName, dex,
 --                               level, gender, shiny, status, pokerus,
 --                               types, ot, id, met, exp..., stats, hp,
---                               maxHp, dvs, extra, extraMode, hiddenPower,
+--                               maxHp, dvs, dvMode, extra, extraMode,
+--                               hiddenPower,
 --                               itemName, itemDesc, moves, cursor,
 --                               swap, picking }
 --
 -- Crystal's numbers: the DVs (0-15, HP's made of the other four's low
 -- bits) and the stat experience (0-65535, one Special for both); with
--- Gleaming EVs installed, its six EVs (opts.evs = that mod's `get`).
+-- Gleaming EVs installed, its six EVs (opts.evs = that mod's `get`).  With
+-- Gleaming IVs installed, its six IVs 0-31 in the DV column (opts.ivs =
+-- that mod's `get`) and Hidden Power's type by its rule (opts.hiddenPower =
+-- that mod's `hiddenPower`).
 --
 -- Pure: tested without LOVE.
 local here = (...):gsub("Summary$", "")
@@ -116,7 +120,11 @@ end
 
 local function numbers(view, mon, opts)
   view.stats = mon.stats or {}
-  view.dvs = Summary.dvs(mon.dvs)
+  if opts.ivs then
+    view.dvs, view.dvMode = opts.ivs(mon), "ivs"
+  else
+    view.dvs, view.dvMode = Summary.dvs(mon.dvs), "dvs"
+  end
   view.hiddenPower = opts.hiddenPower and opts.hiddenPower(mon) or Summary.hiddenPower(mon.dvs)
   if opts.evs then
     view.extra, view.extraMode = opts.evs(mon), "evs"
@@ -178,7 +186,8 @@ function Summary.moves(menu, maxPp, split)
 end
 
 -- The view of the summary as it stands.  `opts`: { evs = function(mon) or
--- nil, placeName = function(byte) or nil, expFraction = number,
+-- nil, ivs = function(mon) or nil (Gleaming IVs' six IVs for the DV
+-- column), placeName = function(byte) or nil, expFraction = number,
 -- maxPp = function(entry), split = function(entry, def) -> category, mark,
 -- hiddenPower = function(mon) -> type or nil (the battle's own rule, so a
 -- mod that changes it, Gleaming IVs, is shown; Crystal's DVs when nil) }.

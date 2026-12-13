@@ -4,7 +4,9 @@
 --   rows 15-16, columns 0-9:  EVs / 310/510
 --
 -- and SELECT on the blue page swaps the five stats for the six EVs, one a
--- row; SELECT again swaps them back.  The view stays while the screen is
+-- row, under the title "EVs"; SELECT again swaps them back (with Gleaming
+-- IVs installed, SELECT goes on to its IV view first: that mod's
+-- src/Summary.lua).  The view stays while the screen is
 -- open (up and down to the next Pokemon keep it), and an egg shows nothing.
 --
 -- No public hook reaches the stats screen, so `bluePlacements` and `update`
@@ -21,6 +23,7 @@ Summary.NAMES = {
 -- The order of the blue page: HP, then Crystal's own (ATTACK, DEFENSE,
 -- SPCL.ATK, SPCL.DEF, SPEED).
 Summary.ROWS = { "hp", "attack", "defense", "specialAttack", "specialDefense", "speed" }
+Summary.TITLE_ROW = 8   -- the EV view's title
 Summary.FIRST_ROW = 9   -- six rows, 9-14
 Summary.TOTAL_ROW = 15  -- the label; the number one row below
 
@@ -53,6 +56,7 @@ function Summary.place(Evs, menu, out)
   list[#list + 1] = { text = Summary.LABEL, x = 0, y = Summary.TOTAL_ROW }
   list[#list + 1] = { text = ("%d/%d"):format(Evs.total(evs), Evs.TOTAL), x = 2, y = Summary.TOTAL_ROW + 1 }
   if menu.gleamingEvsView then
+    list[#list + 1] = { text = Summary.LABEL, x = 11, y = Summary.TITLE_ROW }
     for i, key in ipairs(Summary.ROWS) do
       local y = Summary.FIRST_ROW + i - 1
       list[#list + 1] = { text = Summary.NAMES[key], x = 11, y = y }
