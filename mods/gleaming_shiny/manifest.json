@@ -11,7 +11,7 @@
   "games": ["crystal"],
   "priority": 100,
   "dependencies": [],
-  "optional_dependencies": [],
+  "optional_dependencies": ["gleaming_ivs"],
   "conflicts": [],
   "permissions": ["engine_internals"],
   "description": "Shiny odds for Pokemon Crystal: the SHINY ODDS option makes shiny Pokemon as common as you want, from Crystal's 1 in 8192 to always. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."

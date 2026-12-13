@@ -15,7 +15,7 @@
   "dependencies": [],
   "optional_dependencies": [
     "gleaming_clock",
-    "gleaming_frontier"
+    "gleaming_frontier", "gleaming_ivs"
   ],
   "conflicts": [],
   "permissions": [

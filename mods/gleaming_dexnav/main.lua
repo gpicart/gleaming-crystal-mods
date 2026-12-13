@@ -145,6 +145,11 @@ return function(mod)
       local apply = shiny and shiny.exports and shiny.exports.apply
       return apply and apply(mon) == true or false
     end,
+    -- Gleaming IVs: the chain raises IVs and marks the shiny (Chain.bless).
+    ivs = function()
+      local found = mod.find and mod.find("gleaming_ivs")
+      return found and found.exports or nil
+    end,
   })
 
   local exports = mod.exports or {}

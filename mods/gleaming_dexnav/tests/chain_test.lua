@@ -119,6 +119,41 @@ local unown = { species = "UNOWN", dvs = { attack = 1, defense = 1, speed = 1, s
 Chain.bless(unown, Chain.bonuses(20), { random = seq({ 0, 0, 0 }) })
 T.eq(unown.dvs.attack, 1, "Unown's letter is its DVs: left alone")
 
+-- With Gleaming IVs: a stand-in for its exports (a test only uses its own mod).
+do
+  local function standIn()
+    local x = { MAX = 31, ORDER = { "hp", "attack", "defense", "speed", "specialAttack", "specialDefense" } }
+    x.isIvs = function(t) return type(t) == "table" and t.ivs ~= nil end
+    x.get = function(m) local out = {} for k, v in pairs(m.dvs.ivs) do out[k] = v end return out end
+    x.set = function(m, ivs) m.dvs.ivs = ivs end
+    x.isShiny = function(m) return m.dvs.shinyMark == true end
+    x.setShiny = function(m, yes) m.dvs.shinyMark = yes m.shiny = yes end
+    return x
+  end
+  local function onIvs(species)
+    return { species = species, moves = {}, dvs = { attack = 1, defense = 1, speed = 1, special = 1,
+      ivs = { hp = 3, attack = 31, defense = 3, speed = 3, specialAttack = 3, specialDefense = 3 } } }
+  end
+  local x = standIn()
+  local m = onIvs("PIDGEY")
+  local r = Chain.bless(m, Chain.bonuses(20), { random = seq({ 5, 5, 0, 0, 0, 0, 0 }), ivs = x })
+  local n = 0
+  for _, k in ipairs(x.ORDER) do if m.dvs.ivs[k] == 31 then n = n + 1 end end
+  T.check(r.raised == 3 and n == 4, "on IVs: three more IVs at 31 (it had one), any of the six")
+  T.eq(m.dvs.attack .. m.dvs.defense .. m.dvs.speed .. m.dvs.special, "1111", "and its DVs keys are not written")
+  local lucky2 = onIvs("PIDGEY")
+  local g = Chain.bless(lucky2, Chain.bonuses(10), { random = seq({ 0, 7, 0 }), ivs = x })
+  T.check(g.shiny and lucky2.shiny and x.isShiny(lucky2) and not Chain.isShiny(lucky2.dvs),
+    "on IVs a shiny is the mark (setShiny), not Crystal's DVs")
+  local u = onIvs("UNOWN")
+  local ur = Chain.bless(u, Chain.bonuses(20), { random = seq({ 9, 9, 0, 0, 0 }), ivs = x })
+  T.eq(ur.raised, 3, "on IVs Unown takes part too (its letter is kept apart)")
+  local crystal = { species = "PIDGEY", dvs = { attack = 1, defense = 1, speed = 1, special = 1 } }
+  Chain.bless(crystal, Chain.bonuses(5), { random = seq({ 9, 9, 0 }), ivs = x })
+  T.check(crystal.dvs.attack == 15 or crystal.dvs.defense == 15 or crystal.dvs.speed == 15
+    or crystal.dvs.special == 15, "a Pokemon still on Crystal's DVs gets a DV at 15, as before")
+end
+
 -- ------------------------------------------------------------ the events
 
 do

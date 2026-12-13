@@ -60,9 +60,16 @@ return function(mod)
     return ok and yes or false
   end
 
+  -- Gleaming IVs, when installed: its shiny is a mark kept apart from the
+  -- IVs (Odds.makeShiny).
+  local function ivs()
+    local found = mod.find and mod.find("gleaming_ivs")
+    return found and found.exports or nil
+  end
+
   local function context()
     return { denominator = denominator(), data = game and game.data, random = random,
-      unlocked = unlocked }
+      unlocked = unlocked, ivs = ivs() }
   end
 
   -- The battle types whose wild Pokemon are not the player's to find: the

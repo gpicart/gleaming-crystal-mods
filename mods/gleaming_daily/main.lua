@@ -403,8 +403,8 @@ return function(mod)
     end
   end)
 
-  -- The one wild mon the alpha's battle builds: all DVs 15, its item, its
-  -- hidden ability (Gleaming Abilities).
+  -- The one wild mon the alpha's battle builds: all DVs 15 (all IVs 31 with
+  -- Gleaming IVs), its item, its hidden ability (Gleaming Abilities).
   local pendingAlpha
   mod.commands:register(ALPHA_START, function()
     pendingAlpha = alpha()
@@ -424,9 +424,20 @@ return function(mod)
       end
       local mine = {}
       for k, v in pairs(opts) do mine[k] = v end
-      mine.dvs = {}
-      for k, v in pairs(Alpha.DVS) do mine.dvs[k] = v end
+      -- With Gleaming IVs the alpha rolls like any wild Pokemon (its shiny,
+      -- its gender) and then gets six IVs of 31; without, Crystal's DVs 15.
+      local foundIvs = mod.find and mod.find("gleaming_ivs")
+      local ivs = foundIvs and foundIvs.exports
+      if not (ivs and ivs.set and ivs.perfect) then
+        ivs = nil
+        mine.dvs = {}
+        for k, v in pairs(Alpha.DVS) do mine.dvs[k] = v end
+      end
       local mon = original(data, species, level, mine)
+      if type(mon) == "table" and ivs then
+        ivs.set(mon, ivs.perfect(), data)
+        mon.hp = mon.maxHp
+      end
       if type(mon) == "table" then
         mon.item = a.item
         mon.gleamingDailyAlpha = true

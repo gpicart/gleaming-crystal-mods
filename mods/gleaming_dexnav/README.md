@@ -43,7 +43,7 @@ An option, ON by default. Beating or catching the same species in a row makes a 
 - The next wild Pokemon of the chained species, when its battle starts, gets:
   - from 5: one DV at 15 (Attack, Defense, Speed or Special), from 10 two, from 20 three;
   - from 20: one of its egg moves, in place of its fourth move (or after its last);
-  - 1 + count / 10 tries at a shiny (at most 8) instead of one. In Crystal a shiny is its DVs: a shiny keeps them, and only its Attack can go to 15. With Gleaming Shiny each extra try also takes SHINY ODDS' roll. Unown is left alone (its letter is its DVs).
+  - 1 + count / 10 tries at a shiny (at most 8) instead of one. In Crystal a shiny is its DVs: a shiny keeps them, and only its Attack can go to 15. With Gleaming Shiny each extra try also takes SHINY ODDS' roll. Unown is left alone (its letter is its DVs). With Gleaming IVs the steps raise IVs to 31 instead (any of the six), a shiny keeps its IVs, and Unown takes part too.
 - On the area the chained species' cell has an orange chain mark, and the footer says "Chain x12". On its card the "Where" line shows "Chain x12" and four pills, 1 DV, 2 DV, 3 DV and Egg, lit as the count reaches them.
 
 Gleaming's hidden ability step has no meaning in Crystal and is left out. With DEXNAV CHAIN OFF no battle counts and nothing changes.

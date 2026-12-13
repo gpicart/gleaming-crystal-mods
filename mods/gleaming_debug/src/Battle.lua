@@ -233,7 +233,9 @@ function Battle.wildMon(data, w, Mon)
     end
   end
   local dvs = Battle.shinyDvs(Mon.randomDVs(), w.shiny)
-  local mon = Mon.new(data, w.species, w.level, { wild = true, moves = moves, dvs = dvs })
+  -- opts.shiny too: with Gleaming IVs the shiny is a mark the DVs do not
+  -- decide, and the engine's opts.shiny reaches it.
+  local mon = Mon.new(data, w.species, w.level, { wild = true, moves = moves, dvs = dvs, shiny = w.shiny or nil })
   if not mon then return nil, "cannot build " .. tostring(w.species) end
   return mon
 end

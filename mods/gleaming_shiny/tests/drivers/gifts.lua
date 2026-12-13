@@ -70,6 +70,14 @@ return function(game)
   local function isCrystalShiny(dvs)
     return dvs and dvs.defense == 10 and dvs.speed == 10 and dvs.special == 10 and Mon.vanillaShiny(dvs)
   end
+  -- With Gleaming IVs installed (the driver runs with every mod), a
+  -- Pokemon on IVs is shiny by its mark, its DVs keys being the top bits
+  -- of its IVs.
+  local ivsMod = loader.exports and loader.exports.gleaming_ivs
+  local function shinyDvs(dvs)
+    if ivsMod and ivsMod.isIvs(dvs) then return ivsMod.isShiny({ dvs = dvs }) end
+    return isCrystalShiny(dvs)
+  end
   local function index(id) return data.pokemon[id].index end
   local function dvsText(d) return ("Atk %d Def %d Spd %d Spc %d"):format(d.attack, d.defense, d.speed, d.special) end
 
@@ -77,7 +85,7 @@ return function(game)
   -- Gifts.
   save.party = {}
   local eevee = world:givePoke(index("EEVEE"), 20, 0)
-  ok(eevee and eevee.shiny and isCrystalShiny(eevee.dvs), "ALWAYS: Bill's Eevee (givepoke) is shiny (%s)",
+  ok(eevee and eevee.shiny and shinyDvs(eevee.dvs), "ALWAYS: Bill's Eevee (givepoke) is shiny (%s)",
     eevee and dvsText(eevee.dvs) or "none")
   ok(eevee and eevee.hp == eevee.maxHp, "at full health")
   local spearow = world:givePoke(index("SPEAROW"), 10, 0, { nickname = "KENYA", otName = "RANDY" })
@@ -86,12 +94,12 @@ return function(game)
   save.party = {}
   ok(world:giveEgg(index("TOGEPI"), 5), "giveegg: the Togepi Egg")
   local egg = save.party[1]
-  ok(egg and egg.isEgg and egg.hp == 0 and isCrystalShiny(egg.dvs), "ALWAYS: the Egg is shiny (%s), HP 0",
+  ok(egg and egg.isEgg and egg.hp == 0 and shinyDvs(egg.dvs), "ALWAYS: the Egg is shiny (%s), HP 0",
     egg and dvsText(egg.dvs) or "none")
   if egg then
     egg.eggSteps = 0
     local hatched = Breeding.hatch(data, save, 1, nil, {})
-    ok(hatched and hatched.shiny and isCrystalShiny(hatched.dvs), "and Togepi hatches shiny")
+    ok(hatched and hatched.shiny and shinyDvs(hatched.dvs), "and Togepi hatches shiny")
   end
   -- The Day-Care.
   save.party = {}
@@ -102,11 +110,11 @@ return function(game)
   for _, m in ipairs({ dc.man.mon, dc.lady.mon }) do Mon.stampOT(save, m) end
   ok(Breeding.initBreeding(data, save, {}) and dc.egg, "the Day-Care's pair (Pikachu, Ditto) made an Egg")
   if dc.egg then
-    ok(isCrystalShiny(dc.egg.dvs), "ALWAYS: the Day-Care's Egg is shiny when built (%s)", dvsText(dc.egg.dvs))
+    ok(shinyDvs(dc.egg.dvs), "ALWAYS: the Day-Care's Egg is shiny when built (%s)", dvsText(dc.egg.dvs))
     local dvs = dc.egg.dvs
     dc.hasEgg = true
     local got, collected = Breeding.collectEgg(data, save, { game = game })
-    ok(got and collected and collected.dvs.attack == dvs.attack and isCrystalShiny(collected.dvs),
+    ok(got and collected and collected.dvs.attack == dvs.attack and shinyDvs(collected.dvs),
       "collected with the same DVs")
     if collected then
       collected.eggSteps = 0
@@ -163,7 +171,7 @@ return function(game)
   ok(goTo("Eevee"), "Eevee in the list")
   tapWait("a", 10)
   local given = save.party[#save.party]
-  ok(#save.party == 2 and given.species == "EEVEE" and isCrystalShiny(given.dvs), "Eevee given, shiny")
+  ok(#save.party == 2 and given.species == "EEVEE" and shinyDvs(given.dvs), "Eevee given, shiny")
   U.wait(10)
   shot("shiny-gift-2-given.png")
   tapWait("b", 10)
@@ -180,7 +188,7 @@ return function(game)
   end
   if ok(screen ~= nil, "the battle is up") then
     local enemy = screen.battle.enemy
-    ok(enemy.species == "SENTRET" and enemy.level == 5 and enemy.shiny and isCrystalShiny(enemy.dvs),
+    ok(enemy.species == "SENTRET" and enemy.level == 5 and enemy.shiny and shinyDvs(enemy.dvs),
       "a shiny level 5 Sentret (%s)", dvsText(enemy.dvs))
     for _ = 1, 400 do
       if screen.phase == "menu" then break end

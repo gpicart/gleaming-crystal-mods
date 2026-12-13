@@ -17,6 +17,10 @@
 --     keeps them, and only its Attack can go to 15.  With Gleaming Shiny
 --     each extra try also takes SHINY ODDS' roll.
 --
+-- With Gleaming IVs the Pokemon is on IVs: the steps raise IVs to 31 (any
+-- of the six), a shiny is the mod's mark (its IVs stay), and Unown takes
+-- part too, its letter being kept apart.
+--
 -- Gleaming's hidden ability step has no meaning in Crystal and is left
 -- out.  The chain is { species, count, map } in the mod's save data.
 -- Everything here is pure but install(), which main.lua calls.
@@ -131,9 +135,30 @@ function Chain.addEggMove(mon, eggMoves, moves, random)
   return id
 end
 
+-- `perfect` IVs below 31 set to 31, picked at random among the six
+-- (Gleaming IVs' exports `ivs`).  Answers how many it raised.
+function Chain.raiseIVs(mon, perfect, random, ivs)
+  local have = ivs.get(mon)
+  local open = {}
+  for _, key in ipairs(ivs.ORDER) do
+    if (tonumber(have[key]) or 0) < ivs.MAX then open[#open + 1] = key end
+  end
+  local n = 0
+  for _ = 1, perfect or 0 do
+    if #open == 0 then break end
+    local i = random(#open) + 1
+    have[open[i]] = ivs.MAX
+    table.remove(open, i)
+    n = n + 1
+  end
+  if n > 0 then ivs.set(mon, have) end
+  return n
+end
+
 -- The bonuses on a wild `mon` about to be fought.  ctx: { random (0..n-1),
 -- extraShiny (fn(mon) -> true when another mod's roll made it shiny, or
--- nil), refresh (fn(mon): its stats again from its DVs), eggMoves, moves }.
+-- nil), refresh (fn(mon): its stats again from its DVs), eggMoves, moves,
+-- ivs (Gleaming IVs' exports, or nil) }.
 -- Answers what it did: { shiny, raised, eggMove }.
 function Chain.bless(mon, b, ctx)
   local done = { shiny = false, raised = 0 }
@@ -141,12 +166,16 @@ function Chain.bless(mon, b, ctx)
   local random = ctx.random
   mon.dvs = mon.dvs or {}
   local dvs = mon.dvs
-  local wasShiny = Chain.isShiny(dvs)
-  -- Unown's letter is its DVs: its shiny tries are left to the game.
-  if not wasShiny and mon.species ~= "UNOWN" then
+  local ivs = ctx.ivs
+  local onIvs = type(ivs) == "table" and type(ivs.isIvs) == "function" and ivs.isIvs(dvs) == true
+  local wasShiny
+  if onIvs then wasShiny = ivs.isShiny(mon) else wasShiny = Chain.isShiny(dvs) end
+  -- Unown's letter is its DVs: its shiny tries are left to the game (not on
+  -- IVs, where the letter is kept apart).
+  if not wasShiny and (onIvs or mon.species ~= "UNOWN") then
     for _ = 2, b.shinyTries do
       if random(Chain.CRYSTAL_ODDS) == 0 then
-        Chain.makeShiny(dvs, random)
+        if onIvs then ivs.setShiny(mon, true) else Chain.makeShiny(dvs, random) end
         done.shiny = true
         break
       end
@@ -156,9 +185,17 @@ function Chain.bless(mon, b, ctx)
       end
     end
   end
-  if mon.species ~= "UNOWN" then done.raised = Chain.raiseDVs(dvs, b.perfect, random) end
+  if onIvs then
+    done.raised = Chain.raiseIVs(mon, b.perfect, random, ivs)
+  elseif mon.species ~= "UNOWN" then
+    done.raised = Chain.raiseDVs(dvs, b.perfect, random)
+  end
   if done.shiny or done.raised > 0 then
-    mon.shiny = Chain.isShiny(dvs) or mon.shiny
+    if onIvs then
+      mon.shiny = ivs.isShiny(mon) or mon.shiny
+    else
+      mon.shiny = Chain.isShiny(dvs) or mon.shiny
+    end
     if ctx.refresh then ctx.refresh(mon) end
   end
   if b.eggMove then done.eggMove = Chain.addEggMove(mon, ctx.eggMoves, ctx.moves, random) end
@@ -175,7 +212,8 @@ end
 -- ------------------------------------------------------------ the game
 
 -- The listeners.  deps: { on() (DEXNAV CHAIN), get(), set(chain), game(),
--- extraShiny (fn or nil), random (0..n-1) }.
+-- extraShiny (fn or nil), random (0..n-1), ivs (fn -> Gleaming IVs' exports
+-- or nil) }.
 function Chain.install(mod, deps)
   local Mon = require("src.battle.gen2.Mon")
   local Battle = require("src.battle.gen2.Battle")
@@ -198,6 +236,7 @@ function Chain.install(mod, deps)
     local full = mon.hp == nil or mon.maxHp == nil or mon.hp >= mon.maxHp
     Chain.last = Chain.bless(mon, Chain.bonuses(chain.count), {
       random = deps.random, extraShiny = deps.extraShiny, eggMoves = def and def.eggMoves, moves = data.moves,
+      ivs = deps.ivs and deps.ivs(),
       refresh = function(m)
         m.dvs.hp = Mon.hpDV(m.dvs)
         Mon.refreshStats(m, data)

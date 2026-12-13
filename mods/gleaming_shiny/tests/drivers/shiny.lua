@@ -52,6 +52,14 @@ return function(game)
   local function isCrystalShiny(dvs)
     return dvs and dvs.defense == 10 and dvs.speed == 10 and dvs.special == 10 and Mon.vanillaShiny(dvs)
   end
+  -- With Gleaming IVs installed (the driver runs with every mod), a
+  -- Pokemon on IVs is shiny by its mark, its DVs keys being the top bits
+  -- of its IVs.
+  local ivsMod = loader.exports and loader.exports.gleaming_ivs
+  local function shinyDvs(dvs)
+    if ivsMod and ivsMod.isIvs(dvs) then return ivsMod.isShiny({ dvs = dvs }) end
+    return isCrystalShiny(dvs)
+  end
 
   -- Opens a wild battle on the world's own path, waits for the screen, shoots
   -- it at the menu when asked, and ends it (the foe fainted).
@@ -98,7 +106,7 @@ return function(game)
     local seen = fight({ wild = wild("SENTRET", 4, { dvs = { attack = 1, defense = 4, speed = 5, special = 9 } }) },
       "always-sentret")
     if ok(seen ~= nil, "a wild battle opened") then
-      ok(seen.shiny and isCrystalShiny(seen.dvs), "ALWAYS: Route 29's Sentret is shiny with Crystal's DVs "
+      ok(seen.shiny and shinyDvs(seen.dvs), "ALWAYS: Route 29's Sentret is shiny with Crystal's DVs "
         .. "(Atk %d Def %d Spd %d Spc %d)", seen.dvs.attack, seen.dvs.defense, seen.dvs.speed, seen.dvs.special)
       ok(seen.hp == seen.maxHp, "at full health (%d/%d)", seen.hp or -1, seen.maxHp or -1)
     end
@@ -133,7 +141,7 @@ return function(game)
       local met = Roamers.checkEncounter(save, world.map.id, false, function() return 1 end)
       local beast = met and Roamers.beginBattle(save, 1, data)
       if beast then Battle.new({ data = data, party = save.party, wild = beast, roaming = 1, save = save }) end
-      ok(beast and beast.shiny and isCrystalShiny(slot.dvs), "%s at its first meeting is shiny and its slot keeps "
+      ok(beast and beast.shiny and shinyDvs(slot.dvs), "%s at its first meeting is shiny and its slot keeps "
         .. "the DVs", tostring(species))
       ok(beast and slot.hp == math.min(Roamers.MAX_STORED_HP, beast.maxHp), "the slot banked its new full HP (%s)",
         tostring(slot.hp))
