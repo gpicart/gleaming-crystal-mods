@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Things that change every day in the original Pokemon Crystal: an outbreak, the weather, an alpha Pokemon, a wandering trainer, the Champion's challenger, missions, an Underground market and a daily gift. Each day's are decided by the day and your trainer ID, so reloading never changes them and two players see different ones.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_daily, 9 pull requests). Status: pull request 2 of 9: the day's rule, the options and the outbreak; the other events come in the next ones.
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_daily, 9 pull requests). Status: pull request 3 of 9: the day's rule, the options, the outbreak and the weather; the other events come in the next ones.
 
 ## Options
 
@@ -19,6 +19,13 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
 - Crystal's phone swarms (Dunsparce, Yanma, Snubbull, Marill...) stay as they are.
 - With Gleaming Scaling's WILD SCALING the outbreak's Pokemon is raised and evolves like any other of the route.
 - OUTBREAK OFF: no outbreak, the radio is Crystal's.
+
+## The daily weather
+
+- Every day three Johto routes with tall grass (Kanto's too after the Hall of Fame) have a weather of the day: rain or harsh sunlight.
+- Rain falls on the map over a grey-blue shade; harsh sunlight gives the map a warm shade. Both are drawn over the flat screen and over Gmarc's Gen 2 Voxel Mod's 3D.
+- Every battle on that route, wild or with a trainer, starts in the weather for the whole battle, with Crystal's line ("A downpour started!", "The sunlight got bright!"). Rain powers Water moves and weakens Fire moves, sunlight the other way round, as in Crystal; a move that sets another weather replaces it.
+- DAILY WEATHER OFF: Crystal's clear sky everywhere.
 
 ## The day
 
@@ -39,6 +46,8 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
       e.onNewDay(function(day, previous, reason) end) -- once per new day
       e.outbreak()              -- { map, species, day, level } or nil
       e.outbreakTold()          -- whether Oak has told it today
+      e.weather()               -- { [map] = "rain" | "sun" } for today
+      e.weatherHere()           -- the weather where the player stands, or nil
     end
 
-The mod keeps the last day it saw in its own save data and hears a new day on loading a game, entering a map and on Crystal's `clock.day_changed`. The outbreak goes through `encounter.roll` (priority -5, inside Gleaming Scaling's link), and Oak's line through a wrap of the radio's `printLine` (permission `engine_internals`: no hook hands over a radio line).
+The mod keeps the last day it saw in its own save data and hears a new day on loading a game, entering a map and on Crystal's `clock.day_changed`. The outbreak goes through `encounter.roll` (priority -5, inside Gleaming Scaling's link), and Oak's line through a wrap of the radio's `printLine` (permission `engine_internals`: no hook hands over a radio line). The weather is drawn on `render.hud` while no screen is open over the map, and set on the engine's battle at `battle.started`.
