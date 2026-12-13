@@ -41,6 +41,8 @@ return function(mod)
   local Wanderer = require(src .. "Wanderer")
   local Challenger = require(src .. "Challenger")
   local Missions = require(src .. "Missions")
+  local Market = require(src .. "Market")
+  local Gift = require(src .. "Gift")
 
   mod.options:define(Rows.schema())
 
@@ -1038,6 +1040,160 @@ return function(mod)
     return nil
   end)
 
+  -- ------------------------------------------------------------ MARKET
+
+  local MARKET_SCRIPT = "gleaming_daily:market"
+  local MARKET_OPEN = "gleaming_daily:market_open"
+
+  local flagIds = setmetatable({}, { __mode = "k" })
+  -- An event flag by its name, from the live world (false with none).
+  local function eventSet(name)
+    local data, world = game and game.data, game and game.world
+    local order = data and data.gen2Constants and data.gen2Constants.eventFlagOrder
+    if type(order) ~= "table" or not (world and world.events) then return false end
+    local ids = flagIds[order]
+    if not ids then
+      ids = {}
+      for i, flag in ipairs(order) do ids[flag] = i - 1 end
+      flagIds[order] = ids
+    end
+    local id = ids[name]
+    if type(id) ~= "number" then return false end
+    local ok, set = pcall(world.events.get, world.events, id)
+    return ok and set == true
+  end
+
+  -- Today's rows and what was sold: { day, trainerId, rows, sold }.
+  local function market()
+    if not on("market") or not (game and game.save and game.data and mod.save) then return nil end
+    local day, tid = today(), trainerId()
+    local rec = mod.save:get("market")
+    if type(rec) == "table" and rec.day == day and rec.trainerId == tid then return rec end
+    local items = game.data.items or {}
+    rec = { day = day, trainerId = tid, sold = {},
+      rows = Market.draw(day, tid, function(id) return items[id] ~= nil end) }
+    mod.save:set("market", rec)
+    return rec
+  end
+
+  objectProviders[#objectProviders + 1] = function(data, mapId)
+    if mapId ~= Market.MAP or not on("market") then return nil end
+    if not (data.gen2Sprites and data.gen2Sprites[Market.NPC.sprite]) then return nil end
+    data.gen2Scripts = data.gen2Scripts or {}
+    data.gen2Scripts[MARKET_SCRIPT] = {
+      { op = "faceplayer" },
+      { op = "opentext" },
+      { op = "modcommand", verb = MARKET_OPEN, args = {} },
+      { op = "closetext" },
+      { op = "end" },
+    }
+    return {
+      type = 0, sprite = Market.NPC.sprite, movement = Market.NPC.movement, x = Market.NPC.x, y = Market.NPC.y,
+      radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0,
+      eventFlag = 0xFFFF, scriptKey = MARKET_SCRIPT, gleamingDaily = "market",
+    }
+  end
+
+  local okMart, MartMenu = pcall(require, "src.ui.gen2.MartMenu")
+  if okMart and type(MartMenu) == "table" then
+    Patch.wrap(MartMenu, "new", "gleaming_daily.market", function(original, g, opts, ...)
+      local self = original(g, opts, ...)
+      if type(opts) == "table" and opts.gleamingMarket and self then
+        local T = Market.TEXT
+        self.text = setmetatable({ intro = T.intro, comeAgain = T.comeAgain, thanks = T.thanks,
+          soldOut = T.soldOut }, { __index = self.text })
+        self:say(self.text.intro, function() self:enterBuy() end)
+      end
+      return self
+    end)
+  end
+
+  mod.commands:register(MARKET_OPEN, function(ctx)
+    local vm = ctx and ctx.vm
+    if not vm then return nil end
+    if not eventSet(Market.OPEN_EVENT) then
+      vm:showRaw(Market.TEXT.closed)
+      return nil
+    end
+    local rec = market()
+    if not (rec and game and game.stack) then return nil end
+    local S = require("src.script.gen2.Specials").shared
+    S.block(vm, function(done)
+      require("src.ui.Screens").push(game, "Gen2MartMenu", {
+        save = Market.saveView(game.save, rec.sold),
+        items = game.data.items,
+        marts = { bargain = rec.rows },
+        martType = "BARGAIN",
+        martId = 0,
+        text = game.world and game.world.text,
+        gleamingMarket = true,
+        onClose = function()
+          game.stack:pop()
+          done()
+        end,
+      })
+    end)
+    return nil
+  end)
+
+  -- ------------------------------------------------------------ GIFT
+
+  -- Whether today's gift is still waiting.
+  local function giftWaiting()
+    return on("gift") and mod.save ~= nil and mod.save:get("giftDay") ~= today()
+  end
+
+  -- Gives today's gift: the text to show and the gift, or the "none" text.
+  local function receiveGift()
+    local save, data, world = game.save, game.data, game.world
+    if not giftWaiting() then return Gift.TEXT.none, nil end
+    local Decorations = require("src.core.gen2.Decorations")
+    local events = world and world.events
+    local skip = {}
+    for _, flag in ipairs({ Decorations.DECOFLAG_GOLD_TROPHY_DOLL, Decorations.DECOFLAG_SILVER_TROPHY_DOLL }) do
+      local ok, id = pcall(Decorations.idForFlag, flag)
+      if ok and id then skip[id] = true end
+    end
+    local unowned = {}
+    for _, id in ipairs(Gift.giftable(Decorations.ATTRIBUTES, skip)) do
+      if events and not Decorations.owns(events, id) then unowned[#unowned + 1] = id end
+    end
+    local gift = Gift.draw(today(), trainerId(), unowned)
+    mod.save:set("giftDay", today())
+    local T = Gift.TEXT
+    if gift.kind == "deco" and events and Decorations.give(events, gift.deco) then
+      gift.name = Decorations.name(gift.deco)
+      return T.arrived .. "\n" .. T.deco:format(gift.name), gift
+    elseif gift.kind == "deco" then
+      gift = { kind = "item", item = "ETHER" }
+    end
+    local Bag = require("src.inventory.Bag")
+    local def = data.items and data.items[gift.item]
+    gift.name = (def and def.name) or gift.item
+    if Bag.add(save, gift.item, 1, data) then
+      return T.arrived .. "\n" .. T.item:format("{PLAYER}", gift.name), gift
+    end
+    Bag.pcAdd(save, gift.item, 1, data)
+    gift.pc = true
+    return T.arrived .. "\n" .. T.toPc:format(gift.name), gift
+  end
+
+  mod.hooks:wrap("ui.pc.items", function(nextFn, g, entries)
+    local list = nextFn(g, entries)
+    if not on("gift") then return list end
+    return Gift.rows(list)
+  end)
+  local okPc, ItemPcMenu = pcall(require, "src.ui.gen2.ItemPcMenu")
+  if okPc and type(ItemPcMenu) == "table" then
+    Patch.wrap(ItemPcMenu, "choose", "gleaming_daily.gift", function(original, self, ...)
+      local entry = self.entries and self.entries[self.index]
+      if not (entry and entry.id == Gift.ENTRY.id) then return original(self, ...) end
+      local text, gift = receiveGift()
+      if gift and self.playSfx then pcall(self.playSfx, self, "Sfx_Item") end
+      self:say(Gift.pages(text))
+    end)
+  end
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Today = Today
@@ -1101,6 +1257,12 @@ return function(mod)
   exports.missionProgress = function(row) return Missions.progress(missionCounts(), row) end
   exports.missionCounts = missionCounts
   exports.Missions = Missions
+  -- Today's market: { day, rows = { { item, price } }, sold = { [item] = true } }
+  -- or nil (MARKET OFF); whether today's gift still waits.
+  exports.market = market
+  exports.Market = Market
+  exports.giftWaiting = giftWaiting
+  exports.Gift = Gift
   exports.Spots = Spots
   -- Look for a new day now (the events call it before they read the day).
   exports.check = check
