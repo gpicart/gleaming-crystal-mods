@@ -16,9 +16,12 @@
 --   * the stats screen shows them, SELECT on the blue page (src/Summary.lua);
 --   * links and trades: what leaves, what comes back, NPC trades
 --     (src/Link.lua);
+--   * BOTTLE CAP and GOLD CAP, and the Hyper Trainer in Celadon Mansion 2F
+--     who takes them (src/Caps.lua, src/HyperTrainer.lua, src/Celadon.lua);
 --   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua);
 --   * the exports other mods use: MAX, ORDER, get, set, perfect, isIvs,
---     isShiny, setShiny, gender, setGender, hiddenPower.
+--     isShiny, setShiny, gender, setGender, hiddenPower, hyperTrain,
+--     BOTTLE_CAP, GOLD_CAP.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Ivs = require(src .. "Ivs")
@@ -160,4 +163,22 @@ return function(mod)
     local power, type_ = Battle.hiddenPower(nil, mon)
     return type_, power
   end
+
+  -- Hyper Training (src/Caps.lua): `stat` one of ORDER's six sets that IV
+  -- to 31, nil sets all six.  No cap is asked for or taken: the caller
+  -- (the Hyper Trainer, the house's trainer) decides what it costs.
+  -- Answers the new IVs, or nil when nothing changed (already 31, an Egg,
+  -- a Pokemon a link lent, a stat that is not one).
+  local Caps = require(src .. "Caps")
+  exports.BOTTLE_CAP, exports.GOLD_CAP = Caps.BOTTLE, Caps.GOLD
+  exports.hyperTrain = function(mon, stat, data)
+    if type(mon) ~= "table" or mon.isEgg or Saves.borrowed[mon] then return nil end
+    local new = Caps.train(exports.get(mon, data), stat, Ivs.MAX)
+    if not new then return nil end
+    return exports.set(mon, new, data)
+  end
+
+  local celadon = require(src .. "Celadon").install(mod, { Patch = Patch, exports = exports,
+    game = function() return game end })
+  exports.hyperTrainer = function() return celadon.last end
 end
