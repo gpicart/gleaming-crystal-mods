@@ -519,6 +519,8 @@ return function(mod)
   local Maps = require(src .. "annex.Maps")
   local Scenes = require(src .. "annex.Scenes")
   local HallTypes = require(src .. "annex.HallTypes")
+  local Arcade = require(src .. "annex.Arcade")
+  local ArcadeBoard = require(src .. "annex.ArcadeBoard")
   local function movesetOn()
     local moveset = mod.find and mod.find("gleaming_moveset")
     local e = moveset and moveset.exports
@@ -567,6 +569,8 @@ return function(mod)
     game = function() return game end,
     store = store,
     Hall = Hall, Copy = Copy, Maps = Maps, Points = Points, HallTypes = HallTypes,
+    Arcade = Arcade, ArcadeBoard = ArcadeBoard,
+    hasHail = function() return exportsOf("gleaming_moveset") ~= nil end,
     give = function(n) return Points.give(store(), n) end,
     env = function()
       return { data = game.data, Mon = require("src.battle.gen2.Mon"),
@@ -581,6 +585,9 @@ return function(mod)
   Scenes.install(mod, deps)
   mod.content.screens:register(HallTypes.ID, {
     new = function(g, opts) return HallTypes.new(g, opts) end,
+  })
+  mod.content.screens:register(ArcadeBoard.ID, {
+    new = function(g, opts) return ArcadeBoard.new(g, opts) end,
   })
   if mod.content and mod.content.maps then
     for _, rec in ipairs(Maps.records()) do
@@ -598,7 +605,9 @@ return function(mod)
 
   exports.Annex = {
     Hall = Hall, Copy = Copy, Maps = Maps, Scenes = Scenes, HallTypes = HallTypes,
+    Arcade = Arcade, ArcadeBoard = ArcadeBoard, kit = deps.kit,
     movesetOn = movesetOn, sets = sets, byType = byType, types = types,
     state = function() return Hall.state(store() and store():get(Scenes.KEY)) end,
+    arcadeState = function() return Arcade.state(store() and store():get("arcade")) end,
   }
 end
