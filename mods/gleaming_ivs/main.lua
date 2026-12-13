@@ -11,8 +11,10 @@
 --   * a Day-Care Egg inherits three IVs from its parents, is shiny 1 in 64
 --     with a shiny parent, and Crystal's "too alike" rule is gone
 --     (src/Breeding.lua);
+--   * Hidden Power takes the modern type from the six IVs, power 60
+--     (src/HiddenPower.lua);
 --   * the exports other mods use: MAX, ORDER, get, set, perfect, isIvs,
---     isShiny, setShiny, gender, setGender.
+--     isShiny, setShiny, gender, setGender, hiddenPower.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Ivs = require(src .. "Ivs")
@@ -21,6 +23,9 @@ return function(mod)
   local Mon = require("src.battle.gen2.Mon")
 
   require(src .. "Stats").install(Patch, Mon, Ivs)
+  local HiddenPower = require(src .. "HiddenPower")
+  local Battle = require("src.battle.gen2.Battle")
+  HiddenPower.install(Patch, Battle, Ivs)
 
   local game
   local function dataOf() return game and game.data end
@@ -114,5 +119,14 @@ return function(mod)
     Ivs.setGenderMark(mon.dvs, wrote)
     mon.gender = wrote
     return wrote
+  end
+
+  -- Hidden Power's type and power for a Pokemon, as the battle works them
+  -- out: the modern rule for one on IVs, Crystal's for one on DVs.  Answers
+  -- type, power (nil, nil for a Pokemon without DVs).
+  exports.hiddenPower = function(mon)
+    if type(mon) ~= "table" then return nil, nil end
+    local power, type_ = Battle.hiddenPower(nil, mon)
+    return type_, power
   end
 end
