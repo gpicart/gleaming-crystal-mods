@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Things that change every day in the original Pokemon Crystal: an outbreak, the weather, an alpha Pokemon, a wandering trainer, the Champion's challenger, missions, an Underground market and a daily gift. Each day's are decided by the day and your trainer ID, so reloading never changes them and two players see different ones.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_daily, 9 pull requests). Status: pull request 4 of 9: the day's rule, the options, the outbreak, the weather, the alpha and the wandering trainer; the other events come in the next ones.
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_daily, 9 pull requests). All nine done: 1, the day's rule and the options; 2, the outbreak; 3, the weather; 4, the alpha; 5, the wandering trainer; 6, the Champion's challenger; 7, the missions and their board; 8, the Underground market and the daily gift; 9, the debug tab, the AGENDA's rows and these docs.
 
 ## Options
 
@@ -80,6 +80,22 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
 - Without it, the day is your computer's date, and the events change at your computer's midnight.
 - A day only goes forward: putting the computer's clock back never gives you yesterday's events again.
 
+## In the AGENDA
+
+With Gleaming Agenda installed:
+
+- its **Today** page has a row for each of the day's events: the outbreak (once Oak has told it), the rain and the sunlight with their routes, the alpha, the wanderer and the challenger with where they wait (ticked once fought), the three missions with their progress, what is left at the market and whether the gift waits;
+- its **You** page has the challenger's best streak, once you have beaten Red;
+- the Pokegear's map marks the outbreak's, the weather's, the alpha's and the wanderer's routes; the news station reads the outbreak and the weather;
+- its **GUIDE** has an entry for each event;
+- the announcing calls tell you when the first wanderer, the first challenger and the market are there.
+
+Without it, nothing changes.
+
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Daily tab: the eight ON/OFF rows, then **Day** (today's number), **Outbreak**, **Alpha**, **Wanderer** and **Challenger** (what is there today; A goes there), **Alpha again**, **Wanderer again** and **Challenger again** (today's back after a fight), **Red beaten** (A switches it), **Streak +5**, **Missions** (A finishes all three, paid at the next step), **Market** (A restocks it) and **Gift again**.
+
 ## For other mods
 
     local daily = mod.find("gleaming_daily")
@@ -99,6 +115,27 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
       e.alphaGone()             -- whether today's alpha was fought
       e.wanderer()              -- { map, x, y, classRow, name, ... } or nil
       e.wandererDone()          -- whether today's wanderer was fought
+      e.redBeaten()             -- whether the player has beaten Red (this mod's note)
+      e.challenger()            -- { map, x, y, streak, done, ... } or nil
+      e.challengerRecord()      -- { streak, best }
+      e.missions()              -- { day, rows = { { kind, n, type, item, done }, ... } } or nil
+      e.missionProgress(row)    -- how far a mission is today
+      e.market()                -- { day, rows = { { item, price }, ... }, sold } or nil
+      e.giftWaiting()           -- whether today's gift waits in the room's PC
     end
 
 The mod keeps the last day it saw in its own save data and hears a new day on loading a game, entering a map and on Crystal's `clock.day_changed`. The outbreak goes through `encounter.roll` (priority -5, inside Gleaming Scaling's link), and Oak's line through a wrap of the radio's `printLine` (permission `engine_internals`: no hook hands over a radio line). The weather is drawn on `render.hud` while no screen is open over the map, and set on the engine's battle at `battle.started`.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_daily-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+
+## Compatibility
+
+- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Works alone, and beside every other mod of this repository: Gleaming Clock sets the day, Gleaming Scaling raises the alpha and the wanderer, Gleaming Difficulty and Gleaming Abilities give the wanderer's and the challenger's teams their HARD sets and abilities, Gleaming Agenda shows the day's events, Gleaming Debug adds the Daily tab.
+- Another mod that also adds people to the routes' grass, Goldenrod's Underground or the Pokemon Centers' top wall may stand on the same cell as this one's.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).

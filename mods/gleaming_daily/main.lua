@@ -1194,6 +1194,84 @@ return function(mod)
     end)
   end
 
+  -- ------------------------------------------------------------ AGENDA, DEBUG
+
+  -- What the AGENDA (src/Agenda.lua) and the debug tab (src/Debug.lua)
+  -- read and change.
+  local function told()
+    local o = outbreak()
+    return o ~= nil and mod.save ~= nil and mod.save:get("outbreakTold") == o.day
+  end
+  local deps = {
+    Missions = Missions, Market = Market,
+    today = today, outbreak = outbreak, outbreakTold = told, weather = weatherToday,
+    alpha = alphaToday,
+    alphaGone = function()
+      local a = alphaToday()
+      return a ~= nil and mod.save:get("alphaGone") == a.day
+    end,
+    wanderer = wanderer,
+    wandererDone = function()
+      local kept = mod.save and mod.save:get("wanderer")
+      return type(kept) == "table" and kept.done == true
+    end,
+    challenger = challenger, challengerRecord = challengerRecord, redBeaten = redBeaten,
+    missions = missions,
+    missionProgress = function(row) return Missions.progress(missionCounts(), row) end,
+    market = market, marketOpen = function() return eventSet(Market.OPEN_EVENT) end,
+    giftOn = function() return on("gift") end, giftWaiting = giftWaiting,
+    className = function(id)
+      local classes = game and game.data and game.data.trainers and game.data.trainers.classes
+      local class = classes and classes[id]
+      return (class and class.name) or tostring(id)
+    end,
+    itemName = function(id)
+      local item = game and game.data and game.data.items and game.data.items[id]
+      return (item and item.name) or tostring(id)
+    end,
+    groundCell = function(map)
+      local cells = Spots.tilesOf(game and game.world, map, false)
+      return cells and cells[1]
+    end,
+    -- the debug tab's
+    alphaAgain = function() mod.save:set("alphaGone", nil) end,
+    wandererAgain = function()
+      local kept = mod.save:get("wanderer")
+      if type(kept) == "table" then kept.done = nil end
+    end,
+    setRedBeaten = function(v) mod.save:set("redBeaten", v and true or nil) end,
+    addStreak = function(n)
+      local r = challengerRecord()
+      local streak = (r.streak or 0) + n
+      mod.save:set("challengerRecord", { streak = streak, best = math.max(r.best or 0, streak) })
+      local kept = mod.save:get("challenger")
+      if type(kept) == "table" then kept.streak = streak end
+    end,
+    challengerAgain = function()
+      local kept = mod.save:get("challenger")
+      if type(kept) == "table" then kept.done = nil end
+    end,
+    finishMissions = function()
+      local m = missions()
+      local counts = missionCounts()
+      for _, row in ipairs(m and m.rows or {}) do
+        local left = row.n - Missions.progress(counts, row)
+        if left > 0 then Missions.bump(counts, row.kind, left, row.type) end
+      end
+    end,
+    restock = function()
+      local m = market()
+      for k in pairs(m and m.sold or {}) do m.sold[k] = nil end
+    end,
+    giftAgain = function() mod.save:set("giftDay", nil) end,
+  }
+  mod.events:on("game.ready", function()
+    local agenda = mod.find and mod.find("gleaming_agenda")
+    if agenda and agenda.exports then require(src .. "Agenda").register(agenda.exports, deps) end
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then require(src .. "Debug").register(debug.exports, deps) end
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Today = Today
@@ -1264,6 +1342,7 @@ return function(mod)
   exports.giftWaiting = giftWaiting
   exports.Gift = Gift
   exports.Spots = Spots
+  exports.Agenda = require(src .. "Agenda")
   -- Look for a new day now (the events call it before they read the day).
   exports.check = check
 end
