@@ -6,6 +6,7 @@ Gleaming Crystal's AGENDA for the original Pokemon Crystal: what is on today and
 - Other mods add their own rows through a small registry (documented in the mod's README).
 - The AGENDA card in the Pokegear: Today, You, Week and the GUIDE, the day's marks on the map.
 - With Gleaming Rivals, Kris calls you once when something new opens.
-- Needs Gleaming UI. In progress: the news station comes next.
+- GLEAMING NEWS at 17.5 on the Pokegear's radio reads today's news.
+- Needs Gleaming UI.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
