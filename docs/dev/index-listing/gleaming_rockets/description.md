@@ -5,6 +5,7 @@ Team Rocket comes back to the original Pokemon Crystal.
 - Three grunts stand watch where you cannot slip past, then an executive waits at the back: beat them all for a prize (one squad in ten carries a Master Ball). Team Rocket's theme plays while they are there.
 - The Radio Tower is taken whole, floor by floor, and the people of a taken place are too frightened to run the Lucky Number, the quiz, Buena's show or the Game Corner's counters until you drive the squad out (the Game Corner's executive gives back 500 coins).
 - Their teams are written with Crystal's own Pokemon, each holding an item, and follow your level. The executive is Crystal's own EXECUTIVE class, so Gleaming Difficulty and Gleaming Abilities treat them like the story's.
-- ROCKET HEISTS (ON by default) turns it off.
+- The story's Rocket battles get new teams with the 251 (ROCKET TEAMS GLEAMING, or CRYSTAL for Crystal's own): same size, same levels, each place with its own kind of team.
+- ROCKET HEISTS (ON by default) turns the heists off.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
