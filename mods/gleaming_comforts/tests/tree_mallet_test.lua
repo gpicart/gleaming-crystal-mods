@@ -26,11 +26,13 @@ do
   T.check(TreeMallet.held({ inventory = { TREE_MALLET = 1 } }), "held")
   T.check(not TreeMallet.held({ inventory = { TREE_MALLET = 0 } }), "a count of 0 is none")
   T.check(not TreeMallet.held(nil), "no save: none")
-  T.eq(TreeMallet.swungLine({ player = { name = "KRIS" } }), "KRIS swung the\nTREE MALLET!", "the line names the player")
+  T.eq(TreeMallet.swungLine({ player = { name = "KRIS" } }), "KRIS swung the\nTREE MALLET!",
+    "the line names the player")
 
   for key, text in pairs(TreeMallet.TEXT) do
     for line in (text:format("KRIS") .. "\n"):gmatch("([^\n\v\f]*)[\n\v\f]") do
-      T.check(#line:gsub("é", "e") <= 18, key .. ": every line fits Crystal's box (" .. line .. ")")
+      local width = #line:gsub("\195\169", "e")
+      T.check(width <= 18, key .. ": every line fits Crystal's box (" .. line .. ")")
     end
   end
 
@@ -101,7 +103,7 @@ local function world(tree, answer)
   w.romLine = World.romLine
   w.earthquake = function() end
   w.playSfx = function() end
-  w.runHeadbutt = function(self, cx, cy, mon)
+  w.runHeadbutt = function(self, _, _, mon)
     self.ran = self.ran + 1
     self.swingLine = self:romLine(TreeMallet.USE_LABEL)
     self.mon = mon

@@ -86,7 +86,8 @@ local rows = page.rows(ctx)
 local labels, by = {}, {}
 for i, r in ipairs(rows) do labels[i] = r.label by[r.label] = r end
 T.eq(table.concat(labels, ","),
-  "Repel: 1 step left,Autosave now,Fight a boss,Fill the party,Gift a Pokemon,Give the HMs,Next ball critical,Tree Mallet,"
+  "Repel: 1 step left,Autosave now,Fight a boss,Fill the party,Gift a Pokemon,Give the HMs,"
+    .. "Next ball critical,Tree Mallet,"
     .. "Last item,Nurse list",
   "the ten rows")
 
