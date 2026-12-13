@@ -4,12 +4,12 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Battle Points for the original Pokemon Crystal, the Trial Isle, the Battle Hall and the Battle Arcade, and a BP shop to spend them in.
 
-The plan is [docs/dev/frontier-plan.md](../../docs/dev/frontier-plan.md) (9 pull requests). In so far: Battle Points and the BP shop (pull request 1), the training items (pull request 2), Trial Isle with its tower's lobby (pull request 3), the tower's run (pull request 4), its bosses, ??? doors and prize (pull request 5), the annex and the Battle Hall (pull request 6), the Battle Arcade (pull request 7), the other mods paying BP (pull request 8).
+The plan is [docs/dev/frontier-plan.md](../../docs/dev/frontier-plan.md) (9 pull requests). All nine are in: 1, Battle Points and the BP shop; 2, the training items; 3, Trial Isle and its tower's lobby; 4, the tower's run; 5, its bosses, ??? doors and prize; 6, the annex and the Battle Hall; 7, the Battle Arcade; 8, the other mods paying BP and showing the records; 9, the debug tab and these docs. The Frontier Brains are left out.
 
 ## What it changes
 
 - **Battle Points (BP).** A second currency, kept in the mod's own save data (up to 9999). Crystal's Battle Tower pays 2 BP a battle won and 6 more for the seventh, 20 for a whole run; its vitamins at the counter stay as they were. The Trial Isle, the Battle Hall and the Battle Arcade pay them in the plan's later pull requests.
-- **The other Gleaming mods** (pull request 8), when installed: Gleaming Daily's missions pay their item and 3 BP in place of ¥1000, its wanderer 3 BP more and its challenger 3 BP more (one more every five defenses, 10 at most); Gleaming Rematch's leaders 2 BP more a daily rematch; Gleaming Card shows the count on the licence.
+- **The other Gleaming mods** (pull request 8), when installed: Gleaming Daily's missions pay their item and 3 BP in place of ¥1000, its wanderer 3 BP more and its challenger 3 BP more (one more every five defenses, 10 at most); Gleaming Rematch's leaders 2 BP more a daily rematch; Gleaming Card shows the count on the licence. Gleaming Records' RECORDS page has three rows more: **Tower floor** (the tower's best floor), **Hall best** and **Arcade best** (the best streaks). Gleaming Agenda's Today page shows a saved tower run (floor and points so far) and a saved Hall or Arcade challenge (its battles), its You page the BP and the three records; its GUIDE has Battle Points, Trial Isle, Battle Hall and Battle Arcade, and and from the fourth badge Kris calls, once, to say the sailor sails (the AGENDA's calls are Kris's, so this one needs Gleaming Rivals too).
 - **The BP shop.** A clerk in the Battle Tower's lobby, at the right-hand end of the counter beside the PC. She tells you your points and offers three shelves; each opens Crystal's buy list (quantity, YES/NO, "not enough") paid in BP. B on a list brings the shelves back.
   - **TRAINING**: RARE CANDY 16, PP UP 24, MACHO BRACE 16, the six Power items 24 each (with Gleaming EVs), ABILITY CAP 32 (with Gleaming Abilities).
   - **EVOLUTION**: FIRE, WATER, THUNDER, LEAF, SUN and MOON STONE 16 each; KING'S ROCK, METAL COAT, DRAGON SCALE and UP-GRADE 24 each.
@@ -46,6 +46,10 @@ The plan is [docs/dev/frontier-plan.md](../../docs/dev/frontier-plan.md) (9 pull
   - Before each battle after the first you can stop: NO to going on, then YES to save and leave; the desk resumes. A reset during a challenge (without that save) ends it.
   - The roulette is Crystal's text (the cursor's panel printed inverted, its effect below), or, with Gleaming UI, cards coloured by whom they favour (blue for you, red against you, grey for both).
 
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Frontier tab: **BP** (A sets the count), **To Trial Isle** (the tower's lobby), **Run floor** (A jumps the run to a floor and into its hallway), **Doors** (A makes the floor's three doors one kind), **??? holds** (what a ??? door holds: rolled, or the one picked), **Boss** (A picks a boss; the run jumps to its floor), **Tower records** (A clears them), **Hall rank** (a type's rank), **Hall streak** and **Arcade streak** (A sets them; the best follows).
+
 ## Installing
 
 From gen1recomp's mod manager, or download `gleaming_frontier-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
@@ -53,6 +57,7 @@ From gen1recomp's mod manager, or download `gleaming_frontier-<version>.zip` fro
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Gleaming Records, Gleaming Agenda and Gleaming Debug are found when the game is ready (`mod.find`), not named in the manifest: without them nothing of theirs runs. Their rows read this mod's own save data (`run`, `hall`, `arcade`, `bp`); `exports.links` holds the readers.
 - The shop is the engine's mart (`src/ui/gen2/MartMenu.lua`), opened with a field of this mod's own; wraps (permission `engine_internals`) on its `new`, `money`, `setMoney`, `leaveBuy` and draw functions act only on that mart, so every other mart of the game is untouched. The clerk is one object added to `BATTLE_TOWER_1F` as the map is set (a wrap on `World:setMap`).
 - Other mods: `exports.count()`, `exports.give(n)`, `exports.take(n)` move the points; `exports.addRow{ shelf = "TRAINING", item = "MY_ITEM", bp = 32 }` puts a row of theirs on a shelf.
 - The training items are seven new records of the engine's `items` registry (their indices given by the engine) and three wraps (permission `engine_internals`): `Mon.gainStatExp` (`src/battle/gen2/Mon.lua`) for the training, `Battle:awardExperience` to pay EVs once per defeated Pokemon, and `Battle:effectiveSpeed` (`src/battle/gen2/Battle.lua`) for the Speed. With Gleaming EVs installed, that mod loads first and these wraps sit outside its own. Another mod that also changes stat experience or Speed composes with them as long as it calls the function it wraps.

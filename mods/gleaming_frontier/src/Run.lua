@@ -346,9 +346,12 @@ function Run.hallClerkScene(vm, run, env)
   return backToLobby(vm, run, env, "quit")
 end
 
--- The floor's boss, from the seed.
+-- The floor's boss, from the seed (or the debug tab's pick).
 function Run.bossOf(env, state)
   local list = Bosses.list(state.floor, env.hasKris and env.hasKris())
+  for _, boss in ipairs(list) do
+    if state.debugBoss and boss.key == state.debugBoss then return boss end
+  end
   local i = R.bossPick(state.seed, state.floor, #list)
   return i and list[i] or nil
 end
@@ -358,7 +361,7 @@ end
 function Run.roomPlan(env, state, kind, door)
   local floor, seed = state.floor, state.seed
   local mystery = kind == "mystery"
-  if mystery then kind = R.mysteryPick(seed, floor, door) end
+  if mystery then kind = state.debugMystery or R.mysteryPick(seed, floor, door) end
   local plan = { kind = kind, floor = floor, mystery = mystery }
   if kind == "boss" then
     plan.boss = Run.bossOf(env, state)
