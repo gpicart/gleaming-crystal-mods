@@ -24,6 +24,10 @@
 --                       give to a full party)
 --   Give the HMs        the seven HMs and Rock Smash's TM, the machines
 --                       FREE HMS reads in the bag
+--   Next ball critical  the next ball thrown (CRITICAL CATCH on, not a
+--                       Master Ball) is a critical capture; the value is
+--                       the species caught and the factor they give
+--   Tree Mallet         puts the TREE MALLET in the bag, or takes it out
 --   Last item           what SELECT repeats in a battle (LAST ITEM)
 --   Nurse list          whether QUICK HEAL's short list is in place
 local Debug = {}
@@ -52,6 +56,13 @@ Debug.MACHINES = {
 }
 
 -- ------------------------------------------------------------ pure
+
+-- "ON 232 x2.5" / "off 40 x0.5": the forced ball and the caught species.
+function Debug.criticalText(CC, save)
+  if not CC then return "-" end
+  local n = CC.caughtCount(save)
+  return ("%s %d x%s"):format(CC.forceNext and "ON" or "off", n, tostring(CC.factor(n)))
+end
 
 -- "LT_SURGE" -> "Lt Surge".
 function Debug.pretty(text)
@@ -253,6 +264,28 @@ function Debug.register(api, deps)
     ctx.say(("%d machines added"):format(added))
   end
 
+  local function critical(ctx)
+    local CC = deps.CriticalCatch
+    if not CC then return ctx.say("No CRITICAL CATCH") end
+    CC.forceNext = not CC.forceNext or nil
+    ctx.say(CC.forceNext and "The next ball is critical" or "Back to the roll")
+  end
+
+  local function mallet(ctx)
+    local game = ctx.game
+    local save = game and game.save
+    local TM = deps.TreeMallet
+    if not (save and TM and deps.Bag) then return ctx.say("No game") end
+    ctx.touch()
+    if TM.held(save) then
+      pcall(deps.Bag.remove, save, TM.ID, 1, game.data)
+      save.inventory[TM.ID] = nil
+      return ctx.say("TREE MALLET taken out")
+    end
+    if deps.Bag.add(save, TM.ID, 1, game.data) then return ctx.say("TREE MALLET in the bag") end
+    ctx.say("No room for it")
+  end
+
   return api.addPage({
     id = Debug.ID,
     title = Debug.TITLE,
@@ -270,6 +303,12 @@ function Debug.register(api, deps)
         { label = "Gift a Pokemon", value = "Eevee 5", action = gift },
         { label = "Give the HMs", value = function() return Debug.machinesText(game and game.save, machines) end,
           action = hms },
+        { label = "Next ball critical", value = function()
+          return Debug.criticalText(deps.CriticalCatch, game and game.save)
+        end, action = critical },
+        { label = "Tree Mallet", value = function()
+          return deps.TreeMallet and deps.TreeMallet.held(game and game.save) and "in bag" or "none"
+        end, action = mallet },
         { label = "Last item", value = function()
           return Debug.itemText(game and game.data, deps.lastBattleItem())
         end, dim = true },

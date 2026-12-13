@@ -19,7 +19,9 @@
 --   * src/Card.lua (drawn by src/CardView.lua): A on a species opens its
 --     card (picture, types, levels, where by time of day);
 --   * src/Call.lua: with DEXNAV CALL on, A on the card calls the species
---     into a wild battle, by what is in front of the player;
+--     into a wild battle, by what is in front of the player (Gleaming
+--     Comforts' TREE MALLET stands in for HEADBUTT, through its export
+--     `treeMallet`);
 --   * src/Chain.lua: with DEXNAV CHAIN on, beating or catching the same
 --     species in a row gives the next one better DVs, an egg move and more
 --     shiny tries; the area marks the chained species, its card the count.
@@ -61,6 +63,10 @@ return function(mod)
       kit = nil
       mod.log:warn("gleaming_ui's kit is missing: no DexNav screen")
     end
+    -- Gleaming Comforts' TREE MALLET stands in for HEADBUTT on a tree call.
+    local comforts = mod.find and mod.find("gleaming_comforts")
+    local mallet = comforts and type(comforts.exports) == "table" and comforts.exports.treeMallet
+    Call.treeTool = type(mallet) == "function" and mallet or nil
     -- The debug menu's DexNav tab (src/Debug.lua), only when gleaming_debug,
     -- a development tool, is installed.
     local debug = mod.find and mod.find("gleaming_debug")

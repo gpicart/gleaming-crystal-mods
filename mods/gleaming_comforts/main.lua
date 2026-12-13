@@ -34,6 +34,9 @@
 --   * CRITICAL CATCH: the later games' critical capture before Crystal's
 --     roll (Catching.vanillaAttempt), with its stars, its one shake and its
 --     line on the battle screen (src/CriticalCatch.lua);
+--   * the TREE MALLET: a key item the Ilex Forest Headbutt man gives, that
+--     shakes a Headbutt tree with nobody in the party knowing the move
+--     (World:tryHeadbuttOW, src/TreeMallet.lua); no OPTIONS row;
 --   * RELEARN: ui.party.submenu adds RELEARN after MOVE in a Pokemon's
 --     menu, which opens Crystal's move screen with the level-up moves it
 --     can learn again (src/Relearn.lua, src/RelearnScreen.lua);
@@ -76,6 +79,7 @@ return function(mod)
   local RelearnScreen = require(src .. "RelearnScreen")
   local Casual = require(src .. "Casual")
   local CriticalCatch = require(src .. "CriticalCatch")
+  local TreeMallet = require(src .. "TreeMallet")
 
   local schema = mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
@@ -600,6 +604,18 @@ return function(mod)
     return (battle and battle.save) or opts.save or (game and game.save)
   end)
 
+  -- ------------------------------------------------------------ TREE MALLET
+
+  mod.content.items:register(TreeMallet.ID, TreeMallet.item(mod.content.items:get(TreeMallet.TEMPLATE)))
+  TreeMallet.install({
+    Patch = Patch, World = World, game = function() return game end,
+    log = function(text) if mod.log then mod.log:warn("%s", text) end end,
+  })
+  -- A save loaded in Ilex Forest: its map was set before the game was ready.
+  mod.events:on("game.ready", function()
+    if game and game.data then pcall(TreeMallet.apply, game.data) end
+  end)
+
   -- ---------------------------------------------------------- UNLIMITED TMS
 
   -- Game2:consumeItem is the one place a taught TM leaves the bag; no public
@@ -664,6 +680,9 @@ return function(mod)
   exports.CatchRate = require(src .. "CatchRate")
   exports.CanEvolve = require(src .. "CanEvolve")
   exports.CriticalCatch = CriticalCatch
+  exports.TreeMallet = TreeMallet
+  -- Whether the bag holds the TREE MALLET (Gleaming DexNav's tree call asks).
+  exports.treeMallet = function(save) return TreeMallet.held(save or (game and game.save)) end
   -- Whether CRITICAL CATCH is on.
   exports.criticalCatchOn = function() return on("criticalCatch") end
   -- Whether the nurse's short list is in place (the tests, the debug tab).
@@ -687,6 +706,8 @@ return function(mod)
         giftsToPc = function() return exports.GiftsToPc ~= nil and on("giftsToPc") end,
         Retry = exports.Retry,
         FreeHms = exports.FreeHms,
+        CriticalCatch = CriticalCatch,
+        TreeMallet = TreeMallet,
       })
     end
   end)

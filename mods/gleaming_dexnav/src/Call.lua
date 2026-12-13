@@ -6,7 +6,7 @@
 --   a rod       surfing or facing water, with the rod in the bag (the
 --               card only lists the bag's rods)
 --   Headbutt    facing a Headbutt tree, with a party Pokemon that knows
---               it; a rare tree (Crystal's GetTreeScore) calls only the
+--               it or Gleaming Comforts' TREE MALLET in the bag; a rare tree (Crystal's GetTreeScore) calls only the
 --               set's rare species, any other tree its common ones
 --   Rock Smash  facing a breakable rock, with a party Pokemon that knows it
 --
@@ -33,6 +33,10 @@ Call.REFUSALS = {
   nothing = "Nothing came.",
 }
 Call.LABEL = "A Call"
+
+-- Gleaming Comforts' `treeMallet(save)` when that mod is installed (set by
+-- main.lua on game.ready): the mallet in the bag counts as HEADBUTT.
+Call.treeTool = nil
 
 -- Why a call of `row` on `way` is refused, or nil.  ctx: {
 --   canFight     a party Pokemon that is not fainted (nor an egg)
@@ -142,6 +146,10 @@ function Call.front(game)
   if world.partyMoveUser then
     out.headbutt = world:partyMoveUser("HEADBUTT") ~= nil
     out.rockSmash = world:partyMoveUser("ROCK_SMASH") ~= nil
+  end
+  if not out.headbutt and Call.treeTool then
+    local okT, held = pcall(Call.treeTool, game.save)
+    out.headbutt = okT and held == true
   end
   return out
 end

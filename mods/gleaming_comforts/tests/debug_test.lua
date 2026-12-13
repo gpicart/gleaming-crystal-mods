@@ -39,7 +39,10 @@ local data = { pokemon = { EEVEE = { name = "EEVEE", index = 133 }, RATTATA = { 
   items = { POTION = { name = "POTION" } } }
 local save = { party = { {} }, inventory = {} }
 local bag = {}
-local Bag = { add = function(s, id, n) s.inventory[id] = (s.inventory[id] or 0) + n bag[#bag + 1] = id return true end }
+local Bag = { add = function(s, id, n) s.inventory[id] = (s.inventory[id] or 0) + n bag[#bag + 1] = id return true end,
+  remove = function(s, id) s.inventory[id] = nil return true end }
+local CriticalCatch = require("mods.gleaming_comforts.src.CriticalCatch")
+local TreeMallet = require("mods.gleaming_comforts.src.TreeMallet")
 local Mon = { new = function(_, species, level) return { species = species, level = level } end,
   stampOT = function(_, mon) mon.ot = true end }
 local writes = 0
@@ -60,6 +63,7 @@ local deps = {
   quickHealReady = function() return true end,
   giftsToPc = function() return giftsOn end,
   Retry = { BOSSES = { FALKNER = true, WHITNEY = true } },
+  CriticalCatch = CriticalCatch, TreeMallet = TreeMallet,
   FreeHms = { ITEMS = { CUT = "HM_CUT", SURF = "HM_SURF" } },
 }
 Debug.register(api, deps)
@@ -82,8 +86,9 @@ local rows = page.rows(ctx)
 local labels, by = {}, {}
 for i, r in ipairs(rows) do labels[i] = r.label by[r.label] = r end
 T.eq(table.concat(labels, ","),
-  "Repel: 1 step left,Autosave now,Fight a boss,Fill the party,Gift a Pokemon,Give the HMs,Last item,Nurse list",
-  "the eight rows")
+  "Repel: 1 step left,Autosave now,Fight a boss,Fill the party,Gift a Pokemon,Give the HMs,Next ball critical,Tree Mallet,"
+    .. "Last item,Nurse list",
+  "the ten rows")
 
 by["Repel: 1 step left"].action(ctx)
 T.eq(save.repelSteps, 1, "Repel: 1 step left")
@@ -130,6 +135,20 @@ T.eq(save.inventory.HM_CUT, 1, "FREE HMS' machines in the bag")
 T.eq(by["Give the HMs"].value(), "2 of 2", "the machines FREE HMS names")
 T.eq(by["Last item"].value(), "Potion", "LAST ITEM's item")
 T.eq(by["Nurse list"].value(), "ready", "QUICK HEAL's list")
+T.eq(by["Next ball critical"].value(), "off 0 x0", "no ball forced, nothing caught")
+by["Next ball critical"].action(ctx)
+T.check(CriticalCatch.forceNext == true, "Next ball critical: the next ball is forced")
+T.eq(by["Next ball critical"].value(), "ON 0 x0", "the row says so")
+by["Next ball critical"].action(ctx)
+T.check(CriticalCatch.forceNext == nil, "again: back to the roll")
+
+T.eq(by["Tree Mallet"].value(), "none", "no mallet")
+by["Tree Mallet"].action(ctx)
+T.eq(save.inventory.TREE_MALLET, 1, "Tree Mallet: in the bag")
+T.eq(by["Tree Mallet"].value(), "in bag", "the row says so")
+by["Tree Mallet"].action(ctx)
+T.eq(save.inventory.TREE_MALLET, nil, "again: taken out")
+
 T.check(touched >= 4, "the save is marked as changed by debug")
 
 T.finish("gleaming_comforts debug")
