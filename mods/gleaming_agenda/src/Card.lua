@@ -48,6 +48,8 @@ Card.failed = nil
 -- The gear's updates, counted (A on a row needs the update before it to
 -- have seen A up).
 Card.tick = 0
+-- Logic steps, counted by main.lua's input.step hook (nil without it).
+Card.steps = nil
 
 function Card.state(gear)
   gear.gleamingAgenda = gear.gleamingAgenda or { page = "today", cursor = 1, top = 1 }
@@ -237,8 +239,14 @@ function Card.install(Patch, engine, kit, deps)
     -- A opens only once the card has just seen A up: the press that opened
     -- the card (Crystal's strip, the dock) is still down for that frame's
     -- other updates.
-    local armed = state.upTick == Card.tick - 1
-    if not input:wasPressed("a") then state.upTick = Card.tick end
+    -- Counted in logic steps (Card.steps, the input.step hook; else the
+    -- update wrap's calls): armed when the card was open on the step before
+    -- and saw A up on an earlier step.
+    local step = Card.steps or Card.tick
+    local open = state.seenStep ~= nil and state.seenStep >= step - 1
+    local armed = open and state.upStep ~= nil and state.upStep < step
+    if not input:wasPressed("a") then state.upStep = step end
+    state.seenStep = step
     if what == "open" and armed then
       local row = rows[state.cursor]
       local lm = row and row.map and Card.landmarks(gear, gear.game and gear.game.data)

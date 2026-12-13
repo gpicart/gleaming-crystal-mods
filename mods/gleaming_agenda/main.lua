@@ -68,6 +68,14 @@ return function(mod)
       log = log,
     })
     exports.Card = Card
+    -- The logic steps, for the card's A (src/Card.lua).
+    if mod.hooks and mod.hooks.wrap then
+      Card.steps = 0
+      mod.hooks:wrap("input.step", function(nextHook, ...)
+        Card.steps = Card.steps + 1
+        return nextHook(...)
+      end)
+    end
   end)
 
   -- The maps entered, in the mod's save data: visited[mapId] = true.

@@ -82,7 +82,7 @@ From gen1recomp's mod manager, or download `gleaming_agenda-<version>.zip` and `
 ## Compatibility
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
-- It wraps the engine's Pokegear (`src/ui/gen2/Pokegear.lua`: `visibleCards`, `update`, `drawClock`, `drawStrip`, and `drawPlayerIcon` on the map card to draw the marks under the player's icon; permission `engine_internals`) and changes nothing else in the game; it keeps the maps you enter in its own save data.
+- It wraps the engine's Pokegear (`src/ui/gen2/Pokegear.lua`: `visibleCards`, `update`, `drawClock`, `drawStrip`, and `drawPlayerIcon` on the map card to draw the marks under the player's icon; permission `engine_internals`; it counts the logic steps through the public `input.step` hook) and changes nothing else in the game; it keeps the maps you enter in its own save data.
 - With Gleaming Pokegear, it is that mod's app (Gleaming Pokegear's `exports.addApp`); without it, or with POKEGEAR CRYSTAL, its own card. A drawing error leaves the AGENDA out for the rest of the session and logs it.
 
 ## License
