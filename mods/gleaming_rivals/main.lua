@@ -215,6 +215,8 @@ return function(mod)
     [4] = function() return anyEvent("EVENT_RELEASED_THE_BEASTS") end,
     [5] = function() return anyEvent("EVENT_DECIDED_TO_HELP_LANCE", "EVENT_REFUSED_TO_HELP_LANCE_AT_LAKE_OF_RAGE") end,
     [6] = function() return badge("RISING") end,
+    [7] = function() return anyEvent("EVENT_BEAT_ELITE_FOUR") end,
+    [8] = function() return anyEvent("EVENT_OPENED_MT_SILVER") end,
   }
   local function holds(n)
     local f = HOLDS[n]

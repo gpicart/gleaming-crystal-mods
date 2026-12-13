@@ -1,9 +1,9 @@
--- Gleaming Rivals PR 4 (docs/dev/rivals-plan.md): Kris's meetings 2 to 5
+-- Gleaming Rivals PR 4 (docs/dev/rivals-plan.md): Kris's meetings 2 to 8 (PR 4 and 5)
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> DRIVER_MODS="gleaming_ui gleaming_rivals" \
 --     tools/driver.sh mods/gleaming_rivals/tests/drivers/meet.lua
 --
--- MEETING=n (2..5, default 2) and MEET_X (the trigger cell's x, default
+-- MEETING=n (2..8, default 2) and MEET_X (the trigger cell's x, default
 -- the first) pick the meeting.  NB_GENDER=female plays as the girl.
 -- The save is put past the lab with the meeting's condition (badges or
 -- story events) and a strong party; the player steps onto the trigger
@@ -54,6 +54,9 @@ return function(game)
     for i = 1, math.min(meeting - 1, 4) do save.player.badges[BADGES[i]] = true end
     if meeting >= 4 then events:set(ids.EVENT_RELEASED_THE_BEASTS, true) end
     if meeting >= 5 then events:set(ids.EVENT_DECIDED_TO_HELP_LANCE, true) end
+    if meeting >= 6 then save.player.badges.RISING = true end
+    if meeting >= 7 then events:set(ids.EVENT_BEAT_ELITE_FOUR, true) end
+    if meeting >= 8 then events:set(ids.EVENT_OPENED_MT_SILVER, true) end
     ok(ex.meetingDue(m.map) == meeting, "meeting %d is due on %s (%s)", meeting, m.map,
       tostring(ex.meetingDue(m.map)))
     for _, other in ipairs(Meetings.ORDER) do
@@ -63,7 +66,7 @@ return function(game)
     end
 
     local Mon = require("src.battle.gen2.Mon")
-    local lead = Mon.new(data, "TYPHLOSION", 70, { moves = { { id = "FLAMETHROWER", pp = 15, maxPp = 15 } } })
+    local lead = Mon.new(data, "TYPHLOSION", 100, { moves = { { id = "FLAMETHROWER", pp = 15, maxPp = 15 } } })
     Mon.stampOT(save, lead)
     save.party = { lead }
 
@@ -73,8 +76,10 @@ return function(game)
     for _, t in ipairs(m.triggers) do if t.x == want then cell = t end end
     cell = cell or m.triggers[1]
     -- The way the story walks there: down to Union Cave, up from Ilex,
-    -- down out of the Burned Tower, down to Mahogany.
-    local walk = ({ [2] = "down", [3] = "up", [4] = "down", [5] = "down" })[meeting]
+    -- down out of the Burned Tower, down to Mahogany, up to Victory Road,
+    -- right to Bill's, up to the cave.
+    local walk = ({ [2] = "down", [3] = "up", [4] = "down", [5] = "down", [6] = "up", [7] = "right",
+      [8] = "up" })[meeting]
     local from = Meetings.OPPOSITE[walk]
     local d = ({ up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } })[from]
     local sx, sy = cell.x + d[1], cell.y + d[2]
@@ -95,7 +100,7 @@ return function(game)
       return nil
     end
     local walked, inBattle, foe = false, false, nil
-    for _ = 1, 1200 do
+    for _ = 1, 3000 do
       local top = game.stack:top()
       local battle = top and top.battle
       if battle and not inBattle then

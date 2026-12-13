@@ -29,7 +29,10 @@ function Meetings.doneFlag(n) return 4620 + n end
 function Meetings.battleVerb(n) return Meetings.KEY .. ":battle:" .. n end
 
 -- Crystal's item numbers.
-local ITEM = { SUPER_POTION = 17, GREAT_BALL = 4, REVIVE = 39, HYPER_POTION = 16 }
+local ITEM = {
+  SUPER_POTION = 17, GREAT_BALL = 4, REVIVE = 39, HYPER_POTION = 16,
+  FULL_RESTORE = 14, ULTRA_BALL = 2, MAX_REVIVE = 40,
+}
 Meetings.ITEM = ITEM
 
 local function row(y, x1, x2)
@@ -86,8 +89,39 @@ Meetings.LIST = {
     after = "%NAME%: You're the\nbest! Take these\vfor MAHOGANY!",
     bye = "%NAME%: I'll be\ncheering for you!",
   },
+  [6] = {
+    map = "ROUTE_26", triggers = row(9, 12, 13), cond = "rising",
+    gate = function() return 7 end, y = 5, lane = 8,
+    present = { item = ITEM.FULL_RESTORE, name = "FULL RESTORE", quantity = 2 },
+    seen = "%NAME%: {PLAYER}!\nEight badges!\fVICTORY ROAD's\nright through\vthat gate!\f"
+      .. "The LEAGUE! I\nknow you can do\vit!\fOne last warm-up\nbefore you go?",
+    win = "You're ready for\nthe LEAGUE!",
+    after = "%NAME%: Take these\nfor the LEAGUE!",
+    bye = "%NAME%: Go become\nCHAMPION,\v{PLAYER}!",
+  },
+  [7] = {
+    map = "ROUTE_25", triggers = { { x = 47, y = 6 }, { x = 47, y = 7 } }, cond = "champion",
+    gate = function() return 47 end, y = 5, lane = 6,
+    present = { item = ITEM.ULTRA_BALL, name = "ULTRA BALL", quantity = 5 },
+    seen = "%NAME%: {PLAYER}!\nYou're the\vCHAMPION now!\fI came to KANTO\ntoo! I just met\vBILL!\f"
+      .. "He showed me so\nmany POKéMON!\fLet's see how\nstrong a CHAMPION\vis!",
+    win = "A real CHAMPION!",
+    after = "%NAME%: Here! For\nall the POKéMON\vin KANTO!",
+    bye = "%NAME%: KANTO's\nleaders are\vwaiting for you!",
+  },
+  [8] = {
+    map = "SILVER_CAVE_OUTSIDE", cond = "silver",
+    triggers = { { x = 16, y = 13 }, { x = 18, y = 13 }, { x = 19, y = 13 } },
+    gate = function() return 18 end, y = 11, lane = 12,
+    present = { item = ITEM.MAX_REVIVE, name = "MAX REVIVE", quantity = 2 },
+    seen = "%NAME%: {PLAYER}!\nSixteen badges!\fThey say someone\nwaits at the top\vof MT.SILVER.\f"
+      .. "I've been\ntraining here too.\fOne more battle?\nFor old times'\vsake!",
+    win = "Still the best,\n{PLAYER}!",
+    after = "%NAME%: Take\nthese. You'll\vneed them up\vthere!",
+    bye = "%NAME%: Whoever's\nup there, you'll\vwin! I know it!",
+  },
 }
-Meetings.ORDER = { 2, 3, 4, 5 }
+Meetings.ORDER = { 2, 3, 4, 5, 6, 7, 8 }
 
 -- Due: its condition holds, not done, and the next one's does not hold yet.
 function Meetings.due(n, holds, done)
