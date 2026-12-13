@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_house",
+  "title": "Gleaming House",
+  "author": "gpicart",
+  "summary": "A house of your own for Pokemon Crystal, in Cherrygrove City, with a fenced yard behind it.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "house", "cherrygrove", "decoration"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
