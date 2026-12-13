@@ -327,6 +327,21 @@ function DayCare.install(mod, deps)
     end)
   end
 
+  -- The debug tab's (pull request 12): `n` steps for the house's pair
+  -- alone, and what is there.
+  function self.steps(n)
+    local g = game()
+    if not (okB and g and g.save and bought()) then return 0 end
+    local stand = DayCare.stand(g.save, store)
+    for _ = 1, n do Breeding.dayCareStep(g.data, stand) end
+    return n
+  end
+  function self.summary()
+    local names = {}
+    for _, entry in ipairs(DayCare.mons(store)) do names[#names + 1] = name(entry.mon) end
+    return { names = names, egg = DayCare.hasEgg(store) }
+  end
+
   -- ---------------------------------------------------------- the AGENDA
   local agendaAdded = false
   function self.agenda()

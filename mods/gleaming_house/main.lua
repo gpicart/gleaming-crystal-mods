@@ -382,5 +382,41 @@ return function(mod)
   -- Whether an upgrade is bought, for the services' own pull requests.
   function exports.has(key) return Upgrades.has(mod.save, key) end
   -- Marks one bought (or not, `yes` false): the debug tab's (pull request 12).
-  function exports.markUpgrade(key, yes) return Upgrades.mark(mod.save, key, yes) end
+  function exports.markUpgrade(key, yes)
+    local done = Upgrades.mark(mod.save, key, yes)
+    pcall(refresh)
+    return done
+  end
+
+  -- The debug tab (pull request 12), when gleaming_debug is installed.
+  local links = {
+    Upgrades = Upgrades, owned = owned, setOwned = exports.setOwned, has = exports.has, mark = exports.markUpgrade,
+    warpRoom = function()
+      local w = game and game.world
+      if not (w and w.warpToMapId and exports.room) then return end
+      if game.stack and game.stack.clear then game.stack:clear() end
+      w:warpToMapId(Room.ID, Room.DOOR[1].x, Room.DOOR[1].y - 1, "up")
+    end,
+    penCount = function() return #exports.Pen.record(mod.save).visitors end,
+    arrival = function() return exports.penTalk.arrival() end,
+    monName = function(species)
+      local def = game and game.data and game.data.pokemon and game.data.pokemon[species]
+      return def and def.name or tostring(species)
+    end,
+    visitor = function() return exports.guests.visit() end,
+    pool = function() return exports.guests.pool() end,
+    setVisitor = function(key)
+      exports.guests.setVisitor(key)
+      pcall(refresh)
+    end,
+    nameOf = function(key) return exports.guests.nameOf(key) or tostring(key) end,
+    dayCare = function() return exports.daycare.summary() end,
+    steps = function(n) return exports.daycare.steps(n) end,
+  }
+  exports.links = links
+  mod.events:on("game.ready", function()
+    local m = mod.find and mod.find("gleaming_debug")
+    local debug = m and m.exports
+    if debug and debug.addPage then require(src .. "Debug").register(debug, links) end
+  end)
 end

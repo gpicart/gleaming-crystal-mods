@@ -126,6 +126,23 @@ function PenTalk.install(mod, deps)
       chosen = chosen(), badges = badges(), known = known })
   end
 
+  -- One arrival now, whatever the time (the debug tab's, pull request 12):
+  -- the draw of a part of the day `index` (default: a random one).
+  function PenTalk.arrival(index)
+    local g = game()
+    if not (g and g.save and store) then return nil end
+    local tid = tonumber(g.save.player and g.save.player.id) or 0
+    local v = Pen.draw(index or math.random(1, 1000000), { tid = tid, odds = Pen.odds(deps.has),
+      reached = reached(), chosen = chosen(), badges = badges(), known = known })
+    if not v then return nil end
+    local r = Pen.record(store)
+    r.count = (tonumber(r.count) or 0) + 1
+    v.id = r.count
+    Pen.arrive(r, v)
+    Pen.save(store, r)
+    return v
+  end
+
   function PenTalk.visitors(world)
     local out = {}
     for _, v in ipairs(Pen.record(store).visitors) do

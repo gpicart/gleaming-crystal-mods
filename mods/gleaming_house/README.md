@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A house of your own for the original Pokemon Crystal: bought in Goldenrod, standing in Cherrygrove City, laid out by you, with a yard behind it.
 
-The plan is [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull requests). In so far: the house on the town, Nora, who sells it, its upgrades and its furniture, the room and its decorations, the basement with all its services and the Day-Care under it, the visitors with their guest book, the trophy case, Nora's phone, and the yard with its garden, its pen, its honey tree and its lot.
+The plan was [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull requests, all done): the house on the town, Nora, who sells it, its upgrades and its furniture, the room and its decorations, the basement with all its services and the Day-Care under it, the visitors with their guest book, the trophy case, Nora's phone, and the yard with its garden, its pen, its honey tree and its lot.
 
 ## What it changes
 
@@ -114,6 +114,9 @@ The plan is [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull requ
 - **CHEAP IMPROVEMENTS** (OPTIONS, off by default). Every upgrade costs ¥100. The house keeps its price.
 - **HOUSE** (OPTIONS, on by default). Off, Cherrygrove is as Crystal made it, pond included, and Nora and her desk are not in the store. A house you bought stays bought, with all in it, and comes back when you turn it on again.
 
+- **With Gleaming Debug**, a House tab on its Mods page: the house owned or for sale, a warp into the room, each upgrade bought or not, one more visitor in the pen now, who visits today (or nobody), and 1,000 steps for the Day-Care's pair.
+- **In 3D** ([Gmarc's Gen 2 Voxel Mod](https://github.com/gmarcmods/gmarcs_gen2_voxel_mod)), the town, the room, both basements, the yard and Nora's desk stand and are walkable. Three pieces the voxel mod does not know look plain: the garden's plots are pale slabs, the room's bed is a box on its side and the DUMMY lies flat.
+
 ## Installing
 
 From gen1recomp's mod manager, or download `gleaming_house-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
@@ -137,6 +140,7 @@ From gen1recomp's mod manager, or download `gleaming_house-<version>.zip` from t
 - The visitors' battles use the game's own trainers (the leaders' classes, `RIVAL2`, Gleaming Rivals' Kris) and a `trainer.party` hook that raises their levels, just outside Gleaming Scaling's. The first win's decoration sets Crystal's own decoration flag. A gift that does not fit in the bag goes to `save.pcItems`.
 - The trophy case's eight tiles are drawn in code (`src/CaseArt.lua`) into free slots of the room's own sheet, after the furniture's, each tile row in one of the room's palettes (yellow, red, grey, blue); its block follows the furniture's in `TILESET_GLEAMING_HOUSE`. Its screen (`GleamingHouseTrophies`) reads Gleaming Records' exports (`marks`, `get`, `Achievements`) when it is there.
 - Nora's number is a contact of the engine's `phone_contacts` registry (`PHONE_GLEAMING_NORA`, index 39, after Gleaming Rivals' Kris at 38), answering at any hour; a wrap of the engine's `Phone.canDelete` (permission `engine_internals`) keeps it out of Delete. Her calls ring through `World:receivePhoneCall` on a step outside, 64 steps at least after the last, as Gleaming Agenda's calls do. What was told is kept in the mod's save (`phone`).
+- The debug tab is added through Gleaming Debug's exports (`addPage`, `list`) when the game is ready; without that mod nothing of it runs.
 - Nothing of the ROM is shipped: every block is taken from your own game.
 
 ## License
