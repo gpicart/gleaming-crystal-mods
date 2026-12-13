@@ -166,3 +166,4 @@ The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming 
 - Gleaming Shiny: with Gleaming IVs, a Pokemon made shiny by SHINY ODDS keeps its IVs, its gender and its Unown letter (any Unown can be shiny): the shiny is Gleaming IVs' mark, not Crystal's shiny DVs.
 - Gleaming DexNav: with Gleaming IVs, the chain raises IVs to 31 (any of the six) instead of DVs to 15, its shiny tries keep the Pokemon's IVs, and Unown takes part too.
 - Gleaming Daily: with Gleaming IVs, the ALPHA has six IVs of 31, and can be shiny or female like any wild Pokemon.
+- Gleaming IVs: with Gleaming Debug, an IVs tab (each party Pokemon's six IVs, Hidden Power, shiny and gender; All 31, All 0), and the party editor's DVs and Shiny rows edit the IVs and the mark, with a Gender row. Gleaming IVs is done (1.0.0).
