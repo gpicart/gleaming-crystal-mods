@@ -8,6 +8,9 @@
 --   * the house on the town (src/Town.lua): the front, the fenced yard and
 --     the sign in Cherrygrove's north-east clearing, set before each map is
 --     built (a wrap of World.setMap) and again when the option changes.
+--   * Nora and the house advisor at their desk in Goldenrod's Dept. Store
+--     1F (src/Nora.lua): buying the house and its upgrades (save key
+--     `upgrades`, src/Upgrades.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Patch = require(src .. "Patch")
@@ -75,4 +78,18 @@ return function(mod)
   mod.events:on("mod.options_changed", function(payload)
     if payload and payload.mod == "gleaming_house" and payload.key == "house" then refresh() end
   end)
+
+  -- Nora, the advisor and the upgrades (pull request 3).
+  local Upgrades = require(src .. "Upgrades")
+  exports.Upgrades = Upgrades
+  exports.Agent = require(src .. "Agent")
+  exports.Desk = require(src .. "Desk")
+  exports.nora = require(src .. "Nora").install(mod, {
+    Patch = Patch, on = on, owned = owned, setOwned = exports.setOwned,
+    game = function() return game end,
+  })
+  -- Whether an upgrade is bought, for the services' own pull requests.
+  function exports.has(key) return Upgrades.has(mod.save, key) end
+  -- Marks one bought (or not, `yes` false): the debug tab's (pull request 12).
+  function exports.markUpgrade(key, yes) return Upgrades.mark(mod.save, key, yes) end
 end
