@@ -1,0 +1,80 @@
+-- Nora's furniture (docs/dev/house-plan.md, "What the player sees" 4; pull
+-- request 4): the furniture of Crystal's other homes, bought once each at
+-- her desk (FURNITURE) and set up in the room with the decorating mode.
+--
+-- Every piece is a block of one of Crystal's tilesets, copied into the
+-- room's (src/Tiles.lua): `from` and `block` say which.  `kind`:
+--   wall   on the north wall's row (a block slot of row 0)
+--   block  on any free floor block
+--   wide   two floor blocks side by side (`block` and `right`)
+-- The save: decor.owned[id] = true (src/Decor.lua).
+local Catalogue = {}
+
+local PH, H = "TILESET_PLAYERS_HOUSE", "TILESET_HOUSE"
+
+-- In the list's order.  Prices as Gleaming's furniture (¥1,000 to ¥4,000);
+-- CHEAP IMPROVEMENTS does not touch them.
+Catalogue.PIECES = {
+  { id = "tv", label = "TV", kind = "wall", from = PH, block = 0x02, price = 4000 },
+  { id = "kitchen", label = "KITCHEN", kind = "wall", from = PH, block = 0x07, price = 3000 },
+  { id = "fridge", label = "FRIDGE", kind = "wall", from = PH, block = 0x0f, price = 3000 },
+  { id = "bookshelf", label = "BOOKSHELF", kind = "wall", from = PH, block = 0x1b, price = 2000 },
+  { id = "bookcase", label = "BOOKCASE", kind = "wall", from = H, block = 0x04, price = 2000 },
+  { id = "picture", label = "PICTURE", kind = "wall", from = H, block = 0x0e, price = 1000 },
+  { id = "window", label = "WINDOW", kind = "wall", from = H, block = 0x05, price = 1000 },
+  { id = "dining", label = "DINING TABLE", kind = "wide", from = PH, block = 0x0c, right = 0x0d, price = 3000 },
+  { id = "bigtable", label = "BIG TABLE", kind = "block", from = H, block = 0x2d, price = 3000 },
+  { id = "flowers", label = "FLOWER BOX", kind = "block", from = H, block = 0x2c, price = 1500 },
+}
+Catalogue.BY_ID = {}
+for i, p in ipairs(Catalogue.PIECES) do
+  p.order = i
+  Catalogue.BY_ID[p.id] = p
+end
+
+-- The blocks src/Tiles.lua copies: one row per block (a wide piece is two,
+-- "<id>" and "<id>:right").
+function Catalogue.tiles()
+  local out = {}
+  for _, p in ipairs(Catalogue.PIECES) do
+    out[#out + 1] = { id = p.id, from = p.from, block = p.block }
+    if p.right then out[#out + 1] = { id = p.id .. ":right", from = p.from, block = p.right } end
+  end
+  return out
+end
+
+local function record(store)
+  local decor = store and store:get("decor")
+  return type(decor) == "table" and decor or nil
+end
+
+function Catalogue.owns(store, id)
+  local decor = record(store)
+  return decor ~= nil and type(decor.owned) == "table" and decor.owned[id] == true
+end
+
+-- The pieces not bought yet, in order.
+function Catalogue.forSale(store)
+  local out = {}
+  for _, p in ipairs(Catalogue.PIECES) do
+    if not Catalogue.owns(store, p.id) then out[#out + 1] = p end
+  end
+  return out
+end
+
+-- Buys one: env.money(), env.spend(n).  Answers true, or false and "poor"
+-- / "owned" / "unknown".
+function Catalogue.buy(store, id, env)
+  local p = Catalogue.BY_ID[id]
+  if not p then return false, "unknown" end
+  if Catalogue.owns(store, id) then return false, "owned" end
+  if env.money() < p.price then return false, "poor" end
+  env.spend(p.price)
+  local decor = record(store) or {}
+  decor.owned = type(decor.owned) == "table" and decor.owned or {}
+  decor.owned[id] = true
+  store:set("decor", decor)
+  return true
+end
+
+return Catalogue

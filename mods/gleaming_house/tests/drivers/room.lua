@@ -36,16 +36,6 @@ return function(game)
   local function idle()
     return not world:scriptRunning() and game.stack:top() == game.overworld
   end
-  -- Press A through a script until it ends; `onShot` takes a picture on
-  -- the first box.
-  local function through(onShot)
-    for i = 1, 400 do
-      if idle() then break end
-      if i == 1 and onShot then shot(onShot) end
-      U.tap(game, "a") U.wait(6)
-    end
-    U.wait(20)
-  end
   -- A menu's rows hold this label somewhere.
   local function has(t, label, depth)
     depth = depth or 0
@@ -119,7 +109,22 @@ return function(game)
     at(Room.ID, Room.TABLE[3].x, Room.TABLE[3].y + 1, "up")
     U.tap(game, "a") U.wait(30)
     ok(world:scriptRunning(), "the table reads")
-    through("table")
+    -- The menu's first row, DECORATE, opens the mode (pull request 4), B leaves it.
+    local decorating = false
+    for _ = 1, 60 do
+      local top = game.stack:top()
+      if top and top.screenId == "GleamingHouseDecor" then
+        decorating = true
+        shot("table")
+        top:press("b")
+        U.wait(20)
+      elseif idle() then
+        break
+      else
+        U.tap(game, "a") U.wait(8)
+      end
+    end
+    ok(decorating and idle(), "the table's DECORATE opens the decorating mode, B leaves it")
     -- The stairs lead down to the basement (pull request 8), and back.
     at(Room.ID, Room.STAIRS.x, Room.STAIRS.y + 1, "up")
     U.hold(game, "up", 20)

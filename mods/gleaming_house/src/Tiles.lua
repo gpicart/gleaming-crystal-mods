@@ -1,0 +1,178 @@
+-- The room's tiles (docs/dev/house-plan.md, pull request 4): Crystal's
+-- bedroom tileset (TILESET_PLAYERS_ROOM) with the furniture of Crystal's
+-- other homes added to it, so the catalogue's pieces stand in the room.
+--
+--   Tiles.build(data, o)   makes TILESET_GLEAMING_HOUSE once and answers
+--                          { id, blocks = { [piece id] = block id } }
+--
+-- Nothing is drawn and nothing of the ROM is shipped: the sheet is the
+-- bedroom's own picture with the pieces' 8x8 tiles copied from the player's
+-- ROM's other tileset pictures into the bedroom's unused tile slots, when
+-- the engine first asks for it (Assets.compose).  Each copied tile keeps
+-- its palette slot (every indoor tileset shares the same eight palettes).
+-- A piece's floor and wall tiles are swapped for the bedroom's own, so a
+-- piece from the Johto homes' chequered floor stands on the bedroom's wood.
+--
+-- A piece is a block of its tileset: { id, from, block }, plus `floor` and
+-- `wall`, that tileset's floor and wall tile ids.  Its collision is the
+-- source block's.
+local Tiles = {}
+
+Tiles.ID = "TILESET_GLEAMING_HOUSE"
+Tiles.BASE = "TILESET_PLAYERS_ROOM"
+Tiles.IMAGE = "gleaming_house/room_tiles.png"
+-- The bedroom's floor and wall tiles.
+Tiles.FLOOR, Tiles.WALL = 0x01, 0x02
+
+-- Where Crystal's tilesets keep their floor and wall.
+Tiles.FROM = {
+  TILESET_PLAYERS_HOUSE = { floor = 0x01, wall = 0x11 },
+  TILESET_HOUSE = { floor = 0x01, wall = 0x00 },
+}
+
+-- Tile slots the bedroom's picture leaves empty: the rest of VRAM bank 0
+-- and all of bank 1.
+function Tiles.freeSlots(base)
+  local used = {}
+  for _, b in ipairs(base.blocks or {}) do
+    for _, t in ipairs(b) do used[t] = true end
+  end
+  local out = {}
+  for t = 0x60, 0xff do
+    if not used[t] then out[#out + 1] = t end
+  end
+  return out
+end
+
+local function copyList(t)
+  local out = {}
+  for i, v in ipairs(t or {}) do out[i] = v end
+  return out
+end
+
+local function copyAttr(a)
+  if type(a) ~= "table" then return nil end
+  local out = {}
+  for k, v in pairs(a) do out[k] = v end
+  return out
+end
+
+-- The plan of the new tileset, pure: which source tiles go to which slot
+-- and the blocks they make.  `pieces` as above; `tilesets` the game's.
+-- Answers plan = { copies = { { from, tile, slot } }, blocks = { [id] =
+-- { tiles, coll } } } or nil, why.
+function Tiles.plan(base, pieces, tilesets)
+  local free = Tiles.freeSlots(base)
+  local nextFree = 1
+  local slotOf = {}
+  local copies, blocks = {}, {}
+  for _, p in ipairs(pieces) do
+    local src = tilesets[p.from]
+    local where = Tiles.FROM[p.from]
+    local tiles = src and src.blocks and src.blocks[p.block + 1]
+    local coll = src and src.collision and src.collision[p.block + 1]
+    if not (where and tiles and coll) then return nil, "no block " .. tostring(p.id) end
+    local out = {}
+    for i, t in ipairs(tiles) do
+      if t == where.floor then
+        out[i] = Tiles.FLOOR
+      elseif t == where.wall then
+        out[i] = Tiles.WALL
+      else
+        local key = p.from .. ":" .. t
+        local slot = slotOf[key]
+        if not slot then
+          slot = free[nextFree]
+          if not slot then return nil, "no room for " .. tostring(p.id) end
+          nextFree = nextFree + 1
+          slotOf[key] = slot
+          copies[#copies + 1] = { from = p.from, tile = t, slot = slot }
+        end
+        out[i] = slot
+      end
+    end
+    blocks[p.id] = { tiles = out, coll = copyList(coll) }
+  end
+  return { copies = copies, blocks = blocks, used = nextFree - 1 }
+end
+
+-- The sheet's tile at (slot) from tile `tile` of `img` (16 tiles a row).
+local function blit(dst, src, tile, slot)
+  local sx, sy = (tile % 16) * 8, math.floor(tile / 16) * 8
+  local dx, dy = (slot % 16) * 8, math.floor(slot / 16) * 8
+  dst:paste(src, dx, dy, sx, sy, 8, 8)
+end
+
+-- The bedroom's tileset copied: its blocks, collision and palettes, the
+-- sheet ours; `firstFree` the first block after the bedroom's with tiles.
+function Tiles.copy(base)
+  local ts = {}
+  for k, v in pairs(base) do ts[k] = v end
+  ts.id, ts.gleamingHouse, ts.source = Tiles.ID, true, "gleaming_house"
+  ts.blocks, ts.collision = {}, {}
+  for i, b in ipairs(base.blocks) do ts.blocks[i] = copyList(b) end
+  for i, c in ipairs(base.collision) do ts.collision[i] = copyList(c) end
+  ts.tileAttrs, ts.tilePalettes = {}, {}
+  for k, a in pairs(base.tileAttrs or {}) do ts.tileAttrs[k] = copyAttr(a) end
+  for k, v in pairs(base.tilePalettes or {}) do ts.tilePalettes[k] = v end
+  ts.image = Tiles.IMAGE
+  local last = 0
+  for i, b in ipairs(base.blocks) do
+    for _, t in ipairs(b) do if t ~= 0 then last = i break end end
+  end
+  ts.firstFree = last
+  return ts
+end
+
+-- The sheet, made when the engine first asks for it: the bedroom's picture
+-- with the copied tiles pasted in.
+function Tiles.compose(Assets, base, tilesets, copies)
+  Assets.compose(Tiles.IMAGE, function()
+    local out = Assets.imageData(base.image):clone()
+    local cache = {}
+    for _, c in ipairs(copies) do
+      local from = tilesets[c.from].image
+      cache[from] = cache[from] or Assets.imageData(from)
+      blit(out, cache[from], c.sheet or c.tile, c.slot)
+    end
+    return out
+  end)
+end
+
+-- Each copied tile's palette and flips, from its own tileset's.
+function Tiles.attrs(ts, tilesets, copies, TileAttrs)
+  for _, c in ipairs(copies) do
+    local a = TileAttrs and TileAttrs.forTile(tilesets[c.from], c.tile) or { palette = 1 }
+    c.sheet = TileAttrs and TileAttrs.sheetTileId(c.tile, a) or c.tile
+    ts.tileAttrs[c.slot + 1] = { palette = a.palette or 1, vramBank = c.slot >= 0x80 and 1 or 0,
+      priority = a.priority or false, xFlip = a.xFlip or false, yFlip = a.yFlip or false }
+    ts.tilePalettes[c.slot + 1] = a.palette or 1
+  end
+end
+
+-- o = { Assets, TileAttrs } (the engine's modules; without Assets no sheet).
+function Tiles.build(data, pieces, o)
+  local tilesets = data and data.gen2Tilesets
+  local base = tilesets and tilesets[Tiles.BASE]
+  if not (base and base.blocks and base.image) then return nil, "no bedroom tiles" end
+  local plan, why = Tiles.plan(base, pieces, tilesets)
+  if not plan then return nil, why end
+  local ts = tilesets[Tiles.ID]
+  if type(ts) ~= "table" or not ts.gleamingHouse then
+    ts = Tiles.copy(base)
+    tilesets[Tiles.ID] = ts
+  end
+  Tiles.attrs(ts, tilesets, plan.copies, o and o.TileAttrs)
+  local ids = {}
+  local n = ts.firstFree
+  for _, p in ipairs(pieces) do
+    local b = plan.blocks[p.id]
+    ts.blocks[n + 1], ts.collision[n + 1] = b.tiles, b.coll
+    ids[p.id] = n
+    n = n + 1
+  end
+  if o and o.Assets and o.Assets.compose then Tiles.compose(o.Assets, base, tilesets, plan.copies) end
+  return { id = Tiles.ID, blocks = ids, used = plan.used }
+end
+
+return Tiles

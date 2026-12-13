@@ -170,6 +170,41 @@ v = vm()
 T.eq(Agent.nora(v, talkEnv(t)), "later", "everything bought")
 T.eq(v.said[1], Agent.TEXT.none, "the house line")
 
+-- Nora's furniture (pull request 4): a row before CANCEL while she has
+-- pieces, also when no upgrade is open.
+do
+  local Catalogue = require("mods.gleaming_house.src.Catalogue")
+  for _, p in ipairs(Catalogue.PIECES) do
+    fits(Agent.lines(Agent.fill(Agent.SOURCE.furnitureAsk, { WHAT = p.label, PRICE = Agent.thousands(p.price) })),
+      "furniture " .. p.id)
+    T.check(#p.label <= 12, p.id .. "'s label fits the list")
+  end
+  local f = { store = store(), badges = 4, money = 100000, yes = true, pick = 1 }
+  f.store:set("owned", true)
+  for _ = 1, 20 do
+    if not tostring(Agent.nora(vm(), talkEnv(f))):find("^bought:") then break end
+  end
+  local e = talkEnv(f)
+  e.furniture = true
+  local lists = {}
+  e.menu = function(_, labels) lists[#lists + 1] = labels f.labels = labels return f.pick or 0 end
+  local fv = vm()
+  T.eq(Agent.nora(fv, e), "furniture:tv", "all four-badge upgrades bought: FURNITURE, the TV")
+  T.same(lists[1], { "FURNITURE", "CANCEL" }, "her list holds FURNITURE alone")
+  T.eq(lists[2][1], "TV", "then the pieces, the TV first")
+  T.eq(fv.said[#fv.said], Agent.TEXT.delivered, "delivered")
+  T.check(Catalogue.owns(f.store, "tv"), "the TV is owned")
+  f.pick = 0
+  fv = vm()
+  T.eq(Agent.nora(fv, e), "later", "B with no upgrade open: her later line")
+  f.money, f.pick = 0, 1
+  T.eq(Agent.nora(vm(), e), "furniture:poor", "no money")
+  f.money = 1000000
+  for _ = 1, #Catalogue.PIECES - 1 do Agent.nora(vm(), e) end
+  T.eq(#Catalogue.forSale(f.store), 0, "everything bought")
+  T.eq(Agent.nora(vm(), e), "later", "then no FURNITURE row")
+end
+
 -- The advisor.
 local a = { store = store(), badges = 4, money = 0, pick = 0 }
 T.eq(Agent.advisor(vm(), talkEnv(a)), "nohouse", "no house: buy it first")
