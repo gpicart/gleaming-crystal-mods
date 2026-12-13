@@ -79,9 +79,11 @@ function MartView.kind(menu)
   return MartView.NAMES[t] and t or "STANDARD"
 end
 
--- The pill: { name, colour }.
+-- The pill: { name, colour }.  A mart another mod opens may name itself
+-- (`menu.martName`, Gleaming Frontier's "BP Shop").
 function MartView.pill(menu)
-  return { name = MartView.NAMES[MartView.kind(menu)], colour = MC.blue }
+  local name = type(menu.martName) == "string" and menu.martName or MartView.NAMES[MartView.kind(menu)]
+  return { name = name, colour = MC.blue }
 end
 
 local function trim(s)
