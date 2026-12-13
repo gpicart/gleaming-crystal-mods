@@ -12,14 +12,18 @@
 -- Enemy and Battle Tower Pokemon are never the player's and never converted.
 local Saves = {}
 
--- Converts one Pokemon if its table is Crystal's DVs.  Returns true when it
--- changed.  The Pokemon gets a new table (a `dvs` table may be shared with
--- the game's data, such as a scripted gift's row).  `data` (the game's) lets
+-- Converts one Pokemon if its table is Crystal's DVs, and gives a table on
+-- IVs its marks (shiny, gender, Unown's letter: src/Identity.lua) if it has
+-- none yet, as the Pokemon shows them today (Saves.stamp, set by main.lua).
+-- Returns true when it changed.  A Pokemon on Crystal's DVs gets a new table
+-- (a `dvs` table may be shared with the game's data, such as a scripted
+-- gift's row).  `data` (the game's) lets
 -- its stats be worked out again; without it they are left for the next
 -- recalculation.
 function Saves.convert(Ivs, Mon, mon, data)
-  if type(mon) ~= "table" or type(mon.dvs) ~= "table" or Ivs.isIvs(mon.dvs) then return false end
-  mon.dvs = Ivs.converted(mon.dvs)
+  if type(mon) ~= "table" or type(mon.dvs) ~= "table" or Ivs.hasMarks(mon.dvs) then return false end
+  if not Ivs.isIvs(mon.dvs) then mon.dvs = Ivs.converted(mon.dvs) end
+  if Saves.stamp then Saves.stamp(mon, data) end
   -- A Pokemon in a box may carry no stats; it is worked out when read.
   if data and mon.stats ~= nil then Mon.refreshStats(mon, data) end
   return true
