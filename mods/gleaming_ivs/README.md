@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern individual values (IVs) for the original Pokemon Crystal: six IVs from 0 to 31 in place of Crystal's four DVs from 0 to 15, with HP and Special Defense getting their own.
 
-> **Status: in progress.** The IVs, the conversion of your Pokemon, and new Pokemon with their shiny, gender and Unown letter decided apart from the IVs are in. Hidden Power, breeding, trading and the stats screen come in the next parts; until then Hidden Power and Eggs still read Crystal's DVs.
+> **Status: in progress.** The IVs, the conversion of your Pokemon, and new Pokemon with their shiny, gender and Unown letter decided apart from the IVs, and breeding are in. Hidden Power, trading and the stats screen come in the next parts; until then Hidden Power still reads Crystal's DVs.
 
 The plan is [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests).
 
@@ -18,6 +18,9 @@ The plan is [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests)
 - **A shiny can have any IVs**, and any IVs can be shiny. Shininess is its own roll, Crystal's 1 in 8192, kept on the Pokemon. With Gleaming Shiny, its SHINY ODDS still adds its own roll on top.
 - **Gender follows the species' ratio and nothing else**, rolled once and kept: a female is no longer a Pokemon with a low Attack, and evolving keeps it.
 - **Unown's letter is kept.** A wild Unown's letter is one of the letters you have unlocked, as in Crystal, and it no longer depends on its IVs.
+- **Eggs inherit three IVs.** A Day-Care Egg takes three different IVs from its parents, each from either parent at random, and rolls the other three. A Ditto passes its IVs like any parent. Crystal's rule (Defense and part of Special from the parent of the other gender) is gone.
+- **A shiny parent gives a shiny Egg 1 time in 64**, either parent. In Crystal this was a side effect of the shiny's DVs; here it is a rule of its own. Any other Egg is shiny 1 time in 8192.
+- **No more "too alike" pairs.** In Crystal two Pokemon with the same Defense DV and nearly the same Special DV never gave an Egg, though the Day-Care Man said they got along. They breed now.
 - **Enemy trainers, the Battle Tower and link opponents are not touched**: their DVs are read with Crystal's formula, as before.
 
 ## Removing the mod
