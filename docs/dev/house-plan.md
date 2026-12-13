@@ -267,3 +267,26 @@ Pull request 11 (trophies and Nora's phone):
   next talk with room.
 - **The AGENDA's rows** on YOU: the upgrades Nora sells now (a count) and
   the garden's ripe plots.
+
+Pull request 9 (the basement, part two):
+
+- **The Day-Care's basement is the first's shape** (12 by 8 cells of
+  Crystal's ground-floor tiles): its stairs up in the north-west corner
+  (Crystal's block `$23`), where the first basement's stairs down (`$24`)
+  open once DAY CARE is bought; a bookcase and Crystal's kitchen table with
+  its stools (blocks `$08` `$09` over `$0c` `$0d`, as in New Bark); the lady (Crystal's granny) and the two Pokemon walking a
+  cell each way.
+- **The TM man (`SPRITE_SUPER_NERD`) stands behind the counter beside the
+  clerk**, the Tutor Master below them in the middle of the floor (in
+  Gleaming Moveset's tutor sprite, a scientist without it), the trainer
+  (`SPRITE_COOLTRAINER_M`) to the east.
+- **The TM counter's marts**: a TM sold anywhere counts from the badges of
+  the first mart that sells it (Gleaming Moveset's TMs in the towns' marts
+  included); every other one goes by the move's power (Gleaming's tiers).
+- **The Tutor Master teaches Gleaming Moveset's five tutor moves**, each
+  once its tutor's town is visited (the tutors' own condition); Crystal's
+  three tutor moves are TMs with that mod.
+- **HYPER TRAIN is free** (the owner's pick): ONE STAT or ALL SIX to 31.
+  Crystal has no Bottle Caps to spend.
+- **EFFORT needs Gleaming UI** for its screen (the editor in the house's
+  look); without it the trainer has no EFFORT row.
