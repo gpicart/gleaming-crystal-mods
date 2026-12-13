@@ -186,3 +186,4 @@ The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming 
 - Gleaming DexNav: with Gleaming IVs, the chain raises IVs to 31 (any of the six) instead of DVs to 15 (the card's pills say 1 IV, 2 IV, 3 IV), its shiny tries keep the Pokemon's IVs, and Unown takes part too.
 - Gleaming Daily: with Gleaming IVs, the ALPHA has six IVs of 31, and can be shiny or female like any wild Pokemon.
 - Gleaming IVs: with Gleaming Debug, an IVs tab (each party Pokemon's six IVs, Hidden Power, shiny and gender; All 31, All 0), and the party editor's DVs and Shiny rows edit the IVs and the mark, with a Gender row. Gleaming IVs is done (1.0.0).
+- Gleaming IVs: BOTTLE CAP and GOLD CAP, two new items, and a Hyper Trainer in Celadon Mansion 2F who takes them: a BOTTLE CAP sets one IV of your pick to 31, a GOLD CAP all six, at any level. A stat already at 31 costs nothing. Where the caps come from follows in the next pull request.
