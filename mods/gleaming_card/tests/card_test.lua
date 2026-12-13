@@ -333,6 +333,47 @@ do
   T.check(text:find("Pokédex", 1, true) ~= nil, "eight parts do not scroll")
 end
 
+-- ------------------------------------------------------------ the debug tab (PR 4)
+
+do
+  local Debug = require("mods.gleaming_card.src.Debug")
+  local page
+  local api = { addPage = function(p) page = p end }
+  local opened = 0
+  Debug.register(api, function() opened = opened + 1 end)
+  T.eq(page and page.id, "gleaming_card", "the Card tab")
+  local rows = page.rows()
+  local labels = {}
+  for i, r in ipairs(rows) do labels[i] = r.label end
+  T.eq(table.concat(labels, ","), "Rank,All badges,Sample cards,Open card", "its rows")
+  local said, touched = nil, 0
+  local game = { save = { player = {} } }
+  local ctx = { game = game, say = function(t) said = t end, touch = function() touched = touched + 1 end }
+  T.eq(rows[1].value(), "Save", "the rank: the save's")
+  rows[1].action(ctx)
+  T.eq(Debug.state.rank, 0, "A: no star")
+  local v = Debug.apply(Card.view(save({ hof = true })))
+  T.eq(CardView.rankCount(v), 0, "the licence follows it")
+  for _ = 1, 4 do rows[1].action(ctx) end
+  T.eq(rows[1].value(), "4 stars", "up to four")
+  T.eq(CardView.rankCount(Debug.apply(Card.view(save()))), 4, "four stars on the card")
+  rows[1].action(ctx)
+  T.eq(Debug.state.rank, nil, "and back to the save's")
+  rows[2].action(ctx)
+  T.eq(touched, 1, "All badges backs the save up first")
+  T.eq(Card.view(game.save).badges.won, 16, "sixteen badges")
+  rows[3].action(ctx)
+  T.eq(rows[3].value(), "ON", "sample cards on")
+  v = Card.view(save(), { records = Debug.records() })
+  T.eq(#v.records.list .. "/" .. #v.stats.counters .. "/" .. #v.stats.parts, "20/10/9", "the samples")
+  T.eq(CardView.maxScroll(v, "records") .. "/" .. CardView.maxScroll(v, "stats"), "1/2", "both scroll")
+  rows[3].action(ctx)
+  T.eq(Debug.state.sample, false, "and off")
+  rows[4].action(ctx)
+  T.eq(opened, 1, "Open card")
+  T.check(said ~= nil, "each row says what it did")
+end
+
 T.eq(CardView.money(0), "¥0", "no money")
 T.eq(CardView.money(1234567), "¥1,234,567", "a million")
 T.eq(CardView.playTime(3, 5, false), "3 05", "the colon off")

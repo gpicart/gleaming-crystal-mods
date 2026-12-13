@@ -2,7 +2,7 @@
   "id": "gleaming_card",
   "title": "Gleaming Card",
   "author": "gpicart",
-  "summary": "Gleaming Crystal's trainer card for Pokemon Crystal: a licence with your picture, four rank stars and a band in the rank's colour, and a button for each card. Needs Gleaming UI.",
+  "summary": "Gleaming Crystal's trainer card for Pokemon Crystal: a licence with your picture, four rank stars and a band in the rank's colour, and the Badges card with Kanto's badges drawn; Records and Stats with Gleaming Records. Needs Gleaming UI.",
   "categories": ["UI"],
   "tags": ["crystal", "ui", "trainer card", "badges"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",

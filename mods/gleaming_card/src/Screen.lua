@@ -34,7 +34,7 @@ Screen.last = nil
 
 -- A new screen.  `deps` = { TrainerCard, Chrome, GbcPalette, Sound, Assets,
 -- BattleState, Badges, kit, records = function() -> Gleaming Records'
--- exports or nil, onBroken(why) }; opts are the engine's
+-- exports or nil, debug = src/Debug.lua or nil, onBroken(why) }; opts are the engine's
 -- (onClose, save...).
 function Screen.new(deps, game, opts)
   local self = deps.TrainerCard.new(game, opts)
@@ -56,8 +56,11 @@ function Screen.class(deps)
   classes[deps] = C
 
   function C:view()
-    local view = Card.view(self.save, { name = self.defaultName, frames = self.frames,
-      records = deps.records and deps.records() })
+    local debug = deps.debug
+    local records = deps.records and deps.records()
+    if debug and debug.state.sample then records = debug.records() end
+    local view = Card.view(self.save, { name = self.defaultName, frames = self.frames, records = records })
+    if debug then debug.apply(view) end
     view.pick = self.pick
     view.screen = self.screen
     view.cursor = self.cursor
