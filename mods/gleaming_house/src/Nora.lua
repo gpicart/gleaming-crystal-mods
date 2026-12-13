@@ -157,6 +157,8 @@ function Nora.install(mod, deps)
       yesNo = function(text) return yesNo(vm, text) end,
       menu = function(text, labels) return menu(vm, text, labels, true) end,
       setOwned = function() deps.setOwned(true) end,
+      -- Her number (pull request 11): src/NoraPhone.lua, set by main.lua.
+      number = function(again) if Nora.phone then Nora.phone(vm, again) end end,
       sfx = function(name)
         local w = game() and game().world
         if w and w.playSfxNamed then pcall(w.playSfxNamed, w, name) end

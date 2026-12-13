@@ -41,6 +41,13 @@ return function(game)
   -- owned from the start.  Nora's: the TV, the dining table, the flowers.
   for _, id in ipairs({ 26, 30, 8, 14, 23, 16, 3 }) do D.give(world.events, id) end
   ex.setOwned(true)
+  -- The room as pull request 4 left it: the trophy case (pull request 11)
+  -- put away, so its wall slot is free for the TV.
+  local fresh = Decor.default()
+  for i = #fresh.pieces, 1, -1 do
+    if fresh.pieces[i].key == "house:case" then table.remove(fresh.pieces, i) end
+  end
+  ex.store():set("decor", fresh)
   for _, id in ipairs({ "tv", "dining", "flowers", "kitchen" }) do
     local okB, why = ex.decor.give(id)
     if not okB then print("[decor] give " .. id .. ": " .. tostring(why)) end

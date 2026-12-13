@@ -249,3 +249,21 @@ Pull request 7 (the lot):
 - **Happiness**: one point a day each (Crystal has no smaller step event
   to reuse).
 
+Pull request 11 (trophies and Nora's phone):
+
+- **The case is Gleaming's drawing**, a glass case one cell wide and two
+  tall drawn in code into the room's own tileset's free slots; it is a
+  piece of the house's furniture (moved or put away like the TV shelf), on
+  the wall beside the PC in a new house.  A on it, or the table's
+  TROPHIES, opens the case's screen.
+- **Without Gleaming Records the case holds three trophies** (Champion,
+  Badges at 8 and 16, the Pokedex up to every species but Mew and
+  Celebi); Crystal keeps no count of the rest.  With it: Red, the shinies
+  met, the five counters with the achievements' own tiers, and every mark
+  of RECORDS 2 the tiers don't already tell (another mod's marks too, with
+  a plain figure).
+- **Nora's number is contact 39**, after Gleaming Rivals' Kris (38).  With
+  the phone full on the day of the sale she says so and gives it at the
+  next talk with room.
+- **The AGENDA's rows** on YOU: the upgrades Nora sells now (a count) and
+  the garden's ripe plots.

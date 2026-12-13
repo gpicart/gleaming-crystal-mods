@@ -160,7 +160,8 @@ end
 
 -- `env`: store (the mod's save), badges(), progress(), money(), spend(n),
 -- cheap, yesNo(text) -> bool, menu(text, labels) -> index (0 on B),
--- setOwned(), sfx(name).  Answers what happened: "early", "no", "poor",
+-- setOwned(), sfx(name), number(again) (her number, when not in the phone
+-- yet: `again` once the house is yours).  Answers what happened: "early", "no", "poor",
 -- "sold", or the upgrades' answer (Agent.upgrades).
 function Agent.nora(vm, env)
   local T = Agent.TEXT
@@ -183,6 +184,8 @@ function Agent.nora(vm, env)
   env.setOwned()
   if env.sfx then env.sfx("Sfx_Transaction") end
   vm:showRaw(T.sold)
+  -- Her number (pull request 11, src/NoraPhone.lua).
+  if env.number then env.number(false) end
   return "sold"
 end
 
@@ -199,6 +202,8 @@ end
 -- "no", "poor" or "bought:<key>".
 function Agent.upgrades(vm, env)
   local T = Agent.TEXT
+  -- Her number, when the phone was full the day the house was bought.
+  if env.number then env.number(true) end
   local progress = env.progress()
   local open, later = Upgrades.offers(env.store, progress)
   -- FURNITURE: a row before CANCEL while she has pieces to sell.

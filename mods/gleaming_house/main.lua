@@ -239,7 +239,7 @@ return function(mod)
       Specials.shared.block(vm, function(done) exports.decor.open(function() done(true) end) end)
       return nil
     end)
-    -- The table's menu: 1 DECORATE, 2 GUEST BOOK, 0 CANCEL (or B).
+    -- The table's menu: 1 DECORATE, 2 GUEST BOOK, 3 TROPHIES, 0 CANCEL (or B).
     mod.commands:register(Room.TABLE_MENU, function(ctx)
       local vm = ctx and ctx.vm
       if not vm then return nil end
@@ -255,10 +255,10 @@ return function(mod)
         local box = TextBox.new(game, text, nil, { instant = true, stay = {} })
         game.stack:push(box)
         if game.world then game.world.lastText = text end
-        game.stack:push(ListBox.new(game, { labels = { "DECORATE", "GUEST BOOK", "CANCEL" },
+        game.stack:push(ListBox.new(game, { labels = { "DECORATE", "GUEST BOOK", "TROPHIES", "CANCEL" },
           onDone = function(index)
             if game.stack:top() == box then game.stack:pop() end
-            done((index == 1 or index == 2) and index or 0)
+            done((index >= 1 and index <= 3) and index or 0)
           end }))
       end) or 0
       return nil
@@ -291,6 +291,13 @@ return function(mod)
     Patch = Patch, on = on, owned = owned, setOwned = exports.setOwned,
     game = function() return game end,
   })
+  -- Her number and her calls (pull request 11).
+  exports.Phone = require(src .. "Phone")
+  exports.phone = require(src .. "NoraPhone").install(mod, {
+    Patch = Patch, on = on, progress = exports.nora.progress, today = today,
+    game = function() return game end,
+  })
+  require(src .. "Nora").phone = function(vm, again) return exports.phone.number(vm, again) end
   -- The basement's services (pull request 8).
   exports.services = require(src .. "Services").install(mod, {
     Patch = Patch, Basement = Basement, Upgrades = Upgrades, Room = Room, roomWarp = Room.STAIRS_WARP,
@@ -320,6 +327,11 @@ return function(mod)
     Patch = Patch, Room = Room, on = on, owned = owned,
     game = function() return game end,
   })
+  -- The trophy case (pull request 11): from the table's TROPHIES and from
+  -- the case itself.
+  exports.Trophies = require(src .. "Trophies")
+  exports.trophies = require(src .. "TrophyRoom").install(mod, { Room = Room, game = function() return game end })
+
   -- Whether an upgrade is bought, for the services' own pull requests.
   function exports.has(key) return Upgrades.has(mod.save, key) end
   -- Marks one bought (or not, `yes` false): the debug tab's (pull request 12).

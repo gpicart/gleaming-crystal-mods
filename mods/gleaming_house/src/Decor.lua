@@ -48,6 +48,7 @@ function Decor.default()
       { key = "bed", x = 0, y = 1 },
       { key = "house:shelf", x = 4, y = 0 },
       { key = "house:plant", x = 5, y = 2 },
+      { key = "house:case", x = 2, y = 0 },
     },
     cover = 2,
   }
@@ -364,6 +365,20 @@ function Decor.placed(layout, key)
 end
 
 -- The cell pieces as the room's objects: { key, x, y, sprite, big }.
+-- The cells read for a piece that opens a screen (the trophy case): a
+-- wall piece's lower left cell, faced from the floor below.  Answers
+-- { { x, y, opens } }.
+function Decor.reads(layout, reg)
+  local out = {}
+  for _, p in ipairs(layout.pieces) do
+    local def = reg.pieces[p.key]
+    if def and def.opens and def.kind == "wall" then
+      out[#out + 1] = { x = p.x * 2, y = p.y * 2 + 1, opens = def.opens }
+    end
+  end
+  return out
+end
+
 function Decor.objects(layout, reg)
   local out = {}
   for _, p in ipairs(layout.pieces) do

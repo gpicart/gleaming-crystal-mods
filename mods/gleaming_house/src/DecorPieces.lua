@@ -63,12 +63,22 @@ function DecorPieces.furnId(key)
   return type(key) == "string" and key:match("^furn:(.+)$") or nil
 end
 
+-- The trophy case (pull request 11): the house's, drawn (src/CaseArt.lua),
+-- its block made by src/Tiles.lua; A on it opens the trophies.
+DecorPieces.CASE = { key = "house:case", kind = "wall", label = "TROPHY CASE", category = "furniture",
+  house = true, opens = "trophies" }
+
 function DecorPieces.registry(o)
   local reg = { pieces = {}, coll = o.coll, fixed = o.fixed or {}, covers = {} }
   for _, h in ipairs(DecorPieces.HOUSE) do
     local p = {}
     for k, v in pairs(h) do p[k] = v end
     reg.pieces[h.key] = p
+  end
+  if o.case then
+    local p = { block = o.case }
+    for k, v in pairs(DecorPieces.CASE) do p[k] = v end
+    reg.pieces[p.key] = p
   end
   local attrs = o.attributes or {}
   for id = 2, 52 do
@@ -128,6 +138,7 @@ function DecorPieces.keys(reg, category, owns)
     for _, h in ipairs(DecorPieces.HOUSE) do
       if h.category == "furniture" then out[#out + 1] = h.key end
     end
+    if reg.pieces[DecorPieces.CASE.key] then out[#out + 1] = DecorPieces.CASE.key end
     local furn = {}
     for key, p in pairs(reg.pieces) do
       if p.furniture and owns(key) then furn[#furn + 1] = key end
