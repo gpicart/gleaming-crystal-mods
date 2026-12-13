@@ -9,8 +9,7 @@
 -- Phase 1: the lot is drawn; the path is walked, the door is shut and
 -- reads, the sign says FOR SALE; HOUSE off gives Crystal's pond back and on
 -- puts the lot again; owned, the sign has the name and the door is a warp
--- (to a stand-in room: Cherrygrove's own speech house, until pull request
--- 2 brings the real one) and back out; a save is written.
+-- into the room (pull request 2); a save is written.
 -- Phase 2: CONTINUE, the house is owned, the door opens.
 --
 -- Shots in SHOT_DIR (town<phase>-<k>-<what>.png).
@@ -69,10 +68,7 @@ return function(game)
   local data = game.data
   local def = data.gen2Maps[Town.MAP]
   local function at(x, y) return def.blocks[y * def.width + x + 1] end
-  -- The stand-in room for the door: a Crystal house of the same group, set
-  -- before the save is loaded as the room's map will be.
-  local spk = data.gen2Maps.CHERRYGROVE_GYM_SPEECH_HOUSE
-  ex.room = { id = "CHERRYGROVE_GYM_SPEECH_HOUSE", group = spk.group, map = spk.map }
+  local room = ex.room and ex.room.id
   if phase == 2 then
     game:showMainMenu()
     U.wait(60)
@@ -139,7 +135,7 @@ return function(game)
     U.wait(60)
     U.hold(game, "up", 20)
     U.wait(150)
-    ok(world.map.id == "CHERRYGROVE_GYM_SPEECH_HOUSE", "the door leads in (%s)", tostring(world.map.id))
+    ok(world.map.id == room, "the door leads in (%s)", tostring(world.map.id))
     world:warpToMapId(Town.MAP, Town.OUTSIDE.x, Town.OUTSIDE.y, "down")
     U.wait(60)
     ok(game:writeSave() == true, "a save written by the house")
@@ -153,7 +149,7 @@ return function(game)
     U.wait(60)
     U.hold(game, "up", 20)
     U.wait(150)
-    ok(world.map.id == "CHERRYGROVE_GYM_SPEECH_HOUSE", "the door leads in (%s)", tostring(world.map.id))
+    ok(world.map.id == room, "the door leads in (%s)", tostring(world.map.id))
   end
   finish()
 end
