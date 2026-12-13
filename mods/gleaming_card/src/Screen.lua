@@ -10,6 +10,8 @@
 --                its card, B or START closes the card
 --   Badges       the arrows move the cursor over the badges, B goes back
 --                to the licence, START closes the card
+--   Records,     up and down page or scroll when there is more, B goes back,
+--   Stats        START closes the card
 --
 -- Johto's badges are Crystal's own drawings (the engine's badge sheet) in
 -- each badge's own colours, Kanto's are drawn rows (src/Badges.lua).  The
@@ -31,8 +33,8 @@ Screen.drawn = 0
 Screen.last = nil
 
 -- A new screen.  `deps` = { TrainerCard, Chrome, GbcPalette, Sound, Assets,
--- BattleState, kit,
--- completion = function() or nil, onBroken(why) }; opts are the engine's
+-- BattleState, Badges, kit, records = function() -> Gleaming Records'
+-- exports or nil, onBroken(why) }; opts are the engine's
 -- (onClose, save...).
 function Screen.new(deps, game, opts)
   local self = deps.TrainerCard.new(game, opts)
@@ -55,10 +57,11 @@ function Screen.class(deps)
 
   function C:view()
     local view = Card.view(self.save, { name = self.defaultName, frames = self.frames,
-      completion = deps.completion })
+      records = deps.records and deps.records() })
     view.pick = self.pick
     view.screen = self.screen
     view.cursor = self.cursor
+    view.scroll = self.scroll
     return view
   end
 
@@ -83,34 +86,43 @@ function Screen.class(deps)
       self.screen = "badges"
       self.cursor = { row = 1, col = 1 }
       self:sfx("Sfx_ReadText2")
+    elseif key == "records" or key == "stats" then
+      self.screen = key
+      self.scroll = 0
+      self:sfx("Sfx_ReadText2")
     end
   end
 
   local DIRS = { "left", "right", "up", "down" }
 
-  function C:update(_dt)
-    self.frames = self.frames + 1
-    local input = self.game and self.game.input
-    if not input then return end
-    if self.screen == "badges" then
-      if input:wasPressed("b") then
-        self.screen = "hub"
-        return self:sfx("Sfx_ReadText2")
-      end
-      if input:wasPressed("start") then return self:close() end
-      for _, dir in ipairs(DIRS) do
-        if input:wasPressed(dir) then
-          local moved = CardView.move(self.cursor, CardView.counts(self:view()), dir)
-          if moved.row ~= self.cursor.row or moved.col ~= self.cursor.col then
-            self.cursor = moved
-            self:sfx("Sfx_ReadText2")
-          end
-          return
-        end
-      end
-      return
+  -- Records and Stats: up and down page or scroll.
+  function C:updateList(input)
+    local step = input:wasPressed("down") and 1 or (input:wasPressed("up") and -1 or 0)
+    if step == 0 then return end
+    local max = CardView.maxScroll(self:view(), self.screen)
+    local to = math.max(0, math.min(max, (self.scroll or 0) + step))
+    if to ~= self.scroll then
+      self.scroll = to
+      self:sfx("Sfx_ReadText2")
     end
-    if input:wasPressed("b") or input:wasPressed("start") then return self:close() end
+  end
+
+  -- Badges: the arrows move the cursor.
+  function C:updateBadges(input)
+    for _, dir in ipairs(DIRS) do
+      if input:wasPressed(dir) then
+        local moved = CardView.move(self.cursor, CardView.counts(self:view()), dir)
+        if moved.row ~= self.cursor.row or moved.col ~= self.cursor.col then
+          self.cursor = moved
+          self:sfx("Sfx_ReadText2")
+        end
+        return
+      end
+    end
+  end
+
+  -- The licence: left and right pick a button, A opens it.
+  function C:updateHub(input)
     if input:wasPressed("right") or input:wasPressed("left") then
       local key = CardView.step(self:view(), self.pick, input:wasPressed("right") and 1 or -1)
       if key and key ~= self.pick then
@@ -120,6 +132,21 @@ function Screen.class(deps)
     elseif input:wasPressed("a") then
       self:open(self.pick)
     end
+  end
+
+  function C:update(_dt)
+    self.frames = self.frames + 1
+    local input = self.game and self.game.input
+    if not input then return end
+    if input:wasPressed("start") then return self:close() end
+    if input:wasPressed("b") then
+      if self.screen == "hub" then return self:close() end
+      self.screen = "hub"
+      return self:sfx("Sfx_ReadText2")
+    end
+    if self.screen == "badges" then return self:updateBadges(input) end
+    if self.screen == "records" or self.screen == "stats" then return self:updateList(input) end
+    return self:updateHub(input)
   end
 
   -- The player's picture: the engine's sheet in the player's palette, on

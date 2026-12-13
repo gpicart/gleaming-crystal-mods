@@ -10,6 +10,9 @@
 -- PR 2: the Badges card (src/Badges.lua): Johto's badges in their own
 -- colours, Kanto's drawn for the mod, a cursor and the leader's footer.
 --
+-- PR 3: the Records and Stats cards over Gleaming Records' exports
+-- (marks, rows, tier, completion), and the fourth star.
+--
 -- Needs gleaming_ui (its kit draws the card).  gleaming_records is
 -- optional: its exports, when it has them, give the Records and Stats
 -- buttons (PR 3) and the fourth star (COMPLETION at 100%).
@@ -55,13 +58,11 @@ return function(mod)
       log("gleaming_ui's kit is missing: the trainer card stays Crystal's")
       return
     end
-    -- Gleaming Records' COMPLETION, asked each time the card opens, when
-    -- that mod exports it.
-    local function completion()
-      local records = mod.find and mod.find("gleaming_records")
-      local fn = records and records.exports and records.exports.completion
-      if type(fn) == "function" then return fn() end
-      return nil
+    -- Gleaming Records' exports (marks, rows, tier, completion), asked as
+    -- the card draws, when that mod is installed.
+    local function records()
+      local found = mod.find and mod.find("gleaming_records")
+      return found and found.exports or nil
     end
     deps = {
       TrainerCard = TrainerCard,
@@ -72,7 +73,7 @@ return function(mod)
       BattleState = require("src.ui.gen2.BattleState"),
       Badges = require(src .. "Badges"),
       kit = kit,
-      completion = completion,
+      records = records,
       onBroken = function(why)
         mod.log:error("the trainer card failed to draw, it is Crystal's for this session: %s", tostring(why))
       end,
