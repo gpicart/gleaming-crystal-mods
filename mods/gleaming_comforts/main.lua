@@ -41,6 +41,9 @@
 --     FLY and FLASH in every Pokemon's menu (src/FreeHms.lua);
 --   * UNLIMITED TMS: Game2:consumeItem keeps a TM in the bag after it taught
 --     its move (src/UnlimitedTms.lua);
+--   * CASUAL: the Gen 2 Prize.award pays trainers' money from a doubled
+--     base, and exports.price / exports.casual let the other mods halve
+--     what they charge (src/Casual.lua);
 --   * the locks: with another mod that runs (gen2run, Run Forrest, Running
 --     Shoes), frees the field moves (Modern Field Moves) or keeps the TMs
 --     (Infinite TMs) installed, our row shows OFF, cannot be changed and does
@@ -68,6 +71,7 @@ return function(mod)
   local MenuMarks = require(src .. "MenuMarks")
   local Relearn = require(src .. "Relearn")
   local RelearnScreen = require(src .. "RelearnScreen")
+  local Casual = require(src .. "Casual")
 
   local schema = mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
@@ -87,6 +91,7 @@ return function(mod)
     { key = "unlimitedTms", type = "toggle", label = "UNLIMITED TMS", default = false },
     { key = "retryBosses", type = "toggle", label = "RETRY BOSSES", default = false },
     { key = "giftsToPc", type = "toggle", label = "GIFTS TO PC", default = true },
+    { key = "casual", type = "toggle", label = "CASUAL", default = false },
   })
 
   -- The rows another installed mod has taken over: key -> that mod's id.
@@ -589,8 +594,23 @@ return function(mod)
     return original(self, itemId, ...)
   end)
 
+  -- ----------------------------------------------------------------- CASUAL
+
+  -- Every Gen 2 trainer battle pays through Prize.award (Battle's
+  -- awardPrizeMoney); no public hook reaches the prize.
+  local Prize = require("src.battle.gen2.Prize")
+  Patch.wrap(Prize, "award", "gleaming_comforts.casual", function(original, save, opts, ...)
+    return original(save, Casual.awardOpts(opts, on("casual")), ...)
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
+  exports.Casual = Casual
+  -- Whether CASUAL is on (the other mods ask where they charge money).
+  exports.casual = function() return on("casual") end
+  -- A price in money as the player pays it now: half with CASUAL on (rounded
+  -- down to 100, never below 100), else `n` itself.
+  exports.price = function(n) return Casual.price(n, on("casual")) end
   exports.RepelAgain = RepelAgain
   exports.QuickHeal = QuickHeal
   exports.Run = Run

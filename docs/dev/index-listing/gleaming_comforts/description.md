@@ -17,5 +17,6 @@ Small comforts for the original Pokemon Crystal, each with its own row in the mo
 - CATCH RATE (off): each ball's chance of a catch in a wild battle's PACK.
 - CAN EVOLVE (on): a mark in the party list for a Pokemon that can evolve now.
 - RELEARN (on): a RELEARN row in a Pokemon's menu lists the level-up moves it can learn again, free, as in Gleaming Crystal.
+- CASUAL (off): trainers pay double prize money; the Gleaming mods' own prices are halved.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
