@@ -88,10 +88,11 @@ experience, and can be saved between battles.
 5. **The isle.** A new outside map drawn with Crystal's own tiles: a small
    island, a pier, the tower in the north, the annex south of it. A picture
    goes to the owner before any of it is coded. The sailor stands in
-   Olivine's port and sails from the fourth badge on.
+   Olivine's port and sails from the fourth badge on. (The owner chose
+   Olivine over Vermilion after the League.)
 6. **The bosses** are people Crystal has. Floor 5: one of the sixteen gym
-   leaders. Floor 10: Will, Koga, Bruno, Karen, Lance, Red or Silver, and
-   Kris with gleaming_rivals installed. Each has a line when met and one when
+   leaders. Floor 10: Will, Koga, Bruno, Karen, Lance, Red or Silver (the
+   owner's yes), and Kris with gleaming_rivals installed. Each has a line when met and one when
    beaten, their own class (picture, song) and a hand-made team with a NORMAL
    and a HARD list, with ability slots for gleaming_abilities.
 7. **The trainers of the rooms** are Crystal's Battle Tower classes with
@@ -158,9 +159,6 @@ experience, and can be saved between battles.
    room or a boss, set a rank or a streak), README, CHANGELOG, the listing,
    1.0.0.
 
-## Questions for the owner
+## Question for the owner
 
-- The sailor in Olivine from the fourth badge, or in Vermilion after the
-  League as in Gleaming.
-- Silver as a floor-10 boss.
 - Whether the Brains should come later with drawn pictures, or never.
