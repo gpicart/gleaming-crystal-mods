@@ -12,7 +12,7 @@ The plan is [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md), section 
 
 | Giver | Item | Without it |
 | --- | --- | --- |
-| Bugsy | TM RADAR | (the TM/HM pocket's Need list comes in the next pull request) |
+| Bugsy | TM RADAR | no TM Radar (below) |
 | Whitney | STAT SCOPE | the summary shows the stats alone: no IVs (or DVs), no EVs (or stat experience), no EV total |
 | Morty | EVO CHIP | the Pokedex's evolution conditions read ??? |
 | Chuck | MOVE JOURNAL | the party menu has no RELEARN row |
@@ -23,11 +23,19 @@ The plan is [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md), section 
 
 - A save whose giver's scene is already past gets the item silently, when it loads and on every map entered.
 - **INFO** STORY (the default) or ALL, on the mod's own page under START > MODS. ALL opens everything from the start; the items are still handed out.
-- The items are key items: they cannot be tossed or sold, and they do nothing from the bag.
+- The items are key items: they cannot be tossed or sold. Only the TM RADAR does something from the bag.
+
+## The TM Radar
+
+- **USE** on the TM RADAR in the KEY pocket, or **NEED** in the TM/HM pocket's START menu (with Gleaming Menus), opens it: every TM you do not hold, in number order, with where to get it ("Route 36 - Gift", "Goldenrod City - ¥3,000"). Up and down move, **A** shows every place for that TM, **B** goes back.
+- The places are read off the game's own data when it opens: item balls, gifts, leaders, the Game Corner's prizes and the marts with their price. A mod that adds TMs to maps or shops (Gleaming Moveset) shows up by itself.
+- Kanto's places read "In Kanto" until you enter the Hall of Fame (or with INFO ALL), and come after the places you can already reach.
+- A TM no script gives reads "Nowhere known" (in Crystal, TM09 Psych Up). HMs are left out.
+- It needs Gleaming UI for its screen; without it, the TM RADAR does nothing from the bag, as in Crystal.
 
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_unlocks-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp. It needs no other mod: it only keeps back what Gleaming Party, Gleaming IVs, Gleaming EVs, Gleaming Dex, Gleaming DexNav and Gleaming Comforts show, when they are installed.
+From gen1recomp's mod manager, or download `gleaming_unlocks-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp. It needs no other mod (the TM Radar's screen needs Gleaming UI): it only keeps back what Gleaming Party, Gleaming IVs, Gleaming EVs, Gleaming Dex, Gleaming DexNav and Gleaming Comforts show, when they are installed.
 
 ## Compatibility
 
@@ -42,7 +50,7 @@ From gen1recomp's mod manager, or download `gleaming_unlocks-<version>.zip` from
       -- keep it back
     end
 
-`has(id[, save])` answers whether a screen shows what `id` opens (the item in the bag, or INFO ALL); an id it does not know is open. Also `owned(id[, save])`, `all()`, `ITEMS` and `BY_ID`.
+`has(id[, save])` answers whether a screen shows what `id` opens (the item in the bag, or INFO ALL); an id it does not know is open. Also `owned(id[, save])`, `all()`, `ITEMS`, `BY_ID` and `openRadar([game])`.
 
 ## License
 

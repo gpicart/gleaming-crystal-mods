@@ -13,6 +13,9 @@
 --          did before this menu)
 --   QUIT
 --
+-- Other mods may add a row to a pocket's menu (exports.addStartRow: Gleaming
+-- Unlocks' NEED in the TM/HM pocket).
+--
 -- Key items have NAME, VIEW, QUIT (no quantity); the TM/HM pocket is in
 -- number order already and has VIEW, QUIT, so with BAG CRYSTAL START does
 -- nothing there.  The sort rewrites the pocket's rows in the bag's order
@@ -28,14 +31,25 @@ local Sort = {}
 Sort.NAME, Sort.QTY, Sort.TYPE, Sort.VIEW, Sort.QUIT = "NAME", "QTY", "TYPE", "VIEW", "quit"
 Sort.MODE = { NAME = "name", QTY = "amount", TYPE = "type" }
 
--- The menu's rows for pocket `pocketId`; `gleaming`: BAG GLEAMING (VIEW).
--- nil when the menu would hold QUIT alone.
-function Sort.rowsFor(pocketId, gleaming)
+-- Rows other mods add (exports.addStartRow): { pocket, label, show(menu),
+-- choose(menu) }, after the sorts and before VIEW.
+Sort.extra = {}
+
+-- The menu's rows for pocket `pocketId`; `gleaming`: BAG GLEAMING (VIEW);
+-- `menu` the bag, for the other mods' rows.  nil when the menu would hold
+-- QUIT alone.
+function Sort.rowsFor(pocketId, gleaming, menu)
   local rows
   if pocketId == "TM_HM" then rows = {}
   elseif pocketId == "KEY_ITEM" then rows = { Sort.NAME }
   elseif pocketId == "ITEM" then rows = { Sort.NAME, Sort.QTY, Sort.TYPE }
   else rows = { Sort.NAME, Sort.QTY } end
+  for _, row in ipairs(Sort.extra) do
+    if row.pocket == pocketId then
+      local ok, shown = pcall(row.show, menu)
+      if ok and shown then rows[#rows + 1] = row.label end
+    end
+  end
   if gleaming then rows[#rows + 1] = Sort.VIEW end
   if #rows == 0 then return nil end
   rows[#rows + 1] = Sort.QUIT
@@ -144,7 +158,7 @@ function Sort.install(Patch, PackMenu, opts)
     local input = self.game and self.game.input
     if input and input:wasPressed("start") and not (self.staleRows or self.qtyState or self.switching
         or self.message or self.confirm or self.submenu or self.tutorial or self.repeatSfx) then
-      local rows = Sort.rowsFor(self:pocket().id, opts.gleaming())
+      local rows = Sort.rowsFor(self:pocket().id, opts.gleaming(), self)
       if rows then
         if self.playSfx then self:playSfx("Sfx_ReadText2") end
         self:storeCursor()
@@ -163,7 +177,13 @@ function Sort.install(Patch, PackMenu, opts)
     if not (menu and menu.gleamingSort) then return original(self, ...) end
     local label = menu.rows[menu.index]
     self:closeSubmenu()
-    if label == Sort.VIEW then
+    local extra
+    for _, row in ipairs(Sort.extra) do
+      if row.label == label and row.pocket == self:pocket().id then extra = row end
+    end
+    if extra then
+      pcall(extra.choose, self)
+    elseif label == Sort.VIEW then
       opts.toggle()
       if self.ensureVisible then self:ensureVisible() end
       self:storeCursor()
