@@ -378,4 +378,18 @@ T.eq(CardView.money(0), "¥0", "no money")
 T.eq(CardView.money(1234567), "¥1,234,567", "a million")
 T.eq(CardView.playTime(3, 5, false), "3 05", "the colon off")
 
+-- Gleaming Frontier's Battle Points: a fourth line, second, inside the licence.
+do
+  T.eq(Card.view({ player = {} }, {}).bp, nil, "no Gleaming Frontier: no points")
+  local v = Card.view({ player = { money = 5 } }, { bp = 1234 })
+  T.eq(v.bp, 1234, "the points in the view")
+  local lines = CardView.lines(v)
+  T.eq(#lines, 4, "four lines")
+  T.eq(lines[2][1] .. " " .. lines[2][2], "Battle Points 1,234", "Battle Points second")
+  T.eq(#CardView.lines(Card.view({ player = {} }, {})), 3, "three without them")
+  T.eq(CardView.bpText(0), "0", "0 BP")
+  T.eq(CardView.bpText(9999), "9,999", "9,999 BP")
+  T.check(CardView.LINE_Y4 + 3 * CardView.LINE_STEP4 + 7 <= CardView.LICENCE_END, "the fourth line fits")
+end
+
 T.finish("gleaming_card")
