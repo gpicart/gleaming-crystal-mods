@@ -181,7 +181,8 @@ return function(mod)
     g = g or game
     if not (kit and g and g.stack) then return nil end
     local screen = Area.new(g, { kit = kit, rows = exports.rows, area = exports.area, daytime = daytimeNow,
-      mapId = mapId, call = { on = callOn, front = Call.front, start = Call.start }, chain = chainNow })
+      mapId = mapId, call = { on = callOn, front = Call.front, start = Call.start }, chain = chainNow,
+      ivsOn = function() return mod.find ~= nil and mod.find("gleaming_ivs") ~= nil end })
     g.stack:push(screen)
     return screen
   end

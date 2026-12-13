@@ -67,6 +67,8 @@ return function(game)
     end
   end
   ok(card and card:state().chain == 20, "Pidgey's card: Chain x20")
+  local unit = loader.exports and loader.exports.gleaming_ivs and "IV" or nil
+  ok(card and card:state().chainUnit == unit, "the pills say %s", unit or "DV")
   shot("card")
   card:close()
   area:close()

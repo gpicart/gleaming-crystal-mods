@@ -112,6 +112,7 @@ function Card:state()
     more = #self.way.rows > 1,
     button = self:button(),
     chain = self:chainCount(row),
+    chainUnit = self.area.deps.ivsOn and self.area.deps.ivsOn() and "IV" or nil,
   }
 end
 
