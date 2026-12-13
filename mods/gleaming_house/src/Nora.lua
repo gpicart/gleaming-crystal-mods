@@ -164,6 +164,7 @@ function Nora.install(mod, deps)
         if w then w:setMoney(0, math.max(0, w:money(0) - n)) end
       end,
       cheap = mod.options:get("cheap") == true,
+      furniture = true,
       yesNo = function(text) return yesNo(vm, text) end,
       menu = function(text, labels) return menu(vm, text, labels, true) end,
       setOwned = function() deps.setOwned(true) end,

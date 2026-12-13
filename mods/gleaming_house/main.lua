@@ -13,7 +13,11 @@
 --     bedroom's PC and radio, the table's line and the shut stairs.
 --   * Nora and the house advisor at their desk in Goldenrod's Dept. Store
 --     1F (src/Nora.lua): buying the house and its upgrades (save key
---     `upgrades`, src/Upgrades.lua).
+--     `upgrades`, src/Upgrades.lua), and her furniture (src/Catalogue.lua).
+--   * the decorations (src/DecorRoom.lua): the room's own tiles with the
+--     furniture (src/Tiles.lua), the pieces and the way kept open
+--     (src/Decor.lua), the mode (src/DecorMode.lua) from the table and the
+--     PC's DECORATION row; save key `decor`.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Patch = require(src .. "Patch")
@@ -74,7 +78,9 @@ return function(mod)
     if not ok then warn("the house is not on the town: " .. tostring(res)) return false end
     if res == false then warn("Cherrygrove is not the map the house was planned on: left alone") end
     local town = data.gen2Maps and data.gen2Maps[Town.MAP]
-    local okRoom, err = pcall(Room.apply, data, { townWarp = Town.warpIndex(town), special = special })
+    local decor = exports.decor
+    local okRoom, err = pcall(Room.apply, data, { townWarp = Town.warpIndex(town), special = special,
+      tileset = decor and decor.tileset(), decor = decor and decor.layoutFor })
     if not okRoom then warn("the room is not furnished: " .. tostring(err)) end
     return res
   end
@@ -116,6 +122,40 @@ return function(mod)
   mod.events:on("mod.options_changed", function(payload)
     if payload and payload.mod == "gleaming_house" and payload.key == "house" then refresh() end
   end)
+
+  -- The decorations (pull request 4): the room's furniture, the mode from
+  -- the table's DECORATE and from the PC's DECORATION row in the house.
+  local DecorRoom = require(src .. "DecorRoom")
+  exports.Decor = require(src .. "Decor")
+  exports.Catalogue = require(src .. "Catalogue")
+  exports.decor = DecorRoom.install(mod, { Room = Room, game = function() return game end, place = place })
+  if mod.commands then
+    mod.commands:register(Room.DECORATE, function(ctx)
+      local vm = ctx and ctx.vm
+      if not vm then return nil end
+      local okS, Specials = pcall(require, "src.script.gen2.Specials")
+      if not (okS and Specials.shared and Specials.shared.block) then return nil end
+      Specials.shared.block(vm, function(done) exports.decor.open(function() done(true) end) end)
+      return nil
+    end)
+  end
+  local okScreens, Screens = pcall(require, "src.ui.Screens")
+  if okScreens and type(Screens) == "table" then
+    Patch.wrap(Screens, "push", "gleaming_house.decor", function(original, g, id, opts, ...)
+      if id == "Gen2DecorationMenu" and inside() and g == game then
+        local below = {}
+        for i = #g.stack.states, 1, -1 do
+          local s = g.stack.states[i]
+          if s == g.overworld then break end
+          below[#below + 1] = s
+        end
+        local onDone = opts and opts.onDone
+        exports.decor.open(function(changed) if onDone then onDone(changed) end end, below, true)
+        return g.stack:top()
+      end
+      return original(g, id, opts, ...)
+    end)
+  end
 
   -- Nora, the advisor and the upgrades (pull request 3).
   local Upgrades = require(src .. "Upgrades")
