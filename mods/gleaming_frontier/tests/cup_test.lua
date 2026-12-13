@@ -9,6 +9,8 @@ package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
 local T = require("tests.modkit")
 local Cup = require("mods.gleaming_frontier.src.cup.Cup")
 local Steward = require("mods.gleaming_frontier.src.cup.Steward")
+local Teams = require("mods.gleaming_frontier.src.cup.Teams")
+local R = require("mods.gleaming_frontier.src.Rules")
 
 local function store()
   local t = {}
@@ -103,25 +105,53 @@ for key, text in pairs(Cup.TEXT) do
 end
 
 -- ------------------------------------------------------------- the steward
-local function talk(day, party, picks, menu, st)
+-- `fights`: the outcomes of the three battles; `extra`: env fields.
+local fought, paid
+local function talk(day, party, picks, menu, st, fights, extra)
   local said = {}
   local p = 0
+  fought, paid = {}, 0
   local env = {
     say = function(t) said[#said + 1] = t end,
     menu = function(_, labels) said[#said + 1] = "[" .. table.concat(labels, ",") .. "]"; return menu end,
     pick = function() p = p + 1; return picks[p] end,
     party = party, pokemon = pokemon, name = name, store = st or store(), day = day,
+    fight = function(n, rule, mons, _, final)
+      fought[#fought + 1] = { n = n, rule = rule, mons = mons, final = final }
+      return (fights or {})[n] or "win"
+    end,
+    give = function(bp) paid = paid + bp end,
+    rentals = function() return { mon("PICHU"), mon("TAUROS"), mon("MAREEP"), mon("GEODUDE"),
+      mon("MAGNEMITE"), mon("RAICHU") } end,
   }
-  local what = Steward.scene(env)
-  return what, said
+  for k, v in pairs(extra or {}) do env[k] = v end
+  local what, wins = Steward.scene(env)
+  return what, said, wins
 end
 -- A LITTLE week.
 local little
 for i = 0, 4 do if Cup.rule(monday + 7 * i) == "LITTLE" then little = monday + 7 * i end end
 local party = { mon("PICHU"), mon("FLAAFFY"), mon("MAREEP"), mon("GEODUDE") }
-local what, said = talk(little, party, { 1, 3, 4 }, 1)
-T.eq(what, "checked", "a good three is checked")
+local cupStore = store()
+local what, said, wins = talk(little, party, { 1, 3, 4 }, 1, cupStore, nil,
+  { goldCap = function() return "GOLD CAP" end })
+T.eq(what, "won", "a good three enters and wins")
+T.eq(wins, 3, "three battles won")
+T.eq(#fought, 3, "three battles")
+T.eq(fought[1].mons[2].species, "MAREEP", "with the three picked")
+T.eq(paid, Cup.BP_CUP, "8 BP for the cup")
+T.eq(said[#said], Cup.TEXT.item:format("GOLD CAP"), "and a GOLD CAP")
+T.check(Cup.entered(Cup.record(cupStore), little), "the week's entry is spent")
+T.eq(Cup.record(cupStore).byRule.LITTLE, 1, "a LITTLE cup counted")
 T.eq(said[1], Cup.TEXT.greeting:format("LITTLE"), "the week's rule first")
+what, said, wins = talk(little, party, { 1, 3, 4 }, 1, store(), { "win", "lose" })
+T.eq(what, "lost", "lost the second battle")
+T.eq(#fought, 2, "no third battle")
+T.eq(paid, 2, "2 BP for the battle won")
+what = talk(little, party, { 1, 3, 4 }, 1, store())
+T.eq(paid, Cup.BP_CUP + Cup.BP_NO_CAP, "without Gleaming IVs, 16 BP more")
+what = talk(little, party, { 1, 3, 4 }, 1, store(), nil, { rivalIn = true, rivalBefore = "HI" })
+T.check(fought[3].final and not fought[2].final, "the rival in the final")
 local st = store()
 what, said = talk(little, party, { 1, 1, 2, 3 }, 1, st)
 T.eq(what, "refused", "Flaaffy refused")
@@ -135,10 +165,20 @@ T.eq(what, "later", "CANCEL")
 what, said = talk(little, party, {}, 2, s)
 T.eq(what, "results", "RESULTS")
 T.check(said[#said]:find("LITTLE 2"), "RESULTS lists the cups")
--- The RENTAL week waits for pull request 2.
+-- RENTAL: three of the six lent.
 local rental
 for i = 0, 4 do if Cup.rule(monday + 7 * i) == "RENTAL" then rental = monday + 7 * i end end
-T.eq((talk(rental, party, {}, 1)), "rental", "RENTAL's Pokemon come later")
+what, said = talk(rental, party, { 2, 5, 6 }, 1)
+T.eq(what, "won", "RENTAL with the lent ones")
+T.eq(fought[1].mons[1].species, "TAUROS", "the lent Tauros")
+T.eq(said[4], Cup.TEXT.rentalPick, "pick three of mine")
+-- NO ITEMS warns.
+local noItems
+for i = 0, 4 do if Cup.rule(monday + 7 * i) == "NO_ITEMS" then noItems = monday + 7 * i end end
+what, said = talk(noItems, { mon("PICHU", "LEFTOVERS"), mon("TAUROS"), mon("MAREEP") }, { 1, 2, 3 }, 1)
+local warned = false
+for _, line in ipairs(said) do if line == Cup.TEXT.stripped then warned = true end end
+T.check(warned, "NO ITEMS says the items stay home")
 -- A week already entered.
 Cup.enter(st, little)
 what, said = talk(little, party, {}, 1, st)
@@ -153,5 +193,74 @@ T.eq(def.objects[2].x, Steward.X, "at his cell")
 T.eq(def.objects[2].index, 2, "the next index")
 T.check(Steward.place(def, "SPRITE_GENTLEMAN", false), "before the Hall of Fame he is not there")
 T.eq(#def.objects, 1, "taken out")
+
+-- ------------------------------------------------------------- the teams
+local sets = {
+  { species = "RAICHU", tier = 0 }, { species = "AMPHAROS", tier = 1 }, { species = "MAGNETON", tier = 1 },
+  { species = "TAUROS", tier = 2 }, { species = "GOLEM", tier = 2 }, { species = "MEWTWO", tier = 3 },
+  { species = "SNORLAX", tier = 3 }, { species = "ELECTRODE", tier = 0 }, { species = "LANTURN", tier = 1 },
+}
+local poke = {}
+for k, v in pairs(pokemon) do poke[k] = v end
+poke.AMPHAROS = { types = { "ELECTRIC", "ELECTRIC" } }
+poke.MAGNETON = { types = { "ELECTRIC", "STEEL" } }
+poke.GOLEM = { types = { "ROCK", "GROUND" } }
+poke.GRAVELER = { types = { "ROCK", "GROUND" }, evolutions = { { into = "GOLEM" } } }
+poke.MEWTWO = { types = { "PSYCHIC_TYPE" } }
+poke.SNORLAX = { types = { "NORMAL" } }
+poke.ELECTRODE = { types = { "ELECTRIC" } }
+poke.LANTURN = { types = { "WATER", "ELECTRIC" } }
+local function species(picks)
+  local out = {}
+  for i, p in ipairs(picks) do out[i] = p.set and p.set.species or p.species end
+  table.sort(out)
+  return table.concat(out, ",")
+end
+local rand = R.rng(5, 1)
+local picks = Teams.foe("LITTLE", 1, sets, poke, rand)
+T.eq(#picks, 3, "three LITTLE foes")
+for _, p in ipairs(picks) do T.check(Cup.little(poke, p.species), p.species .. " is LITTLE") end
+picks = Teams.foe("INVERSE", 3, sets, poke, R.rng(5, 3))
+T.eq(#picks, 3, "three foes")
+for _, p in ipairs(picks) do T.check(p.set.species ~= "MEWTWO", "Mewtwo never") end
+local t
+picks, t = Teams.foe("MONOTYPE", 2, sets, poke, R.rng(9), { "NORMAL" })
+T.check(t ~= nil and t ~= "NORMAL", "a foe type, not the player's: " .. tostring(t))
+for _, p in ipairs(picks) do
+  local has = false
+  for _, ty in ipairs(Cup.typesOf(poke, p.set.species)) do if ty == t then has = true end end
+  T.check(has, p.set.species .. " has the foe's type")
+end
+T.eq(#Teams.rentals(sets, R.rng(1)), 6, "six rentals")
+do
+  local held = {}
+  for i, one in ipairs(sets) do one.item = i <= 4 and "LEFTOVERS" or ("ITEM" .. i) end
+  local six = Teams.rentals(sets, R.rng(1))
+  local twice = false
+  for _, p in ipairs(six) do
+    if held[p.set.item] then twice = true end
+    held[p.set.item] = true
+  end
+  T.check(not twice, "no item twice among the rentals")
+  for _, one in ipairs(sets) do one.item = nil end
+end
+T.eq(species(Teams.rival("INVERSE", { "TAUROS", "AMPHAROS", "GOLEM", "SNORLAX" }, sets, poke, R.rng(2))),
+  "AMPHAROS,GOLEM,TAUROS", "the rival brings their own")
+picks = Teams.rival("LITTLE", { "RAICHU", "AMPHAROS", "GOLEM" }, sets, poke, R.rng(2))
+T.eq(species(picks), "GEODUDE,MAREEP,PICHU", "under LITTLE, their first stages")
+picks, t = Teams.rival("MONOTYPE", { "AMPHAROS", "MAGNETON", "GOLEM" }, sets, poke, R.rng(2), { "ROCK" })
+T.eq(t, "ELECTRIC", "MONOTYPE: the type most of theirs share")
+T.eq(#picks, 3, "three")
+T.eq(Teams.base(poke, "RAICHU"), "PICHU", "Raichu's line starts at Pichu")
+
+-- INVERSE's chart.
+local Install = require("mods.gleaming_frontier.src.cup.Install")
+local inv = Install.inverse({
+  { attacker = "FIRE", defender = "GRASS", multiplier = 20 },
+  { attacker = "FIRE", defender = "WATER", multiplier = 5 },
+  { attacker = "NORMAL", defender = "GHOST", multiplier = 0 } })
+T.eq(inv[1].multiplier, 5, "super effective turns not very")
+T.eq(inv[2].multiplier, 20, "not very turns super")
+T.eq(inv[3].multiplier, 20, "no effect turns super")
 
 T.finish("gleaming_frontier cup")

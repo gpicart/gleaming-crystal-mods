@@ -10,6 +10,7 @@ Records.ROWS = {
   { "gleaming_frontier.towerBest", "Tower floor", function(d) return d.run().best end },
   { "gleaming_frontier.hallBest", "Hall best", function(d) return d.hall().record end },
   { "gleaming_frontier.arcadeBest", "Arcade best", function(d) return d.arcade().record end },
+  { "gleaming_frontier.cups", "Cups won", function(d) return d.cup.record().wins end },
 }
 
 -- `r` = Gleaming Records' exports; `d` = main.lua's readers (run(),

@@ -3,11 +3,13 @@
 -- when gleaming_agenda is installed: main.lua finds it at `game.ready` and
 -- hands its exports here.
 --
---   rows (today)   a saved tower run, a saved Hall or Arcade challenge
+--   rows (today)   a saved tower run, a saved Hall or Arcade challenge,
+--                  the weekly cup's rule until entered
 --   rows (you)     the BP, the tower's best floor, the Hall's and the
 --                  Arcade's best streaks (once there is one), titled
 --                  short so the count fits beside them
---   guide          Battle Points, Trial Isle, the Battle Hall, the Arcade
+--   guide          Battle Points, Trial Isle, the Battle Hall, the Arcade,
+--                  the weekly cup
 --   call           once the sailor sails (the fourth badge)
 local Agenda = {}
 
@@ -35,6 +37,11 @@ Agenda.GUIDE = {
     "In the annex,\nthree POKéMON at\vlevel 50.",
     "A roulette before\neach battle\vchanges the field.",
   } },
+  { "Weekly Cup", {
+    "After the HALL OF\nFAME, a cup a week\vat INDIGO PLATEAU.",
+    "Each week has a\nrule: LITTLE,\vMONOTYPE, INVERSE,\vNO ITEMS, RENTAL.",
+    "Three battles at\nlevel 50. A win\vpays BP.",
+  } },
 }
 
 Agenda.CALL = {
@@ -61,6 +68,11 @@ function Agenda.today(_, d)
     rows[#rows + 1] = { icon = "lucky", title = "Battle Arcade", map = Agenda.ISLE,
       progress = { a.active.battle or 0, d.Arcade.BATTLES } }
   end
+  local cup = d.cup
+  if cup and cup.open() and not cup.Cup.entered(cup.record(), cup.day()) then
+    rows[#rows + 1] = { icon = "star", title = "Weekly Cup", map = cup.Steward.MAP,
+      detail = cup.Cup.NAMES[cup.rule()] .. " rule" }
+  end
   return rows
 end
 
@@ -78,6 +90,10 @@ function Agenda.you(_, d)
   local a = d.arcade()
   if a and (a.record or 0) > 0 then
     rows[#rows + 1] = { icon = "lucky", title = "Arcade streak", count = a.record }
+  end
+  local cupWins = d.cup and d.cup.record().wins or 0
+  if cupWins > 0 then
+    rows[#rows + 1] = { icon = "star", title = "Cups won", count = cupWins }
   end
   return rows
 end

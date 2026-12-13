@@ -3,17 +3,21 @@
 -- on, right of the mart's counter.  Talk to him: the week's rule, then
 -- ENTER, RESULTS or CANCEL.
 --
--- ENTER picks three Pokemon from the party, one at a time on the party
--- screen, and checks them against the week's rule (src/cup/Cup.lua).  Until
--- the cup's battles (pull request 2) a good three is told so and the week's
--- entry is not spent; RENTAL's Pokemon come with the battles too.
+-- ENTER picks three Pokemon from the party (RENTAL: from six he lends), one
+-- at a time on the party screen, and checks them against the week's rule
+-- (src/cup/Cup.lua).  A good three spends the week's entry and battles three
+-- trainers in a row; the prize is paid at the end.
 --
 --   Steward.scene(env)   the talk, on the game's side through `env`:
---     say(text), menu(text, labels) -> index or 0, pick() -> party slot or
---     nil, party, pokemon (the species table), name(mon), egg(mon), store
---     (the mod's save), day, rivalName (nil without Gleaming Rivals).
+--     say(text), menu(text, labels) -> index or 0, pick(list) -> slot of
+--     `list` (the party, or the rentals) or nil, party, pokemon (the
+--     species table), name(mon), egg(mon), store (the mod's save), day,
+--     rule (the week's), rivalName (nil without Gleaming Rivals),
+--     rentals() -> six Pokemon, fight(n, rule, mons, shared, final) ->
+--     "win" or "lose", rivalIn (true: the rival waits in the final),
+--     rivalBefore (their line), give(bp), goldCap() -> its name or nil.
 --     Answers what happened: "done", "results", "later", "refused",
---     "checked", "rental".
+--     "won" or "lost" (and the battles won).
 --   Steward.object(sprite, script)  the map object, for the Center's list.
 local Cup = require((...):gsub("Steward$", "Cup"))
 
@@ -77,13 +81,13 @@ local function results(env)
 end
 
 -- Three from the party, one at a time; nil if B is pressed.
-local function pickThree(env)
+local function pickThree(env, list)
   local slots, taken = {}, {}
-  local asks = { Cup.TEXT.enter, Cup.TEXT.second, Cup.TEXT.third }
+  local asks = { list and Cup.TEXT.rentalPick or Cup.TEXT.enter, Cup.TEXT.second, Cup.TEXT.third }
   local tries = 0
   while #slots < Cup.SIZE do
     env.say(asks[#slots + 1])
-    local slot = env.pick()
+    local slot = env.pick(list)
     if not slot then return nil end
     if taken[slot] then
       env.say(Cup.TEXT.same)
@@ -104,7 +108,7 @@ function Steward.scene(env)
     if env.menu(Cup.TEXT.menu, Cup.MENU_DONE) == 1 then return results(env) end
     return "done"
   end
-  local rule = Cup.rule(env.day)
+  local rule = env.rule or Cup.rule(env.day)
   env.say(Cup.TEXT.greeting:format(Cup.NAMES[rule]))
   env.say(Cup.TEXT[rule])
   local choice = env.menu(Cup.TEXT.menu, Cup.MENU)
@@ -113,25 +117,63 @@ function Steward.scene(env)
     env.say(Cup.TEXT.later)
     return "later"
   end
-  if rule == "RENTAL" then
-    env.say(Cup.TEXT.rentalSoon)
-    return "rental"
-  end
-  local slots = pickThree(env)
+  local list = rule == "RENTAL" and env.rentals() or nil
+  local slots = pickThree(env, list)
   if not slots then
     env.say(Cup.TEXT.later)
     return "later"
   end
+  local from = list or env.party
   local mons = {}
-  for i, s in ipairs(slots) do mons[i] = env.party[s] end
-  local ok, reason = Cup.check(rule, mons, env.pokemon, env.name, env.egg)
+  for i, s in ipairs(slots) do mons[i] = from[s] end
+  local ok, reason, shared = Cup.check(rule, mons, env.pokemon, env.name, env.egg)
   if not ok then
     env.say(reason)
     return "refused"
   end
-  env.say(Cup.TEXT.ok)
-  env.say(Cup.TEXT.soon)
-  return "checked", slots
+  return Steward.cup(env, rule, mons, shared)
+end
+
+-- The entry spent, the three battles and the prize.
+function Steward.cup(env, rule, mons, shared)
+  Cup.enter(env.store, env.day)
+  if rule == "NO_ITEMS" then
+    for _, mon in ipairs(mons) do
+      local item = mon.item
+      if item ~= nil and item ~= 0 and item ~= "NO_ITEM" then
+        env.say(Cup.TEXT.stripped)
+        break
+      end
+    end
+  end
+  env.say(Cup.TEXT.ready)
+  local wins, rival = 0, false
+  for n = 1, Cup.FIGHTS do
+    local final = n == Cup.FIGHTS and env.rivalIn == true
+    env.say(Cup.TEXT.next:format(n))
+    if final and env.rivalBefore then env.say(env.rivalBefore) end
+    local outcome = env.fight(n, rule, mons, shared, final)
+    if final then rival = true end
+    if outcome ~= "win" then break end
+    wins = wins + 1
+  end
+  local bp = Cup.points(wins)
+  local won = wins >= Cup.FIGHTS
+  local cap
+  if won then
+    Cup.won(env.store, rule, rival)
+    env.say(Cup.TEXT.won:format(Cup.NAMES[rule]))
+    cap = env.goldCap and env.goldCap() or nil
+    if not cap then bp = bp + Cup.BP_NO_CAP end
+  else
+    env.say(Cup.TEXT.lost)
+  end
+  if bp > 0 then
+    env.give(bp)
+    env.say(Cup.TEXT.bp:format(bp))
+  end
+  if cap then env.say(Cup.TEXT.item:format(cap)) end
+  return won and "won" or "lost", wins
 end
 
 return Steward

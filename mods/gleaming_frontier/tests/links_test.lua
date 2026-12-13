@@ -18,13 +18,15 @@ local Bosses = require("mods.gleaming_frontier.src.Bosses")
 local Hall = require("mods.gleaming_frontier.src.annex.Hall")
 local Arcade = require("mods.gleaming_frontier.src.annex.Arcade")
 local R = Run.R
+local Cup = require("mods.gleaming_frontier.src.cup.Cup")
+local Steward = require("mods.gleaming_frontier.src.cup.Steward")
 
 -- ------------------------------------------------------------ the fakes
 
 local state
 local function reset()
   state = { bp = 120, run = {}, hall = Hall.state({}), arcade = Arcade.state({}), sail = false, kris = false,
-    warps = {} }
+    warps = {}, cupStore = {}, cupOpen = false, cupRule = nil, cupRival = nil }
   R.state(state.run)
 end
 reset()
@@ -45,6 +47,29 @@ local d = {
   canSail = function() return state.sail end,
   warp = function(map, x, y) state.warps[#state.warps + 1] = { map, x, y } end,
 }
+-- The weekly cup's exports (src/cup/Install.lua) on a fake store.
+local CUP_DAY = Cup.civilDays(2026, 12, 14)
+local cupStore = { get = function(_, k) return state.cupStore[k] end,
+  set = function(_, k, v) state.cupStore[k] = v end }
+d.cup = {
+  Cup = Cup, Steward = Steward,
+  day = function() return CUP_DAY end,
+  open = function() return state.cupOpen end,
+  record = function() return Cup.record(cupStore) end,
+  rule = function() return state.cupRule or Cup.rule(CUP_DAY) end,
+  debug = {
+    debugRule = function() return state.cupRule end,
+    setRule = function(r) state.cupRule = r end,
+    debugRival = function() return state.cupRival end,
+    setRival = function(v) state.cupRival = v end,
+    rivalIn = function() return state.cupRival == true end,
+    clearEntry = function()
+      local r = Cup.record(cupStore)
+      r.week = nil
+      Cup.save(cupStore, r)
+    end,
+  },
+}
 
 -- ------------------------------------------------------------ records
 
@@ -52,7 +77,7 @@ do
   local rows = {}
   local r = { register = function(row) rows[#rows + 1] = row return true end }
   T.eq(Records.register(nil, d), 0, "no records mod, no rows")
-  T.eq(Records.register(r, d), 3, "three rows")
+  T.eq(Records.register(r, d), 4, "four rows")
   for _, row in ipairs(rows) do
     T.check(row.key:find("^gleaming_frontier%.") ~= nil, row.key .. ": the mod's own key")
     T.check(#row.label <= 12, row.label .. ": fits the RECORDS page beside a number")
@@ -65,6 +90,8 @@ do
   T.eq(rows[1].value(), "7", "the tower's best floor")
   T.eq(rows[2].value(), "12", "the Hall's best streak")
   T.eq(rows[3].value(), "5", "the Arcade's best streak")
+  Cup.won(cupStore, "LITTLE")
+  T.eq(rows[4].value(), "1", "the cups won")
   reset()
 end
 
@@ -250,5 +277,32 @@ lastOpened().onSet(14, dctx)
 T.eq(state.arcade.streak, 14, "the Arcade's streak")
 T.eq(value("Arcade streak"), "14  best 14", "shown")
 T.check(touched >= 10, "every change backs the save up first")
+
+-- The weekly cup's rows.
+do
+  T.eq(value("Cup rule"), Cup.NAMES[Cup.rule(CUP_DAY)] .. " (week)", "the week's rule")
+  byLabel["Cup rule"].action(dctx)
+  pick("INVERSE")
+  T.eq(state.cupRule, "INVERSE", "a rule picked")
+  T.eq(value("Cup rule"), "INVERSE", "shown without (week)")
+  byLabel["Cup rival"].action(dctx)
+  pick("IN")
+  T.eq(state.cupRival, true, "the rival forced in")
+  Cup.enter(cupStore, CUP_DAY)
+  T.eq(value("Cup entry"), "spent", "the entry spent")
+  byLabel["Cup entry"].action(dctx)
+  T.eq(value("Cup entry"), "free", "and freed")
+  -- The AGENDA's row: after the Hall of Fame, until entered.
+  local cupRow = function()
+    for _, r in ipairs(Agenda.today({}, d)) do if r.title == "Weekly Cup" then return r end end
+  end
+  state.cupOpen = false
+  T.check(cupRow() == nil, "no cup row before the Hall of Fame")
+  state.cupOpen = true
+  T.eq(cupRow().detail, "INVERSE rule", "the week's rule on Today")
+  Cup.enter(cupStore, CUP_DAY)
+  T.check(cupRow() == nil, "gone once entered")
+  reset()
+end
 
 T.finish("gleaming_frontier records, agenda and debug")
