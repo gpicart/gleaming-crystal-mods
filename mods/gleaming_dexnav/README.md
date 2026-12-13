@@ -29,7 +29,7 @@ An option, ON by default. With it on, the card has a button at the bottom right:
 - **The grass, a cave's or a building's floor**: on foot, if the species comes out at this hour.
 - **The water**: while surfing.
 - **A rod**: surfing, or facing water, with the rod in the bag.
-- **Headbutt**: facing a Headbutt tree, with a party Pokemon that knows it. A tree Crystal makes rare calls only the rare species, any other tree the common ones.
+- **Headbutt**: facing a Headbutt tree, with a party Pokemon that knows it (or, with [Gleaming Comforts](../gleaming_comforts/README.md), its TREE MALLET in the bag). A tree Crystal makes rare calls only the rare species, any other tree the common ones.
 - **Rock Smash**: facing a breakable rock, with a party Pokemon that knows it.
 
 The tree is not shaken and the rock not smashed: the call goes straight to the battle. When a call cannot be made the button is grey and says why: "Face a tree!", "Face a rock!", "Face the water!", "Need Headbutt!", "Need Rock Smash!", "Not on this tree!", "Not this hour!", "Can't call here!" (the grass while surfing, the water on foot), "No one can fight!". With DEXNAV CALL OFF there is no button and the DexNav is a list only.

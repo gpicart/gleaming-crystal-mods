@@ -73,6 +73,10 @@ function CriticalCatch.chance(base, threshold)
   return (c + (1 - c) * base / 100) * 100
 end
 
+-- The debug menu's "Next ball critical": the next ball that rolls (CRITICAL
+-- CATCH on, not a sure catch) is a critical capture, whatever the Pokedex.
+CriticalCatch.forceNext = nil
+
 -- Battles whose last ball was a critical capture (weak: a battle that ends
 -- takes its mark with it).  battle -> { shake = n, starsAt = time, x, y }.
 local critical = setmetatable({}, { __mode = "k" })
@@ -193,7 +197,9 @@ function CriticalCatch.install(Patch, on, saveOf)
     local battle = opts and opts.battle
     if battle then critical[battle] = nil end
     local threshold = opts and thresholdFor(opts) or 0
-    if threshold > 0 and CriticalCatch.roll(opts.random, threshold) then
+    local forced = CriticalCatch.forceNext and opts and on() and not select(2, Catching.rate(opts))
+    if forced then CriticalCatch.forceNext = nil end
+    if forced or (threshold > 0 and CriticalCatch.roll(opts.random, threshold)) then
       if battle then critical[battle] = { shake = 0 } end
       return true, (Catching.rate(opts))
     end
