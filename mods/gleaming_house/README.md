@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A house of your own for the original Pokemon Crystal: bought in Goldenrod, standing in Cherrygrove City, laid out by you, with a yard behind it.
 
-The plan is [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull requests). In so far: the house on the town, Nora, who sells it and its upgrades, the room and the basement with its first services.
+The plan is [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull requests). In so far: the house on the town, Nora, who sells it and its upgrades, the room, the basement with its first services, and the visitors with their guest book.
 
 ## What it changes
 
@@ -32,6 +32,23 @@ The plan is [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull requ
   - **CATALOGUE**: a clerk behind the counter, talked to across it. He asks which row you want (RECOVERY, POKé BALLS, OTHER) and opens Crystal's mart on it, at the ROM's prices, with SELL as in any mart. His stock is what Crystal's town marts sell, each mart from the badges that reach it (Cherrygrove and Violet from the start, Azalea at one, Goldenrod at two, Ecruteak at three, Olivine at four, Blackthorn at seven, Kanto's and the Indigo Plateau's at eight). No TMs, no mail, no vitamins, nothing from the special shops.
   - **BOUTIQUE** (after the CATALOGUE): two more rows for the clerk, which Crystal sells nowhere. STONES: the Fire, Water, Thunder, Leaf, Sun and Moon Stones and the Everstone, ¥2,100 each. HELD ITEMS: from six badges the items that power up a type (Mystic Water, Miracle Seed, Magnet, NeverMeltIce, BlackBelt, Poison Barb, Soft Sand, Sharp Beak, TwistedSpoon, SilverPowder, Hard Stone, Spell Tag, Dragon Fang, Metal Coat, BlackGlasses, Pink Bow, Polkadot Bow) at ¥9,800, what Azalea asks for Charcoal; from eight badges Quick Claw, King's Rock, Scope Lens, BrightPowder, Focus Band and Smoke Ball at ¥10,000; after the Hall of Fame Leftovers at ¥20,000. Crystal's own prices for held items are what you get selling them (Leftovers ¥200), so these are the mod's. Never sold: Lucky Egg, Amulet Coin, the items for one species, Berserk Gene and the Berries.
   - **DUMMY**: a Sudowoodo standing still. Talk to it, pick any Pokemon you have seen, and fight it at the level of your highest Pokemon: all its DVs 15 (so never shiny), no item. It never acts ("The dummy stands still."), a hit that would knock it out leaves it standing, and after every hit a line gives the damage and its share of its HP ("123 damage, 45/100 of its HP"); its HP fill again each turn. RUN always works, a ball is refused and kept, and losing costs nothing. When the battle ends the game is put back as it was before it: your party's HP and PP, your bag and your money; only the clock goes on.
+- **Visitors.** Most days somebody waits in the room, standing above the table. One day in four nobody comes, nobody comes two days running, and whoever never came comes first. Who comes:
+
+  | Visitor | From | Visit |
+  |---|---|---|
+  | Mom, Prof. Elm, Prof. Oak | the house | a gift |
+  | Kurt | the Slowpoke Well cleared | a gift |
+  | Bill | Eevee received at his home | a gift |
+  | Kris or Chris | with Gleaming Rivals, their number held | a gift, then a battle asked |
+  | Silver | beaten at Mt. Moon | a battle asked |
+  | The sixteen gym leaders | with Gleaming Rematch, each from their badge | a battle asked |
+
+  The gifts are Crystal's items and grow with your badges (4 to 7, 8 to 15, 16 or the Hall of Fame): Mom three Berries of one kind (Gold Berries, MiracleBerries or MysteryBerries from 8 badges, five from 16), Elm a PP Up, two Ethers or two MysteryBerries (after: a Rare Candy one visit in five, else a PP Up, a Max Ether or an Elixer), Oak Poke Balls, Great Balls or Ultra Balls by how many Pokemon you have caught (ten Ultra Balls from 155), Kurt his balls of one colour and Apricorns of another, Bill an evolution stone (two from 16 badges), Kris Hyper Potions, Great Balls or Revives (then Full Restores, Ultra Balls, PP Ups; then Max Revives). A full bag sends the gift to your PC.
+
+  A battle at home can be lost: no white-out, no money lost, and your party is healed after it, won or lost. Every Pokemon of their team goes up by the same amount until the strongest is at your strongest Pokemon's level (never down; with Gleaming Scaling its own rule may raise them more), evolving on the way. The leaders bring their gym team, and after Red the second team of Gleaming Rematch (its HARD team on Gleaming Difficulty's HARD or ULTRA); Kris their last team; Silver his Mt. Moon team. A win pays money, 2 BP with Gleaming Frontier, and the first win against each sends home a decoration you do not have yet (a bed, a carpet, a plant, a poster, a console or a doll, for your bedroom's PC), or a Rare Candy once you have them all. Answer NO and they wait for the rest of the day. "The day" is Gleaming Clock's day when it is installed, otherwise your computer's date.
+
+  With Gleaming Agenda, the You page shows who waits ("Kurt at home", "Whitney wants a battle") and the GUIDE has a Visitors entry.
+- **The guest book.** The room's table opens it: a card for everyone who has visited, with their sprite, their name and their visits, and for those who fight, their wins (green) and losses (red). The bar counts the guests out of everyone who can come with your mods. Up and down scroll, left and right turn a page, A or B close it. Without Gleaming UI the table says how many guests signed it.
 - **CHEAP IMPROVEMENTS** (OPTIONS, off by default). Every upgrade costs ¥100. The house keeps its price.
 - **HOUSE** (OPTIONS, on by default). Off, Cherrygrove is as Crystal made it, pond included, and Nora and her desk are not in the store. A house you bought stays bought, with all in it, and comes back when you turn it on again.
 
@@ -45,11 +62,12 @@ From gen1recomp's mod manager, or download `gleaming_house-<version>.zip` from t
 - The house changes six blocks of `CHERRYGROVE_CITY` (blocks (17,0) to (18,2)) and adds a sign, a locked door's text and, once the house is owned, a warp. It only does so when those blocks are Crystal's own: a mod that already changed that corner of Cherrygrove is left alone and the house is not put. Two of the blocks (the fenced yard) and a copy of the house's front with its door shut are added to `TILESET_JOHTO` after Crystal's 128, made from Crystal's own tiles at run time.
 - The room is a map of the mod's own (`GLEAMING_HOUSE_1F`, registered through the engine's maps registry) in Cherrygrove's map group (26), number 110: Gleaming House numbers its maps 110 to 119 there. It uses `TILESET_PLAYERS_ROOM`; its rug and its shut stairs are two blocks added to that tileset after Crystal's 128, made from Crystal's carpet and stairs. The PC and the radio call the bedroom's own scripts. A save made in the room and loaded without the mod continues at home, as gen1recomp does for any map it no longer knows.
 - Nora's desk adds three blocks to `TILESET_MART` after Crystal's 128, made of the store's own tiles (its counter and its potted plant), and writes them over three blocks of plain floor of `GOLDENROD_DEPT_STORE_1F` (blocks (7,1) to (7,3)) only while she is there and only where the floor is Crystal's own. Nora and the advisor are two people added to that map.
-- A wrap of `World.setMap` (`src/world/gen2/World.lua`, permission `engine_internals`) puts the lot and the desk as the save says before each map is built.
+- A wrap of `World.setMap` (`src/world/gen2/World.lua`, permission `engine_internals`) puts the lot, the desk and the day's visitor as the save says before each map is built.
 - The basement is a map of the mod's own (`GLEAMING_HOUSE_B1F`), number 112 in group 26. It uses `TILESET_PLAYERS_HOUSE`; its counter is two blocks added to that tileset after Crystal's 128, made from the kitchen counter's tiles with the counter's cells talked across (`COLL_COUNTER`). With the basement the room's stairs are Crystal's own stairs block with a warp.
 - The RECORD PLAYER writes the house's two maps in the game's `audio.mapSongs`. Once it is bought the room's radio runs a script of the mod's that asks first and then calls the bedroom's own radio script for RADIO.
 - The clerk opens the engine's own mart (`Gen2MartMenu`) on a list of the mod's; a wrap of `MartMenu.new` puts the BOUTIQUE's prices on its rows, and only on a mart the mod opened.
 - The DUMMY's battle is the engine's `World:startBattle` with a wild Pokemon marked as the dummy. Wraps of `Battle.takeTurn`, `Battle.dealDamage`, `Battle.resolveFaints`, `Battle.runRoll` (`src/battle/gen2/Battle.lua`) and `BattleState.useItemBody` (`src/ui/gen2/BattleState.lua`) do nothing in any other battle.
+- The visitors' battles use the game's own trainers (the leaders' classes, `RIVAL2`, Gleaming Rivals' Kris) and a `trainer.party` hook that raises their levels, just outside Gleaming Scaling's. The first win's decoration sets Crystal's own decoration flag. A gift that does not fit in the bag goes to `save.pcItems`.
 - Nothing of the ROM is shipped: every block is taken from your own game.
 
 ## License

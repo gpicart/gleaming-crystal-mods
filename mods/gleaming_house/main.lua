@@ -14,6 +14,9 @@
 --   * Nora and the house advisor at their desk in Goldenrod's Dept. Store
 --     1F (src/Nora.lua): buying the house and its upgrades (save key
 --     `upgrades`, src/Upgrades.lua).
+--   * the visitors and the guest book (src/Guests.lua, src/Visitors.lua):
+--     one visitor a day in the room, gifts or a battle; the table opens the
+--     guest book (save keys `visitor`, `lastVisitor`, `guests`).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Patch = require(src .. "Patch")
@@ -153,6 +156,12 @@ return function(mod)
   exports.Dummy = require(src .. "Dummy")
   exports.Shop = require(src .. "Shop")
   exports.Songs = require(src .. "Songs")
+  -- The visitors and the guest book (pull request 10).
+  exports.Visitors = require(src .. "Visitors")
+  exports.guests = require(src .. "Guests").install(mod, {
+    Patch = Patch, Room = Room, on = on, owned = owned,
+    game = function() return game end,
+  })
   -- Whether an upgrade is bought, for the services' own pull requests.
   function exports.has(key) return Upgrades.has(mod.save, key) end
   -- Marks one bought (or not, `yes` false): the debug tab's (pull request 12).
