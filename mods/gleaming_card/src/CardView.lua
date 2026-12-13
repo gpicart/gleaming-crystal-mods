@@ -12,6 +12,11 @@
 --                 each in its colour with its number.  A button with
 --                 nothing to open is not drawn and the others keep their
 --                 place.
+--   Badges        a row per region shown (Johto always, Kanto once a Kanto
+--                 badge is won), a cursor on one badge and that badge's
+--                 leader in the footer: face, name, gym, badge and the
+--                 gym's type.  A badge not won is an empty ring, and its
+--                 footer says "???" and the town.
 --
 -- Ported from Gleaming Crystal's own (gpicart/gleaming-crystal,
 -- cart/runtime/ui/CardView.lua).  Every label is in CardView.LABELS, for a
@@ -30,7 +35,7 @@ CardView.COL = {
 local COL = CardView.COL
 
 CardView.LABELS = {
-  title = "TRAINER CARD",
+  title = "TRAINER CARD", badges = "BADGES", unknown = "???",
   badgesButton = "Badges", recordsButton = "Records", statsButton = "Stats",
   idNo = "ID No. %05d", money = "Money", dex = "Pokédex", playTime = "Play time",
   open = "Open", close = "Close", back = "Back",
@@ -64,6 +69,12 @@ CardView.LINE_Y, CardView.LINE_STEP, CardView.VALUE_RIGHT = 50, 10, 151
 CardView.LICENCE_END = 88
 CardView.HINT_Y = 136
 CardView.BUTTON_Y = 96
+CardView.CARD_END = 133
+
+-- The badges: rows 26 apart from y 24, badges 19 apart from x 6 and 8 under
+-- the row's label; the footer from y 103.
+CardView.BADGE_Y, CardView.BADGE_PITCH, CardView.BADGE_X, CardView.BADGE_STEP = 24, 26, 6, 19
+CardView.FOOTER_Y = 103
 
 -- "48350" -> "¥48,350".
 function CardView.money(n)
@@ -277,11 +288,117 @@ function CardView.licence(kit, out, view)
   CardView.hints(kit, out, { { "A", TEXT.open }, { "B", TEXT.close } })
 end
 
+-- ------------------------------------------------------------ Badges
+
+-- The cursor moved by `dir` ("left", "right", "up", "down") over rows of
+-- `counts[r]` badges: left and right wrap in the row, up and down wrap over
+-- the rows and keep the column, clamped to the row's last badge.  Returns a
+-- new { row, col }.
+function CardView.move(cursor, counts, dir)
+  local row, col = cursor and cursor.row or 1, cursor and cursor.col or 1
+  local rows = #counts
+  if rows == 0 then return { row = 1, col = 1 } end
+  row = math.max(1, math.min(rows, row))
+  col = math.max(1, math.min(counts[row], col))
+  if dir == "left" then
+    col = col > 1 and col - 1 or counts[row]
+  elseif dir == "right" then
+    col = col < counts[row] and col + 1 or 1
+  elseif dir == "up" or dir == "down" then
+    row = dir == "up" and (row > 1 and row - 1 or rows) or (row < rows and row + 1 or 1)
+    col = math.min(col, counts[row])
+  end
+  return { row = row, col = col }
+end
+
+-- The counts of the view's badge rows, for CardView.move.
+function CardView.counts(view)
+  local counts = {}
+  for r, row in ipairs((view.badges or {}).rows or {}) do counts[r] = #row.slots end
+  return counts
+end
+
+-- The badge under the cursor, or nil.
+function CardView.picked(view)
+  local rows = (view.badges or {}).rows or {}
+  local c = view.cursor or { row = 1, col = 1 }
+  local row = rows[c.row]
+  return row and row.slots[c.col] or nil
+end
+
+-- A badge at (x, y), 16x16: Kanto's drawn rows here, Johto's by the screen
+-- (Crystal's sheet).
+function CardView.badge(out, slot, x, y)
+  if slot.rows then
+    out[#out + 1] = { glyph = slot.rows, x = x, y = y, colour = COL.ink, inks = slot.inks }
+  else
+    out[#out + 1] = { call = "badge", x = x, y = y, slot = slot }
+  end
+end
+
+-- The footer: the leader of the badge under the cursor.
+function CardView.footer(kit, out, slot)
+  local Draw = kit.Draw
+  local y = CardView.FOOTER_Y
+  out[#out + 1] = { rect = COL.rule, x = 4, y = y, w = 152, h = 1 }
+  out[#out + 1] = { rect = COL.rule, x = 4, y = y + 1, w = 28, h = 28, r = 3 }
+  out[#out + 1] = { rect = COL.panel, x = 5, y = y + 2, w = 26, h = 26, r = 3 }
+  if not slot then return end
+  if slot.won then
+    out[#out + 1] = { call = "face", x = 6, y = y + 3, slot = slot }
+    out[#out + 1] = { call = "text", text = slot.leader or "", x = 36, y = y + 1, paper = COL.paper, ink = COL.ink }
+    out[#out + 1] = { small = Draw.fit(slot.gym or "", 118), x = 36, y = y + 12, colour = COL.grey }
+    local badge = slot.badge or ""
+    if slot.type then
+      local label = Draw.typeName(slot.type)
+      local w = Draw.pillWidth(label)
+      Draw.pill(out, label, 156 - w, y + 19, kit.Palette.type(slot.type))
+      badge = Draw.fit(badge, 156 - w - 4 - 36)
+    end
+    out[#out + 1] = { small = badge, x = 36, y = y + 21, colour = COL.ink }
+  else
+    out[#out + 1] = { call = "text", text = TEXT.unknown, x = 36, y = y + 1, paper = COL.paper, ink = COL.grey }
+    out[#out + 1] = { small = Draw.fit(slot.town or "", 118), x = 36, y = y + 12, colour = COL.grey }
+  end
+end
+
+function CardView.badgesCard(kit, out, view)
+  CardView.card(kit, out, CardView.CARD_END, COL.amber, TEXT.badges, CardView.GLYPHS.badges,
+    CardView.badgesNumber(view))
+  local cursor = view.cursor or { row = 1, col = 1 }
+  for r, row in ipairs((view.badges or {}).rows or {}) do
+    local y = CardView.BADGE_Y + (r - 1) * CardView.BADGE_PITCH
+    out[#out + 1] = { small = row.label, x = 6, y = y, colour = COL.grey }
+    local all = #row.slots
+    right(kit, out, ("%d/%d"):format(row.won or 0, all), 156, y, (row.won or 0) >= all and COL.gold or COL.grey)
+    for i, slot in ipairs(row.slots) do
+      local x = CardView.BADGE_X + (i - 1) * CardView.BADGE_STEP
+      local by = y + 8
+      if r == cursor.row and i == cursor.col then
+        out[#out + 1] = { rect = COL.pickedEdge, x = x - 2, y = by - 1, w = 20, h = 18, r = 3 }
+        out[#out + 1] = { rect = COL.picked, x = x - 1, y = by, w = 18, h = 16, r = 3 }
+      end
+      if slot.won then
+        CardView.badge(out, slot, x, by)
+      else
+        out[#out + 1] = { rect = COL.rule, x = x + 3, y = by + 3, w = 10, h = 10, r = 5 }
+        out[#out + 1] = { rect = COL.panel, x = x + 4, y = by + 4, w = 8, h = 8, r = 4 }
+      end
+    end
+  end
+  CardView.footer(kit, out, CardView.picked(view))
+  CardView.hints(kit, out, { { "B", TEXT.back } })
+end
+
 -- ------------------------------------------------------------ the screen
 
 function CardView.layout(kit, view)
   local out = {}
-  CardView.licence(kit, out, view)
+  if view.screen == "badges" then
+    CardView.badgesCard(kit, out, view)
+  else
+    CardView.licence(kit, out, view)
+  end
   return out
 end
 
