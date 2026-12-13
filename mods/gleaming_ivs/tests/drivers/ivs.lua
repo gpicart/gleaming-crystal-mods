@@ -55,10 +55,13 @@ return function(game)
     return mon
   end
   local old = crystal("TYPHLOSION", 40, { attack = 12, defense = 7, speed = 15, special = 9 })
-  local oldShiny = crystal("TOGEPI", 20, { attack = 2, defense = 10, speed = 10, special = 10 })
+  -- Pikachu (half female): Attack 2 is both a shiny and a female in Crystal.
+  -- (A shiny Togepi, one in eight female, is always male in Crystal.)
+  local oldShiny = crystal("PIKACHU", 20, { attack = 2, defense = 10, speed = 10, special = 10 })
   local oldStats, oldTable = line(old.stats), {}
   for k, v in pairs(old.stats) do oldTable[k] = v end
-  ok(oldShiny.shiny and oldShiny.gender == "female", "(Crystal's own shiny female Togepi)")
+  ok(oldShiny.shiny and oldShiny.gender == "female", "(Crystal's own shiny female Pikachu: %s %s)",
+    tostring(oldShiny.shiny), tostring(oldShiny.gender))
   save.party = { old, oldShiny }
   save.boxes = save.boxes or {}
   ok(game:writeSave() ~= false, "the game saved")
@@ -68,7 +71,7 @@ return function(game)
     if old.stats[k] < oldTable[k] then better = false end
   end
   ok(better, "Typhlosion %s -> %s, nothing lower", oldStats, line(old.stats))
-  ok(x.isShiny(oldShiny) and x.gender(oldShiny) == "female", "Togepi still a shiny female (%s)", card(oldShiny))
+  ok(x.isShiny(oldShiny) and x.gender(oldShiny) == "female", "Pikachu still a shiny female (%s)", card(oldShiny))
 
   -- A wild battle.
   local foe = Mon.new(data, "TOGEPI", 5, { wild = true })
