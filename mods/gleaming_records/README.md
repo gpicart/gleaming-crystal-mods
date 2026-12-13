@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's records for the original Pokemon Crystal: counters of what you have done, and later the trainer card's RECORDS pages, achievements with prizes and a COMPLETION page.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_records, 5 pull requests). In progress: the counters and the trainer card's RECORDS page are in; the achievements and COMPLETION come next.
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_records, 5 pull requests). In progress: the counters, the trainer card's RECORDS pages and the achievements are in; COMPLETION comes next.
 
 ## What it changes
 
@@ -17,6 +17,14 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
   - **Steps**: steps walked, on foot, on the bike or on the water.
   - **Time**: the play time, read from your save, so it counts from the start of the game.
 - **The RECORDS page.** The trainer card has one page more, after the badge pages, in Crystal's own look: the top half of the card stays, and the lower box lists the counters, one a row, with the number on the right (the play time is on the first page already). RIGHT from the last badge page reaches it, RIGHT again goes back to the first page; A and B close the card. When other mods add rows and they do not fit, UP and DOWN scroll and an arrow shows there is more.
+- **RECORDS 2**, the page after it, lists the marks, each with ■ once you have it and - until then: CHAMPION (the Hall of Fame), 16 BADGES, RED, POKéDEX (every species but Mew and Celebi, which Crystal only gives at an event), UNOWN (all 26), SHINY (a shiny caught), TOWER (the Battle Tower won), BEASTS (Raikou, Entei and Suicune caught), LUGIA and HO-OH (caught), RED GYARADOS, SUDOWOODO and SNORLAX (fought), LV. 100 (a Pokemon at level 100, in the party or a box) and EEVEELUTIONS (the five caught). UP and DOWN scroll the list. Red beaten and the shinies caught are counted from the day the mod is installed; the rest is read from your save.
+- **Achievements.** Five counters pay Crystal's items at fixed tiers, each tier once:
+  - Trainers 10, 50, 100, 250, 500: potions and status heals.
+  - Wild KOs 10, 50, 100, 250, 500: Poke, Great and Ultra Balls.
+  - Caught 10, 25, 50, 100, 200: Kurt's balls.
+  - Hatched 1, 5, 10, 25, 50: Rare Candies, PP Ups and vitamins.
+  - Steps 1,000, 5,000, 10,000, 50,000, 100,000: Repels.
+  The box shows on the map as soon as nothing else is happening (never in a battle or in the middle of a talk): "Achievement!" and the counter, then each item. When the item's pocket is full, it goes to your PC.
 - The catching tutorial and link battles count for nothing.
 - A counter stops at 9,999,999.
 - The counts are kept in your save file, in the mod's own part of it: each save has its own, and a save from before the mod starts at zero. Removing the mod leaves your save as Crystal reads it.
@@ -33,9 +41,16 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
       })
     end
 
+      records.exports.addMark({                -- a mark of your own on RECORDS 2
+        key = "hardHof", label = "Hard HoF", after = "champion",
+        met = function(save) return myHallOfFameOnHard(save) end,
+      })
+      local marks = records.exports.marks()    -- { key, label, met } in order
+      local next = records.exports.tier("caught")  -- { at, items } of the next prize, or nil
+
 A registered row's value is yours to keep and to say; the mod only shows it. `after` names one of the own keys (`trainerWins`, `wildKOs`, `caught`, `hatched`, `shiniesMet`, `steps`, `playTime`); without it the row goes last. Registering the same key again replaces the row.
 
-No hook reaches the trainer card, so the mod wraps three of its functions, `pages`, `update` and `drawPanel` (permission `engine_internals`). The counts are heard through public notices: the mod listens to `battle.started`, `battle.ended`, `pokemon.caught`, `egg.hatched` and `world.stepped`. gen1recomp announces a Crystal battle's start and end twice (the battle, then its screen); the mod reads the screen's notice only, once per battle.
+No hook reaches the trainer card, so the mod wraps three of its functions, `pages`, `update` and `drawPanel` (permission `engine_internals`). The achievements wait for an idle world by wrapping the world's `tickFrameClocks`. The counts are heard through public notices: the mod listens to `battle.started`, `battle.ended`, `pokemon.caught`, `egg.hatched` and `world.stepped`. gen1recomp announces a Crystal battle's start and end twice (the battle, then its screen); the mod reads the screen's notice only, once per battle.
 
 ## Installing
 

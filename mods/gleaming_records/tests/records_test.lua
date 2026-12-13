@@ -161,9 +161,9 @@ end
 do
   local TrainerCard = require("src.ui.gen2.TrainerCard")
   local card = setmetatable({ save = { player = { kantoBadges = {} } }, page = 1, frames = 0 }, TrainerCard)
-  T.eq(card:pages(), 3, "Crystal's two pages and RECORDS")
+  T.eq(card:pages(), 4, "Crystal's two pages, RECORDS and RECORDS 2")
   card.save.player.kantoBadges = { BOULDER = true }
-  T.eq(card:pages(), 4, "with Kanto's page: four")
+  T.eq(card:pages(), 5, "with Kanto's page: five")
   local pressed = {}
   card.game = { input = { wasPressed = function(_, b) return pressed[b] end } }
   card.page = 3
@@ -171,7 +171,73 @@ do
   card:update(0)
   T.eq(card.page, 4, "RIGHT from Kanto's page: RECORDS")
   card:update(0)
-  T.eq(card.page, 1, "RIGHT from RECORDS: back to the status page")
+  T.eq(card.page, 5, "RIGHT again: RECORDS 2")
+  card:update(0)
+  T.eq(card.page, 1, "RIGHT from RECORDS 2: back to the status page")
+end
+
+-- ---------------------------------------------------------- the marks
+
+local Marks = require("mods.gleaming_records.src.Marks")
+do
+  local data = { pokemon = {} }
+  for _, id in ipairs({ "PIDGEY", "RATTATA", "MEW", "CELEBI" }) do data.pokemon[id] = { baseStats = {} } end
+  local sv = { player = { badges = {}, kantoBadges = {} }, pokedex = { caught = { PIDGEY = true } } }
+  local m = Marks.compute(sv, { data = data })
+  T.check(not m.dex and not m.champion and not m.badges and not m.red, "a new game: no mark")
+  sv.pokedex.caught.RATTATA = true
+  T.check(Marks.compute(sv, { data = data }).dex, "Pokedex: every species but Mew and Celebi")
+  for i = 1, 8 do sv.player.badges[i] = true; sv.player.kantoBadges[i] = true end
+  m = Marks.compute(sv, { data = data, hofEntered = true, red = true, shinyCaught = 1,
+    event = function(name) return name == "EVENT_FOUGHT_SNORLAX" end })
+  T.check(m.badges and m.champion and m.red and m.shiny, "16 badges, the Hall of Fame, Red, a shiny")
+  T.check(m.snorlax and not m.sudowoodo, "an event flag: Snorlax fought, Sudowoodo not")
+  sv.unownDex = {}
+  for i = 1, 26 do sv.unownDex[i] = i end
+  sv.battleTower = { best = 7 }
+  for _, id in ipairs(Marks.BEASTS) do sv.pokedex.caught[id] = true end
+  sv.boxes = { {}, { { level = 100 } } }
+  m = Marks.compute(sv, { data = data })
+  T.check(m.unown and m.tower and m.beasts and m.level100, "Unown, Tower, the beasts, a level 100 in a box")
+  T.check(not m.eevee and not m.lugia, "Eeveelutions and Lugia not yet")
+  T.check(Marks.register({ key = "hardHof", label = "Hard HoF", met = function() return true end, after = "champion" }),
+    "another mod's mark, after Champion")
+  T.check(not Marks.register({ key = "red", label = "X", met = function() return true end }), "never an own key")
+  local rows = Marks.rows(sv, { data = data })
+  T.eq(rows[2].key, "hardHof", "placed after Champion")
+  T.check(rows[2].met and rows[2].done, "met, and done the same")
+  T.eq(#rows, #Marks.LIST + 1, "every own mark and the other one")
+  Marks.extra = {}
+end
+
+-- ---------------------------------------------------------- the achievements
+
+local Achievements = require("mods.gleaming_records.src.Achievements")
+do
+  local s = newStore()
+  local counts = { caught = 60, steps = 999 }
+  local due = Achievements.due(s, function(k) return counts[k] or 0 end)
+  T.eq(#due, 3, "Caught 60: three tiers due (10, 25, 50); Steps 999 none")
+  T.eq(due[1].at .. "," .. due[3].at, "10,50", "in order")
+  Achievements.markPaid(s, "caught", 1)
+  Achievements.markPaid(s, "caught", 3)
+  T.eq(Achievements.paid(s, "caught"), 1, "only the next tier is marked paid")
+  T.eq(#Achievements.due(s, function(k) return counts[k] or 0 end), 2, "two left")
+  local lines = Achievements.lines(due[3], function(id) return id:gsub("_", " ") end, "CHRIS", { false, true, false })
+  T.eq(lines[1], "Achievement!\nCaught: 50", "the title box")
+  T.eq(lines[2], "CHRIS received\nFAST BALL×2.", "an item box")
+  T.eq(lines[3], "HEAVY BALL×2 went\nto your PC.", "a full pocket: the PC")
+  T.eq(Achievements.number(100000), "100,000", "numbers with commas")
+  for key, tiers in pairs(Achievements.TIERS) do
+    for _, tier in ipairs(tiers) do
+      for _, l in ipairs(Achievements.lines({ key = key, index = 1, at = tier.at, items = tier.items },
+          function(id) return id:gsub("_", " ") end, "CHRISTY")) do
+        for line in l:gmatch("[^\n]+") do
+          T.check(#line:gsub("[\128-\191]", "") <= 18, "fits Crystal's box: " .. line)
+        end
+      end
+    end
+  end
 end
 
 T.finish("gleaming_records")
