@@ -4,9 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern individual values (IVs) for the original Pokemon Crystal: six IVs from 0 to 31 in place of Crystal's four DVs from 0 to 15, with HP and Special Defense getting their own.
 
-> **Status: in progress.** The IVs, the conversion of your Pokemon, new Pokemon with their shiny, gender and Unown letter decided apart from the IVs, Hidden Power, breeding, trading and the stats screen are in. What is left is the other mods' side and the closing.
-
-The plan is [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests).
+The plan was [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests).
 
 ## What changes, said plainly
 
@@ -58,6 +56,28 @@ The IVs are kept inside the Pokemon's DVs: Crystal's four DVs hold the top part 
 | `gender(mon)`, `setGender(mon, gender)` | The kept gender (`"male"`, `"female"`, `"unknown"`), within what the species allows; `setGender` answers what it wrote. |
 
 Each call converts a Pokemon still on Crystal's DVs first, and takes the game's data as a last argument when called before the game is ready. A shiny female with six 31s: `set(mon, perfect())`, `setShiny(mon, true)`, `setGender(mon, "female")`.
+
+## With the other Gleaming mods
+
+- **Gleaming Shiny**: SHINY ODDS makes a Pokemon shiny with this mod's mark, so it keeps its IVs, its gender and its Unown letter, and any Unown can be shiny.
+- **Gleaming DexNav**: the chain raises IVs to 31 (any of the six) in place of DVs to 15, its shiny tries keep the Pokemon's IVs, and Unown takes part too.
+- **Gleaming Daily**: the ALPHA has six IVs of 31, and can be shiny or female like any wild Pokemon.
+- **Gleaming EVs**: both count, each with its own part of the formula; SELECT on the stats screen goes stats, EVs, IVs.
+- **Gleaming Party**: the Stats page's DV column shows the IVs and Hidden Power's modern type.
+
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an IVs tab: **Party IVs** lists each Pokemon with its six IVs and opens its page: the six IVs (0 to 31), Hidden Power's type, Shiny, Gender, All 31 and All 0. In the party editor, "DVs" becomes "IVs" and opens the same page, "Shiny" turns this mod's mark on and off (the IVs stay) and a "Gender" row follows it.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_ivs-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+
+## Compatibility
+
+- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Works alone, and beside the other Gleaming mods.
+- A mod that gives a Pokemon new DVs of Crystal's: the next save converts it (each IV is the DV x 2 + 1). A mod that changes one of Crystal's four DVs in a Pokemon already on IVs changes the top part of that IV; use the exports above instead.
 
 ## License
 

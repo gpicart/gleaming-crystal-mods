@@ -16,6 +16,7 @@
 --   * the stats screen shows them, SELECT on the blue page (src/Summary.lua);
 --   * links and trades: what leaves, what comes back, NPC trades
 --     (src/Link.lua);
+--   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua);
 --   * the exports other mods use: MAX, ORDER, get, set, perfect, isIvs,
 --     isShiny, setShiny, gender, setGender, hiddenPower.
 return function(mod)
@@ -63,6 +64,13 @@ return function(mod)
       function() return mod.find ~= nil and mod.find("gleaming_evs") ~= nil end,
       function(id, data) return TypeChart.displayName(id, data) end,
       function(mon) return select(2, Battle.hiddenPower(nil, mon)) end)
+    -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+    -- development tool, is installed.  No manifest entry names it, so a
+    -- player's launcher never lists it.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, mod.exports)
+    end
   end)
   mod.events:on("save.loaded", function(payload)
     Saves.convertAll(Ivs, Mon, payload and payload.save, dataOf())
