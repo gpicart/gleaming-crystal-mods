@@ -19,6 +19,14 @@
 --   ivHp, ivSpD         the top four bits of the HP and Special Defense IVs.
 --   ivLow2              their low bits (HP 2, Special Defense 1).
 --   ivMark              1: "this table is IVs".
+--   ivShiny             the shiny mark: 1 shiny, 0 not.  Missing on a table
+--                       converted before the marks existed (it gets them
+--                       the next time the mod sees the Pokemon).
+--   ivGender            the kept gender: 1 male, 2 female, 3 unknown;
+--                       missing until it is decided.
+--   ivLetter, ivLetter2 Unown's kept letter: (letter - 1) % 16, and
+--                       (letter - 1) // 16 + 1; missing for any other
+--                       species.
 --
 -- A table WITHOUT ivMark is Crystal's DVs and is read with Crystal's rules:
 -- an enemy trainer's, a Battle Tower or a link opponent's Pokemon keeps what
@@ -36,6 +44,10 @@ Ivs.KEY = {
   hp = "ivHp",
   spd = "ivSpD",
   low2 = "ivLow2",
+  shiny = "ivShiny",
+  gender = "ivGender",
+  letter = "ivLetter",
+  letter2 = "ivLetter2",
 }
 Ivs.MARK = 1
 
@@ -161,6 +173,102 @@ function Ivs.stats(baseStats, ivs, level, terms)
   local out = {}
   for _, key in ipairs(Ivs.ORDER) do out[key] = value(key) + 5 end
   out.hp = value("hp") + level + 10
+  return out
+end
+
+-- ---------------------------------------------------------- the marks
+--
+-- The shiny, the gender and Unown's letter are kept on the table, apart
+-- from the IVs (docs/dev/ivs-plan.md, pull request 2).
+
+local GENDER_CODE = { male = 1, female = 2, unknown = 3 }
+local GENDER_NAME = { "male", "female", "unknown" }
+Ivs.SHINY_ODDS = 8192        -- Crystal's 1 in 8192
+Ivs.NUM_LETTERS = 26
+
+-- True for a table on IVs that carries its marks.
+function Ivs.hasMarks(dvs)
+  return Ivs.isIvs(dvs) and dvs[Ivs.KEY.shiny] ~= nil
+end
+
+-- true / false, or nil for a table without the mark.
+function Ivs.shinyMark(dvs)
+  if not Ivs.isIvs(dvs) or dvs[Ivs.KEY.shiny] == nil then return nil end
+  return dvs[Ivs.KEY.shiny] == 1
+end
+
+function Ivs.setShinyMark(dvs, yes)
+  dvs[Ivs.KEY.shiny] = yes and 1 or 0
+  return yes and true or false
+end
+
+-- "male", "female", "unknown", or nil while it is not decided.
+function Ivs.genderMark(dvs)
+  if not Ivs.isIvs(dvs) then return nil end
+  return GENDER_NAME[dvs[Ivs.KEY.gender]]
+end
+
+-- Writes a gender; anything that is not one of the three clears it.
+function Ivs.setGenderMark(dvs, gender)
+  dvs[Ivs.KEY.gender] = GENDER_CODE[gender]
+  return GENDER_CODE[gender] and gender or nil
+end
+
+-- Unown's letter, 1 (A) to 26 (Z), or nil.
+function Ivs.letterMark(dvs)
+  if not Ivs.isIvs(dvs) then return nil end
+  local hi, lo = dvs[Ivs.KEY.letter2], dvs[Ivs.KEY.letter]
+  if type(hi) ~= "number" or type(lo) ~= "number" or hi < 1 then return nil end
+  local letter = (hi - 1) * 16 + lo + 1
+  if letter < 1 or letter > Ivs.NUM_LETTERS then return nil end
+  return letter
+end
+
+-- Writes a letter 1-26; anything else clears it.
+function Ivs.setLetterMark(dvs, letter)
+  letter = tonumber(letter)
+  if not letter or letter % 1 ~= 0 or letter < 1 or letter > Ivs.NUM_LETTERS then
+    dvs[Ivs.KEY.letter], dvs[Ivs.KEY.letter2] = nil, nil
+    return nil
+  end
+  dvs[Ivs.KEY.letter] = (letter - 1) % 16
+  dvs[Ivs.KEY.letter2] = math.floor((letter - 1) / 16) + 1
+  return letter
+end
+
+-- The mod's marks of one table onto another (the IVs are not touched).
+function Ivs.copyMarks(from, into)
+  for _, key in ipairs({ Ivs.KEY.shiny, Ivs.KEY.gender, Ivs.KEY.letter, Ivs.KEY.letter2 }) do
+    into[key] = from[key]
+  end
+  return into
+end
+
+-- The gender a species' ratio (BaseData's genderRatio byte) allows for a
+-- wanted one: a genderless species is "unknown", an all-male or all-female
+-- one is that, and a mixed one takes "male" or "female" as asked.  Nil when
+-- the ratio leaves the choice open and `wanted` is not one of the two.
+function Ivs.genderFor(ratio, wanted)
+  if ratio == nil or ratio == 0xff then return "unknown" end
+  if ratio == 0 then return "male" end
+  if ratio == 0xfe then return "female" end
+  if wanted == "male" or wanted == "female" then return wanted end
+  return nil
+end
+
+-- A gender rolled from the ratio alone: female when a byte 0-255 is at most
+-- the ratio, the odds Crystal's own rule gives (a ratio of 31 is 1 in 8).
+-- `random(a, b)` answers a..b.
+function Ivs.rollGender(ratio, random)
+  local fixed = Ivs.genderFor(ratio, nil)
+  if fixed then return fixed end
+  return random(0, 255) <= ratio and "female" or "male"
+end
+
+-- Six IVs rolled 0-31 each.
+function Ivs.roll(random)
+  local out = {}
+  for _, key in ipairs(Ivs.ORDER) do out[key] = random(0, Ivs.MAX) end
   return out
 end
 

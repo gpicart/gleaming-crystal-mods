@@ -126,11 +126,15 @@ return function(game)
   end
   U.wait(30)
   U.still(game, out .. "/wanderer-battle.png")
+  local fr = game.mods.exports.gleaming_frontier
+  local bp0 = fr and fr.count() or 0
+  local prize0 = w.prize and (game.save.inventory[w.prize] or 0)
   -- Win at once: the foes faint.
-  for _, mon in ipairs(party) do mon.hp = 1 end
   for _ = 1, 4000 do
     local top = game.stack:top()
     if not (top and top.battle) then break end
+    for _, mon in ipairs(b.enemyParty or {}) do if (mon.hp or 0) > 1 then mon.hp = 1 end end
+    if b.enemy and (b.enemy.hp or 0) > 1 then b.enemy.hp = 1 end
     if top.phase == "menu" and top.submit then pcall(top.submit, top, { kind = "move", index = 1 }) end
     U.tap(game, "a")
     U.wait(2)
@@ -142,6 +146,10 @@ return function(game)
   end
   settle()
   ok(exports.wandererDone(), "fought: done for the day")
+  if w.prize then
+    ok((game.save.inventory[w.prize] or 0) == prize0 + 1, "a win's prize: %s", w.prize)
+  end
+  if fr then ok(fr.count() == bp0 + exports.Wanderer.BP, "Gleaming Frontier: 3 BP (%d -> %d)", bp0, fr.count()) end
   local still = false
   for _, n in ipairs(world.npcs or {}) do
     if n.def and n.def.gleamingDaily == "wanderer" then still = true end

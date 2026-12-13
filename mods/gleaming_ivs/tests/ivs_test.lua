@@ -253,7 +253,7 @@ end
 -- Whatever joins later is converted when the game is saved.
 local caught = crystalMon("TESTMON", 12)
 save.party[3] = caught
-T.check(not Ivs.isIvs(caught.dvs), "(a catch is still made with Crystal's DVs: pull request 2)")
+T.check(not Ivs.isIvs(caught.dvs), "(a Pokemon given Crystal's DVs, as a trade brings it)")
 run.loader.events:emit("save.writing", { save = save })
 T.check(Ivs.isIvs(caught.dvs), "saving converts it")
 
