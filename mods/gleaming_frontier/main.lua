@@ -12,7 +12,9 @@
 --   * Crystal's Battle Tower pays points (src/Tower.lua);
 --   * Trial Isle (src/Isle.lua): the island and the tower's lobby, maps of
 --     the mod's own registered through the engine's maps registry, and the
---     sailor in Olivine's port who sails there from the fourth badge.
+--     sailor in Olivine's port who sails there from the fourth badge;
+--   * the tower's run (src/Run.lua, src/Rules.lua): the hallway, the rooms,
+--     their battles and the points, and a second BP clerk in the lobby.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Patch = require(src .. "Patch")
@@ -94,6 +96,17 @@ return function(mod)
     return nil
   end
 
+  local function clerkScript(data)
+    data.gen2Scripts = data.gen2Scripts or {}
+    data.gen2Scripts[CLERK_SCRIPT] = {
+      { op = "faceplayer" },
+      { op = "opentext" },
+      { op = "modcommand", verb = CLERK_OPEN, args = {} },
+      { op = "closetext" },
+      { op = "end" },
+    }
+  end
+
   local function placeClerk(mapId)
     local data = game and game.data
     local maps = data and data.gen2Maps
@@ -105,14 +118,7 @@ return function(mod)
     end
     local sprite = clerkSprite(data)
     if not sprite then return end
-    data.gen2Scripts = data.gen2Scripts or {}
-    data.gen2Scripts[CLERK_SCRIPT] = {
-      { op = "faceplayer" },
-      { op = "opentext" },
-      { op = "modcommand", verb = CLERK_OPEN, args = {} },
-      { op = "closetext" },
-      { op = "end" },
-    }
+    clerkScript(data)
     local n = 0
     for _, other in ipairs(def.objects) do n = math.max(n, other.index or 0) end
     table.insert(def.objects, {
@@ -224,4 +230,375 @@ return function(mod)
   end
   mod.events:on("game.ready", function() placeIsle() end)
   mod.events:on("map.entered", function() placeIsle() end)
+
+  -- ------------------------------------------------------------ the run
+  local Run = require(src .. "Run")
+  local R = Run.R
+  exports.Run = Run
+  if mod.content and mod.content.maps then
+    for _, rec in ipairs(Run.records()) do
+      local ok, err = pcall(function() mod.content.maps:register(rec.id, rec) end)
+      if not ok then warn(rec.id .. " is not on the map: " .. tostring(err)) end
+    end
+  end
+  local function placeRun()
+    local data = game and game.data
+    if not data then return end
+    local ok, err = pcall(function()
+      local sprite = clerkSprite(data)
+      if sprite then clerkScript(data) end
+      Run.apply(data, sprite and CLERK_SCRIPT, sprite)
+    end)
+    if not ok then warn("Trial Isle's run is not in place: " .. tostring(err)) end
+  end
+  mod.events:on("game.ready", function() placeRun() end)
+  mod.events:on("map.entered", function() placeRun() end)
+
+  local S = require("src.script.gen2.Specials").shared
+  local BattleTower = require("src.core.gen2.BattleTower")
+  local BattleTowerText = require("src.script.gen2.BattleTowerText")
+  local Mon = require("src.battle.gen2.Mon")
+  local Bag = require("src.inventory.Bag")
+  local state = { noItems = false, battle = false }
+  local pool
+
+  local env = {}
+  local function data() return game and game.data or {} end
+  local function world() return game and game.world end
+  function env.store() return store() end
+  function env.maps() return data().gen2Maps or {} end
+  function env.party() return game and game.save and game.save.party or {} end
+  function env.playerName()
+    local p = game and game.save and game.save.player
+    return p and p.name or "YOU"
+  end
+  function env.ask(vm, text)
+    S.showRawHeld(vm, text)
+    return coroutine.yield({ kind = "yesorno" }) and true or false
+  end
+  function env.heal()
+    local w = world()
+    if w and w.healParty then w:healParty() end
+  end
+  function env.seed()
+    if love and love.math and love.math.random then return love.math.random(1, 2147483646) end
+    return math.random(1, 2147483646)
+  end
+  function env.wait(vm, n)
+    if vm and vm.waitFrames and n and n > 0 then vm:waitFrames(n) end
+  end
+  -- Until the warp's fade-in is over: nothing is drawn over its white.
+  function env.arrive()
+    local w, vm = world(), state.vm
+    if not (vm and vm.waitFrames and w) then return end
+    for _ = 1, Run.ARRIVAL_MAX do
+      if not (w.mapSetup or w.pendingWarp ~= nil) then return end
+      vm:waitFrames(1)
+    end
+  end
+  function env.setFlag(n, value)
+    local w = world()
+    if w and w.events then w.events:set(n, value and true or false) end
+  end
+  function env.hasSprite(name)
+    local sprites = rawget(data(), "gen2Sprites") or data().sprites or {}
+    return sprites[name] ~= nil
+  end
+  function env.moveTo(obj, cell)
+    local w = world()
+    if w and w.moveObject then w:moveObject(obj, cell[1], cell[2]) end
+  end
+  function env.setMovement(vm, k, bytes)
+    if vm then
+      vm.movements = vm.movements or {}
+      vm.movements[k] = bytes
+    end
+  end
+  function env.roster() return BattleTower.roster(data()) end
+  function env.wildPool()
+    if not pool then
+      local w = world()
+      local found = R.wildPool(w and w.encounters or data().encounters)
+      pool = {}
+      for _, p in ipairs(found) do
+        if data().pokemon and data().pokemon[p.species] then pool[#pool + 1] = p end
+      end
+    end
+    return pool
+  end
+  -- The species at `level`: Gleaming Scaling's evolutions when installed,
+  -- else the plain level ones.
+  function env.evolve(species, level)
+    local scaling = mod.find and mod.find("gleaming_scaling")
+    local Scaling = scaling and scaling.exports and scaling.exports.Scaling
+    if Scaling and Scaling.evolve then
+      local ok, into = pcall(Scaling.evolve, data().pokemon, species, level)
+      if ok and into then return into end
+    end
+    local current = species
+    for _ = 1, 3 do
+      local def = data().pokemon and data().pokemon[current]
+      local nextSpecies
+      for _, row in ipairs(def and def.evolutions or {}) do
+        local at = tonumber(row.level)
+        if at and at <= level and (row.method == nil or row.method == "EVOLVE_LEVEL") and row.into then
+          nextSpecies = row.into
+        end
+      end
+      if not nextSpecies then break end
+      current = nextSpecies
+    end
+    return current
+  end
+  function env.itemName(id)
+    local def = data().items and data().items[id]
+    return def and def.name or id
+  end
+  function env.giveItem(id)
+    return game and game.save and Bag.add(game.save, id, 1, data()) and true or false
+  end
+  function env.pay(points) return Points.give(store(), points) end
+  function env.menu(vm, text, labels)
+    local w = world()
+    if not (w and w.openScriptMenu) then return 1 end
+    local width = 0
+    for _, l in ipairs(labels) do width = math.max(width, #l) end
+    local header = { left = 0, top = 0, right = width + 3, bottom = #labels * 2 + 1,
+      dataFlags = 0x80, cursor = 1, items = labels }
+    local choice = 0
+    for _ = 1, 20 do
+      vm:showRaw(text, true)
+      choice = tonumber(S.block(vm, function(done) w:openScriptMenu(header, "vertical", done) end)) or 0
+      if choice >= 1 then break end
+    end
+    return choice
+  end
+  local function battle(vm, opts)
+    local w = world()
+    state.noItems = not R.state(store()).bag
+    state.battle = true
+    local ok, outcome = pcall(S.block, vm, function(done)
+      if not w:startBattle(opts, function(result) done(result or "lose") end) then done("win") end
+    end)
+    state.noItems, state.battle = false, false
+    if not ok then error(outcome, 0) end
+    return outcome
+  end
+  function env.wildBattle(vm, species, level)
+    local mon = Mon.new(data(), species, level, { wild = true })
+    if not mon then return "win" end
+    return battle(vm, { wild = mon, battleType = Run.BATTLETYPE_CANLOSE })
+  end
+  local function towerParty(roster, s, level, size, statExp)
+    local rows = roster.groups[R.levelGroup(level, roster.levelGroups)] or {}
+    local party = {}
+    for _, index in ipairs(R.setPicks(rows, s.seed, s.floor, size)) do
+      local row = rows[index]
+      local moves = {}
+      for slot, id in ipairs(row.moves or {}) do
+        local def = data().moves and data().moves[id]
+        local max = def and def.pp or 0
+        moves[slot] = { id = id, pp = max, maxPp = max }
+      end
+      local dvs = row.dvs or {}
+      local mon = Mon.new(data(), row.species, level, {
+        moves = #moves > 0 and moves or nil, item = row.item,
+        dvs = { attack = dvs.attack, defense = dvs.defense, speed = dvs.speed, special = dvs.special },
+        statExp = { hp = statExp, attack = statExp, defense = statExp, speed = statExp, special = statExp },
+        happiness = row.happiness,
+      })
+      if mon then party[#party + 1] = mon end
+    end
+    return party
+  end
+  -- A Battle Tower trainer, with sets of the level group that fits the
+  -- floor's level, rebuilt at that level with the floor's stat experience.
+  function env.trainerBattle(vm, plan, level, size, statExp)
+    local roster = env.roster()
+    local trainer = plan.trainer
+    if not (roster and trainer) then return "win" end
+    local s = R.state(store())
+    local party = towerParty(roster, s, level, size, statExp)
+    if #party == 0 then return "win" end
+    local text = roster.text
+    local line = 0
+    if type(text) == "table" then
+      local set = BattleTowerText.set(text, trainer)
+      line = R.rng(s.seed, s.floor, 7)(math.max(1, set and set.intro and #set.intro or 1))
+    end
+    local function say(kind)
+      if type(text) ~= "table" then return nil end
+      local ok, body = pcall(BattleTowerText.pick, roster, plan.index, kind, line)
+      return ok and body or nil
+    end
+    local greeting = say(BattleTowerText.INTRO)
+    if greeting then vm:showRaw(greeting) end
+    local classes = data().trainers and data().trainers.classes or {}
+    local class = classes[trainer.classId] or {}
+    local className = class.name or trainer.classId
+    return battle(vm, {
+      battleType = Run.BATTLETYPE_CANLOSE,
+      trainer = {
+        class = trainer.class, classId = trainer.classId, memberId = "GLEAMING_TRIAL_ISLE",
+        className = className, name = className and (className .. " " .. trainer.name) or trainer.name,
+        trainerName = trainer.name, party = party, attributes = class.attributes,
+        baseMoney = 0, items = {},
+        winText = say(BattleTowerText.LOSS), lossText = say(BattleTowerText.WIN),
+      },
+    })
+  end
+
+  -- The scenes run inside their script row: the row's command passes
+  -- through `script.command`, where the next link runs any other row.
+  mod.hooks:wrap("script.command", function(nextFn, ctx, op, args, cmd)
+    if not (op == "modcommand" and type(cmd) == "table" and cmd.verb == Run.VERB) then
+      return nextFn(ctx, op, args, cmd)
+    end
+    local vm = ctx and ctx.vm
+    if not (vm and world()) then return nil end
+    local function run(o, row)
+      row.op = o
+      return nextFn(ctx, o, row.args or {}, row)
+    end
+    state.vm = vm
+    local a = cmd.args or {}
+    local ok, err = pcall(Run.scene, a[1], vm, run, env, a[2])
+    state.vm = nil
+    if not ok then error(err, 0) end
+    return nil
+  end)
+  mod.commands:register(Run.VERB, function() return nil end)
+  -- For the driver and the debug tab (pull request 9): the game's side of
+  -- the scenes, and the run's state in the save.
+  exports.runEnv = env
+  exports.runState = function() return R.state(store()) end
+
+  -- A run left by any other way than the hallway's receptionist or a lost
+  -- room counts as quit when the lobby is entered.
+  mod.events:on("map.entered", function()
+    local w = world()
+    if w and w.map and w.map.id == Run.LOBBY and R.active(store()) and not state.vm then
+      R.finish(store(), "quit")
+    end
+  end)
+
+  -- No bag in a run's battle without it, and in the tower's field pack the
+  -- Escape Rope never and nothing in a run without the bag.
+  local okS, BattleState = pcall(require, "src.ui.gen2.BattleState")
+  if okS and type(BattleState) == "table" and BattleState.openPack then
+    Patch.wrap(BattleState, "openPack", "gleaming_frontier.run", function(original, self, ...)
+      if state.battle and state.noItems and self.refuseMenu then return self:refuseMenu(Run.L.locked) end
+      return original(self, ...)
+    end)
+  end
+  local okP, PackMenu = pcall(require, "src.ui.gen2.PackMenu")
+  if okP and type(PackMenu) == "table" and PackMenu.useSelected then
+    Patch.wrap(PackMenu, "useSelected", "gleaming_frontier.run", function(original, self, ...)
+      local w = world()
+      local mapId = w and w.map and w.map.id
+      local row = self.rows and self.rows[self.index]
+      local fight = self.inBattle and self:inBattle()
+      if row and not self.give and not fight and Run.isInside(mapId) then
+        local running = Run.isRun(mapId) and R.active(store())
+        if R.itemRefused(row.id, running, R.state(store()).bag) then
+          return self:showMessage(Run.L.locked)
+        end
+      end
+      return original(self, ...)
+    end)
+  end
+
+  -- ------------------------------------------------------------ the annex
+  -- The Battle Hall (pull request 6): src/annex/.  Two maps of the mod's
+  -- own (the annex's lobby and the Hall's room, copies of Crystal's Battle
+  -- Tower), the island's door into them, the desk, the room's battles with
+  -- level-50 copies, the type list and the records.
+  local Hall = require(src .. "annex.Hall")
+  local Pool = require(src .. "annex.Pool")
+  local Copy = require(src .. "annex.Copy")
+  local Maps = require(src .. "annex.Maps")
+  local Scenes = require(src .. "annex.Scenes")
+  local HallTypes = require(src .. "annex.HallTypes")
+  local function movesetOn()
+    local moveset = mod.find and mod.find("gleaming_moveset")
+    local e = moveset and moveset.exports
+    if not (e and e.mode) then return false end
+    return e.mode() ~= "CRYSTAL"
+  end
+  local function exportsOf(id)
+    local found = mod.find and mod.find(id)
+    return found and found.exports or nil
+  end
+  -- The pool and its sets by type, built again when Moveset's lists change.
+  local annexPool = { key = nil }
+  local function sets()
+    local on = movesetOn()
+    if annexPool.key ~= on or not annexPool.sets then
+      annexPool.key, annexPool.sets, annexPool.byType = on, Pool.sets(game and game.data and game.data.pokemon, on), nil
+    end
+    return annexPool.sets
+  end
+  local function byType()
+    local list = sets()
+    if not annexPool.byType then
+      local pokemon = game and game.data and game.data.pokemon or {}
+      annexPool.byType = Hall.byType(list, function(species)
+        local def = pokemon[species]
+        return def and def.types
+      end)
+    end
+    return annexPool.byType
+  end
+  -- Crystal's types, and FAIRY when a species has it (Gleaming Moveset).
+  local function types()
+    local fairy = false
+    for _, def in pairs(game and game.data and game.data.pokemon or {}) do
+      for _, t in ipairs(type(def) == "table" and def.types or {}) do
+        if t == Hall.FAIRY then fairy = true end
+      end
+    end
+    return Hall.types(fairy)
+  end
+  local function random(n)
+    n = math.max(1, math.floor(n or 1))
+    return love and love.math and love.math.random(n) - 1 or math.random(n) - 1
+  end
+  local deps = {
+    game = function() return game end,
+    store = store,
+    Hall = Hall, Copy = Copy, Maps = Maps, Points = Points, HallTypes = HallTypes,
+    give = function(n) return Points.give(store(), n) end,
+    env = function()
+      return { data = game.data, Mon = require("src.battle.gen2.Mon"),
+        evs = exportsOf("gleaming_evs"), abilities = exportsOf("gleaming_abilities") }
+    end,
+    kit = function()
+      local ui = exportsOf("gleaming_ui")
+      return ui and ui.Draw and ui or nil
+    end,
+    random = random, types = types, sets = sets, byType = byType,
+  }
+  Scenes.install(mod, deps)
+  mod.content.screens:register(HallTypes.ID, {
+    new = function(g, opts) return HallTypes.new(g, opts) end,
+  })
+  if mod.content and mod.content.maps then
+    for _, rec in ipairs(Maps.records()) do
+      local ok, err = pcall(function() mod.content.maps:register(rec.id, rec) end)
+      if not ok then warn(rec.id .. " is not on the map: " .. tostring(err)) end
+    end
+  end
+  local scripts = Scenes.scripts(Maps)
+  local function placeAnnex()
+    local ok, err = pcall(Maps.apply, game and game.data, nil, scripts)
+    if not ok then warn("the annex is not in place: " .. tostring(err)) end
+  end
+  mod.events:on("game.ready", function() placeAnnex() end)
+  mod.events:on("map.entered", function() placeAnnex() end)
+
+  exports.Annex = {
+    Hall = Hall, Copy = Copy, Maps = Maps, Scenes = Scenes, HallTypes = HallTypes,
+    movesetOn = movesetOn, sets = sets, byType = byType, types = types,
+    state = function() return Hall.state(store() and store():get(Scenes.KEY)) end,
+  }
 end

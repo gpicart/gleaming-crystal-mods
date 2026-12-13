@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern individual values (IVs) for the original Pokemon Crystal: six IVs from 0 to 31 in place of Crystal's four DVs from 0 to 15, with HP and Special Defense getting their own.
 
-> **Status: in progress.** The IVs, the conversion of your Pokemon, new Pokemon with their shiny, gender and Unown letter decided apart from the IVs, and trading are in. Hidden Power, breeding and the stats screen come in the next parts; until then Hidden Power and Eggs still read Crystal's DVs.
+> **Status: in progress.** The IVs, the conversion of your Pokemon, new Pokemon with their shiny, gender and Unown letter decided apart from the IVs, Hidden Power, breeding and trading are in. The stats screen comes in a next part.
 
 The plan is [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests).
 
@@ -18,18 +18,22 @@ The plan is [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests)
 - **A shiny can have any IVs**, and any IVs can be shiny. Shininess is its own roll, Crystal's 1 in 8192, kept on the Pokemon. With Gleaming Shiny, its SHINY ODDS still adds its own roll on top.
 - **Gender follows the species' ratio and nothing else**, rolled once and kept: a female is no longer a Pokemon with a low Attack, and evolving keeps it.
 - **Unown's letter is kept.** A wild Unown's letter is one of the letters you have unlocked, as in Crystal, and it no longer depends on its IVs.
-- **Enemy trainers, the Battle Tower and link opponents are not touched**: their DVs are read with Crystal's formula, as before.
+- **Eggs inherit three IVs.** A Day-Care Egg takes three different IVs from its parents, each from either parent at random, and rolls the other three. A Ditto passes its IVs like any parent. Crystal's rule (Defense and part of Special from the parent of the other gender) is gone.
+- **A shiny parent gives a shiny Egg 1 time in 64**, either parent. In Crystal this was a side effect of the shiny's DVs; here it is a rule of its own. Any other Egg is shiny 1 time in 8192.
+- **No more "too alike" pairs.** In Crystal two Pokemon with the same Defense DV and nearly the same Special DV never gave an Egg, though the Day-Care Man said they got along. They breed now.
+- **Hidden Power** takes its type from the six IVs with the modern rule and always has 60 power. The type is the lowest bit of each IV (HP 1, Attack 2, Defense 4, Speed 8, Sp. Atk 16, Sp. Def 32) times 15 / 63, among Crystal's sixteen types in Crystal's order: six 31s give Dark, Attack and Defense 30 give Ice. It counts in battle, in the trainers' AI and wherever a mod shows the type (Gleaming Party's Stats page, Gleaming Comforts' EFFECTIVENESS). A Pokemon that transforms takes its target's Hidden Power, as in Crystal.
+- **Enemy trainers, the Battle Tower and link opponents are not touched**: their DVs are read with Crystal's formula and Crystal's Hidden Power, as before.
 
 ## Trading
 
 - **With a game without the mod**, your Pokemon travels as Crystal's DVs worth about the same stats (each DV is half the IV, the Special DV half the two special IVs together), so the other game reads it as a normal Pokemon. A shiny leaves with one of Crystal's shiny DV patterns and arrives shiny; a Pokemon that is not shiny never arrives shiny. Its gender and Unown's letter come along too where Crystal's DVs can show them: a shiny Unown can only be a few letters, and a shiny female of a mostly male species does not exist in Crystal, so those keep the shiny and lose the rest.
 - **Its IVs travel beside the DVs.** If it comes back to a game with the mod with the DVs it left with, it gets its six IVs, its shiny, gender and letter back. If its DVs changed on the way, it is converted from the DVs it brings (each IV is the DV x 2 + 1), and a Pokemon can only come back shiny if its DVs are Crystal's shiny pattern.
 - **A Pokemon from a game without the mod**, or from an NPC's trade, is converted when it arrives, like your own were: each IV is the DV x 2 + 1, and its shiny and gender are the ones Crystal's DVs give it, kept from then on.
-- **Link battles** read every Pokemon's DVs with Crystal's formula on both sides, yours included, so both games work out the same stats whether the other has the mod or not. Your Pokemon at home is not changed.
+- **Link battles** read every Pokemon's DVs with Crystal's formula and Crystal's Hidden Power on both sides, yours included, so both games work out the same stats whether the other has the mod or not. Your Pokemon at home is not changed.
 
 ## Removing the mod
 
-The IVs are kept inside the Pokemon's DVs: Crystal's four DVs hold the top part of the Attack, Defense, Speed and Special Attack IVs, and the rest sits beside them where Crystal does not look. Without the mod a Pokemon reads those four as its DVs, so it loses at most a point or two in a stat, and HP and Special Defense go back to Crystal's rule. Its gender and Unown's letter go back to what those DVs say, and a shiny whose DVs are not Crystal's shiny pattern shows as shiny only where the game reads the Pokemon's own shiny flag.
+The IVs are kept inside the Pokemon's DVs: Crystal's four DVs hold the top part of the Attack, Defense, Speed and Special Attack IVs, and the rest sits beside them where Crystal does not look. Without the mod a Pokemon reads those four as its DVs, so it loses at most a point or two in a stat, and HP and Special Defense go back to Crystal's rule. Its gender, Unown's letter and Hidden Power go back to what those DVs say, and a shiny whose DVs are not Crystal's shiny pattern shows as shiny only where the game reads the Pokemon's own shiny flag.
 
 ## For other mods
 
@@ -44,6 +48,7 @@ The IVs are kept inside the Pokemon's DVs: Crystal's four DVs hold the top part 
 | `perfect()` | Six IVs of 31. |
 | `isIvs(dvs)` | Whether a `dvs` table is on IVs. |
 | `isShiny(mon)`, `setShiny(mon, yes)` | The shiny mark, apart from the IVs. |
+| `hiddenPower(mon)` | Hidden Power's type and power, as the battle works them out (`"DARK", 60` for six 31s; Crystal's rule for a Pokemon on DVs). |
 | `gender(mon)`, `setGender(mon, gender)` | The kept gender (`"male"`, `"female"`, `"unknown"`), within what the species allows; `setGender` answers what it wrote. |
 
 Each call converts a Pokemon still on Crystal's DVs first, and takes the game's data as a last argument when called before the game is ready. A shiny female with six 31s: `set(mon, perfect())`, `setShiny(mon, true)`, `setGender(mon, "female")`.

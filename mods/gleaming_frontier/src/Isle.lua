@@ -67,7 +67,9 @@ Isle.ANNEX_DOOR = { x = 8, y = 17 }
 Isle.PORT_SAILOR = { x = 15, y = 15 }
 Isle.PORT_ARRIVE = { x = 14, y = 15 }
 -- The lobby: its two door cells come from the template (its warps to the
--- outside); the nurse stands where the receptionist does.
+-- outside); the nurse stands left of the counter's middle, where the run's
+-- receptionist stands (src/Run.lua), the BP clerk right of it.
+Isle.NURSE = { x = 3, y = 6 }
 
 -- The island's name: a landmark of its own, south-west of Olivine on the
 -- town map.  Its index is the next after the game's own (Crystal has 96);
@@ -236,7 +238,7 @@ end
 -- The lobby from the template: its blocks, and its doors to the outside
 -- leading to the island's door.  The template's people stay home; the one
 -- behind the counter (the receptionist, the object nearest the doors'
--- column above them) gives the nurse her place.
+-- column above them) leaves the desk to the run's receptionist.
 function Isle.fillLobby(maps)
   local lobby, tpl = maps[Isle.LOBBY], maps[Isle.TEMPLATE]
   if not (type(lobby) == "table" and type(tpl) == "table") then return false end
@@ -266,7 +268,8 @@ function Isle.fillLobby(maps)
       desk = o
     end
   end
-  lobby.nurseAt = desk and { x = desk.x, y = desk.y } or { x = 7, y = 6 }
+  lobby.deskAt = desk and { x = desk.x, y = desk.y } or { x = 7, y = 6 }
+  lobby.nurseAt = { x = Isle.NURSE.x, y = Isle.NURSE.y }
   lobby.filled = true
   return true
 end

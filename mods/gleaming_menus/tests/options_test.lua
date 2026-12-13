@@ -52,6 +52,11 @@ do
   for _, k in ipairs({ "gleaming.rules", "gleaming.exp", "gleaming.comfort", "gleaming.look" }) do
     T.check(OptionIcons.ROWS[k] ~= nil, k .. " has its own tile")
   end
+  local comfort
+  for _, page in ipairs(ModOptions.PAGES) do if page.id == "gleaming.comfort" then comfort = page end end
+  T.eq(comfort and comfort.mods[2], "gleaming_house", "the house's rows are on the Comfort page")
+  T.check(ModOptions.DESC["gleaming_house.house"] and ModOptions.DESC["gleaming_house.cheap"],
+    "HOUSE and CHEAP IMPROVEMENTS have their footers")
   for name, rows in pairs(OptionIcons.GLYPHS) do
     T.check(OptionIcons.valid(rows), name .. "'s glyph is 10 rows of 10")
   end

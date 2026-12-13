@@ -91,6 +91,19 @@ return function(game)
         local now = loader.modOptions.gleaming_comforts.repelAgain
         ok(now == (was == false), "right steps REPEL AGAIN (%s -> %s)", tostring(was), tostring(now))
         shot("comfort-changed")
+        -- Gleaming House's two rows close the page, under its own header.
+        if loader.mods and loader.mods.gleaming_house then
+          local shown = page:visible()
+          local at = #shown
+          while at > 1 and not shown[at].gleamingMod do at = at - 1 end
+          local last = shown[at]
+          ok(last and last.gleamingMod == "gleaming_house", "the Comfort page ends with the house's rows (%s)",
+            tostring(last and last.label))
+          page.index = at - 1
+          page:ensureVisible()
+          U.wait(10)
+          shot("comfort-house")
+        end
       end
       ok(back(page), "B goes back")
     end
