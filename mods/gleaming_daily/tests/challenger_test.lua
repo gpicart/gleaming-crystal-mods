@@ -105,4 +105,12 @@ for _ in pairs(seenTeam) do n = n + 1 end
 T.check(n >= 4, "sixty days show most teams (" .. n .. ")")
 T.eq(Challenger.pick(25, 3, 1).tier, 4, "a long streak: tier 4")
 
+-- Battle Points with Gleaming Frontier: 3, one more every five, 10 at most.
+T.eq(Challenger.bp(1), 3, "a first win: 3 BP")
+T.eq(Challenger.bp(4), 3, "four: 3 BP")
+T.eq(Challenger.bp(5), 4, "five: 4 BP")
+T.eq(Challenger.bp(19), 6, "nineteen: 6 BP")
+T.eq(Challenger.bp(35), 10, "thirty-five: 10 BP")
+T.eq(Challenger.bp(200), 10, "never above 10")
+
 T.finish("gleaming_daily challenger")

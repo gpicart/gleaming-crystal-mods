@@ -106,4 +106,19 @@ do
   run.release()
 end
 
+-- Gleaming Frontier: the win pays 2 BP through PAY_BP, after WON.
+do
+  local function find(rows, verb)
+    for i, r in ipairs(rows) do if r.op == "modcommand" and r.verb == verb then return i, r end end
+  end
+  local rows = Leaders.script("FALKNER", 1, 99, false, Leaders.BP)
+  local won = find(rows, Leaders.WON)
+  local at, pay = find(rows, Leaders.PAY_BP)
+  T.check(at and won and at > won, "the points come after the win is marked")
+  T.eq(pay and pay.args[1], 2, "2 BP")
+  T.eq(rows[at - 1].op, "opentext", "in a text box")
+  T.check(find(Leaders.script("FALKNER", 1, 99, false) , Leaders.PAY_BP) == nil, "no points without the mod")
+  T.check(find(Leaders.script("FALKNER", 1, 99, true, 2), Leaders.PAY_BP) == nil, "none when fought today")
+end
+
 T.finish("gleaming_rematch_closing")

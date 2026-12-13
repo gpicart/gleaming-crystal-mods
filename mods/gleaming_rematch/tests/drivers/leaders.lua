@@ -193,6 +193,9 @@ return function(game)
   U.wait(90)
   U.shot(game, out .. "/leaders-1-hello.png")
   local money = game.save.player.money or 0
+  -- With Gleaming Frontier installed (DRIVER_MODS) the win pays 2 BP too.
+  local fr = game.mods.exports.gleaming_frontier
+  local bp0 = fr and fr.count() or 0
   local fought, shot, enemy = false, false, nil
   for _ = 1, 900 do
     local top = game.stack:top()
@@ -227,6 +230,9 @@ return function(game)
   end
   ok((game.save.player.money or 0) > money, "the battle paid (%d -> %d)", money, game.save.player.money or 0)
   ok(has(since(n), "Let's battle again"), "then: tomorrow")
+  if fr then
+    ok(fr.count() == bp0 + 2 and has(since(n), "2 BP"), "Gleaming Frontier: 2 BP (%d -> %d)", bp0, fr.count())
+  end
   U.wait(90)
   U.shot(game, out .. "/leaders-3-tomorrow.png")
   through(n, nil)

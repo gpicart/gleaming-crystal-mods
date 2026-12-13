@@ -191,12 +191,17 @@ return function(game)
     return finish()
   end
   local money = save.money or (save.player and save.player.money) or 0
+  local fr = game.mods.exports.gleaming_frontier
+  local bp0 = fr and fr.count() or 0
   if fight(c2, true, false) then
     r = exports.challengerRecord()
     ok(r.streak == 1 and r.best == 1, "a win: streak 1, best 1 (%s/%s)", tostring(r.streak), tostring(r.best))
     ok((save.inventory.NUGGET or 0) == nuggets + 1, "a NUGGET in the bag (%s)", tostring(save.inventory.NUGGET))
     local now = save.money or (save.player and save.player.money) or 0
     ok(now > money, "the class's money paid (%s -> %s)", tostring(money), tostring(now))
+    if fr then
+      ok(fr.count() == bp0 + exports.Challenger.bp(1), "Gleaming Frontier: 3 BP (%d -> %d)", bp0, fr.count())
+    end
     lead = save.party[1]
     ok(lead and lead.hp == lead.maxHp, "the party healed after a win too")
     ok(npcOf() == nil, "gone after the win")

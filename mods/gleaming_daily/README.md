@@ -82,6 +82,14 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
 
 ## In the AGENDA
 
+With Gleaming Frontier installed, the events pay Battle Points (BP), spent at its BP shop:
+
+- a mission pays its item and 3 BP, in place of the ¥1000;
+- the wanderer pays 3 BP on top of its money and prize;
+- the challenger pays 3 BP on top of the rest, one more every five defenses in a row, 10 at most.
+
+Without it, the money is as above.
+
 With Gleaming Agenda installed:
 
 - its **Today** page has a row for each of the day's events: the outbreak (once Oak has told it), the rain and the sunlight with their routes, the alpha, the wanderer and the challenger with where they wait (ticked once fought), the three missions with their progress, what is left at the market and whether the gift waits;
