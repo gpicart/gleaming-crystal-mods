@@ -507,4 +507,98 @@ return function(mod)
       return original(self, ...)
     end)
   end
+
+  -- ------------------------------------------------------------ the annex
+  -- The Battle Hall (pull request 6): src/annex/.  Two maps of the mod's
+  -- own (the annex's lobby and the Hall's room, copies of Crystal's Battle
+  -- Tower), the island's door into them, the desk, the room's battles with
+  -- level-50 copies, the type list and the records.
+  local Hall = require(src .. "annex.Hall")
+  local Pool = require(src .. "annex.Pool")
+  local Copy = require(src .. "annex.Copy")
+  local Maps = require(src .. "annex.Maps")
+  local Scenes = require(src .. "annex.Scenes")
+  local HallTypes = require(src .. "annex.HallTypes")
+  local function movesetOn()
+    local moveset = mod.find and mod.find("gleaming_moveset")
+    local e = moveset and moveset.exports
+    if not (e and e.mode) then return false end
+    return e.mode() ~= "CRYSTAL"
+  end
+  local function exportsOf(id)
+    local found = mod.find and mod.find(id)
+    return found and found.exports or nil
+  end
+  -- The pool and its sets by type, built again when Moveset's lists change.
+  local annexPool = { key = nil }
+  local function sets()
+    local on = movesetOn()
+    if annexPool.key ~= on or not annexPool.sets then
+      annexPool.key, annexPool.sets, annexPool.byType = on, Pool.sets(game and game.data and game.data.pokemon, on), nil
+    end
+    return annexPool.sets
+  end
+  local function byType()
+    local list = sets()
+    if not annexPool.byType then
+      local pokemon = game and game.data and game.data.pokemon or {}
+      annexPool.byType = Hall.byType(list, function(species)
+        local def = pokemon[species]
+        return def and def.types
+      end)
+    end
+    return annexPool.byType
+  end
+  -- Crystal's types, and FAIRY when a species has it (Gleaming Moveset).
+  local function types()
+    local fairy = false
+    for _, def in pairs(game and game.data and game.data.pokemon or {}) do
+      for _, t in ipairs(type(def) == "table" and def.types or {}) do
+        if t == Hall.FAIRY then fairy = true end
+      end
+    end
+    return Hall.types(fairy)
+  end
+  local function random(n)
+    n = math.max(1, math.floor(n or 1))
+    return love and love.math and love.math.random(n) - 1 or math.random(n) - 1
+  end
+  local deps = {
+    game = function() return game end,
+    store = store,
+    Hall = Hall, Copy = Copy, Maps = Maps, Points = Points, HallTypes = HallTypes,
+    give = function(n) return Points.give(store(), n) end,
+    env = function()
+      return { data = game.data, Mon = require("src.battle.gen2.Mon"),
+        evs = exportsOf("gleaming_evs"), abilities = exportsOf("gleaming_abilities") }
+    end,
+    kit = function()
+      local ui = exportsOf("gleaming_ui")
+      return ui and ui.Draw and ui or nil
+    end,
+    random = random, types = types, sets = sets, byType = byType,
+  }
+  Scenes.install(mod, deps)
+  mod.content.screens:register(HallTypes.ID, {
+    new = function(g, opts) return HallTypes.new(g, opts) end,
+  })
+  if mod.content and mod.content.maps then
+    for _, rec in ipairs(Maps.records()) do
+      local ok, err = pcall(function() mod.content.maps:register(rec.id, rec) end)
+      if not ok then warn(rec.id .. " is not on the map: " .. tostring(err)) end
+    end
+  end
+  local scripts = Scenes.scripts(Maps)
+  local function placeAnnex()
+    local ok, err = pcall(Maps.apply, game and game.data, nil, scripts)
+    if not ok then warn("the annex is not in place: " .. tostring(err)) end
+  end
+  mod.events:on("game.ready", function() placeAnnex() end)
+  mod.events:on("map.entered", function() placeAnnex() end)
+
+  exports.Annex = {
+    Hall = Hall, Copy = Copy, Maps = Maps, Scenes = Scenes, HallTypes = HallTypes,
+    movesetOn = movesetOn, sets = sets, byType = byType, types = types,
+    state = function() return Hall.state(store() and store():get(Scenes.KEY)) end,
+  }
 end
