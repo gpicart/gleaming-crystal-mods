@@ -8,6 +8,11 @@
 --     loaded or written (src/Saves.lua);
 --   * new Pokemon roll IVs, and the shiny, the gender and Unown's letter are
 --     kept apart from them (src/Identity.lua);
+--   * a Day-Care Egg inherits three IVs from its parents, is shiny 1 in 64
+--     with a shiny parent, and Crystal's "too alike" rule is gone
+--     (src/Breeding.lua);
+--   * Hidden Power takes the modern type from the six IVs, power 60
+--     (src/HiddenPower.lua);
 --   * the stats screen shows them, SELECT on the blue page (src/Summary.lua);
 --   * the exports other mods use: MAX, ORDER, get, set, perfect, isIvs,
 --     isShiny, setShiny, gender, setGender, hiddenPower.
@@ -19,6 +24,9 @@ return function(mod)
   local Mon = require("src.battle.gen2.Mon")
 
   require(src .. "Stats").install(Patch, Mon, Ivs)
+  local HiddenPower = require(src .. "HiddenPower")
+  local Battle = require("src.battle.gen2.Battle")
+  HiddenPower.install(Patch, Battle, Ivs)
 
   local game
   local function dataOf() return game and game.data end
@@ -28,6 +36,9 @@ return function(mod)
   local e = { Ivs = Ivs, Mon = Mon, Unown = Unown, Patch = Patch, hooks = mod.hooks,
     Catalog = require("src.box.Catalog"), Gift = require("src.core.gen2.Gift"), dataOf = dataOf }
   Identity.install(e)
+  require(src .. "Breeding").install({ Ivs = Ivs, Mon = Mon, hooks = mod.hooks, events = mod.events,
+    Engine = require("src.core.gen2.Breeding"), dataOf = dataOf,
+    random = function(a, b) return Identity.random(a, b) end })
   -- A Pokemon converted from Crystal's DVs gets its marks as it shows them.
   Saves.stamp = function(mon, data) return Identity.stamp(e, mon, data) end
   local summary = false
@@ -40,7 +51,8 @@ return function(mod)
     local TypeChart = require("src.battle.TypeChart")
     require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"), Ivs,
       function() return mod.find ~= nil and mod.find("gleaming_evs") ~= nil end,
-      function(id, data) return TypeChart.displayName(id, data) end)
+      function(id, data) return TypeChart.displayName(id, data) end,
+      function(mon) return select(2, Battle.hiddenPower(nil, mon)) end)
   end)
   mod.events:on("save.loaded", function(payload)
     Saves.convertAll(Ivs, Mon, payload and payload.save, dataOf())
@@ -120,12 +132,12 @@ return function(mod)
     return wrote
   end
 
-  -- Hidden Power's type for a Pokemon on IVs, by the modern rule (the type's
-  -- id, as Battle.HIDDEN_POWER_TYPES spells it), and its power, 60.  Nil for
-  -- a Pokemon still on Crystal's DVs that the mod has not converted.
+  -- Hidden Power's type and power for a Pokemon, as the battle works them
+  -- out: the modern rule for one on IVs, Crystal's for one on DVs.  Answers
+  -- type, power (nil, nil for a Pokemon without DVs).
   exports.hiddenPower = function(mon)
-    local dvs = type(mon) == "table" and mon.dvs or nil
-    if not Ivs.isIvs(dvs) then return nil end
-    return Ivs.hiddenPowerType(Ivs.unpack(dvs)), Ivs.HIDDEN_POWER_POWER
+    if type(mon) ~= "table" then return nil, nil end
+    local power, type_ = Battle.hiddenPower(nil, mon)
+    return type_, power
   end
 end

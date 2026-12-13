@@ -125,7 +125,7 @@ local function numbers(view, mon, opts)
   else
     view.dvs, view.dvMode = Summary.dvs(mon.dvs), "dvs"
   end
-  view.hiddenPower = (opts.hiddenPower and opts.hiddenPower(mon)) or Summary.hiddenPower(mon.dvs)
+  view.hiddenPower = opts.hiddenPower and opts.hiddenPower(mon) or Summary.hiddenPower(mon.dvs)
   if opts.evs then
     view.extra, view.extraMode = opts.evs(mon), "evs"
     local total = 0
@@ -186,9 +186,11 @@ function Summary.moves(menu, maxPp, split)
 end
 
 -- The view of the summary as it stands.  `opts`: { evs = function(mon) or
--- nil, ivs = function(mon) or nil, hiddenPower = function(mon) or nil,
--- placeName = function(byte) or nil, expFraction = number,
--- maxPp = function(entry), split = function(entry, def) -> category, mark }.
+-- nil, ivs = function(mon) or nil (Gleaming IVs' six IVs for the DV
+-- column), placeName = function(byte) or nil, expFraction = number,
+-- maxPp = function(entry), split = function(entry, def) -> category, mark,
+-- hiddenPower = function(mon) -> type or nil (the battle's own rule, so a
+-- mod that changes it, Gleaming IVs, is shown; Crystal's DVs when nil) }.
 function Summary.view(menu, opts)
   opts = opts or {}
   local mon = menu.mon or {}

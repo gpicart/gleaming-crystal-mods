@@ -118,6 +118,16 @@ function SummaryScreen.abilityOf(mon)
     works = ab.works(id) and true or false }
 end
 
+-- Hidden Power's type as the battle works it out (Battle:hiddenPower), so
+-- a mod that changes the rule (Gleaming IVs' modern type) is what the
+-- Stats page shows; nil to fall back on Crystal's DVs.
+function SummaryScreen.hiddenPower(mon)
+  local ok, Battle = pcall(require, "src.battle.gen2.Battle")
+  if not (ok and Battle and Battle.hiddenPower) then return nil end
+  local fine, _, type_ = pcall(Battle.hiddenPower, nil, mon)
+  return fine and type_ or nil
+end
+
 -- `evs()` answers Gleaming EVs' `get` when it is installed, else nil;
 -- `split()` gleaming_split's exports, else nil.
 function SummaryScreen.draw(kit, menu, evs, split)
@@ -133,10 +143,10 @@ function SummaryScreen.draw(kit, menu, evs, split)
     split = s and function(entry, def) return SummaryScreen.category(s, data, entry, def) end or nil,
     evs = get and function(mon) return get(mon, data) end or nil,
     ivs = ivs and ivs.get and function(mon) return ivs.get(mon, data) end or nil,
-    hiddenPower = ivs and ivs.hiddenPower or nil,
     placeName = world and world.landmarkName and function(byte) return world:landmarkName(byte) end or nil,
     expFraction = menu.mon and HpBar.expFraction(menu.mon, menu:growth(), Mon.experienceForLevel) or 0,
     ability = SummaryScreen.abilityOf,
+    hiddenPower = SummaryScreen.hiddenPower,
   })
   local list = SummaryView.layout(kit, view)
   local Font = require("src.render.Font")

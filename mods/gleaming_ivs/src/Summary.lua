@@ -51,9 +51,11 @@ end
 
 -- The blue page's placements in the IV view: the right column's stats (or
 -- Gleaming EVs' rows) and whatever sits under OT (Gleaming EVs' total) give
--- way to the six IVs and Hidden Power.  `typeName(id)` answers a type's
--- name as the game prints it.  Anything else is left as it was.
-function Summary.place(Ivs, menu, out, typeName)
+-- way to the six IVs and Hidden Power.  `hiddenPower(mon)` answers Hidden
+-- Power's type id as the battle works it out (src/HiddenPower.lua's rule
+-- through Battle:hiddenPower), `typeName(id)` a type's name as the game
+-- prints it.  Anything else is left as it was.
+function Summary.place(Ivs, menu, out, typeName, hiddenPower)
   local mon = menu.mon
   if not menu.gleamingIvsView or isEgg(mon) or type(mon) ~= "table" then return out end
   local ivs = Summary.ivsOf(Ivs, mon)
@@ -69,9 +71,11 @@ function Summary.place(Ivs, menu, out, typeName)
     list[#list + 1] = { text = Summary.NAMES[key], x = 11, y = y }
     list[#list + 1] = { text = pad(ivs[key] or 0, 3), x = 17, y = y }
   end
-  local id = Ivs.hiddenPowerType(ivs)
-  list[#list + 1] = { text = Summary.POWER_LABEL, x = 0, y = Summary.POWER_ROW }
-  list[#list + 1] = { text = (typeName and typeName(id)) or id, x = 2, y = Summary.POWER_ROW + 1 }
+  local id = hiddenPower and hiddenPower(mon)
+  if id then
+    list[#list + 1] = { text = Summary.POWER_LABEL, x = 0, y = Summary.POWER_ROW }
+    list[#list + 1] = { text = (typeName and typeName(id)) or id, x = 2, y = Summary.POWER_ROW + 1 }
+  end
   return list
 end
 
@@ -89,11 +93,12 @@ function Summary.select(menu, evs)
 end
 
 -- `evs()` answers whether Gleaming EVs is installed; `typeName(id, data)`
--- a type's printed name.
-function Summary.install(Patch, SummaryMenu, Ivs, evs, typeName)
+-- a type's printed name; `hiddenPower(mon)` Hidden Power's type id.
+function Summary.install(Patch, SummaryMenu, Ivs, evs, typeName, hiddenPower)
   local placed = Patch.wrap(SummaryMenu, "bluePlacements", Summary.TAG, function(original, self, ...)
     local data = self.game and self.game.data
-    return Summary.place(Ivs, self, original(self, ...), function(id) return typeName(id, data) end)
+    return Summary.place(Ivs, self, original(self, ...), function(id) return typeName(id, data) end,
+      hiddenPower)
   end)
   local pressed = Patch.wrap(SummaryMenu, "update", Summary.TAG, function(original, self, dt, ...)
     local input = self.game and self.game.input

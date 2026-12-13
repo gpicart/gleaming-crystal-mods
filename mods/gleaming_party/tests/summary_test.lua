@@ -78,18 +78,17 @@ do
   local withEvs = Summary.view(menu(mon), { evs = function()
     return { hp = 252, attack = 252, defense = 6, specialAttack = 0, specialDefense = 0, speed = 0 } end })
   T.eq(withEvs.extraMode .. "/" .. withEvs.evTotal, "evs/510", "with Gleaming EVs: its EVs and the total")
-  T.eq(withEvs.dvMode .. "/" .. withEvs.hiddenPower, "dvs/DARK",
-    "without Gleaming IVs: the DVs and Crystal's type")
-  local withIvs = Summary.view(menu(mon), {
-    ivs = function()
-      return { hp = 25, attack = 31, defense = 10, specialAttack = 30, specialDefense = 18, speed = 31 }
-    end,
-    hiddenPower = function() return "POISON", 60 end })
-  T.eq(withIvs.dvMode .. "/" .. withIvs.dvs.attack .. "/" .. withIvs.hiddenPower, "ivs/31/POISON",
-    "with Gleaming IVs: its IVs and its Hidden Power")
-  local unconverted = Summary.view(menu(mon),
-    { ivs = function() return {} end, hiddenPower = function() return nil end })
-  T.eq(unconverted.hiddenPower, "DARK", "Gleaming IVs with no answer: Crystal's type")
+  T.eq(view.hiddenPower, "DARK", "Hidden Power from Crystal's DVs when nothing else answers")
+  local asked = Summary.view(menu(mon), { hiddenPower = function() return "ICE" end })
+  T.eq(asked.hiddenPower, "ICE", "Hidden Power as the battle's rule answers it (Gleaming IVs)")
+  local unasked = Summary.view(menu(mon), { hiddenPower = function() return nil end })
+  T.eq(unasked.hiddenPower, "DARK", "no answer from the battle: Crystal's DVs")
+  T.eq(SummaryScreen.hiddenPower(mon), "DARK", "the screen asks the engine's Battle:hiddenPower")
+  T.eq(withEvs.dvMode, "dvs", "without Gleaming IVs: the DVs")
+  local withIvs = Summary.view(menu(mon), { ivs = function()
+    return { hp = 25, attack = 31, defense = 10, specialAttack = 30, specialDefense = 18, speed = 31 }
+  end })
+  T.eq(withIvs.dvMode .. "/" .. withIvs.dvs.attack, "ivs/31", "with Gleaming IVs: its IVs in the DV column")
   local egg = Summary.view(menu({ isEgg = true, eggSteps = 3 }))
   T.check(egg.egg and egg.eggText:find("sounds"), "an Egg: its hatch line")
 end

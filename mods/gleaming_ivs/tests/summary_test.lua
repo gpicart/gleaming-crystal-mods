@@ -2,7 +2,7 @@
 -- page's placements and SELECT, on a stand-in menu (the real page reads
 -- Crystal's strings from the ROM; the real screen is the driver's,
 -- tests/drivers/summary.lua), alone and with a stand-in of Gleaming EVs'
--- own SELECT inside it.  And Hidden Power's modern type.
+-- own SELECT inside it.
 package.path = "./?.lua;" .. package.path
 local ENGINE = os.getenv("ENGINE") or ".upstream"
 package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
@@ -11,6 +11,10 @@ local T = require("tests.modkit")
 local Ivs = require("mods.gleaming_ivs.src.Ivs")
 local Patch = require("mods.gleaming_ivs.src.Patch")
 local Summary = require("mods.gleaming_ivs.src.Summary")
+local HiddenPower = require("mods.gleaming_ivs.src.HiddenPower")
+
+-- Hidden Power as the battle answers it with the mod's wrap (PR 3's rule).
+local function hp(mon) return select(2, HiddenPower.of(Ivs, mon)) end
 
 local function at(list, x, y)
   for _, e in ipairs(list) do if e.x == x and e.y == y then return e.text end end
@@ -29,38 +33,19 @@ end
 
 local function name(id) return id == "PSYCHIC_TYPE" and "PSYCHIC" or id end
 
--- ------------------------------------------------------------ Hidden Power
-
-do
-  T.eq(Ivs.hiddenPowerType(Ivs.perfect()), "DARK", "six 31s: Dark")
-  T.eq(Ivs.hiddenPowerType(Ivs.zero()), "FIGHTING", "six 0s: Fighting")
-  local seen, count = {}, 0
-  for n = 0, 63 do
-    local ivs = {}
-    for i, key in ipairs({ "hp", "attack", "defense", "speed", "specialAttack", "specialDefense" }) do
-      ivs[key] = 30 + math.floor(n / 2 ^ (i - 1)) % 2
-    end
-    local t = Ivs.hiddenPowerType(ivs)
-    if not seen[t] then seen[t], count = true, count + 1 end
-  end
-  T.eq(count, 16, "the sixteen types are all reachable")
-  T.eq(Ivs.hiddenPowerType({ hp = 25, attack = 31, defense = 10, speed = 31, specialAttack = 30,
-    specialDefense = 18 }), "POISON", "the mock-up's Pokemon: Poison")
-end
-
 -- ------------------------------------------------------------ the page
 
 local mon = { dvs = Ivs.pack({ hp = 25, attack = 31, defense = 10, speed = 31, specialAttack = 30,
   specialDefense = 18 }) }
 
 do
-  local page = Summary.place(Ivs, { mon = mon }, crystalPage(), name)
+  local page = Summary.place(Ivs, { mon = mon }, crystalPage(), name, hp)
   T.eq(at(page, 11, 8), "ATTACK", "not in the IV view: the page as it was")
   T.eq(at(page, 0, 15), "EVs", "not in the IV view: Gleaming EVs' total stays")
 end
 
 do
-  local page = Summary.place(Ivs, { mon = mon, gleamingIvsView = true }, crystalPage(), name)
+  local page = Summary.place(Ivs, { mon = mon, gleamingIvsView = true }, crystalPage(), name, hp)
   T.eq(at(page, 11, 8), "IVs", "IV view: the title over the column")
   local rows = {}
   for y = 9, 14 do rows[#rows + 1] = at(page, 11, y) .. "=" .. at(page, 17, y) end
@@ -73,17 +58,17 @@ do
   end
   local psychic = { dvs = Ivs.pack({ hp = 31, attack = 31, defense = 30, speed = 30, specialAttack = 31,
     specialDefense = 31 }) }
-  T.eq(Ivs.hiddenPowerType(Ivs.unpack(psychic.dvs)), "PSYCHIC_TYPE", "a Psychic one")
-  T.eq(at(Summary.place(Ivs, { mon = psychic, gleamingIvsView = true }, crystalPage(), name), 2, 16), "PSYCHIC",
+  T.eq(hp(psychic), "PSYCHIC_TYPE", "a Psychic one")
+  T.eq(at(Summary.place(Ivs, { mon = psychic, gleamingIvsView = true }, crystalPage(), name, hp), 2, 16), "PSYCHIC",
     "the type by its printed name")
 end
 
 do
   local crystal = { dvs = { attack = 15, defense = 10, speed = 7, special = 4, hp = 10 } }
-  local page = Summary.place(Ivs, { mon = crystal, gleamingIvsView = true }, crystalPage(), name)
+  local page = Summary.place(Ivs, { mon = crystal, gleamingIvsView = true }, crystalPage(), name, hp)
   T.eq(at(page, 17, 10), " 31", "Crystal's DVs shown as what they convert to (15 -> 31)")
   T.check(not Ivs.isIvs(crystal.dvs), "and only read: the save converts them")
-  local egg = Summary.place(Ivs, { mon = { isEgg = true }, gleamingIvsView = true }, crystalPage(), name)
+  local egg = Summary.place(Ivs, { mon = { isEgg = true }, gleamingIvsView = true }, crystalPage(), name, hp)
   T.eq(at(egg, 11, 8), "ATTACK", "an egg: nothing")
 end
 
@@ -103,8 +88,8 @@ do
     calls = calls + 1
     if self.game.input.pressed == "select" then self.moveDetail = true end
   end
-  Summary.install(Patch, Menu, Ivs, function() return false end, name)
-  T.check(not Summary.install(Patch, Menu, Ivs, function() return false end, name), "installed once only")
+  Summary.install(Patch, Menu, Ivs, function() return false end, name, hp)
+  T.check(not Summary.install(Patch, Menu, Ivs, function() return false end, name, hp), "installed once only")
   local m = menu(3, mon)
   m.game.input.pressed = "select"
   Menu.update(m)
@@ -140,7 +125,7 @@ do
     end
     return inner(self, ...)
   end
-  Summary.install(Patch, Menu, Ivs, function() return true end, name)
+  Summary.install(Patch, Menu, Ivs, function() return true end, name, hp)
   local m = menu(3, mon)
   m.game.input.pressed = "select"
   local seen = {}
