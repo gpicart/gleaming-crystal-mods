@@ -227,6 +227,11 @@ family, `gleaming_clock` and `gleaming_agenda` go first when a choice has
 to be made: the clock gives the others short days to test with, and the
 agenda's registry is what the closing pull requests of the rest write to.
 
+> **Update:** the neighbour now lives in its own mod, Gleaming Rivals (see
+> [rivals-plan.md](rivals-plan.md)): Kris meets you in Elm's lab and on the
+> way. Gleaming Agenda keeps the GUIDE, the announcing calls (made by that
+> rival) and the news.
+
 ## The neighbour, and what Lyra would have cost
 
 The first idea for the caller was Lyra, as in Gleaming Crystal. She is a
