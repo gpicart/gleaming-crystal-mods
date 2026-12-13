@@ -20,8 +20,16 @@ local Saves = {}
 -- gift's row).  `data` (the game's) lets
 -- its stats be worked out again; without it they are left for the next
 -- recalculation.
+-- Pokemon a link lent for a battle (src/Link.lua): never converted, so both
+-- games keep working out the same stats.  Weak keys.
+Saves.borrowed = setmetatable({}, { __mode = "k" })
+
 function Saves.convert(Ivs, Mon, mon, data)
-  if type(mon) ~= "table" or type(mon.dvs) ~= "table" or Ivs.hasMarks(mon.dvs) then return false end
+  if type(mon) ~= "table" or type(mon.dvs) ~= "table" or Saves.borrowed[mon] then return false end
+  -- One that came back from a trade with its record gets its IVs back
+  -- (Saves.restore, set by main.lua).
+  if not Ivs.isIvs(mon.dvs) and Saves.restore and Saves.restore(mon, data) then return true end
+  if Ivs.hasMarks(mon.dvs) then return false end
   if not Ivs.isIvs(mon.dvs) then mon.dvs = Ivs.converted(mon.dvs) end
   if Saves.stamp then Saves.stamp(mon, data) end
   -- A Pokemon in a box may carry no stats; it is worked out when read.
