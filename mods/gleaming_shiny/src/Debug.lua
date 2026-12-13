@@ -13,6 +13,9 @@
 --                   (World:givePoke), the way a script's gift takes it
 --   Gift an Egg     any species, through Crystal's `giveegg`
 --                   (World:giveEgg), as the Togepi Egg
+--   Shiny trainer here
+--                   ON: the next trainer battle shows its last Pokemon
+--                   shiny, whoever the trainer is (SHINY TRAINERS)
 --
 -- A gift says whether it came out shiny.
 local Debug = {}
@@ -65,7 +68,8 @@ end
 
 -- ------------------------------------------------------------ the pages
 
--- `deps` = { Odds, odds() -> the row's denominator, Mon }.
+-- `deps` = { Odds, odds() -> the row's denominator, forceTrainer(on),
+-- forced() }.
 function Debug.register(api, deps)
   local Odds = deps.Odds
 
@@ -128,6 +132,13 @@ function Debug.register(api, deps)
         { label = "Fight a wild", value = "Lv " .. Debug.LEVEL, action = openFight },
         { label = "Gift a Pokemon", value = count, action = openGift },
         { label = "Gift an Egg", value = count, action = openEgg },
+        { label = "Shiny trainer here", value = function() return deps.forced and deps.forced() and "ON" or "OFF" end,
+          action = function(c)
+            if not deps.forceTrainer then return end
+            local on = not deps.forced()
+            deps.forceTrainer(on)
+            if c and c.say then c.say(on and "Next trainer: last Pokemon shiny" or "Next trainer: as it comes") end
+          end },
       }
     end,
   })

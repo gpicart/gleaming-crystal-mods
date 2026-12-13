@@ -92,6 +92,9 @@ INVERSE's chart, RENTAL, the rival, prizes, AGENDA/RECORDS/debug, docs.
   cup, the wanderer, the challenger and the Rockets' squads.
 - Debug tab row: "Shiny trainer here" for the next battle.
 
+Status: done in PR 1. The engine draws the colours and the sparkle from the
+Pokemon's `shiny` mark, so no DVs change and the fallback was not needed.
+
 ## 3. Bottle Caps and Hyper Training (`gleaming_ivs`)
 
 - **Two items**: BOTTLE CAP (one IV to 31) and GOLD CAP (all six at 31).

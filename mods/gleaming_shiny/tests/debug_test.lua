@@ -38,7 +38,9 @@ function api.list(opts) api.lists[#api.lists + 1] = opts return opts end
 function api.battle(opts) api.battles[#api.battles + 1] = opts return true end
 
 local odds = 512
-Debug.register(api, { Odds = Odds, odds = function() return odds end })
+local forced = false
+Debug.register(api, { Odds = Odds, odds = function() return odds end,
+  forceTrainer = function(on) forced = on end, forced = function() return forced end })
 local page = api.pages.gleaming_shiny
 T.check(page ~= nil and page.title == "Shiny", "the Shiny tab")
 
@@ -63,7 +65,8 @@ local ctx = { game = { data = data, save = save, world = world },
 local rows = page.rows(ctx)
 local labels = {}
 for i, r in ipairs(rows) do labels[i] = r.label end
-T.eq(table.concat(labels, ","), "Chance now,Fight a wild,Gift a Pokemon,Gift an Egg", "the four rows")
+T.eq(table.concat(labels, ","), "Chance now,Fight a wild,Gift a Pokemon,Gift an Egg,Shiny trainer here",
+  "the five rows")
 T.eq(rows[1].value(), "1 in 482", "the chance as the row is now")
 odds = Odds.ALWAYS
 T.eq(rows[1].value(), "1 in 1", "and as it changes")
@@ -95,5 +98,16 @@ for _ = 1, 4 do save.party[#save.party + 1] = {} end
 pick(rows[3], "Eevee")
 T.eq(said, "Party full", "a full party gets nothing")
 T.eq(#given, 2, "and nothing is given")
+
+-- Shiny trainer here: a switch for the next trainer battle.
+do
+  local row = page.rows(ctx)[5]
+  T.eq(row.value(), "OFF", "Shiny trainer here starts OFF")
+  row.action(ctx)
+  T.check(forced and row.value() == "ON", "A turns it ON for the next trainer")
+  T.eq(said, "Next trainer: last Pokemon shiny", "and says so")
+  row.action(ctx)
+  T.check(not forced and row.value() == "OFF", "A again turns it OFF")
+end
 
 T.finish("gleaming_shiny debug")
