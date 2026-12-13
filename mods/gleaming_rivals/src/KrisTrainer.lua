@@ -64,6 +64,8 @@ local function addOnce(list, value)
   list[#list + 1] = value
 end
 
+KrisTrainer.ENCOUNTER_MUSIC = "Music_ShowMeAround"
+KrisTrainer.BATTLE_MUSIC = "Music_RivalBattle"
 KrisTrainer.PALETTE_ROWS = { KRIS = "FALKNER", CHRIS = "PLAYER" }
 
 -- The pic's colours: the rows Crystal paints its own player with (Kris
@@ -84,7 +86,10 @@ function KrisTrainer.ready(data, find)
     if c and silver then
       c.attributes = c.attributes or silver.attributes
       c.items = c.items or {}
-      c.encounterMusic = c.encounterMusic or silver.encounterMusic
+      -- Kris's own song when they walk up (Crystal's Cherrygrove guide,
+      -- heard once in the game), then the rival's battle theme.
+      c.encounterMusic = c.encounterMusic or KrisTrainer.ENCOUNTER_MUSIC
+      c.battleTheme = c.battleTheme or KrisTrainer.BATTLE_MUSIC
     end
   end
   paint(data)
