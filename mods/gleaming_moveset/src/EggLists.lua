@@ -172,6 +172,14 @@ local function firstStage(from, species)
   return species
 end
 
+-- The first stage of `species`' line in `pokemon` (the species whose
+-- `eggMoves` the line's eggs read): Pichu for Raichu, Cyndaquil for
+-- Typhlosion, the species itself for a first stage.
+function EggLists.firstStage(pokemon, species)
+  if type(pokemon) ~= "table" then return species end
+  return firstStage(parents(pokemon), species)
+end
+
 -- The rows by first stage: { [species] = { add = { move... }, drop = { [move] = true } } }.
 -- A species the game does not have is skipped.
 function EggLists.byFirstStage(pokemon)

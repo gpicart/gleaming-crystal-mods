@@ -99,8 +99,11 @@ function Counters.install(mod, deps)
     if not (vm and g) then return nil end
     vm:showRaw(Trainer.TEXT.tutorHello)
     local moves = self.tutorMoves()
-    self.state.tutor = { offered = #moves }
-    if #moves == 0 then
+    -- gleaming_moveset's egg-move tutor, free here: the EGG MOVE row.
+    local ms = find("gleaming_moveset")
+    local eggTutor = ms and ms.eggTutor
+    self.state.tutor = { offered = #moves, egg = eggTutor ~= nil }
+    if #moves == 0 and not eggTutor then
       vm:showRaw(Trainer.TEXT.tutorNone)
       return nil
     end
@@ -109,10 +112,14 @@ function Counters.install(mod, deps)
       local def = data().moves and data().moves[m.move]
       labels[i] = def and def.name or m.move
     end
+    if eggTutor then labels[#labels + 1] = Trainer.EGG_ROW end
     local row = ask(vm, Trainer.TEXT.tutorWhich, labels)
     if row >= 1 and moves[row] then
       self.state.tutor.move = moves[row].move
       self.state.tutor.taught = teach(vm, moves[row].move)
+    elseif eggTutor and row == #labels then
+      self.state.tutor.eggMove = eggTutor(vm, { price = 0 })
+      return nil
     end
     vm:showRaw(Trainer.TEXT.tutorBye)
     return nil

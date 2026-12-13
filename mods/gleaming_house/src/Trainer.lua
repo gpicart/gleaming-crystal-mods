@@ -4,7 +4,8 @@
 --
 --   * TUTOR MASTER (only with gleaming_moveset): the moves of that mod's
 --     five tutors, free, each once its tutor's town has been visited (the
---     tutors' own rule: reaching the town is the only condition);
+--     tutors' own rule: reaching the town is the only condition), and an
+--     EGG MOVE row: that mod's egg-move tutor, free;
 --   * the TRAINER: his rows follow the mods installed: EFFORT (the EV
 --     editor, ¥500 a use) with gleaming_evs, HYPER TRAIN (IVs to 31, one
 --     stat or all six, free: the owner's pick, 2026-12-13; Crystal has no
@@ -12,6 +13,8 @@
 local Trainer = {}
 
 Trainer.EFFORT_PRICE = 500
+-- The Tutor Master's last row, gleaming_moveset's egg-move tutor.
+Trainer.EGG_ROW = "EGG MOVE"
 
 Trainer.TEXT = {
   tmsHello = "TMs, fresh off the\nshelf! More show\vup with every\nbadge you earn.",
