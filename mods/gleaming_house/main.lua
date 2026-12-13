@@ -109,8 +109,9 @@ return function(mod)
     if not okRoom then warn("the room is not furnished: " .. tostring(err)) end
     if exports.yard then
       local room = exports.room
+      local back = Room.backWarp(data.gen2Maps and data.gen2Maps[Room.ID]) or Room.BACK_WARP
       local okYard, errYard = pcall(Yard.apply, data, { room = room.id, roomGroup = room.group, roomMap = room.map,
-        roomWarp = Room.backWarp(data.gen2Maps and data.gen2Maps[Room.ID]) or Room.BACK_WARP, looks = Garden.looks(mod.save, today()),
+        roomWarp = back, looks = Garden.looks(mod.save, today()),
         gardener = Garden.gardenerDay(mod.save) ~= nil })
       if not okYard then warn("the yard is not laid out: " .. tostring(errYard)) end
     end
