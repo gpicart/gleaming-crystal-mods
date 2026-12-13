@@ -1,4 +1,4 @@
--- Gleaming Rivals PR 4 (docs/dev/rivals-plan.md): Kris's meetings 2 to 5
+-- Gleaming Rivals PR 4 (docs/dev/rivals-plan.md): Kris's meetings 2 to 8 (PR 4 and 5)
 -- (src/Meetings.lua).  Pure Lua, no ROM; the real meetings are the
 -- driver's (tests/drivers/meet.lua).
 package.path = "./?.lua;" .. package.path
@@ -28,6 +28,15 @@ do
   T.eq(Meetings.dueOn("ROUTE_43", holds, done), 5, "Route 43 due")
   holding[6] = true
   T.eq(Meetings.dueOn("ROUTE_43", holds, done), nil, "eight badges: missed")
+  T.eq(Meetings.dueOn("ROUTE_26", holds, done), 6, "eight badges: Victory Road's gate")
+  holding[7] = true
+  T.eq(Meetings.dueOn("ROUTE_26", holds, done), nil, "champion: the gate is missed")
+  T.eq(Meetings.dueOn("ROUTE_25", holds, done), 7, "champion: Route 25")
+  holding[8] = true
+  T.eq(Meetings.dueOn("ROUTE_25", holds, done), nil, "Mt. Silver open: Route 25 missed")
+  T.eq(Meetings.dueOn("SILVER_CAVE_OUTSIDE", holds, done), 8, "Mt. Silver due, nothing after it")
+  doneSet[8] = true
+  T.eq(Meetings.dueOn("SILVER_CAVE_OUTSIDE", holds, done), nil, "the last one, done")
 end
 
 -- Kris's walk to the player.
@@ -52,6 +61,18 @@ do
   T.eq(p.kris, "up", "facing up")
   p = Meetings.path(Meetings.LIST[4], 5, 7)
   T.eq(p.moves[1][2] .. p.moves[1][3], "down1", "Ecruteak: one down out of the tower")
+  T.eq(p.player, "up", "the player turns up")
+  p = Meetings.path(Meetings.LIST[6], 12, 9)
+  T.eq(p.start.x * 100 + p.start.y, 705, "Route 26: out of Victory Road's gate (7,5)")
+  T.eq(p.moves[1][2] .. p.moves[1][3] .. p.moves[2][2] .. p.moves[2][3], "down3right5", "down, then over the player")
+  T.eq(p.kris, "down", "facing down")
+  p = Meetings.path(Meetings.LIST[7], 47, 6)
+  T.eq(#p.moves, 1, "Route 25 under the door: Kris only turns")
+  T.eq(p.kris, "down", "facing down from Bill's door")
+  p = Meetings.path(Meetings.LIST[7], 47, 7)
+  T.eq(p.moves[1][2] .. p.moves[1][3], "down1", "one step out of Bill's house")
+  p = Meetings.path(Meetings.LIST[8], 16, 13)
+  T.eq(p.moves[1][2] .. p.moves[1][3] .. p.moves[2][2] .. p.moves[2][3], "down1left2", "out of the cave, then left")
   T.eq(p.player, "up", "the player turns up")
   local back = Meetings.back(Meetings.path(m, 7, 75).moves)
   T.eq(back[1][2] .. back[1][3] .. back[2][2] .. back[2][3], "right2down5", "the way back")
