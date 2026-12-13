@@ -9,7 +9,7 @@
 --                               maxHp, dvs, dvMode, extra, extraMode,
 --                               hiddenPower,
 --                               itemName, itemDesc, moves, cursor,
---                               swap, picking }
+--                               swap, picking, dexHint }
 --
 -- Crystal's numbers: the DVs (0-15, HP's made of the other four's low
 -- bits) and the stat experience (0-65535, one Special for both); with
@@ -214,6 +214,9 @@ function Summary.view(menu, opts)
   view.moveScreen = menu.moveScreen and true or false
   view.cursor = view.picking and (menu.moveIndex or 1) or nil
   view.swap = view.picking and menu.swapFrom or nil
+  -- Gleaming Dex's START on the summary (opts.dexHint(menu)): "START Dex"
+  -- on Info and Stats.
+  view.dexHint = (not view.picking and opts.dexHint and opts.dexHint(menu)) and true or false
   return view
 end
 

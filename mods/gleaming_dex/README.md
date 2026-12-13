@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's Pokedex for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dex, 5 pull requests, all in).
+The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dex, 5 pull requests, all in); its two helpers are part 1 of [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md).
 
 ## What it changes
 
@@ -25,9 +25,15 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
 - Names are in mixed case, in the game's own font ("Chikorita", "Mr.Mime", "Ho-Oh").
 - With CRYSTAL all of Crystal's own Pokedex screens are back.
 
+## Two helpers
+
+- **From the summary to the Pokedex.** START on a Pokemon's summary (from the party or from a PC box, on any page) opens its species' entry on the **Moves** tab, to see what it learns; left and right turn the entry's tabs, and B comes back to the same summary. A species you have not caught opens on Info. With POKEDEX CRYSTAL it opens Crystal's entry, and B there comes back too. Not in battle, not for an Egg, not while the summary's move cursor is on, and only once Prof. Oak has given you the Pokedex. With [Gleaming Party](../gleaming_party/README.md)'s summary, the foot of Info and Stats says `START Dex` (Moves keeps its `A Choose`).
+- **A new entry after evolving.** When a Pokemon evolves into a species you had not caught, its entry opens after the evolution (once its new moves are learned), with its cry and the red `New`, as after a catch; A or B closes it. Every kind of evolution: by level in or after a battle, by a stone, by trade, by happiness. Evolving into a species you already caught opens nothing.
+- Both work with POKEDEX GLEAMING and CRYSTAL.
+
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Dex tab: the POKEDEX option, then rows to set up the Pokedex and open it. **Fill the dex** marks every species seen and caught, **Only seen** every one seen and none caught (Stats, Bio and Moves dimmed), **Some caught** every one seen and one in three caught, **Empty dex** clears it. **Unown dex** unlocks the Unown dex with all 26 letters. **Pokedex** opens it as START does; **New entry** opens the new entry after a catch for your lead Pokemon (Chikorita with an empty party).
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Dex tab: the POKEDEX option, then rows to set up the Pokedex and open it. **Fill the dex** marks every species seen and caught, **Only seen** every one seen and none caught (Stats, Bio and Moves dimmed), **Some caught** every one seen and one in three caught, **Empty dex** clears it. **Unown dex** unlocks the Unown dex with all 26 letters. **Pokedex** opens it as START does; **New entry** opens the new entry after a catch for your lead Pokemon (Chikorita with an empty party); **Evolve lead** has your lead Pokemon evolve now (its first evolution), its new species taken off the Pokedex first so the new entry opens after it.
 
 ## Installing
 
@@ -39,6 +45,7 @@ From gen1recomp's mod manager, or download `gleaming_dex-<version>.zip` and `gle
 - It draws all of the engine's Pokedex screens in place of Crystal's (`PokedexMenu:drawPanel`: the list, the entry, the area, the option screen, the search and the Unown dex; permission `engine_internals`), and takes the entry's and the area's keys (`PokedexMenu:update` there: tabs, species before and after, cry, abilities, evolutions, moves' pages and lists, region, back; Crystal's PAGE / AREA / CRY / PRNT bar is not used while POKEDEX is GLEAMING). Stats, Bio and Moves are views of its own on the engine's menu (`gleaming_stats`, `gleaming_bio`, `gleaming_moves`); with POKEDEX CRYSTAL, or if drawing fails, they turn back into Crystal's entry.
 - It reads Gleaming EVs' `yield`, Gleaming Abilities' `list`, `name`, `text` and `on`, and Gleaming Split's `categoryOf` and `enabled` exports when those mods are installed; it needs none of them. The cursor, the orders, the search and the keys of the list, the option screen, the search and the Unown dex stay the engine's. If anything goes wrong while drawing, Crystal's screen is drawn instead for the rest of the session and the reason is logged.
 - With another Pokedex mod installed (`gen3_dex`, `useful_dex`) this one stands down: the Pokedex stays that mod's or Crystal's.
+- The helpers wrap `SummaryMenu:update` (START), `PokedexMenu:update` (B on an entry opened from the summary) and `EvolutionAnim:commit` and `:setPhase` (the species added, then the entry before the evolution's end). `exports.summaryDex(menu)` says whether START on that summary opens the Pokedex now; Gleaming Party reads it for its hint.
 
 ## Testing
 
@@ -50,6 +57,8 @@ From gen1recomp's mod manager, or download `gleaming_dex-<version>.zip` and `gle
 - `.../drivers/entry.lua` (same command): Info (Chikorita, Gengar's four lines, a seen Bayleef), Area (no nest, Pidgey's nests, Kanto after the Hall of Fame), the tabs round the bar, B, the new entry after a catch, and Crystal's entry with POKEDEX CRYSTAL.
 - `.../drivers/stats.lua` (best with `DRIVER_MODS="gleaming_ui gleaming_dex gleaming_evs gleaming_abilities"`; it also runs without the last two): Bulbasaur's Stats (stats, total, EVs, abilities, A) and Bio (facts, the line of three), up and down, Eevee's branched line paged by A, Pikachu, Tyrogue, Snorlax, Scyther, Chansey, Ditto and Golbat, a seen Hitmonlee with Stats and Bio skipped, and POKEDEX CRYSTAL on Stats.
 - `CRYSTAL_ROM=<your Crystal ROM> DRIVER_MODS="gleaming_debug gleaming_ui gleaming_dex" tools/driver.sh mods/gleaming_dex/tests/drivers/debug.lua`: the debug menu's Dex tab with the pad: every row, the Pokedex and the new entry it opens.
+- `scripts/test.sh mods/gleaming_dex/tests/helpers_test.lua`: the helpers' rules (when START opens, which tab, which species is new, the row in another order) and their wraps on stand-in engine classes.
+- `CRYSTAL_ROM=<your Crystal ROM> DRIVER_MODS="gleaming_ui gleaming_party gleaming_dex" tools/driver.sh mods/gleaming_dex/tests/drivers/helpers.lua`: START on a party summary (the hint on Info and Stats, Moves opened, B back), a species not caught, an Egg, before the Pokedex, in a battle, POKEDEX CRYSTAL; Chikorita evolving into a Bayleef not caught (its new entry) and Pidgey into a caught Pidgeotto (none).
 - `.../drivers/moves.lua` (also with `gleaming_split gleaming_moveset`): Bulbasaur's and Gengar's Moves (level-up list from the game, pages, TMs with an HM on the last page), the option screen and a mode change, the Unown dex, the search with and without a match, and Crystal's option screen with POKEDEX CRYSTAL.
 
 ## License

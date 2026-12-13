@@ -23,12 +23,18 @@
 --
 -- PR 5: the debug menu's Dex tab (src/Debug.lua), with gleaming_debug.
 --
+-- Helpers (docs/dev/helpers-plan.md, src/Helpers.lua): START on a
+-- Pokemon's summary opens its entry on Moves, B comes back; a new entry
+-- opens after evolving into a species not caught before.  Both work with
+-- POKEDEX GLEAMING and CRYSTAL.
+--
 -- With another author's Pokedex mod installed (`gen3_dex`, `useful_dex`)
 -- this one stands down and Crystal's (or that mod's) screen is drawn.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Screen = require(src .. "Screen")
   local Patch = require(src .. "Patch")
+  local Helpers = require(src .. "Helpers")
 
   -- Other Pokedex mods: ours stands down while one is installed.
   local OTHERS = { "gen3_dex", "useful_dex" }
@@ -54,6 +60,16 @@ return function(mod)
   exports.artDrawn = function() return Screen.artDrawn end
   -- How many times the option, search or Unown screen was drawn.
   exports.menuDrawn = function() return Screen.menuDrawn end
+  -- Whether START on this summary (an engine SummaryMenu) opens the
+  -- Pokedex now: Gleaming Party's "START Dex" at the summary's foot.
+  exports.summaryDex = function(menu)
+    if not (installed and Helpers.ctxOf) then return false end
+    local ok, can = pcall(Helpers.canOpen, menu, Helpers.ctxOf(menu and menu.game))
+    return ok and can or false
+  end
+  -- How many times START on a summary and an evolution opened the Pokedex.
+  exports.fromSummary = function() return Helpers.fromSummary end
+  exports.afterEvolution = function() return Helpers.afterEvolution end
 
   mod.events:on("game.ready", function()
     if installed then return end
@@ -68,6 +84,19 @@ return function(mod)
       return
     end
     Screen.install(Patch, require("src.ui.gen2.PokedexMenu"), kit, on, log)
+    -- The helpers, after the screen's wraps so B on an entry opened from
+    -- the summary is theirs first.
+    local EngineFlags = require("src.core.gen2.EngineFlags")
+    local BattleState = require("src.ui.gen2.BattleState")
+    local okFlag, flagId = pcall(EngineFlags.id, "ENGINE_POKEDEX")
+    Helpers.install({
+      Patch = Patch, Screens = require("src.ui.Screens"),
+      SummaryMenu = require("src.ui.gen2.SummaryMenu"),
+      PokedexMenu = require("src.ui.gen2.PokedexMenu"),
+      EvolutionAnim = require("src.ui.gen2.EvolutionAnim"),
+      on = on, log = log, flagId = okFlag and flagId or nil,
+      isBattle = function(state) return type(state) == "table" and getmetatable(state) == BattleState end,
+    })
     -- Gleaming Pokegear's map drawing on Area, when it is installed and
     -- its MAP is GLEAMING; Crystal's map otherwise.
     Screen.mapArt = function(region, data)

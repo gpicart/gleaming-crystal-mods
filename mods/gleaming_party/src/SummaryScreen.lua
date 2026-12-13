@@ -103,6 +103,9 @@ end
 -- Gleaming IVs' exports, or nil (main.lua sets the getter).
 SummaryScreen.ivs = function() return nil end
 
+-- Gleaming Dex's exports, or nil (main.lua sets the getter).
+SummaryScreen.dex = function() return nil end
+
 -- Gleaming Abilities' exports, or nil (main.lua sets the getter).
 SummaryScreen.abilities = function() return nil end
 
@@ -147,6 +150,10 @@ function SummaryScreen.draw(kit, menu, evs, split)
     expFraction = menu.mon and HpBar.expFraction(menu.mon, menu:growth(), Mon.experienceForLevel) or 0,
     ability = SummaryScreen.abilityOf,
     hiddenPower = SummaryScreen.hiddenPower,
+    dexHint = function(m)
+      local dex = SummaryScreen.dex()
+      return dex and dex.summaryDex and dex.summaryDex(m) or false
+    end,
   })
   local list = SummaryView.layout(kit, view)
   local Font = require("src.render.Font")

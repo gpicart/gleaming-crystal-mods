@@ -39,7 +39,7 @@ optional mod, because they hide things the other mods show today.
   species' entry on the Moves tab; left and right turn the tabs, B comes
   back to the summary. Not in battle, not for an Egg, not before Oak's
   Pokedex. With Crystal's summary and with `gleaming_party`'s, which shows
-  "START Dex" at its foot when this mod is installed (an export the party
+  "START Dex" at the foot of Info and Stats when this mod is installed (an export the party
   mod asks for).
 - **A new entry after an evolution**: when a Pokemon evolves into a species
   not caught yet, its entry opens after the evolution, with its cry and the

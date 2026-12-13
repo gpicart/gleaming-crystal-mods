@@ -89,6 +89,11 @@ do
     return { hp = 25, attack = 31, defense = 10, specialAttack = 30, specialDefense = 18, speed = 31 }
   end })
   T.eq(withIvs.dvMode .. "/" .. withIvs.dvs.attack, "ivs/31", "with Gleaming IVs: its IVs in the DV column")
+  T.eq(view.dexHint, false, "no START Dex without Gleaming Dex")
+  T.eq(Summary.view(menu(mon), { dexHint = function() return true end }).dexHint, true,
+    "START Dex when Gleaming Dex answers yes")
+  T.eq(Summary.view(menu(mon, { moveDetail = true }), { dexHint = function() return true end }).dexHint, false,
+    "not on the move cursor")
   local egg = Summary.view(menu({ isEgg = true, eggSteps = 3 }))
   T.check(egg.egg and egg.eggText:find("sounds"), "an Egg: its hatch line")
 end
@@ -138,6 +143,29 @@ do
   view.itemName = nil
   stats = SummaryView.layout(kit, view)
   T.check(find(stats, function(d) return d.small == "No item" end), "no item")
+
+  -- Gleaming Dex's START: the hint at the foot of Info and Stats.
+  T.check(not find(stats, function(d) return d.small == "START Dex" end), "no hint without Gleaming Dex")
+  view.dexHint = true
+  stats = SummaryView.layout(kit, view)
+  local hint = find(stats, function(d) return d.small == "START Dex" end)
+  T.check(hint and hint.y == SummaryView.HINT_Y and hint.x + kit.SmallFont.width("START Dex") == SummaryView.RIGHT,
+    "Stats: START Dex at the foot's right")
+  view.page = 1
+  info = SummaryView.layout(kit, view)
+  T.check(find(info, function(d) return d.small == "START Dex" end), "Info: START Dex")
+  local toLv = find(info, function(d) return d.small == "577 to Lv19" end)
+  T.eq(toLv and toLv.y, 126 - SummaryView.HINT_LIFT, "Info: the experience goes up for the hint")
+  view.page = 2
+  local moves = SummaryView.layout(kit, view)
+  T.check(not find(moves, function(d) return d.small == "START Dex" end), "Moves keeps A Choose, no hint")
+  view.itemName, view.itemDesc, view.page = "Leftovers", ("word "):rep(60), 3
+  stats = SummaryView.layout(kit, view)
+  local last = 0
+  for _, d in ipairs(stats) do
+    if d.small and d.small:find("word") then last = math.max(last, d.y) end
+  end
+  T.eq(last, 124, "with the hint the item's description keeps two lines")
 
   local egg = SummaryView.layout(kit, { egg = true, eggText = "Wonder what's inside?" })
   T.check(not find(egg, function(d) return d.tab end), "an Egg: no tabs")

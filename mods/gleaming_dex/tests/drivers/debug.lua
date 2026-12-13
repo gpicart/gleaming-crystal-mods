@@ -6,8 +6,8 @@
 --
 -- With the pad: START, DEBUG, Mods, the Dex tab.  Only seen (every species
 -- seen, none caught), Some caught, Fill the dex, Unown dex (26 letters),
--- Pokedex (this mod's list), New entry (this mod's Info with "New"), Empty
--- dex.  Shots in SHOT_DIR (dex-debug-*.png).
+-- Pokedex (this mod's list), New entry (this mod's Info with "New"), Evolve
+-- lead (Chikorita becomes Bayleef, whose new entry opens), Empty dex.  Shots in SHOT_DIR (dex-debug-*.png).
 local U = require("tests.drivers.util")
 
 return function(game)
@@ -101,8 +101,8 @@ return function(game)
 
   page = openTab()
   if not ok(page ~= nil, "the Dex tab is open") then return finish() end
-  ok(labels(page):find("Fill the dex, Only seen, Some caught, Empty dex, Unown dex, Pokedex, New entry", 1, true)
-    ~= nil, "the rows: %s", labels(page))
+  local rows = "Fill the dex, Only seen, Some caught, Empty dex, Unown dex, Pokedex, New entry, Evolve lead"
+  ok(labels(page):find(rows, 1, true) ~= nil, "the rows: %s", labels(page))
   shot("dex-debug-1-tab.png")
 
   if press("Only seen") then
@@ -134,6 +134,22 @@ return function(game)
     tapWait("a", 20)
     tapWait("a", 80)
     ok(top() == page, "A twice: back to the tab")
+  end
+  -- Evolve lead: Chikorita becomes Bayleef and Bayleef's new entry opens.
+  local Mon = require("src.battle.gen2.Mon")
+  local chik = Mon.new(game.data, "CHIKORITA", 16)
+  Mon.stampOT(save, chik)
+  save.party = { chik }
+  save.pokedexReceived = true
+  local evolutions = exports.afterEvolution()
+  if press("Evolve lead") then
+    for _ = 1, 60 do
+      if top() == page then break end
+      tapWait("a", 15)
+    end
+    ok(top() == page, "the evolution ended: back to the tab")
+    ok(save.party[1].species == "BAYLEEF", "the lead evolved (%s)", tostring(save.party[1].species))
+    ok(exports.afterEvolution() == evolutions + 1, "Bayleef's new entry opened")
   end
   if press("Empty dex") then
     ok(count(save.pokedex.seen) == 0, "nothing seen")

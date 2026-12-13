@@ -52,7 +52,7 @@ SummaryView.LABELS = {
   met = "Met in the %s", metAt = " at Lv%d", hatched = "Hatched in the %s", hatchedNoTime = "Hatched from an Egg",
   metNoTime = "Met at Lv%d", trade = "Came by trade",
   pp = "PP", pow = "Pow", acc = "Acc", none = "--", pick = "A Choose", swap = "A Swap", where = "Swap with?",
-  hidden = "Hidden", notYet = "Not yet",
+  hidden = "Hidden", notYet = "Not yet", dex = "START Dex",
 }
 local TEXT = SummaryView.LABELS
 
@@ -166,15 +166,25 @@ function SummaryView.info(kit, out, view)
   for j, line in ipairs(SummaryView.metLines(view.met)) do
     out[#out + 1] = { small = Draw.fit(line, 150), x = 6, y = 92 + (j - 1) * 9, colour = C.ink }
   end
-  out[#out + 1] = { small = TEXT.expPoints, x = 6, y = 115, colour = C.grey }
-  right(kit, out, tostring(view.experience or 0), R, 115, C.ink)
+  -- With START's hint at the foot the experience goes up a few pixels.
+  local up = view.dexHint and SummaryView.HINT_LIFT or 0
+  out[#out + 1] = { small = TEXT.expPoints, x = 6, y = 115 - up, colour = C.grey }
+  right(kit, out, tostring(view.experience or 0), R, 115 - up, C.ink)
   if (view.level or 1) < 100 then
     local barW = 80
-    out[#out + 1] = { rect = C.rule, x = 6, y = 128, w = barW, h = 4, r = 1 }
+    out[#out + 1] = { rect = C.rule, x = 6, y = 128 - up, w = barW, h = 4, r = 1 }
     local fill = math.floor(barW * math.max(0, math.min(1, view.expFraction or 0)))
-    if fill > 0 then out[#out + 1] = { rect = C.exp, x = 6, y = 128, w = fill, h = 4 } end
-    right(kit, out, ("%d %s%d"):format(view.expToNext or 0, TEXT.toLv, view.nextLevel or 2), R, 126, C.ink)
+    if fill > 0 then out[#out + 1] = { rect = C.exp, x = 6, y = 128 - up, w = fill, h = 4 } end
+    right(kit, out, ("%d %s%d"):format(view.expToNext or 0, TEXT.toLv, view.nextLevel or 2), R, 126 - up, C.ink)
   end
+  SummaryView.dexHint(kit, out, view)
+end
+
+-- START's hint at the foot's right, under the page (Gleaming Dex's START
+-- on the summary opens the species' Pokedex entry), while view.dexHint.
+SummaryView.HINT_Y, SummaryView.HINT_LIFT = 135, 4
+function SummaryView.dexHint(kit, out, view)
+  if view.dexHint then right(kit, out, TEXT.dex, SummaryView.RIGHT, SummaryView.HINT_Y, kit.Palette.COL.grey) end
 end
 
 -- One stat's row: its name, value, DV and the last column (stat
@@ -255,13 +265,16 @@ function SummaryView.stats(kit, out, view)
   out[#out + 1] = { rect = C.rule, x = 4, y = 100, w = 152, h = 1 }
   if not view.itemName then
     out[#out + 1] = { small = TEXT.noItem, x = 6, y = 105, colour = C.grey }
+    SummaryView.dexHint(kit, out, view)
     return
   end
   out[#out + 1] = { glyph = PartyView.POUCH, x = 6, y = 105, colour = C.ink }
   out[#out + 1] = { small = Draw.fit(view.itemName, 140), x = 13, y = 105, colour = C.ink }
-  for j, line in ipairs(SummaryView.lines(kit, view.itemDesc, 150, 3)) do
+  -- Two lines leave the foot to START's hint.
+  for j, line in ipairs(SummaryView.lines(kit, view.itemDesc, 150, view.dexHint and 2 or 3)) do
     out[#out + 1] = { small = line, x = 6, y = 115 + (j - 1) * 9, colour = C.grey }
   end
+  SummaryView.dexHint(kit, out, view)
 end
 
 function SummaryView.statsWithAbility(kit, out, view)
@@ -279,6 +292,7 @@ function SummaryView.statsWithAbility(kit, out, view)
     Draw.typePill(out, view.hiddenPower, 6 + SmallFont.width(TEXT.hiddenPower) + 3, y - 2)
   end
   SummaryView.ability(kit, out, view)
+  SummaryView.dexHint(kit, out, view)
 end
 
 function SummaryView.egg(kit, out, view)

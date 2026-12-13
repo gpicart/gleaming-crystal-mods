@@ -16,6 +16,9 @@
 --   Pokedex        the Pokedex, as START > POKEDEX opens it
 --   New entry      the new entry after a catch, for the lead Pokemon (or
 --                  Chikorita)
+--   Evolve lead    the lead Pokemon evolves now (its first evolution), its
+--                  new species taken off the Pokedex first, so its new
+--                  entry opens after the evolution
 local Debug = {}
 
 Debug.ID = "gleaming_dex"
@@ -46,6 +49,17 @@ function Debug.fill(save, list, seen, caught)
     end
   end
   return n
+end
+
+-- The lead's first evolution: { mon, row } or nil (an Egg, no lead, a
+-- species that does not evolve).
+function Debug.leadEvolution(save, data)
+  local lead = save and save.party and save.party[1]
+  if not lead or lead.isEgg then return nil end
+  local def = data and data.pokemon and data.pokemon[lead.species]
+  local row = def and def.evolutions and def.evolutions[1]
+  if not (row and row.into) then return nil end
+  return { mon = lead, row = row }
 end
 
 -- Adds the Dex tab.  `api` is gleaming_debug's exports.
@@ -96,6 +110,21 @@ function Debug.register(api)
             game.save.pokedex.seen[species], game.save.pokedex.caught[species] = true, true
             screens().push(game, "Gen2PokedexMenu", { entrySpecies = species, newEntry = true,
               onClose = function() game.stack:pop() end })
+          end },
+        { label = "Evolve lead", value = "Now", action = function(ctx)
+            local game = ctx.game
+            local save = game.save
+            local evo = Debug.leadEvolution(save, game.data)
+            if not evo then return ctx.say("No evolution") end
+            ctx.touch()
+            save.pokedex = save.pokedex or { seen = {}, caught = {} }
+            save.pokedex.seen[evo.row.into], save.pokedex.caught[evo.row.into] = nil, nil
+            screens().push(game, "Gen2EvolutionAnim", { mon = evo.mon, entry = evo.row, index = 1,
+              party = save.party, save = save, force = true,
+              onDone = function()
+                game.stack:pop()
+                if game.restartMapMusicAfterEvolution then pcall(game.restartMapMusicAfterEvolution, game) end
+              end })
           end },
       }
     end,
