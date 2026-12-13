@@ -49,19 +49,25 @@ no DIFFICULTY, at any setting, like Silver's first.
    Silver's later ones); level scaling, difficulty and EVs apply as to Silver.
    Each has a written NORMAL team and a HARD one with abilities (the rule of
    every hand-made team since gleaming_rematch).
-6. **Encounters**: one after each story stretch, at a place the player must
-   pass, so none is missed. Proposal (levels before scaling):
+6. **Encounters and teams** (decided with the owner). One after each story
+   stretch, at a place the player must pass. Kris's team size follows
+   Silver's at the same point of the story (never more), levels a little
+   under his. Kris's starter is the one weak against yours; the rest is
+   fixed, every Pokemon nicknamed: HOPE (Togepi line), BEACON (Mareep line),
+   CHAMP (Heracross), BUBBLES (Marill line; Azumarill with HUGE POWER when
+   gleaming_abilities is installed), DREAM (Dratini line), and the starter
+   SPROUT / EMBER / SPLASH. Two Water types when Kris has Totodile: accepted.
 
-   | # | When | Where | Team |
-   |---|------|-------|------|
-   | 1 | The start | Elm's lab | starter Lv 5 |
-   | 2 | After the Zephyr Badge | Route 32, by the Ruins gate | 2 mons, Lv 12-14 |
-   | 3 | After the Hive Badge | Route 34, by the Day-Care | 3 mons, Lv 18-20 |
-   | 4 | After the Burned Tower | Ecruteak, Route 38 gate | 4 mons, Lv 25-27 |
-   | 5 | After the Lake of Rage | Route 43 | 5 mons, Lv 32-34 |
-   | 6 | Before Victory Road | Route 27 | 6 mons, Lv 40-42 |
-   | 7 | Kanto, after a few badges | Route 25, Bill's house | 6 mons, Lv 50 |
-   | 8 | After all sixteen badges | Mt. Silver's Pokemon Center | 6 mons, Lv 60-65 |
+   | # | Where (badges) | Kris (NORMAL, before scaling) |
+   |---|---|---|
+   | 1 | Elm's lab (0) | starter 5 |
+   | 2 | Route 32 (1) | Togepi 11, Mareep 11, starter 13 |
+   | 3 | Route 34 (2) | Togepi 16, Mareep 16, Heracross 17, starter 19 |
+   | 4 | Ecruteak, after the Burned Tower | Togetic 24, Flaaffy 24, Heracross 25, Marill 24, starter 27 |
+   | 5 | Route 43, after the Lake of Rage | Togetic 30, Ampharos 31, Heracross 31, Azumarill 33, starter 34 |
+   | 6 | Route 27, before Victory Road | Togetic 36, Ampharos 37, Heracross 37, Azumarill 37, Dragonair 36, starter 40 |
+   | 7 | Route 25, Kanto | Togetic 45, Ampharos 46, Heracross 46, Azumarill 46, Dragonair 46, starter 49 |
+   | 8 | Mt. Silver (16) | Togetic 60, Ampharos 61, Heracross 61, Azumarill 61, Dragonite 62, starter 64 |
 
    Each one: Kris walks up, a few lines (cheering on, a hint for what comes
    next), the battle, a small present (Potion, Super Potion, a TM...).
@@ -93,5 +99,5 @@ news station with its closing.
 
 ## Questions for the owner
 
-- The encounter list (places, badges, team sizes) and the present after each.
+- The present after each encounter.
 - More rivals later: who.
