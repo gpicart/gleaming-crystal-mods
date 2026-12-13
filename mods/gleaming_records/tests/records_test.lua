@@ -287,4 +287,62 @@ do
   T.eq(counts[1].value, "61/249", "have/all on the page")
 end
 
+-- ---------------------------------------------------------- the agenda
+
+local Agenda = require("mods.gleaming_records.src.Agenda")
+do
+  local row = Agenda.completionRow(42)
+  T.eq(row.title .. " " .. row.progress[1] .. "/" .. row.progress[2], "Completion 42/100", "the share over a bar")
+  T.eq(row.done, nil, "no tick before 100")
+  T.eq(Agenda.completionRow(100).done, true, "a tick at 100")
+  local p = Agenda.prizeRow({ { key = "caught", label = "Caught", count = 18, at = 25 },
+    { key = "steps", label = "Steps", count = 900, at = 1000 } })
+  T.eq(p.detail .. " " .. p.progress[1] .. "/" .. p.progress[2], "Steps 900/1000", "the counter closest to its tier")
+  T.eq(Agenda.prizeRow({}), nil, "no row once every tier is paid")
+  local added = {}
+  local a = { API = 1, add = function(spec) added[#added + 1] = spec; return true end }
+  T.eq(Agenda.register(a, { total = function() return 7 end, nexts = function() return {} end }), 3,
+    "two You rows and a GUIDE entry")
+  T.eq(added[1].rows().progress[1], 7, "the Completion row reads the share")
+  T.eq(added[2].rows(), nil, "the prize row hides with no tier left")
+  for _, page in ipairs(added[3].pages) do T.check(#page > 0, "a GUIDE page") end
+  T.eq(Agenda.register({ API = 2, add = a.add }, {}), 0, "another registry's version: nothing")
+end
+
+-- ---------------------------------------------------------- the debug tab
+
+local Debug = require("mods.gleaming_records.src.Debug")
+do
+  local page, lists, numbers = nil, {}, {}
+  local api = { addPage = function(p) page = p end, list = function(l) lists[#lists + 1] = l end,
+    number = function(n) numbers[#numbers + 1] = n end }
+  local counts, paidReset, red = { caught = 3 }, false, false
+  Debug.register(api, {
+    counters = function() return { { key = "caught", label = "Caught", count = counts.caught, at = 10 } } end,
+    setCounter = function(k, n) counts[k] = n end,
+    paid = function() return 2 end, all = 25, resetPaid = function() paidReset = true end,
+    red = function() return red end, setRed = function(v) red = v end,
+    marks = function() return { { label = "Red", done = true }, { label = "Shiny" } } end,
+    completion = function() return { rows = { { label = "Badges", have = 1, all = 16 } }, total = 3 } end,
+  })
+  T.eq(page.id .. " " .. page.title, "gleaming_records Records", "the tab")
+  local by = {}
+  for _, r in ipairs(page.rows) do by[r.label] = r end
+  local ctx = { touch = function() end, say = function() end }
+  T.eq(by["Prizes paid"].value(), "2 / 25", "prizes paid of all")
+  by["Prizes paid"].action(ctx)
+  T.eq(paidReset, true, "A pays the tiers again")
+  by["Red beaten"].action(ctx)
+  T.eq(red, true, "A flips Red")
+  T.eq(by.Marks.value(), "1 / 2", "marks done")
+  T.eq(by.Completion.value(), "3%", "the share")
+  by.Counters.action(ctx)
+  local rows = lists[1].rows()
+  T.eq(rows[1].value, "3 / 10", "a counter and its next tier")
+  lists[1].onPick(rows[1])
+  numbers[1].onSet(9, ctx)
+  T.eq(counts.caught, 9, "a counter set")
+  T.eq(Debug.counterText(5), "5", "no tier left: the count alone")
+end
+
 T.finish("gleaming_records")

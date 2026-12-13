@@ -135,6 +135,58 @@ return function(mod)
   end)
   mod.events:on("save.loaded", function() showing = false end)
 
+  -- The counters with a tier, in the page's order: { key, label, count, at }
+  -- (at nil once every tier is paid).
+  local function nexts()
+    local s, out = store(), {}
+    for _, key in ipairs(Achievements.ORDER) do
+      local tiers = Achievements.TIERS[key]
+      local t = tiers and tiers[Achievements.paid(s, key) + 1]
+      out[#out + 1] = { key = key, label = Achievements.LABEL[key], count = Counters.get(s, key), at = t and t.at }
+    end
+    return out
+  end
+  local allTiers = 0
+  for _, tiers in pairs(Achievements.TIERS) do allTiers = allTiers + #tiers end
+
+  -- The AGENDA's rows and the debug tab, when those mods are installed
+  -- (neither is named in the manifest: they are looked for once the game
+  -- is ready).
+  mod.events:on("game.ready", function()
+    local agenda = mod.find and mod.find("gleaming_agenda")
+    if agenda and agenda.exports then
+      require(src .. "Agenda").register(agenda.exports, {
+        total = function() return Completion.total(completionRows()) end,
+        nexts = function()
+          local out = {}
+          for _, n in ipairs(nexts()) do if n.at then out[#out + 1] = n end end
+          return out
+        end,
+      })
+    end
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, {
+        counters = nexts,
+        setCounter = function(key, n) Counters.set(store(), key, n) end,
+        paid = function()
+          local s, n = store(), 0
+          for key, tiers in pairs(Achievements.TIERS) do n = n + math.min(#tiers, Achievements.paid(s, key)) end
+          return n
+        end,
+        all = allTiers,
+        resetPaid = function() local s = store(); if s then s:set(Achievements.KEY, {}) end end,
+        red = function() local s = store(); return s and s:get(Counters.RED_KEY) == true or false end,
+        setRed = function(v) local s = store(); if s then s:set(Counters.RED_KEY, v and true or nil) end end,
+        marks = function() return markRows() end,
+        completion = function()
+          local rows = completionRows()
+          return { rows = rows, total = Completion.total(rows) }
+        end,
+      })
+    end
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Counters = Counters
