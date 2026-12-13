@@ -102,7 +102,7 @@ INVERSE's chart, RENTAL, the rival, prizes, AGENDA/RECORDS/debug, docs.
   31; any level, no level rule (the game should not ask for grinding).
   The house
   TRAINER's HYPER TRAIN row (gleaming_house) calls the same code.
-- **Where caps come from**: the BP shop's TRAINING shelf (BOTTLE CAP 48 BP,
+- **Where caps come from**: the BP shop's TRAINING shelf (BOTTLE CAP 18 BP,
   through `gleaming_frontier`'s `addRow`), the cup (GOLD CAP), COMPLETION at
   75% and 100% through `gleaming_records` (one GOLD CAP each), and a rare
   find in Gleaming Daily's market (one BOTTLE CAP a week at most).
