@@ -11,7 +11,7 @@
   "games": ["crystal"],
   "priority": 100,
   "dependencies": [],
-  "optional_dependencies": ["gleaming_evs"],
+  "optional_dependencies": ["gleaming_evs", "gleaming_abilities", "gleaming_menus"],
   "conflicts": [],
   "permissions": ["engine_internals"],
   "description": "Battle Points for Pokemon Crystal, the Trial Isle and the Battle Hall and Battle Arcade, with training items to spend them on. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
