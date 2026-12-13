@@ -62,6 +62,18 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
 - A mission done: at your next step, "Mission complete!" and its prize, a RARE CANDY, a PP UP, a NUGGET or one of Crystal's berries (an ABILITY CAP too with Gleaming Abilities installed), and ¥1000. A full pocket sends the item to your PC.
 - MISSIONS OFF: no missions and no board.
 
+## The Underground market
+
+- A seller stands in Goldenrod's Underground, in the shops' corridor. Until the Radio Tower is free he waits for Team Rocket to leave town.
+- Every day he sells five things, one of each, through Crystal's own bargain shop: drawn from the six evolution stones, RARE CANDY, PP UP, LEFTOVERS, AMULET COIN, SCOPE LENS, QUICK CLAW, KING'S ROCK and FOCUS BAND, nothing a mart sells. A row bought is sold out until tomorrow; Crystal's own bargain shop is not touched.
+- MARKET OFF: no seller.
+
+## The daily gift
+
+- Your own PC (the one in your room) has a MYSTERY GIFT row after MAIL BOX, from the start of the game. Once a day it gives a gift: one day in ten a RARE CANDY, four in ten a decoration you do not own yet (sent home, as Mom's purchases are), otherwise a berry or an ETHER. A full pocket sends an item to your PC.
+- A second visit the same day: "No new gift today."
+- DAILY GIFT OFF: no row.
+
 ## The day
 
 - With Gleaming Clock installed, the day is that mod's day: a short day of 72 minutes means a new outbreak every 72 minutes of play.
