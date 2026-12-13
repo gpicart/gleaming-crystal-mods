@@ -23,7 +23,9 @@
 --     `trainer.party` hook, and the executives' HARD sets handed to
 --     Gleaming Difficulty when it is installed.
 --
--- The debug tab and the AGENDA's rows come in the closing pull request.
+--   * with Gleaming Debug installed, its Rockets tab (src/Debug.lua); with
+--     Gleaming Agenda, the Today row, the map's mark, the news, a GUIDE
+--     entry and the neighbour's call (src/Agenda.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Day = require(src .. "Day")
@@ -148,13 +150,14 @@ return function(mod)
     })
   end
 
-  local lendTeams
+  local lendTeams, addPages
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     local data = game and game.data
     if data then installed = Install.apply(data) end
     pcall(sync)
     pcall(lendTeams)
+    pcall(addPages)
   end)
   -- Before the next map loads its objects (and its song), and once it has
   -- loaded (a new period starts its heist; a squad kept past its days
@@ -250,6 +253,44 @@ return function(mod)
       end
     end
     registered = true
+  end
+
+  -- ------------------------------------------------ debug and AGENDA (PR 5)
+
+  -- The debug menu's tab (src/Debug.lua), only when gleaming_debug, a
+  -- development tool, is installed; the AGENDA's row, map mark, news,
+  -- GUIDE entry and call (src/Agenda.lua) when gleaming_agenda is.  Asked
+  -- when the game is ready, when every mod has run; both replace their
+  -- entries by id, so a second game.ready adds nothing twice.
+  function addPages()
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      local function save() return game and game.save end
+      require(src .. "Debug").register(debug.exports, {
+        on = on,
+        started = function() return eventSet(Places.START_EVENT) end,
+        today = today,
+        places = Places.LIST,
+        force = function(placeId) return mod.exports.force(placeId) end,
+        prize = function()
+          local heist = today()
+          local s = save()
+          return heist and Squad.prize(heist.period, s and s.player and s.player.id or 0) or nil
+        end,
+        member = function(slot)
+          local heist = today()
+          local s = save()
+          if not heist then return nil end
+          sync()
+          local m = Squad.member(heist.period, s and s.player and s.player.id or 0, slot)
+          local number = Install.member and Install.member(m.class, slot)
+          return number and { class = m.class, member = number } or nil
+        end,
+        gleamingTeams = gleamingTeams,
+      })
+    end
+    local agenda = mod.find and mod.find("gleaming_agenda")
+    if agenda and agenda.exports then require(src .. "Agenda").register(agenda.exports, { today = today }) end
   end
 
   local exports = mod.exports or {}
