@@ -3,6 +3,7 @@ Rivals for the original Pokemon Crystal, beside Silver. The first is Kris: the p
 - Kris walks into Elm's lab when you choose your Pokemon, takes the one weak against yours and battles you at the door (level 5, like Silver's first), then gives you their number and a Potion.
 - Kris lives next door in New Bark Town, with Crystal's own sprite. Their number cannot be deleted; talking to them or calling them gives a line that follows your badges.
 - Every Pokemon of Kris's has a nickname; teams grow with the story, with HARD teams for Gleaming Difficulty.
-- In progress: the meetings on the way come next.
+- Kris catches up with you on Route 32, Route 34, in Ecruteak and on Route 43: a line, a battle and a present.
+- In progress: meetings 6 to 8 come next.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
