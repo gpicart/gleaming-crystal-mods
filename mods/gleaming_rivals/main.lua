@@ -5,12 +5,20 @@
 -- badges, in person and on the phone.
 --
 -- The object, its scripts and texts follow the save's player: they are put
--- in place again on every map entered.  The number is a contact of the
+-- in place again on every map entered.
+--
+-- Kris as a trainer (src/KrisTrainer.lua, src/KrisTeams.lua): the classes
+-- KRIS and CHRIS (the portrait is Crystal's own picture of that
+-- protagonist), eight meetings, nicknames and abilities; the first meeting
+-- is kept out of Gleaming Scaling and Gleaming Difficulty, like Silver's
+-- first battle.  The number is a contact of the
 -- engine's phone_contacts registry; a wrap of Phone.canDelete keeps it out
 -- of Delete.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Kris = require(src .. "Kris")
+  local KrisTeams = require(src .. "KrisTeams")
+  local KrisTrainer = require(src .. "KrisTrainer")
   local Phone = require("src.core.gen2.Phone")
   local exports = mod.exports or {}
   mod.exports = exports
@@ -36,6 +44,13 @@ return function(mod)
       mod.content.phone_contacts:register(Kris.PHONE_ID, Kris.contact())
     end)
     if not ok then warn("Kris's number is not in the phone book: " .. tostring(err)) end
+  end
+
+  -- The two trainer classes, registered before the game reads its rosters.
+  exports.KrisTeams, exports.KrisTrainer = KrisTeams, KrisTrainer
+  if mod.content and mod.content.trainers then
+    local ok, err = pcall(KrisTrainer.register, mod.content.trainers)
+    if not ok then warn("Kris is not a trainer: " .. tostring(err)) end
   end
 
   local JOHTO = { "ZEPHYR", "HIVE", "PLAIN", "FOG", "STORM", "MINERAL", "GLACIER", "RISING" }
@@ -85,9 +100,43 @@ return function(mod)
     end)
   end
 
+  -- Kris's class and member for meeting `n`, with the starter Kris took
+  -- and the difficulty: { class = index, member = number, id = member id }.
+  local function difficulty()
+    local d = mod.find and mod.find("gleaming_difficulty")
+    local ex = d and d.exports
+    return ex and type(ex.difficulty) == "function" and ex.difficulty() or nil
+  end
+  function exports.member(n)
+    local data = game and game.data
+    local ok, FlagIds2 = pcall(require, "src.core.gen2.FlagIds")
+    local events = game and game.world and game.world.events
+    local ids = ok and data and FlagIds2.events(data.gen2Constants) or {}
+    local function got(name)
+      local id = ids["EVENT_GOT_" .. name .. "_FROM_ELM"]
+      return id ~= nil and events ~= nil and events:get(id) == true
+    end
+    return KrisTrainer.member(n, gender(), got, difficulty())
+  end
+
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     placeKris()
+    KrisTrainer.ready(game and game.data, mod.find)
+    if not exports.partyWrapped and mod.hooks and mod.hooks.wrap then
+      exports.partyWrapped = true
+      -- Nicknames and abilities; further out than Gleaming Scaling (0), so a
+      -- Pokemon it evolved gets its own nickname, further in than Gleaming
+      -- Difficulty (10).
+      mod.hooks:wrap("trainer.party", function(nextFn, classId, memberId, party)
+        party = nextFn(classId, memberId, party)
+        if KrisTrainer.CLASSES[classId] then
+          local ab = mod.find and mod.find("gleaming_abilities")
+          KrisTrainer.dress(party, ab and ab.exports)
+        end
+        return party
+      end, 5)
+    end
     if not exports.deleteGuarded then
       exports.deleteGuarded = true
       require(src .. "Patch").wrap(Phone, "canDelete", "gleaming_rivals", function(canDelete, id, ...)

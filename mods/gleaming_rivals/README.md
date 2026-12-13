@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Rivals for the original Pokemon Crystal, beside Silver. The first is **Kris**: the protagonist you did not choose (Kris when you play the boy, Chris when you play the girl), an optimistic rival who cheers you on.
 
-The plan is [docs/dev/rivals-plan.md](../../docs/dev/rivals-plan.md) (6 pull requests). **In progress**: Kris at home is in; Kris as a trainer, the scene in Elm's lab and the meetings on the way come next.
+The plan is [docs/dev/rivals-plan.md](../../docs/dev/rivals-plan.md) (6 pull requests). **In progress**: Kris at home and Kris's teams are in; the scene in Elm's lab and the meetings on the way come next (until then nothing starts a battle with Kris).
 
 ## What it changes
 
@@ -20,6 +20,9 @@ From gen1recomp's mod manager, or download `gleaming_rivals-<version>.zip` from 
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - Kris is one more object in `PLAYERS_NEIGHBORS_HOUSE` (its script and texts added to the game's own tables), a phone contact of the engine's `phone_contacts` registry (index 38, explicit so saves keep it), and a wrap of `Phone.canDelete` (`src/core/gen2/Phone.lua`, permission `engine_internals`) that keeps the number out of Delete. A mod that also puts something on that map, or a contact at index 38, can collide.
+- Kris's teams are two trainer classes of the engine's `trainers` registry (`KRIS` index 240, `CHRIS` index 241; 45 teams each) and a `trainer.party` hook that names the Pokemon and picks their abilities. A mod using those class indices collides.
+- With Gleaming Scaling and Gleaming Difficulty installed, Kris's classes are added to their boss lists, and the first battle's teams to their untouched lists (the same way Silver's first battle is), at `game.ready`.
+- The portrait is Crystal's own Kris and Chris pictures from the imported ROM; nothing is shipped.
 - With Gleaming UI, Kris's lines carry their name in the speaker tab.
 
 ## License
