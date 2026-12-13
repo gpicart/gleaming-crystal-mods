@@ -6,13 +6,15 @@
 -- its palettes, closing) and the wide screen's letterbox are the engine's.
 -- The model is src/Card.lua, the draw list src/CardView.lua.
 --
---   left/right  the picked button (over the buttons shown)
---   A           opens the picked button's card
---   B, START    closes the card
+--   the licence  left/right pick a button (over the buttons shown), A opens
+--                its card, B or START closes the card
+--   Badges       the arrows move the cursor over the badges, B goes back
+--                to the licence, START closes the card
 --
--- Until the Badges card is drawn (the plan's PR 2), A on Badges shows
--- Crystal's own badge pages (left and right turn to Kanto's once there is
--- one, as in Crystal); B goes back to the licence.
+-- Johto's badges are Crystal's own drawings (the engine's badge sheet) in
+-- each badge's own colours, Kanto's are drawn rows (src/Badges.lua).  The
+-- footer's face is Crystal's small face for Johto and the head cut out of
+-- the leader's battle picture for Kanto, in the class's colours.
 --
 -- A drawing that fails gives Crystal's card for the rest of the session
 -- (deps.onBroken), as the START phone does.
@@ -28,7 +30,8 @@ Screen.ID = "GleamingCard"
 Screen.drawn = 0
 Screen.last = nil
 
--- A new screen.  `deps` = { TrainerCard, Chrome, GbcPalette, Sound, kit,
+-- A new screen.  `deps` = { TrainerCard, Chrome, GbcPalette, Sound, Assets,
+-- BattleState, kit,
 -- completion = function() or nil, onBroken(why) }; opts are the engine's
 -- (onClose, save...).
 function Screen.new(deps, game, opts)
@@ -36,7 +39,8 @@ function Screen.new(deps, game, opts)
   setmetatable(self, Screen.class(deps))
   self.screenId = Screen.ID
   self.pick = "badges"
-  self.crystalPage = nil
+  self.screen = "hub"
+  self.cursor = { row = 1, col = 1 }
   return self
 end
 
@@ -53,6 +57,8 @@ function Screen.class(deps)
     local view = Card.view(self.save, { name = self.defaultName, frames = self.frames,
       completion = deps.completion })
     view.pick = self.pick
+    view.screen = self.screen
+    view.cursor = self.cursor
     return view
   end
 
@@ -74,22 +80,33 @@ function Screen.class(deps)
 
   function C:open(key)
     if key == "badges" then
-      self.crystalPage = 2
+      self.screen = "badges"
+      self.cursor = { row = 1, col = 1 }
       self:sfx("Sfx_ReadText2")
     end
   end
+
+  local DIRS = { "left", "right", "up", "down" }
 
   function C:update(_dt)
     self.frames = self.frames + 1
     local input = self.game and self.game.input
     if not input then return end
-    if self.crystalPage then
-      if input:wasPressed("b") or input:wasPressed("a") then
-        self.crystalPage = nil
-      elseif input:wasPressed("start") then
-        self:close()
-      elseif input:wasPressed("right") or input:wasPressed("left") then
-        if self:pages() == 3 then self.crystalPage = self.crystalPage == 2 and 3 or 2 end
+    if self.screen == "badges" then
+      if input:wasPressed("b") then
+        self.screen = "hub"
+        return self:sfx("Sfx_ReadText2")
+      end
+      if input:wasPressed("start") then return self:close() end
+      for _, dir in ipairs(DIRS) do
+        if input:wasPressed(dir) then
+          local moved = CardView.move(self.cursor, CardView.counts(self:view()), dir)
+          if moved.row ~= self.cursor.row or moved.col ~= self.cursor.col then
+            self.cursor = moved
+            self:sfx("Sfx_ReadText2")
+          end
+          return
+        end
       end
       return
     end
@@ -130,6 +147,73 @@ function Screen.class(deps)
     end
   end
 
+  -- Draws `body` in `pal` (four colours) when the palette shader is there.
+  local function through(pal, body)
+    love.graphics.setColor(1, 1, 1, 1)
+    if pal and deps.GbcPalette.available() then deps.GbcPalette.with(pal, body) else body() end
+  end
+
+  -- A Johto badge: the first frame of its OAM entry, 2x2 tiles of the
+  -- engine's badge sheet, in the badge's own colours.
+  function C:drawJohtoBadge(slot, x, y)
+    local G = love.graphics
+    local obj = self.gfx.badgeOam and self.gfx.badgeOam[slot.oam]
+    if not (obj and self.badges and self.badges:available()) then return end
+    local first = (obj.frames[1] or 0) % 0x80
+    local c = slot.colours or {}
+    through({ CardView.COL.paper, c[1], c[2], deps.Badges.OUTLINE }, function()
+      for i, cell in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
+        local q = self.badges:quad(first + i - 1)
+        if q then G.draw(self.badges:image(), q, x + cell[1] * 8, y + cell[2] * 8) end
+      end
+    end)
+  end
+
+  -- The trainer class's two colours between the panel and black.
+  function C:classPalette(class, paper)
+    local pals = self.palettes
+    local colours = pals and pals.trainers and pals.trainers[class]
+    if not (colours and colours[1] and colours[2]) then return nil end
+    return { paper, colours[1], colours[2], { 0, 0, 0 } }
+  end
+
+  -- The leader's face, 24x24: Crystal's small face (Johto: the 3x3 head of
+  -- the ten tiles a face on the leaders' sheet), or the head cut out of the
+  -- battle picture (Kanto).
+  function C:drawFace(slot, x, y)
+    local G = love.graphics
+    local pal = self:classPalette(slot.class, CardView.COL.panel)
+    if slot.face then
+      if not (self.leaders and self.leaders:available()) then return end
+      local first = (slot.face - 1) * 10
+      through(pal, function()
+        for t = 1, 9 do
+          local q = self.leaders:quad(first + t)
+          if q then
+            G.draw(self.leaders:image(), q, x + ((t - 1) % 3) * 8, y + math.floor((t - 1) / 3) * 8)
+          end
+        end
+      end)
+      return
+    end
+    self.faces = self.faces or {}
+    local face = self.faces[slot.class]
+    if face == nil then
+      face = false
+      local data = self.game and self.game.data
+      local ok, path = pcall(deps.BattleState.trainerArt, data, slot.class)
+      if ok and path then
+        local okImage, image = pcall(deps.Assets.image, path)
+        if okImage and image then
+          local head = slot.head or { 16, 2 }
+          face = { image = image, quad = G.newQuad(head[1], head[2], 24, 24, image:getDimensions()) }
+        end
+      end
+      self.faces[slot.class] = face
+    end
+    if face then through(pal, function() G.draw(face.image, face.quad, x, y) end) end
+  end
+
   -- Text in the game's 8x8 font at a pixel place, `ink` on `paper`.
   function C.drawCardText(_, d)
     local G = love.graphics
@@ -149,6 +233,8 @@ function Screen.class(deps)
     if shader then G.setShader() end
     local ok, why = pcall(deps.kit.Draw.list, list, {
       portrait = function(d) self:drawPicture(d.x, d.y) end,
+      badge = function(d) self:drawJohtoBadge(d.slot, d.x, d.y) end,
+      face = function(d) self:drawFace(d.slot, d.x, d.y) end,
       text = function(d) self:drawCardText(d) end,
     })
     if shader then G.setShader(shader) end
@@ -159,8 +245,8 @@ function Screen.class(deps)
   end
 
   function C:drawPanel()
-    if self.crystalPage or Screen.broken then
-      self.page = self.crystalPage or 1
+    if Screen.broken then
+      self.page = 1
       return TrainerCard.drawPanel(self)
     end
     local ok, why = pcall(self.drawGleaming, self)
@@ -175,7 +261,7 @@ function Screen.class(deps)
   -- The wide screen: the engine's, with the card's dark ground around it
   -- (on the player's UI LETTERBOX AUTO; the other settings are theirs).
   function C:drawWidescreen(winW, winH)
-    if self.crystalPage or Screen.broken then return TrainerCard.drawWidescreen(self, winW, winH) end
+    if Screen.broken then return TrainerCard.drawWidescreen(self, winW, winH) end
     local G = love.graphics
     local Chrome = deps.Chrome
     local night = CardView.COL.night
@@ -191,7 +277,7 @@ function Screen.class(deps)
   -- Crystal's card after a failed drawing: the engine's input too.
   local update = C.update
   function C:update(dt)
-    if Screen.broken and not self.crystalPage then return TrainerCard.update(self, dt) end
+    if Screen.broken then return TrainerCard.update(self, dt) end
     return update(self, dt)
   end
 

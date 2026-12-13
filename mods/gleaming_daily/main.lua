@@ -22,9 +22,13 @@
 --     sunlight, drawn over the overworld (`render.hud`) and every battle
 --     there starting in it (`battle.started`).
 --
--- The other events (the alpha, the wandering trainer, the
--- Champion's challenger, the missions, the market and the daily gift) come
--- in the plan's later pull requests.
+--   * the ALPHA (src/Alpha.lua), the WANDERER (src/Wanderer.lua) and the
+--     Champion's CHALLENGER (src/Challenger.lua): daily objects put in
+--     their map's object list as the map is set (src/Spots.lua finds
+--     their free cells).
+--
+-- The missions, the market and the daily gift come in the plan's later
+-- pull requests.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Today = require(src .. "Today")
@@ -35,6 +39,7 @@ return function(mod)
   local Spots = require(src .. "Spots")
   local Alpha = require(src .. "Alpha")
   local Wanderer = require(src .. "Wanderer")
+  local Challenger = require(src .. "Challenger")
 
   mod.options:define(Rows.schema())
 
@@ -554,6 +559,7 @@ return function(mod)
 
   -- The fight: the trainer record the battle reads, its roster built here.
   local pendingWanderer
+  local pendingChallenger -- the challenger's own, set in its section below
   mod.commands:register(WANDERER_START, function(ctx)
     local vm = ctx and ctx.vm
     local w = wandererWaiting()
@@ -594,9 +600,13 @@ return function(mod)
   -- team before Gleaming Scaling and the others see it.
   mod.hooks:wrap("trainer.party", function(nextFn, classId, memberId, party)
     party = nextFn(classId, memberId, party)
-    local pend = pendingWanderer
-    if memberId ~= Wanderer.MEMBER or not pend or type(party) ~= "table" then return party end
-    pendingWanderer = nil
+    local pend
+    if memberId == Wanderer.MEMBER then
+      pend, pendingWanderer = pendingWanderer, nil
+    elseif memberId == Challenger.MEMBER then
+      pend, pendingChallenger = pendingChallenger, nil
+    end
+    if not pend or type(party) ~= "table" then return party end
     local data = game and game.data
     local found = mod.find and mod.find("gleaming_abilities")
     local ab = found and found.exports
@@ -628,6 +638,178 @@ return function(mod)
     end
     return party
   end, -1000)
+
+  -- ---------------------------------------------------------- CHALLENGER
+
+  local CHALLENGER_SCRIPT = "gleaming_daily:challenger"
+  local CHALLENGER_START = "gleaming_daily:challenger_start"
+  local CHALLENGER_RESULT = "gleaming_daily:challenger_result"
+  local CHALLENGER_TEXT = {
+    greet = "gleaming_daily:challenger_greet", win = "gleaming_daily:challenger_win",
+    loss = "gleaming_daily:challenger_loss", afterWin = "gleaming_daily:challenger_after_win",
+    afterLoss = "gleaming_daily:challenger_after_loss",
+  }
+  local VAR_BATTLETYPE, BATTLETYPE_CANLOSE = 0x03, 1
+
+  -- Red beaten: Crystal writes no flag for it, so the mod keeps one.
+  local function redBeaten()
+    return mod.save ~= nil and mod.save:get("redBeaten") == true
+  end
+  local function challengerRecord()
+    local r = mod.save and mod.save:get("challengerRecord")
+    return type(r) == "table" and r or { streak = 0, best = 0 }
+  end
+
+  -- The day's challenger, or nil: row OFF, Red not beaten.  Its team is
+  -- chosen with the streak the day starts with (kept for the day).
+  local function challenger()
+    if not on("challenger") or not (game and game.save and game.world and mod.save) then return nil end
+    if not redBeaten() then return nil end
+    local day = today()
+    local kept = mod.save:get("challenger")
+    local streak = challengerRecord().streak
+    if type(kept) == "table" and kept.day == day and kept.trainerId == trainerId() then
+      streak = kept.streak or streak
+    else
+      kept = { day = day, trainerId = trainerId(), streak = streak }
+      local cells = Spots.tilesOf(game.world, Challenger.MAP, false)
+      local cell = cells and #cells > 0 and Today.pick(cells, day, trainerId(), Challenger.SALT, "cell") or nil
+      if not cell then return nil end
+      kept.x, kept.y = cell.x, cell.y
+      mod.save:set("challenger", kept)
+    end
+    local c = Challenger.pick(streak, day, trainerId())
+    if not c then return nil end
+    c.map, c.x, c.y, c.streak, c.done = Challenger.MAP, kept.x, kept.y, streak, kept.done == true
+    return c
+  end
+  local function challengerWaiting()
+    local c = challenger()
+    return c and not c.done and c or nil
+  end
+
+  local function challengerObject(data, c)
+    local row = c.classRow
+    if not (data.gen2Sprites and data.gen2Sprites[row.sprite]) then return nil end
+    local world = game and game.world
+    local heal = world and world.specialIdNamed and world:specialIdNamed("HealParty")
+    data.gen2Text = data.gen2Text or {}
+    data.gen2Text[CHALLENGER_TEXT.greet] = Challenger.GREETINGS[c.greeting] or Challenger.GREETINGS[1]
+    data.gen2Text[CHALLENGER_TEXT.win] = Challenger.WIN
+    data.gen2Text[CHALLENGER_TEXT.loss] = Challenger.LOSS
+    data.gen2Text[CHALLENGER_TEXT.afterWin] = Challenger.AFTER_WIN
+    data.gen2Text[CHALLENGER_TEXT.afterLoss] = Challenger.AFTER_LOSS
+    local healRow = heal and { op = "special", id = heal } or { op = "end" }
+    -- A win's items, known now: the streak this win would make.
+    local prizes = {}
+    for _, id in ipairs(Challenger.prizes(c.streak + 1)) do
+      local item = data.items and data.items[id]
+      if item then prizes[#prizes + 1] = { op = "verbosegiveitem", item = item.index, quantity = 1 } end
+    end
+    local lost = {
+      healRow,
+      { op = "opentext" },
+      { op = "writetext", text = CHALLENGER_TEXT.afterLoss },
+      { op = "waitbutton" },
+      { op = "closetext" },
+      { op = "disappear", object = 254 },
+      { op = "end" },
+    }
+    local rows = {
+      { op = "faceplayer" },
+      { op = "opentext" },
+      { op = "writetext", text = CHALLENGER_TEXT.greet },
+      { op = "waitbutton" },
+      { op = "closetext" },
+      { op = "winlosstext", winText = CHALLENGER_TEXT.win, lossText = CHALLENGER_TEXT.loss },
+      { op = "modcommand", verb = CHALLENGER_START, args = {} },
+      { op = "loadvar", args = { VAR_BATTLETYPE, BATTLETYPE_CANLOSE } },
+      { op = "startbattle" },
+      { op = "modcommand", verb = CHALLENGER_RESULT, args = {} },
+      -- `reloadmap`, not `reloadmapafterbattle`: that one ends the script
+      -- on a loss.  startbattle left 0 for a win, 1 for a loss.
+      { op = "reloadmap" },
+      { op = "iftrue", script = lost },
+      healRow,
+      { op = "opentext" },
+      { op = "writetext", text = CHALLENGER_TEXT.afterWin },
+      { op = "promptbutton" },
+    }
+    for _, r in ipairs(prizes) do rows[#rows + 1] = r end
+    rows[#rows + 1] = { op = "closetext" }
+    rows[#rows + 1] = { op = "disappear", object = 254 }
+    rows[#rows + 1] = { op = "end" }
+    data.gen2Scripts = data.gen2Scripts or {}
+    data.gen2Scripts[CHALLENGER_SCRIPT] = rows
+    return {
+      type = 0, sprite = row.sprite, movement = 6, x = c.x, y = c.y,
+      radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0,
+      eventFlag = 0xFFFF, scriptKey = CHALLENGER_SCRIPT, gleamingDaily = "challenger",
+    }
+  end
+  objectProviders[#objectProviders + 1] = function(data, mapId)
+    if mapId ~= Challenger.MAP then return nil end
+    local c = challengerWaiting()
+    return c and challengerObject(data, c) or nil
+  end
+
+  local function partyTop()
+    local top = 0
+    for _, mon in ipairs(game and game.save and game.save.party or {}) do
+      if type(mon) == "table" and not mon.isEgg then top = math.max(top, tonumber(mon.level) or 0) end
+    end
+    return top
+  end
+
+  mod.commands:register(CHALLENGER_START, function(ctx)
+    local vm = ctx and ctx.vm
+    local c = challengerWaiting()
+    local data = game and game.data
+    if not (vm and c and data) then return nil end
+    local class = data.trainers and data.trainers.classes and data.trainers.classes[c.classRow.class]
+    if not class then return nil end
+    local level = Challenger.level(partyTop(), c.streak)
+    local rows = Challenger.Teams.rows(c.team)
+    local roster = {}
+    for i, row in ipairs(rows) do
+      roster[i] = { species = row.species, level = level, moves = row.moves, item = row.item }
+    end
+    local kept = mod.save:get("challenger")
+    if type(kept) == "table" then
+      local done = {}
+      for k, v in pairs(kept) do done[k] = v end
+      done.done = true
+      mod.save:set("challenger", done)
+    end
+    local mode = difficultyNow()
+    pendingChallenger = { team = rows, hard = mode == "HARD" or mode == "ULTRA" }
+    vm.trainer = {
+      class = class.index, classId = c.classRow.class, className = class.name,
+      member = Challenger.MEMBER, id = Challenger.MEMBER, name = c.name, roster = roster,
+      attributes = class.attributes, items = {}, baseMoney = class.baseMoney,
+    }
+    return nil
+  end)
+
+  -- The streak, from the fight's result: startbattle left 0 for a win
+  -- (a row of the script, so once a fight; battle.ended comes twice).
+  mod.commands:register(CHALLENGER_RESULT, function(ctx)
+    local vm = ctx and ctx.vm
+    if vm and mod.save then
+      mod.save:set("challengerRecord", Challenger.after(challengerRecord(), (vm.scriptVar or 0) == 0))
+    end
+    return nil
+  end)
+
+  -- Red beaten, from the battle's end.
+  mod.events:on("battle.ended", function(payload)
+    local b = type(payload) == "table" and payload.battle
+    if type(b) == "table" and b.battle then b = b.battle end
+    local trainer = type(b) == "table" and b.trainer
+    if trainer and mod.save and payload.result == "win" and (trainer.classId or trainer.class) == Challenger.RED then
+      mod.save:set("redBeaten", true)
+    end
+  end)
 
   local exports = mod.exports or {}
   mod.exports = exports
@@ -679,6 +861,13 @@ return function(mod)
     return wanderer() ~= nil and type(kept) == "table" and kept.done == true
   end
   exports.Wanderer = Wanderer
+  -- The day's challenger: { map, x, y, classRow, name, team, streak, done,
+  -- ... } or nil (CHALLENGER OFF, Red not beaten), and the record
+  -- { streak, best }.
+  exports.challenger = challenger
+  exports.challengerRecord = challengerRecord
+  exports.redBeaten = redBeaten
+  exports.Challenger = Challenger
   exports.Spots = Spots
   -- Look for a new day now (the events call it before they read the day).
   exports.check = check
