@@ -9,11 +9,15 @@
 -- (TILESET_PLAYERS_ROOM, PLAYERS_HOUSE_2F's), so Crystal's own decorations
 -- can stand in it later (pull request 4):
 --
---   04 01 04 04 03 1f    wall, the PC and the radio, wall, wall, the shelf
---   1b 05 05 05 05 05    and TV, the stairs down; the bed; the table; a
+--   04 01 04 BD 03 1f    wall, the PC and the radio, wall, the back door,
+--   1b 05 05 05 05 05    the shelf and TV, the stairs down; the bed; the table; a
 --   05 05 07 05 05 20    plant; the way out on a red rug (Crystal's carpet
 --   05 05 RG 05 05 05    block 09 with its bottom cells COLL_WARP_CARPET_DOWN)
 --
+-- The back door (pull request 5) is the wall block with a dark doorway in
+-- its left cell, (6,0), a door's collision: stepping up into it leads to
+-- the yard (src/Yard.lua).  It stays a wall when the yard could not be
+-- registered.
 -- The stairs are shut (their cell a wall, a line on it) until the basement
 -- comes (pull request 8).  The map is in Cherrygrove's group (26), number
 -- 110: Gleaming House's maps are 110 to 119 there.
@@ -38,18 +42,21 @@ Room.B = {
   WALL = 0x04, PC = 0x01, SHELF = 0x03, STAIRS = 0x1f, BED = 0x1b,
   FLOOR = 0x05, TABLE = 0x07, PLANT = 0x20, CARPET = 0x09,
 }
--- The rug and the shut stairs are made at `apply` (block ids past the
--- tileset's own); RUG and SHUT stand for them here.
-Room.RUG, Room.SHUT = "rug", "shut"
+-- The rug, the shut stairs and the back door are made at `apply` (block
+-- ids past the tileset's own); RUG, SHUT and BACK stand for them here.
+Room.RUG, Room.SHUT, Room.BACK = "rug", "shut", "back"
 local B = Room.B
 Room.BLOCKS = {
-  B.WALL, B.PC, B.WALL, B.WALL, B.SHELF, Room.SHUT,
+  B.WALL, B.PC, B.WALL, Room.BACK, B.SHELF, Room.SHUT,
   B.BED, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR,
   B.FLOOR, B.FLOOR, B.TABLE, B.FLOOR, B.FLOOR, B.PLANT,
   B.FLOOR, B.FLOOR, Room.RUG, B.FLOOR, B.FLOOR, B.FLOOR,
 }
 -- COLL_WARP_CARPET_DOWN: step down on it and the warp takes you.
 Room.COLL_CARPET_DOWN = 0x70
+-- COLL_DOOR, the back door's cell; the dark tile of the tileset's block 0.
+Room.COLL_DOOR = 0x71
+Room.DARK_FROM = 0x00
 
 -- Cells.  The way out is the rug's bottom row; the bed is the block's left
 -- column; the PC and the radio are read facing up from the row below, as
@@ -60,6 +67,9 @@ Room.PC = { x = 2, y = 1 }
 Room.RADIO = { x = 3, y = 1 }
 Room.TABLE = { { x = 4, y = 4 }, { x = 5, y = 4 }, { x = 4, y = 5 }, { x = 5, y = 5 } }
 Room.STAIRS = { x = 11, y = 0 }
+Room.BACK_DOOR = { x = 6, y = 0 }
+-- The back door's warp: after the rug's two.
+Room.BACK_WARP = 3
 -- The bedroom's own scripts: its PC (PlayersHousePC) and its radio.
 Room.PC_FROM = { x = 2, y = 1 }
 Room.RADIO_FROM = { x = 3, y = 1 }
@@ -171,6 +181,17 @@ function Room.madeBlocks(ts)
   return rug, shut
 end
 
+-- The back door: the wall block with its top left cell (four tiles) the
+-- dark tile, and a door's collision there.
+function Room.backBlock(ts)
+  local tiles = copy(ts.blocks[B.WALL + 1])
+  local dark = ts.blocks[Room.DARK_FROM + 1][1]
+  for _, i in ipairs({ 1, 2, 5, 6 }) do tiles[i] = dark end
+  local coll = copy(ts.collision[B.WALL + 1])
+  coll[1] = Room.COLL_DOOR
+  return Room.block(ts, tiles, coll)
+end
+
 local function bg(kind, cell, script)
   return { kind = kind, x = cell.x, y = cell.y, scriptKey = script, gleamingHouse = Room.TAG }
 end
@@ -207,7 +228,8 @@ local function events(def, tiles)
   if radio then table.insert(def.bgEvents, bg(BG_READ, Room.RADIO, radio)) end
 end
 
--- o = { townWarp = the town door's warp index, special = function(name) }
+-- o = { townWarp = the town door's warp index, special = function(name),
+--       yard = { id, group, map } when the yard is registered }
 function Room.apply(data, o)
   o = o or {}
   local maps = data and data.gen2Maps
@@ -217,14 +239,18 @@ function Room.apply(data, o)
   local ts = data.gen2Tilesets and data.gen2Tilesets[def.tileset]
   if not (ts and ts.blocks and ts.collision) then return false end
   local rug, shut = Room.madeBlocks(ts)
-  for i, b in ipairs(Room.BLOCKS) do
-    def.blocks[i] = (b == Room.RUG and rug) or (b == Room.SHUT and shut) or b
-  end
+  local made = { [Room.RUG] = rug, [Room.SHUT] = shut, [Room.BACK] = o.yard and Room.backBlock(ts) or B.WALL }
+  for i, b in ipairs(Room.BLOCKS) do def.blocks[i] = made[b] or b end
   -- The way out, to the town's door (its warp is the lot's, Town.lua).
   def.warps = {}
   for _, c in ipairs(Room.DOOR) do
     def.warps[#def.warps + 1] = { x = c.x, y = c.y, destMap = Room.TOWN, destWarp = o.townWarp or 1,
       gleamingHouse = Room.TAG }
+  end
+  -- The back door, to the yard's only warp (Room.BACK_WARP is its index).
+  if o.yard then
+    def.warps[#def.warps + 1] = { x = Room.BACK_DOOR.x, y = Room.BACK_DOOR.y, destMap = o.yard.id,
+      destWarp = 1, destGroup = o.yard.group, destMapNum = o.yard.map, gleamingHouse = Room.TAG }
   end
   events(def, maps[Room.TILES_FROM])
   data.gen2Text = data.gen2Text or {}

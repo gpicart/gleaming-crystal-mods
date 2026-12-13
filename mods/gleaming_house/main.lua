@@ -19,6 +19,10 @@ return function(mod)
   local Patch = require(src .. "Patch")
   local Town = require(src .. "Town")
   local Room = require(src .. "Room")
+  local Yard = require(src .. "Yard")
+  local Garden = require(src .. "Garden")
+  local Tiles = require(src .. "Tiles")
+  local Day = require(src .. "Day")
   local exports = mod.exports or {}
   mod.exports = exports
   local function warn(msg) if mod.log and mod.log.warn then mod.log:warn(msg) end end
@@ -50,11 +54,34 @@ return function(mod)
     end
   end
 
+  exports.Yard, exports.Garden, exports.Tiles = Yard, Garden, Tiles
+  -- The yard, behind the room's back door (pull request 5).  `nil` (not
+  -- registered) keeps the back door a wall.
+  exports.yard = nil
+  if exports.room and mod.content and mod.content.maps then
+    local ok, err = pcall(function() mod.content.maps:register(Yard.ID, Yard.record()) end)
+    if ok then
+      exports.yard = { id = Yard.ID, group = Yard.GROUP, map = Yard.MAP }
+    else
+      warn("the house has no yard: " .. tostring(err))
+    end
+  end
+
+  -- "Today": Gleaming Clock's day counter, else the computer's date.
+  local function today()
+    local clock = mod.find and mod.find("gleaming_clock")
+    return Day.today(clock and clock.exports or nil)
+  end
+  exports.today = today
+  -- The mod's save, for the drivers and the debug tab (pull request 12).
+  function exports.store() return mod.save end
+
   -- Inside the house the lot stays, whatever HOUSE says, so the way out
   -- always has a door to come out of.
   local function inside()
     local world = game and game.world
-    return world ~= nil and world.map ~= nil and world.map.id == Room.ID
+    local id = world ~= nil and world.map ~= nil and world.map.id
+    return id == Room.ID or id == Yard.ID
   end
   local function state()
     local room = exports.room
@@ -74,8 +101,16 @@ return function(mod)
     if not ok then warn("the house is not on the town: " .. tostring(res)) return false end
     if res == false then warn("Cherrygrove is not the map the house was planned on: left alone") end
     local town = data.gen2Maps and data.gen2Maps[Town.MAP]
-    local okRoom, err = pcall(Room.apply, data, { townWarp = Town.warpIndex(town), special = special })
+    local okRoom, err = pcall(Room.apply, data, { townWarp = Town.warpIndex(town), special = special,
+      yard = exports.yard })
     if not okRoom then warn("the room is not furnished: " .. tostring(err)) end
+    if exports.yard then
+      local room = exports.room
+      local okYard, errYard = pcall(Yard.apply, data, { room = room.id, roomGroup = room.group, roomMap = room.map,
+        roomWarp = Room.BACK_WARP, looks = Garden.looks(mod.save, today()),
+        gardener = Garden.gardenerDay(mod.save) ~= nil })
+      if not okYard then warn("the yard is not laid out: " .. tostring(errYard)) end
+    end
     return res
   end
   -- Puts the lot as the state says now and redraws the town if the player
@@ -91,16 +126,56 @@ return function(mod)
     refresh()
   end
 
+  -- The garden's tiles (src/Tiles.lua): their palettes in the Johto
+  -- tileset, and the sheet the game draws Johto's maps from repainted with
+  -- them each time the game makes it (once per tileset and roof colours).
+  local function tilesInstall()
+    local data = game and game.data
+    local ts = data and data.gen2Tilesets and data.gen2Tilesets[Yard.TILESET]
+    if ts then Tiles.install(ts) end
+  end
+  local painted = setmetatable({}, { __mode = "k" })
+  local okAtlas, WorldAtlas = pcall(require, "src.world.gen2.World")
+  if okAtlas and type(WorldAtlas) == "table" and type(WorldAtlas.atlasFor) == "function" then
+    Patch.wrap(WorldAtlas, "atlasFor", "gleaming_house.tiles", function(original, self, mapDef, ...)
+      local atlas, tileset = original(self, mapDef, ...)
+      if not (atlas and mapDef and mapDef.tileset == Yard.TILESET) or painted[atlas] then return atlas, tileset end
+      local ok, new = pcall(Tiles.repaint, atlas, tileset and tileset.tilesPerRow)
+      if not ok then
+        painted[atlas] = true
+        warn("the garden's tiles are not drawn: " .. tostring(new))
+        return atlas, tileset
+      end
+      painted[new] = true
+      for k, v in pairs(self.atlasCache or {}) do
+        if v == atlas then self.atlasCache[k] = new end
+      end
+      return new, tileset
+    end)
+  end
+
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game or game
+    tilesInstall()
     place()
   end)
   -- Before a map is built: the save may have changed (CONTINUE, a new game).
   local okW, World = pcall(require, "src.world.gen2.World")
   if okW and type(World) == "table" then
-    Patch.wrap(World, "setMap", "gleaming_house.town", function(original, self, ...)
-      if game and self == game.world then place() end
-      return original(self, ...)
+    Patch.wrap(World, "setMap", "gleaming_house.town", function(original, self, mapId, ...)
+      if game and self == game.world then
+        -- The gardener's rounds start the first time the yard is entered
+        -- with him hired.
+        if mapId == Yard.ID then Garden.gardenerDay(mod.save, today()) end
+        place()
+      end
+      local a, b, c = original(self, mapId, ...)
+      -- A map once built keeps its blocks: the field is put as the save
+      -- says on the map itself.
+      if game and self == game.world and mapId == Yard.ID and exports.yardTalk then
+        pcall(exports.yardTalk.redraw)
+      end
+      return a, b, c
     end)
   end
   -- The bed: Gleaming Clock's "Sleep until..." follows the rest when that
@@ -126,6 +201,10 @@ return function(mod)
     Patch = Patch, on = on, owned = owned, setOwned = exports.setOwned,
     game = function() return game end,
   })
+  -- The garden's talks (pull request 5).
+  exports.yardTalk = require(src .. "YardTalk").install(mod, { game = function() return game end,
+    today = today })
+
   -- Whether an upgrade is bought, for the services' own pull requests.
   function exports.has(key) return Upgrades.has(mod.save, key) end
   -- Marks one bought (or not, `yes` false): the debug tab's (pull request 12).

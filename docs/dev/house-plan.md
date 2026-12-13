@@ -192,3 +192,30 @@ screen (marked "picture").
 
 1. The pen's species, group by group (decision 5): reviewed with pull
    request 6.
+
+## Changes while coding
+
+Pull request 5 (the yard and the garden):
+
+- **The yard is Gleaming's, block for block** (the owner's pick, after a
+  first mock of a smaller yard of its own): 14 by 12 blocks, the fenced
+  yard in the middle with the house's back on its north side, and round it
+  the yard's own little Cherrygrove (the sea, the Pokemon Center and the
+  Mart, houses, streets). Crystal's Johto blocks have the same numbers as
+  Polished's for nearly all of it; Polished's cherry trees became Crystal's
+  trees, its footprints plain sand.
+- **The garden's look is drawn in code** (decision 13): Crystal has no
+  tilled soil and draws no fruit on its trees, so three cells (soil, a
+  sprout, a tree in blossom with its fruit) are twelve tiles drawn in
+  Crystal's four shades into free slots of the Johto sheet, with the soil's
+  and the flowers' palettes. The plots are tiles of the map (a block per
+  plot, changed as it grows), not objects.
+- **The plots stand as in Gleaming** (two rows of six, a free cell
+  between two, picked from the two rows between), numbered the same.
+- **Planting takes from the PACK through a list** of the Berries and
+  Apricorns held (Crystal has no Berries pocket and no Apricorn Box).
+- **The back door** is the room's wall block with a dark doorway in its
+  left cell, beside the radio, as Gleaming's.
+- **The pen is placed, empty** (its fence, gate and sign, for pull request
+  6): cells 17..20 by 7..10, the gate at (18,11); the honey tree's place
+  is a lone tree at (8,8).
