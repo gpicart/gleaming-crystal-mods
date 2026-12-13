@@ -67,7 +67,7 @@ return function(mod)
     return Shop.shelf(name, data.items, data.gen2Marts, installed)
   end
 
-  local function openShelf(name, onClose)
+  local function openRows(rows, onClose)
     if not (game and game.stack) then return false end
     require("src.ui.Screens").push(game, "Gen2MartMenu", {
       save = game.save,
@@ -76,7 +76,7 @@ return function(mod)
       martType = "PHARMACY",
       martId = 0,
       text = game.world and game.world.text,
-      gleamingBP = { store = store(), rows = shelf(name), name = "BP Shop" },
+      gleamingBP = { store = store(), rows = rows, name = "BP Shop" },
       onClose = function()
         game.stack:pop()
         if onClose then onClose() end
@@ -84,6 +84,7 @@ return function(mod)
     })
     return true
   end
+  local function openShelf(name, onClose) return openRows(shelf(name), onClose) end
 
   -- ------------------------------------------------------------ the clerk
   local CLERK_SCRIPT = "gleaming_frontier:clerk"
@@ -447,6 +448,23 @@ return function(mod)
       },
     })
   end
+
+  -- The bosses, the ??? rooms and the prize (pull request 5).
+  require(src .. "RunEnv").install(env, {
+    game = function() return game end,
+    store = store,
+    exportsOf = function(id)
+      local found = mod.find and mod.find(id)
+      return found and found.exports or nil
+    end,
+    battle = battle,
+    CANLOSE = Run.BATTLETYPE_CANLOSE,
+    clerkSprite = clerkSprite,
+    openRows = openRows,
+    Points = Points,
+    S = S,
+    askNickname = function(vm, mon) return require("src.script.gen2.Specials").askNickname(vm, mon) end,
+  })
 
   -- The scenes run inside their script row: the row's command passes
   -- through `script.command`, where the next link runs any other row.

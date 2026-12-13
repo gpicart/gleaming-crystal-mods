@@ -17,8 +17,17 @@ R.HEAL_FLOORS = { [4] = true, [9] = true }
 -- floor's one.
 R.DOOR_X = { 5, 9, 13 }
 R.BOSS_DOOR_X = 9
--- The door kinds by weight.  The ??? door joins in pull request 5.
-R.WEIGHTS = { { "trainer", 45 }, { "wild", 25 }, { "heal", 15 }, { "item", 15 } }
+-- The door kinds by weight (Gleaming's): ??? is rolled again inside.
+R.WEIGHTS = { { "trainer", 45 }, { "wild", 25 }, { "heal", 15 }, { "item", 15 }, { "mystery", 10 } }
+-- What a ??? room holds, by weight: a BP vendor, a stronger trainer, a
+-- stronger wild Pokemon, a trainee nurse who heals one Pokemon, nothing.
+R.MYSTERY = { { "vendor", 25 }, { "hard", 25 }, { "strong", 20 }, { "trainee", 15 }, { "empty", 15 } }
+-- The vendor's shelf: { item, BP }.
+R.VENDOR = { { "GOLD_BERRY", 2 }, { "MIRACLEBERRY", 2 }, { "MYSTERYBERRY", 2 }, { "FULL_RESTORE", 4 },
+  { "MAX_REVIVE", 5 }, { "MAX_ELIXER", 5 }, { "RARE_CANDY", 16 } }
+-- A ??? room's trainer: one Pokemon more, trained as three floors up; its
+-- wild Pokemon five levels up.
+R.HARD_EXTRA, R.HARD_FLOORS, R.STRONG_LEVELS = 1, 3, 5
 R.LABELS = { trainer = "TRAINER", wild = "WILD", heal = "HEAL", item = "ITEM", boss = "BOSS",
   mystery = "???" }
 R.MAX_PARTY = 6
@@ -135,19 +144,31 @@ end
 function R.trainerLevel(ref, floor) return clamp(ref - 5 + floor) end
 function R.wildLevel(ref, floor) return clamp(ref - 3 + math.floor(floor / 2)) end
 function R.bossLevel(ref, floor) return clamp(ref + (floor >= 10 and 5 or 2)) end
+function R.strongLevel(ref, floor) return clamp(R.wildLevel(ref, floor) + R.STRONG_LEVELS) end
 
--- A trainer's team: three Pokemon on floors 1-4, four on 6-9; a boss (until
--- pull request 5 brings the bosses' own teams) one more than the floor
--- before.
+-- A trainer's team: three Pokemon on floors 1-4, four on 6-9 (a ??? room's
+-- one more).
 function R.partySize(floor) return floor < 5 and 3 or 4 end
-function R.bossSize(floor) return math.min(R.MAX_PARTY, R.partySize(floor - 1) + 1) end
+function R.hardSize(floor) return math.min(R.MAX_PARTY, R.partySize(floor) + R.HARD_EXTRA) end
+
+-- A boss's levels: the ace (the highest) at `target`, the others moved by
+-- as much.  Returns the new levels, slot by slot.  A team moved up evolves
+-- (src/Run.lua asks); one moved down keeps what it is.
+function R.shiftLevels(levels, target)
+  local ace = 0
+  for _, l in ipairs(levels) do ace = math.max(ace, tonumber(l) or 0) end
+  local out = {}
+  for i, l in ipairs(levels) do out[i] = clamp((tonumber(l) or ace) + target - ace) end
+  return out
+end
 -- The stat experience of the floor's trainers: a tenth of the top a floor.
 function R.statExp(floor) return math.min(R.MAX_STAT_EXP, math.floor(floor * R.MAX_STAT_EXP / 10)) end
+function R.hardStatExp(floor) return R.statExp(floor + R.HARD_FLOORS) end
 
 -- ------------------------------------------------------------ the points
 
--- What a room won pays: `kind` "trainer", "wild", "boss" (and pull request
--- 5's "hard" and "strong"), doubled without the bag.
+-- What a room won pays: `kind` "trainer", "wild", "boss", "hard" or
+-- "strong" (a ??? room's), doubled without the bag.
 function R.points(kind, floor, bag)
   local base = kind == "boss" and (R.BOSS_POINTS[floor] or 0) or (R.POINTS[kind] or 0)
   return bag and base or base * 2
@@ -227,6 +248,42 @@ function R.levelGroup(level, groups)
   return math.max(1, math.min(groups or 10, math.ceil((tonumber(level) or 1) / 10)))
 end
 
+-- A ??? room's contents (door `index` of the floor).
+function R.mysteryPick(seed, floor, index)
+  return R.pick(R.MYSTERY, R.rng(seed, floor, 8, index or 1))
+end
+
+-- The boss of a floor: an index (1-based) of `n`.
+function R.bossPick(seed, floor, n)
+  if (n or 0) <= 0 then return nil end
+  return R.rng(seed, floor, 9)(n) + 1
+end
+
+-- The tenth floor's prize: one of three at level 10, from Gleaming's list.
+-- While the Pokedex lacks a starter, the third is one of those.
+R.PRIZE_LEVEL = 10
+R.PRIZES = { "DRATINI", "LARVITAR", "EEVEE", "PORYGON", "LAPRAS", "SNORLAX", "AERODACTYL", "OMANYTE",
+  "KABUTO", "TOGEPI", "TYROGUE" }
+R.STARTERS = { "BULBASAUR", "CHARMANDER", "SQUIRTLE", "CHIKORITA", "CYNDAQUIL", "TOTODILE" }
+
+-- `caught(species)`: whether the Pokedex has it.  Three distinct species.
+function R.prizeChoices(seed, caught)
+  local rand = R.rng(seed, R.FLOORS, 10)
+  local missing = {}
+  for _, sp in ipairs(R.STARTERS) do
+    if not (caught and caught(sp)) then missing[#missing + 1] = sp end
+  end
+  local pool = {}
+  for _, sp in ipairs(R.PRIZES) do pool[#pool + 1] = sp end
+  if #missing == 0 then
+    for _, sp in ipairs(R.STARTERS) do pool[#pool + 1] = sp end
+  end
+  local out = {}
+  for i = 1, #missing > 0 and 2 or 3 do out[i] = table.remove(pool, rand(#pool) + 1) end
+  if #missing > 0 then out[3] = missing[rand(#missing) + 1] end
+  return out
+end
+
 -- The item room's three, distinct.
 function R.itemChoices(seed, floor)
   local list = floor >= R.HIGH_FLOOR and R.ITEMS.high or R.ITEMS.low
@@ -245,7 +302,8 @@ end
 
 -- The save's "run": the run (`active`, `floor`, `doors`, `room`, `bag`,
 -- `seed`, `bp`), the records (`best`, `wins`, `runs`, `noBag`, `mostBp`) and
--- `last`, how the last run ended, for the lobby's line.  `store` is the
+-- `last`, how the last run ended, for the lobby's line; `prize`, a
+-- species won with no room for it, kept by the receptionist.  `store` is the
 -- mod's save (get(key), set(key, value)), or a plain table in the tests.
 R.KEY = "run"
 local function load(store)
