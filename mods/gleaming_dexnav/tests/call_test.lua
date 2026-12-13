@@ -172,4 +172,9 @@ do
   T.eq(#stack.list, 1, "START and the DexNav popped")
 end
 
+-- Gleaming Unlocks' NAV ANTENNA: false keeps the call back, first of all.
+T.eq(Call.refusal(land, land.rows[1], ctx({ antenna = false })), "antenna", "no NAV ANTENNA")
+T.eq(Call.refusal(land, land.rows[1], ctx({ antenna = true })), nil, "with the NAV ANTENNA")
+T.eq(Call.button("antenna").label, "Need Antenna!", "the button says so")
+
 T.finish("gleaming_dexnav call")

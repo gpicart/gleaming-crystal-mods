@@ -66,7 +66,12 @@ return function(mod)
     require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"), Ivs,
       function() return mod.find ~= nil and mod.find("gleaming_evs") ~= nil end,
       function(id, data) return TypeChart.displayName(id, data) end,
-      function(mon) return select(2, Battle.hiddenPower(nil, mon)) end)
+      function(mon) return select(2, Battle.hiddenPower(nil, mon)) end,
+      -- Gleaming Unlocks' `has` (STAT SCOPE, TYPE PRISM), when installed.
+      function()
+        local u = mod.find and mod.find("gleaming_unlocks")
+        return u and u.exports and u.exports.has or nil
+      end)
     -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
     -- development tool, is installed.  No manifest entry names it, so a
     -- player's launcher never lists it.

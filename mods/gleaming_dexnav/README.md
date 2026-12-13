@@ -34,6 +34,8 @@ An option, ON by default. With it on, the card has a button at the bottom right:
 
 The tree is not shaken and the rock not smashed: the call goes straight to the battle. When a call cannot be made the button is grey and says why: "Face a tree!", "Face a rock!", "Face the water!", "Need Headbutt!", "Need Rock Smash!", "Not on this tree!", "Not this hour!", "Can't call here!" (the grass while surfing, the water on foot), "No one can fight!". With DEXNAV CALL OFF there is no button and the DexNav is a list only.
 
+With [Gleaming Unlocks](../gleaming_unlocks/README.md) installed, the call waits for its NAV ANTENNA (the button says "Need Antenna!").
+
 ## The chain (DEXNAV CHAIN)
 
 An option, ON by default. Beating or catching the same species in a row makes a chain:
@@ -47,6 +49,8 @@ An option, ON by default. Beating or catching the same species in a row makes a 
 - On the area the chained species' cell has an orange chain mark, and the footer says "Chain x12". On its card the "Where" line shows "Chain x12" and four pills, 1 DV, 2 DV, 3 DV and Egg, lit as the count reaches them.
 
 Gleaming's hidden ability step has no meaning in Crystal and is left out. With DEXNAV CHAIN OFF no battle counts and nothing changes.
+
+With [Gleaming Unlocks](../gleaming_unlocks/README.md) installed, the chain waits for its NAV BOOSTER.
 
 ## Debug menu
 

@@ -1,0 +1,49 @@
+# Gleaming Unlocks
+
+A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+
+Gleaming Crystal's info key items for the original Pokemon Crystal. Along the story, the leaders and Prof. Elm hand out eight key items, and each one opens a piece of information the other Gleaming mods otherwise keep back. Who does not install this mod sees everything, as before.
+
+The plan is [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md), section 5 (gleaming_unlocks, 3 pull requests).
+
+## What it changes
+
+- Each giver hands the item over right after their TM (Prof. Elm right after the S.S.TICKET): one line, Crystal's "received" box with the key item jingle, and one line on what it does.
+
+| Giver | Item | Without it |
+| --- | --- | --- |
+| Bugsy | TM RADAR | (the TM/HM pocket's Need list comes in the next pull request) |
+| Whitney | STAT SCOPE | the summary shows the stats alone: no IVs (or DVs), no EVs (or stat experience), no EV total |
+| Morty | EVO CHIP | the Pokedex's evolution conditions read ??? |
+| Chuck | MOVE JOURNAL | the party menu has no RELEARN row |
+| Jasmine | NAV ANTENNA | the DexNav's call button says "Need Antenna!" |
+| Pryce | TYPE PRISM | Hidden Power's type reads ??? on the summary, and its effectiveness mark is not shown |
+| Clair | MOVE CHIP | the Pokedex's level-up list stops at your party's highest level ("to Lv23") |
+| Prof. Elm, after the Hall of Fame | NAV BOOSTER | the DexNav builds no chain |
+
+- A save whose giver's scene is already past gets the item silently, when it loads and on every map entered.
+- **INFO** STORY (the default) or ALL, on the mod's own page under START > MODS. ALL opens everything from the start; the items are still handed out.
+- The items are key items: they cannot be tossed or sold, and they do nothing from the bag.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_unlocks-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp. It needs no other mod: it only keeps back what Gleaming Party, Gleaming IVs, Gleaming EVs, Gleaming Dex, Gleaming DexNav and Gleaming Comforts show, when they are installed.
+
+## Compatibility
+
+- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- The gifts are found in Crystal's scripts by what they do (the event each giver sets after the TM), not by address. A giver whose script another mod rewrote is skipped and logged; the item still comes on the next map.
+- Removing the mod leaves eight key items in the bag that do nothing.
+
+## For other mods
+
+    local u = mod.find("gleaming_unlocks")
+    if u and u.exports and not u.exports.has("STAT_SCOPE") then
+      -- keep it back
+    end
+
+`has(id[, save])` answers whether a screen shows what `id` opens (the item in the bag, or INFO ALL); an id it does not know is open. Also `owned(id[, save])`, `all()`, `ITEMS` and `BY_ID`.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).

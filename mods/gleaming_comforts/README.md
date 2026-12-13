@@ -69,6 +69,7 @@ From gen1recomp's mod manager, or download `gleaming_comforts-<version>.zip` fro
 - Another mod that replaces the Pokemon Center nurse's script before the game is ready: QUICK HEAL leaves it alone.
 - Another autosave or "Try again" mod: use one or the other, not both.
 - Another mod that changes trainers' prize money: with CASUAL on, the two add up.
+- With [Gleaming Unlocks](../gleaming_unlocks/README.md) installed, RELEARN waits for its MOVE JOURNAL, and Hidden Power gets no effectiveness mark until its TYPE PRISM.
 
 ## License
 

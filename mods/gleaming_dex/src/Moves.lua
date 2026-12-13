@@ -51,6 +51,17 @@ function Moves.level(def, data, opts)
   return out
 end
 
+-- The level-up rows learned at `level` or below (a level of 0 or 1 is an
+-- evolution's or a starting move), renumbered in order.
+function Moves.upTo(rows, level)
+  local out = {}
+  for _, r in ipairs(rows) do
+    local at = tonumber(tostring(r.label):match("^Lv(%d+)")) or 0
+    if at <= level then out[#out + 1] = r end
+  end
+  return out
+end
+
 -- move -> { label, number } from the items that teach a move: "TM01" to
 -- "TM105" (Gleaming Moveset's from TM51), "HM01" to "HM07".
 local labelCache = setmetatable({}, { __mode = "k" })

@@ -87,6 +87,7 @@ From gen1recomp's mod manager, or download `gleaming_evs-<version>.zip` from the
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - Works alone, and beside the other Gleaming mods.
 - A mod that writes Crystal's stat experience into your Pokemon: the next save converts it.
+- With [Gleaming Unlocks](../gleaming_unlocks/README.md) installed, SELECT on the stats screen waits for its STAT SCOPE.
 
 ## License
 

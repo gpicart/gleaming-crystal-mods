@@ -43,8 +43,21 @@ return function(mod)
     { key = "chain", type = "choice", label = "DEXNAV CHAIN", default = "on",
       choices = { { "ON", "on" }, { "OFF", "off" } } },
   })
+  -- Gleaming Unlocks' gates: no answer, or no mod, means open.
+  local function unlocked(id)
+    local u = mod.find and mod.find("gleaming_unlocks")
+    local has = u and u.exports and u.exports.has
+    return has == nil or has(id) == true
+  end
   local function callOn() return mod.options:get("call") ~= "off" end
-  local function chainOn() return mod.options:get("chain") ~= "off" end
+  -- The chain also waits for Gleaming Unlocks' NAV BOOSTER.
+  local function chainOn() return mod.options:get("chain") ~= "off" and unlocked("NAV_BOOSTER") end
+  -- What is in front, with Gleaming Unlocks' NAV ANTENNA.
+  local function front(g)
+    local f = Call.front(g)
+    if type(f) == "table" then f.antenna = unlocked("NAV_ANTENNA") end
+    return f
+  end
   -- The chain (src/Chain.lua) in the mod's save data; nil with CHAIN off.
   local function chainNow()
     if not chainOn() then return nil end
@@ -181,7 +194,7 @@ return function(mod)
     g = g or game
     if not (kit and g and g.stack) then return nil end
     local screen = Area.new(g, { kit = kit, rows = exports.rows, area = exports.area, daytime = daytimeNow,
-      mapId = mapId, call = { on = callOn, front = Call.front, start = Call.start }, chain = chainNow,
+      mapId = mapId, call = { on = callOn, front = front, start = Call.start }, chain = chainNow,
       ivsOn = function() return mod.find ~= nil and mod.find("gleaming_ivs") ~= nil end })
     g.stack:push(screen)
     return screen

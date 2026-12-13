@@ -202,6 +202,21 @@ do
   Screen.drawOption, Screen.drawSearch, Screen.drawUnown, Screen.drawMoves = saved[1], saved[2], saved[3], saved[4]
 end
 
+-- Gleaming Unlocks: without the MOVE CHIP the level-up list stops at the
+-- party's highest level; with it (or without that mod) it is whole.
+do
+  local has = function(id) return id ~= "MOVE_CHIP" end
+  local o = { width = kit.SmallFont.width, data = DATA, has = has, partyLevel = 10 }
+  local v = Entry.view(menuOf(), o)
+  T.eq(v.moveCount .. "/" .. tostring(v.moveCap), "3/10", "no MOVE CHIP: Lv3, Lv6 and Lv9 up to Lv10")
+  local foot = find(EntryView.moves(kit, v), function(d) return d.small and d.small:find("to Lv10") end)
+  T.check(foot ~= nil, "the foot says up to which level")
+  local tm = Entry.view(menuOf({ gleamingMoveList = "tm" }), o)
+  T.eq(tm.moveCount .. "/" .. tostring(tm.moveCap), "4/nil", "the TMs stay whole")
+  o.has = function() return true end
+  T.eq(Entry.view(menuOf(), o).moveCount, 13, "with the MOVE CHIP: the whole list")
+end
+
 -- Gleaming Moveset's lineMoves: the level list is the line's full list.
 do
   local v = { species = "IVYSAUR" }

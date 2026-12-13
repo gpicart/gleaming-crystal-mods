@@ -26,7 +26,11 @@ return function(mod)
 
   require(src .. "Stats").install(Patch, Mon, Evs)
   require(src .. "Link").install(Patch, require("src.link.Protocol"), Evs)
-  require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"), Evs)
+  require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"), Evs, function()
+    -- Gleaming Unlocks' `has` (STAT SCOPE), when it is installed.
+    local u = mod.find and mod.find("gleaming_unlocks")
+    return u and u.exports and u.exports.has or nil
+  end)
 
   -- The vitamins: ZINC as an item, CALCIUM's words, the six uses.
   local Vitamins = require(src .. "Vitamins")

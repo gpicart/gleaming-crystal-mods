@@ -34,6 +34,9 @@ K.Draw = {
   end,
   typeName = function(t) return (tostring(t):gsub("_TYPE$", "")) end,
   pillWidth = function(label) return #label * 4 + 8 end,
+  pill = function(out, label, x, y, colour)
+    out[#out + 1] = { pill = label, x = x, y = y, colour = colour }
+  end,
   typePill = function(out, t, x, y)
     out[#out + 1] = { pill = t, x = x, y = y }
     return #t * 4 + 8

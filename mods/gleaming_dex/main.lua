@@ -111,6 +111,11 @@ return function(mod)
       local yield = evs and evs.exports and evs.exports.yield
       return yield and yield(species) or nil
     end
+    -- Gleaming Unlocks' gates (EVO CHIP, MOVE CHIP), when it is installed.
+    Screen.unlocks = function()
+      local u = mod.find and mod.find("gleaming_unlocks")
+      return u and u.exports and u.exports.has or nil
+    end
     Screen.abilities = function(species)
       local ab = mod.find and mod.find("gleaming_abilities")
       local x = ab and ab.exports

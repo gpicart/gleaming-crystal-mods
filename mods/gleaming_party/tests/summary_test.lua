@@ -281,4 +281,25 @@ do
   SummaryScreen.draw = draw
 end
 
+-- Gleaming Unlocks: without STAT SCOPE the stats alone, without TYPE PRISM
+-- Hidden Power's type reads ???.
+do
+  local mon = { species = "GYARADOS", nickname = "GYARADOS", level = 30, hp = 10, maxHp = 50,
+    dvs = { attack = 15, defense = 15, speed = 15, special = 15 }, stats = { attack = 80 } }
+  local none = Summary.view(menu(mon), { has = function() return false end,
+    evs = function() return { hp = 4 } end })
+  T.eq(tostring(none.statsHidden) .. "/" .. tostring(none.hiddenPowerHidden), "true/true", "both kept back")
+  local open = Summary.view(menu(mon))
+  T.eq(tostring(open.statsHidden) .. "/" .. tostring(open.hiddenPowerHidden), "false/false",
+    "without Gleaming Unlocks: everything")
+  none.page = 3
+  local list = SummaryView.layout(kit, none)
+  T.check(not find(list, function(d) return d.small == "EV" or d.small == "DV" end), "no DV and EV columns")
+  T.check(not find(list, function(d) return d.small and d.small:find("EV total") end), "no EV total")
+  local stat = find(list, function(d) return d.small == "Stat" end)
+  T.eq(stat and stat.x + kit.SmallFont.width("Stat"), SummaryView.RIGHT, "Stat at the right edge")
+  T.check(find(list, function(d) return d.pill == SummaryView.UNKNOWN_TYPE end), "Hidden Power: ???")
+  T.check(not find(list, function(d) return d.pill == "DARK" end), "and not its type")
+end
+
 T.finish("gleaming_party summary")

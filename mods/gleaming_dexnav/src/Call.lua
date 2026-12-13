@@ -31,6 +31,7 @@ Call.REFUSALS = {
   party = "No one can fight!",
   unown = "Won't come out!",
   nothing = "Nothing came.",
+  antenna = "Need Antenna!",
 }
 Call.LABEL = "A Call"
 
@@ -42,9 +43,12 @@ Call.LABEL = "A Call"
 --   lists        { common = { [species] = true }, rare = ... } of the
 --                map's tree set
 --   nowShare     the species' share on this way at the time now
+--   antenna      false while Gleaming Unlocks keeps the call back
 -- }
 function Call.refusal(way, row, ctx)
   if not (way and row) then return "nothing" end
+  -- Gleaming Unlocks' NAV ANTENNA (false only while that mod keeps it back).
+  if ctx.antenna == false then return "antenna" end
   if not ctx.canFight then return "party" end
   local kind = way.way
   if kind == "land" then

@@ -83,6 +83,11 @@ return function(mod)
       local e = mod.find and mod.find("gleaming_dex")
       return e and e.exports or nil
     end
+    -- Gleaming Unlocks' gates (STAT SCOPE, TYPE PRISM), when it is installed.
+    SummaryScreen.unlocks = function()
+      local e = mod.find and mod.find("gleaming_unlocks")
+      return e and e.exports and e.exports.has or nil
+    end
     -- Gleaming Abilities' ability on Stats, when it is installed.
     SummaryScreen.abilities = function()
       local e = mod.find and mod.find("gleaming_abilities")

@@ -86,6 +86,7 @@ From gen1recomp's mod manager, or download `gleaming_ivs-<version>.zip` from the
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - Works alone, and beside the other Gleaming mods.
 - A mod that gives a Pokemon new DVs of Crystal's: the next save converts it (each IV is the DV x 2 + 1). A mod that changes one of Crystal's four DVs in a Pokemon already on IVs changes the top part of that IV; use the exports above instead.
+- With [Gleaming Unlocks](../gleaming_unlocks/README.md) installed, SELECT on the stats screen waits for its STAT SCOPE, and Hidden Power's type reads ??? until its TYPE PRISM.
 
 ## License
 
