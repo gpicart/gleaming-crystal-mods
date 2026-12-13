@@ -176,6 +176,13 @@ return function(mod)
     end
     return nil
   end)
+  -- Whether the executive also gives coins back: 1 in the Game Corner.
+  mod.commands:register(Install.COINS, function(ctx)
+    local heist = today()
+    local vm = ctx and ctx.vm
+    if vm then vm.scriptVar = (heist and heist.place and heist.place.id == "game_corner") and 1 or 0 end
+    return nil
+  end)
   -- Which prize the executive gives: its place in Squad.allPrizes().
   mod.commands:register(Install.PRIZE, function(ctx)
     local heist = today()

@@ -58,7 +58,8 @@ for id, lines in pairs(Lines.PLACES) do
   for i, l in ipairs(lines.greetings) do fits(l, id .. " greeting " .. i) end
   fits(lines.exec, id .. " executive")
 end
-for _, k in ipairs({ "GRUNT_WIN", "GRUNT_LOSS", "EXEC_WIN", "EXEC_LOSS", "EXEC_WAIT", "EXEC_PRIZE", "EXEC_LEAVES" }) do
+for _, k in ipairs({ "GRUNT_WIN", "GRUNT_LOSS", "EXEC_WIN", "EXEC_LOSS", "EXEC_WAIT", "EXEC_PRIZE", "EXEC_COINS",
+  "EXEC_LEAVES" }) do
   fits(Lines[k], k)
 end
 for i, l in ipairs(Lines.GRUNT_LEAVES) do fits(l, "leaves " .. i) end
@@ -190,6 +191,10 @@ do
   T.eq(ifs, #Squad.allPrizes(), "the executive's script has a branch per prize")
   local give = data.gen2Scripts[Install.key("give", #Squad.allPrizes())]
   T.eq(give[1].item, data.items.MASTER_BALL.index, "the last branch gives the Master Ball")
+  T.eq(give[2].verb, Install.COINS, "then asks whether coins go too")
+  local coins = data.gen2Scripts[give[3].script]
+  T.eq(coins[3].op, "givecoins", "the Game Corner's coins")
+  T.eq(coins[3].args[1] + coins[3].args[2] * 0x100, Install.COIN_PRIZE, "500 of them")
   for _, place in ipairs(Places.LIST) do
     for slot = 1, 4 do
       if Posts.of(place.id) then

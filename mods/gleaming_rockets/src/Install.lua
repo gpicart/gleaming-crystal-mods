@@ -37,6 +37,10 @@ Install.FIRST_EVENT = 4200
 Install.KEY = "gleaming_rockets:"
 Install.LEAVE = "gleaming_rockets:leave"
 Install.PRIZE = "gleaming_rockets:prize"
+-- Whether the executive also gives back coins (the Game Corner's), and how
+-- many.
+Install.COINS = "gleaming_rockets:coins"
+Install.COIN_PRIZE = 500
 Install.SONG = "Music_RocketTheme"
 Install.CLASSES = { "GRUNTM", "GRUNTF", "EXECUTIVEM", "EXECUTIVEF" }
 Install.TAG = "gleamingRockets"
@@ -99,8 +103,18 @@ function Install.content(items)
     { op = "promptbutton" },
     { op = "modcommand", verb = Install.PRIZE, args = {} },
   }
+  -- In the Game Corner (Install.COINS answers 1), the coins they took too.
+  local coins = {
+    { op = "writetext", text = text(key("coins"), Lines.EXEC_COINS) },
+    { op = "promptbutton" },
+    { op = "givecoins", args = { Install.COIN_PRIZE % 0x100, math.floor(Install.COIN_PRIZE / 0x100) } },
+  }
+  for _, row in ipairs(leaveRows) do coins[#coins + 1] = row end
+  scripts[key("coins")] = coins
   for i, prize in ipairs(Squad.allPrizes()) do
-    local give = { { op = "verbosegiveitem", item = items(prize[1]), quantity = prize[2] } }
+    local give = { { op = "verbosegiveitem", item = items(prize[1]), quantity = prize[2] },
+      { op = "modcommand", verb = Install.COINS, args = {} },
+      { op = "ifequal", value = 1, script = key("coins") } }
     for _, row in ipairs(leaveRows) do give[#give + 1] = row end
     scripts[key("give", i)] = give
     exec[#exec + 1] = { op = "ifequal", value = i, script = key("give", i) }

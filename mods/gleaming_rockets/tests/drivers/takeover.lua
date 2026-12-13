@@ -235,7 +235,8 @@ return function(game)
 
   -- The Radio Tower taken back, floor by floor.
   ex.force("radio_tower")
-  local function fight(slot, map, fromX, fromY, step)
+  local function fight(slot, map, fromX, fromY, step, placeId)
+    placeId = placeId or "radio_tower"
     warp(map, fromX, fromY, step)
     U.tap(game, step)
     local engaged = false
@@ -244,12 +245,12 @@ return function(game)
       if game.stack:top() ~= game.overworld then engaged = true break end
       U.tap(game, "a")
     end
-    ok(engaged, "radio tower %d sees the player and the battle opens", slot)
+    ok(engaged, "%s %d sees the player and the battle opens", placeId, slot)
     seenTeam = nil
-    ok(settle(), "radio tower %d: the battle and the lines end", slot)
-    ok(seenTeam and #seenTeam >= 2, "radio tower %d's team: %s", slot, table.concat(seenTeam or {}, ", "))
-    ok(ex.today().record.beaten[slot] == true, "radio tower %d beaten in the record", slot)
-    ok(not present("radio_tower:" .. slot), "radio tower %d is gone", slot)
+    ok(settle(), "%s %d: the battle and the lines end", placeId, slot)
+    ok(seenTeam and #seenTeam >= 2, "%s %d's team: %s", placeId, slot, table.concat(seenTeam or {}, ", "))
+    ok(ex.today().record.beaten[slot] == true, "%s %d beaten in the record", placeId, slot)
+    ok(not present(placeId .. ":" .. slot), "%s %d is gone", placeId, slot)
   end
   fight(1, "RADIO_TOWER_1F", 14, 3, "right")
   fight(2, "RADIO_TOWER_2F", 1, 3, "left")
@@ -275,5 +276,21 @@ return function(game)
   ok(lucky and lucky.def.scriptKey ~= Install.key("radio_tower", "people", 2) and lucky.def.scriptKey ~= nil,
     "the Lucky Number is back")
   shot("radio_tower-after")
+
+  -- The Game Corner: up the back row one grunt after another, and the
+  -- executive gives the coins back with the prize.
+  ex.force("game_corner")
+  fight(1, "CELADON_GAME_CORNER", 10, 3, "up", "game_corner")
+  fight(2, "CELADON_GAME_CORNER", 10, 2, "up", "game_corner")
+  fight(3, "CELADON_GAME_CORNER", 12, 1, "right", "game_corner")
+  ok(present("game_corner:4"), "the Game Corner's executive comes out")
+  local coinsBefore = world():coins() or 0
+  fight(4, "CELADON_GAME_CORNER", 15, 1, "right", "game_corner")
+  ok(ex.today().record.done == true, "the Game Corner is free")
+  ok((world():coins() or 0) == math.min(coinsBefore + Install.COIN_PRIZE, 9999), "%d coins back (%d before, %d now)",
+    Install.COIN_PRIZE, coinsBefore, world():coins() or 0)
+  local clerk = world():npcAtCell(5, 2)
+  ok(clerk and clerk.def.scriptKey == Install.key("game_corner", "thanks", 1), "the coin clerk thanks you")
+  shot("game_corner-after")
   return finish()
 end
