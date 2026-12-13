@@ -12,6 +12,8 @@ The plan is [docs/dev/rivals-plan.md](../../docs/dev/rivals-plan.md) (6 pull req
 - **Kris next door.** In New Bark Town, in the house next to yours, lives the protagonist you did not choose (home once you have your first Pokemon and the lab is behind you), with Crystal's own walking sprite, by the stools.
 - **The number.** For a save already past Elm's lab (the mod installed later), Kris is at home: the first time you talk to them, they introduce themselves and offer their number (yes or no; a full phone gets a "come back"). The number cannot be deleted, like Mom's and Elm's.
 - **Lines that follow your badges.** Talking to Kris, or calling them from the Pokegear, gives a cheering line for where you are: the first gym, Goldenrod, the Burned Tower, the Lake of Rage, the League, the Champion, all sixteen badges.
+- **Kris's teams.** Kris battles as a RIVAL with Crystal's own Kris or Chris portrait, in the colours Crystal paints its player with. When Kris walks up you hear their own song (Crystal's "Show Me Around", heard only once in the game, with the Cherrygrove guide), then the rival's battle theme. Their starter is the one weak against yours, and the team grows with the story, never bigger than Silver's at the same point: HOPE the Togepi line, BEACON the Mareep line, CHAMP the Heracross, BUBBLES the Marill line (Azumarill with HUGE POWER when Gleaming Abilities is installed) and DREAM the Dratini line. Every Pokemon has its nickname.
+- **The first battle is like Silver's.** Kris's level 5 starter in Elm's lab is never raised by Gleaming Scaling nor toughened by Gleaming Difficulty, and has no EVs. Later battles are bosses like Silver's: scaled, and on HARD or ULTRA a written team with moves and items.
 
 ## Installing
 

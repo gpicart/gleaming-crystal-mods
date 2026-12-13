@@ -111,7 +111,8 @@ do
   local find = function(id) return mods[id] end
   KrisTrainer.ready(data, find)
   KrisTrainer.ready(data, find)
-  T.eq(data.trainers.classes.KRIS.encounterMusic, "M", "Silver's walk-up music")
+  T.eq(data.trainers.classes.KRIS.encounterMusic, "Music_ShowMeAround", "Kris's own walk-up song")
+  T.eq(data.trainers.classes.CHRIS.battleTheme, "Music_RivalBattle", "the rival's battle theme")
   T.eq(data.gen2Palettes.trainers.KRIS, data.gen2Palettes.trainers.FALKNER, "Kris painted like a girl player")
   T.eq(data.gen2Palettes.trainers.CHRIS, data.gen2Palettes.trainers.PLAYER, "Chris like a boy player")
   T.check(S.BOSS_CLASSES.KRIS and D.BOSS_CLASSES.CHRIS, "bosses for Scaling and Difficulty")
