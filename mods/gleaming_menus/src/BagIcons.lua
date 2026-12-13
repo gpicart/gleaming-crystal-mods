@@ -1,5 +1,6 @@
 -- The bag's pocket tiles (docs/dev/ui-plan.md, gleaming_menus PR 2),
--- Gleaming Crystal's own drawings for Crystal's four pockets.
+-- Gleaming Crystal's own drawings for Crystal's four pockets and the Held
+-- items pocket.
 --
 -- One 10x10 drawing a pocket ('#' white, anything else clear) and one
 -- colour.  Made with AI as the repository README's "Use of AI" section
@@ -32,6 +33,20 @@ BagIcons.POCKETS = {
     "#........#",
     ".#......#.",
     ".##....##.",
+    "...####...",
+  } },
+  -- Not one of Crystal's: this mod's Held items pocket (src/Pockets.lua),
+  -- Gleaming Crystal's drawing.
+  HELD = { name = "Held items", colour = { 48, 112, 208 }, rows = {
+    ".#......#.",
+    ".#......#.",
+    "..#....#..",
+    "...#..#...",
+    "....##....",
+    "...####...",
+    "..#.##.#..",
+    "..##..##..",
+    "..#.##.#..",
     "...####...",
   } },
   KEY_ITEM = { name = "Key items", colour = { 232, 152, 24 }, rows = {

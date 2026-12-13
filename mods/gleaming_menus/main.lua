@@ -34,6 +34,9 @@
 --
 -- PR 7: the debug menu's Menus tab (src/Debug.lua), with gleaming_debug.
 --
+-- The helpers plan (docs/dev/helpers-plan.md), PR 1: no pocket of the bag is
+-- ever full and a Held items pocket, with either BAG (src/Pockets.lua).
+--
 -- Needs gleaming_ui (the base every Gleaming UI mod stands on: its cards
 -- frame the phone's yes/no and messages).  With `pokegear_menu` (another
 -- author's START grid) installed this mod's phone stands down and its row
@@ -163,7 +166,17 @@ return function(mod)
   -- The tag the bag shows on item `id` in `menu` now (for drivers and tests).
   exports.tagFor = function(id, menu) return BagView.tagFor(tags, id, menu) end
 
+  local pocketsInstalled = false
   mod.events:on("game.ready", function()
+    -- No pocket limit and the Held items pocket, with either BAG.
+    if not pocketsInstalled then
+      require(src .. "Pockets").install(Patch, {
+        PackMenu = require("src.ui.gen2.PackMenu"), PackGfx = require("src.ui.gen2.PackGfx"),
+        Bag = require("src.inventory.Bag"), Chrome = require("src.ui.gen2.Chrome"),
+      })
+      pocketsInstalled = true
+      log("the bag: no pocket is full, and a Held items pocket")
+    end
     -- The bag: drawn with gleaming_ui's small font.
     local ui = mod.find and mod.find("gleaming_ui")
     local kit = ui and ui.exports
