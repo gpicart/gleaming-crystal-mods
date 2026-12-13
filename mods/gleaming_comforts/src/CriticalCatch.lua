@@ -142,14 +142,21 @@ function CriticalCatch.shutBall(runner)
   return nil
 end
 
+-- The middle of the ball as drawn: the struct's place and its bounce, less
+-- the OAM bias (8, 16); the ball's sprites hang 4 above to 12 below it.
+local function signed(v) v = v or 0 return v >= 128 and v - 256 or v end
+function CriticalCatch.ballCenter(st)
+  return st.x + signed(st.xOffset) - OAM_X_BIAS, st.y + signed(st.yOffset) - OAM_Y_BIAS + 4
+end
+
 function CriticalCatch.drawStars(runner, battle)
   local mark = battle and critical[battle]
   if not mark or mark.starsDone then return end
+  local st = CriticalCatch.shutBall(runner)
+  if st then mark.x, mark.y = CriticalCatch.ballCenter(st) end
   if not mark.starsAt then
-    local st = CriticalCatch.shutBall(runner)
     if not st then return end
     mark.starsAt = now()
-    mark.x, mark.y = st.x - OAM_X_BIAS, st.y - OAM_Y_BIAS
   end
   local stars = CriticalCatch.starPositions(mark.x, mark.y, now() - mark.starsAt)
   if not stars then

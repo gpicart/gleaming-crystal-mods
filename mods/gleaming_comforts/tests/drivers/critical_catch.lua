@@ -5,7 +5,7 @@
 --
 -- With all 251 species caught (x2.5) and the battle's first byte forced to
 -- 0, a POKE BALL at a wild Dratini 20 is a critical capture:
---   * four stars over the shut ball (critical-1-stars.png),
+--   * four stars over the shut ball (critical-1-stars-1..3.png),
 --   * one shake, then the click,
 --   * "A critical capture!" (critical-2-line.png), then Gotcha!,
 --   * the Dratini caught.
@@ -99,14 +99,16 @@ return function(game)
   for _ = 1, 1200 do
     U.wait(1)
     if mark and mark.starsAt and not starShot then
-      U.wait(6)
-      U.still(game, out .. "/critical-1-stars.png")
+      for k, gap in ipairs({ 1, 6, 8 }) do
+        U.wait(gap)
+        U.still(game, out .. "/critical-1-stars-" .. k .. ".png")
+      end
       starShot = true
       ok(mark.x ~= nil and mark.x > 80, "the stars start on the enemy's side (x %s, y %s)",
         tostring(mark.x), tostring(mark.y))
     end
     if screen.message and tostring(screen.message):find("critical capture", 1, true) and not lineShot then
-      U.wait(20)
+      U.wait(90)
       U.still(game, out .. "/critical-2-line.png")
       lineShot = true
       ok(mark.shake == 2, "one shake, then the click (%s calls)", tostring(mark.shake))
@@ -131,6 +133,12 @@ return function(game)
     forceZero(screen)
     screen:useItem("POKE_BALL")
     ok(not CC.isCritical(screen.battle), "OFF: the same byte is Crystal's roll, no critical capture")
+    for _ = 1, 1200 do
+      U.wait(1)
+      if screen.message and tostring(screen.message):find("Gotcha", 1, true) then break end
+    end
+    U.wait(30)
+    U.still(game, out .. "/critical-3-plain.png")
   end
   setOption("criticalCatch", true)
   return finish()
