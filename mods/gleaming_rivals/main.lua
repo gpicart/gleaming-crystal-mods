@@ -16,6 +16,10 @@
 -- player steps on their cells (a wrap of World.tryCoordScript), one at a
 -- time.
 --
+-- Cap and Laser as trainers (src/CapLaserTrainer.lua, src/CapLaserTeams.lua;
+-- docs/dev/cap-laser-plan.md): Gleaming Crystal's two rivals, their story
+-- teams with Crystal stand-ins for the moves Gleaming Moveset adds.
+--
 -- Kris as a trainer (src/KrisTrainer.lua, src/KrisTeams.lua): the classes
 -- KRIS and CHRIS (the portrait is Crystal's own picture of that
 -- protagonist), eight meetings, nicknames and abilities; the first meeting
@@ -28,6 +32,8 @@ return function(mod)
   local Kris = require(src .. "Kris")
   local KrisTeams = require(src .. "KrisTeams")
   local KrisTrainer = require(src .. "KrisTrainer")
+  local CapLaserTeams = require(src .. "CapLaserTeams")
+  local CapLaserTrainer = require(src .. "CapLaserTrainer")
   local Lab = require(src .. "Lab")
   local Meetings = require(src .. "Meetings")
   local Phone = require("src.core.gen2.Phone")
@@ -118,7 +124,12 @@ return function(mod)
   if mod.content and mod.content.trainers then
     local ok, err = pcall(KrisTrainer.register, mod.content.trainers)
     if not ok then warn("Kris is not a trainer: " .. tostring(err)) end
+    local okCL, errCL = pcall(CapLaserTrainer.register, mod.content.trainers)
+    if not okCL then warn("Cap and Laser are not trainers: " .. tostring(errCL)) end
   end
+  exports.CapLaserTeams, exports.CapLaserTrainer = CapLaserTeams, CapLaserTrainer
+  -- Cap's or Laser's member for battle `n` (key "cap" or "laser").
+  function exports.rivalMember(key, n) return CapLaserTrainer.member(key, n) end
 
   local JOHTO = { "ZEPHYR", "HIVE", "PLAIN", "FOG", "STORM", "MINERAL", "GLACIER", "RISING" }
   local KANTO = { "BOULDER", "CASCADE", "THUNDER", "RAINBOW", "SOUL", "MARSH", "VOLCANO", "EARTH" }
@@ -288,6 +299,7 @@ return function(mod)
       pcall(world.rebuildPeople, world)
     end
     KrisTrainer.ready(game and game.data, mod.find)
+    CapLaserTrainer.ready(game and game.data, mod.find)
     local debugMod = mod.find and mod.find("gleaming_debug")
     if debugMod and debugMod.exports and debugMod.exports.addPage and not exports.debugAdded then
       exports.debugAdded = true
@@ -316,6 +328,14 @@ return function(mod)
         if KrisTrainer.CLASSES[classId] then
           local ab = mod.find and mod.find("gleaming_abilities")
           KrisTrainer.dress(party, ab and ab.exports)
+        elseif CapLaserTrainer.CLASSES[classId] then
+          local ev = mod.find and mod.find("gleaming_evs")
+          local set = ev and ev.exports and ev.exports.set
+          local data = game and game.data
+          CapLaserTrainer.dress(classId, memberId, party, {
+            moves = data and data.moves,
+            setEvs = set and function(mon, evs) set(mon, evs, nil, data) end,
+          })
         end
         return party
       end, 5)
