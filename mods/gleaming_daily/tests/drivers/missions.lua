@@ -172,6 +172,9 @@ return function(game)
   local items = save.inventory[row.item] or 0
   local pcItems = 0
   local money = world:money(0)
+  -- With Gleaming Frontier installed (DRIVER_MODS) the mission pays BP.
+  local fr = game.mods.exports.gleaming_frontier
+  local bp0 = fr and fr.count() or 0
   goTo("CHERRYGROVE_POKECENTER_1F", 4, 4, "up")
   ok(not row.paid, "not paid over the warp")
   U.hold(game, "down", 18)
@@ -202,15 +205,18 @@ return function(game)
   end
   settle()
   local said = table.concat(boxes, " / ")
-  ok(said:find("Mission complete!", 1, true) ~= nil and said:find("1000", 1, true) ~= nil,
+  ok(said:find("Mission complete!", 1, true) ~= nil and said:find(fr and "3 BP" or "1000", 1, true) ~= nil,
     "\"Mission complete!\" and the prize: %s", said)
   for _, r in ipairs(save.pcItems or {}) do if r.id == row.item then pcItems = pcItems + (r.qty or 0) end end
   ok(row.done and row.paid, "the mission is done and paid")
   ok((save.inventory[row.item] or 0) == items + 1 or pcItems > 0, "%s in the bag (%d -> %d)", row.item, items,
     save.inventory[row.item] or 0)
-  ok(world:money(0) == math.min(999999, money + M.MONEY), "and the money (%d -> %d)", money, world:money(0))
+  local paid = fr and money or math.min(999999, money + M.MONEY)
+  ok(world:money(0) == paid, "and the money (%d -> %d)", money, world:money(0))
+  if fr then ok(fr.count() == bp0 + M.BP, "Gleaming Frontier: 3 BP (%d -> %d)", bp0, fr.count()) end
   goTo("CHERRYGROVE_CITY", 15, 9, "down")
-  ok(world:money(0) == math.min(999999, money + M.MONEY), "paid only once")
+  ok(world:money(0) == paid, "paid only once")
+  if fr then ok(fr.count() == bp0 + M.BP, "BP paid only once") end
 
   -- MISSIONS OFF.
   loader.modOptions = loader.modOptions or {}

@@ -28,6 +28,9 @@ Challenger.MAP = "INDIGO_PLATEAU_POKECENTER_1F"
 Challenger.RED = "RED"
 Challenger.PRIZE = "NUGGET"
 Challenger.BONUS_EVERY = 5
+-- Battle Points a win pays with Gleaming Frontier: BP, one more every
+-- BONUS_EVERY defenses, BP_MAX at most.
+Challenger.BP, Challenger.BP_MAX = 3, 10
 Challenger.BONUS = { "PP_UP", "RARE_CANDY" }
 Challenger.Teams = Teams
 
@@ -83,6 +86,12 @@ function Challenger.prizes(streak)
     out[2] = Challenger.BONUS[(n - 1) % #Challenger.BONUS + 1]
   end
   return out
+end
+
+-- The Battle Points of the win that makes `streak`.
+function Challenger.bp(streak)
+  streak = math.max(0, math.floor(tonumber(streak) or 0))
+  return math.min(Challenger.BP_MAX, Challenger.BP + math.floor(streak / Challenger.BONUS_EVERY))
 end
 
 -- The record after a fight: { streak, best }.

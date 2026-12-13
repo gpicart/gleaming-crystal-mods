@@ -103,4 +103,18 @@ for half = 1, 2 do
 end
 T.check(clear > 0 and frame > 0, "the picture has a frame and clear rows")
 
+-- With Gleaming Frontier: 3 BP in place of the money.
+do
+  local board = { rows = { { kind = "trainers", n = 3, item = "PP_UP" } } }
+  T.eq(M.board(board, {}, true)[1], "DAILY MISSIONS\nEach: item+3 BP.", "the board says BP")
+  T.eq(M.board(board, {})[1], "DAILY MISSIONS\nEach: item+¥1000.", "without it, money")
+  for _, k in ipairs({ "headerBP", "completeBP", "toPcBP" }) do
+    local body = k == "headerBP" and M.TEXT[k]:format(M.BP)
+      or M.TEXT[k]:format("Beat 3 trainers.", "CHRIS", "DRAGON SCALE", M.BP)
+    for line in body:gsub("\f", "\n"):gmatch("[^\n]+") do
+      T.check(#line <= 18 or line:find("Beat", 1, true), k .. ": \"" .. line .. "\" fits 18")
+    end
+  end
+end
+
 T.finish("gleaming_daily missions")

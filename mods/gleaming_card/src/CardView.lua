@@ -44,7 +44,7 @@ CardView.LABELS = {
   title = "TRAINER CARD", badges = "BADGES", unknown = "???", records = "RECORDS", stats = "STATS",
   recordsTitle = "Records", counters = "Counters", completion = "Completion",
   badgesButton = "Badges", recordsButton = "Records", statsButton = "Stats",
-  idNo = "ID No. %05d", money = "Money", dex = "Pokédex", playTime = "Play time",
+  idNo = "ID No. %05d", money = "Money", bp = "Battle Points", dex = "Pokédex", playTime = "Play time",
   open = "Open", close = "Close", back = "Back",
 }
 local TEXT = CardView.LABELS
@@ -77,6 +77,9 @@ CardView.BUTTONS = {
 
 -- The licence's lines: from y 50, 10 apart, the value right-aligned at 151.
 CardView.LINE_Y, CardView.LINE_STEP, CardView.VALUE_RIGHT = 50, 10, 151
+-- Four lines (Battle Points with Gleaming Frontier): a little higher and
+-- closer, so the last stays inside the licence.
+CardView.LINE_Y4, CardView.LINE_STEP4 = 47, 9
 CardView.LICENCE_END = 88
 CardView.HINT_Y = 136
 CardView.BUTTON_Y = 96
@@ -177,11 +180,17 @@ end
 
 -- The licence's lines: { label, value }.
 function CardView.lines(view)
-  return {
-    { TEXT.money, CardView.money(view.money) },
-    { TEXT.dex, tostring(view.dex or 0) },
-    { TEXT.playTime, CardView.playTime(view.hours, view.minutes, view.colon) },
-  }
+  local lines = { { TEXT.money, CardView.money(view.money) } }
+  if view.bp then lines[#lines + 1] = { TEXT.bp, CardView.bpText(view.bp) } end
+  lines[#lines + 1] = { TEXT.dex, tostring(view.dex or 0) }
+  lines[#lines + 1] = { TEXT.playTime, CardView.playTime(view.hours, view.minutes, view.colon) }
+  return lines
+end
+
+-- Battle Points, "1,234".
+function CardView.bpText(n)
+  local s = tostring(math.max(0, math.floor(tonumber(n) or 0)))
+  return (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
 end
 
 -- The rank stars, in Gleaming Crystal's trainer card star colours: bronze
@@ -273,8 +282,11 @@ function CardView.licence(kit, out, view)
   out[#out + 1] = { call = "portrait", x = 8, y = 27 }
   out[#out + 1] = { call = "text", text = view.name or "", x = 70, y = 26, paper = COL.paper, ink = COL.ink }
   out[#out + 1] = { small = TEXT.idNo:format(view.id or 0), x = 70, y = 37, colour = COL.grey }
-  for i, line in ipairs(CardView.lines(view)) do
-    local y = CardView.LINE_Y + (i - 1) * CardView.LINE_STEP
+  local lines = CardView.lines(view)
+  local top, step = CardView.LINE_Y, CardView.LINE_STEP
+  if #lines > 3 then top, step = CardView.LINE_Y4, CardView.LINE_STEP4 end
+  for i, line in ipairs(lines) do
+    local y = top + (i - 1) * step
     out[#out + 1] = { small = line[1], x = 70, y = y, colour = COL.grey }
     right(kit, out, line[2], CardView.VALUE_RIGHT, y, COL.ink)
   end

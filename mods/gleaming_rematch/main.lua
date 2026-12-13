@@ -126,6 +126,24 @@ return function(mod)
     return party
   end, 5)
 
+  -- Gleaming Frontier's exports, when it is installed.
+  local function frontier()
+    local found = mod.find and mod.find("gleaming_frontier")
+    local e = found and found.exports
+    return (e and e.give) and e or nil
+  end
+  mod.commands:register(Leaders.PAY_BP, function(ctx, n)
+    local fr = frontier()
+    local given = fr and fr.give(tonumber(n) or 0) or 0
+    local vm = ctx and ctx.vm
+    if given > 0 and vm then
+      local save = game and game.save
+      local name = (save and save.player and save.player.name) or "YOU"
+      vm:showRaw(("%s got\n%d BP!"):format(name, given))
+    end
+    return nil
+  end)
+
   mod.commands:register(Leaders.WON, function(_, class)
     if type(class) ~= "string" then return nil end
     local days = beatenDays()
@@ -212,7 +230,7 @@ return function(mod)
       local data = world.game and world.game.data
       local index = data.trainers.classes[class].index
       local rows = Leaders.script(class, index, memberFor(class),
-        Leaders.foughtToday(beatenDays(), class, today()))
+        Leaders.foughtToday(beatenDays(), class, today()), frontier() and Leaders.BP or nil)
       return world:startTrainerScript(npc, rows, nil)
     end
     return nextFn(world, npc)
