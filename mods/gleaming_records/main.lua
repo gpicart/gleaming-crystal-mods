@@ -25,6 +25,7 @@ return function(mod)
   local Marks = require(src .. "Marks")
   local Achievements = require(src .. "Achievements")
   local Prizes = require(src .. "Prizes")
+  local Completion = require(src .. "Completion")
   local Patch = require(src .. "Patch")
   local World = require("src.world.gen2.World")
   local Bag = require("src.inventory.Bag")
@@ -77,10 +78,33 @@ return function(mod)
     return Marks.rows(g and g.save, markEnv(g))
   end
 
+  -- The completion's rows, read when asked.
+  local function completionRows(g)
+    g = g or game
+    local s = store()
+    local paid, all = 0, 0
+    for key, tiers in pairs(Achievements.TIERS) do
+      all = all + #tiers
+      paid = paid + math.min(#tiers, Achievements.paid(s, key))
+    end
+    local events = g and g.world and g.world.events
+    return Completion.rows(g and g.save, {
+      data = g and g.data,
+      flag = function(id) return events and events.get and events:get(id) == true or false end,
+      marks = markRows(g),
+      prizes = { paid, all },
+    })
+  end
+
   local CardPage = require(src .. "CardPage")
   CardPage.install(require("src.ui.gen2.TrainerCard"), require("src.ui.gen2.Chrome"), Patch, {
     { caption = "RECORDS", rows = function() return CardPage.list(Counters.rows(store(), game and game.save)) end },
     { caption = "RECORDS 2", rows = function(card) return CardPage.marks(markRows(card and card.game)) end },
+    {
+      caption = "COMPLETION",
+      rows = function(card) return CardPage.counts(completionRows(card and card.game)) end,
+      percent = function(card) return Completion.total(completionRows(card and card.game)) end,
+    },
   })
 
   -- The achievements: on every frame of the world, once idle, the tiers due.
@@ -116,6 +140,7 @@ return function(mod)
   exports.Counters = Counters
   exports.Marks = Marks
   exports.Achievements = Achievements
+  exports.Completion = Completion
   -- An own counter's value now (0 when nothing was counted yet).
   exports.get = function(key) return Counters.get(store(), key) end
   -- Every row, in the page's order: { key, label, value } (value as text).
@@ -129,6 +154,16 @@ return function(mod)
   -- after = a mark's key or nil }.  True when added.
   exports.addMark = Marks.register
   exports.registerMark = Marks.register
+  -- The completion: { rows = { { key, label, have, all, done } }, total }
+  -- (total 0 to 100).
+  exports.completion = function()
+    local rows = completionRows()
+    for _, r in ipairs(rows) do r.done = r.all > 0 and r.have >= r.all end
+    return { rows = rows, total = Completion.total(rows) }
+  end
+  -- Another mod's completion row: { key, label, count = function(save) ->
+  -- have, all, after = a row's key or nil }.  True when added.
+  exports.addCompletion = Completion.register
   -- A counter's next tier not paid yet: { at, items }, or nil when every
   -- tier is paid (or the counter has none).
   exports.tier = function(key)

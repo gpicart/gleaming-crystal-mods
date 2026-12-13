@@ -18,6 +18,7 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
   - **Time**: the play time, read from your save, so it counts from the start of the game.
 - **The RECORDS page.** The trainer card has one page more, after the badge pages, in Crystal's own look: the top half of the card stays, and the lower box lists the counters, one a row, with the number on the right (the play time is on the first page already). RIGHT from the last badge page reaches it, RIGHT again goes back to the first page; A and B close the card. When other mods add rows and they do not fit, UP and DOWN scroll and an arrow shows there is more.
 - **RECORDS 2**, the page after it, lists the marks, each with ■ once you have it and - until then: CHAMPION (the Hall of Fame), 16 BADGES, RED, POKéDEX (every species but Mew and Celebi, which Crystal only gives at an event), UNOWN (all 26), SHINY (a shiny caught), TOWER (the Battle Tower won), BEASTS (Raikou, Entei and Suicune caught), LUGIA and HO-OH (caught), RED GYARADOS, SUDOWOODO and SNORLAX (fought), LV. 100 (a Pokemon at level 100, in the party or a box) and EEVEELUTIONS (the five caught). UP and DOWN scroll the list. Red beaten and the shinies caught are counted from the day the mod is installed; the rest is read from your save.
+- **COMPLETION**, the page after RECORDS 2, says how much of Crystal you have done, one row a part, with the share of all of it on the right of the caption: POKéDEX (of 249: every species but Mew and Celebi), BADGES (of 16), UNOWN (of 26), LEGENDS (Raikou, Entei, Suicune, Lugia and Ho-Oh caught), TRAINERS (every trainer standing on Crystal's maps, beaten), ITEMS (every item ball lying on Crystal's maps, picked up), MARKS (of RECORDS 2) and PRIZES (the achievements' tiers paid). The share is the mean of the rows, each weighing the same, rounded down: 100% only once every row is full. Hidden items and phone numbers are not counted (Crystal keeps ten numbers at most).
 - **Achievements.** Five counters pay Crystal's items at fixed tiers, each tier once:
   - Trainers 10, 50, 100, 250, 500: potions and status heals.
   - Wild KOs 10, 50, 100, 250, 500: Poke, Great and Ultra Balls.
@@ -47,6 +48,11 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
       })
       local marks = records.exports.marks()    -- { key, label, met } in order
       local next = records.exports.tier("caught")  -- { at, items } of the next prize, or nil
+      local c = records.exports.completion()   -- { rows = { key, label, have, all, done }, total = 0..100 }
+      records.exports.addCompletion({          -- a row of your own on COMPLETION
+        key = "outbreaks", label = "Outbreaks", after = "legends",
+        count = function(save) return seen(save), 20 end,   -- have, all
+      })
 
 A registered row's value is yours to keep and to say; the mod only shows it. `after` names one of the own keys (`trainerWins`, `wildKOs`, `caught`, `hatched`, `shiniesMet`, `steps`, `playTime`); without it the row goes last. Registering the same key again replaces the row.
 

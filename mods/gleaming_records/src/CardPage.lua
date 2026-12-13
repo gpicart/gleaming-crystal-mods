@@ -8,6 +8,7 @@
 --
 --   RECORDS     the counters (the play time is left out: page 1 shows it)
 --   RECORDS 2   the marks, ■ once done, - until then
+--   COMPLETION  how much is done, row by row, and the total on the right
 --
 -- With more rows than the box holds, UP and DOWN scroll and an arrow shows
 -- there is more.  A and B close the card, as on a badge page.
@@ -45,6 +46,39 @@ function CardPage.marks(rows)
     out[#out + 1] = { key = r.key, label = tostring(r.label):upper(), value = value }
   end
   return out
+end
+
+-- The completion's rows: have/all.
+function CardPage.counts(rows)
+  local out = {}
+  for _, r in ipairs(rows or {}) do
+    local value = ("%d/%d"):format(r.have or 0, r.all or 0)
+    out[#out + 1] = { key = r.key, label = tostring(r.label):upper(), value = value }
+  end
+  return out
+end
+
+-- Crystal's font has no "%": an 8x8 one drawn in the text's black, on
+-- the text's white paper.
+CardPage.PERCENT = {
+  ".##...#.",
+  ".##..#..",
+  "....#...",
+  "...#....",
+  "..#.....",
+  ".#..##..",
+  "#...##..",
+}
+function CardPage.drawPercent(px, py)
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.rectangle("fill", px, py, 8, 8)
+  love.graphics.setColor(0, 0, 0, 1)
+  for y, line in ipairs(CardPage.PERCENT) do
+    for x = 1, #line do
+      if line:sub(x, x) == "#" then love.graphics.rectangle("fill", px + x - 1, py + y - 1, 1, 1) end
+    end
+  end
+  love.graphics.setColor(1, 1, 1, 1)
 end
 
 -- The first row shown, kept inside the list.
@@ -90,6 +124,12 @@ function CardPage.install(TrainerCard, Chrome, Patch, pages)
     card:frame(8, 6)
     -- The caption, on the row the two halves share, as STATUS and BADGES.
     card:print(page.caption, 2, 8)
+    -- A share on the caption's row, right (the COMPLETION total).
+    if page.percent then
+      local pct = tostring(page.percent(card))
+      Chrome.printRightThrough(pct, CardPage.VALUE_END - 1, 8, card:colorsAt(CardPage.VALUE_END - 2, 8))
+      CardPage.drawPercent((CardPage.VALUE_END - 1) * 8, 8 * 8)
+    end
     local list = page.rows(card)
     card.recordsTop = card.recordsTop or {}
     local top = CardPage.clamp(card.recordsTop[n], #list)
