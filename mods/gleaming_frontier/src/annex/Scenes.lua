@@ -13,6 +13,7 @@
 -- Maps, HallTypes, Points, give(n), env() (Copy's env), kit() (Gleaming
 -- UI's exports or nil), random(n) -> 0..n-1, types().
 local Scenes = {}
+local ArcadeScenesName = (...):gsub("Scenes$", "ArcadeScenes")
 
 Scenes.VERB = "gleaming_frontier:annex"
 Scenes.KEY = "hall"
@@ -43,7 +44,6 @@ Scenes.TEXT = {
   hallNone = "No trainer for\nthat type today...",
   records = "BATTLE HALL\nStreak: {CUR}\vRecord: {TOP}\fThe ranks belong\nto {MON}.",
   recordsNone = "BATTLE HALL\nStreak: {CUR}\vRecord: {TOP}",
-  arcadeSoon = "The BATTLE ARCADE\nopens soon!\fPlease come back\nlater.",
 }
 
 local function fill(text, values)
@@ -100,8 +100,7 @@ function Scenes.scripts(Maps)
     { op = "closetext" }, { op = "end" },
   }
   s[K("records")] = { { op = "opentext" }, cmd("records"), { op = "closetext" }, { op = "end" } }
-  s[K("arcadeDesk")] = { { op = "faceplayer" }, { op = "opentext" }, cmd("arcade_soon"),
-    { op = "closetext" }, { op = "end" } }
+  require(ArcadeScenesName).scripts(Maps, s, cmd)
   return s
 end
 
@@ -353,9 +352,11 @@ function Scenes.install(mod, deps)
     end
   end
 
-  function steps.arcade_soon(vm)
-    say(vm, Scenes.TEXT.arcadeSoon)
-  end
+  local helpers = {
+    S = S, say = say, ask = ask, quickSave = quickSave, silentSave = silentSave, roster = roster,
+    speciesName = speciesName, monName = monName, fill = fill,
+  }
+  require(ArcadeScenesName).install(mod, deps, steps, helpers)
 
   Scenes.steps = steps
   mod.commands:register(Scenes.VERB, function(ctx, what, extra)

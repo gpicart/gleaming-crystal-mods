@@ -84,6 +84,11 @@ do
   local unasked = Summary.view(menu(mon), { hiddenPower = function() return nil end })
   T.eq(unasked.hiddenPower, "DARK", "no answer from the battle: Crystal's DVs")
   T.eq(SummaryScreen.hiddenPower(mon), "DARK", "the screen asks the engine's Battle:hiddenPower")
+  T.eq(withEvs.dvMode, "dvs", "without Gleaming IVs: the DVs")
+  local withIvs = Summary.view(menu(mon), { ivs = function()
+    return { hp = 25, attack = 31, defense = 10, specialAttack = 30, specialDefense = 18, speed = 31 }
+  end })
+  T.eq(withIvs.dvMode .. "/" .. withIvs.dvs.attack, "ivs/31", "with Gleaming IVs: its IVs in the DV column")
   local egg = Summary.view(menu({ isEgg = true, eggSteps = 3 }))
   T.check(egg.egg and egg.eggText:find("sounds"), "an Egg: its hatch line")
 end
@@ -124,6 +129,12 @@ do
   T.check(find(stats, function(d) return d.small == "EV" end)
     and find(stats, function(d) return d.small == "EV total 310/510" end),
     "with EVs: the EV column and the total")
+  view.dvMode, view.dvs = "ivs", { hp = 15, attack = 31 }
+  stats = SummaryView.layout(kit, view)
+  T.check(find(stats, function(d) return d.small == "IV" end)
+    and not find(stats, function(d) return d.small == "DV" end), "with IVs: the column is IV")
+  T.eq(find(stats, function(d) return d.small == "15" end).colour, kit.Palette.COL.grey, "an IV of 15 is not gold")
+  T.eq(find(stats, function(d) return d.small == "31" end).colour, kit.Palette.COL.gold, "an IV of 31 in gold")
   view.itemName = nil
   stats = SummaryView.layout(kit, view)
   T.check(find(stats, function(d) return d.small == "No item" end), "no item")

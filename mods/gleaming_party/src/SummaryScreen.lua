@@ -100,6 +100,9 @@ function SummaryScreen.drawText(d)
   G.pop()
 end
 
+-- Gleaming IVs' exports, or nil (main.lua sets the getter).
+SummaryScreen.ivs = function() return nil end
+
 -- Gleaming Abilities' exports, or nil (main.lua sets the getter).
 SummaryScreen.abilities = function() return nil end
 
@@ -128,6 +131,7 @@ end
 -- `evs()` answers Gleaming EVs' `get` when it is installed, else nil;
 -- `split()` gleaming_split's exports, else nil.
 function SummaryScreen.draw(kit, menu, evs, split)
+  local ivs = SummaryScreen.ivs()
   local HpBar = require("src.battle.gen2.HpBar")
   local Mon = require("src.battle.gen2.Mon")
   local world = menu.game and menu.game.world
@@ -138,6 +142,7 @@ function SummaryScreen.draw(kit, menu, evs, split)
     maxPp = function(entry) return Mon.maxPpOf(entry, data) end,
     split = s and function(entry, def) return SummaryScreen.category(s, data, entry, def) end or nil,
     evs = get and function(mon) return get(mon, data) end or nil,
+    ivs = ivs and ivs.get and function(mon) return ivs.get(mon, data) end or nil,
     placeName = world and world.landmarkName and function(byte) return world:landmarkName(byte) end or nil,
     expFraction = menu.mon and HpBar.expFraction(menu.mon, menu:growth(), Mon.experienceForLevel) or 0,
     ability = SummaryScreen.abilityOf,

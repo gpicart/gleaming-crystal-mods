@@ -42,7 +42,7 @@ The plan was [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests
 
 ## The stats screen
 
-The blue page (ID and OT) shows the total under OT: `EVs 310/510`. Press SELECT on the blue page and the five stats on the right give way to the six EVs, one a row: HP, ATK, DEF, SPATK, SPDEF, SPEED. SELECT again brings the stats back. The view stays while you walk your party with up and down, until you close the screen. Eggs show none. SELECT on the green page still opens the move detail, as before.
+The blue page (ID and OT) shows the total under OT: `EVs 310/510`. Press SELECT on the blue page and the five stats on the right give way to the six EVs under the title `EVs`, one a row: HP, ATK, DEF, SPATK, SPDEF, SPEED. SELECT again brings the stats back (with [Gleaming IVs](../gleaming_ivs/README.md) installed, it goes on to the six IVs first). The view stays while you walk your party with up and down, until you close the screen. Eggs show none. SELECT on the green page still opens the move detail, as before.
 
 ## A game already started
 

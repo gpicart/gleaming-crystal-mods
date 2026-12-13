@@ -162,7 +162,7 @@ T.eq(HallTypes.step(9, 17, "right", true), 9, "no cell to the right, stay")
 -- ------------------------------------------------------------- the maps
 do
   local recs = Maps.records()
-  T.eq(#recs, 2, "two maps")
+  T.eq(#recs, 3, "three maps")
   for _, r in ipairs(recs) do
     T.eq(r.group, 1, r.id .. ": in Olivine's group")
     T.check(r.map >= 100 and r.map <= 109, r.id .. ": numbered from 100")

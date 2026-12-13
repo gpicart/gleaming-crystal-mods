@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern individual values (IVs) for the original Pokemon Crystal: six IVs from 0 to 31 in place of Crystal's four DVs from 0 to 15, with HP and Special Defense getting their own.
 
-> **Status: in progress.** The IVs, the conversion of your Pokemon, new Pokemon with their shiny, gender and Unown letter decided apart from the IVs, Hidden Power, breeding and trading are in. The stats screen comes in a next part.
+> **Status: in progress.** The IVs, the conversion of your Pokemon, new Pokemon with their shiny, gender and Unown letter decided apart from the IVs, Hidden Power, breeding, trading and the stats screen are in. What is left is the other mods' side and the closing.
 
 The plan is [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests).
 
@@ -23,6 +23,12 @@ The plan is [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests)
 - **No more "too alike" pairs.** In Crystal two Pokemon with the same Defense DV and nearly the same Special DV never gave an Egg, though the Day-Care Man said they got along. They breed now.
 - **Hidden Power** takes its type from the six IVs with the modern rule and always has 60 power. The type is the lowest bit of each IV (HP 1, Attack 2, Defense 4, Speed 8, Sp. Atk 16, Sp. Def 32) times 15 / 63, among Crystal's sixteen types in Crystal's order: six 31s give Dark, Attack and Defense 30 give Ice. It counts in battle, in the trainers' AI and wherever a mod shows the type (Gleaming Party's Stats page, Gleaming Comforts' EFFECTIVENESS). A Pokemon that transforms takes its target's Hidden Power, as in Crystal.
 - **Enemy trainers, the Battle Tower and link opponents are not touched**: their DVs are read with Crystal's formula and Crystal's Hidden Power, as before.
+
+## The stats screen
+
+On Crystal's blue page (ID and OT), press SELECT and the five stats on the right give way to the six IVs under the title `IVs`, one a row: HP, ATK, DEF, SPATK, SPDEF, SPEED; under OT, `H.POWER` and Hidden Power's type by the modern rule (six 31s give DARK). SELECT again brings the stats back. With [Gleaming EVs](../gleaming_evs/README.md) installed, SELECT goes round three views: the stats, the six EVs, the six IVs. The view stays while you walk your party with up and down, until you close the screen. Eggs show none. SELECT on the green page still opens the move detail.
+
+With [Gleaming Party](../gleaming_party/README.md)'s summary, the Stats page's DV column becomes IV: the six IVs from 0 to 31, a 31 in gold, and its Hidden Power pill shows the modern type.
 
 ## Trading
 
