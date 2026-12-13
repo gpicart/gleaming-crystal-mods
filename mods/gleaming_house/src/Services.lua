@@ -19,6 +19,10 @@ local Services = {}
 
 Services.SHOP_TALK = "gleaming_house:shop_talk"
 Services.DUMMY_TALK = "gleaming_house:dummy_talk"
+-- Pull request 9's people (src/Counters.lua).
+Services.TMS_TALK = "gleaming_house:tms_talk"
+Services.TUTOR_TALK = "gleaming_house:tutor_talk"
+Services.TRAINER_TALK = "gleaming_house:trainer_talk"
 
 Services.TEXT = {
   radio = "The radio and the\nrecord player.",
@@ -43,6 +47,9 @@ function Services.scripts(Basement)
   return {
     [Basement.SCRIPT_SHOP] = talk(Services.SHOP_TALK, true),
     [Basement.SCRIPT_DUMMY] = talk(Services.DUMMY_TALK, false),
+    [Basement.SCRIPT_TMS] = talk(Services.TMS_TALK, true),
+    [Basement.SCRIPT_TUTOR] = talk(Services.TUTOR_TALK, true),
+    [Basement.SCRIPT_TRAINER] = talk(Services.TRAINER_TALK, true),
   }
 end
 
@@ -58,6 +65,7 @@ local function badges(save)
   end
   return n
 end
+Services.badges = badges
 local function hof(save)
   local record = type(save) == "table" and save.hallOfFame
   if type(record) ~= "table" then return false end
@@ -74,10 +82,20 @@ function Services.install(mod, deps)
 
   -- ---------------------------------------------------------- the map
 
+  -- The Tutor Master wears gleaming_moveset's tutor sprite when it is drawn.
+  Services.TUTOR_SPRITE = "SPRITE_GLEAMING_MOVE_TUTOR"
+  function self.sprites()
+    local g = game()
+    local sprites = g and g.data and g.data.gen2Sprites
+    if sprites and sprites[Services.TUTOR_SPRITE] then return { tutor = Services.TUTOR_SPRITE } end
+    return nil
+  end
+
   function self.apply(data)
     local def = data and data.gen2Maps and data.gen2Maps[Basement.ID]
     local before = def and def.blocks and table.concat(def.blocks, ",")
-    local done = Basement.apply(data, { has = has, roomWarp = deps.roomWarp, scripts = Services.scripts(Basement) })
+    local done = Basement.apply(data, { has = has, roomWarp = deps.roomWarp, scripts = Services.scripts(Basement),
+      daycare = deps.daycare and deps.daycare() or nil, sprites = self.sprites() })
     local world = game() and game().world
     if done and before and table.concat(def.blocks, ",") ~= before and world and world.dropMapImages then
       pcall(world.dropMapImages, world, Basement.ID)
@@ -179,6 +197,8 @@ function Services.install(mod, deps)
       })
     end)
   end
+
+  self.openMart = openMart
 
   function self.clerkRows()
     local g = game()

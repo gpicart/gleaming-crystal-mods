@@ -61,18 +61,26 @@ return function(mod)
     end
   end
 
+  -- A map of the mod's own under `after` (nil: not registered): its
+  -- { id, group, map }, or nil.
+  local function register(after, M, what)
+    if not (after and mod.content and mod.content.maps) then return nil end
+    local ok, err = pcall(function() mod.content.maps:register(M.ID, M.record()) end)
+    if ok then return { id = M.ID, group = M.GROUP, map = M.MAP } end
+    warn("the house has no " .. what .. ": " .. tostring(err))
+    return nil
+  end
+
   -- The basement (pull request 8): down the room's stairs.
   local Basement = require(src .. "Basement")
   exports.Basement = Basement
-  exports.basement = nil
-  if exports.room and mod.content and mod.content.maps then
-    local ok, err = pcall(function() mod.content.maps:register(Basement.ID, Basement.record()) end)
-    if ok then
-      exports.basement = { id = Basement.ID, group = Basement.GROUP, map = Basement.MAP }
-    else
-      warn("the house has no basement: " .. tostring(err))
-    end
-  end
+  exports.basement = register(exports.room, Basement, "basement")
+
+  -- The Day-Care's basement (pull request 9): under the first, its stairs
+  -- open with DAY CARE.
+  local DayCareMap = require(src .. "DayCareMap")
+  exports.DayCareMap = DayCareMap
+  exports.daycareMap = register(exports.basement, DayCareMap, "Day-Care")
 
   exports.Yard, exports.Garden, exports.GardenTiles = Yard, Garden, Tiles
   -- The yard, behind the room's back door (pull request 5).  `nil` (not
@@ -101,7 +109,7 @@ return function(mod)
   local function inside()
     local world = game and game.world
     local id = world ~= nil and world.map ~= nil and world.map.id
-    return id == Room.ID or id == Basement.ID or id == Yard.ID
+    return id == Room.ID or id == Basement.ID or id == Yard.ID or id == DayCareMap.ID
   end
   local function state()
     local room = exports.room
@@ -113,6 +121,18 @@ return function(mod)
     local order = data and data.gen2Constants and data.gen2Constants.specialOrder
     for i, n in ipairs(order or {}) do if n == name then return i - 1 end end
     return nil
+  end
+  -- The basement (pull request 8) and the Day-Care's (pull request 9).
+  local function placeBasements(data)
+    if exports.basement and exports.services then
+      local okB, errB = pcall(exports.services.apply, data)
+      if not okB then warn("the basement is not set: " .. tostring(errB)) end
+    end
+    if exports.daycareMap and exports.daycare then
+      local okD, errD = pcall(exports.daycare.apply, data, { basement = Basement.ID,
+        basementWarp = Basement.DOWN_WARP })
+      if not okD then warn("the Day-Care is not set: " .. tostring(errD)) end
+    end
   end
   local function place()
     local data = game and game.data
@@ -126,10 +146,7 @@ return function(mod)
       basement = exports.basement and Basement.ID, record = exports.has ~= nil and exports.has("record"),
       tileset = decor and decor.tileset(), decor = decor and decor.layoutFor, yard = exports.yard })
     if not okRoom then warn("the room is not furnished: " .. tostring(err)) end
-    if exports.basement and exports.services then
-      local okB, errB = pcall(exports.services.apply, data)
-      if not okB then warn("the basement is not set: " .. tostring(errB)) end
-    end
+    placeBasements(data)
     if exports.yard then
       local room = exports.room
       local back = Room.backWarp(data.gen2Maps and data.gen2Maps[Room.ID]) or Room.BACK_WARP
@@ -302,6 +319,36 @@ return function(mod)
   exports.services = require(src .. "Services").install(mod, {
     Patch = Patch, Basement = Basement, Upgrades = Upgrades, Room = Room, roomWarp = Room.STAIRS_WARP,
     game = function() return game end,
+    daycare = function() return exports.daycareMap and DayCareMap.ID or nil end,
+    find = function(id)
+      local m = mod.find and mod.find(id)
+      return m and m.exports or nil
+    end,
+  })
+  -- The TM man, the Tutor Master and the trainer (pull request 9).
+  exports.TmCounter = require(src .. "TmCounter")
+  exports.Trainer = require(src .. "Trainer")
+  exports.counters = require(src .. "Counters").install(mod, {
+    game = function() return game end, services = exports.services,
+    find = function(id)
+      local m = mod.find and mod.find(id)
+      return m and m.exports or nil
+    end,
+    kit = function()
+      local m = mod.find and mod.find("gleaming_ui")
+      return m and m.exports or nil
+    end,
+  })
+  -- The Day-Care two floors down (pull request 9).
+  exports.DayCare = require(src .. "DayCare")
+  exports.daycare = require(src .. "DayCare").install(mod, {
+    Patch = Patch, owned = owned, refresh = refresh,
+    has = function(k) return Upgrades.has(mod.save, k) end,
+    game = function() return game end,
+    find = function(id)
+      local m = mod.find and mod.find(id)
+      return m and m.exports or nil
+    end,
   })
   exports.Dummy = require(src .. "Dummy")
   exports.Shop = require(src .. "Shop")
