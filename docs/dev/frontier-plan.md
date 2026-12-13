@@ -104,7 +104,7 @@ experience, and can be saved between battles.
    Fairy. A tool checks every set's legality, as `boss_audit` does.
 9. **No Frontier Brains in 1.0.0.** Argenta, Dahlia, Palmer and Thorton have
    no picture or class in Crystal. The streak marks of the Hall and the
-   Arcade are kept so they can join later.
+   Arcade are kept so they can join later. (The owner: out for now.)
 10. **Crystal's Battle Tower** keeps its vitamins and also pays BP: 2 a win
     and 6 more for the seventh, 20 a run.
 11. **The floor-10 prize**: three of Dratini, Larvitar, Eevee, Porygon,
@@ -158,7 +158,3 @@ experience, and can be saved between battles.
 9. **Closing.** The Gleaming Debug tab (give BP, jump to a floor, pick a
    room or a boss, set a rank or a streak), README, CHANGELOG, the listing,
    1.0.0.
-
-## Question for the owner
-
-- Whether the Brains should come later with drawn pictures, or never.
