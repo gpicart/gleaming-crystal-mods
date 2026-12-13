@@ -36,6 +36,16 @@ do
   def.levelMoves = { { level = 1, move = "FLAMETHROWER" }, { level = 13, move = "FLAME_CHARGE" } }
   T.eq(table.concat(Relearn.movesFor(data, { species = "QUILAVA", level = 12, moves = {} }), " "),
     "FLAMETHROWER", "another list in the data: that list")
+  -- Gleaming Moveset's lineMoves, when installed: its full list instead.
+  local function lineMoves(species)
+    if species ~= "QUILAVA" then return nil end
+    return { { level = 1, move = "FLAMETHROWER" }, { level = 6, move = "SMOKESCREEN" },
+      { level = 13, move = "FLAME_CHARGE" } }
+  end
+  T.eq(table.concat(Relearn.movesFor(data, { species = "QUILAVA", level = 12, moves = {} }, lineMoves), " "),
+    "FLAMETHROWER SMOKESCREEN", "lineMoves given: the line's full list")
+  T.eq(table.concat(Relearn.movesFor(data, { species = "QUILAVA", level = 12, moves = {} },
+    function() return nil end), " "), "FLAMETHROWER", "lineMoves with no answer: the species' list")
 end
 
 -- ---------------------------------------------------------- where the row goes

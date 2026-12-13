@@ -13,7 +13,8 @@
 --   * MOVESETS picks the lists (level-up, and egg in src/EggLists.lua) and
 --     the numbers of Crystal's own moves (src/ModernNumbers.lua), in the
 --     game's data, when the game is ready and again whenever the option is
---     changed (no restart);
+--     changed (no restart); with either MOVESETS the player's evolved
+--     Pokemon also learn their pre-evolutions' moves (src/LineMoves.lua);
 --   * the new TMs, TM51 to TM105 (src/TmItems.lua), and who learns every
 --     TM, HM and tutor move (src/Machines.lua), switched with MOVESETS too;
 --   * where the new TMs are found and the five new tutors (src/Places.lua),
@@ -39,6 +40,7 @@ return function(mod)
   local Anims = require(src .. "Anims")
   local Places = require(src .. "Places")
   local TutorSprite = require(src .. "TutorSprite")
+  local LineMoves = require(src .. "LineMoves")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
@@ -156,8 +158,18 @@ return function(mod)
   -- The lists.  Evolution moves are taught on evolving (src/Movesets.lua).
   Movesets.installEvolution(Patch, require("src.core.gen2.Evolution"), Lists, mode)
   local switcher
+  -- The line's moves (src/LineMoves.lua): with either MOVESETS the
+  -- player's evolved Pokemon also learn their pre-evolutions' level-up
+  -- moves, read from the lists in use; wild and trainer Pokemon keep the
+  -- species' list.
+  local lineData
+  local lineMoves = LineMoves.new(function() return lineData end, function() return true end)
+  LineMoves.install(Patch, { Mon = require("src.battle.gen2.Mon"),
+    ItemEffects = require("src.core.gen2.ItemEffects"), Breeding = require("src.core.gen2.Breeding") },
+    lineMoves)
   mod.events:on("game.ready", function(payload)
     local game = payload and payload.game
+    lineData = game and game.data
     Rules.highCritical(game and game.data, Moves)
     switcher = Movesets.new(game and game.data, Lists)
     switcher.apply(mode())
@@ -254,6 +266,10 @@ return function(mod)
   exports.Machines = Machines
   exports.Anims = Anims
   exports.Places = Places
+  -- The full level-up list of `species` ({ level, move } rows): its own
+  -- rows and its pre-evolutions' in the lists in use (src/LineMoves.lua).  Gleaming Comforts' RELEARN and
+  -- Gleaming Dex's Moves tab read it.
+  exports.lineMoves = function(species) return lineMoves.rows(species) end
 
   -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
   -- development tool, is installed.  Asked when the game is ready, when
