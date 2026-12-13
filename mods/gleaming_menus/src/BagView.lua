@@ -13,7 +13,7 @@
 --              quantity at the right ("×3", a TM's number), its description
 --              in two lines of the small font; the picked row on the
 --              phone's yellow highlight with the cursor
---   the grid   the other view (PR 3, START in the bag, kept in the mod's
+--   the grid   the other view (PR 3, START > VIEW in the bag, kept in the mod's
 --              save): six columns by three rows of 26 px cells, the
 --              item's tile in each, the quantity on a badge over 1, the
 --              picked cell outlined; under it the picked item's name,

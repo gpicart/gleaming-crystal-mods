@@ -89,6 +89,18 @@ return function(game)
     U.tap(game, "a") U.wait(60)
     return game.stack:top()
   end
+  -- START opens the sort menu (PR 2 of the helpers plan); its VIEW row
+  -- switches cards and grid.
+  local function pickView(menu)
+    U.tap(game, "start") U.wait(15)
+    local sub = menu.submenu
+    if not (sub and sub.gleamingSort) then return false end
+    for i, id in ipairs(sub.rows) do
+      if id == "VIEW" then sub.index = i end
+    end
+    U.tap(game, "a") U.wait(15)
+    return true
+  end
   local function closeAll()
     for _ = 1, 20 do
       if game.stack:top() == overworld then return true end
@@ -127,9 +139,9 @@ return function(game)
   U.tap(game, "select") U.wait(15)
   ok(pack.rows[1].id == second and pack.rows[2].id == first, "SELECT moves a Held item a row lower")
 
-  U.tap(game, "start") U.wait(15)
+  pickView(pack)
   shot("held-grid")
-  U.tap(game, "start") U.wait(15)
+  pickView(pack)
 
   setOption("bag", "crystal")
   pack.index, pack.scroll = 1, 0
