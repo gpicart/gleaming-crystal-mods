@@ -89,12 +89,23 @@ end
 
 -- ------------------------------------------------------------ the story
 
--- env: event(name), badge(name), won(key, n).
+-- env: event(name), badge(name), won(key, n).  { won = key }: his last
+-- story battle won; { all = { cond... } }: every one holds.
 function Encounters.holds(cond, env)
   if cond == nil then return false end
   if cond.always then return true end
   if cond.event then return env.event(cond.event) and true or false end
   if cond.badge then return env.badge(cond.badge) and true or false end
+  if cond.won then
+    local rival = Encounters.byKey(cond.won)
+    return rival and env.won(rival.key, #rival.battles) and true or false
+  end
+  if cond.all then
+    for _, c in ipairs(cond.all) do
+      if not Encounters.holds(c, env) then return false end
+    end
+    return true
+  end
   return false
 end
 
@@ -449,10 +460,12 @@ function Encounters.sync(events, env)
   if not (late and late.inScene) then events:set(Encounters.LATE_FLAG, true) end
 end
 
--- The map takes a catch-up: a town or a route with no battle of theirs on it.
+-- The map takes a catch-up: a town or a route with no battle or scene of
+-- theirs on it (env.sceneOn(mapId)).
 function Encounters.lateMap(def, mapId, env)
   local e = type(def) == "table" and def.environment
   if e ~= "TOWN" and e ~= "ROUTE" then return false end
+  if env.sceneOn and env.sceneOn(mapId) then return false end
   return Encounters.activeOn(mapId, env) == nil
 end
 
