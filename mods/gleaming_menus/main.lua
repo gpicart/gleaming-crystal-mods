@@ -36,6 +36,8 @@
 --
 -- The helpers plan (docs/dev/helpers-plan.md), PR 1: no pocket of the bag is
 -- ever full and a Held items pocket, with either BAG (src/Pockets.lua).
+-- PR 2: START in the bag opens a sort menu (NAME, QTY, TYPE, VIEW, QUIT;
+-- src/Sort.lua), with either BAG.
 --
 -- Needs gleaming_ui (the base every Gleaming UI mod stands on: its cards
 -- frame the phone's yes/no and messages).  With `pokegear_menu` (another
@@ -193,6 +195,10 @@ return function(mod)
           mod.log:error("the mart failed to draw, it is Crystal's for this session: %s", tostring(why))
         end, tags)
       bagInstalled = true
+      -- START in the bag: the sort menu (its VIEW row with BAG GLEAMING).
+      require(src .. "Sort").install(Patch, require("src.ui.gen2.PackMenu"), {
+        gleaming = bagOn, toggle = toggleView, Bag = require("src.inventory.Bag"),
+      })
       Options.install(Patch, optionsEngine, kit, optionsOn, function(why)
         optionsBroken = true
         mod.log:error("OPTIONS failed to draw, it is Crystal's for this session: %s", tostring(why))

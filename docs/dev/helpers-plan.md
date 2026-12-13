@@ -65,7 +65,7 @@ PR 1: both, the driver, docs.
   too.
 
 PR 1: no limit + Held Items pocket (mock first; done). PR 2: the sort menu (mock
-first), debug rows, docs.
+first), debug rows, docs (done; TYPE only in Items, where it differs from Name).
 
 ## 3. `gleaming_comforts`: critical captures and the Tree Mallet
 

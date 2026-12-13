@@ -12,6 +12,11 @@
 --                  items, mail, key items, TMs and HMs)
 --   Bag            the bag, as START > PACK opens it
 --   Bag view       switches the cards and the grid
+--   Every item     one of every item of Crystal's Items pocket (Held items
+--                  among them): more kinds than Crystal's 20, as no pocket
+--                  is full (helpers plan, PR 1)
+--   Mix the bag    turns the bag's order round, for START's sort menu to
+--                  sort (helpers plan, PR 2)
 --   Mart           Cherrygrove's mart; "TM Corner" Goldenrod's TM counter
 --   Options        OPTIONS with every mod's pages
 --   Save screen    the save screen, with a stand-in writer: nothing is
@@ -46,6 +51,37 @@ function Debug.fill(Bag, save, data)
   return n
 end
 
+-- Adds one of every item of the ITEM pocket the data has (by index, as
+-- Crystal numbers them; badges and unnamed ids aside); the count added.
+function Debug.fillAll(Bag, save, data)
+  local ids = {}
+  for id, def in pairs(data and data.items or {}) do
+    if type(def) == "table" and (def.pocket or "ITEM") == "ITEM" and def.name
+        and not tostring(id):find("BADGE", 1, true) then
+      ids[#ids + 1] = id
+    end
+  end
+  table.sort(ids, function(a, b)
+    local ia, ib = tonumber(data.items[a].index) or 0, tonumber(data.items[b].index) or 0
+    if ia ~= ib then return ia < ib end
+    return tostring(a) < tostring(b)
+  end)
+  local n = 0
+  for _, id in ipairs(ids) do
+    if Bag.add(save, id, 1, data) then n = n + 1 end
+  end
+  return n
+end
+
+-- Turns the bag's order round (save.bagOrder); how many entries.
+function Debug.mix(save)
+  local order = save and save.bagOrder
+  if type(order) ~= "table" then return 0 end
+  local n = #order
+  for i = 1, math.floor(n / 2) do order[i], order[n + 1 - i] = order[n + 1 - i], order[i] end
+  return n
+end
+
 -- Adds the Menus tab.  `api` is gleaming_debug's exports; `exports` this
 -- mod's (toggleBagView, bagView).
 function Debug.register(api, exports)
@@ -69,6 +105,17 @@ function Debug.register(api, exports)
           action = function(ctx)
             exports.toggleBagView()
             ctx.say(exports.bagView() == "grid" and "The grid" or "The cards")
+          end },
+        { label = "Every item", value = "Fill", action = function(ctx)
+            local game = ctx.game
+            ctx.touch()
+            local n = Debug.fillAll(require("src.inventory.Bag"), game.save, game.data)
+            ctx.say(("%d items added"):format(n))
+          end },
+        { label = "Mix the bag", value = "Mix", action = function(ctx)
+            ctx.touch()
+            Debug.mix(ctx.game.save)
+            ctx.say("The bag is mixed")
           end },
         { label = "Mart", value = "Open", action = function(ctx)
             local world = ctx.game.world

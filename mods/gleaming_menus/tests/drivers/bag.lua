@@ -84,6 +84,18 @@ return function(game)
     U.tap(game, "a") U.wait(60)
     return game.stack:top()
   end
+  -- START opens the sort menu (PR 2 of the helpers plan); its VIEW row
+  -- switches cards and grid.
+  local function pickView(menu)
+    U.tap(game, "start") U.wait(15)
+    local sub = menu.submenu
+    if not (sub and sub.gleamingSort) then return false end
+    for i, id in ipairs(sub.rows) do
+      if id == "VIEW" then sub.index = i end
+    end
+    U.tap(game, "a") U.wait(15)
+    return true
+  end
   local function closeAll()
     for _ = 1, 20 do
       if game.stack:top() == overworld then return true end
@@ -112,10 +124,10 @@ return function(game)
   U.tap(game, "right") U.wait(20)
   ok(pack.pocketIndex == 1, "right on the last pocket wraps to the first")
 
-  -- START: the grid (PR 3), kept in the mod's save.
+  -- START > VIEW: the grid (PR 3), kept in the mod's save.
   pack.index, pack.scroll = 1, 0
-  U.tap(game, "start") U.wait(15)
-  ok(menus.bagView() == "grid", "START: the grid (%s)", tostring(menus.bagView()))
+  pickView(pack)
+  ok(menus.bagView() == "grid", "START > VIEW: the grid (%s)", tostring(menus.bagView()))
   shot("grid")
   U.tap(game, "right") U.wait(8)
   ok(pack.index == 2 and pack.pocketIndex == 1, "right in the grid: a cell (%d)", pack.index)
@@ -130,8 +142,8 @@ return function(game)
   shot("grid-balls")
   U.tap(game, "left") U.wait(20)
   ok(pack.pocketIndex == 1, "left on a row's first cell: back")
-  U.tap(game, "start") U.wait(15)
-  ok(menus.bagView() == "cards", "START again: the cards")
+  pickView(pack)
+  ok(menus.bagView() == "cards", "VIEW again: the cards")
   pack.index, pack.scroll = 1, 0
 
   -- A: Crystal's submenu; TOSS asks how many.

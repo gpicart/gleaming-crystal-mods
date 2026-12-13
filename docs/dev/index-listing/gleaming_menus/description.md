@@ -2,7 +2,7 @@ Gleaming Crystal's menus for the original Pokemon Crystal.
 
 - START MENU PHONE (default): START opens a phone with an icon for each row of the menu, the day and the clock on top and the row's name over the icons. SELECT picks an icon up to move it; the order is kept.
 - START MENU LIST gives Crystal's list back, the next time START opens.
-- BAG GLEAMING (default): the bag as cards, a bar of pocket tiles on top and a card for each item with a drawing of its kind, its name, how many and its description. BAG CRYSTAL gives Crystal's pack back. START in the bag switches to a grid.
+- BAG GLEAMING (default): the bag as cards, a bar of pocket tiles on top and a card for each item with a drawing of its kind, its name, how many and its description. BAG CRYSTAL gives Crystal's pack back. START in the bag opens a sort menu (name, quantity, type) whose VIEW switches to a grid.
 - With either BAG no pocket is ever full, and a Held items pocket holds the items whose only use is to be held.
 - MART GLEAMING (default): the marts as the bag's cards with your money on the bar and the price on each card, a panel for how many with the total and your money after. MART CRYSTAL gives Crystal's mart back.
 - OPTIONS GLEAMING (default): every mod's rows in OPTIONS on pages (Rules, Exp., Comfort, Look and one for each other mod), and OPTIONS drawn as Gleaming Crystal's list with switches, defaults and a description for each row. OPTIONS CRYSTAL gives Crystal's screen back, the pages still there.

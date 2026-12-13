@@ -19,10 +19,10 @@
 --   PackMenu.ensureVisible, PackMenu.stepCursor
 --                       in the grid (PR 3): the scroll by rows of six, up
 --                       and down a row
---   PackMenu.update     START switches cards and grid (`toggle`); in the
---                       grid left and right move a cell, and change the
---                       pocket at a row's end (not while SELECT moves an
---                       item)
+--   PackMenu.update     in the grid left and right move a cell, and change
+--                       the pocket at a row's end (not while SELECT moves
+--                       an item); START is src/Sort.lua's menu, whose VIEW
+--                       switches cards and grid
 --
 -- A draw error is logged once and the bag is Crystal's for the session.
 local MODULE = ...
@@ -83,13 +83,6 @@ function Pack.install(Patch, PackMenu, Chrome, kit, on, log, broken, opts)
     local input = self.game and self.game.input
     if not (input and on()) then return original(self, ...) end
     local busy = self.staleRows or self.qtyState or self.message or self.confirm or self.submenu
-    if not (busy or self.switching) and input:wasPressed("start") and opts.toggle then
-      opts.toggle()
-      if self.playSfx then self:playSfx("Sfx_ReadText2") end
-      self:ensureVisible()
-      self:storeCursor()
-      return
-    end
     if BagView.isGrid() and (self.switching or not busy) then
       for _, side in ipairs({ { "left", -1 }, { "right", 1 } }) do
         if input:wasPressed(side[1]) then
