@@ -194,6 +194,9 @@ function SummaryView.statRow(kit, out, view, row, y)
   out[#out + 1] = { small = row.name, x = SummaryView.COLUMN, y = y, colour = C.ink }
   local value = row.key == "hp" and ("%d/%d"):format(view.hp or 0, view.maxHp or 0)
     or tostring((view.stats or {})[row.key] or 0)
+  -- Without Gleaming Unlocks' STAT SCOPE (view.statsHidden): the stats
+  -- alone, at the right edge, no DV/IV and EV columns.
+  if view.statsHidden then return right(kit, out, value, SummaryView.RIGHT, y, C.ink) end
   right(kit, out, value, SummaryView.STAT_X, y, C.ink)
   local dv = (view.dvs or {})[row.key] or 0
   local best = view.dvMode == "ivs" and 31 or 15
@@ -243,25 +246,45 @@ function SummaryView.ability(kit, out, view)
   end
 end
 
-function SummaryView.stats(kit, out, view)
+-- The columns' heads: Stat, then DV/IV and EV/Exp. unless Gleaming
+-- Unlocks keeps them back (view.statsHidden: Stat alone, at the right edge).
+function SummaryView.statHeads(kit, out, view)
+  local C, R = kit.Palette.COL, SummaryView.RIGHT
+  if view.statsHidden then return right(kit, out, TEXT.stat, R, 24, C.grey) end
+  right(kit, out, TEXT.stat, SummaryView.STAT_X, 24, C.grey)
+  right(kit, out, view.dvMode == "ivs" and TEXT.iv or TEXT.dv, SummaryView.DV_X, 24, C.grey)
+  right(kit, out, view.extraMode == "evs" and TEXT.ev or TEXT.exp, R, 24, C.grey)
+end
+
+-- Hidden Power's line at `y`: its type's pill, or a grey "???" one while
+-- Gleaming Unlocks keeps the type back (view.hiddenPowerHidden).
+SummaryView.UNKNOWN_TYPE = "???"
+function SummaryView.hiddenPower(kit, out, view, y)
   local C, Draw, SmallFont = kit.Palette.COL, kit.Draw, kit.SmallFont
+  if not view.hiddenPower then return end
+  out[#out + 1] = { small = TEXT.hiddenPower, x = 6, y = y, colour = C.grey }
+  local x = 6 + SmallFont.width(TEXT.hiddenPower) + 3
+  if view.hiddenPowerHidden then
+    Draw.pill(out, SummaryView.UNKNOWN_TYPE, x, y - 2, C.grey)
+  else
+    Draw.typePill(out, view.hiddenPower, x, y - 2)
+  end
+end
+
+function SummaryView.stats(kit, out, view)
+  local C, Draw = kit.Palette.COL, kit.Draw
   if view.ability then
     SummaryView.portrait(kit, out, view)
     return SummaryView.statsWithAbility(kit, out, view)
   end
   SummaryView.portrait(kit, out, view)
   local R = SummaryView.RIGHT
-  right(kit, out, TEXT.stat, SummaryView.STAT_X, 24, C.grey)
-  right(kit, out, view.dvMode == "ivs" and TEXT.iv or TEXT.dv, SummaryView.DV_X, 24, C.grey)
-  right(kit, out, view.extraMode == "evs" and TEXT.ev or TEXT.exp, R, 24, C.grey)
+  SummaryView.statHeads(kit, out, view)
   for i, row in ipairs(SummaryView.STAT_ROWS) do SummaryView.statRow(kit, out, view, row, 33 + (i - 1) * 9) end
-  if view.extraMode == "evs" then
+  if view.extraMode == "evs" and not view.statsHidden then
     right(kit, out, ("%s %d/510"):format(TEXT.evTotal, view.evTotal or 0), R, 88, C.grey)
   end
-  if view.hiddenPower then
-    out[#out + 1] = { small = TEXT.hiddenPower, x = 6, y = 88, colour = C.grey }
-    Draw.typePill(out, view.hiddenPower, 6 + SmallFont.width(TEXT.hiddenPower) + 3, 86)
-  end
+  SummaryView.hiddenPower(kit, out, view, 88)
   out[#out + 1] = { rect = C.rule, x = 4, y = 100, w = 152, h = 1 }
   if not view.itemName then
     out[#out + 1] = { small = TEXT.noItem, x = 6, y = 105, colour = C.grey }
@@ -278,19 +301,14 @@ function SummaryView.stats(kit, out, view)
 end
 
 function SummaryView.statsWithAbility(kit, out, view)
-  local C, Draw, SmallFont = kit.Palette.COL, kit.Draw, kit.SmallFont
+  local C = kit.Palette.COL
   local R, y = SummaryView.RIGHT, SummaryView.ABILITY_Y.hp
-  right(kit, out, TEXT.stat, SummaryView.STAT_X, 24, C.grey)
-  right(kit, out, view.dvMode == "ivs" and TEXT.iv or TEXT.dv, SummaryView.DV_X, 24, C.grey)
-  right(kit, out, view.extraMode == "evs" and TEXT.ev or TEXT.exp, R, 24, C.grey)
+  SummaryView.statHeads(kit, out, view)
   for i, row in ipairs(SummaryView.STAT_ROWS) do SummaryView.statRow(kit, out, view, row, 33 + (i - 1) * 9) end
-  if view.extraMode == "evs" then
+  if view.extraMode == "evs" and not view.statsHidden then
     right(kit, out, ("%s %d/510"):format(TEXT.evTotal, view.evTotal or 0), R, y, C.grey)
   end
-  if view.hiddenPower then
-    out[#out + 1] = { small = TEXT.hiddenPower, x = 6, y = y, colour = C.grey }
-    Draw.typePill(out, view.hiddenPower, 6 + SmallFont.width(TEXT.hiddenPower) + 3, y - 2)
-  end
+  SummaryView.hiddenPower(kit, out, view, y)
   SummaryView.ability(kit, out, view)
   SummaryView.dexHint(kit, out, view)
 end

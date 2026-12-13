@@ -304,4 +304,17 @@ do
   Screen.drawStats, Screen.drawBio = saved[1], saved[2]
 end
 
+-- Gleaming Unlocks: without the EVO CHIP every condition reads ???.
+do
+  local o = opts()
+  o.has = function(id) return id ~= "EVO_CHIP" end
+  local eevee = Entry.view(menuOf(4, "gleaming_bio"), o)
+  local all = true
+  for _, link in ipairs(eevee.evolution.links) do all = all and link.how == Entry.UNKNOWN end
+  T.check(all, "no EVO CHIP: Eevee's conditions read ???")
+  o.has = function() return true end
+  T.check(Entry.view(menuOf(4, "gleaming_bio"), o).evolution.links[1].how ~= Entry.UNKNOWN,
+    "with the EVO CHIP: the conditions")
+end
+
 T.finish("gleaming_dex stats")

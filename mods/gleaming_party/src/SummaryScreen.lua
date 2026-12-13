@@ -105,6 +105,8 @@ SummaryScreen.ivs = function() return nil end
 
 -- Gleaming Dex's exports, or nil (main.lua sets the getter).
 SummaryScreen.dex = function() return nil end
+-- Gleaming Unlocks' `has(id)`, or nil without it (main.lua sets the getter).
+SummaryScreen.unlocks = function() return nil end
 
 -- Gleaming Abilities' exports, or nil (main.lua sets the getter).
 SummaryScreen.abilities = function() return nil end
@@ -154,6 +156,7 @@ function SummaryScreen.draw(kit, menu, evs, split)
       local dex = SummaryScreen.dex()
       return dex and dex.summaryDex and dex.summaryDex(m) or false
     end,
+    has = SummaryScreen.unlocks(),
   })
   local list = SummaryView.layout(kit, view)
   local Font = require("src.render.Font")

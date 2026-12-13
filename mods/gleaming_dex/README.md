@@ -46,6 +46,7 @@ From gen1recomp's mod manager, or download `gleaming_dex-<version>.zip` and `gle
 - It reads Gleaming EVs' `yield`, Gleaming Abilities' `list`, `name`, `text` and `on`, and Gleaming Split's `categoryOf` and `enabled` exports when those mods are installed; it needs none of them. The cursor, the orders, the search and the keys of the list, the option screen, the search and the Unown dex stay the engine's. If anything goes wrong while drawing, Crystal's screen is drawn instead for the rest of the session and the reason is logged.
 - With another Pokedex mod installed (`gen3_dex`, `useful_dex`) this one stands down: the Pokedex stays that mod's or Crystal's.
 - The helpers wrap `SummaryMenu:update` (START), `PokedexMenu:update` (B on an entry opened from the summary) and `EvolutionAnim:commit` and `:setPhase` (the species added, then the entry before the evolution's end). `exports.summaryDex(menu)` says whether START on that summary opens the Pokedex now; Gleaming Party reads it for its hint.
+- With [Gleaming Unlocks](../gleaming_unlocks/README.md) installed, Bio's evolution conditions read ??? until you have its EVO CHIP, and the Moves tab's level-up list stops at your party's highest level until its MOVE CHIP.
 
 ## Testing
 

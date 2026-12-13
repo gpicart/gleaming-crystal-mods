@@ -39,6 +39,9 @@ Entry.TABS = {
 -- The views that are this mod's own (the engine knows none of them).
 Entry.OWN = { gleaming_stats = true, gleaming_bio = true, gleaming_moves = true }
 
+-- What a kept-back evolution condition reads (Gleaming Unlocks' EVO CHIP).
+Entry.UNKNOWN = "???"
+
 -- Evolution links a Bio page shows; A shows the next ones.
 Entry.EVO_ROWS = 4
 
@@ -132,6 +135,11 @@ function Entry.bioView(v, def, menu, opts)
     link.fromName = link.fromSeen and name(link.from) or nil
     link.intoName = link.intoSeen and name(link.into) or nil
   end
+  -- Without Gleaming Unlocks' EVO CHIP the conditions read ???.
+  if opts.has and not opts.has("EVO_CHIP") then
+    for _, st in ipairs(evo.stages or {}) do if st.how then st.how = Entry.UNKNOWN end end
+    for _, link in ipairs(evo.links or {}) do link.how = Entry.UNKNOWN end
+  end
   if evo.links then
     local pages = math.max(1, math.ceil(#evo.links / Entry.EVO_ROWS))
     local page = (tonumber(menu.gleamingEvoPage) or 0) % pages
@@ -150,6 +158,12 @@ function Entry.movesView(v, def, menu, opts)
   local data = opts.data or {}
   local list = menu.gleamingMoveList == "tm" and "tm" or "level"
   local all = list == "tm" and Moves.machines(def, data, opts) or Moves.level(def, data, opts)
+  -- Without Gleaming Unlocks' MOVE CHIP the level-up list stops at the
+  -- party's highest level.
+  if list == "level" and opts.has and not opts.has("MOVE_CHIP") then
+    v.moveCap = opts.partyLevel or 1
+    all = Moves.upTo(all, v.moveCap)
+  end
   local rows, first, pages, page = Moves.page(all, menu.gleamingMovePage, Moves.PER)
   v.moveList, v.moves, v.moveFirst, v.moveCount, v.movePages, v.movePage = list, rows, first, #all, pages, page
 end

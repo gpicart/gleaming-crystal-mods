@@ -50,6 +50,7 @@ From gen1recomp's mod manager, or download `gleaming_party-<version>.zip` and `g
 - The summary draws the engine's `SummaryMenu:drawPanel` in place of Crystal's and changes the page order in `turnPage`; A and SELECT on the Moves page open the move cursor (`update`); the cursor, the swap and B are the engine's own. The move lists draw `MoveDeleter:draw` and, in battle, `ForgetMoveList.draw` in place of Crystal's; which list is which is told by wrapping `Game2:learnMoveOn`, `World:chooseMoveToDelete` and `MoveDeleter.new`. With Gleaming EVs, its own EV view on the blue page (SELECT) is not needed: the Stats page shows the EVs.
 - Gleaming Comforts' RELEARN list is drawn in this mod's look (a blue Remind tile, five rows, a "3/9" counter) while SUMMARY is GLEAMING; its input stays Comforts'.
 - Gleaming Comforts' CAN EVOLVE shows as a small orange arrow after the name, where the row has room.
+- With [Gleaming Unlocks](../gleaming_unlocks/README.md) installed, the Stats page keeps back the IV/DV and EV columns and the EV total until you have its STAT SCOPE, and Hidden Power's type (a grey ??? pill) until its TYPE PRISM.
 
 ## For other mods
 

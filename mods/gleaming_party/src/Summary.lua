@@ -126,6 +126,10 @@ local function numbers(view, mon, opts)
     view.dvs, view.dvMode = Summary.dvs(mon.dvs), "dvs"
   end
   view.hiddenPower = opts.hiddenPower and opts.hiddenPower(mon) or Summary.hiddenPower(mon.dvs)
+  -- Gleaming Unlocks' STAT SCOPE and TYPE PRISM (opts.has = that mod's
+  -- `has`; open without it).
+  view.statsHidden = opts.has ~= nil and not opts.has("STAT_SCOPE")
+  view.hiddenPowerHidden = opts.has ~= nil and not opts.has("TYPE_PRISM")
   if opts.evs then
     view.extra, view.extraMode = opts.evs(mon), "evs"
     local total = 0

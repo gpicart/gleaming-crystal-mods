@@ -77,7 +77,7 @@ EntryView.LABELS = {
   hatch = "Hatch", steps = "%d steps", none = "---", gender = "Gender", genderless = "Unknown",
   noEvolution = "Does not evolve.", more = "A More", wildItems = "Wild items",
   link = " \226\128\186 ", arrow = "\226\128\186",
-  levelOf = "Level %d-%d/%d", tmOf = "TMs %d-%d/%d", noLevel = "No level-up moves", noTm = "No TMs",
+  levelOf = "Level %d-%d/%d", cap = " to Lv%d", tmOf = "TMs %d-%d/%d", noLevel = "No level-up moves", noTm = "No TMs",
   toTm = "SEL TMs", toLevel = "SEL Level", phys = "Phys", spec = "Spec", stat = "Stat",
 }
 local TEXT = EntryView.LABELS
@@ -447,6 +447,8 @@ function EntryView.movesFoot(kit, out, view, shown)
     local first = view.moveFirst or 1
     label = (tm and TEXT.tmOf or TEXT.levelOf):format(first, first + shown - 1, view.moveCount)
   end
+  -- Gleaming Unlocks without the MOVE CHIP: the list stops at a level.
+  if view.moveCap and not tm then label = label .. TEXT.cap:format(view.moveCap) end
   out[#out + 1] = { small = label, x = EntryView.LEFT, y = fy + 3, colour = C.grey }
   local keys = tm and TEXT.toLevel or TEXT.toTm
   if (view.movePages or 1) > 1 then keys = TEXT.more .. "  " .. keys end

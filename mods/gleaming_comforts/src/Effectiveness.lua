@@ -24,6 +24,10 @@ local FIXED = {
 local NONE = { EFFECT_COUNTER = true, EFFECT_MIRROR_COAT = true, EFFECT_BIDE = true }
 local TYPE_GATED_STATUS = { EFFECT_PARALYZE = "paralyze", EFFECT_POISON = "poison", EFFECT_TOXIC = "toxic" }
 
+-- Whether Hidden Power's type is kept back (Gleaming Unlocks' TYPE PRISM);
+-- main.lua sets it, nothing is kept back without that mod.
+Effectiveness.hidden = function() return false end
+
 -- The x10 multiplier `move` (a party move, { id = ... }) has from `user`
 -- against `foe` in `battle` (a gen2 Battle), or nil for no mark.
 function Effectiveness.of(battle, user, foe, move)
@@ -32,6 +36,9 @@ function Effectiveness.of(battle, user, foe, move)
   if not (def and foe) then return nil end
   if NONE[def.effect] then return nil end
   local moveType = def.type
+  -- Hidden Power's mark tells its type: none while Gleaming Unlocks keeps
+  -- the type back (Effectiveness.hidden, set by main.lua).
+  if def.effect == "EFFECT_HIDDEN_POWER" and Effectiveness.hidden() then return nil end
   if def.effect == "EFFECT_HIDDEN_POWER" and user and battle.hiddenPower then
     local _, hpType = battle:hiddenPower(user)
     moveType = hpType or moveType

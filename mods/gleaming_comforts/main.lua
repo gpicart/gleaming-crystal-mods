@@ -280,9 +280,19 @@ return function(mod)
     }))
   end
 
+  -- Gleaming Unlocks' gates: no answer, or no mod, means open.
+  local function unlocked(id)
+    local u = mod.find and mod.find("gleaming_unlocks")
+    local has = u and u.exports and u.exports.has
+    return has == nil or has(id) == true
+  end
+  -- Hidden Power's mark waits for the TYPE PRISM.
+  require(src .. "Effectiveness").hidden = function() return not unlocked("TYPE_PRISM") end
+
+  -- RELEARN also waits for Gleaming Unlocks' MOVE JOURNAL.
   mod.hooks:wrap("ui.party.submenu", function(next, g, items, mon, ctx)
     items = next(g, items, mon, ctx)
-    if not on("relearn") or (ctx and ctx.battle) then return items end
+    if not on("relearn") or (ctx and ctx.battle) or not unlocked("MOVE_JOURNAL") then return items end
     return Relearn.submenu(items, mon, function(m, owner) openRelearn(owner or g or game, m) end)
   end)
 

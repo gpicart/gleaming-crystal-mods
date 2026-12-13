@@ -134,7 +134,22 @@ function Screen.entryOpts(kit, menu)
     abilities = Screen.abilities,
     data = data,
     categoryOf = Screen.categoryOf,
+    has = Screen.unlocks(),
+    partyLevel = Screen.partyLevel(save),
   }
+end
+
+-- Gleaming Unlocks' `has(id)`, or nil without it (main.lua sets the getter).
+Screen.unlocks = function() return nil end
+
+-- The highest level in the party (eggs left out): the Moves tab's limit
+-- without Gleaming Unlocks' MOVE CHIP.
+function Screen.partyLevel(save)
+  local best = 1
+  for _, mon in ipairs(type(save) == "table" and save.party or {}) do
+    if type(mon) == "table" and not mon.isEgg then best = math.max(best, tonumber(mon.level) or 1) end
+  end
+  return best
 end
 
 local function ctxOf(menu)

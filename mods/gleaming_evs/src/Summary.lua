@@ -66,7 +66,9 @@ function Summary.place(Evs, menu, out)
   return list
 end
 
-function Summary.install(Patch, SummaryMenu, Evs)
+-- `has()` answers Gleaming Unlocks' `has` or nil (everything open):
+-- without its STAT SCOPE, SELECT shows nothing more.
+function Summary.install(Patch, SummaryMenu, Evs, has)
   local placed = Patch.wrap(SummaryMenu, "bluePlacements", "gleaming_evs.summary", function(original, self, ...)
     return Summary.place(Evs, self, original(self, ...))
   end)
@@ -74,6 +76,8 @@ function Summary.install(Patch, SummaryMenu, Evs)
     local input = self.game and self.game.input
     if input and not self.moveDetail and self.page == SummaryMenu.BLUE_PAGE
       and not isEgg(self.mon) and input:wasPressed("select") then
+      local gate = has and has()
+      if gate and not gate("STAT_SCOPE") then return original(self, dt, ...) end
       self.gleamingEvsView = not self.gleamingEvsView
       return
     end

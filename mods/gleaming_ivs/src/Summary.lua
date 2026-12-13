@@ -21,6 +21,7 @@ local Summary = {}
 Summary.TAG = "gleaming_ivs.summary"
 Summary.LABEL = "IVs"
 Summary.POWER_LABEL = "H.POWER"
+Summary.UNKNOWN = "???"
 -- Five letters at most: the value sits at columns 18-19.
 Summary.NAMES = {
   hp = "HP", attack = "ATK", defense = "DEF",
@@ -55,7 +56,7 @@ end
 -- Power's type id as the battle works it out (src/HiddenPower.lua's rule
 -- through Battle:hiddenPower), `typeName(id)` a type's name as the game
 -- prints it.  Anything else is left as it was.
-function Summary.place(Ivs, menu, out, typeName, hiddenPower)
+function Summary.place(Ivs, menu, out, typeName, hiddenPower, has)
   local mon = menu.mon
   if not menu.gleamingIvsView or isEgg(mon) or type(mon) ~= "table" then return out end
   local ivs = Summary.ivsOf(Ivs, mon)
@@ -74,7 +75,9 @@ function Summary.place(Ivs, menu, out, typeName, hiddenPower)
   local id = hiddenPower and hiddenPower(mon)
   if id then
     list[#list + 1] = { text = Summary.POWER_LABEL, x = 0, y = Summary.POWER_ROW }
-    list[#list + 1] = { text = (typeName and typeName(id)) or id, x = 2, y = Summary.POWER_ROW + 1 }
+    -- Gleaming Unlocks' TYPE PRISM keeps the type back.
+    local shown = (has and not has("TYPE_PRISM")) and Summary.UNKNOWN or ((typeName and typeName(id)) or id)
+    list[#list + 1] = { text = shown, x = 2, y = Summary.POWER_ROW + 1 }
   end
   return list
 end
@@ -93,17 +96,21 @@ function Summary.select(menu, evs)
 end
 
 -- `evs()` answers whether Gleaming EVs is installed; `typeName(id, data)`
--- a type's printed name; `hiddenPower(mon)` Hidden Power's type id.
-function Summary.install(Patch, SummaryMenu, Ivs, evs, typeName, hiddenPower)
+-- a type's printed name; `hiddenPower(mon)` Hidden Power's type id;
+-- `has(id)` Gleaming Unlocks' answer (nil: everything open): without its
+-- STAT SCOPE, SELECT shows nothing more.
+function Summary.install(Patch, SummaryMenu, Ivs, evs, typeName, hiddenPower, has)
   local placed = Patch.wrap(SummaryMenu, "bluePlacements", Summary.TAG, function(original, self, ...)
     local data = self.game and self.game.data
     return Summary.place(Ivs, self, original(self, ...), function(id) return typeName(id, data) end,
-      hiddenPower)
+      hiddenPower, has and has())
   end)
   local pressed = Patch.wrap(SummaryMenu, "update", Summary.TAG, function(original, self, dt, ...)
     local input = self.game and self.game.input
     if input and not self.moveDetail and self.page == SummaryMenu.BLUE_PAGE
       and not isEgg(self.mon) and input:wasPressed("select") then
+      local gate = has and has()
+      if gate and not gate("STAT_SCOPE") then return original(self, dt, ...) end
       if Summary.select(self, evs()) then return end
     end
     return original(self, dt, ...)
