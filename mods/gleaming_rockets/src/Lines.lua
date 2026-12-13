@@ -56,7 +56,7 @@ Lines.EXEC_LOSS = "Know your place,\nkid."
 Lines.EXEC_WAIT = "Deal with my\ngrunts first."
 Lines.EXEC_PRIZE = "Fine, take it and\nleave us alone!"
 -- In the Game Corner, after the prize: the coins back as well.
-Lines.EXEC_COINS = "And the coins we\ntook. All 500!"
+Lines.EXEC_COINS = "And the coins we\ntook. All 3000!"
 -- The parting line back on the map, before the Rocket warps out: one per
 -- grunt post, the executive's after the prize.
 Lines.GRUNT_LEAVES = {

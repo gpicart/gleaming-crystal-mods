@@ -40,7 +40,7 @@ Install.PRIZE = "gleaming_rockets:prize"
 -- Whether the executive also gives back coins (the Game Corner's), and how
 -- many.
 Install.COINS = "gleaming_rockets:coins"
-Install.COIN_PRIZE = 500
+Install.COIN_PRIZE = 3000
 Install.SONG = "Music_RocketTheme"
 Install.CLASSES = { "GRUNTM", "GRUNTF", "EXECUTIVEM", "EXECUTIVEF" }
 Install.TAG = "gleamingRockets"
