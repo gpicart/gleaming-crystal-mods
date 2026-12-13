@@ -182,10 +182,15 @@ return function(mod)
   mod.hooks:wrap("render.hud", function(nextFn, g, vp)
     local r = nextFn(g, vp)
     local world = g and g.world
-    if world and world.map and g.stack and g.stack:top() == nil then
+    -- Over the overworld alone, and above a text box the overworld shows
+    -- (a person talking, a sign), as Crystal's own box covers the map.
+    local top = g and g.stack and g.stack:top()
+    local bottom = top == nil and 144 or (type(top) == "table" and top.pages and tonumber(top.boxTy)
+      and tonumber(top.boxTy) * 8) or nil
+    if world and world.map and bottom then
       local kind = weatherHere()
       if kind and rawget(_G, "love") then
-        Weather.draw(love.graphics, vp, kind, love.timer and love.timer.getTime() or 0)
+        Weather.draw(love.graphics, vp, kind, love.timer and love.timer.getTime() or 0, bottom)
       end
     end
     return r

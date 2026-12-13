@@ -84,19 +84,20 @@ Weather.DROP = { 200 / 255, 220 / 255, 1, 1 }
 
 -- Draws the weather over the game's picture: `G` love.graphics, `vp` the
 -- engine's viewport (gameX, gameY, gameWidth, gameHeight, scale).
-function Weather.draw(G, vp, kind, t)
+function Weather.draw(G, vp, kind, t, bottom)
   local shade = Weather.SHADE[kind]
   if not (G and vp and shade) then return false end
   local x0, y0, w, h = vp.gameX or 0, vp.gameY or 0, vp.gameWidth or 160, vp.gameHeight or 144
   local s = vp.scale or (w / 160)
+  bottom = math.max(0, math.min(144, tonumber(bottom) or 144))
   G.setColor(shade)
-  G.rectangle("fill", x0, y0, w, h)
+  G.rectangle("fill", x0, y0, w, h * bottom / 144)
   if kind == "rain" then
     G.setColor(Weather.DROP)
     for _, d in ipairs(Weather.drops(t or 0)) do
       for k = 0, Weather.LENGTH - 1 do
         local px, py = d[1] - math.floor(k / 2), d[2] + k
-        if px >= 0 and px < 160 and py >= 0 and py < 144 then
+        if px >= 0 and px < 160 and py >= 0 and py < bottom then
           G.rectangle("fill", x0 + px * s, y0 + py * s, s, s)
         end
       end

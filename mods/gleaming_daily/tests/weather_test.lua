@@ -99,6 +99,16 @@ do
   for _, c in ipairs(G.calls) do if c[1] == "rect" then rects = rects + 1 end end
   T.eq(rects, 1, "harsh sunlight is a shade alone")
   T.check(not Weather.draw(G, vp, nil, 0), "no weather: nothing drawn")
+  -- A text box from row 96 down: the weather stays above it.
+  G = recorder()
+  Weather.draw(G, vp, "rain", 1.5, 96)
+  T.eq(G.calls[2][6], 384, "the shade stops at the text box (96 of 144 rows)")
+  local below = false
+  for i = 4, #G.calls do
+    local c = G.calls[i]
+    if c[1] == "rect" and c[4] >= 50 + 96 * 4 then below = true end
+  end
+  T.check(not below, "no drop over the text box")
 end
 
 -- ---------------------------------------------------------- the mod
