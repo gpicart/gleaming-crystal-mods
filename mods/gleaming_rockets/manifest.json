@@ -15,6 +15,6 @@
   "dependencies": [],
   "optional_dependencies": [],
   "conflicts": [],
-  "permissions": [],
+  "permissions": ["engine_internals"],
   "description": "Team Rocket comes back to Pokemon Crystal: once the Radio Tower is free, a squad holds one place for three days, then another, until you drive them out. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

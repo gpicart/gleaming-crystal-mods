@@ -13,6 +13,9 @@
 --   hatched       Eggs hatched
 --   shiniesMet    shiny wild Pokemon met (caught or not)
 --   steps         steps walked, on foot, on the bike or on the water
+--   shiniesCaught shiny Pokemon caught (no row: the SHINY mark)
+--
+-- And Red beaten (redBeaten, the RED mark).
 --
 -- The play time is the save's own (save.playTime), so it counts from the
 -- start of the game.
@@ -37,9 +40,18 @@ Counters.LIST = {
   { "playTime", "Time" },
 }
 
+-- Counts kept but not shown as rows: the shinies caught (the SHINY mark of
+-- RECORDS 2).
+Counters.HIDDEN = { "shiniesCaught" }
+
 local OWN = {}
 for _, row in ipairs(Counters.LIST) do OWN[row[1]] = true end
+for _, key in ipairs(Counters.HIDDEN) do OWN[key] = true end
 OWN.playTime = nil
+
+-- Red (Mt. Silver) beaten: Crystal writes it nowhere, so the mod keeps it.
+Counters.RED_KEY = "redBeaten"
+Counters.RED_CLASS = "RED"
 
 -- The table of counts inside a mod.save-like store ({ get, set }).
 function Counters.state(store)
@@ -167,6 +179,8 @@ function Counters.onEnded(store, payload)
   local result = payload.result or core.outcome
   if result ~= "win" then return end
   Counters.add(store, core.wild and "wildKOs" or "trainerWins")
+  local trainer = not core.wild and type(core.trainer) == "table" and core.trainer
+  if trainer and (trainer.classId or trainer.class) == Counters.RED_CLASS then store:set(Counters.RED_KEY, true) end
 end
 
 -- `pokemon.caught`: once for each Pokemon (Crystal's naming screen can hold
@@ -179,6 +193,7 @@ function Counters.onCaught(store, payload)
     Counters.seenCaught[mon] = true
   end
   Counters.add(store, "caught")
+  if shiny(mon) then Counters.add(store, "shiniesCaught") end
 end
 
 -- Listens to the game's notices.  `store` is a function returning the

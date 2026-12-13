@@ -2,9 +2,9 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's records for the original Pokemon Crystal: counters of what you have done, and later the trainer card's RECORDS pages, achievements with prizes and a COMPLETION page.
+Gleaming Crystal's records for the original Pokemon Crystal: counters of what you have done, marks for what is done once, achievements that pay Crystal's items, and a COMPLETION page, all on three pages more of the trainer card.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_records, 5 pull requests). In progress: the counters are in; nothing is shown yet (the RECORDS pages come in the next pull request).
+The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_records, 5 pull requests, all in: 1.0.0).
 
 ## What it changes
 
@@ -16,6 +16,16 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
   - **Shinies**: shiny wild Pokemon met, caught or not.
   - **Steps**: steps walked, on foot, on the bike or on the water.
   - **Time**: the play time, read from your save, so it counts from the start of the game.
+- **The RECORDS page.** The trainer card has one page more, after the badge pages, in Crystal's own look: the top half of the card stays, and the lower box lists the counters, one a row, with the number on the right (the play time is on the first page already). RIGHT from the last badge page reaches it, RIGHT again goes back to the first page; A and B close the card. When other mods add rows and they do not fit, UP and DOWN scroll and an arrow shows there is more.
+- **RECORDS 2**, the page after it, lists the marks, each with ■ once you have it and - until then: CHAMPION (the Hall of Fame), 16 BADGES, RED, POKéDEX (every species but Mew and Celebi, which Crystal only gives at an event), UNOWN (all 26), SHINY (a shiny caught), TOWER (the Battle Tower won), BEASTS (Raikou, Entei and Suicune caught), LUGIA and HO-OH (caught), RED GYARADOS, SUDOWOODO and SNORLAX (fought), LV. 100 (a Pokemon at level 100, in the party or a box) and EEVEELUTIONS (the five caught). UP and DOWN scroll the list. Red beaten and the shinies caught are counted from the day the mod is installed; the rest is read from your save.
+- **COMPLETION**, the page after RECORDS 2, says how much of Crystal you have done, one row a part, with the share of all of it on the right of the caption: POKéDEX (of 249: every species but Mew and Celebi), BADGES (of 16), UNOWN (of 26), LEGENDS (Raikou, Entei, Suicune, Lugia and Ho-Oh caught), TRAINERS (every trainer standing on Crystal's maps, beaten), ITEMS (every item ball lying on Crystal's maps, picked up), MARKS (of RECORDS 2) and PRIZES (the achievements' tiers paid). The share is the mean of the rows, each weighing the same, rounded down: 100% only once every row is full. Hidden items and phone numbers are not counted (Crystal keeps ten numbers at most).
+- **Achievements.** Five counters pay Crystal's items at fixed tiers, each tier once:
+  - Trainers 10, 50, 100, 250, 500: potions and status heals.
+  - Wild KOs 10, 50, 100, 250, 500: Poke, Great and Ultra Balls.
+  - Caught 10, 25, 50, 100, 200: Kurt's balls.
+  - Hatched 1, 5, 10, 25, 50: Rare Candies, PP Ups and vitamins.
+  - Steps 1,000, 5,000, 10,000, 50,000, 100,000: Repels.
+  The box shows on the map as soon as nothing else is happening (never in a battle or in the middle of a talk): "Achievement!" and the counter, then each item. When the item's pocket is full, it goes to your PC.
 - The catching tutorial and link battles count for nothing.
 - A counter stops at 9,999,999.
 - The counts are kept in your save file, in the mod's own part of it: each save has its own, and a save from before the mod starts at zero. Removing the mod leaves your save as Crystal reads it.
@@ -32,13 +42,31 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
       })
     end
 
+      records.exports.addMark({                -- a mark of your own on RECORDS 2
+        key = "hardHof", label = "Hard HoF", after = "champion",
+        met = function(save) return myHallOfFameOnHard(save) end,
+      })
+      local marks = records.exports.marks()    -- { key, label, met } in order
+      local next = records.exports.tier("caught")  -- { at, items } of the next prize, or nil
+      local c = records.exports.completion()   -- { rows = { key, label, have, all, done }, total = 0..100 }
+      records.exports.addCompletion({          -- a row of your own on COMPLETION
+        key = "outbreaks", label = "Outbreaks", after = "legends",
+        count = function(save) return seen(save), 20 end,   -- have, all
+      })
+
 A registered row's value is yours to keep and to say; the mod only shows it. `after` names one of the own keys (`trainerWins`, `wildKOs`, `caught`, `hatched`, `shiniesMet`, `steps`, `playTime`); without it the row goes last. Registering the same key again replaces the row.
 
-The mod changes no engine function: it listens to `battle.started`, `battle.ended`, `pokemon.caught`, `egg.hatched` and `world.stepped`. gen1recomp announces a Crystal battle's start and end twice (the battle, then its screen); the mod reads the screen's notice only, once per battle.
+No hook reaches the trainer card, so the mod wraps three of its functions, `pages`, `update` and `drawPanel` (permission `engine_internals`). The achievements wait for an idle world by wrapping the world's `tickFrameClocks`. The counts are heard through public notices: the mod listens to `battle.started`, `battle.ended`, `pokemon.caught`, `egg.hatched` and `world.stepped`. gen1recomp announces a Crystal battle's start and end twice (the battle, then its screen); the mod reads the screen's notice only, once per battle.
 
 ## Installing
 
 From gen1recomp's mod manager, or download `gleaming_records-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+
+## With other mods
+
+- **Gleaming Agenda**: the AGENDA's You page gets two rows, *Completion* (the COMPLETION share over a bar, a tick at 100) and *Next prize* (the counter closest to its next tier, as "8/10"), and its GUIDE an entry, *Records*. Without the agenda, nothing changes.
+- **Gleaming Debug** (a development tool): a Records tab on its Mods page, with the counters (A sets one, and its prize then pays on the map as in a game), the prizes paid (A makes every tier reached pay again), Red beaten (A flips it), the marks and the COMPLETION rows.
+- Neither is named in the manifest: the mod looks for them once the game is ready.
 
 ## Compatibility
 

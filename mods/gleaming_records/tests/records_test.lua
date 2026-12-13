@@ -144,4 +144,205 @@ T.eq(save.counters, nil, "nothing written beside Crystal's fields")
 T.eq(type(run.loader.modSave.gleaming_records), "table", "the counts are in the mod's own save data")
 T.eq(run.loader.modSave.gleaming_records.counters.steps, 25, "under counters")
 
+-- ---------------------------------------------------------- the card's page
+
+local CardPage = require("mods.gleaming_records.src.CardPage")
+do
+  local list = CardPage.list({ { key = "trainerWins", label = "Trainers", value = "3" },
+    { key = "playTime", label = "Time", value = "1:00" }, { key = "alphas", label = "Alphas", value = "2" } })
+  T.eq(#list, 2, "the page leaves the play time out (page 1 shows it)")
+  T.eq(list[1].label, "TRAINERS", "labels in Crystal's capitals")
+  T.eq(CardPage.clamp(5, 7), 2, "seven rows: the top row stops at 2")
+  T.eq(CardPage.clamp(0, 7), 1, "and never above the first")
+  T.eq(CardPage.clamp(3, 4), 1, "rows that fit never scroll")
+end
+
+-- The real card's functions, wrapped: one page more, and the page drawn.
+do
+  local TrainerCard = require("src.ui.gen2.TrainerCard")
+  local card = setmetatable({ save = { player = { kantoBadges = {} } }, page = 1, frames = 0 }, TrainerCard)
+  T.eq(card:pages(), 5, "Crystal's two pages, RECORDS, RECORDS 2 and COMPLETION")
+  card.save.player.kantoBadges = { BOULDER = true }
+  T.eq(card:pages(), 6, "with Kanto's page: six")
+  local pressed = {}
+  card.game = { input = { wasPressed = function(_, b) return pressed[b] end } }
+  card.page = 3
+  pressed.right = true
+  card:update(0)
+  T.eq(card.page, 4, "RIGHT from Kanto's page: RECORDS")
+  card:update(0)
+  T.eq(card.page, 5, "RIGHT again: RECORDS 2")
+  card:update(0)
+  T.eq(card.page, 6, "RIGHT again: COMPLETION")
+  card:update(0)
+  T.eq(card.page, 1, "RIGHT from COMPLETION: back to the status page")
+end
+
+-- ---------------------------------------------------------- the marks
+
+local Marks = require("mods.gleaming_records.src.Marks")
+do
+  local data = { pokemon = {} }
+  for _, id in ipairs({ "PIDGEY", "RATTATA", "MEW", "CELEBI" }) do data.pokemon[id] = { baseStats = {} } end
+  local sv = { player = { badges = {}, kantoBadges = {} }, pokedex = { caught = { PIDGEY = true } } }
+  local m = Marks.compute(sv, { data = data })
+  T.check(not m.dex and not m.champion and not m.badges and not m.red, "a new game: no mark")
+  sv.pokedex.caught.RATTATA = true
+  T.check(Marks.compute(sv, { data = data }).dex, "Pokedex: every species but Mew and Celebi")
+  for i = 1, 8 do sv.player.badges[i] = true; sv.player.kantoBadges[i] = true end
+  m = Marks.compute(sv, { data = data, hofEntered = true, red = true, shinyCaught = 1,
+    event = function(name) return name == "EVENT_FOUGHT_SNORLAX" end })
+  T.check(m.badges and m.champion and m.red and m.shiny, "16 badges, the Hall of Fame, Red, a shiny")
+  T.check(m.snorlax and not m.sudowoodo, "an event flag: Snorlax fought, Sudowoodo not")
+  sv.unownDex = {}
+  for i = 1, 26 do sv.unownDex[i] = i end
+  sv.battleTower = { best = 7 }
+  for _, id in ipairs(Marks.BEASTS) do sv.pokedex.caught[id] = true end
+  sv.boxes = { {}, { { level = 100 } } }
+  m = Marks.compute(sv, { data = data })
+  T.check(m.unown and m.tower and m.beasts and m.level100, "Unown, Tower, the beasts, a level 100 in a box")
+  T.check(not m.eevee and not m.lugia, "Eeveelutions and Lugia not yet")
+  T.check(Marks.register({ key = "hardHof", label = "Hard HoF", met = function() return true end, after = "champion" }),
+    "another mod's mark, after Champion")
+  T.check(not Marks.register({ key = "red", label = "X", met = function() return true end }), "never an own key")
+  local rows = Marks.rows(sv, { data = data })
+  T.eq(rows[2].key, "hardHof", "placed after Champion")
+  T.check(rows[2].met and rows[2].done, "met, and done the same")
+  T.eq(#rows, #Marks.LIST + 1, "every own mark and the other one")
+  Marks.extra = {}
+end
+
+-- ---------------------------------------------------------- the achievements
+
+local Achievements = require("mods.gleaming_records.src.Achievements")
+do
+  local s = newStore()
+  local counts = { caught = 60, steps = 999 }
+  local due = Achievements.due(s, function(k) return counts[k] or 0 end)
+  T.eq(#due, 3, "Caught 60: three tiers due (10, 25, 50); Steps 999 none")
+  T.eq(due[1].at .. "," .. due[3].at, "10,50", "in order")
+  Achievements.markPaid(s, "caught", 1)
+  Achievements.markPaid(s, "caught", 3)
+  T.eq(Achievements.paid(s, "caught"), 1, "only the next tier is marked paid")
+  T.eq(#Achievements.due(s, function(k) return counts[k] or 0 end), 2, "two left")
+  local lines = Achievements.lines(due[3], function(id) return id:gsub("_", " ") end, "CHRIS", { false, true, false })
+  T.eq(lines[1], "Achievement!\nCaught: 50", "the title box")
+  T.eq(lines[2], "CHRIS received\nFAST BALL×2.", "an item box")
+  T.eq(lines[3], "HEAVY BALL×2 went\nto your PC.", "a full pocket: the PC")
+  T.eq(Achievements.number(100000), "100,000", "numbers with commas")
+  for key, tiers in pairs(Achievements.TIERS) do
+    for _, tier in ipairs(tiers) do
+      for _, l in ipairs(Achievements.lines({ key = key, index = 1, at = tier.at, items = tier.items },
+          function(id) return id:gsub("_", " ") end, "CHRISTY")) do
+        for line in l:gmatch("[^\n]+") do
+          T.check(#line:gsub("[\128-\191]", "") <= 18, "fits Crystal's box: " .. line)
+        end
+      end
+    end
+  end
+end
+
+-- ---------------------------------------------------------- the completion
+
+local Completion = require("mods.gleaming_records.src.Completion")
+do
+  local data = {
+    pokemon = { BULBASAUR = { baseStats = {} }, MEW = { baseStats = {} }, CELEBI = { baseStats = {} },
+      LUGIA = { baseStats = {} }, EGG = { baseStats = {} } },
+    gen2Constants = { eventFlagOrder = { [11] = "EVENT_BEAT_YOUNGSTER_JOEY", [12] = "EVENT_BEAT_X",
+      [21] = "EVENT_ROUTE_30_ANTIDOTE" } },
+    gen2Maps = { maps = {
+      A = { objects = { { trainer = { event = 10 } }, { trainer = { event = 11 } }, { trainer = { event = 10 } },
+        { trainer = { event = 65535 } }, { itemball = {}, eventFlag = 20 }, { itemball = {}, eventFlag = 65535 } } },
+    } },
+  }
+  local f = Completion.flags(data)
+  T.eq(#f.trainers, 2, "trainers by their own flag, each once, no flagless one")
+  T.eq(#f.items, 1, "item balls by the flag that hides them")
+  local set = { [10] = true, [20] = true }
+  local mid = { pokedex = { caught = { BULBASAUR = true, MEW = true, LUGIA = true } },
+    player = { badges = { ZEPHYR = true }, kantoBadges = {} }, unownDex = { 1, 2 } }
+  local rows = Completion.rows(mid, { data = data, flag = function(id) return set[id] == true end,
+    marks = { { done = true }, { done = false } }, prizes = { 5, 25 } })
+  local by = {}
+  for _, r in ipairs(rows) do by[r.key] = r end
+  T.eq(by.dex.have .. "/" .. by.dex.all, "2/2", "the Pokedex leaves Mew, Celebi and the Egg out")
+  T.eq(by.badges.have .. "/" .. by.badges.all, "1/16", "badges of both regions")
+  T.eq(by.unown.have, 2, "Unown forms")
+  T.eq(by.legends.have, 1, "Lugia is a legend")
+  T.eq(by.trainers.have .. "/" .. by.trainers.all, "1/2", "trainers beaten")
+  T.eq(by.items.have .. "/" .. by.items.all, "1/1", "item balls taken")
+  T.eq(by.marks.have .. "/" .. by.marks.all, "1/2", "marks done")
+  T.eq(by.prizes.have .. "/" .. by.prizes.all, "5/25", "prizes paid")
+  T.eq(Completion.total({ { have = 1, all = 1 }, { have = 0, all = 2 }, { have = 0, all = 0 } }), 50,
+    "the total: the mean of the rows' shares, empty rows left out")
+  T.eq(Completion.total({ { have = 2, all = 3 } }), 66, "floored")
+  T.eq(Completion.register({ key = "alphas", label = "Alphas", count = function() return 3, 4 end, after = "legends" }),
+    true, "another mod's row")
+  T.eq(Completion.register({ key = "dex", count = function() return 1, 1 end }), false, "never over an own row")
+  rows = Completion.rows(mid, { data = data })
+  T.eq(rows[5].key, "alphas", "the row after the one it names")
+  Completion.extra = {}
+  local counts = CardPage.counts({ { key = "dex", label = "Pokédex", have = 61, all = 249 } })
+  T.eq(counts[1].value, "61/249", "have/all on the page")
+end
+
+-- ---------------------------------------------------------- the agenda
+
+local Agenda = require("mods.gleaming_records.src.Agenda")
+do
+  local row = Agenda.completionRow(42)
+  T.eq(row.title .. " " .. row.progress[1] .. "/" .. row.progress[2], "Completion 42/100", "the share over a bar")
+  T.eq(row.done, nil, "no tick before 100")
+  T.eq(Agenda.completionRow(100).done, true, "a tick at 100")
+  local p = Agenda.prizeRow({ { key = "caught", label = "Caught", count = 18, at = 25 },
+    { key = "steps", label = "Steps", count = 900, at = 1000 } })
+  T.eq(p.detail .. " " .. p.progress[1] .. "/" .. p.progress[2], "Steps 900/1000", "the counter closest to its tier")
+  T.eq(Agenda.prizeRow({}), nil, "no row once every tier is paid")
+  local added = {}
+  local a = { API = 1, add = function(spec) added[#added + 1] = spec; return true end }
+  T.eq(Agenda.register(a, { total = function() return 7 end, nexts = function() return {} end }), 3,
+    "two You rows and a GUIDE entry")
+  T.eq(added[1].rows().progress[1], 7, "the Completion row reads the share")
+  T.eq(added[2].rows(), nil, "the prize row hides with no tier left")
+  for _, page in ipairs(added[3].pages) do T.check(#page > 0, "a GUIDE page") end
+  T.eq(Agenda.register({ API = 2, add = a.add }, {}), 0, "another registry's version: nothing")
+end
+
+-- ---------------------------------------------------------- the debug tab
+
+local Debug = require("mods.gleaming_records.src.Debug")
+do
+  local page, lists, numbers = nil, {}, {}
+  local api = { addPage = function(p) page = p end, list = function(l) lists[#lists + 1] = l end,
+    number = function(n) numbers[#numbers + 1] = n end }
+  local counts, paidReset, red = { caught = 3 }, false, false
+  Debug.register(api, {
+    counters = function() return { { key = "caught", label = "Caught", count = counts.caught, at = 10 } } end,
+    setCounter = function(k, n) counts[k] = n end,
+    paid = function() return 2 end, all = 25, resetPaid = function() paidReset = true end,
+    red = function() return red end, setRed = function(v) red = v end,
+    marks = function() return { { label = "Red", done = true }, { label = "Shiny" } } end,
+    completion = function() return { rows = { { label = "Badges", have = 1, all = 16 } }, total = 3 } end,
+  })
+  T.eq(page.id .. " " .. page.title, "gleaming_records Records", "the tab")
+  local by = {}
+  for _, r in ipairs(page.rows) do by[r.label] = r end
+  local ctx = { touch = function() end, say = function() end }
+  T.eq(by["Prizes paid"].value(), "2 / 25", "prizes paid of all")
+  by["Prizes paid"].action(ctx)
+  T.eq(paidReset, true, "A pays the tiers again")
+  by["Red beaten"].action(ctx)
+  T.eq(red, true, "A flips Red")
+  T.eq(by.Marks.value(), "1 / 2", "marks done")
+  T.eq(by.Completion.value(), "3%", "the share")
+  by.Counters.action(ctx)
+  local rows = lists[1].rows()
+  T.eq(rows[1].value, "3 / 10", "a counter and its next tier")
+  lists[1].onPick(rows[1])
+  numbers[1].onSet(9, ctx)
+  T.eq(counts.caught, 9, "a counter set")
+  T.eq(Debug.counterText(5), "5", "no tier left: the count alone")
+end
+
 T.finish("gleaming_records")

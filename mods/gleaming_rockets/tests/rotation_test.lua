@@ -201,6 +201,7 @@ do
     },
     find = function() return nil end,
     commands = { register = function() end },
+    hooks = { wrap = function() end },
   }
   dofile("mods/gleaming_rockets/main.lua")(mod)
   T.eq(options.rows[1].label, "ROCKET HEISTS", "the option row")

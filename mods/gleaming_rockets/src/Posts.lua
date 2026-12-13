@@ -1,13 +1,11 @@
--- Where each squad stands (docs/dev/events-plan.md, PR 2; the picture
--- gpicart approved on 2026-12-09, painted over Crystal's own maps).
+-- Where each squad stands (docs/dev/events-plan.md, PRs 2 and 3; the
+-- pictures painted over Crystal's own maps).
 --
 -- One row per place that has its squad: `posts` (slots 1 to 3 the grunts,
 -- 4 the executive), each { map, x, y, facing, sight }, and `entrances`,
 -- the cells the player comes in by (the driver checks from them that
 -- every post is reached, stands on free floor, sees along free floor, and
 -- that nobody reaches the executive without passing a grunt).
---
--- The Radio Tower (taken whole) and the Kanto places come in PR 3.
 local Posts = {}
 
 Posts.BY_PLACE = {
@@ -51,6 +49,51 @@ Posts.BY_PLACE = {
       { map = "UNION_CAVE_1F", x = 16, y = 3, facing = "right", sight = 1 },
       { map = "UNION_CAVE_1F", x = 4, y = 24, facing = "down", sight = 1 },
       { map = "UNION_CAVE_1F", x = 3, y = 19, facing = "right", sight = 1 },
+    } },
+  radio_tower = {
+    -- Taken whole: a grunt on the landing of each staircase up (1F, 2F,
+    -- and 3F's to the studio side), so nobody climbs past them; the
+    -- executive at the end of the studio's corridor on 5F.
+    entrances = { { map = "RADIO_TOWER_1F", x = 2, y = 7 }, { map = "RADIO_TOWER_1F", x = 3, y = 7 } },
+    posts = {
+      { map = "RADIO_TOWER_1F", x = 15, y = 1, facing = "down", sight = 2 },
+      { map = "RADIO_TOWER_2F", x = 0, y = 1, facing = "down", sight = 2 },
+      { map = "RADIO_TOWER_3F", x = 17, y = 1, facing = "down", sight = 2 },
+      { map = "RADIO_TOWER_5F", x = 16, y = 6, facing = "up", sight = 3 },
+    },
+    -- The stairs each grunt stands on the landing of (the only way up).
+    guards = { { 15, 0 }, { 0, 0 }, { 17, 0 } } },
+  power_plant = {
+    -- One at the door, one at the only way from the offices to the
+    -- generators, one at the corner of the corridor, the executive by the
+    -- manager among the generators.
+    entrances = { { map = "POWER_PLANT", x = 2, y = 17 }, { map = "POWER_PLANT", x = 3, y = 17 } },
+    posts = {
+      { map = "POWER_PLANT", x = 1, y = 16, facing = "right", sight = 3 },
+      { map = "POWER_PLANT", x = 10, y = 4, facing = "left", sight = 3 },
+      { map = "POWER_PLANT", x = 11, y = 5, facing = "up", sight = 1 },
+      { map = "POWER_PLANT", x = 15, y = 11, facing = "left", sight = 2 },
+    } },
+  game_corner = {
+    -- The way up to the back row and the back row itself: the executive
+    -- at its end.
+    entrances = { { map = "CELADON_GAME_CORNER", x = 14, y = 13 }, { map = "CELADON_GAME_CORNER", x = 15, y = 13 } },
+    posts = {
+      { map = "CELADON_GAME_CORNER", x = 8, y = 2, facing = "right", sight = 3 },
+      { map = "CELADON_GAME_CORNER", x = 12, y = 1, facing = "left", sight = 2 },
+      { map = "CELADON_GAME_CORNER", x = 15, y = 1, facing = "left", sight = 2 },
+      { map = "CELADON_GAME_CORNER", x = 17, y = 1, facing = "left", sight = 1 },
+    } },
+  mt_moon = {
+    -- One where Route 3's side opens, one on the slope down to Route 4's
+    -- side, one at the east part of the top room, the executive beside the
+    -- ladder down to Mt. Moon Square.
+    entrances = { { map = "MOUNT_MOON", x = 3, y = 3 }, { map = "MOUNT_MOON", x = 15, y = 15 } },
+    posts = {
+      { map = "MOUNT_MOON", x = 6, y = 4, facing = "up", sight = 2 },
+      { map = "MOUNT_MOON", x = 6, y = 7, facing = "right", sight = 1 },
+      { map = "MOUNT_MOON", x = 9, y = 5, facing = "up", sight = 2 },
+      { map = "MOUNT_MOON", x = 13, y = 4, facing = "left", sight = 2 },
     } },
 }
 

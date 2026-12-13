@@ -29,6 +29,7 @@ local Lines = require(((...) or ""):gsub("Install$", "Lines"))
 local Squad = require(((...) or ""):gsub("Install$", "Squad"))
 local Teams = require(((...) or ""):gsub("Install$", "Teams"))
 local Rotation = require(((...) or ""):gsub("Install$", "Rotation"))
+local People = require(((...) or ""):gsub("Install$", "People"))
 
 local Install = {}
 
@@ -36,6 +37,10 @@ Install.FIRST_EVENT = 4200
 Install.KEY = "gleaming_rockets:"
 Install.LEAVE = "gleaming_rockets:leave"
 Install.PRIZE = "gleaming_rockets:prize"
+-- Whether the executive also gives back coins (the Game Corner's), and how
+-- many.
+Install.COINS = "gleaming_rockets:coins"
+Install.COIN_PRIZE = 3000
 Install.SONG = "Music_RocketTheme"
 Install.CLASSES = { "GRUNTM", "GRUNTF", "EXECUTIVEM", "EXECUTIVEF" }
 Install.TAG = "gleamingRockets"
@@ -98,8 +103,18 @@ function Install.content(items)
     { op = "promptbutton" },
     { op = "modcommand", verb = Install.PRIZE, args = {} },
   }
+  -- In the Game Corner (Install.COINS answers 1), the coins they took too.
+  local coins = {
+    { op = "writetext", text = text(key("coins"), Lines.EXEC_COINS) },
+    { op = "promptbutton" },
+    { op = "givecoins", args = { Install.COIN_PRIZE % 0x100, math.floor(Install.COIN_PRIZE / 0x100) } },
+  }
+  for _, row in ipairs(leaveRows) do coins[#coins + 1] = row end
+  scripts[key("coins")] = coins
   for i, prize in ipairs(Squad.allPrizes()) do
-    local give = { { op = "verbosegiveitem", item = items(prize[1]), quantity = prize[2] } }
+    local give = { { op = "verbosegiveitem", item = items(prize[1]), quantity = prize[2] },
+      { op = "modcommand", verb = Install.COINS, args = {} },
+      { op = "ifequal", value = 1, script = key("coins") } }
     for _, row in ipairs(leaveRows) do give[#give + 1] = row end
     scripts[key("give", i)] = give
     exec[#exec + 1] = { op = "ifequal", value = i, script = key("give", i) }
@@ -114,6 +129,22 @@ function Install.content(items)
     { op = "closetext" },
     { op = "end" },
   }
+  -- The people of a taken place: one line each (src/People.lua).
+  for placeId, rows in pairs(People.BY_PLACE) do
+    for _, which in ipairs({ "people", "thanks" }) do
+      for i, row in ipairs(rows[which] or {}) do
+        local k = key(placeId, which, i)
+        scripts[k] = {
+          { op = "faceplayer" },
+          { op = "opentext" },
+          { op = "writetext", text = text(k, row.text) },
+          { op = "waitbutton" },
+          { op = "closetext" },
+          { op = "end" },
+        }
+      end
+    end
+  end
   return { texts = texts, scripts = scripts }
 end
 
@@ -276,10 +307,51 @@ local function dress(maps, classes, placeId, heist, env)
   end
 end
 
+-- The person standing at (x, y) on map `mapId` (one of Crystal's own
+-- objects, not the mod's), every one there (two can share a cell).
+local function peopleAt(maps, mapId, x, y)
+  local out = {}
+  local def = maps[mapId]
+  for _, o in pairs(def and def.objects or {}) do
+    if type(o) == "table" and not o[Install.TAG] and o.x == x and o.y == y then out[#out + 1] = o end
+  end
+  return out
+end
+
+-- The people of place `placeId` say `which` ("people" while the squad
+-- holds it, "thanks" once it is driven out, nil: their own scripts).  The
+-- own scripts are kept in `kept`, by object.
+function Install.people(maps, placeId, which, kept)
+  local rows = People.of(placeId)
+  if not rows then return end
+  local lines = {}
+  for i, row in ipairs(which and rows[which] or {}) do
+    lines[row.map .. ":" .. row.x .. ":" .. row.y] = key(placeId, which, i)
+  end
+  for _, list in ipairs({ rows.people or {}, rows.thanks or {} }) do
+    for _, row in ipairs(list) do
+      for _, o in ipairs(peopleAt(maps, row.map, row.x, row.y)) do
+        if kept[o] == nil then kept[o] = o.scriptKey or false end
+        o.scriptKey = lines[row.map .. ":" .. row.x .. ":" .. row.y] or kept[o] or nil
+      end
+    end
+  end
+end
+
+-- What the people of `placeId` say for `heist` (its Install.state row
+-- `s`): "people" while the squad holds it, "thanks" once it was driven
+-- out this period, else nil.
+function Install.saying(heist, placeId, s)
+  if s.active then return "people" end
+  if heist and heist.done and heist.place and heist.place.id == placeId then return "thanks" end
+  return nil
+end
+
 -- Sets the flags, classes, sprites, rows and songs for `heist`.  `env` = {
 --   data, events (the live Events), member (Install.member),
 --   top (the party's highest level), badges, trainerId,
---   songs (a table the original songs are kept in, by map) }.
+--   songs (a table the original songs are kept in, by map),
+--   scripts (a table the people's own scripts are kept in) }.
 function Install.sync(heist, env)
   local data, events = env.data, env.events
   local maps = data and data.gen2Maps
@@ -289,6 +361,7 @@ function Install.sync(heist, env)
   local rocketSong
   for i, name in ipairs(music or {}) do if name == Install.SONG then rocketSong = i - 1 end end
   local state = Install.state(heist)
+  env.scripts = env.scripts or {}
   for placeId, s in pairs(state) do
     for slot = 1, Rotation.SQUAD do
       events:set(Install.hideFlag(placeId, slot), not s.show[slot])
@@ -296,6 +369,7 @@ function Install.sync(heist, env)
     end
     events:set(Install.waitFlag(placeId), not s.wait)
     if s.active then dress(maps, classes, placeId, heist, env) end
+    Install.people(maps, placeId, Install.saying(heist, placeId, s), env.scripts)
     -- Team Rocket's song on the place's maps while the squad is there.
     for _, mapId in ipairs(Places.BY_ID[placeId].maps) do
       local def = maps[mapId]

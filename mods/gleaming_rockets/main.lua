@@ -18,8 +18,12 @@
 --     parting line and the Rocket leaving after each battle; the
 --     executive's prize.
 --
--- The Radio Tower taken whole, the Kanto places and the story's Rocket
--- teams come in the following pull requests.
+--   * ROCKET TEAMS (GLEAMING / CRYSTAL, src/Story.lua): the story's Rocket
+--     battles with teams written again from Crystal's 251, on the
+--     `trainer.party` hook, and the executives' HARD sets handed to
+--     Gleaming Difficulty when it is installed.
+--
+-- The debug tab and the AGENDA's rows come in the closing pull request.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Day = require(src .. "Day")
@@ -27,11 +31,18 @@ return function(mod)
   local Rotation = require(src .. "Rotation")
   local Install = require(src .. "Install")
   local Squad = require(src .. "Squad")
+  local Story = require(src .. "Story")
+  local Mon = require("src.battle.gen2.Mon")
 
   mod.options:define({
     { key = "heists", type = "toggle", label = "ROCKET HEISTS", default = true },
+    { key = "teams", type = "choice", label = "ROCKET TEAMS", default = Story.GLEAMING,
+      choices = { { "GLEAMING", Story.GLEAMING }, { "CRYSTAL", Story.CRYSTAL } } },
   })
   local function on() return mod.options:get("heists") ~= false end
+  -- ROCKET TEAMS as it counts now: read when each team is built, so a
+  -- change counts from the next battle.
+  local function gleamingTeams() return mod.options:get("teams") ~= Story.CRYSTAL end
 
   local game
 
@@ -125,7 +136,7 @@ return function(mod)
 
   -- The squads' objects, flags, rows and songs for now (src/Install.lua).
   -- Run before each map loads and when the game is ready.
-  local songs = {}
+  local songs, scripts = {}, {}
   local installed = false
   local function sync()
     local data, world, save = game and game.data, game and game.world, game and game.save
@@ -133,15 +144,17 @@ return function(mod)
     return Install.sync(today(), {
       data = data, events = world.events, member = Install.member,
       top = topLevel(save), badges = badges(save), trainerId = save.player and save.player.id or 0,
-      songs = songs,
+      songs = songs, scripts = scripts,
     })
   end
 
+  local lendTeams
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     local data = game and game.data
     if data then installed = Install.apply(data) end
     pcall(sync)
+    pcall(lendTeams)
   end)
   -- Before the next map loads its objects (and its song), and once it has
   -- loaded (a new period starts its heist; a squad kept past its days
@@ -176,6 +189,13 @@ return function(mod)
     end
     return nil
   end)
+  -- Whether the executive also gives coins back: 1 in the Game Corner.
+  mod.commands:register(Install.COINS, function(ctx)
+    local heist = today()
+    local vm = ctx and ctx.vm
+    if vm then vm.scriptVar = (heist and heist.place and heist.place.id == "game_corner") and 1 or 0 end
+    return nil
+  end)
   -- Which prize the executive gives: its place in Squad.allPrizes().
   mod.commands:register(Install.PRIZE, function(ctx)
     local heist = today()
@@ -188,8 +208,55 @@ return function(mod)
     return nil
   end)
 
+  -- ---------------------------------------------------- ROCKET TEAMS (PR 4)
+
+  -- The story's Rocket teams (src/Story.lua), written over the team Crystal
+  -- built before any other mod sees it (the lowest priority runs first):
+  -- Gleaming Scaling then raises it, Gleaming Difficulty trains it.
+  Story.PRIORITY = -10
+  mod.hooks:wrap("trainer.party", function(nextFn, classId, memberId, party)
+    party = nextFn(classId, memberId, party)
+    local data = game and game.data
+    if not (data and gleamingTeams()) then return party end
+    Story.rewrite(memberId, party, function(species, level, moves)
+      local list
+      if moves then
+        list = {}
+        for _, id in ipairs(moves) do
+          local def = data.moves and data.moves[id]
+          list[#list + 1] = { id = id, pp = def and def.pp or 0, maxPp = def and def.pp or 0 }
+        end
+      end
+      return Mon.new(data, species, level, { moves = list,
+        dvs = { attack = 9, defense = 8, speed = 8, special = 8 } })
+    end)
+    return party
+  end, Story.PRIORITY)
+
+  -- Gleaming Difficulty's HARD and ULTRA: the executives' own sets
+  -- (Story.hard) while ROCKET TEAMS is GLEAMING, through its Teams
+  -- registry (the newest wave is asked first).  Once, when the game is
+  -- ready (every mod has run).
+  local registered = false
+  function lendTeams()
+    if registered then return end
+    local other = mod.find and mod.find("gleaming_difficulty")
+    local Teams = other and other.exports and other.exports.Teams
+    if not (Teams and Teams.register) then return end
+    Teams.register(Story.wave(gleamingTeams))
+    if type(Teams.ABILITIES) == "table" then
+      for species, id in pairs(Story.ABILITIES) do
+        if Teams.ABILITIES[species] == nil then Teams.ABILITIES[species] = id end
+      end
+    end
+    registered = true
+  end
+
   local exports = mod.exports or {}
   mod.exports = exports
+  exports.Story = Story
+  -- ROCKET TEAMS as it counts now (true: GLEAMING).
+  exports.gleamingTeams = gleamingTeams
   exports.Day = Day
   exports.Places = Places
   exports.Rotation = Rotation

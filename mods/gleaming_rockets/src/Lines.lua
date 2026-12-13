@@ -26,6 +26,26 @@ Lines.PLACES = {
       "The water down\nhere is ours!" },
     exec = "Poaching pays\nbetter than radio.\vNow get lost!",
   },
+  radio_tower = {
+    greetings = { "This is Team\nRocket radio now!", "Nobody goes up.\nBoss's orders!",
+      "Stay tuned, kid.\nWe're on the air!" },
+    exec = "So you're the kid\nwho ruined our\vRadio Tower plan.\nNot this time!",
+  },
+  power_plant = {
+    greetings = { "No power for you\ntoday, kid!", "Touch those wires\nand you'll fry!",
+      "We run the grid\nnow. Beat it!" },
+    exec = "Without power,\nKanto is ours!\vYou can't stop it!",
+  },
+  game_corner = {
+    greetings = { "The house always\nwins. We're the\vhouse now!", "The coins are\nours. Scram!",
+      "Feeling lucky,\nkid? You're not!" },
+    exec = "The Game Corner\nwas ours first.\vWe want it back!",
+  },
+  mt_moon = {
+    greetings = { "The Moon Stones\nare ours, kid!", "Clefairy are\nworth a fortune!",
+      "This mountain is\nclosed. Turn back!" },
+    exec = "Mt. Moon's riches\nbelong to Team\vRocket!",
+  },
 }
 
 Lines.GRUNT_WIN = "Urgh! I'm out of\nhere!"
@@ -35,6 +55,8 @@ Lines.EXEC_LOSS = "Know your place,\nkid."
 -- Before the three grunts are beaten, the executive only talks.
 Lines.EXEC_WAIT = "Deal with my\ngrunts first."
 Lines.EXEC_PRIZE = "Fine, take it and\nleave us alone!"
+-- In the Game Corner, after the prize: the coins back as well.
+Lines.EXEC_COINS = "And the coins we\ntook. All 3000!"
 -- The parting line back on the map, before the Rocket warps out: one per
 -- grunt post, the executive's after the prize.
 Lines.GRUNT_LEAVES = {
