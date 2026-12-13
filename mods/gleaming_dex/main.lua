@@ -108,7 +108,7 @@ return function(mod)
       return x.categoryOf(moveId, moveType)
     end
     -- Gleaming Moveset's full level-up list (the pre-evolutions' moves
-    -- too, under its MOVESETS GLEAMING), for the Moves tab.
+    -- too), for the Moves tab.
     Screen.lineMoves = function(species)
       local moveset = mod.find and mod.find("gleaming_moveset")
       local x = moveset and moveset.exports

@@ -91,14 +91,16 @@ Mallet, debug rows, docs.
 
 ## 4. `gleaming_moveset`: the line's moves and the egg-move tutor
 
-- **Moves of the pre-evolutions**, with MOVESETS GLEAMING, for your own
+- **Moves of the pre-evolutions**, with either MOVESETS, for your own
   Pokemon: an evolved Pokemon learns its pre-evolutions' level-up moves at
   the level of the nearest one that learns them (a Victreebel Weepinbell's
   moves, a Clefable Clefairy's), on a level-up, a Rare Candy and in the
   Day-Care; a move it learns itself keeps its own level. The species' lists
   are not changed, so wild Pokemon and trainers keep them. Exported
   `lineMoves(species)`, which `gleaming_comforts`' RELEARN and
-  `gleaming_dex`'s Moves tab read. With CRYSTAL, Crystal's rule.
+  `gleaming_dex`'s Moves tab read. With CRYSTAL too, on Crystal's lists
+  (the owner's pick in PR 1: Gleaming's lists were written stage by stage,
+  so most of the gain is there).
 - **The egg-move tutor**: a new person in the Day-Care's house on Route 34
   (picture first) teaches a party Pokemon one of its line's egg moves
   (`EggLists`, or Crystal's with MOVESETS CRYSTAL) for ¥3,000 a move,

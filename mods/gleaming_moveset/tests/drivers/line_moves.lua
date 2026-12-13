@@ -4,12 +4,13 @@
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_moveset/tests/drivers/line_moves.lua
 --
--- Checks, on the game's own data: under MOVESETS GLEAMING `lineMoves` gives
+-- Checks, on the game's own data: with MOVESETS GLEAMING `lineMoves` gives
 -- every evolved species its pre-evolutions' moves and leaves the species'
--- list as it is; a party Victreebel is offered a Bellsprout or Weepinbell
+-- list as it is; a party Pokemon of one of those lines is offered a line
 -- move by a Rare Candy, a battle's experience and the Day-Care; a wild one
 -- is built from its own list; Gleaming Comforts' RELEARN and Gleaming Dex's
--- Moves tab read the full list; CRYSTAL gives Crystal's rule back.
+-- Moves tab read the full list; with CRYSTAL the same rule runs on
+-- Crystal's lists.
 local Mon = require("src.battle.gen2.Mon")
 local ItemEffects = require("src.core.gen2.ItemEffects")
 local Breeding = require("src.core.gen2.Breeding")
@@ -129,15 +130,31 @@ return function(game)
     ok(rows and #rows == #x.lineMoves(SPECIES), "the Dex's Moves tab reads the full list")
   end
 
-  -- CRYSTAL: Crystal's rule.
+  -- CRYSTAL: the same rule on Crystal's lists (Victreebel gets Weepinbell's
+  -- and Bellsprout's moves).
   setMovesets("CRYSTAL")
-  ok(x.lineMoves(SPECIES) == pokemon[SPECIES].levelMoves, "CRYSTAL: the species' own list")
-  mon = newMon(pick.level - 1)
-  candy = ItemEffects.useOnMon("RARE_CANDY", mon, data, { game = game })
-  local crystalOwn = moves(pokemon[SPECIES].levelMoves)
-  local only = true
-  for _, id in ipairs((candy and candy.learned) or {}) do if not crystalOwn[id] then only = false end end
-  ok(only, "CRYSTAL: a Rare Candy offers its own moves only")
+  local vOwn = moves(pokemon.VICTREEBEL.levelMoves)
+  local vPick
+  for _, r in ipairs(x.lineMoves("VICTREEBEL")) do
+    if not vOwn[r.move] and r.level > 5 and (not vPick or r.level > vPick.level) then vPick = r end
+  end
+  ok(vPick ~= nil, "CRYSTAL: Victreebel has a line move (%s at %s)", tostring(vPick and vPick.move),
+    tostring(vPick and vPick.level))
+  local crystalSpecies = 0
+  for species, def in pairs(pokemon) do
+    if type(def) == "table" and def.levelMoves and #x.lineMoves(species) > #def.levelMoves then
+      crystalSpecies = crystalSpecies + 1
+    end
+  end
+  ok(crystalSpecies > evolved, "CRYSTAL: %d species get moves from their line", crystalSpecies)
+  if vPick then
+    mon = Mon.new(data, "VICTREEBEL", vPick.level - 1)
+    mon.moves = { { id = "SPLASH", pp = 40, maxPp = 40 } }
+    candy = ItemEffects.useOnMon("RARE_CANDY", mon, data, { game = game })
+    learned = table.concat((candy and candy.learned) or {}, " ")
+    ok(learned:find(vPick.move, 1, true) ~= nil, "CRYSTAL: a Rare Candy to %d offers %s (%s)", vPick.level,
+      vPick.move, learned)
+  end
   setMovesets("GLEAMING")
   finish()
 end

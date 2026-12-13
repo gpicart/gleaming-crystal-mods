@@ -1,14 +1,15 @@
--- The line's moves (docs/dev/helpers-plan.md, gleaming_moveset PR 1): with
--- MOVESETS GLEAMING an evolved Pokemon of the player's can still learn the
--- level-up moves of its pre-evolutions.
+-- The line's moves (docs/dev/helpers-plan.md, gleaming_moveset PR 1): an
+-- evolved Pokemon of the player's can still learn the level-up moves of its
+-- pre-evolutions, with either MOVESETS (the owner's pick: Gleaming's lists
+-- were written stage by stage, so most of the gain is on Crystal's).
 --
 -- A species' full list is its own rows plus every row of its pre-evolutions
 -- whose move it has no row of its own for, at the level of the nearest
 -- pre-evolution that learns it (Victreebel gets Weepinbell's moves,
 -- Clefable Clefairy's).  The pre-evolutions are read from the species'
 -- evolution rows (`into`), ancestors only.  Their lists are the ones in
--- use, so under GLEAMING an evolved Pokemon is offered a move at the level
--- its pre-evolution gets it under GLEAMING.
+-- use, so an evolved Pokemon is offered a move at the level its
+-- pre-evolution gets it under the same MOVESETS.
 --
 -- The full list is never put on `levelMoves`: that list is what a new wild,
 -- trainer or gift Pokemon is built from (Mon.movesAtLevel, its last four
@@ -18,8 +19,8 @@
 -- Rare Candy (ItemEffects.useOnMon) and the Day-Care's levels
 -- (Breeding.learnMovesFromDayCare), wrapped here, and the other mods
 -- through the export `lineMoves(species)` (Gleaming Comforts' RELEARN,
--- Gleaming Dex's Moves tab).  With CRYSTAL every one of them reads
--- `levelMoves` as before: Crystal's rule.
+-- Gleaming Dex's Moves tab).  While `active()` answers false every one of
+-- them reads `levelMoves` as before: Crystal's rule.
 --
 -- Nothing is stored on the Pokemon or in the save: the line is the
 -- species'.
@@ -123,8 +124,8 @@ end
 
 -- ------------------------------------------------------------ the runtime
 
--- A reader over `getData()` (the game's data) with `active()` true under
--- GLEAMING.  The pre-evolutions are indexed once per species table; the
+-- A reader over `getData()` (the game's data), adding the line's rows
+-- while `active()` answers true (the mod: always).  The pre-evolutions are indexed once per species table; the
 -- full lists are built again whenever one of the lists they come from is a
 -- new table (MOVESETS puts new tables on every switch).
 function LineMoves.new(getData, active)

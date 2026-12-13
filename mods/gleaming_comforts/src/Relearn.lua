@@ -48,7 +48,7 @@ end
 
 -- The list for a party Pokemon, from the game's data (`data.pokemon`).
 -- `lineMoves(species)`, when given, is Gleaming Moveset's export of the
--- full list (its pre-evolutions' moves too, under MOVESETS GLEAMING); its
+-- full list (its pre-evolutions' moves too); its
 -- rows are read instead of the species' own.
 function Relearn.movesFor(data, mon, lineMoves)
   if type(mon) ~= "table" or isEgg(mon) then return {} end
