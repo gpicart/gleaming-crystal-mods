@@ -119,7 +119,7 @@ return function(game)
     at(Room.ID, Room.TABLE[3].x, Room.TABLE[3].y + 1, "up")
     U.tap(game, "a") U.wait(30)
     ok(world:scriptRunning(), "the table reads")
-    -- "Decorate the room?": yes opens the mode (pull request 4), B leaves it.
+    -- The menu's first row, DECORATE, opens the mode (pull request 4), B leaves it.
     local decorating = false
     for _ = 1, 60 do
       local top = game.stack:top()
@@ -134,7 +134,7 @@ return function(game)
         U.tap(game, "a") U.wait(8)
       end
     end
-    ok(decorating and idle(), "the table's yes opens the decorating mode, B leaves it")
+    ok(decorating and idle(), "the table's DECORATE opens the decorating mode, B leaves it")
     -- The stairs are shut.
     at(Room.ID, Room.STAIRS.x, Room.STAIRS.y + 1, "up")
     U.hold(game, "up", 20)

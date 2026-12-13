@@ -53,7 +53,7 @@ return function(game)
   U.hold(game, "up", 20) U.wait(150)
   ok(world.map.id == Room.ID, "in the room")
   ok(world.map.def.tileset == "TILESET_GLEAMING_HOUSE", "on the house's own tiles (%s)", world.map.def.tileset)
-  -- The table, from below: yes.
+  -- The table, from below: DECORATE.
   world:warpToMapId(Room.ID, 4, 6, "up") U.wait(60)
   U.tap(game, "a") U.wait(40)
   local mode
@@ -62,7 +62,7 @@ return function(game)
     if top and top.screenId == "GleamingHouseDecor" then mode = top break end
     U.tap(game, "a") U.wait(10)
   end
-  if not ok(mode ~= nil, "the table's yes opens the mode") then return finish() end
+  if not ok(mode ~= nil, "the table's DECORATE opens the mode") then return finish() end
   shot("mode")
   local function press(...)
     for _, k in ipairs({ ... }) do mode:press(k) U.wait(4) end
@@ -148,7 +148,7 @@ return function(game)
   world:warpToMapId(Town.MAP, Town.OUTSIDE.x, Town.OUTSIDE.y, "up") U.wait(60)
   world:warpToMapId(Room.ID, 5, 4, "down") U.wait(120)
   local objs = 0
-  for _, o in ipairs(world.map.def.objects or {}) do if o.gleamingHouse then objs = objs + 1 end end
+  for _, o in ipairs(world.map.def.objects or {}) do if o.gleamingHouse == Room.TAG then objs = objs + 1 end end
   ok(objs == 2, "the two dolls stand (%d)", objs)
   shot("room")
   -- The bed still heals where it is: read it.

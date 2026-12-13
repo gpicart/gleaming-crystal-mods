@@ -18,6 +18,9 @@
 --     furniture (src/Tiles.lua), the pieces and the way kept open
 --     (src/Decor.lua), the mode (src/DecorMode.lua) from the table and the
 --     PC's DECORATION row; save key `decor`.
+--   * the visitors and the guest book (src/Guests.lua, src/Visitors.lua):
+--     one visitor a day in the room, gifts or a battle; the table opens the
+--     guest book (save keys `visitor`, `lastVisitor`, `guests`).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Patch = require(src .. "Patch")
@@ -138,6 +141,30 @@ return function(mod)
       Specials.shared.block(vm, function(done) exports.decor.open(function() done(true) end) end)
       return nil
     end)
+    -- The table's menu: 1 DECORATE, 2 GUEST BOOK, 0 CANCEL (or B).
+    mod.commands:register(Room.TABLE_MENU, function(ctx)
+      local vm = ctx and ctx.vm
+      if not vm then return nil end
+      local okS, Specials = pcall(require, "src.script.gen2.Specials")
+      if not (okS and Specials.shared and Specials.shared.block and game and game.stack) then
+        vm.scriptVar = 0
+        return nil
+      end
+      local ListBox = require(src .. "ListBox")
+      local text = "Your own table."
+      vm.scriptVar = Specials.shared.block(vm, function(done)
+        local TextBox = require("src.render.TextBox")
+        local box = TextBox.new(game, text, nil, { instant = true, stay = {} })
+        game.stack:push(box)
+        if game.world then game.world.lastText = text end
+        game.stack:push(ListBox.new(game, { labels = { "DECORATE", "GUEST BOOK", "CANCEL" },
+          onDone = function(index)
+            if game.stack:top() == box then game.stack:pop() end
+            done((index == 1 or index == 2) and index or 0)
+          end }))
+      end) or 0
+      return nil
+    end)
   end
   local okScreens, Screens = pcall(require, "src.ui.Screens")
   if okScreens and type(Screens) == "table" then
@@ -164,6 +191,12 @@ return function(mod)
   exports.Desk = require(src .. "Desk")
   exports.nora = require(src .. "Nora").install(mod, {
     Patch = Patch, on = on, owned = owned, setOwned = exports.setOwned,
+    game = function() return game end,
+  })
+  -- The visitors and the guest book (pull request 10).
+  exports.Visitors = require(src .. "Visitors")
+  exports.guests = require(src .. "Guests").install(mod, {
+    Patch = Patch, Room = Room, on = on, owned = owned,
     game = function() return game end,
   })
   -- Whether an upgrade is bought, for the services' own pull requests.

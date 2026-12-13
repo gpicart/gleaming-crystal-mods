@@ -72,10 +72,14 @@ Room.SCRIPT_BED = key("bed")
 Room.SCRIPT_TABLE = key("table")
 Room.SCRIPT_STAIRS = key("stairs")
 Room.SCRIPT_PIECE = key("piece")
--- The mod command the table's yes runs: the decorating mode.
+-- The mod commands the table runs: its menu (DECORATE, GUEST BOOK), the
+-- decorating mode.
 Room.DECORATE = "gleaming_house:decorate"
 -- The house's own blocks by Decor.FIXED's names, at Room.BLOCKS' places.
 Room.FIXED_AT = { pc = 2, backdoor = 4, stairs = 6, table = 15, door = 21 }
+Room.TABLE_MENU = "gleaming_house:table"
+-- The mod command the table runs: the guest book (src/Guests.lua).
+Room.GUEST_BOOK = "gleaming_house:guest_book"
 -- The mod command the bed asks: 1 when Gleaming Clock's bed is there.
 Room.HAS_CLOCK = "gleaming_house:clock_bed"
 Room.CLOCK_BED = "gleaming_clock:bed"
@@ -84,7 +88,7 @@ Room.PIECE_TEXT = "It's the\n%s."
 Room.TEXT = {
   bed = "A comfy bed.\nTake a rest?",
   rested = "Your #MON are\nfully rested!",
-  table = "Your own table.\fDecorate the\nroom?",
+  table = "Your own table.",
   stairs = "The stairs lead\nto an empty\vbasement.\fNot yet!",
 }
 
@@ -99,12 +103,16 @@ function Room.scripts(special)
   end
   local s = {}
   s[key("no")] = { { op = "closetext" }, { op = "end" } }
-  -- The table: DECORATE (pull request 4), the mode on a yes.
+  -- The table: its menu (1 DECORATE, 2 GUEST BOOK, 0 CANCEL), then the
+  -- mode or the guest book.
   s[Room.SCRIPT_TABLE] = {
-    { op = "opentext" }, { op = "writetext", text = key("table") }, { op = "yesorno" },
-    { op = "iffalse", script = key("no") }, { op = "closetext" },
-    { op = "modcommand", verb = Room.DECORATE }, { op = "end" },
+    { op = "opentext" }, { op = "modcommand", verb = Room.TABLE_MENU },
+    { op = "ifequal", value = 1, script = key("decorate") },
+    { op = "ifequal", value = 2, script = key("guests") },
+    { op = "closetext" }, { op = "end" },
   }
+  s[key("decorate")] = { { op = "closetext" }, { op = "modcommand", verb = Room.DECORATE }, { op = "end" } }
+  s[key("guests")] = { { op = "modcommand", verb = Room.GUEST_BOOK }, { op = "closetext" }, { op = "end" } }
   s[Room.SCRIPT_STAIRS] = close({ { op = "opentext" }, { op = "writetext", text = key("stairs") } })
   local bed = { { op = "opentext" }, { op = "writetext", text = key("bed") }, { op = "yesorno" },
     { op = "iffalse", script = key("no") }, { op = "closetext" } }
