@@ -8,6 +8,8 @@
 --     loaded or written (src/Saves.lua);
 --   * new Pokemon roll IVs, and the shiny, the gender and Unown's letter are
 --     kept apart from them (src/Identity.lua);
+--   * links and trades: what leaves, what comes back, NPC trades
+--     (src/Link.lua);
 --   * the exports other mods use: MAX, ORDER, get, set, perfect, isIvs,
 --     isShiny, setShiny, gender, setGender.
 return function(mod)
@@ -29,6 +31,14 @@ return function(mod)
   Identity.install(e)
   -- A Pokemon converted from Crystal's DVs gets its marks as it shows them.
   Saves.stamp = function(mon, data) return Identity.stamp(e, mon, data) end
+
+  local Link = require(src .. "Link")
+  local l = { Ivs = Ivs, Mon = Mon, Unown = Unown, Patch = Patch, Saves = Saves,
+    Protocol = require("src.link.Protocol"), NpcTrade = require("src.core.gen2.NpcTrade"),
+    events = mod.events, dataOf = dataOf }
+  Link.install(l)
+  -- A Pokemon back from a trade with its record gets its IVs back.
+  Saves.restore = function(mon, data) return Link.restore(l, mon, data) end
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
   end)
@@ -50,6 +60,8 @@ return function(mod)
   exports.get = function(mon, data)
     if type(mon) ~= "table" then return Ivs.zero() end
     Saves.convert(Ivs, Mon, mon, data or dataOf())
+    -- A Pokemon a link lent for a battle is read, not converted.
+    if Saves.borrowed[mon] and not Ivs.isIvs(mon.dvs) then return Ivs.fromDvs(mon.dvs) end
     return Ivs.unpack(mon.dvs) or Ivs.zero()
   end
 
@@ -57,7 +69,7 @@ return function(mod)
   -- stats out again.  Whatever else the Pokemon's table holds is kept.
   -- Returns what was written.
   exports.set = function(mon, ivs, data)
-    if type(mon) ~= "table" then return nil end
+    if type(mon) ~= "table" or Saves.borrowed[mon] then return nil end
     Saves.convert(Ivs, Mon, mon, data or dataOf())
     mon.dvs = Ivs.pack(ivs, Ivs.converted(mon.dvs))
     data = data or dataOf()

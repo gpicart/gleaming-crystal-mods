@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern individual values (IVs) for the original Pokemon Crystal: six IVs from 0 to 31 in place of Crystal's four DVs from 0 to 15, with HP and Special Defense getting their own.
 
-> **Status: in progress.** The IVs, the conversion of your Pokemon, and new Pokemon with their shiny, gender and Unown letter decided apart from the IVs are in. Hidden Power, breeding, trading and the stats screen come in the next parts; until then Hidden Power and Eggs still read Crystal's DVs.
+> **Status: in progress.** The IVs, the conversion of your Pokemon, new Pokemon with their shiny, gender and Unown letter decided apart from the IVs, and trading are in. Hidden Power, breeding and the stats screen come in the next parts; until then Hidden Power and Eggs still read Crystal's DVs.
 
 The plan is [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests).
 
@@ -19,6 +19,13 @@ The plan is [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests)
 - **Gender follows the species' ratio and nothing else**, rolled once and kept: a female is no longer a Pokemon with a low Attack, and evolving keeps it.
 - **Unown's letter is kept.** A wild Unown's letter is one of the letters you have unlocked, as in Crystal, and it no longer depends on its IVs.
 - **Enemy trainers, the Battle Tower and link opponents are not touched**: their DVs are read with Crystal's formula, as before.
+
+## Trading
+
+- **With a game without the mod**, your Pokemon travels as Crystal's DVs worth about the same stats (each DV is half the IV, the Special DV half the two special IVs together), so the other game reads it as a normal Pokemon. A shiny leaves with one of Crystal's shiny DV patterns and arrives shiny; a Pokemon that is not shiny never arrives shiny. Its gender and Unown's letter come along too where Crystal's DVs can show them: a shiny Unown can only be a few letters, and a shiny female of a mostly male species does not exist in Crystal, so those keep the shiny and lose the rest.
+- **Its IVs travel beside the DVs.** If it comes back to a game with the mod with the DVs it left with, it gets its six IVs, its shiny, gender and letter back. If its DVs changed on the way, it is converted from the DVs it brings (each IV is the DV x 2 + 1), and a Pokemon can only come back shiny if its DVs are Crystal's shiny pattern.
+- **A Pokemon from a game without the mod**, or from an NPC's trade, is converted when it arrives, like your own were: each IV is the DV x 2 + 1, and its shiny and gender are the ones Crystal's DVs give it, kept from then on.
+- **Link battles** read every Pokemon's DVs with Crystal's formula on both sides, yours included, so both games work out the same stats whether the other has the mod or not. Your Pokemon at home is not changed.
 
 ## Removing the mod
 
