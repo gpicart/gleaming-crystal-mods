@@ -125,7 +125,7 @@ The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming 
 - Gleaming Agenda: the GUIDE, a fourth page of the AGENDA (a small book at the right of the bar, right from Week's Sunday): every mod's entries, the AGENDA's own first; A opens one, a screen at a time.
 - Gleaming Agenda: the calls. With Gleaming Rivals and Kris's number, Kris calls once when something another mod announces opens (the leaders' rematches, the wanderer, the challenger, the market, Team Rocket...), only outside.
 - Gleaming Pokegear: an app of another mod can keep B for itself while it needs it (Gleaming Agenda's open GUIDE entry).
-- Gleaming UI: the small font has ";" and "é".
+- Gleaming UI: the small font has the semicolon and the accented e (as in Pokemon), which printed as spaces.
 - Gleaming Box: SELECT's three modes, on a pill in the bar: Menu (the default) opens a Pokemon's menu with Withdraw or Deposit, Summary, Switch, Item and Release; Swap picks a Pokemon up at once; Item moves held items from Pokemon to Pokemon, the ones holding nothing dimmed. Release asks with NO first and never lets an Egg or your last Pokemon that can fight go. A boxed Pokemon's item goes to the bag or comes from it right there; a party Pokemon's uses Crystal's GIVE / TAKE.
 - Gleaming Box: the box's own menu, A on its name: Change (the fourteen boxes as a list, the grid following the cursor), Rename (Crystal's naming screen) and Colour (twelve colours for the box's tab, kept in your save). Crystal's current box and its CHANGE BOX stay as they were.
 - Gleaming Box: START BOX (ON by default): a BOX row in START under POKéGEAR opens the boxes anywhere, as in Gleaming Crystal (Crystal's Bill's PC with PC BOXES CRYSTAL). OFF keeps the boxes at the PCs.
