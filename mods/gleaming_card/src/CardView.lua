@@ -12,6 +12,12 @@
 --                 each in its colour with its number.  A button with
 --                 nothing to open is not drawn and the others keep their
 --                 place.
+--   Records       Gleaming Records' marks in two columns of nine, a check on
+--                 the ones met; more than eighteen page with up and down
+--   Stats         the counters on the left (with the next prize's tier,
+--                 "214/250"), COMPLETION's parts on the right with a bar
+--                 each, gold and a star once full; more than eight rows on
+--                 a side scroll with up and down
 --   Badges        a row per region shown (Johto always, Kanto once a Kanto
 --                 badge is won), a cursor on one badge and that badge's
 --                 leader in the footer: face, name, gym, badge and the
@@ -35,7 +41,8 @@ CardView.COL = {
 local COL = CardView.COL
 
 CardView.LABELS = {
-  title = "TRAINER CARD", badges = "BADGES", unknown = "???",
+  title = "TRAINER CARD", badges = "BADGES", unknown = "???", records = "RECORDS", stats = "STATS",
+  recordsTitle = "Records", counters = "Counters", completion = "Completion",
   badgesButton = "Badges", recordsButton = "Records", statsButton = "Stats",
   idNo = "ID No. %05d", money = "Money", dex = "Pokédex", playTime = "Play time",
   open = "Open", close = "Close", back = "Back",
@@ -53,6 +60,10 @@ CardView.GLYPHS = {
   stats = { "..........", "......##..", "......##..", "...##.##..", "...##.##..", "##.##.##..", "##.##.##..",
     "##.##.##..", "########..", ".........." },
 }
+CardView.CHECK = { "....#", "...#.", "#.#..", ".#...", "....." }
+CardView.DOT = { ".....", ".....", "..#..", ".....", "....." }
+CardView.UP = { "..#..", ".###.", "#####" }
+CardView.DOWN = { "#####", ".###.", "..#.." }
 -- A rank star, 7x7.
 CardView.STAR = { "...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", "##...##" }
 
@@ -390,12 +401,123 @@ function CardView.badgesCard(kit, out, view)
   CardView.hints(kit, out, { { "B", TEXT.back } })
 end
 
+-- ------------------------------------------------------------ Records
+
+-- Marks a page: two columns of nine.
+CardView.MARK_ROWS, CardView.MARK_COLS = 9, 2
+CardView.MARKS_PAGE = CardView.MARK_ROWS * CardView.MARK_COLS
+-- Stats: eight rows on a side.
+CardView.STAT_ROWS = 8
+
+-- How far a card scrolls: Records by pages of eighteen, Stats by rows.
+function CardView.maxScroll(view, screen)
+  if screen == "records" then
+    local n = #((view.records or {}).list or {})
+    return math.max(0, math.ceil(n / CardView.MARKS_PAGE) - 1)
+  elseif screen == "stats" then
+    local s = view.stats or {}
+    return math.max(0, #(s.counters or {}) - CardView.STAT_ROWS, #(s.parts or {}) - CardView.STAT_ROWS)
+  end
+  return 0
+end
+
+-- The arrows that say there is more above or below, at x.
+local function arrows(out, x, top, bottom, up, down)
+  if up then glyph(out, CardView.UP, x, top, COL.grey) end
+  if down then glyph(out, CardView.DOWN, x, bottom, COL.grey) end
+end
+
+function CardView.recordsCard(kit, out, view)
+  local r = view.records or {}
+  CardView.card(kit, out, CardView.CARD_END, COL.green, TEXT.records, CardView.GLYPHS.records,
+    CardView.recordsNumber(view))
+  local list = r.list or {}
+  local page = math.max(0, math.min(CardView.maxScroll(view, "records"), view.scroll or 0))
+  local y0 = 25
+  out[#out + 1] = { small = TEXT.recordsTitle, x = 6, y = y0, colour = COL.ink }
+  right(kit, out, ("%d/%d"):format(r.met or 0, #list), 156, y0, COL.grey)
+  for k = 1, CardView.MARKS_PAGE do
+    local entry = list[page * CardView.MARKS_PAGE + k]
+    if not entry then break end
+    local x = 6 + math.floor((k - 1) / CardView.MARK_ROWS) * 78
+    local y = y0 + 10 + ((k - 1) % CardView.MARK_ROWS) * 9
+    local label = kit.Draw.fit(entry.label, 68)
+    if entry.met then
+      glyph(out, CardView.CHECK, x, y + 1, COL.met)
+      out[#out + 1] = { small = label, x = x + 7, y = y, colour = COL.ink }
+    else
+      glyph(out, CardView.DOT, x, y + 1, COL.unmet)
+      out[#out + 1] = { small = label, x = x + 7, y = y, colour = COL.unmet }
+    end
+  end
+  arrows(out, 150, y0 + 10, y0 + 10 + (CardView.MARK_ROWS - 1) * 9 + 2, page > 0,
+    page < CardView.maxScroll(view, "records"))
+  CardView.hints(kit, out, { { "B", TEXT.back } })
+end
+
+-- ------------------------------------------------------------ Stats
+
+-- A bar `w` wide: the track, the part done in `colour`, gold when full.
+function CardView.bar(out, x, y, w, done, all, colour)
+  out[#out + 1] = { rect = COL.track, x = x, y = y, w = w, h = 2 }
+  local fill = (all or 0) > 0 and math.floor(w * math.min(done, all) / all + 0.5) or 0
+  if (done or 0) > 0 and fill < 2 then fill = math.min(w, 2) end
+  if fill > 0 then
+    out[#out + 1] = { rect = (all > 0 and done >= all) and COL.gold or colour, x = x, y = y, w = fill, h = 2 }
+  end
+end
+
+function CardView.statsCard(kit, out, view)
+  local s = view.stats or {}
+  CardView.card(kit, out, CardView.CARD_END, COL.purple, TEXT.stats, CardView.GLYPHS.stats,
+    CardView.statsNumber(view))
+  local scroll = math.max(0, math.min(CardView.maxScroll(view, "stats"), view.scroll or 0))
+  local y0 = 24
+  local counters, parts = s.counters or {}, s.parts or {}
+  out[#out + 1] = { rect = COL.rule, x = 79, y = y0, w = 1, h = 11 + CardView.STAT_ROWS * 11 - 2 }
+  out[#out + 1] = { small = TEXT.counters, x = 6, y = y0, colour = COL.ink }
+  out[#out + 1] = { small = TEXT.completion, x = 84, y = y0, colour = COL.ink }
+  local cs = math.min(scroll, math.max(0, #counters - CardView.STAT_ROWS))
+  for k = 1, CardView.STAT_ROWS do
+    local c = counters[cs + k]
+    if not c then break end
+    local y = y0 + 11 + (k - 1) * 11
+    local value = tostring(c.value)
+    right(kit, out, value, 75, y, COL.ink)
+    out[#out + 1] = { small = kit.Draw.fit(c.label, 69 - kit.SmallFont.width(value) - 3), x = 6, y = y,
+      colour = COL.grey }
+  end
+  arrows(out, 70, y0 + 1, 126, cs > 0, cs + CardView.STAT_ROWS < #counters)
+  local ps = math.min(scroll, math.max(0, #parts - CardView.STAT_ROWS))
+  for k = 1, CardView.STAT_ROWS do
+    local p = parts[ps + k]
+    if not p then break end
+    local y = y0 + 11 + (k - 1) * 11
+    local count = ("%d/%d"):format(p.done or 0, p.all or 0)
+    right(kit, out, count, 156, y, COL.ink)
+    local left = 156 - kit.SmallFont.width(count) - 3
+    if p.full then
+      local w = kit.SmallFont.width("★")
+      out[#out + 1] = { small = "★", x = left - w, y = y, colour = COL.gold }
+      left = left - w - 2
+    end
+    out[#out + 1] = { small = kit.Draw.fit(p.label, left - 84), x = 84, y = y, colour = COL.grey }
+    CardView.bar(out, 84, y + 8, 72, p.done or 0, p.all or 0, COL.purple)
+  end
+  arrows(out, 150, y0 + 1, 126, ps > 0, ps + CardView.STAT_ROWS < #parts)
+  CardView.hints(kit, out, { { "B", TEXT.back } })
+end
+
 -- ------------------------------------------------------------ the screen
 
 function CardView.layout(kit, view)
   local out = {}
   if view.screen == "badges" then
     CardView.badgesCard(kit, out, view)
+  elseif view.screen == "records" then
+    CardView.recordsCard(kit, out, view)
+  elseif view.screen == "stats" then
+    CardView.statsCard(kit, out, view)
   else
     CardView.licence(kit, out, view)
   end

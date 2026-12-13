@@ -78,11 +78,12 @@ do
   local short = save({ caught = 248, alsoCaught = { "MEW", "CELEBI" } })
   T.eq(Card.view(short).dex, 250, "Mew and Celebi show in the count")
   T.eq(Card.view(short).rank.dex, false, "but do not make up for the others")
-  T.eq(Card.view(save(), { completion = function() return { total = 100 } end }).rank.completion, true,
+  local function rec(t) return { records = { completion = function() return { rows = {}, total = t } end } } end
+  T.eq(Card.view(save(), rec(100)).rank.completion, true,
     "COMPLETION at 100% from Gleaming Records")
-  T.eq(Card.view(save(), { completion = function() return { total = 99 } end }).rank.completion, false,
+  T.eq(Card.view(save(), rec(99)).rank.completion, false,
     "at 99% not yet")
-  T.eq(Card.view(save(), { completion = function() error("broken") end }).rank.completion, false,
+  T.eq(Card.view(save(), { records = { completion = function() error("broken") end } }).rank.completion, false,
     "a failing export is no star")
   T.eq(Card.view(save()).rank.completion, false, "without Gleaming Records: no fourth star")
 end
@@ -240,6 +241,96 @@ do
   v.badges.rows[2].slots[8].won = true
   list = CardView.layout(kit, v)
   T.eq(#find(list, function(d) return d.pill end), 0, "Blue: no type pill")
+end
+
+-- ------------------------------------------------------------ Records and Stats (PR 3)
+
+-- Gleaming Records' exports, as its README gives them.
+local function records(nMarks, nRows, nParts)
+  local R = {}
+  R.marks = function()
+    local out = {}
+    for i = 1, nMarks do out[i] = { key = "m" .. i, label = "Mark " .. i, met = i % 3 == 1 } end
+    return out
+  end
+  R.rows = function()
+    local out = { { key = "trainerWins", label = "Trainers", value = "214" },
+      { key = "steps", label = "Steps", value = "48120" },
+      { key = "playTime", label = "Time", value = "31:07" } }
+    for i = 4, nRows do out[i] = { key = "r" .. i, label = "Row " .. i, value = tostring(i) } end
+    return out
+  end
+  R.tier = function(key)
+    if key == "trainerWins" then return { at = 250, items = {} } end
+    if key == "playTime" then return { at = 50 } end
+    return nil
+  end
+  R.completion = function()
+    local rows = { { key = "dex", label = "Pokédex", have = 187, all = 251, done = false },
+      { key = "unown", label = "Unown", have = 26, all = 26, done = true } }
+    for i = 3, nParts do rows[i] = { key = "p" .. i, label = "Part " .. i, have = 1, all = 4, done = false } end
+    return { rows = rows, total = 62 }
+  end
+  return R
+end
+
+do
+  local v = Card.view(save(), { records = records(15, 7, 8) })
+  T.eq(table.concat(v.buttons, ","), "badges,records,stats", "with Gleaming Records: three buttons")
+  T.eq(v.records.all .. "/" .. v.records.met, "15/5", "the marks and how many are met")
+  T.eq(v.stats.counters[1].value, "214/250", "a counter with its next tier")
+  T.eq(v.stats.counters[2].value, "48120", "a counter with no tier left")
+  T.eq(v.stats.counters[3].value, "31:07", "a value that is not a number keeps no tier")
+  T.eq(v.stats.parts[1].done .. "/" .. v.stats.parts[1].all, "187/251", "COMPLETION's have and all")
+  T.eq(v.stats.parts[2].full, true, "a full part")
+  T.eq(v.stats.total, 62, "the total")
+  local list = CardView.layout(kit, v)
+  local text = smalls(list)
+  T.check(text:find("Records|5/15", 1, true) ~= nil, "the Records button's number")
+  T.check(text:find("Stats|62%", 1, true) ~= nil, "the Stats button's percentage")
+  local noComp = records(3, 3, 0)
+  noComp.completion = nil
+  v = Card.view(save(), { records = noComp })
+  T.eq(v.stats.total, nil, "no completion export: no total")
+  T.eq(CardView.statsNumber(v), "", "and no percentage on the button")
+  T.eq(#Card.view(save(), { records = {} }).buttons, 1, "a records mod with no exports: Badges alone")
+end
+
+do
+  local v = Card.view(save(), { records = records(15, 7, 8) })
+  v.screen = "records"
+  local list = CardView.layout(kit, v)
+  local text = smalls(list)
+  T.check(text:find("RECORDS", 1, true) ~= nil, "the Records card")
+  T.eq(#find(list, function(d) return d.glyph == CardView.CHECK end), 5, "a check on each mark met")
+  T.eq(#find(list, function(d) return d.glyph == CardView.DOT end), 10, "a dot on the others")
+  T.eq(CardView.maxScroll(v, "records"), 0, "fifteen marks: one page")
+  local second = find(list, function(d) return d.small == "Mark 10" end)[1]
+  T.eq(second and second.x, 6 + 78 + 7, "the tenth in the second column")
+  v = Card.view(save(), { records = records(20, 3, 2) })
+  v.screen = "records"
+  T.eq(CardView.maxScroll(v, "records"), 1, "twenty marks: two pages")
+  T.eq(#find(CardView.layout(kit, v), function(d) return d.glyph == CardView.DOWN end), 1, "an arrow down")
+  v.scroll = 1
+  list = CardView.layout(kit, v)
+  T.check(smalls(list):find("Mark 19", 1, true) ~= nil, "page two")
+  T.eq(#find(list, function(d) return d.glyph == CardView.UP end), 1, "an arrow up")
+end
+
+do
+  local v = Card.view(save(), { records = records(3, 10, 8) })
+  v.screen = "stats"
+  local list = CardView.layout(kit, v)
+  local text = smalls(list)
+  T.check(text:find("STATS", 1, true) ~= nil, "the Stats card")
+  T.check(text:find("214/250", 1, true) ~= nil, "the counter's tier")
+  T.check(text:find("Row 8", 1, true) ~= nil and text:find("Row 9", 1, true) == nil, "eight counters shown")
+  T.eq(#find(list, function(d) return d.small == "★" end), 1, "a star on the full part")
+  T.eq(CardView.maxScroll(v, "stats"), 2, "ten counters: two rows more")
+  v.scroll = 2
+  text = smalls(CardView.layout(kit, v))
+  T.check(text:find("Row 10", 1, true) ~= nil and text:find("Trainers", 1, true) == nil, "scrolled down")
+  T.check(text:find("Pokédex", 1, true) ~= nil, "eight parts do not scroll")
 end
 
 T.eq(CardView.money(0), "¥0", "no money")
