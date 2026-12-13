@@ -135,7 +135,8 @@ return function(mod)
       local back = Room.backWarp(data.gen2Maps and data.gen2Maps[Room.ID]) or Room.BACK_WARP
       local okYard, errYard = pcall(Yard.apply, data, { room = room.id, roomGroup = room.group, roomMap = room.map,
         roomWarp = back, looks = Garden.looks(mod.save, today()),
-        gardener = Garden.gardenerDay(mod.save) ~= nil })
+        gardener = Garden.gardenerDay(mod.save) ~= nil, pen = exports.penTalk ~= nil,
+        visitors = exports.penTalk and game and exports.penTalk.visitors(game.world) or nil })
       if not okYard then warn("the yard is not laid out: " .. tostring(errYard)) end
     end
     return res
@@ -193,7 +194,10 @@ return function(mod)
       if game and self == game.world then
         -- The gardener's rounds start the first time the yard is entered
         -- with him hired.
-        if mapId == Yard.ID then Garden.gardenerDay(mod.save, today()) end
+        if mapId == Yard.ID then
+          Garden.gardenerDay(mod.save, today())
+          if exports.penTalk then pcall(exports.penTalk.update) end
+        end
         place()
       end
       local a, b, c = original(self, mapId, ...)
@@ -297,6 +301,14 @@ return function(mod)
   -- The garden's talks (pull request 5).
   exports.yardTalk = require(src .. "YardTalk").install(mod, { game = function() return game end,
     today = today })
+  -- The pen and the honey tree (pull request 6).
+  exports.Pen = require(src .. "Pen")
+  exports.penTalk = require(src .. "PenTalk").install(mod, { game = function() return game end,
+    today = today, has = function(k) return exports.has ~= nil and exports.has(k) end,
+    ivs = function()
+      local m = mod.find and mod.find("gleaming_ivs")
+      return m and m.exports or nil
+    end })
 
   -- The visitors and the guest book (pull request 10).
   exports.Visitors = require(src .. "Visitors")

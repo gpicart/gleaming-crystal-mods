@@ -82,8 +82,11 @@ Yard.GARDENER = { x = 8, y = 11 }
 -- The fenced part's walkable cells' box, for the tests and the drivers.
 Yard.INSIDE = { x1 = 7, y1 = 7, x2 = 20, y2 = 16 }
 
--- Crystal's object movements (constants/map_object_constants.asm).
+-- Crystal's object movements (constants/map_object_constants.asm):
+-- SPRITEMOVEDATA_STANDING_DOWN, SPRITEMOVEDATA_POKEMON (the Day-Care's
+-- bouncing Pokemon).
 Yard.STANDING_DOWN = 6
+Yard.MOVE_POKEMON = 0x16
 -- bg events: BGEVENT_READ.
 local BG_READ = 0
 
@@ -94,6 +97,10 @@ Yard.SCRIPT_TREE = key("tree")
 function Yard.plotScript(i) return key("plot" .. i) end
 -- The mod commands the scripts ask (main.lua answers them).
 Yard.PLOT_COMMAND = "gleaming_house:plot"
+Yard.PEN_COMMAND = "gleaming_house:pen"
+Yard.SIGN_COMMAND = "gleaming_house:pen_sign"
+Yard.HONEY_COMMAND = "gleaming_house:honey"
+function Yard.visitorScript(cell) return key("visitor" .. cell) end
 Yard.GARDENER_COMMAND = "gleaming_house:gardener"
 
 Yard.TEXT = {
@@ -101,14 +108,22 @@ Yard.TEXT = {
   tree = "A big tree. Its\nbark smells sweet.",
 }
 
-function Yard.scripts()
+-- `pen` true: the pen's sign, its tree and its visitors run the pen's
+-- commands (pull request 6); else the sign and the tree are plain texts.
+function Yard.scripts(pen)
   local function say(text)
     return { { op = "opentext" }, { op = "writetext", text = key(text) },
       { op = "waitbutton" }, { op = "closetext" }, { op = "end" } }
   end
+  local function command(verb, args, face)
+    local rows = { { op = "opentext" }, { op = "modcommand", verb = verb, args = args or {} },
+      { op = "closetext" }, { op = "end" } }
+    if face then table.insert(rows, 1, { op = "faceplayer" }) end
+    return rows
+  end
   local s = {
-    [Yard.SCRIPT_PEN_SIGN] = say("pen_sign"),
-    [Yard.SCRIPT_TREE] = say("tree"),
+    [Yard.SCRIPT_PEN_SIGN] = pen and command(Yard.SIGN_COMMAND) or say("pen_sign"),
+    [Yard.SCRIPT_TREE] = pen and command(Yard.HONEY_COMMAND) or say("tree"),
     [Yard.SCRIPT_GARDENER] = { { op = "faceplayer" }, { op = "opentext" },
       { op = "modcommand", verb = Yard.GARDENER_COMMAND, args = {} }, { op = "closetext" }, { op = "end" } },
   }
@@ -116,6 +131,7 @@ function Yard.scripts()
     s[Yard.plotScript(i)] = { { op = "opentext" },
       { op = "modcommand", verb = Yard.PLOT_COMMAND, args = { i } }, { op = "closetext" }, { op = "end" } }
   end
+  for n = 1, 3 do s[Yard.visitorScript(n)] = command(Yard.PEN_COMMAND, { n }, true) end
   return s
 end
 
@@ -252,8 +268,21 @@ local function person(n, sprite, cell, script)
   }
 end
 
+-- The pen's visitors: { { cell = { x, y }, n = Pen cell number, sprite =
+-- the species' icon sprite def (World:breedmonSpriteDef) } }.
+local function visitors(def, list)
+  for _, v in ipairs(list or {}) do
+    local obj = person(#def.objects + 1, v.sprite, v.cell, Yard.visitorScript(v.n))
+    obj.movement = Yard.MOVE_POKEMON
+    obj.penCell = v.n
+    def.objects[#def.objects + 1] = obj
+  end
+end
+
 -- o = { roomWarp = the room's back door's warp index, roomGroup,
---       roomMap, looks = Garden.looks, gardener = true when hired }
+--       roomMap, looks = Garden.looks, gardener = true when hired,
+--       visitors = the pen's (see above), pen = true: the sign and the
+--       tree run the pen's commands }
 function Yard.apply(data, o)
   o = o or {}
   local maps = data and data.gen2Maps
@@ -287,10 +316,11 @@ function Yard.apply(data, o)
   if o.gardener then
     def.objects[1] = person(1, "SPRITE_GRAMPS", Yard.GARDENER, Yard.SCRIPT_GARDENER)
   end
+  visitors(def, o.visitors)
   data.gen2Text = data.gen2Text or {}
   data.gen2Scripts = data.gen2Scripts or {}
   for name, body in pairs(Yard.TEXT) do data.gen2Text[key(name)] = body end
-  for k, rows in pairs(Yard.scripts()) do data.gen2Scripts[k] = rows end
+  for k, rows in pairs(Yard.scripts(o.pen)) do data.gen2Scripts[k] = rows end
   return true
 end
 

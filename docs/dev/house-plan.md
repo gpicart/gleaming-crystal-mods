@@ -191,7 +191,7 @@ screen (marked "picture").
 ## Questions for the owner
 
 1. The pen's species, group by group (decision 5): reviewed with pull
-   request 6.
+   request 6. Answered: as proposed.
 
 ## Changes while coding
 
@@ -220,3 +220,20 @@ Pull request 5 (the yard and the garden):
 - **The pen is placed, empty** (its fence, gate and sign, for pull request
   6): cells 17..20 by 7..10, the gate at (18,11); the honey tree's place
   is a lone tree at (8,8).
+
+Pull request 6 (the pen and the honey tree):
+
+- **The visitors are Crystal's party icons** on the map, as the Day-Care's
+  Pokemon outside Route 34's house (`World:breedmonSpriteDef`, bouncing).
+  Crystal's icons have no shiny colours: a shiny visitor shows it in the
+  battle.
+- **The sign is Crystal's**: its text gives the chances ("Rare: 15/100",
+  "Shiny: 1/128"; the font has no percent sign), then a scrolling list of
+  the groups; one chosen reads its species, ????? for the unseen.
+- **The honey is all bought at the tree** (decision 6): plain HONEY ¥300
+  stands for Gleaming's Sweet Honey; the group honeys keep Gleaming's
+  prices. The groups and species are the owner's, as proposed (question 1
+  answered).
+- **The visitors' level** follows the badges (5 with none, about 3 more
+  each, 57 to 59 with 16).
+
