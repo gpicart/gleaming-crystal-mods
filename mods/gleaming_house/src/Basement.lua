@@ -9,8 +9,8 @@
 -- (TILESET_PLAYERS_HOUSE, PLAYERS_HOUSE_1F's), so its stairs go up where
 -- the room's go down:
 --
---   05 RP 05 1b 05 0a    the Day-Care's way down (pull request 9), the
---   03 03 03 CT CT 03    record player, the bookcase, the stairs up; a
+--   05 05 05 1b 05 0a    the Day-Care's way down (pull request 9), the
+--   03 03 03 CT CT 03    bookcase, the stairs up; a
 --   03 03 03 03 03 03    shop counter (CT) with the clerk behind it; plain
 --   03 03 03 03 03 03    floor, where the dummy and the others stand.
 --
@@ -18,9 +18,8 @@
 -- counter below) made a block of its own whose counter cells are talked
 -- across (COLL_COUNTER), as a mart's.
 --
--- RP is the RECORD PLAYER's place: Crystal's radio stand (block 1a) once it
--- is bought, the bare wall before.  The map is in Cherrygrove's group (26),
--- number 112.
+-- The RECORD PLAYER is the room's radio (src/Room.lua).  The map is in
+-- Cherrygrove's group (26), number 112.
 --
 -- Pure but for the game's data tables `apply` writes.
 local Room = require((...):gsub("Basement$", "") .. "Room")
@@ -36,26 +35,21 @@ Basement.TAG = "gleaming_house:basement"
 Basement.KEY = "gleaming_house:basement"
 
 Basement.B = {
-  WALL = 0x05, CORNER = 0x05, FLOOR = 0x03, SHELF = 0x1b, STAIRS = 0x0a, RECORD = 0x1a,
+  WALL = 0x05, FLOOR = 0x03, SHELF = 0x1b, STAIRS = 0x0a,
 }
 local B = Basement.B
--- The record player's block: RECORD once bought, WALL before.
-Basement.RP = "record"
 Basement.CT = "counter"
 B.COUNTER = 0x25
 Basement.COLL_COUNTER = 0x90
 Basement.BLOCKS = {
-  B.WALL, Basement.RP, B.WALL, B.SHELF, B.WALL, B.STAIRS,
+  B.WALL, B.WALL, B.WALL, B.SHELF, B.WALL, B.STAIRS,
   B.FLOOR, B.FLOOR, B.FLOOR, Basement.CT, Basement.CT, B.FLOOR,
   B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR,
   B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR,
 }
-Basement.RECORD_BLOCK = { x = 1, y = 0 }
 
--- Cells.  The stairs up (the block's top right, as the room's stairs
--- down); the record player (the radio stand's cell), read from below.
+-- The stairs up: the block's top right, as the room's stairs down.
 Basement.STAIRS = { x = 11, y = 0 }
-Basement.RECORD = { x = 2, y = 1 }
 
 -- The services' people: where they stand, Crystal's sprites.  Pull
 -- request 9's (the TM counter, the Tutor Master, the trainer) keep their
@@ -69,13 +63,9 @@ Basement.ORDER = { "shop", "dummy" }
 Basement.STANDING_DOWN, Basement.STILL = 6, 1
 
 local function key(name) return Basement.KEY .. ":" .. name end
-Basement.SCRIPT_RECORD = key("record")
 Basement.SCRIPT_SHOP = key("shop")
 Basement.SCRIPT_DUMMY = key("dummy")
 Basement.SCRIPTS = { shop = Basement.SCRIPT_SHOP, dummy = Basement.SCRIPT_DUMMY }
-
--- bg events: BGEVENT_READ.
-local BG_READ = 0
 
 local function blank()
   return {
@@ -129,15 +119,13 @@ function Basement.counter(ts)
   return Room.block(ts, left, coll), Room.block(ts, right, coll)
 end
 
--- The blocks for `has(key)` (the upgrades bought); `counter` the
--- counter's two block ids.  Answers how many blocks changed (a map already
+-- The blocks; `counter` the counter's two block ids.  Answers how many blocks changed (a map already
 -- drawn must be redrawn then).
-function Basement.paint(def, has, counter)
+function Basement.paint(def, counter)
   local changed = 0
   local seen = 0
   for i, b in ipairs(Basement.BLOCKS) do
     local want = b
-    if b == Basement.RP then want = has("record") and B.RECORD or B.WALL end
     if b == Basement.CT then
       seen = seen + 1
       want = counter and counter[seen] or B.COUNTER
@@ -185,14 +173,10 @@ function Basement.apply(data, o)
   local has = o.has or function() return false end
   local ts = data.gen2Tilesets and data.gen2Tilesets[def.tileset]
   if not (ts and ts.blocks and ts.collision and ts.blocks[B.COUNTER + 1]) then return false end
-  Basement.paint(def, has, { Basement.counter(ts) })
+  Basement.paint(def, { Basement.counter(ts) })
   def.warps = { { x = Basement.STAIRS.x, y = Basement.STAIRS.y, destMap = "GLEAMING_HOUSE_1F",
     destWarp = o.roomWarp or 3, gleamingHouse = Basement.TAG } }
   def.bgEvents = {}
-  if has("record") then
-    table.insert(def.bgEvents, { kind = BG_READ, x = Basement.RECORD.x, y = Basement.RECORD.y,
-      scriptKey = Basement.SCRIPT_RECORD, gleamingHouse = Basement.TAG })
-  end
   Basement.people(def, has)
   data.gen2Text = data.gen2Text or {}
   data.gen2Scripts = data.gen2Scripts or {}

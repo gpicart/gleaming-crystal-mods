@@ -17,12 +17,12 @@ local ListBox = require(base .. "ListBox")
 
 local Services = {}
 
-Services.RECORD_TALK = "gleaming_house:record_talk"
 Services.SHOP_TALK = "gleaming_house:shop_talk"
 Services.DUMMY_TALK = "gleaming_house:dummy_talk"
 
 Services.TEXT = {
-  record = "A record player.\nWhat shall it\vplay?",
+  radio = "The radio and the\nrecord player.",
+  record = "What shall it\nplay?",
   playing = "Now playing:\n{SONG}",
   shopHello = "Welcome! What are\nyou looking for?",
   shopMore = "Anything else?",
@@ -41,7 +41,6 @@ function Services.scripts(Basement)
     return rows
   end
   return {
-    [Basement.SCRIPT_RECORD] = talk(Services.RECORD_TALK, false),
     [Basement.SCRIPT_SHOP] = talk(Services.SHOP_TALK, true),
     [Basement.SCRIPT_DUMMY] = talk(Services.DUMMY_TALK, false),
   }
@@ -116,13 +115,24 @@ function Services.install(mod, deps)
     if w and w.playMapMusic and (here == Room.ID or here == Basement.ID) then pcall(w.playMapMusic, w) end
   end
 
-  mod.commands:register(Services.RECORD_TALK, function(ctx)
+  -- The room's radio once the RECORD PLAYER is bought: RADIO answers 1
+  -- (the bedroom's radio script runs), RECORD PLAYER the song list.
+  Services.RADIO_ROWS = { "RADIO", "RECORD PLAYER" }
+  mod.commands:register(Room.RADIO_MENU, function(ctx)
     local vm = ctx and ctx.vm
     local g = game()
     if not (vm and g) then return nil end
+    vm.scriptVar = 0
+    local row = ListBox.ask(g, S(), vm, Services.TEXT.radio, Services.RADIO_ROWS)
+    self.state.radio = row
+    if row == 1 then
+      vm.scriptVar = 1
+      return nil
+    end
+    if row ~= 2 then return nil end
     local list = songList(g.data)
     local labels = {}
-    for i, row in ipairs(list) do labels[i] = row.name end
+    for i, entry in ipairs(list) do labels[i] = entry.name end
     local pick = ListBox.ask(g, S(), vm, Services.TEXT.record, labels,
       { start = Songs.index(list, chosen()) })
     if pick >= 1 and list[pick] then

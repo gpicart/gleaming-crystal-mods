@@ -5,9 +5,10 @@
 --     tools/driver.sh mods/gleaming_house/tests/drivers/basement.lua
 --
 -- Owned, nothing bought: the room's stairs lead down and back up; the
--- basement is bare (the record player's wall, the empty counter, no one).
+-- basement is bare (the empty counter, no one).
 -- Then RECORD PLAYER, CATALOGUE, BOUTIQUE and DUMMY bought with eight
--- badges: the record player's list, a song chosen plays in the house; the
+-- badges: the room's radio asks RADIO or RECORD PLAYER, a song chosen plays
+-- in the house; the
 -- clerk's rows, the catalogue's mart at the ROM's prices, the BOUTIQUE's
 -- at the mod's; the dummy's list, a battle where it never acts, never
 -- falls and RUN leaves, and the party as it was after it.
@@ -48,7 +49,6 @@ return function(game)
     world:warpToMapId(map, x, y, facing)
     U.wait(90)
   end
-  local function block(def, x, y) return def.blocks[y * def.width + x + 1] end
   local function objectsOf(def)
     local n = 0
     for _, o in ipairs(def.objects or {}) do if o.gleamingHouse then n = n + 1 end end
@@ -79,8 +79,6 @@ return function(game)
   U.wait(150)
   ok(world.map.id == Basement.ID, "the room's stairs lead down (%s)", world.map.id)
   local def = data.gen2Maps[Basement.ID]
-  ok(block(def, Basement.RECORD_BLOCK.x, Basement.RECORD_BLOCK.y) == Basement.B.WALL,
-    "no record player yet: the bare wall")
   ok(objectsOf(def) == 0, "no one in the basement yet")
   shot("bare")
   -- And up again.
@@ -95,23 +93,40 @@ return function(game)
   for i = 1, 8 do game.save.player.badges[i] = true end
   for _, k in ipairs({ "record", "shop", "boutique", "dummy" }) do ex.markUpgrade(k, true) end
   at(Basement.ID, Basement.STAIRS.x, Basement.STAIRS.y + 1, "down")
-  ok(block(def, Basement.RECORD_BLOCK.x, Basement.RECORD_BLOCK.y) == Basement.B.RECORD, "the record player")
   ok(objectsOf(def) == 2, "the clerk and the dummy (%d)", objectsOf(def))
   shot("bought")
 
-  -- The record player: the list, a song.
-  at(Basement.ID, Basement.RECORD.x, Basement.RECORD.y + 1, "up")
+  -- The record player: the room's radio asks RADIO or RECORD PLAYER.
+  at(Room.ID, Room.RADIO.x, Room.RADIO.y + 1, "up")
   U.tap(game, "a") U.wait(40)
-  ok(tapUntil(function() return top() and top().labels ~= nil end, 30), "the record player lists songs")
-  shot("record-list")
+  ok(tapUntil(function() return top() and top().labels ~= nil end, 30), "the radio asks first")
   local labels = top() and top().labels or {}
-  ok(labels[1] == "HOUSE" and #labels > 90, "HOUSE then Crystal's songs (%d rows)", #labels)
+  ok(labels[1] == "RADIO" and labels[2] == "RECORD PLAYER", "RADIO or RECORD PLAYER (%s)", table.concat(labels, ", "))
+  shot("radio-menu")
+  -- RADIO: the bedroom's radio.
+  U.tap(game, "a") U.wait(60)
+  local radioTop = topId()
+  ok(not idle() and top() and top().labels == nil, "RADIO plays the radio (%s)", tostring(radioTop))
+  shot("radio")
+  tapUntil(idle, 120, "b")
+  ok(idle(), "and closes")
+  -- RECORD PLAYER: the list, a song.
+  at(Room.ID, Room.RADIO.x, Room.RADIO.y + 1, "up")
+  U.tap(game, "a") U.wait(40)
+  tapUntil(function() return top() and top().labels ~= nil end, 30)
+  U.tap(game, "down") U.wait(6)
+  U.tap(game, "a") U.wait(40)
+  ok(tapUntil(function() return top() and top().labels ~= nil and top().labels[1] == "HOUSE" end, 30),
+    "the record player lists songs")
+  shot("record-list")
+  labels = top() and top().labels or {}
+  ok(#labels > 90, "HOUSE then Crystal's songs (%d rows)", #labels)
   U.tap(game, "down") U.wait(6)
   U.tap(game, "down") U.wait(6)
   U.tap(game, "a") U.wait(60)
   shot("record-playing")
   tapUntil(idle, 60)
-  local chosen = game.mods.exports.gleaming_house.services.state.record
+  local chosen = ex.services.state.record
   ok(chosen == 3, "the third row chosen (%s)", tostring(chosen))
   local label = data.audio.mapSongs[Basement.ID]
   ok(label ~= nil and label == data.audio.mapSongs[Room.ID], "the room and the basement play it (%s)", tostring(label))

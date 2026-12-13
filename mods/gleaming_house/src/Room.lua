@@ -73,6 +73,9 @@ local function key(name) return Room.KEY .. ":" .. name end
 Room.SCRIPT_BED = key("bed")
 Room.SCRIPT_TABLE = key("table")
 Room.SCRIPT_STAIRS = key("stairs")
+Room.SCRIPT_RADIO = key("radio")
+-- The mod command the radio asks once the RECORD PLAYER is bought.
+Room.RADIO_MENU = "gleaming_house:radio_menu"
 -- The mod command the bed asks: 1 when Gleaming Clock's bed is there.
 Room.HAS_CLOCK = "gleaming_house:clock_bed"
 Room.CLOCK_BED = "gleaming_clock:bed"
@@ -199,18 +202,42 @@ local function look(def, maps)
   end
 end
 
-local function events(def, tiles, open)
+local function events(def, tiles, open, record)
   def.bgEvents = {}
   for _, c in ipairs(Room.BED) do table.insert(def.bgEvents, bg(BG_READ, c, Room.SCRIPT_BED)) end
   for _, c in ipairs(Room.TABLE) do table.insert(def.bgEvents, bg(BG_READ, c, Room.SCRIPT_TABLE)) end
   if not open then table.insert(def.bgEvents, bg(BG_UP, Room.STAIRS, Room.SCRIPT_STAIRS)) end
   local pc, radio = scriptAt(tiles, Room.PC_FROM), scriptAt(tiles, Room.RADIO_FROM)
   if pc then table.insert(def.bgEvents, bg(BG_UP, Room.PC, pc)) end
-  if radio then table.insert(def.bgEvents, bg(BG_READ, Room.RADIO, radio)) end
+  -- With the RECORD PLAYER the radio asks first: RADIO (the bedroom's
+  -- script) or the record player.
+  if radio then table.insert(def.bgEvents, bg(BG_READ, Room.RADIO, record and Room.SCRIPT_RADIO or radio)) end
+end
+
+-- The radio with the RECORD PLAYER: the mod command asks RADIO or RECORD
+-- PLAYER (and plays the record player itself), its answer 1 for the radio.
+function Room.radioScript(radio)
+  return {
+    { op = "opentext" },
+    { op = "modcommand", verb = Room.RADIO_MENU, args = {} },
+    { op = "closetext" },
+    { op = "iftrue", script = radio },
+    { op = "end" },
+  }
+end
+
+-- The room's texts and scripts into the game's tables.
+local function write(data, special, radio)
+  data.gen2Text = data.gen2Text or {}
+  data.gen2Scripts = data.gen2Scripts or {}
+  for name, body in pairs(Room.TEXT) do data.gen2Text[key(name)] = body end
+  for k, rows in pairs(Room.scripts(special or function() return nil end)) do data.gen2Scripts[k] = rows end
+  if radio then data.gen2Scripts[Room.SCRIPT_RADIO] = Room.radioScript(radio) end
 end
 
 -- o = { townWarp = the town door's warp index, special = function(name),
---       basement = the basement's map id, or nil: the stairs shut }
+--       basement = the basement's map id, or nil: the stairs shut,
+--       record = true: the RECORD PLAYER bought, the radio asks first }
 function Room.apply(data, o)
   o = o or {}
   local maps = data and data.gen2Maps
@@ -236,11 +263,11 @@ function Room.apply(data, o)
     def.warps[#def.warps + 1] = { x = Room.STAIRS.x, y = Room.STAIRS.y, destMap = o.basement, destWarp = 1,
       gleamingHouse = Room.TAG }
   end
-  events(def, maps[Room.TILES_FROM], open)
-  data.gen2Text = data.gen2Text or {}
-  data.gen2Scripts = data.gen2Scripts or {}
-  for name, body in pairs(Room.TEXT) do data.gen2Text[key(name)] = body end
-  for k, rows in pairs(Room.scripts(o.special or function() return nil end)) do data.gen2Scripts[k] = rows end
+  local tiles = maps[Room.TILES_FROM]
+  local radio = scriptAt(tiles, Room.RADIO_FROM)
+  local record = o.record == true and radio ~= nil
+  events(def, tiles, open, record)
+  write(data, o.special, radio)
   return true
 end
 

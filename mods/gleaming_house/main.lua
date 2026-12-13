@@ -89,7 +89,7 @@ return function(mod)
     if res == false then warn("Cherrygrove is not the map the house was planned on: left alone") end
     local town = data.gen2Maps and data.gen2Maps[Town.MAP]
     local okRoom, err = pcall(Room.apply, data, { townWarp = Town.warpIndex(town), special = special,
-      basement = exports.basement and Basement.ID })
+      basement = exports.basement and Basement.ID, record = exports.has ~= nil and exports.has("record") })
     if not okRoom then warn("the room is not furnished: " .. tostring(err)) end
     if exports.basement and exports.services then
       local okB, errB = pcall(exports.services.apply, data)

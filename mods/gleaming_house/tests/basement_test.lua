@@ -62,7 +62,6 @@ do
   local data, def, ts = fake()
   T.check(Basement.apply(data, { roomWarp = 3 }), "set")
   T.eq(def.music, 38, "Cherrygrove's houses' song")
-  T.eq(at(def, 1, 0), Basement.B.WALL, "a bare wall where the record player goes")
   T.eq(at(def, 5, 0), Basement.B.STAIRS, "the stairs up, north-east")
   local left, right = at(def, 3, 1), at(def, 4, 1)
   T.check(left >= 128 and right >= 128 and left ~= right, "the counter is two blocks of its own")
@@ -88,9 +87,7 @@ end
 do
   local data, def = fake()
   Basement.apply(data, { has = hasOf({ "record", "shop", "dummy" }), scripts = { x = { { op = "end" } } } })
-  T.eq(at(def, 1, 0), Basement.B.RECORD, "the record player")
-  T.eq(#def.bgEvents, 1, "it reads")
-  T.eq(def.bgEvents[1].x .. "," .. def.bgEvents[1].y, "2,1", "on its cell")
+  T.eq(#def.bgEvents, 0, "the record player is the room's")
   T.eq(#def.objects, 2, "the clerk and the dummy")
   local clerk = def.objects[1]
   T.eq(clerk.sprite, "SPRITE_CLERK", "the clerk")
@@ -99,7 +96,6 @@ do
   T.check(data.gen2Scripts.x ~= nil, "the scripts written")
   -- Sold back (the debug tab): gone again.
   Basement.apply(data, { has = hasOf({ "shop" }) })
-  T.eq(at(def, 1, 0), Basement.B.WALL, "the wall again")
   T.eq(#def.objects, 1, "the clerk alone")
 end
 
@@ -117,6 +113,32 @@ do
   for _, e in ipairs(room.bgEvents) do
     T.check(e.scriptKey ~= Room.SCRIPT_STAIRS, "no \"Not yet!\" line")
   end
+end
+
+-- The RECORD PLAYER is the room's radio.
+do
+  local data = fake()
+  local room = data.gen2Maps[Room.ID]
+  data.gen2Maps.PLAYERS_HOUSE_2F.bgEvents = { { x = 3, y = 1, kind = 0, scriptKey = "radio" } }
+  local function radioKey()
+    for _, e in ipairs(room.bgEvents) do
+      if e.x == Room.RADIO.x and e.y == Room.RADIO.y then return e.scriptKey end
+    end
+  end
+  Room.apply(data, { townWarp = 6 })
+  T.eq(radioKey(), "radio", "not bought: the bedroom's radio")
+  Room.apply(data, { townWarp = 6, record = true })
+  T.eq(radioKey(), Room.SCRIPT_RADIO, "bought: the radio asks first")
+  local rows = data.gen2Scripts[Room.SCRIPT_RADIO]
+  local verb, jump
+  for _, r in ipairs(rows) do
+    if r.op == "modcommand" then verb = r.verb end
+    if r.op == "iftrue" then jump = r.script end
+  end
+  T.eq(verb, Room.RADIO_MENU, "RADIO or RECORD PLAYER")
+  T.eq(jump, "radio", "RADIO runs the bedroom's radio")
+  Room.apply(data, { townWarp = 6 })
+  T.eq(radioKey(), "radio", "sold back: the bedroom's radio again")
 end
 
 -- The catalogue.
