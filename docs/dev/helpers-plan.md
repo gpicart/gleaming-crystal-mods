@@ -64,7 +64,7 @@ PR 1: both, the driver, docs.
   and grid as START does today. The TM/HM pocket has View only. In battle
   too.
 
-PR 1: no limit + Held Items pocket (mock first). PR 2: the sort menu (mock
+PR 1: no limit + Held Items pocket (mock first; done). PR 2: the sort menu (mock
 first), debug rows, docs.
 
 ## 3. `gleaming_comforts`: critical captures and the Tree Mallet

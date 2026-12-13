@@ -103,8 +103,8 @@ return function(game)
   shot("items")
   for _ = 1, 6 do U.tap(game, "down") U.wait(6) end
   shot("items-scrolled")
-  local names = { "items", "balls", "key", "tmhm" }
-  for p = 2, 4 do
+  local names = { "items", "held", "balls", "key", "tmhm" }
+  for p = 2, 5 do
     U.tap(game, "right") U.wait(20)
     ok(pack.pocketIndex == p, "right: pocket %d", p)
     shot(names[p])
@@ -193,7 +193,7 @@ return function(game)
     U.wait(10)
     ok(bagged and menus.bagsDrawn() > drawn, "the bag in a battle is cards (%s)", tostring(top and top.screenId))
     if bagged then
-      top.pocketIndex = 2 top:restoreCursor() top:rebuild()
+      top.pocketIndex = 3 top:restoreCursor() top:rebuild()
       U.wait(10)
       shot("battle-balls")
     end
