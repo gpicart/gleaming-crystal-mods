@@ -93,7 +93,7 @@ return function(game)
     at(Yard.ID, Yard.PEN_SIGN.x, Yard.PEN_SIGN.y - 1, "down")
     U.tap(game, "a") U.wait(30)
     ok(world:scriptRunning(), "the pen's sign reads")
-    through("pen-sign")
+    through("pen-sign", "b")
     -- Plant a Berry in plot 1, from the walkway below it.
     local inv = game.save.inventory
     inv.BERRY, inv.MINT_BERRY = 2, 1
