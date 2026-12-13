@@ -68,7 +68,8 @@ Room.RADIO = { x = 3, y = 1 }
 Room.TABLE = { { x = 4, y = 4 }, { x = 5, y = 4 }, { x = 4, y = 5 }, { x = 5, y = 5 } }
 Room.STAIRS = { x = 11, y = 0 }
 Room.BACK_DOOR = { x = 6, y = 0 }
--- The back door's warp: after the rug's two.
+-- The back door's warp when it is the room's only other warp; other warps
+-- (the basement's stairs) may come before it, so ask Room.backWarp(def).
 Room.BACK_WARP = 3
 -- The bedroom's own scripts: its PC (PlayersHousePC) and its radio.
 Room.PC_FROM = { x = 2, y = 1 }
@@ -81,6 +82,8 @@ local function key(name) return Room.KEY .. ":" .. name end
 Room.SCRIPT_BED = key("bed")
 Room.SCRIPT_TABLE = key("table")
 Room.SCRIPT_STAIRS = key("stairs")
+-- The mod command the table runs: the guest book (src/Guests.lua).
+Room.GUEST_BOOK = "gleaming_house:guest_book"
 -- The mod command the bed asks: 1 when Gleaming Clock's bed is there.
 Room.HAS_CLOCK = "gleaming_house:clock_bed"
 Room.CLOCK_BED = "gleaming_clock:bed"
@@ -88,7 +91,6 @@ Room.CLOCK_BED = "gleaming_clock:bed"
 Room.TEXT = {
   bed = "A comfy bed.\nTake a rest?",
   rested = "Your #MON are\nfully rested!",
-  table = "Your own table.\fOne day friends\nwill sign a GUEST\vBOOK here.",
   stairs = "The stairs lead\nto an empty\vbasement.\fNot yet!",
 }
 
@@ -103,7 +105,9 @@ function Room.scripts(special)
   end
   local s = {}
   s[key("no")] = { { op = "closetext" }, { op = "end" } }
-  s[Room.SCRIPT_TABLE] = close({ { op = "opentext" }, { op = "writetext", text = key("table") } })
+  -- The table: the guest book.
+  s[Room.SCRIPT_TABLE] = { { op = "opentext" }, { op = "modcommand", verb = Room.GUEST_BOOK },
+    { op = "closetext" }, { op = "end" } }
   s[Room.SCRIPT_STAIRS] = close({ { op = "opentext" }, { op = "writetext", text = key("stairs") } })
   local bed = { { op = "opentext" }, { op = "writetext", text = key("bed") }, { op = "yesorno" },
     { op = "iffalse", script = key("no") }, { op = "closetext" } }
@@ -247,7 +251,7 @@ function Room.apply(data, o)
     def.warps[#def.warps + 1] = { x = c.x, y = c.y, destMap = Room.TOWN, destWarp = o.townWarp or 1,
       gleamingHouse = Room.TAG }
   end
-  -- The back door, to the yard's only warp (Room.BACK_WARP is its index).
+  -- The back door, to the yard's only warp (Room.backWarp finds its index).
   if o.yard then
     def.warps[#def.warps + 1] = { x = Room.BACK_DOOR.x, y = Room.BACK_DOOR.y, destMap = o.yard.id,
       destWarp = 1, destGroup = o.yard.group, destMapNum = o.yard.map, gleamingHouse = Room.TAG }
@@ -258,6 +262,14 @@ function Room.apply(data, o)
   for name, body in pairs(Room.TEXT) do data.gen2Text[key(name)] = body end
   for k, rows in pairs(Room.scripts(o.special or function() return nil end)) do data.gen2Scripts[k] = rows end
   return true
+end
+
+-- The index of the back door's warp in the room's map, or nil.
+function Room.backWarp(def)
+  for i, w in ipairs(def and def.warps or {}) do
+    if w.x == Room.BACK_DOOR.x and w.y == Room.BACK_DOOR.y then return i end
+  end
+  return nil
 end
 
 return Room

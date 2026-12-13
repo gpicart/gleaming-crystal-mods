@@ -14,6 +14,9 @@
 --   * Nora and the house advisor at their desk in Goldenrod's Dept. Store
 --     1F (src/Nora.lua): buying the house and its upgrades (save key
 --     `upgrades`, src/Upgrades.lua).
+--   * the visitors and the guest book (src/Guests.lua, src/Visitors.lua):
+--     one visitor a day in the room, gifts or a battle; the table opens the
+--     guest book (save keys `visitor`, `lastVisitor`, `guests`).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Patch = require(src .. "Patch")
@@ -70,7 +73,7 @@ return function(mod)
   -- "Today": Gleaming Clock's day counter, else the computer's date.
   local function today()
     local clock = mod.find and mod.find("gleaming_clock")
-    return Day.today(clock and clock.exports or nil)
+    return Day.day(clock and clock.exports or nil)
   end
   exports.today = today
   -- The mod's save, for the drivers and the debug tab (pull request 12).
@@ -107,7 +110,7 @@ return function(mod)
     if exports.yard then
       local room = exports.room
       local okYard, errYard = pcall(Yard.apply, data, { room = room.id, roomGroup = room.group, roomMap = room.map,
-        roomWarp = Room.BACK_WARP, looks = Garden.looks(mod.save, today()),
+        roomWarp = Room.backWarp(data.gen2Maps and data.gen2Maps[Room.ID]) or Room.BACK_WARP, looks = Garden.looks(mod.save, today()),
         gardener = Garden.gardenerDay(mod.save) ~= nil })
       if not okYard then warn("the yard is not laid out: " .. tostring(errYard)) end
     end
@@ -205,6 +208,12 @@ return function(mod)
   exports.yardTalk = require(src .. "YardTalk").install(mod, { game = function() return game end,
     today = today })
 
+  -- The visitors and the guest book (pull request 10).
+  exports.Visitors = require(src .. "Visitors")
+  exports.guests = require(src .. "Guests").install(mod, {
+    Patch = Patch, Room = Room, on = on, owned = owned,
+    game = function() return game end,
+  })
   -- Whether an upgrade is bought, for the services' own pull requests.
   function exports.has(key) return Upgrades.has(mod.save, key) end
   -- Marks one bought (or not, `yes` false): the debug tab's (pull request 12).

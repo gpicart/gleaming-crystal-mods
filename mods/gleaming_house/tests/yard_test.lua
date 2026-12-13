@@ -225,7 +225,8 @@ do
   T.eq(rts.blocks[back + 1][1], rts.blocks[Room.DARK_FROM + 1][1], "dark")
   T.eq(rts.blocks[back + 1][3], rts.blocks[Room.B.WALL + 1][3], "beside the wall")
   T.eq(#def.warps, 3, "a third warp")
-  local w = def.warps[Room.BACK_WARP]
+  T.eq(Room.backWarp(def), Room.BACK_WARP, "found by its cell")
+  local w = def.warps[Room.backWarp(def)]
   T.check(w.x == Room.BACK_DOOR.x and w.y == Room.BACK_DOOR.y and w.destMap == Yard.ID and w.destWarp == 1,
     "to the yard's door")
 end
