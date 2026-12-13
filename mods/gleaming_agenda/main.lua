@@ -37,8 +37,10 @@ return function(mod)
   local exports = mod.exports or {}
   mod.exports = exports
 
+  local readyNeighbour  -- below, with the neighbour
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
+    readyNeighbour()
     local c = mod.find and mod.find("gleaming_clock")
     clock = c and c.exports or nil
     if installed then return end
@@ -68,6 +70,14 @@ return function(mod)
       log = log,
     })
     exports.Card = Card
+    -- The logic steps, for the card's A (src/Card.lua).
+    if mod.hooks and mod.hooks.wrap then
+      Card.steps = 0
+      mod.hooks:wrap("input.step", function(nextHook, ...)
+        Card.steps = Card.steps + 1
+        return nextHook(...)
+      end)
+    end
   end)
 
   -- The maps entered, in the mod's save data: visited[mapId] = true.
@@ -79,7 +89,69 @@ return function(mod)
     end
     return v
   end
+  -- The neighbour in New Bark Town (src/Neighbour.lua): the object, its
+  -- scripts and texts follow the save's player, set again on every map
+  -- entered (before the house).  The number is a phone contact of the
+  -- engine's registry, kept out of Delete.
+  local Neighbour = require(src .. "Neighbour")
+  local Phone = require("src.core.gen2.Phone")
+  local function gender()
+    return game and game.save and game.save.player and game.save.player.gender
+  end
+  local function placeNeighbour()
+    local data = game and game.data
+    if not data then return end
+    pcall(Neighbour.apply, data, gender())
+    local c = Phone.CONTACTS[Neighbour.PHONE_INDEX]
+    if c then c.name = Neighbour.who(gender()).name end
+  end
+  exports.Neighbour = Neighbour
+  if mod.content and mod.content.phone_contacts then
+    local ok, err = pcall(function()
+      mod.content.phone_contacts:register(Neighbour.PHONE_ID, Neighbour.contact())
+    end)
+    if not ok then warn("the neighbour's number is not in the phone book: " .. tostring(err)) end
+  end
+  local JOHTO = { "ZEPHYR", "HIVE", "PLAIN", "FOG", "STORM", "MINERAL", "GLACIER", "RISING" }
+  local KANTO = { "BOULDER", "CASCADE", "THUNDER", "RAINBOW", "SOUL", "MARSH", "VOLCANO", "EARTH" }
+  -- 0 before the number is given, else the line's number.
+  local function neighbourState()
+    local save = game and game.save
+    if not (save and Phone.hasContact(save, Neighbour.PHONE_INDEX)) then return 0 end
+    local ctx = exports.context()
+    local function count(list)
+      local n = 0
+      for _, b in ipairs(list) do if ctx.flag("ENGINE_" .. b .. "BADGE") then n = n + 1 end end
+      return n
+    end
+    local tier = Neighbour.tier(count(JOHTO), count(KANTO), ctx.event("EVENT_BEAT_ELITE_FOUR"))
+    for i, name in ipairs(Neighbour.TIERS) do if name == tier then return i end end
+    return 1
+  end
+  exports.neighbourState = neighbourState
+  if mod.commands then
+    mod.commands:register(Neighbour.STATE, function(ctx)
+      local vm = ctx and ctx.vm
+      local ok, v = pcall(neighbourState)
+      if vm then vm.scriptVar = ok and v or 0 end
+      return nil
+    end)
+  end
+  readyNeighbour = function()
+    placeNeighbour()
+    -- No slot is kept for the number (that would cost a trainer slot before
+    -- the meeting); a full phone gets the "full" line instead.
+    if not exports.deleteGuarded then
+      exports.deleteGuarded = true
+      require(src .. "Patch").wrap(Phone, "canDelete", "gleaming_agenda", function(canDelete, id, ...)
+        if id == Neighbour.PHONE_INDEX then return false end
+        return canDelete(id, ...)
+      end)
+    end
+  end
+
   mod.events:on("map.entered", function(payload)
+    placeNeighbour()
     local id = type(payload) == "table" and payload.mapId
     if type(id) == "string" then visited()[id] = true end
   end)

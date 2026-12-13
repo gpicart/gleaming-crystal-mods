@@ -97,6 +97,10 @@ function Context.build(env)
   function ctx.flag(name)
     local id = engineIds[name]
     if id == nil then return false end
+    -- The world's reader: badges live in save.player, not in the flag table.
+    if type(world) == "table" and type(world.engineFlag) == "function" then
+      return world:engineFlag(id) == true
+    end
     return type(save.engineFlags) == "table" and save.engineFlags[id] == true
   end
   function ctx.item(name)
