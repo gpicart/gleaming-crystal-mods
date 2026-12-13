@@ -40,6 +40,7 @@ return function(mod)
   local Alpha = require(src .. "Alpha")
   local Wanderer = require(src .. "Wanderer")
   local Challenger = require(src .. "Challenger")
+  local Missions = require(src .. "Missions")
 
   mod.options:define(Rows.schema())
 
@@ -343,12 +344,13 @@ return function(mod)
     if type(def) ~= "table" then return end
     for _, provider in ipairs(objectProviders) do
       local o = provider(data, mapId)
-      if o then
+      -- One object, or a list of them.
+      for _, one in ipairs(o and (o[1] and o or { o }) or {}) do
         local n = 0
         def.objects = def.objects or {}
         for _, other in ipairs(def.objects) do n = math.max(n, other.index or 0) end
-        o.index = n + 1
-        table.insert(def.objects, o)
+        one.index = n + 1
+        table.insert(def.objects, one)
       end
     end
   end
@@ -811,6 +813,231 @@ return function(mod)
     end
   end)
 
+  -- ------------------------------------------------------------ MISSIONS
+
+  local BOARD_SCRIPT = "gleaming_daily:missions_board"
+  local BOARD_READ = "gleaming_daily:missions_read"
+  local BOARD_SPRITES = { "SPRITE_GLEAMING_DAILY_BOARD_L", "SPRITE_GLEAMING_DAILY_BOARD_R" }
+
+  -- The counters: { trainers, wild, catch, hatch, steps, fish, types },
+  -- kept in the mod's save data and changed in place.
+  local function missionCounts()
+    if not mod.save then return {} end
+    local c = mod.save:get("missionCounts")
+    if type(c) ~= "table" then
+      c = { types = {} }
+      mod.save:set("missionCounts", c)
+    end
+    return c
+  end
+
+  -- The Pokegear: Crystal's ENGINE_POKEGEAR.
+  local function hasPokegear()
+    local world = game and game.world
+    if not (world and world.engineFlag) then return false end
+    local ok, flag = pcall(function()
+      local EngineFlags = require("src.core.gen2.EngineFlags")
+      return world:engineFlag(EngineFlags.id("ENGINE_POKEGEAR"))
+    end)
+    return ok and flag == true
+  end
+
+  -- The draw's context: a rod in the bag, an Egg in the party, the walked
+  -- routes' types, Crystal's berries, Gleaming Abilities' cap.
+  local function missionContext()
+    local save, data = game.save, game.data
+    local ctx = { types = {}, berries = {} }
+    local inv = save.inventory or {}
+    for _, rod in ipairs(Missions.RODS) do
+      if (tonumber(inv[rod]) or 0) > 0 then ctx.rod = true end
+    end
+    for _, mon in ipairs(save.party or {}) do
+      if type(mon) == "table" and mon.isEgg then ctx.egg = true end
+    end
+    local p = outbreakPools()
+    if p then
+      local maps = {}
+      for _, m in ipairs(p.johto) do
+        if visited(m) then maps[#maps + 1] = m end
+      end
+      if hofEntered() then
+        for _, m in ipairs(p.kanto) do
+          if visited(m) then maps[#maps + 1] = m end
+        end
+      end
+      ctx.types = Missions.typesOf(maps, p.onRoute, data.pokemon)
+    end
+    for _, id in ipairs(Missions.BERRIES) do
+      if data.items and data.items[id] then ctx.berries[#ctx.berries + 1] = id end
+    end
+    ctx.cap = mod.find ~= nil and mod.find("gleaming_abilities") ~= nil and data.items ~= nil
+      and data.items[Missions.CAP] ~= nil
+    return ctx
+  end
+
+  -- Today's record, drawn (each row with its counter's base) the first
+  -- time it is asked for on a new day; nil with MISSIONS OFF or before the
+  -- Pokegear.
+  local function missions()
+    if not on("missions") or not (game and game.save and game.data and mod.save) then return nil end
+    if not hasPokegear() then return nil end
+    local day, tid = today(), trainerId()
+    local rec = mod.save:get("missions")
+    if type(rec) == "table" and rec.day == day and rec.trainerId == tid and type(rec.rows) == "table" then
+      return rec
+    end
+    local counts = missionCounts()
+    local rows = Missions.draw(day, tid, missionContext())
+    for _, row in ipairs(rows) do row.base = Missions.counter(counts, row) end
+    rec = { day = day, trainerId = tid, rows = rows }
+    mod.save:set("missions", rec)
+    return rec
+  end
+
+  -- The counters move.
+  local function bump(kind, typeId)
+    if not (game and game.save and mod.save) then return end
+    Missions.bump(missionCounts(), kind, 1, typeId)
+  end
+  local counted = setmetatable({}, { __mode = "k" })
+  local function once(t)
+    if type(t) ~= "table" or counted[t] then return false end
+    counted[t] = true
+    return true
+  end
+  mod.events:on("battle.ended", function(payload)
+    local b = type(payload) == "table" and payload.battle
+    if type(b) == "table" and b.battle then b = b.battle end
+    if type(b) ~= "table" or not b.trainer or payload.result ~= "win" or not once(b) then return end
+    bump("trainers")
+  end)
+  mod.events:on("battle.fainted", function(payload)
+    local b = type(payload) == "table" and payload.battle
+    local mon = payload and payload.battler
+    if type(b) ~= "table" or not b.wild or mon == nil or mon ~= b.enemy or not once(mon) then return end
+    bump("wild")
+  end)
+  mod.events:on("pokemon.caught", function(payload)
+    local mon = type(payload) == "table" and payload.mon
+    if not once(mon) then return end
+    bump("catch")
+    local data = game and game.data
+    local def = data and data.pokemon and data.pokemon[payload.species or mon.species]
+    local seen = {}
+    for _, t in ipairs(mon.types or (def and def.types) or {}) do
+      if not seen[t] then
+        seen[t] = true
+        bump("type", t)
+      end
+    end
+    local b = payload.battle
+    if type(b) == "table" and b.battle then b = b.battle end
+    if type(b) == "table" and b.battleType == 4 then bump("fish") end -- BATTLETYPE_FISH
+  end)
+  mod.events:on("egg.hatched", function(payload)
+    local mon = type(payload) == "table" and (payload.mon or payload.egg)
+    if once(mon) then bump("hatch") end
+  end)
+
+  -- The prize: at the next step on the map (never over a warp's fade),
+  -- one box after another.
+  local paying = false
+  local function payMissions()
+    local world = game and game.world
+    if paying or not (world and world.showText and game.save) then return end
+    if game.stack and game.stack:top() then return end
+    if world.scriptRunning and world:scriptRunning() then return end
+    local rec = missions()
+    if not rec then return end
+    local rows = Missions.toPay(rec, missionCounts())
+    if #rows == 0 then return end
+    local data, save = game.data, game.save
+    local okB, Bag = pcall(require, "src.inventory.Bag")
+    local lines = {}
+    for _, row in ipairs(rows) do
+      local inBag = okB and Bag.add(save, row.item, 1, data) and true or false
+      if not inBag and okB then Bag.pcAdd(save, row.item, 1, data) end
+      world:setMoney(0, math.min(Missions.MAX_MONEY, world:money(0) + Missions.MONEY))
+      local item = data.items and data.items[row.item]
+      local name = (save.player and save.player.name) or "YOU"
+      lines[#lines + 1] = (inBag and Missions.TEXT.complete or Missions.TEXT.toPc)
+        :format(Missions.line(row), name, (item and item.name) or row.item, Missions.MONEY)
+    end
+    paying = true
+    local function nextBox(i)
+      if i > #lines then
+        paying = false
+        return
+      end
+      world:showText(lines[i], function() nextBox(i + 1) end)
+    end
+    nextBox(1)
+  end
+  mod.events:on("world.stepped", function()
+    if game and game.save and mod.save then bump("steps") end
+    payMissions()
+  end)
+
+  -- The board: a cork board of the mod's own drawing, two cells on the
+  -- top wall of every Pokemon Center, read like a sign.
+  local boardImages
+  local function boardSprites(data)
+    if not (love and love.image and love.image.newImageData) then return false end
+    if not boardImages then
+      boardImages = {}
+      for half = 1, 2 do
+        local img = love.image.newImageData(16, 16)
+        for y = 0, 15 do
+          for x = 0, 15 do
+            local c = Missions.boardPixel(half, x, y)
+            if c then img:setPixel(x, y, c[1] / 255, c[2] / 255, c[3] / 255, 1) else img:setPixel(x, y, 0, 0, 0, 0) end
+          end
+        end
+        boardImages[half] = img
+      end
+    end
+    data.gen2Sprites = data.gen2Sprites or {}
+    for half, id in ipairs(BOARD_SPRITES) do
+      data.gen2Sprites[id] = data.gen2Sprites[id] or {
+        id = id, image = boardImages[half], frames = 1, walker = false, gbaArt = true,
+        frameWidth = 16, frameHeight = 16,
+      }
+    end
+    return true
+  end
+  local boardXs = {}
+  objectProviders[#objectProviders + 1] = function(data, mapId)
+    if type(mapId) ~= "string" or not mapId:match("POKECENTER_1F$") or not on("missions") then return nil end
+    if boardXs[mapId] == nil then
+      local map = Spots.mapOf(game and game.world, mapId)
+      boardXs[mapId] = map and Missions.boardX(map) or false
+    end
+    local x = boardXs[mapId]
+    if not x or not boardSprites(data) then return nil end
+    data.gen2Scripts = data.gen2Scripts or {}
+    data.gen2Scripts[BOARD_SCRIPT] = {
+      { op = "opentext" },
+      { op = "modcommand", verb = BOARD_READ, args = {} },
+      { op = "closetext" },
+      { op = "end" },
+    }
+    local out = {}
+    for half, id in ipairs(BOARD_SPRITES) do
+      out[half] = {
+        type = 0, sprite = id, movement = 1, x = x + half - 1, y = 0,
+        radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0,
+        eventFlag = 0xFFFF, scriptKey = BOARD_SCRIPT, gleamingDaily = "board",
+      }
+    end
+    return out
+  end
+  mod.commands:register(BOARD_READ, function(ctx)
+    local vm = ctx and ctx.vm
+    if not vm then return nil end
+    for _, page in ipairs(Missions.board(missions(), missionCounts())) do vm:showRaw(page) end
+    return nil
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Today = Today
@@ -868,6 +1095,12 @@ return function(mod)
   exports.challengerRecord = challengerRecord
   exports.redBeaten = redBeaten
   exports.Challenger = Challenger
+  -- Today's missions: { day, rows = { { kind, n, type, item, base, done } } }
+  -- or nil (MISSIONS OFF, no Pokegear), a row's progress, the counters.
+  exports.missions = missions
+  exports.missionProgress = function(row) return Missions.progress(missionCounts(), row) end
+  exports.missionCounts = missionCounts
+  exports.Missions = Missions
   exports.Spots = Spots
   -- Look for a new day now (the events call it before they read the day).
   exports.check = check
