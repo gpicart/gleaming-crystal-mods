@@ -26,7 +26,11 @@ out"). This plan is that work done again with Crystal's own pieces.
   (17,0) and (18,0)) over two blocks of grass ((17,1) and (18,1)), one row
   of trees above the way out to Route 29.
 - No mod here adds a map yet. gen1recomp has `mod.content.maps:register`;
-  [frontier-plan.md](frontier-plan.md) proves it in its pull request 3.
+  the Frontier's isle has proved it on Crystal (a full map record
+  registered at load, the people's scripts added when the game is ready, a
+  save made inside). A map takes its roof colours from its group, so the
+  house's maps go in Cherrygrove's group, numbers 110 to 119 (the Frontier
+  has 100 to 109 of its own group).
   The house also changes blocks and adds a warp on a map that exists,
   which no mod has done: pull request 1 proves that.
 - In Crystal a Pokemon is shiny because of its DVs (Defense, Speed and
@@ -152,8 +156,7 @@ screen (marked "picture").
    front in the clearing, the FOR SALE sign, the door shut. Picture (the
    town, in the game).
 2. **The room.** The registered map, door in and out, a save made inside;
-   the bed, the PC, the table's line. Picture. After 1; its map
-   registration follows frontier-plan's proof.
+   the bed, the PC, the table's line. Picture. After 1.
 3. **Nora.** Her desk in the Dept. Store with the advisor, buying the
    house, the upgrade list by badges, CHEAP IMPROVEMENTS, the price table.
    Picture (the desk). Can start with 1.
