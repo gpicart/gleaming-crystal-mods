@@ -48,15 +48,17 @@ out"). This plan is that work done again with Crystal's own pieces.
 2. **Where.** In Cherrygrove's north-east clearing: the house takes the two
    grass blocks under the pond, a path opens from its door down to the way
    to Route 29, the sign stands right of that path. The trees round it stay.
-   The pond behind the house is the yard: seen from the town it is as today.
+   The pond behind the house is gone: the yard takes its two blocks, so
+   from the town you see the house with its fenced yard behind it.
 3. **The room.** 12 by 8 cells: the bed (heals, and with gleaming_clock asks
    "Sleep until..."), the PC, the table (DECORATE, GUEST BOOK, TROPHIES), a
    back door to the yard, stairs down.
 4. **Decorating.** Gleaming's mode: a cursor over the room, green, yellow or
    red; Crystal's own decorations (the bedroom's, shared: a piece stands in
    one of the two rooms) and a furniture catalogue at Nora's.
-5. **The yard**, a map of its own behind the back door, with the pond in it:
-   the garden's plots, the pen with its honey tree and its sign, and four
+5. **The yard**, a map of its own behind the back door (larger than the
+   two blocks seen from the town, as a house's inside is): the garden's
+   plots, the pen with its honey tree and its sign, and four
    Pokemon from your boxes on the grass.
 6. **The house's life.** A visitor a day, the guest book, the trophy case,
    Nora's number and her calls when an upgrade opens.
@@ -81,7 +83,7 @@ out"). This plan is that work done again with Crystal's own pieces.
    | RECORD PLAYER | the house | Crystal's songs by name; the chosen one plays in the house |
    | DUMMY | 3 badges | a species you have seen, at your level, that never acts: damage and its share after each hit |
    | DAY CARE | 3 badges | a second basement with a second Day-Care, Crystal's rules, apart from Route 34's |
-   | TM COUNTER | 4 badges | sells again any TM you have already held, at Crystal's prices (¥3,000 where it has none); not sold with gleaming_comforts' endless TMs on |
+   | TM COUNTER | 4 badges | every TM, no HMs, as in Gleaming: the list grows with the badges (the Dept. Stores' TMs at their own price from the badges that reach them, the rest by the move's power, the strongest last), gleaming_moveset's TMs included when it is installed |
    | TUTOR MASTER | 4 badges | only with gleaming_moveset: its tutors' moves, free |
    | GARDEN | 5 badges | four more plots |
    | GARDENER | 5 badges | waters and picks for you |
@@ -116,10 +118,14 @@ out"). This plan is that work done again with Crystal's own pieces.
    **Without the IVs mod** a visitor that is not shiny has 3, 4, 5 or 6 DVs
    at 15 by level, and a shiny one has Crystal's shiny DVs with Attack 15.
    **With it**, the IVs and the shiny roll are apart, as in Gleaming.
-   Hidden abilities for the Red group only with gleaming_abilities.
-6. **The honey tree.** Crystal has no Sweet Honey, so honey is bought at
-   the tree: plain HONEY (rare twice as likely for the next three arrivals)
-   and one honey per rare group reached (a rare one is of that group).
+   Hidden abilities for the Red group only with gleaming_abilities. The
+   species of each group are a first proposal: the owner reviews them with
+   pull request 6.
+6. **The honey tree**, as in Gleaming: the tree has the honey. A on it
+   opens its menu with your money at the top: plain honey (rare twice as
+   likely for the next three arrivals) and one honey per rare group reached
+   (a rare one is of that group), paid there. Crystal has no Sweet Honey
+   item, so nothing comes from the bag.
 7. **The lot.** Four Pokemon of your boxes by day and trainer ID; talking
    raises happiness once a day; one of them has found something (a Berry,
    else a TinyMushroom, a Stardust or a Silver Leaf).
@@ -162,7 +168,7 @@ screen (marked "picture").
    Picture (the desk). Can start with 1.
 4. **Decorating.** The mode, Crystal's decorations shared with the bedroom,
    the furniture catalogue, the PC's DECORATION row. Picture. After 2.
-5. **The yard and the garden.** The yard's map with the pond, the back
+5. **The yard and the garden.** The yard's map, the back
    door, the plots, planting, watering, picking, GARDEN and the GARDENER.
    Picture. After 2.
 6. **The pen.** Arrivals, the battle, the sign's list, the levels, the
@@ -184,9 +190,5 @@ screen (marked "picture").
 
 ## Questions for the owner
 
-1. The TM COUNTER's rule: only TMs you have already held. Or every TM, as
-   in Gleaming?
-2. The honey bought at the tree, since Crystal has no Sweet Honey: yes, or
-   a new item HONEY found in the world?
-3. The Red group of the pen (Snorlax, Tauros, Miltank, Skarmory, Mr. Mime):
-   other species?
+1. The pen's species, group by group (decision 5): reviewed with pull
+   request 6.
