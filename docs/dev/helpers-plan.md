@@ -122,7 +122,7 @@ or ALL (everything open, the items still given).
 
 | Giver (after the leader's TM) | Item | Without it |
 | --- | --- | --- |
-| Bugsy | TM Radar | no Need row in the TM/HM pocket |
+| Bugsy | TM Radar | no TM Radar (NEED row, USE) |
 | Whitney | Stat Scope | the summary shows no DVs/IVs and no stat experience/EVs |
 | Morty | Evo Chip | the Pokedex's evolution conditions read ??? |
 | Chuck | Move Journal | no RELEARN row |
@@ -133,15 +133,22 @@ or ALL (everything open, the items still given).
 
 - A save that already has a badge gets the item on load. Key items, copies
   of a template record.
-- **The TM Radar**: START in the TM/HM pocket gets **Need**, the TMs you do
-  not have in number order, each with its best source under it ("Route 27 -
-  Ball", "Goldenrod Dept. Store - ¥3,000"); A lists every source of one.
-  Crystal's 50 from a table written by hand, the 55 of `gleaming_moveset`
-  from its `Places`. A Kanto source reads "In Kanto" until you have been
-  there. Using it from Key Items opens the same list.
+- **The TM Radar**: START in the TM/HM pocket gets **NEED** (Gleaming
+  Menus' `addStartRow`), and USE on the key in Key Items opens the same
+  screen: its own list of the TMs you do not have, in number order, each
+  with its best source under it ("Route 36 - Gift", "Goldenrod City -
+  ¥3,000"); A lists every source of one. As built, the sources are read off
+  the game's data when the radar first opens (balls, gifts, leaders, Game
+  Corner prizes, marts with price), not a table written by hand, so
+  `gleaming_moveset`'s TMs count by themselves. A Kanto source reads "In
+  Kanto" until the Hall of Fame is entered (or INFO ALL). Crystal's TM09
+  Psych Up has no source: "Nowhere known".
+- As built, the DexNav's refusal reads "Need Antenna!", and Hidden Power's
+  mark in battle is Gleaming Comforts' effectiveness mark.
 
-PR 1: the mod, the items, INFO, `has`, the gates in the other mods. PR 2:
-the TM Radar (picture first). PR 3: debug tab, index listing, docs.
+PR 1: the mod, the items, INFO, `has`, the gates in the other mods (done,
+#237). PR 2: the TM Radar (picture first; done, #241). PR 3: debug tab,
+index listing, docs (done): `gleaming_unlocks` 1.0.0.
 
 ## Order
 
