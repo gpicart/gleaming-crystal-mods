@@ -31,6 +31,9 @@
 --     screen where Crystal leaves it empty (src/BattleMarks.lua);
 --   * CATCH RATE and CAN EVOLVE: a ball's chance in the battle pack, a mark
 --     in the party list (src/MenuMarks.lua);
+--   * CRITICAL CATCH: the later games' critical capture before Crystal's
+--     roll (Catching.vanillaAttempt), with its stars, its one shake and its
+--     line on the battle screen (src/CriticalCatch.lua);
 --   * RELEARN: ui.party.submenu adds RELEARN after MOVE in a Pokemon's
 --     menu, which opens Crystal's move screen with the level-up moves it
 --     can learn again (src/Relearn.lua, src/RelearnScreen.lua);
@@ -72,6 +75,7 @@ return function(mod)
   local Relearn = require(src .. "Relearn")
   local RelearnScreen = require(src .. "RelearnScreen")
   local Casual = require(src .. "Casual")
+  local CriticalCatch = require(src .. "CriticalCatch")
 
   local schema = mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
@@ -84,6 +88,7 @@ return function(mod)
     { key = "effectiveness", type = "toggle", label = "EFFECTIVENESS", default = false },
     { key = "statTags", type = "toggle", label = "STAT TAGS", default = true },
     { key = "catchRate", type = "toggle", label = "CATCH RATE", default = false },
+    { key = "criticalCatch", type = "toggle", label = "CRITICAL CATCH", default = true },
     { key = "canEvolve", type = "toggle", label = "CAN EVOLVE", default = true },
     { key = "relearn", type = "toggle", label = "RELEARN", default = true },
     { key = "run", type = "choice", label = "RUN", default = Run.HOLD, choices = Run.CHOICES },
@@ -584,6 +589,15 @@ return function(mod)
     if menus then MenuMarks.useBag(menus.exports, on) end
   end)
 
+  -- --------------------------------------------------------- CRITICAL CATCH
+
+  -- Catching.vanillaAttempt is Crystal's roll, with or without a catch.rate
+  -- hook; Catching.chance is the preview CATCH RATE shows.
+  CriticalCatch.install(Patch, function() return on("criticalCatch") end, function(opts)
+    local battle = opts and opts.battle
+    return (battle and battle.save) or opts.save or (game and game.save)
+  end)
+
   -- ---------------------------------------------------------- UNLIMITED TMS
 
   -- Game2:consumeItem is the one place a taught TM leaves the bag; no public
@@ -647,6 +661,9 @@ return function(mod)
   exports.BattleMarks = BattleMarks
   exports.CatchRate = require(src .. "CatchRate")
   exports.CanEvolve = require(src .. "CanEvolve")
+  exports.CriticalCatch = CriticalCatch
+  -- Whether CRITICAL CATCH is on.
+  exports.criticalCatchOn = function() return on("criticalCatch") end
   -- Whether the nurse's short list is in place (the tests, the debug tab).
   exports.quickHealReady = function() return installQuickHeal(game) end
 
