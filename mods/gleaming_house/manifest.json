@@ -11,7 +11,7 @@
   "games": ["crystal"],
   "priority": 100,
   "dependencies": [],
-  "optional_dependencies": ["gleaming_ui"],
+  "optional_dependencies": ["gleaming_ui", "gleaming_moveset", "gleaming_evs", "gleaming_ivs", "gleaming_clock", "gleaming_records", "gleaming_rivals", "gleaming_rematch", "gleaming_scaling", "gleaming_agenda", "gleaming_frontier", "gleaming_debug"],
   "conflicts": [],
   "permissions": ["engine_internals"],
   "description": "A house of your own for Pokemon Crystal, in Cherrygrove City's north-east clearing, with a fenced yard behind it. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."

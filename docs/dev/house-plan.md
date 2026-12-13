@@ -290,3 +290,20 @@ Pull request 9 (the basement, part two):
   Crystal has no Bottle Caps to spend.
 - **EFFORT needs Gleaming UI** for its screen (the editor in the house's
   look); without it the trainer has no EFFORT row.
+
+Pull request 12 (closing):
+
+- **The Gleaming Debug tab** (House, on the Mods page): the house owned or
+  for sale, a warp into the room, the upgrades one by one, one more pen
+  visitor now, today's visitor (or nobody), and 1,000 steps for the
+  Day-Care's pair.  Only with Gleaming Debug installed.
+- **The 3D report** (Gmarc's Gen 2 Voxel Mod, 2D and 3D shots of the town,
+  the room, both basements, the yard and Nora's desk, by the closing
+  driver): all six stand and are walkable.  Cherrygrove's house, the
+  basements' walls, bookcases, counter and table, and Nora's desk come out
+  as Crystal's own.  Three things look plain or odd, all from pieces the
+  voxel mod does not know, since it reads the tiles of Crystal's own
+  tilesets: the garden's plots (tiles drawn in code) stand as pale slabs,
+  the room's bed stands on its side as a box, and the DUMMY Sudowoodo lies
+  flat on the floor.  Nothing breaks; fixing them is the voxel mod's side
+  (or hints from this mod), left for later.
