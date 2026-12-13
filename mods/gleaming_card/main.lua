@@ -1,0 +1,77 @@
+-- Gleaming Card: Gleaming Crystal's trainer card for Pokemon Crystal
+-- (docs/dev/card-plan.md, gleaming_card).
+--
+-- PR 1: the screen (src/Screen.lua): the licence with the four rank stars
+-- and the band in the rank's colour, and the row of buttons.  START's
+-- trainer card opens it while TRAINER CARD is GLEAMING (the default;
+-- CRYSTAL gives Crystal's own card back), on the mod's own page under
+-- START > MODS, read each time the card opens.  Until the Badges card is
+-- drawn (PR 2), its button opens Crystal's badge pages.
+--
+-- Needs gleaming_ui (its kit draws the card).  gleaming_records is
+-- optional: its exports, when it has them, give the Records and Stats
+-- buttons (PR 3) and the fourth star (COMPLETION at 100%).
+return function(mod)
+  local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  local Screen = require(src .. "Screen")
+
+  mod.options:define({
+    { key = "card", type = "choice", label = "TRAINER CARD", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+  })
+  local function log(fmt, ...) mod.log:info(fmt, ...) end
+
+  local deps = nil
+  local function on()
+    return deps ~= nil and not Screen.broken and mod.options:get("card") ~= "crystal"
+  end
+
+  local exports = mod.exports or {}
+  mod.exports = exports
+  exports.on = on
+  exports.installed = function() return deps ~= nil end
+  -- How many times the card was drawn, and the last view and draw list
+  -- (the driver's: a mod's love.graphics is its own copy).
+  exports.drawn = function() return Screen.drawn end
+  exports.last = function() return Screen.last end
+  exports.Card = require(src .. "Card")
+  exports.CardView = require(src .. "CardView")
+
+  local TrainerCard = require("src.ui.gen2.TrainerCard")
+  mod.content.screens:register("Gen2TrainerCard", {
+    new = function(game, opts)
+      if on() then return Screen.new(deps, game, opts) end
+      return TrainerCard.new(game, opts)
+    end,
+  })
+
+  mod.events:on("game.ready", function()
+    if deps then return end
+    local ui = mod.find and mod.find("gleaming_ui")
+    local kit = ui and ui.exports
+    if not (kit and kit.Draw and kit.Draw.list and kit.SmallFont) then
+      log("gleaming_ui's kit is missing: the trainer card stays Crystal's")
+      return
+    end
+    -- Gleaming Records' COMPLETION, asked each time the card opens, when
+    -- that mod exports it.
+    local function completion()
+      local records = mod.find and mod.find("gleaming_records")
+      local fn = records and records.exports and records.exports.completion
+      if type(fn) == "function" then return fn() end
+      return nil
+    end
+    deps = {
+      TrainerCard = TrainerCard,
+      Chrome = require("src.ui.gen2.Chrome"),
+      GbcPalette = require("src.render.GbcPalette"),
+      Sound = require("src.core.Sound"),
+      kit = kit,
+      completion = completion,
+      onBroken = function(why)
+        mod.log:error("the trainer card failed to draw, it is Crystal's for this session: %s", tostring(why))
+      end,
+    }
+    log("trainer card: Gleaming's licence (TRAINER CARD CRYSTAL for Crystal's)")
+  end)
+end
