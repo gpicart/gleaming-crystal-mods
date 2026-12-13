@@ -6,6 +6,8 @@ Battle Points for the original Pokemon Crystal, the Trial Isle, the Battle Hall 
 
 The plan is [docs/dev/frontier-plan.md](../../docs/dev/frontier-plan.md) (9 pull requests). All nine are in: 1, Battle Points and the BP shop; 2, the training items; 3, Trial Isle and its tower's lobby; 4, the tower's run; 5, its bosses, ??? doors and prize; 6, the annex and the Battle Hall; 7, the Battle Arcade; 8, the other mods paying BP and showing the records; 9, the debug tab and these docs. The Frontier Brains are left out.
 
+The weekly cup is [docs/dev/casual-cup-shiny-plan.md](../../docs/dev/casual-cup-shiny-plan.md) part 1 (2 pull requests). Pull request 1 is in: the steward, the week's rule, the entry's checks and RESULTS. Pull request 2 brings the battles, RENTAL and the prizes.
+
 ## What it changes
 
 - **Battle Points (BP).** A second currency, kept in the mod's own save data (up to 9999). Crystal's Battle Tower pays 2 BP a battle won and 6 more for the seventh, 20 for a whole run; its vitamins at the counter stay as they were. The Trial Isle, the Battle Hall and the Battle Arcade pay them in the plan's later pull requests.
@@ -45,6 +47,11 @@ The plan is [docs/dev/frontier-plan.md](../../docs/dev/frontier-plan.md) (9 pull
   - Each win pays BP: 1, 2, 2, 3, 3, 4, 5 in a first challenge (20), one more a battle each challenge after, up to 8 a battle; BP UP and BP DOWN change the challenge's total. Your streak goes on until a loss.
   - Before each battle after the first you can stop: NO to going on, then YES to save and leave; the desk resumes. A reset during a challenge (without that save) ends it.
   - The roulette is Crystal's text (the cursor's panel printed inverted, its effect below), or, with Gleaming UI, cards coloured by whom they favour (blue for you, red against you, grey for both).
+- **The weekly cup** (its battles come in the cup's second pull request). From the Hall of Fame on, a gentleman stands in the Indigo Plateau's Pokemon Center, in front of the right end of the mart's counter.
+  - Every week, Monday to Sunday, has one rule, in turn: **LITTLE** (Pokemon that can evolve and have not evolved from anything: Pichu yes, Pikachu no), **MONOTYPE** (the three share a type), **INVERSE** (any Pokemon; the type matchups turned around), **NO ITEMS** (any Pokemon; nobody holds an item) and **RENTAL** (Pokemon he lends you). The week is Gleaming Clock's day counter when that mod is installed, otherwise your computer's date.
+  - He tells you the week's rule and offers ENTER, RESULTS and CANCEL. ENTER opens the party screen three times, one Pokemon each. The Battle Tower's rules hold under every rule: no Egg, no two of a species, no two holding the same item (but under NO ITEMS). Three that break the rule are refused with the reason (a LITTLE refusal names the Pokemon), and the week's entry is not spent.
+  - One entry a week, won or lost (with the battles).
+  - RESULTS: the cups won under each rule, and the finals won against Kris (Chris) with Gleaming Rivals.
 
 ## In the debug menu
 

@@ -633,6 +633,14 @@ return function(mod)
     arcadeState = function() return Arcade.state(store() and store():get("arcade")) end,
   }
 
+  -- ------------------------------------------------------------ the weekly cup
+  -- The steward in the Indigo Plateau's Pokemon Center, from the Hall of
+  -- Fame on (src/cup/, docs/dev/casual-cup-shiny-plan.md part 1).
+  exports.Cup = require(src .. "cup.Install").install(mod, {
+    game = function() return game end,
+    store = store, exportsOf = exportsOf, Patch = Patch, warn = warn, S = S, Mon = Mon,
+  })
+
   -- ------------------------------------------------------------ RECORDS, AGENDA, DEBUG
   -- What Gleaming Records (src/Records.lua), the AGENDA (src/Agenda.lua) and
   -- the debug tab (src/Debug.lua) read and change, when those mods are
