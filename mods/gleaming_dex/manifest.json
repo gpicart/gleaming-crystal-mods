@@ -14,5 +14,5 @@
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "Gleaming Crystal's Pokedex for Pokemon Crystal: the list as rows with Crystal's icon, the number and the name and a ball once caught, and a card for the picked species with its picture, types, kind, height and weight; the entry with Info, Stats, Bio, Moves and Area tabs; the option, search and Unown screens (POKEDEX GLEAMING, or CRYSTAL for Crystal's own). Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Gleaming Crystal's Pokedex for Pokemon Crystal: the list as rows with Crystal's icon, the number and the name and a ball once caught, and a card for the picked species with its picture, types, kind, height and weight; the entry with Info, Stats, Bio, Moves and Area tabs; the option, search and Unown screens (POKEDEX GLEAMING, or CRYSTAL for Crystal's own). START on a summary opens the species' entry; evolving into a species not caught opens its new entry. Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

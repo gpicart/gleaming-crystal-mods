@@ -78,6 +78,11 @@ return function(mod)
       local e = mod.find and mod.find("gleaming_ivs")
       return e and e.exports or nil
     end
+    -- Gleaming Dex's "START Dex" at the summary's foot, when it is installed.
+    SummaryScreen.dex = function()
+      local e = mod.find and mod.find("gleaming_dex")
+      return e and e.exports or nil
+    end
     -- Gleaming Abilities' ability on Stats, when it is installed.
     SummaryScreen.abilities = function()
       local e = mod.find and mod.find("gleaming_abilities")
