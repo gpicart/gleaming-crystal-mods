@@ -5,8 +5,10 @@
 -- and the band in the rank's colour, and the row of buttons.  START's
 -- trainer card opens it while TRAINER CARD is GLEAMING (the default;
 -- CRYSTAL gives Crystal's own card back), on the mod's own page under
--- START > MODS, read each time the card opens.  Until the Badges card is
--- drawn (PR 2), its button opens Crystal's badge pages.
+-- START > MODS, read each time the card opens.
+--
+-- PR 2: the Badges card (src/Badges.lua): Johto's badges in their own
+-- colours, Kanto's drawn for the mod, a cursor and the leader's footer.
 --
 -- Needs gleaming_ui (its kit draws the card).  gleaming_records is
 -- optional: its exports, when it has them, give the Records and Stats
@@ -66,6 +68,9 @@ return function(mod)
       Chrome = require("src.ui.gen2.Chrome"),
       GbcPalette = require("src.render.GbcPalette"),
       Sound = require("src.core.Sound"),
+      Assets = require("src.render.Assets"),
+      BattleState = require("src.ui.gen2.BattleState"),
+      Badges = require(src .. "Badges"),
       kit = kit,
       completion = completion,
       onBroken = function(why)

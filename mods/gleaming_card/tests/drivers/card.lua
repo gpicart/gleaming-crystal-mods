@@ -8,8 +8,8 @@
 -- with TRAINER CARD GLEAMING; the licence (name, ID, money, Pokedex, play
 -- time) read off the save; the stars and the band as the save earns them
 -- (none, the Hall of Fame, sixteen badges, the Pokedex); only the Badges
--- button; A on Badges shows Crystal's badge page, right turns to Kanto's,
--- B comes back; B closes; TRAINER CARD CRYSTAL gives Crystal's card.
+-- button; A on Badges opens the Badges card, B comes back; B closes;
+-- TRAINER CARD CRYSTAL gives Crystal's card.
 -- Shots in SHOT_DIR (card-<n>-<what>.png).
 local U = require("tests.drivers.util")
 local Screens = require("src.ui.Screens")
@@ -94,20 +94,17 @@ return function(game)
   U.wait(4)
   ok(card.pick == "badges", "one button: right stays on Badges")
 
-  -- 3. A: Crystal's badge page; right: Kanto's once there is a Kanto badge.
+  -- 3. A: the Badges card (tests/drivers/badges.lua checks it); B back.
   for i = 1, 8 do player.badges[i] = true end
   local KANTO = { "BOULDER", "CASCADE", "THUNDER", "RAINBOW", "SOUL", "MARSH", "VOLCANO", "EARTH" }
   for i = 1, 3 do player.kantoBadges[KANTO[i]] = true end
   U.tap(game, "a")
-  U.wait(10)
-  ok(card.crystalPage == 2, "A on Badges: Crystal's badge page")
-  U.still(game, out .. "/card-2-crystal-badges.png")
-  U.tap(game, "right")
-  U.wait(4)
-  ok(card.crystalPage == 3, "right: Kanto's page")
+  U.wait(20)
+  ok(card.screen == "badges", "A on Badges: the Badges card")
+  U.still(game, out .. "/card-2-badges.png")
   U.tap(game, "b")
-  U.wait(10)
-  ok(card.crystalPage == nil and game.stack:top() == card, "B: back on the licence")
+  U.wait(20)
+  ok(card.screen == "hub" and game.stack:top() == card, "B: back on the licence")
   view = exports.last().view
   ok(view.badges.won == 11 and view.badges.all == 16, "the button counts both regions (%d/%d)",
     view.badges.won, view.badges.all)

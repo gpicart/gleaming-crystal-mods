@@ -14,9 +14,10 @@ local kit = require("mods.gleaming_card.tests.FakeKit")
 local Card = require("mods.gleaming_card.src.Card")
 local CardView = require("mods.gleaming_card.src.CardView")
 
+-- n badges: Johto's by position (the engine's bit order), Kanto's by name.
 local function set(n, keyed)
   local t = {}
-  for i = 1, n do t[keyed and ("B" .. i) or i] = true end
+  for i = 1, n do t[keyed and Card.KANTO_BITS[i] or i] = true end
   return t
 end
 
@@ -163,6 +164,82 @@ do
   local stats = find(list, function(d) return d.small == "Stats" end)[1]
   T.eq(stats and stats.x, 2 + 2 * 53 + 6, "Stats on the third place")
   T.check(smalls(list):find("62%", 1, true) ~= nil, "with its percentage")
+end
+
+-- ------------------------------------------------------------ Badges (PR 2)
+
+local Badges = require("mods.gleaming_card.src.Badges")
+
+do
+  T.eq(#Badges.JOHTO .. "/" .. #Badges.KANTO, "8/8", "sixteen badges")
+  for _, b in ipairs(Badges.KANTO) do
+    T.eq(#b.rows, 16, b.key .. ": sixteen rows")
+    local wide, inked = true, true
+    for _, r in ipairs(b.rows) do
+      if #r ~= 16 then wide = false end
+      for ch in r:gmatch("[^%.]") do if not b.inks[ch] then inked = false end end
+    end
+    T.check(wide, b.key .. ": sixteen pixels wide")
+    T.check(inked, b.key .. ": every letter has an ink")
+    T.check(b.head and b.head[1] + 24 <= 56 and b.head[2] + 24 <= 56, b.key .. ": the head inside the picture")
+  end
+  local oams = {}
+  for _, b in ipairs(Badges.JOHTO) do oams[b.oam] = true end
+  local n = 0
+  for _ in pairs(oams) do n = n + 1 end
+  T.eq(n, 8, "each Johto badge its own OAM entry")
+  T.eq(Badges.KANTO[8].type, nil, "Blue's gym has no type")
+  T.eq(Badges.KANTO[7].town, "Seafoam Islands", "Blaine's gym on the Seafoam Islands")
+end
+
+do
+  local v = Card.view(save({ johto = 5 }))
+  local rows = v.badges.rows
+  T.eq(#rows, 1, "no Kanto badge: Johto's row alone")
+  T.eq(rows[1].won, 5, "Johto's count")
+  -- set(5) keys by position, the engine's bit order: ZEPHYR HIVE PLAIN FOG MINERAL.
+  T.eq(rows[1].slots[6].key .. tostring(rows[1].slots[6].won), "MINERALtrue", "bit 5 is Mineral, shown sixth")
+  T.eq(rows[1].slots[5].key .. tostring(rows[1].slots[5].won), "STORMfalse", "Storm shown fifth")
+  T.eq(rows[1].slots[1].badge, "Zephyr Badge", "the badge's name")
+  T.eq(rows[1].slots[1].gym, "Violet City Gym", "the gym")
+  v = Card.view(save({ johto = 8, kanto = 2 }))
+  T.eq(#v.badges.rows, 2, "a Kanto badge: Kanto's row")
+  T.eq(v.badges.rows[2].won, 2, "Kanto's count")
+  T.eq(v.badges.rows[2].slots[1].region, "kanto", "a Kanto slot")
+end
+
+do
+  local counts = { 8, 8 }
+  local function at(c) return c.row .. ":" .. c.col end
+  T.eq(at(CardView.move({ row = 1, col = 1 }, counts, "left")), "1:8", "left wraps")
+  T.eq(at(CardView.move({ row = 1, col = 8 }, counts, "right")), "1:1", "right wraps")
+  T.eq(at(CardView.move({ row = 1, col = 3 }, counts, "down")), "2:3", "down keeps the column")
+  T.eq(at(CardView.move({ row = 2, col = 3 }, counts, "down")), "1:3", "down wraps")
+  T.eq(at(CardView.move({ row = 1, col = 3 }, { 8 }, "up")), "1:3", "one row: up stays")
+end
+
+do
+  local v = Card.view(save({ johto = 8, kanto = 1 }))
+  v.screen, v.cursor = "badges", { row = 2, col = 1 }
+  local list = CardView.layout(kit, v)
+  local text = smalls(list)
+  T.check(text:find("BADGES", 1, true) ~= nil, "the card's title")
+  T.check(text:find("9/16", 1, true) ~= nil, "the count on the band")
+  T.check(text:find("Pewter City Gym", 1, true) ~= nil, "the footer: Brock's gym")
+  T.check(text:find("Boulder Badge", 1, true) ~= nil, "and his badge")
+  T.eq(#find(list, function(d) return d.pill == "ROCK" end), 1, "the gym's type")
+  T.eq(#find(list, function(d) return d.call == "face" end), 1, "the leader's face")
+  T.eq(#find(list, function(d) return d.call == "badge" end), 8, "Johto's eight from Crystal's sheet")
+  T.eq(#find(list, function(d) return d.inks ~= nil end), 1, "one Kanto badge drawn")
+  v.cursor = { row = 2, col = 2 }
+  list = CardView.layout(kit, v)
+  T.eq(#find(list, function(d) return d.call == "text" and d.text == "???" end), 1, "a badge not won: ???")
+  T.check(smalls(list):find("Cerulean City", 1, true) ~= nil, "and the town")
+  T.eq(#find(list, function(d) return d.call == "face" end), 0, "no face")
+  v.cursor = { row = 2, col = 8 }
+  v.badges.rows[2].slots[8].won = true
+  list = CardView.layout(kit, v)
+  T.eq(#find(list, function(d) return d.pill end), 0, "Blue: no type pill")
 end
 
 T.eq(CardView.money(0), "¥0", "no money")
