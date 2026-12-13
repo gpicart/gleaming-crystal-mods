@@ -172,17 +172,22 @@ end
 -- The free cells of the map `mapId` in `world` (built from its def and
 -- tileset; kept per map and kind for the session).
 Spots.cache = {}
+-- The engine's Map for `mapId` (built from its def and tileset), or nil.
+function Spots.mapOf(world, mapId)
+  local def = world and world.maps and world.maps[mapId]
+  local tileset = def and world.tilesets and world.tilesets[def.tileset]
+  if not (def and tileset) then return nil end
+  local ok, Map = pcall(require, "src.world.gen2.Map")
+  if not ok then return nil end
+  local okM, map = pcall(Map.new, def, tileset)
+  return okM and map or nil
+end
 function Spots.tilesOf(world, mapId, grass, ring)
   local key = tostring(mapId) .. (grass and ":grass:" or ":ground:") .. tostring(ring or 1)
   local hit = Spots.cache[key]
   if hit then return hit end
-  local def = world and world.maps and world.maps[mapId]
-  local tileset = def and world.tilesets and world.tilesets[def.tileset]
-  if not (def and tileset) then return {} end
-  local ok, Map = pcall(require, "src.world.gen2.Map")
-  if not ok then return {} end
-  local okM, map = pcall(Map.new, def, tileset)
-  if not okM then return {} end
+  local map = Spots.mapOf(world, mapId)
+  if not map then return {} end
   local list = Spots.tiles(map, grass, ring)
   Spots.cache[key] = list
   return list

@@ -55,6 +55,13 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
 - Crystal keeps no record of Red beaten, so this mod notes it: a save that beat Red before the mod was installed fights him again on Mt. Silver (he is always there).
 - CHALLENGER OFF: no challenger.
 
+## The missions
+
+- Once you have the POKéGEAR, every day brings three missions, drawn from: beat 3 or 5 trainers, knock out 10 or 20 wild Pokemon, catch 2 or 3 Pokemon, catch a Pokemon of one type (a type living on the routes you have walked), hatch an Egg (when one is in your party), walk 1,000 or 2,000 steps, fish up 2 Pokemon (with a rod in your bag). A mission not finished is gone the next day.
+- They are read on a cork board on the wall of every Pokemon Center, above the floor right of the counter: each mission with its progress.
+- A mission done: at your next step, "Mission complete!" and its prize, a RARE CANDY, a PP UP, a NUGGET or one of Crystal's berries (an ABILITY CAP too with Gleaming Abilities installed), and ¥1000. A full pocket sends the item to your PC.
+- MISSIONS OFF: no missions and no board.
+
 ## The day
 
 - With Gleaming Clock installed, the day is that mod's day: a short day of 72 minutes means a new outbreak every 72 minutes of play.
