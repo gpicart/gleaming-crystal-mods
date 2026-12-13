@@ -13,6 +13,8 @@
 -- PR 3: the Records and Stats cards over Gleaming Records' exports
 -- (marks, rows, tier, completion), and the fourth star.
 --
+-- PR 4: the debug menu's Card tab (src/Debug.lua), with gleaming_debug.
+--
 -- Needs gleaming_ui (its kit draws the card).  gleaming_records is
 -- optional: its exports, when it has them, give the Records and Stats
 -- buttons (PR 3) and the fourth star (COMPLETION at 100%).
@@ -78,6 +80,23 @@ return function(mod)
         mod.log:error("the trainer card failed to draw, it is Crystal's for this session: %s", tostring(why))
       end,
     }
+    -- Opens the card over `game`, as START does (the debug menu, drivers).
+    exports.open = function(game)
+      if not (game and game.stack) then return nil end
+      local screen
+      screen = require("src.ui.Screens").push(game, "Gen2TrainerCard", {
+        onClose = function() if game.stack:top() == screen then game.stack:pop() end end })
+      return screen
+    end
+    -- The debug menu's Card tab, only when gleaming_debug, a development
+    -- tool, is installed.  No manifest entry names it, so a player's
+    -- launcher never lists it.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      local Debug = require(src .. "Debug")
+      deps.debug = Debug
+      Debug.register(debug.exports, exports.open)
+    end
     log("trainer card: Gleaming's licence (TRAINER CARD CRYSTAL for Crystal's)")
   end)
 end

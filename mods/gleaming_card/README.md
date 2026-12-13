@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's trainer card for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with. [Gleaming Records](../gleaming_records/README.md) is optional: with it the card gets more to show.
 
-The plan is [docs/dev/card-plan.md](../../docs/dev/card-plan.md) (gleaming_card, 4 pull requests; the first three are in).
+The plan is [docs/dev/card-plan.md](../../docs/dev/card-plan.md) (gleaming_card, 4 pull requests, all done).
 
 ## What it changes
 
@@ -22,6 +22,10 @@ The plan is [docs/dev/card-plan.md](../../docs/dev/card-plan.md) (gleaming_card,
 - **Stats** (with Gleaming Records) shows its counters on the left, each with its next prize's tier when it has one ("87/100"), and COMPLETION's parts on the right, each with its count and a bar, gold with a star once full. More than eight rows on a side scroll with up and down.
 - With CRYSTAL, Crystal's own card is back (and Gleaming Records' RECORDS pages on it).
 - If the card ever fails to draw, Crystal's card takes its place until the game is closed, and the log says why.
+
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Card tab: the option, then four rows. **Rank** shows the licence with 0 to 4 stars (A goes round, back to the save's own; the save is not touched). **All badges** puts the sixteen badges into the save. **Sample cards** fills Records and Stats with sample rows (twenty marks, ten counters, nine parts, so both scroll), with or without Gleaming Records. **Open card** opens the card as START does.
 
 ## Installing
 

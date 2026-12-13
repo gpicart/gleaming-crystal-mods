@@ -7,8 +7,11 @@ each opening a card of its own. The GleamingUI plan
 ([events-plan.md](events-plan.md)) gave Gleaming Records a RECORDS page
 in Crystal's look on Crystal's own card. This plan is the card itself.
 
-Status: plan, nothing coded. The picture the owner approved was taken in
-the real game with a throwaway mod over Gleaming UI's kit.
+Status: done, gleaming_card 1.0.0 (pull requests #164, #174, #177 and the closing one). The
+picture the owner approved was taken in the real game with a throwaway mod
+over Gleaming UI's kit; the Kanto badges were redrawn once before PR 2.
+The Pokedex star counts every Pokemon but Mew and Celebi (Crystal only
+gives them through events), the same list as Gleaming Records' mark.
 
 ## What exists today
 
