@@ -1,16 +1,22 @@
--- Gleaming Frontier PR 4: Trial Isle's run in the real game.  The lobby's
--- receptionist starts a run, the hallway's doors lead into the rooms (a
--- trainer who walks in, a wild Pokemon, the three balls, the nurse), each
--- room pays its points and sends the player up a floor; the hallway is saved
--- and continued from, its receptionist ends the run, and a lost room ends it
+-- Gleaming Frontier PRs 4 and 5: Trial Isle's run in the real game.  The
+-- lobby's receptionist starts a run, the hallway's doors lead into the rooms
+-- (a trainer who walks in, a wild Pokemon, the three balls, the nurse, the
+-- ??? rooms), each room pays its points and sends the player up a floor; the
+-- hallway is saved and continued from; the bosses fight with their own class
+-- and team; floor 10 won gives a prize Pokemon; the lobby's sign shows the
+-- records; the hallway's receptionist ends the run, and a lost room ends it
 -- in the lobby without a black-out.
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> DRIVER_MODS=gleaming_frontier \
 --     RUN_PHASE=1 tools/driver.sh mods/gleaming_frontier/tests/drivers/run.lua
 --   ... then RUN_PHASE=2 (a new boot: continues in the hallway, quits, loses)
+--   RUN_HARD=1 with gleaming_difficulty installed: its DIFFICULTY reads HARD
+--   for the tower, whose bosses then bring their HARD sets.
 --
 -- The battles are won (or lost) by setting the foe's (or the player's) HP to
--- 1 and pressing A: the driver checks the run, not the battle.
+-- 1 and pressing A: the driver checks the run, not the battle.  Winning, the
+-- player's whole team is refilled on every frame of the battle, whatever
+-- screen is on top (a boss's hit never makes it switch).
 -- Shots in SHOT_DIR (run<phase>-<k>-<what>.png).
 local U = require("tests.drivers.util")
 
@@ -38,6 +44,12 @@ return function(game)
   if not ok(ex and ex.Run and ex.runEnv, "the mod is loaded") then return finish() end
   local Run, env = ex.Run, ex.runEnv
   local R = Run.R
+  local hard = os.getenv("RUN_HARD") == "1"
+  local difficulty = game.mods.exports.gleaming_difficulty
+  if hard then
+    if not ok(difficulty ~= nil, "RUN_HARD needs gleaming_difficulty") then return finish() end
+    difficulty.difficulty = function() return "hard" end
+  end
   local world, data = game.world, game.data
 
   -- The answers to the scenes' questions, in order (the prompt still shows).
@@ -63,6 +75,19 @@ return function(game)
       if type(battle) ~= "table" or rawget(top, "phase") == nil or type(battle.enemy) ~= "table" then
         battle = nil
       end
+      if battle and battle ~= seen.last then
+        seen.last = battle
+        local t = battle.trainer
+        seen.classId = t and t.classId
+        seen.size = #(battle.enemyParty or {})
+        seen.levels, seen.items = {}, {}
+        for i, m in ipairs(battle.enemyParty or {}) do seen.levels[i], seen.items[i] = m.level, m.item or "-" end
+        -- Winning, the foes only splash: no Explosion, Destiny Bond or
+        -- Perish Song ends the battle some other way.
+        if win then
+          for _, m in ipairs(battle.enemyParty or {}) do m.moves = { { id = "SPLASH", pp = 40, maxPp = 40 } } end
+        end
+      end
       if battle then
         seen.battle = true
         if not seen.battleShot then
@@ -70,11 +95,18 @@ return function(game)
           U.wait(90)
           shot("battle")
         end
-        local mon = win and battle.enemy or battle.player
+      end
+      -- The battle last seen, whatever is on top while it lasts.
+      local b = world.battleActive and seen.last or nil
+      if b then
+        local mon = win and b.enemy or b.player
         if type(mon) == "table" and (mon.hp or 0) > 1 then mon.hp = 1 end
-        -- Winning, the player's Pokemon never faints (no forced switch).
-        local own = battle.player
-        if win and type(own) == "table" and own.maxHp then own.hp = own.maxHp end
+        -- Winning, the player's Pokemon never faint (no forced switch).
+        if win then
+          for _, own in ipairs(b.party or {}) do
+            if type(own) == "table" and own.maxHp then own.hp = own.maxHp end
+          end
+        end
       end
       if world.map and world.map.id == Run.ROOM and not seen.room then
         seen.room = true
@@ -208,6 +240,66 @@ return function(game)
     door(7)
     play(true)
     ok(world.map.id == Run.HALL and state().floor == 5, "a shut door stays shut")
+
+    -- The ??? rooms, each on floor 4 again with a seed whose left door
+    -- holds it.
+    local seed0 = state().seed
+    local function mystery(kind)
+      local seed
+      for n = 1, 5000 do
+        if R.mysteryPick(n, 4, 1) == kind then seed = n break end
+      end
+      local s = state()
+      s.seed, s.floor, s.doors = seed, 4, { "mystery", "mystery", "mystery" }
+      answers = { true }
+      door(5)
+    end
+    -- The vendor: the BP shop's screen with her shelf.
+    mystery("vendor")
+    local mart
+    for _ = 1, 300 do
+      local top = game.stack:top()
+      if type(top) == "table" and top.gleamingBP then mart = top break end
+      U.tap(game, "a")
+      U.wait(4)
+    end
+    ok(mart ~= nil and #mart.gleamingBP.rows == #R.VENDOR, "the vendor opens the BP shop with her %d items",
+      mart and #mart.gleamingBP.rows or -1)
+    U.wait(30)
+    shot("vendor")
+    for _ = 1, 60 do
+      if game.stack:top() ~= mart then break end
+      U.tap(game, "b")
+      U.wait(6)
+    end
+    play(true)
+    ok(world.map.id == Run.HALL and state().floor == 5, "the vendor's room cleared")
+    -- The trainee nurse: one Pokemon healed.
+    game.save.party[1].hp = 1
+    game.save.party[2].hp = 1
+    mystery("trainee")
+    play(true)
+    ok(game.save.party[1].hp == game.save.party[1].maxHp, "the trainee heals the first Pokemon")
+    ok(game.save.party[2].hp == 1, "and only that one")
+    game.save.party[2].hp = game.save.party[2].maxHp
+    -- A tougher trainer: one Pokemon more.
+    local bpHard = ex.count()
+    mystery("hard")
+    seen = play(true)
+    ok(seen.battle and seen.size == R.hardSize(4), "a ??? trainer brings %d (%s)", R.hardSize(4), tostring(seen.size))
+    ok(ex.count() - bpHard == 8, "8 BP without the bag (%d)", ex.count() - bpHard)
+    -- A strong wild Pokemon: five levels up.
+    local ref = R.reference(game.save.party)
+    mystery("strong")
+    seen = play(true)
+    local want = R.strongLevel(ref, 4)
+    ok(seen.battle and seen.levels[1] == want, "a strong wild Pokemon at %d (%s)", want, tostring(seen.levels[1]))
+    -- An empty room.
+    mystery("empty")
+    seen = play(true)
+    ok(not seen.battle and state().floor == 5, "an empty room, on to floor 5")
+    local s5 = state()
+    s5.seed, s5.floor, s5.doors = seed0, 5, { "boss" }
     -- The hallway is saved.
     ok(game:writeSave() == true, "the game saved in the hallway")
   else
@@ -223,12 +315,24 @@ return function(game)
     ok(state().active and state().floor == 5, "the run goes on, floor %s", tostring(state().floor))
     U.wait(60)
     shot("continued")
-    -- The boss's room (a trainer until pull request 5).
+    -- The boss's room: a leader with four of their own.
     local bp0 = ex.count()
+    local boss = Run.bossOf(env, state())
+    local ref = R.reference(game.save.party)
     answers = { true }
     door(9)
     local seen = play(true)
     ok(seen.battle, "the boss's battle")
+    ok(seen.classId == boss.class, "%s fights as their own class (%s)", boss.key, tostring(seen.classId))
+    ok(seen.size == 4, "with four Pokemon (%s)", tostring(seen.size))
+    local team = Run.Bosses.B.LEADER_TEAMS[boss.class]
+    local want = {}
+    for i, row in ipairs(hard and team.hard or team.normal) do want[i] = row.item end
+    ok(table.concat(seen.items or {}, ",") == table.concat(want, ","), "the %s team's items (%s)",
+      hard and "HARD" or "NORMAL", table.concat(seen.items or {}, ","))
+    local ace = 0
+    for _, l in ipairs(seen.levels or {}) do ace = math.max(ace, l) end
+    ok(ace == R.bossLevel(ref, 5), "the ace two levels over the team (%d)", ace)
     ok(ex.count() - bp0 == 10, "10 BP for the boss without the bag (%d)", ex.count() - bp0)
     ok(state().floor == 6, "floor 6")
     -- Quit with the hallway's receptionist.
@@ -240,6 +344,41 @@ return function(game)
     ok(world.map.id == Run.LOBBY, "quit: back in the lobby (%s)", tostring(world.map.id))
     ok(not state().active and state().last and state().last.how == "quit", "the run is over, quit")
     shot("quit")
+    -- A new run with the bag, straight to floor 10: a final boss, then the
+    -- prize (no nickname: the driver answers no for the player).
+    world:warpToMapId(Run.LOBBY, Run.AT.lobbyLanding[1], Run.AT.lobbyLanding[2], "up")
+    U.wait(60)
+    answers = { true, true }
+    U.tap(game, "a")
+    play(true)
+    local Specials = require("src.script.gen2.Specials")
+    local askNickname = Specials.askNickname
+    local named = 0
+    Specials.askNickname = function() named = named + 1 end
+    local s10 = state()
+    s10.floor, s10.doors = 10, { "boss" }
+    local final = Run.bossOf(env, s10)
+    local partyBefore = #game.save.party
+    answers = { true }
+    door(9)
+    seen = play(true)
+    Specials.askNickname = askNickname
+    ok(seen.classId == final.class, "floor 10: %s as their own class (%s)", final.key, tostring(seen.classId))
+    ok((seen.size or 0) >= 5, "with their whole team (%s)", tostring(seen.size))
+    ok(world.map.id == Run.LOBBY and not state().active and state().wins >= 1, "won: the lobby, a win")
+    ok(#game.save.party == partyBefore + 1, "the prize joins the party (%d)", #game.save.party)
+    local prize = game.save.party[#game.save.party]
+    ok(prize.level == R.PRIZE_LEVEL, "the prize %s at level %d", tostring(prize.species), prize.level or -1)
+    ok(named == 1, "the nickname is asked")
+    shot("prize")
+    -- The records sign on the counter.
+    world:warpToMapId(Run.LOBBY, Run.RECORDS_AT[1], Run.RECORDS_AT[2] + 1, "up")
+    U.wait(60)
+    U.tap(game, "a")
+    U.wait(60)
+    ok(world:scriptRunning(), "the records sign reads")
+    shot("records")
+    play(true)
     -- A new run, lost in its first room: the lobby, no black-out.
     world:warpToMapId(Run.LOBBY, Run.AT.lobbyLanding[1], Run.AT.lobbyLanding[2], "up")
     U.wait(60)

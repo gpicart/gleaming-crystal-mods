@@ -1,5 +1,5 @@
--- Gleaming Frontier PR 4 (docs/dev/frontier-plan.md): Trial Isle's run
--- (src/Rules.lua, src/Run.lua, src/Lines.lua).  Pure Lua, no ROM: the rules,
+-- Gleaming Frontier PRs 4 and 5 (docs/dev/frontier-plan.md): Trial Isle's
+-- run (src/Rules.lua, src/Run.lua, src/Lines.lua, src/Bosses.lua).  Pure Lua, no ROM: the rules,
 -- the maps' people and the scenes on stand-ins of the VM and the game.  The
 -- real run (the warps, the walks, the battles) is the driver's
 -- (tests/drivers/run.lua).
@@ -26,15 +26,25 @@ do
       T.check(R.count(a, "heal") < 3, "floor " .. floor .. ": never three heals")
     end
   end
+  local mysteries, doors = 0, 0
   for seed = 1, 200 do
     T.check(R.count(R.rollDoors(seed, 4), "heal") >= 1, "a heal before the first boss")
     T.check(R.count(R.rollDoors(seed, 9), "heal") >= 1, "and before the second")
     for floor = 1, 9 do
       for _, kind in ipairs(R.rollDoors(seed, floor)) do
-        T.check(kind ~= "mystery", "no ??? door before pull request 5")
+        doors = doors + 1
+        if kind == "mystery" then mysteries = mysteries + 1 end
       end
     end
   end
+  T.check(mysteries > doors * 0.05 and mysteries < doors * 0.15, "??? doors about one in ten")
+  local inside = {}
+  for seed = 1, 400 do
+    local k = R.mysteryPick(seed, 3, 2)
+    inside[k] = (inside[k] or 0) + 1
+    T.eq(k, R.mysteryPick(seed, 3, 2), "the same ??? room again")
+  end
+  for _, w in ipairs(R.MYSTERY) do T.check((inside[w[1]] or 0) > 0, "a ??? room can hold " .. w[1]) end
   local st = { doors = { "trainer", "wild", "item" } }
   T.eq(select(2, R.doorAt(st, 5)), "trainer", "left door")
   T.eq(select(2, R.doorAt(st, 9)), "wild", "middle door")
@@ -53,8 +63,29 @@ do
   T.eq(R.bossLevel(99, 10), 100, "never past 100")
   T.eq(R.partySize(1), 3, "three on the low floors")
   T.eq(R.partySize(6), 4, "four from floor 6")
-  T.eq(R.bossSize(5), 4, "the first boss one more")
-  T.eq(R.bossSize(10), 5, "the second one more")
+  T.eq(R.hardSize(1), 4, "a ??? trainer one more")
+  T.eq(R.hardSize(6), 5, "five from floor 6")
+  T.eq(R.hardStatExp(1), R.statExp(4), "trained as three floors up")
+  T.eq(R.strongLevel(20, 4), 24, "a strong wild Pokemon five levels up")
+  local sh = R.shiftLevels({ 73, 73, 74, 76 }, 32)
+  T.eq(table.concat(sh, ","), "29,29,30,32", "the ace at the target, the rest moved as much")
+  sh = R.shiftLevels({ 81, 73, 75 }, 90)
+  T.eq(table.concat(sh, ","), "90,82,84", "the ace is the highest, not the last")
+  T.eq(R.shiftLevels({ 5 }, 1)[1], R.MIN_LEVEL, "never below the least level")
+  local all = function() return true end
+  local none = function() return false end
+  for seed = 1, 100 do
+    local c = R.prizeChoices(seed, none)
+    local starter = false
+    for _, s in ipairs(R.STARTERS) do if c[3] == s then starter = true end end
+    T.check(starter, "a starter third while the Pokedex lacks one")
+    T.check(c[1] ~= c[2] and c[2] ~= c[3] and c[1] ~= c[3], "three different")
+    c = R.prizeChoices(seed, all)
+    T.eq(#c, 3, "three with every starter caught")
+    T.check(c[1] ~= c[2] and c[2] ~= c[3] and c[1] ~= c[3], "still different")
+  end
+  local onlyTotodile = function(sp) return sp ~= "TOTODILE" end
+  T.eq(R.prizeChoices(7, onlyTotodile)[3], "TOTODILE", "the one starter missing")
   T.eq(R.statExp(10), 65535, "the top floor's stat experience")
   T.eq(R.levelGroup(5), 1, "level 5: the first level group")
   T.eq(R.levelGroup(55), 6, "level 55: the sixth")
@@ -65,6 +96,8 @@ do
   T.eq(R.points("wild", 1, true), 1, "a wild Pokemon 1")
   T.eq(R.points("boss", 5, true), 5, "the first boss 5")
   T.eq(R.points("boss", 10, false), 20, "the second 20 without the bag")
+  T.eq(R.points("hard", 1, true), 4, "a ??? trainer 4")
+  T.eq(R.points("strong", 1, true), 2, "a strong wild Pokemon 2")
   T.eq(R.outcome("win"), "win", "a win")
   T.eq(R.outcome("caught"), "win", "a catch pays")
   T.eq(R.outcome("run"), "cleared", "running clears the room")
@@ -174,6 +207,9 @@ do
   end
   for _, b in ipairs(hall.bgEvents) do T.check(scripts[b.scriptKey] ~= nil, "door " .. b.x .. " reads") end
   T.check(scripts[Run.key("receptionist")] ~= nil, "the receptionist's script")
+  T.eq(#lobby.bgEvents, 1, "the records sign, once")
+  T.eq(lobby.bgEvents[1].x, Run.RECORDS_AT[1], "on the counter")
+  T.check(scripts[lobby.bgEvents[1].scriptKey] ~= nil, "the sign reads")
 end
 
 -- ------------------------------------------------------------ the scenes
@@ -214,6 +250,23 @@ local function stage(opts)
     wildBattle = function(_, sp, level)
       log[#log + 1] = ("wild %s L%d"):format(sp, level)
       return opts.outcome or "win"
+    end,
+    hasKris = function() return opts.kris == true end,
+    bossBattle = function(_, boss, level, beaten)
+      log[#log + 1] = ("boss %s L%d"):format(boss.key, level)
+      log[#log + 1] = "beaten " .. tostring(beaten)
+      return opts.outcome or "win"
+    end,
+    vendorSprite = function() return "SPRITE_CLERK" end,
+    vendorShop = function(_, rows) log[#log + 1] = "vendor " .. #rows end,
+    pickMon = function() return opts.pick end,
+    healOne = function(mon) mon.hp = mon.maxHp log[#log + 1] = "healOne" end,
+    monName = function() return "MON" end,
+    speciesName = function(sp) return sp end,
+    caught = function() return false end,
+    givePrize = function(_, sp, level)
+      log[#log + 1] = ("prize %s L%d"):format(sp, level)
+      return opts.room or "party"
     end,
   }
   local ops = {}
@@ -321,8 +374,14 @@ do -- A boss floor: the middle door, a bigger team.
   store.run.floor, store.run.doors = 5, { "boss" }
   local st = stage({ store = store })
   T.eq(Run.scene("door", st.vm, st.run, st.env, 5), "shut", "only the middle opens")
+  local boss = Run.bossOf(st.env, store.run)
   Run.scene("door", st.vm, st.run, st.env, 9)
-  T.check(has(st.log, "trainer ANN L32 x4"), "the boss: two levels up, four Pokemon")
+  T.check(boss.leader, "a leader on floor 5")
+  T.check(has(st.log, ("boss %s L32"):format(boss.key)), "the boss: the ace two levels up")
+  local _, beaten = Run.Bosses.lines(boss.key)
+  T.check(has(st.log, "beaten " .. beaten), "their own line when beaten")
+  local hello = Run.Bosses.lines(boss.key)
+  T.check(has(st.said, hello), "and walking in")
   T.check(has(st.log, "pay 5"), "5 BP")
 end
 
@@ -335,6 +394,160 @@ do -- Floor 10 won: the lobby, the win.
   T.eq(store.run.wins, 1, "a win")
   T.check(warpsTo(st, 101), "down to the lobby")
   T.check(has(st.said, L.won), "the receptionist's congratulations")
+end
+
+do -- Floor 10's bosses; Kris only with gleaming_rivals; the prize.
+  local seen, kris = {}, false
+  for seed = 1, 300 do
+    local b = Run.bossOf({ hasKris = function() return false end }, { floor = 10, seed = seed })
+    seen[b.key] = true
+    local k = Run.bossOf({ hasKris = function() return true end }, { floor = 10, seed = seed })
+    if k.key == "KRIS" then kris = true end
+  end
+  for _, key in ipairs({ "WILL", "KOGA", "BRUNO", "KAREN", "LANCE", "RED", "SILVER" }) do
+    T.check(seen[key], key .. " can wait on floor 10")
+  end
+  T.check(not seen.KRIS, "no Kris without gleaming_rivals")
+  T.check(kris, "Kris with it")
+  local store = started(true)
+  store.run.floor, store.run.doors = 10, { "boss" }
+  local st = stage({ store = store, ball = 2 })
+  Run.scene("door", st.vm, st.run, st.env, 9)
+  local c = R.prizeChoices(4242, function() return false end)
+  T.check(has(st.log, "prize " .. c[2] .. " L10"), "the prize picked, at level 10")
+  T.check(store.run.prize == nil, "given")
+end
+
+do -- No room for the prize: the receptionist keeps it, then gives it.
+  local store = started(true)
+  store.run.floor, store.run.doors = 10, { "boss" }
+  local st = stage({ store = store, room = nil, ball = 1 })
+  st.env.givePrize = function() return nil end
+  Run.scene("door", st.vm, st.run, st.env, 9)
+  local kept = store.run.prize
+  T.check(kept ~= nil, "kept")
+  st = stage({ store = store })
+  T.eq(Run.scene("receptionist", st.vm, st.run, st.env), "prize", "the receptionist gives it first")
+  T.check(has(st.log, "prize " .. kept .. " L10"), "the kept one")
+  T.eq(store.run.prize, nil, "nothing kept any more")
+end
+
+do -- The ??? rooms: for each kind, a seed whose left door holds it.
+  local function enter(kind, opts)
+    local seed
+    for n = 1, 2000 do
+      if R.mysteryPick(n, 2, 1) == kind then seed = n break end
+    end
+    local store = {}
+    R.start(store, true, seed)
+    store.run.floor = 2
+    store.run.doors = { "mystery", "mystery", "mystery" }
+    opts = opts or {}
+    opts.store = store
+    local st = stage(opts)
+    st.result = Run.scene("door", st.vm, st.run, st.env, 5)
+    return st, store
+  end
+  local st = enter("hard")
+  T.check(has(st.log, "trainer ANN L27 x4"), "a ??? trainer: one Pokemon more")
+  T.check(has(st.log, "pay 4"), "4 BP")
+  st = enter("strong")
+  T.check(has(st.log, "wild PIDGEY L33"), "a strong wild Pokemon: five levels up")
+  T.check(has(st.log, "pay 2"), "2 BP")
+  local store
+  st, store = enter("empty")
+  T.check(has(st.said, L.empty), "an empty room")
+  T.eq(store.run.floor, 3, "on to floor 3")
+  local mon = { hp = 1, maxHp = 50 }
+  enter("trainee", { pick = mon })
+  T.eq(mon.hp, 50, "the trainee heals the one picked")
+  st = enter("trainee")
+  T.check(has(st.said, L.traineeNo), "none picked")
+  st = enter("vendor")
+  T.check(has(st.log, "vendor " .. #R.VENDOR), "the vendor's shelf in the BP shop")
+  T.check(has(st.said, L.vendorBye), "and goodbye")
+end
+
+do -- The records sign.
+  local store = started(true)
+  local st = stage({ store = store })
+  Run.scene("records", st.vm, st.run, st.env)
+  T.check(st.said[1]:find("Runs: 1", 1, true) ~= nil, "the runs")
+end
+
+do -- The bosses' teams.
+  local Bosses = Run.Bosses
+  local B = Bosses.B
+  T.eq(#Bosses.list(5), 16, "sixteen leaders")
+  T.eq(#Bosses.list(10, false), 7, "seven on floor 10")
+  T.eq(#Bosses.list(10, true), 8, "eight with Kris")
+  for _, row in ipairs(B.LEADERS) do
+    local team = B.LEADER_TEAMS[row[1]]
+    T.eq(#team.normal, 4, row[1] .. ": four")
+    T.eq(#team.hard, 4, row[1] .. ": four on HARD")
+    local hello, beaten = Bosses.lines(row[1])
+    T.check(hello and beaten, row[1] .. "'s lines")
+  end
+  for _, row in ipairs(B.FINALS) do
+    local hello, beaten = Bosses.lines(row[1])
+    T.check(hello and beaten, row[1] .. "'s lines")
+  end
+  local rom = {
+    WILL = { WILL1 = { { species = "XATU", level = 40 }, { species = "JYNX", level = 41 } } },
+    RIVAL2 = { RIVAL2_2_TOTODILE = { { species = "SNEASEL", level = 45 }, { species = "FERALIGATR", level = 50 } } },
+    KRIS = { [9] = { { species = "TOGETIC", level = 50 } } },
+  }
+  local ctx = { rom = function(c, m) return rom[c] and rom[c][m] end }
+  local rows = Bosses.rows({ key = "WILL", class = "WILL", member = "WILL1" }, ctx)
+  T.eq(rows[2].species, "JYNX", "Crystal's team on NORMAL")
+  T.eq(rows[2].moves, nil, "with Crystal's moves")
+  ctx.hard = true
+  rows = Bosses.rows({ key = "WILL", class = "WILL", member = "WILL1" }, ctx)
+  T.eq(rows[2].item, "NEVERMELTICE", "HARD's set")
+  T.eq(rows[2].level, 41, "at Crystal's level")
+  T.check(rows[2].evs ~= nil, "with its spread")
+  ctx.hard, ctx.playerStarter = false, "CYNDAQUIL"
+  rows = Bosses.rows({ key = "SILVER", class = "RIVAL2", member = "RIVAL2_2_" }, ctx)
+  T.eq(rows[2].species, "FERALIGATR", "Silver's starter beats the player's")
+  ctx.kris = function() return { classId = "KRIS", member = 9 } end
+  local krows, classId = Bosses.rows({ key = "KRIS", class = "KRIS" }, ctx)
+  T.eq(krows[1].species, "TOGETIC", "Kris's meeting from gleaming_rivals")
+  T.eq(classId, "KRIS", "in their class")
+  rows = Bosses.rows({ key = "FALKNER", class = "FALKNER", leader = true }, {})
+  T.eq(rows[4].species, "PIDGEOT", "Falkner's ace last")
+end
+
+do -- The copies still match the mods they were copied from.
+  local B = Run.Bosses.B
+  local LT = dofile("mods/gleaming_rematch/src/LeaderTeams.lua")
+  local LH = dofile("mods/gleaming_rematch/src/LeaderTeamsHard.lua")
+  local LA = dofile("mods/gleaming_rematch/src/LeaderAbilities.lua")
+  local LG = dofile("mods/gleaming_difficulty/src/teams/league.lua")
+  local JO = dofile("mods/gleaming_difficulty/src/teams/johto.lua")
+  local DA = dofile("mods/gleaming_difficulty/src/teams/abilities.lua")
+  local function same(a, b)
+    if type(a) ~= type(b) then return false end
+    if type(a) ~= "table" then return a == b end
+    for k, v in pairs(a) do if not same(v, b[k]) then return false end end
+    for k in pairs(b) do if a[k] == nil then return false end end
+    return true
+  end
+  for class, team in pairs(B.LEADER_TEAMS) do
+    for i = 1, 4 do
+      T.check(same(team.normal[i], LT[class][#LT[class] - 4 + i]), class .. " " .. i .. " as gleaming_rematch's")
+      T.check(same(team.hard[i], LH[class][#LH[class] - 4 + i]), class .. " " .. i .. " HARD as rematch's")
+      T.eq(B.ABILITIES.leaders[team.normal[i].species], LA[team.normal[i].species], "the ability as rematch's")
+    end
+  end
+  for member, rows in pairs(B.LEAGUE_HARD) do
+    T.check(same(rows, LG[member]), member .. " as gleaming_difficulty's")
+  end
+  for starter, rows in pairs(B.SILVER_HARD) do
+    T.check(same(rows, JO["RIVAL2_2_" .. starter]), "Silver's " .. starter .. " team as difficulty's")
+  end
+  for species, id in pairs(B.ABILITIES.league) do
+    T.eq(id, DA[species], species .. "'s ability as difficulty's")
+  end
 end
 
 do -- The hallway's receptionist: stay, or quit and keep the BP.
