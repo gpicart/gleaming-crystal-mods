@@ -73,6 +73,11 @@ return function(mod)
       local e = mod.find and mod.find("gleaming_split")
       return e and e.exports or nil
     end
+    -- Gleaming IVs' six IVs and Hidden Power on Stats, when it is installed.
+    SummaryScreen.ivs = function()
+      local e = mod.find and mod.find("gleaming_ivs")
+      return e and e.exports or nil
+    end
     -- Gleaming Abilities' ability on Stats, when it is installed.
     SummaryScreen.abilities = function()
       local e = mod.find and mod.find("gleaming_abilities")

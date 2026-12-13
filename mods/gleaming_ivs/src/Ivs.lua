@@ -272,4 +272,28 @@ function Ivs.roll(random)
   return out
 end
 
+-- ---------------------------------------------------------- Hidden Power
+--
+-- The modern rule over the six IVs: each IV's low bit (HP 1, Attack 2,
+-- Defense 4, Speed 8, Special Attack 16, Special Defense 32) gives a number
+-- from 0 to 63, and x 15 / 63 picks one of the sixteen types, in Crystal's
+-- own order.  Six IVs of 31 give Dark.  The power is always 60.
+Ivs.HIDDEN_POWER_TYPES = {
+  "FIGHTING", "FLYING", "POISON", "GROUND", "ROCK", "BUG", "GHOST", "STEEL",
+  "FIRE", "WATER", "GRASS", "ELECTRIC", "PSYCHIC_TYPE", "ICE", "DRAGON", "DARK",
+}
+Ivs.HIDDEN_POWER_POWER = 60
+local HIDDEN_POWER_BITS = {
+  { "hp", 1 }, { "attack", 2 }, { "defense", 4 }, { "speed", 8 },
+  { "specialAttack", 16 }, { "specialDefense", 32 },
+}
+
+-- The type's id (Battle.HIDDEN_POWER_TYPES' spelling) for six IVs.
+function Ivs.hiddenPowerType(ivs)
+  ivs = Ivs.copy(ivs)
+  local sum = 0
+  for _, b in ipairs(HIDDEN_POWER_BITS) do sum = sum + (ivs[b[1]] % 2) * b[2] end
+  return Ivs.HIDDEN_POWER_TYPES[math.floor(sum * 15 / 63) + 1]
+end
+
 return Ivs

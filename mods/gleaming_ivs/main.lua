@@ -8,8 +8,9 @@
 --     loaded or written (src/Saves.lua);
 --   * new Pokemon roll IVs, and the shiny, the gender and Unown's letter are
 --     kept apart from them (src/Identity.lua);
+--   * the stats screen shows them, SELECT on the blue page (src/Summary.lua);
 --   * the exports other mods use: MAX, ORDER, get, set, perfect, isIvs,
---     isShiny, setShiny, gender, setGender.
+--     isShiny, setShiny, gender, setGender, hiddenPower.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Ivs = require(src .. "Ivs")
@@ -29,8 +30,17 @@ return function(mod)
   Identity.install(e)
   -- A Pokemon converted from Crystal's DVs gets its marks as it shows them.
   Saves.stamp = function(mon, data) return Identity.stamp(e, mon, data) end
+  local summary = false
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
+    -- Put on when every mod has loaded, so it sits outside Gleaming EVs'
+    -- own SELECT on the same page (src/Summary.lua).
+    if summary then return end
+    summary = true
+    local TypeChart = require("src.battle.TypeChart")
+    require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"), Ivs,
+      function() return mod.find ~= nil and mod.find("gleaming_evs") ~= nil end,
+      function(id, data) return TypeChart.displayName(id, data) end)
   end)
   mod.events:on("save.loaded", function(payload)
     Saves.convertAll(Ivs, Mon, payload and payload.save, dataOf())
@@ -108,5 +118,14 @@ return function(mod)
     Ivs.setGenderMark(mon.dvs, wrote)
     mon.gender = wrote
     return wrote
+  end
+
+  -- Hidden Power's type for a Pokemon on IVs, by the modern rule (the type's
+  -- id, as Battle.HIDDEN_POWER_TYPES spells it), and its power, 60.  Nil for
+  -- a Pokemon still on Crystal's DVs that the mod has not converted.
+  exports.hiddenPower = function(mon)
+    local dvs = type(mon) == "table" and mon.dvs or nil
+    if not Ivs.isIvs(dvs) then return nil end
+    return Ivs.hiddenPowerType(Ivs.unpack(dvs)), Ivs.HIDDEN_POWER_POWER
   end
 end

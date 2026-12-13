@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern individual values (IVs) for the original Pokemon Crystal: six IVs from 0 to 31 in place of Crystal's four DVs from 0 to 15, with HP and Special Defense getting their own.
 
-> **Status: in progress.** The IVs, the conversion of your Pokemon, and new Pokemon with their shiny, gender and Unown letter decided apart from the IVs are in. Hidden Power, breeding, trading and the stats screen come in the next parts; until then Hidden Power and Eggs still read Crystal's DVs.
+> **Status: in progress.** The IVs, the conversion of your Pokemon, new Pokemon with their shiny, gender and Unown letter decided apart from the IVs, and the stats screen are in. Hidden Power in battle, breeding and trading come in the next parts; until then Hidden Power and Eggs still read Crystal's DVs.
 
 The plan is [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests).
 
@@ -19,6 +19,12 @@ The plan is [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests)
 - **Gender follows the species' ratio and nothing else**, rolled once and kept: a female is no longer a Pokemon with a low Attack, and evolving keeps it.
 - **Unown's letter is kept.** A wild Unown's letter is one of the letters you have unlocked, as in Crystal, and it no longer depends on its IVs.
 - **Enemy trainers, the Battle Tower and link opponents are not touched**: their DVs are read with Crystal's formula, as before.
+
+## The stats screen
+
+On Crystal's blue page (ID and OT), press SELECT and the five stats on the right give way to the six IVs under the title `IVs`, one a row: HP, ATK, DEF, SPATK, SPDEF, SPEED; under OT, `H.POWER` and Hidden Power's type by the modern rule (six 31s give DARK). SELECT again brings the stats back. With [Gleaming EVs](../gleaming_evs/README.md) installed, SELECT goes round three views: the stats, the six EVs, the six IVs. The view stays while you walk your party with up and down, until you close the screen. Eggs show none. SELECT on the green page still opens the move detail.
+
+With [Gleaming Party](../gleaming_party/README.md)'s summary, the Stats page's DV column becomes IV: the six IVs from 0 to 31, a 31 in gold, and its Hidden Power pill shows the modern type.
 
 ## Removing the mod
 
@@ -38,6 +44,7 @@ The IVs are kept inside the Pokemon's DVs: Crystal's four DVs hold the top part 
 | `isIvs(dvs)` | Whether a `dvs` table is on IVs. |
 | `isShiny(mon)`, `setShiny(mon, yes)` | The shiny mark, apart from the IVs. |
 | `gender(mon)`, `setGender(mon, gender)` | The kept gender (`"male"`, `"female"`, `"unknown"`), within what the species allows; `setGender` answers what it wrote. |
+| `hiddenPower(mon)` | Hidden Power's type by the modern rule (the type's id, as `Battle.HIDDEN_POWER_TYPES` spells it) and its power, 60; nil for a Pokemon still on Crystal's DVs. |
 
 Each call converts a Pokemon still on Crystal's DVs first, and takes the game's data as a last argument when called before the game is ready. A shiny female with six 31s: `set(mon, perfect())`, `setShiny(mon, true)`, `setGender(mon, "female")`.
 

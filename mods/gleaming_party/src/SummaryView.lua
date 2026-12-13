@@ -46,7 +46,7 @@ SummaryView.TABS = {
 SummaryView.TAB_X, SummaryView.TAB_Y, SummaryView.TAB_W, SummaryView.OPEN_W, SummaryView.TAB_H = 3, 3, 14, 40, 13
 
 SummaryView.LABELS = {
-  stat = "Stat", dv = "DV", ev = "EV", exp = "Exp", evTotal = "EV total", ot = "OT", id = "ID", no = "No.",
+  stat = "Stat", dv = "DV", iv = "IV", ev = "EV", exp = "Exp", evTotal = "EV total", ot = "OT", id = "ID", no = "No.",
   hiddenPower = "H.Power", noItem = "No item", expPoints = "Exp. points", toLv = "to Lv", lv = "Lv",
   pokerus = "PKRS", egg = "Egg", unknown = "?????",
   met = "Met in the %s", metAt = " at Lv%d", hatched = "Hatched in the %s", hatchedNoTime = "Hatched from an Egg",
@@ -186,7 +186,8 @@ function SummaryView.statRow(kit, out, view, row, y)
     or tostring((view.stats or {})[row.key] or 0)
   right(kit, out, value, SummaryView.STAT_X, y, C.ink)
   local dv = (view.dvs or {})[row.key] or 0
-  right(kit, out, tostring(dv), SummaryView.DV_X, y, dv >= 15 and C.gold or C.grey)
+  local best = view.dvMode == "ivs" and 31 or 15
+  right(kit, out, tostring(dv), SummaryView.DV_X, y, dv >= best and C.gold or C.grey)
   local extra = (view.extra or {})[row.key] or 0
   right(kit, out, tostring(extra), SummaryView.RIGHT, y, extra == 0 and C.grey or C.ink)
 end
@@ -241,7 +242,7 @@ function SummaryView.stats(kit, out, view)
   SummaryView.portrait(kit, out, view)
   local R = SummaryView.RIGHT
   right(kit, out, TEXT.stat, SummaryView.STAT_X, 24, C.grey)
-  right(kit, out, TEXT.dv, SummaryView.DV_X, 24, C.grey)
+  right(kit, out, view.dvMode == "ivs" and TEXT.iv or TEXT.dv, SummaryView.DV_X, 24, C.grey)
   right(kit, out, view.extraMode == "evs" and TEXT.ev or TEXT.exp, R, 24, C.grey)
   for i, row in ipairs(SummaryView.STAT_ROWS) do SummaryView.statRow(kit, out, view, row, 33 + (i - 1) * 9) end
   if view.extraMode == "evs" then
@@ -267,7 +268,7 @@ function SummaryView.statsWithAbility(kit, out, view)
   local C, Draw, SmallFont = kit.Palette.COL, kit.Draw, kit.SmallFont
   local R, y = SummaryView.RIGHT, SummaryView.ABILITY_Y.hp
   right(kit, out, TEXT.stat, SummaryView.STAT_X, 24, C.grey)
-  right(kit, out, TEXT.dv, SummaryView.DV_X, 24, C.grey)
+  right(kit, out, view.dvMode == "ivs" and TEXT.iv or TEXT.dv, SummaryView.DV_X, 24, C.grey)
   right(kit, out, view.extraMode == "evs" and TEXT.ev or TEXT.exp, R, 24, C.grey)
   for i, row in ipairs(SummaryView.STAT_ROWS) do SummaryView.statRow(kit, out, view, row, 33 + (i - 1) * 9) end
   if view.extraMode == "evs" then
