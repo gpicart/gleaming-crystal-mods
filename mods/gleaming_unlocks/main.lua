@@ -9,6 +9,8 @@
 -- under START > MODS): STORY, the default, or ALL (everything open from the
 -- start; the items are still handed out).
 --
+-- PR 3: the debug menu's Unlocks tab (src/Debug.lua), with gleaming_debug.
+--
 -- PR 2: the TM Radar (src/Sources.lua, src/Radar.lua, src/RadarScreen.lua),
 -- opened by USE on the key or by NEED in the TM/HM pocket's START menu
 -- (Gleaming Menus' addStartRow); its screen draws with gleaming_ui's kit.
@@ -57,6 +59,9 @@ return function(mod)
   end
 
   -- ------------------------------------------------------------ the grant
+  -- Keys the debug menu took out: left out of the grant until the game
+  -- restarts (not saved).
+  local quiet = {}
   local function grant()
     local save = game and game.save
     local events = game and game.world and game.world.events
@@ -70,7 +75,7 @@ return function(mod)
       return ok and set == true
     end)
     for _, id in ipairs(owed) do
-      if Bag.add(save, id, 1, game.data) then log("info unlocks: %s granted", id) end
+      if not quiet[id] and Bag.add(save, id, 1, game.data) then log("info unlocks: %s granted", id) end
     end
   end
 
@@ -88,7 +93,18 @@ return function(mod)
       for _, row in ipairs(Unlocks.ITEMS) do
         if (placed[row.id] or 0) == 0 then missing[#missing + 1] = row.id end
       end
-      log("info unlocks: gifts placed%s",
+      -- The debug menu's Unlocks tab, only when gleaming_debug, a
+    -- development tool, is installed.  No manifest entry names it, so a
+    -- player's launcher never lists it.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage then
+      require(src .. "Debug").register(debug.exports, {
+        ITEMS = Unlocks.ITEMS, owned = exports.owned,
+        openRadar = function(g) return exports.openRadar(g) end,
+        quiet = function(id, on) quiet[id] = on or nil end,
+      })
+    end
+    log("info unlocks: gifts placed%s",
         #missing > 0 and (" (not found: " .. table.concat(missing, ", ") .. ")") or "")
     end
     grant()

@@ -33,6 +33,10 @@ The plan is [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md), section 
 - A TM no script gives reads "Nowhere known" (in Crystal, TM09 Psych Up). HMs are left out.
 - It needs Gleaming UI for its screen; without it, the TM RADAR does nothing from the bag, as in Crystal.
 
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an Unlocks tab: the option, then the rows. **All keys** puts the eight key items in the bag and **No keys** takes them out (a past giver does not hand them back until the game restarts). One row a key shows Have or -- and turns it. **Every TM** puts every TM in the bag (the radar's list empties), **No TMs** takes them all out, and **TM Radar** opens the radar.
+
 ## Installing
 
 From gen1recomp's mod manager, or download `gleaming_unlocks-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp. It needs no other mod (the TM Radar's screen needs Gleaming UI): it only keeps back what Gleaming Party, Gleaming IVs, Gleaming EVs, Gleaming Dex, Gleaming DexNav and Gleaming Comforts show, when they are installed.

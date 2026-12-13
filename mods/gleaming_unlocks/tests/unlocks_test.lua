@@ -97,4 +97,49 @@ local calls = 0
 for _, c in ipairs(s.bugsy) do if c.op == "scall" then calls = calls + 1 end end
 T.eq(calls, 1, "one call in Bugsy's script")
 
+-- ------------------------------------------------------------ the debug tab (PR 3)
+
+do
+  local Debug = require("mods.gleaming_unlocks.src.Debug")
+  local page
+  local api = { addPage = function(p) page = p end }
+  local opened, quiet = 0, {}
+  local game = { save = { inventory = { TM_X = 1 } }, data = { items = {
+    TM_X = { pocket = "TM_HM", tmNumber = 1 }, TM_Y = { pocket = "TM_HM", tmNumber = 2 },
+    HM_CUT = { pocket = "TM_HM", tmNumber = 1 }, POTION = { pocket = "ITEM" } } } }
+  Debug.register(api, {
+    ITEMS = Unlocks.ITEMS,
+    owned = function(id, sv) return Unlocks.owned(sv or game.save, id) end,
+    openRadar = function() opened = opened + 1 return {} end,
+    quiet = function(id, on) quiet[id] = on or nil end,
+  })
+  T.eq(page and page.id, "gleaming_unlocks", "the Unlocks tab")
+  local rows = page.rows()
+  local by, labels = {}, {}
+  for i, r in ipairs(rows) do by[r.label] = r labels[i] = r.label end
+  T.eq(#rows, 2 + #Unlocks.ITEMS + 3, "two key rows, one a key, three TM rows")
+  T.eq(labels[1] .. "," .. labels[2] .. "," .. labels[#labels], "All keys,No keys,TM Radar", "first and last")
+  local said, touched = nil, 0
+  local ctx = { game = game, say = function(t) said = t end, touch = function() touched = touched + 1 end }
+  local first = Unlocks.ITEMS[1]
+  T.eq(by[first.name].value(ctx), "--", "a key not in the bag")
+  by["All keys"].action(ctx)
+  T.check(touched > 0, "the save is backed up first")
+  T.eq(by[first.name].value(ctx), "Have", "All keys: in the bag")
+  by["No keys"].action(ctx)
+  T.eq(game.save.inventory[first.id], nil, "No keys: out")
+  T.eq(quiet[first.id], true, "and kept from the grant")
+  by[first.name].action(ctx)
+  T.eq(game.save.inventory[first.id], 1, "one key back")
+  T.eq(quiet[first.id], nil, "and the grant may give it again")
+  by["Every TM"].action(ctx)
+  T.eq(game.save.inventory.TM_Y, 1, "Every TM")
+  T.eq(game.save.inventory.HM_CUT, nil, "but no HM")
+  by["No TMs"].action(ctx)
+  T.eq(game.save.inventory.TM_X, nil, "No TMs")
+  by["TM Radar"].action(ctx)
+  T.eq(opened, 1, "TM Radar opens it")
+  T.check(said ~= nil, "each row says what it did")
+end
+
 T.finish("gleaming_unlocks")
