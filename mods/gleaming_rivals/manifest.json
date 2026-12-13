@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_rivals",
+  "name": "Gleaming Rivals",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": ["gleaming_ui", "gleaming_agenda", "gleaming_pokegear"],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Rivals for Pokemon Crystal beside Silver. The first is Kris: the protagonist you did not choose (Kris for the boy, Chris for the girl), an optimistic rival who lives next door in New Bark Town, gives you a number that cannot be deleted and cheers you on as your badges grow. In progress. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
