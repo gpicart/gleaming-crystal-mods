@@ -28,6 +28,22 @@ do
 end
 
 do
+  -- Another mod's row (exports.addStartRow): before VIEW, only in its
+  -- pocket, only while show() says so; a show() that fails hides it.
+  local on = false
+  Sort.extra[#Sort.extra + 1] = { pocket = "TM_HM", label = "NEED",
+    show = function() return on end, choose = function() end }
+  T.eq(rows("TM_HM", true), "VIEW quit", "a hidden extra row adds nothing")
+  on = true
+  T.eq(rows("TM_HM", true), "NEED VIEW quit", "the extra row before VIEW")
+  T.eq(rows("TM_HM", false), "NEED quit", "BAG CRYSTAL on TM/HM: the extra row opens a menu")
+  T.eq(rows("ITEM", true), "NAME QTY TYPE VIEW quit", "other pockets untouched")
+  Sort.extra[1].show = function() error("boom") end
+  T.eq(rows("TM_HM", true), "VIEW quit", "a failing show() hides the row")
+  Sort.extra = {}
+end
+
+do
   local info = {
     name = function(id) return ({ A = "Potion", B = "antidote", C = "Fire Stone", D = "Moon Stone" })[id] end,
     count = function(id) return ({ A = 5, B = 9, C = 1, D = 5 })[id] end,

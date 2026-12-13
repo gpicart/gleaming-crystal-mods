@@ -165,6 +165,17 @@ return function(mod)
   exports.addTag = function(fn)
     if type(fn) == "function" then tags[#tags + 1] = fn end
   end
+  -- Another mod's row in the bag's START menu: spec = { pocket ("TM_HM"...),
+  -- label (four letters, the box's width), show(menu) -> bool,
+  -- choose(menu) }.  The row goes after the sorts, before VIEW.
+  exports.addStartRow = function(spec)
+    if type(spec) == "table" and spec.pocket and spec.label and type(spec.choose) == "function" then
+      local Sort = require(src .. "Sort")
+      for _, row in ipairs(Sort.extra) do if row.label == spec.label and row.pocket == spec.pocket then return end end
+      Sort.extra[#Sort.extra + 1] = { pocket = spec.pocket, label = spec.label,
+        show = spec.show or function() return true end, choose = spec.choose }
+    end
+  end
   -- The tag the bag shows on item `id` in `menu` now (for drivers and tests).
   exports.tagFor = function(id, menu) return BagView.tagFor(tags, id, menu) end
 

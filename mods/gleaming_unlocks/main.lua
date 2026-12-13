@@ -9,12 +9,16 @@
 -- under START > MODS): STORY, the default, or ALL (everything open from the
 -- start; the items are still handed out).
 --
+-- PR 2: the TM Radar (src/Sources.lua, src/Radar.lua, src/RadarScreen.lua),
+-- opened by USE on the key or by NEED in the TM/HM pocket's START menu
+-- (Gleaming Menus' addStartRow); its screen draws with gleaming_ui's kit.
+--
 -- The other mods ask `mod.find("gleaming_unlocks")` and its exports'
 -- `has(id)`: no answer, or no mod, means open, so who does not install
 -- this mod sees everything.
 --
 -- exports: has(id[, save]), all(), owned(id[, save]), ITEMS, BY_ID,
--- installed(), placed()
+-- installed(), placed(), openRadar([game]), radarDrawn(), radarLast()
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Unlocks = require(src .. "Unlocks")
@@ -89,6 +93,70 @@ return function(mod)
     end
     grant()
   end)
+  -- ------------------------------------------------------------ the TM Radar
+  local Sources = require(src .. "Sources")
+  local RadarScreen = require(src .. "RadarScreen")
+  local sources
+  local kit
+  local function radarDeps()
+    return {
+      kit = kit,
+      -- Built once, the first time the radar opens: every mod's places are
+      -- in the game's data by then.
+      sources = function()
+        if not sources then sources = Sources.build(game and game.data) end
+        return sources
+      end,
+      -- Kanto's places are told once the Hall of Fame is entered, or with
+      -- INFO ALL.
+      kanto = function(save)
+        if all() then return true end
+        local ok, HallOfFame = pcall(require, "src.core.gen2.HallOfFame")
+        return ok and HallOfFame.hasEntered(save) and true or false
+      end,
+    }
+  end
+  -- Opens the radar's screen over `g` (the game); nil without gleaming_ui.
+  exports.openRadar = function(g)
+    g = g or game
+    if not (g and g.stack and kit) then return nil end
+    local screen = RadarScreen.new(g, radarDeps())
+    g.stack:push(screen)
+    return screen
+  end
+  exports.radarDrawn = function() return RadarScreen.drawn end
+  exports.radarLast = function() return RadarScreen.last end
+
+  -- USE on the TM RADAR in the KEY pocket opens it too (with or without
+  -- Gleaming Menus).  Without gleaming_ui the key says what Crystal says
+  -- for a key item with no use.
+  local Patch = require(src .. "Patch")
+  local okPack, PackMenu = pcall(require, "src.ui.gen2.PackMenu")
+  if okPack and type(PackMenu) == "table" and PackMenu.useFieldRow then
+    Patch.wrap(PackMenu, "useFieldRow", "gleaming_unlocks.radar", function(original, g, battle, id, target, pack)
+      local field = pack and not (pack.inBattle and pack:inBattle())
+      if id == "TM_RADAR" and field and exports.openRadar(pack.game or g) then
+        return
+      end
+      return original(g, battle, id, target, pack)
+    end)
+  end
+
+  mod.events:on("game.ready", function()
+    local ui = mod.find and mod.find("gleaming_ui")
+    kit = ui and ui.exports and ui.exports.Draw and ui.exports or nil
+    -- NEED in the TM/HM pocket's START menu (Gleaming Menus), with the TM
+    -- RADAR or INFO ALL.
+    local menus = mod.find and mod.find("gleaming_menus")
+    if kit and menus and menus.exports and menus.exports.addStartRow then
+      menus.exports.addStartRow({
+        pocket = "TM_HM", label = "NEED",
+        show = function(menu) return exports.has("TM_RADAR", menu and menu.save) end,
+        choose = function(menu) exports.openRadar(menu and menu.game) end,
+      })
+    end
+  end)
+
   mod.events:on("save.loaded", function() grant() end)
   mod.events:on("map.entered", function() grant() end)
 end
