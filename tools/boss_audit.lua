@@ -159,7 +159,11 @@ return function(game)
               if not onCrystal and mon.gleamingTeamRow then
                 local rest = {}
                 for _, id in ipairs(bad) do
-                  if crystalMove(mon.species, id) then crystalMoves[#crystalMoves + 1] = id else rest[#rest + 1] = id end
+                  if crystalMove(mon.species, id) then
+                    crystalMoves[#crystalMoves + 1] = id
+                  else
+                    rest[#rest + 1] = id
+                  end
                 end
                 bad = rest
                 crystalCount = crystalCount + #crystalMoves

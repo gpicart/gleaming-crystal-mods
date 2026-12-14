@@ -1,5 +1,6 @@
 -- Gleaming Difficulty PR 6 in the real game: Crystal (or Gold or Silver,
--- VERSION=gold|silver, without the debug rows) from the player's own ROM, with gleaming_ai, gleaming_evs, gleaming_split, gleaming_moveset and
+-- VERSION=gold|silver, without the debug rows) from the player's own ROM,
+-- with gleaming_ai, gleaming_evs, gleaming_split, gleaming_moveset and
 -- gleaming_debug installed beside the mod.
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_difficulty/tests/drivers/difficulty.lua
