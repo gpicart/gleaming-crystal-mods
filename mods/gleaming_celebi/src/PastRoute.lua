@@ -78,12 +78,13 @@ PastRoute.WALKS = {
   silver_out = { { "run", "down", 5 }, { "run", "right", 6 } },
 }
 
--- Giovanni: Crystal has no sprite of him.  The ROM's man with short dark
--- hair (a Cooltrainer) in a black suit, the skin kept; his colours are
--- painted over a palette slot no Cooltrainer of Crystal's wears
+-- Giovanni: Crystal has no sprite of him.  The ROM's Rocket (the
+-- executives' own sprite) in a black suit, the skin kept (the owner's pick
+-- among the Rocket, a Cooltrainer and the Gentleman); his colours are
+-- painted over a palette slot no Rocket of Crystal's wears
 -- (PastRoute.slotFor), so the sprite's colour cache keeps them apart.
 PastRoute.LOOK = {
-  giovanni = { sprite = "SPRITE_COOLTRAINER_M", light = { 248, 184, 136 }, dark = { 48, 40, 48 } },
+  giovanni = { sprite = "SPRITE_ROCKET", light = { 248, 184, 136 }, dark = { 48, 40, 48 } },
   silver = { sprite = "SPRITE_RIVAL" },
 }
 

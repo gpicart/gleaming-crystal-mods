@@ -89,8 +89,9 @@ speak a line in each place. Without it, the player goes alone.
 6. **Young Silver** uses Crystal's rival sprite. **Giovanni** has no
    overworld sprite in Crystal (he only appears in Gold/Silver/Crystal as a
    name, with no sprite and no picture of him in the ROM); pull request 3
-   dresses the ROM's Cooltrainer, short dark hair and no cap, in a black
-   suit (picture first; the Rocket's and the Gentleman's were shown too). His battle
+   dresses the ROM's Rocket (the executives' sprite) in a black suit (the
+   owner's pick, from a picture of the Rocket, a Cooltrainer and the
+   Gentleman). His battle
    picture is Crystal's Rocket executive's, unless the ROM has a better one.
 7. **Giovanni's team, from the 251**: Nidoking 42, Murkrow 43 (in place of
    Honchkrow, which is not in Gen 2), Nidoqueen 46, Kangaskhan 40, HGSS's
