@@ -44,6 +44,33 @@ function Saves.stamp(Natures, Mon, mon, data)
   return true
 end
 
+-- The Day-Care's Egg decided before the mod (Crystal decides it when the
+-- pair is left, long before it is handed over): with a parent holding an
+-- Everstone it takes that parent's nature (the Day-Care Man's side first
+-- when both hold one, so that loading twice gives the same); otherwise the sum, below.
+-- Returns true when it changed.
+function Saves.stampDayCareEgg(Natures, Mon, Breed, save, data)
+  local dc = type(save) == "table" and save.dayCare
+  local egg = type(dc) == "table" and dc.egg
+  if type(egg) ~= "table" or type(egg.dvs) ~= "table" or Natures.has(egg.dvs) then return false end
+  for _, side in ipairs({ dc.man, dc.lady }) do
+    local parent = type(side) == "table" and side.mon
+    if Breed.holdsEverstone(parent) then
+      Saves.stamp(Natures, Mon, parent, data)
+      if Natures.has(parent.dvs) then
+        Natures.write(egg.dvs, Natures.read(parent.dvs))
+        if data then
+          local hp = egg.hp
+          Mon.refreshStats(egg, data)
+          egg.hp = hp
+        end
+        return true
+      end
+    end
+  end
+  return false
+end
+
 -- Every Pokemon of a save: party, boxes, both Day-Care sides, the Egg.
 function Saves.stampAll(Natures, Mon, save, data)
   local n = 0
