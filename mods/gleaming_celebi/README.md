@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Celebi's event for the original Pokemon Crystal, with the trip to the past that HeartGold and SoulSilver added: the GS Ball, Kurt, the Ilex Forest shrine, Celebi, and then a journey three years back to see Giovanni leave Team Rocket and to fight him.
 
-**In progress.** The plan is [docs/dev/celebi-plan.md](../../docs/dev/celebi-plan.md) (5 pull requests). The mod and the GS Ball, Celebi's descent, Route 22 three years ago, the cave with Giovanni's battle and the hints are in; the closing docs follow.
+Version 1.0.0. The plan is [docs/dev/celebi-plan.md](../../docs/dev/celebi-plan.md).
 
 Part of [Gleaming Pack: Living Johto](../gleaming_pack_world/README.md).
 

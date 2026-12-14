@@ -25,5 +25,5 @@
   ],
   "conflicts": ["gmarcs_gen2_celebi_time_travel"],
   "permissions": ["engine_internals"],
-  "description": "Celebi's event for Pokemon Crystal: after the Hall of Fame, the receptionist in Goldenrod's Pokemon Center gives the GS Ball, and Crystal's own event runs, Kurt and the Ilex Forest shrine. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Celebi's event for Pokemon Crystal: after the Hall of Fame, the receptionist in Goldenrod's Pokemon Center gives the GS Ball, and Crystal's own event runs, Kurt and the Ilex Forest shrine, where Celebi comes down. With Celebi leading, the shrine sends you three years back, to Route 22 and a cave under Tohjo Falls, to battle Giovanni. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }
