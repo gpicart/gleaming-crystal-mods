@@ -8,11 +8,11 @@
   "entry": "main.lua",
   "profile": "content",
   "category": "GAMEPLAY",
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "priority": 100,
   "dependencies": [],
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "Gleaming Crystal's info key items for Pokemon Crystal: the leaders and Prof. Elm hand out eight key items along the story, and each opens one piece of information the other Gleaming mods otherwise keep back (IVs and EVs, Hidden Power's type, evolutions and moves in the Pokedex, relearning moves, DexNav calls and chains, the TMs you are missing). INFO ALL opens everything from the start. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Gleaming Crystal's info key items for Pokemon Crystal, Gold and Silver: the leaders and Prof. Elm hand out eight key items along the story, and each opens one piece of information the other Gleaming mods otherwise keep back (IVs and EVs, Hidden Power's type, evolutions and moves in the Pokedex, relearning moves, DexNav calls and chains, the TMs you are missing). INFO ALL opens everything from the start. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

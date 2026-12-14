@@ -80,7 +80,7 @@ With Gleaming Debug installed (a development tool, never in a Release), the Mods
 
 ## Gold and Silver
 
-The mod runs on Pokemon Gold and Silver as on Crystal: the same EVs, yields, vitamins, ZINC and FRESH MOCHI (sold after CALCIUM at Goldenrod Dept. Store 4F and Celadon Dept. Store 5F, which sell it in Gold and Silver too) and the same stats screen. Where this page says Crystal, read the game you play. The Gleaming mods it works beside (Gleaming Difficulty, Gleaming Party, Gleaming Unlocks, Gleaming Debug) are for Crystal only, so on Gold and Silver the mod always works alone.
+The mod runs on Pokemon Gold and Silver as on Crystal: the same EVs, yields, vitamins, ZINC and FRESH MOCHI (sold after CALCIUM at Goldenrod Dept. Store 4F and Celadon Dept. Store 5F, which sell it in Gold and Silver too) and the same stats screen. Where this page says Crystal, read the game you play. Gleaming Difficulty, Gleaming Party and Gleaming Unlocks run there too and work beside it as on Crystal; Gleaming Debug is for Crystal only.
 
 ## Installing
 

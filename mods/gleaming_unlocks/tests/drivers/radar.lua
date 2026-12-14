@@ -47,7 +47,16 @@ return function(game)
   local punch = has("TM_FIRE_PUNCH", "Shop")
   ok(punch ~= nil and tonumber(punch.price) == 3000, "TM48 is sold for 3000 (%s)",
     punch and tostring(punch.price) or "none")
-  ok(all.TM_PSYCH_UP == nil, "TM09 has no place in Crystal")
+  ok(all.TM_PSYCH_UP == nil, "TM09 has no place in Crystal, Gold or Silver")
+  -- Victory Road is the road to the League, Pallet Town is Kanto: the
+  -- landmark ranges differ between Crystal and Gold/Silver.
+  local bounds = Sources.bounds(data.gen2Maps)
+  ok(Sources.region(data.gen2Maps.VICTORY_ROAD.landmark, bounds) == "johto"
+    and Sources.region(data.gen2Maps.PALLET_TOWN.landmark, bounds) == "kanto"
+    and Sources.region(data.gen2Maps.ROUTE_22.landmark, bounds) == "kanto",
+    "Victory Road is the road, Pallet Town and Route 22 Kanto (%d-%d)", bounds.kanto.first, bounds.kanto.last)
+  local quake = has("TM_EARTHQUAKE", "Ball", "VICTORY_ROAD")
+  ok(quake ~= nil and quake.region == "johto", "TM26's Victory Road ball is not hidden as Kanto")
   ok(all.HM_CUT == nil, "HMs are left out")
 
   local m = Mon.new(data, "QUILAVA", 20)

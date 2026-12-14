@@ -28,24 +28,46 @@ Sources.LEADER_MAPS = { DRAGONS_DEN_B1F = true }
 -- Crystal's landmark numbers (constants/landmark_constants.asm): Kanto from
 -- PALLET_TOWN (47) to ROUTE_22 (87); Victory Road, Route 23 and the Indigo
 -- Plateau (88-90) are Johto's road to the League, as are Routes 26-28 and
--- Tohjo Falls (91-94).
+-- Tohjo Falls (91-94).  Gold and Silver have no Battle Tower landmark, so
+-- theirs are one lower from Route 40 on: `Sources.bounds(maps)` reads the
+-- ranges off the game's own maps, these numbers being the fallback.
 Sources.KANTO = { first = 47, last = 87 }
 Sources.ROAD = { first = 88, last = 94 }
 
-function Sources.region(landmark)
+local function landmarkOf(maps, id, default)
+  local def = type(maps) == "table" and maps[id]
+  return type(def) == "table" and tonumber(def.landmark) or default
+end
+
+-- The Kanto and road ranges of the running game: { kanto = {first, last},
+-- road = {first, last} }.
+function Sources.bounds(maps)
+  return {
+    kanto = { first = landmarkOf(maps, "PALLET_TOWN", Sources.KANTO.first),
+              last = landmarkOf(maps, "ROUTE_22", Sources.KANTO.last) },
+    road = { first = landmarkOf(maps, "VICTORY_ROAD", Sources.ROAD.first),
+             last = landmarkOf(maps, "ROUTE_28", Sources.ROAD.last) },
+  }
+end
+
+local CRYSTAL = { kanto = Sources.KANTO, road = Sources.ROAD }
+
+function Sources.region(landmark, bounds)
+  local kanto = (bounds or CRYSTAL).kanto
   landmark = tonumber(landmark)
-  if landmark and landmark >= Sources.KANTO.first and landmark <= Sources.KANTO.last then return "kanto" end
+  if landmark and landmark >= kanto.first and landmark <= kanto.last then return "kanto" end
   return "johto"
 end
 
 -- A number that sorts maps in story order: Johto, the road to the League,
 -- Kanto.
-function Sources.storyOrder(landmark)
+function Sources.storyOrder(landmark, bounds)
+  local kanto, road = (bounds or CRYSTAL).kanto, (bounds or CRYSTAL).road
   landmark = tonumber(landmark) or 255
-  if landmark >= Sources.ROAD.first and landmark <= Sources.ROAD.last then
-    return Sources.KANTO.first - 1 + (landmark - Sources.ROAD.first + 1) / 10
+  if landmark >= road.first and landmark <= road.last then
+    return kanto.first - 1 + (landmark - road.first + 1) / 10
   end
-  if landmark > Sources.ROAD.last then return 200 + landmark end
+  if landmark > road.last then return 200 + landmark end
   return landmark
 end
 
@@ -94,7 +116,7 @@ end
 -- an item id or index (HMs and other items nil), `add(id, row)` files a
 -- source once per TM, kind and map.
 local function collector(items, maps)
-  local c = { out = {} }
+  local c = { out = {}, bounds = Sources.bounds(maps) }
   local byIndex, seen = {}, {}
   for id, def in pairs(items) do
     if type(def) == "table" and def.index then byIndex[def.index] = id end
@@ -111,7 +133,7 @@ local function collector(items, maps)
     seen[key] = true
     local def = maps[row.map]
     row.landmark = type(def) == "table" and def.landmark or nil
-    row.region = Sources.region(row.landmark)
+    row.region = Sources.region(row.landmark, c.bounds)
     c.out[id] = c.out[id] or {}
     table.insert(c.out[id], row)
   end
@@ -154,10 +176,10 @@ local function scanShops(c, items, marts, martMap)
   end
 end
 
-local function better(a, b)
+local function better(bounds, a, b)
   local ra, rb = Sources.RANK[a.kind] or 9, Sources.RANK[b.kind] or 9
   if ra ~= rb then return ra < rb end
-  local oa, ob = Sources.storyOrder(a.landmark), Sources.storyOrder(b.landmark)
+  local oa, ob = Sources.storyOrder(a.landmark, bounds), Sources.storyOrder(b.landmark, bounds)
   if oa ~= ob then return oa < ob end
   return tostring(a.map) < tostring(b.map)
 end
@@ -174,7 +196,9 @@ function Sources.build(data)
     if type(list) == "table" and owner[k] then scanScript(c, list, owner[k], martMap) end
   end
   scanShops(c, items, data.gen2Marts, martMap)
-  for _, rows in pairs(c.out) do table.sort(rows, better) end
+  for _, rows in pairs(c.out) do
+    table.sort(rows, function(a, b) return better(c.bounds, a, b) end)
+  end
   return c.out
 end
 

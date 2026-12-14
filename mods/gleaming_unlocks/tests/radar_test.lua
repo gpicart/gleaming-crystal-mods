@@ -72,6 +72,17 @@ T.eq(Sources.tail({ kind = "Shop", price = 10000 }), "\194\16510,000", "a price 
 T.eq(Sources.tail({ kind = "Gift" }), "Gift", "else the kind")
 T.check(Sources.storyOrder(92) < Sources.storyOrder(47), "the road to the League before Kanto")
 T.check(Sources.storyOrder(46) < Sources.storyOrder(88), "Johto before the road")
+-- Gold and Silver: no Battle Tower landmark, so one lower from Route 40 on;
+-- the ranges come off the maps.
+local gs = Sources.bounds({ PALLET_TOWN = { landmark = 46 }, ROUTE_22 = { landmark = 86 },
+  VICTORY_ROAD = { landmark = 87 }, ROUTE_28 = { landmark = 93 } })
+T.eq(gs.kanto.first .. "-" .. gs.kanto.last .. " " .. gs.road.first .. "-" .. gs.road.last, "46-86 87-93",
+  "Gold and Silver's ranges read off their maps")
+T.eq(Sources.region(46, gs), "kanto", "Gold and Silver's Pallet Town is Kanto")
+T.eq(Sources.region(87, gs), "johto", "and their Victory Road the road")
+T.eq(Sources.region(87), "kanto", "which in Crystal is Route 22")
+T.check(Sources.storyOrder(87, gs) < Sources.storyOrder(46, gs), "the road before Kanto on Gold and Silver")
+T.eq(Sources.bounds(nil).kanto.first, 47, "no maps: Crystal's numbers")
 
 -- ------------------------------------------------------------ names
 

@@ -30,6 +30,11 @@ return function(game)
 
   U.wait(60)
   local loader = game.mods
+  -- Gleaming Unlocks, installed beside it on the three games, keeps
+  -- the level-up list past the party's level (the MOVE CHIP) back until its key: INFO ALL opens it.
+  loader.modOptions = loader.modOptions or {}
+  loader.modOptions.gleaming_unlocks = loader.modOptions.gleaming_unlocks or {}
+  loader.modOptions.gleaming_unlocks.info = "all"
   local exports = loader.exports.gleaming_dex
   if not ok(exports ~= nil and exports.installed(), "the mod is in place") then return finish() end
   local world, save = game.world, game.save

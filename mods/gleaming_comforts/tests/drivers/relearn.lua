@@ -31,6 +31,11 @@ return function(game)
 
   U.wait(60)
   local loader = game.mods
+  -- Gleaming Unlocks, installed beside it on the three games, keeps
+  -- RELEARN (the MOVE JOURNAL) back until its key: INFO ALL opens it.
+  loader.modOptions = loader.modOptions or {}
+  loader.modOptions.gleaming_unlocks = loader.modOptions.gleaming_unlocks or {}
+  loader.modOptions.gleaming_unlocks.info = "all"
   local entry = loader and loader.mods and loader.mods.gleaming_comforts
   ok(entry ~= nil and entry.state == "loaded", "the mod loaded (%s%s)", tostring(entry and entry.state),
     entry and entry.error and (": " .. tostring(entry.error)) or "")

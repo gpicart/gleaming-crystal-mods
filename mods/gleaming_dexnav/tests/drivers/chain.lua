@@ -36,6 +36,11 @@ return function(game)
 
   U.wait(60)
   local loader = game.mods
+  -- Gleaming Unlocks, installed beside it on the three games, keeps
+  -- the chain (the NAV BOOSTER) back until its key: INFO ALL opens it.
+  loader.modOptions = loader.modOptions or {}
+  loader.modOptions.gleaming_unlocks = loader.modOptions.gleaming_unlocks or {}
+  loader.modOptions.gleaming_unlocks.info = "all"
   local ex = loader and loader.exports.gleaming_dexnav
   local world, data, save = game.world, game.data, game.save
   if not ok(ex and ex.setChain and world and data, "the Crystal world booted with the mod") then return finish() end
