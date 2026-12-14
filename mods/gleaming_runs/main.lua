@@ -3,7 +3,7 @@
 -- randomizer and ANY STARTER, picked once at NEW GAME and kept with that
 -- save.
 --
--- PR 1: the skeleton.
+-- PR 1: the skeleton.  PR 4: the randomizer (src/Randomizer.lua, src/Lab.lua).
 --   * NEW GAME opens the "Run rules" screen first (src/Screen.lua, the
 --     engine's OPTION screen as a page): START GAME begins Crystal's own
 --     new game, B goes back to the title menu.  CONTINUE never shows it.
@@ -18,12 +18,15 @@
 --
 -- exports: rules() (a copy of this save's, nil before New Game or on an
 -- older save), on(kind), seed(), completed(), fallen(), locks(), Rules,
--- Screen, open(game, opts) (the screen, for the driver and the debug tab).
+-- Screen, open(game, opts) (the screen, for the driver and the debug tab),
+-- randomized(species), mapping(), Randomizer, Lab.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Rules = require(src .. "Rules")
   local Screen = require(src .. "Screen")
   local Patch = require(src .. "Patch")
+  local Randomizer = require(src .. "Randomizer")
+  local Lab = require(src .. "Lab")
 
   -- OPTIONS' read-only view of this save's rules: one locked choice each,
   -- relabelled whenever a save is loaded or started.
@@ -130,8 +133,28 @@ return function(mod)
     return newGame(self, ...)
   end)
 
+  -- RANDOMIZER (PR 4): the wild tables, Elm's balls and the trainers' teams
+  -- of this save's seed (src/Randomizer.lua).
+  local randomizer = Randomizer.install(mod, {
+    rules = current, Lab = Lab, Mon = require("src.battle.gen2.Mon"),
+  })
+
   local exports = mod.exports or {}
   exports.Rules, exports.Screen = Rules, Screen
+  exports.Randomizer, exports.Lab = Randomizer, Lab
+  -- The species a randomized save puts in place of `species` (the species
+  -- itself with the randomizer off), and the whole mapping (a copy, nil off).
+  exports.randomized = function(species)
+    randomizer.refresh()
+    return Randomizer.mapped(randomizer.map, species)
+  end
+  exports.mapping = function()
+    randomizer.refresh()
+    if not randomizer.map then return nil end
+    local copy = {}
+    for k, v in pairs(randomizer.map) do copy[k] = v end
+    return copy
+  end
   exports.rules = function()
     local r = current()
     if not r then return nil end
