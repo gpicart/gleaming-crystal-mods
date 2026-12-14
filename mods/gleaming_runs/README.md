@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's run rules for the original Pokemon Gold, Silver and Crystal: a Nuzlocke, a challenge, a randomizer and ANY STARTER, picked once at NEW GAME and kept with that save.
 
-In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). The screen keeps the rules; the Nuzlocke, the challenges Monotype, Solo, No Items and Inverse and RANDOMIZER work; Hardcore and ANY STARTER come in the next pull requests.
+In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). The screen keeps the rules; the Nuzlocke, the challenges Monotype, Solo, No Items and Inverse, RANDOMIZER and ANY STARTER work; Hardcore comes in the next pull request.
 
 ## What changes, said plainly
 
@@ -43,6 +43,15 @@ In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). T
 - **The SEED decides it**: the same seed gives the same swaps on every machine, and on Gold, Silver and Crystal alike. The Pokedex's area pages and the mods that read the wild tables show the swapped ones.
 - **Removing the mod** gives the save the game's own Pokemon back.
 
+## ANY STARTER
+
+- **STARTER ANY** adds a POKéMON row under it: left and right step through the list, A opens it as a page (each Pokemon with its types; up and down a row, left and right a page, A picks, B goes back).
+- **The list**: every first stage of a line that evolves, without legendaries and without babies: a line that starts with a baby is offered from its second stage (Pikachu, not Pichu; Hitmonlee from Tyrogue's line). 88 Pokemon, read from your own game's data.
+- **In Elm's lab** the three balls all hold the pick: its picture, its cry, Elm asks about it by name and type, and you get it at level 5 with the game's Berry, whichever ball you take.
+- **The rival** takes the Johto starter that beats the pick's first type (Cyndaquil against Grass, Totodile against Fire, Chikorita against Water, Totodile for the rest), and the story counts the starter that rival's choice implies, so his later teams, and Gleaming Rivals' Kris, follow it.
+- **RANDOMIZER ALL** picks the starters itself, so STARTER stays Classic under it; with inmento's Starter Picker installed, STARTER stays Classic too.
+- **A save without it**, or removing the mod, gives Elm's table Cyndaquil, Totodile and Chikorita back.
+
 ## The rows
 
 | Row | Values |
@@ -53,6 +62,7 @@ In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). T
 | RANDOMIZER | OFF (default), WILD, ALL |
 | SEED | 00000 to 99999 (randomizer only) |
 | STARTER | CLASSIC (default), ANY |
+| POKéMON | one of the list (Any only) |
 
 ## For other mods
 

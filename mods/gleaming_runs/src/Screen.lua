@@ -13,10 +13,17 @@
 --
 -- opts: rules (the starting values), locks ({ nuzlocke = id, starter = id }),
 -- roll() (a new seed), hardcoreNote (the HARDCORE description's ending),
+-- pokemon (the game's species records, for ANY STARTER's list),
 -- onStart(rules), onBack().
+--
+-- Under STARTER ANY a POKeMON row names the pick: left and right step the
+-- list, A opens it as a page of its own (Screen.openList): one row per
+-- species with its types, up and down a row, left and right a page, A picks,
+-- B goes back without a change.
 local MODULE = ...
 local ROOT = (MODULE or "Screen"):gsub("Screen$", "")
 local Rules = require(ROOT .. "Rules")
+local Starter = require(ROOT .. "Starter")
 
 local Screen = {}
 
@@ -38,6 +45,8 @@ Screen.DESC = {
   seed = "The same seed makes the same mix. A: edit it.",
   seedEditing = "Left/Right: a digit. Up/Down: change it. A: done.",
   starter = "Any: you choose the three Pokemon in Elm's lab.",
+  species = "The Pokemon in Elm's three balls. A: the list.",
+  list = "A: this one. Left/Right: a page. B: back.",
   start = "Begin with these rules. They stay with this save.",
   locked = "Held by another mod.",
   heldHardcore = "Hardcore holds it on.",
@@ -52,20 +61,22 @@ function Screen.keys(r)
   out[#out + 1] = "randomizer"
   if r.randomizer ~= "off" then out[#out + 1] = "seed" end
   out[#out + 1] = "starter"
+  if r.starter == "any" then out[#out + 1] = "species" end
   return out
 end
 
 local LABEL = { nuzlocke = "NUZLOCKE", challenge = "CHALLENGE", type = "TYPE", randomizer = "RANDOMIZER",
-  seed = "SEED", starter = "STARTER" }
+  seed = "SEED", starter = "STARTER", species = "POKéMON" }
 
--- The value a row shows for `r`.  While the seed is edited, the digit
+-- The value a row shows for `r`.  `pokemon` names the species.  While the seed is edited, the digit
 -- being edited blinks (`blink` true: its half of the beat drawn blank).
-function Screen.valueText(r, key, editing, blink)
+function Screen.valueText(r, key, editing, blink, pokemon)
   if key == "nuzlocke" then return r.nuzlocke and "ON" or "OFF" end
   if key == "challenge" then return Rules.label(Rules.CHALLENGES, r.challenge) end
   if key == "type" then return r.type or Rules.TYPES[1] end
   if key == "randomizer" then return Rules.label(Rules.RANDOMIZERS, r.randomizer) end
   if key == "starter" then return Rules.label(Rules.STARTERS, r.starter) end
+  if key == "species" then return r.species and Starter.name(pokemon, r.species) or "?" end
   if key == "seed" then
     local text = Rules.seedText(r.seed)
     if editing and blink then
@@ -76,8 +87,9 @@ function Screen.valueText(r, key, editing, blink)
   return ""
 end
 
--- `r` after `dir` on row `key` (a copy, normalized).  `roll` gives a seed.
-function Screen.stepRule(r, locks, key, dir, roll)
+-- `r` after `dir` on row `key` (a copy, normalized).  `roll` gives a seed,
+-- `pokemon` the species for ANY STARTER.
+function Screen.stepRule(r, locks, key, dir, roll, pokemon)
   if Rules.heldBy(r, locks, key) then return r end
   local n = {}
   for k, v in pairs(r) do n[k] = v end
@@ -90,14 +102,63 @@ function Screen.stepRule(r, locks, key, dir, roll)
     n.randomizer = Rules.step(Rules.RANDOMIZERS, n.randomizer, dir)
     if n.randomizer ~= "off" and n.seed == nil then n.seed = roll and roll() or 0 end
   elseif key == "seed" then n.seed = roll and roll() or n.seed
-  elseif key == "starter" then n.starter = Rules.step(Rules.STARTERS, n.starter, dir)
+  elseif key == "starter" then
+    n.starter = Rules.step(Rules.STARTERS, n.starter, dir)
+    if n.starter == "any" and not n.species then n.species = Starter.list(pokemon)[1] end
+  elseif key == "species" then n.species = Starter.step(pokemon, n.species, dir)
   end
   -- The seed and the type are kept while their row is hidden, so stepping
   -- past them and back finds them again.
   local out = Rules.normalize(n, locks)
   if out.seed == nil then out.seed = n.seed end
   if out.type == nil then out.type = n.type end
+  if out.species == nil then out.species = n.species end
   return out
+end
+
+-- ANY STARTER's list as a page over the Run rules screen: the engine's
+-- OPTION screen again, one row per species (its name, its types under it),
+-- so it takes Crystal's look or Gleaming's like the screen does.
+-- opts: pokemon, species (the row the cursor starts on), onPick(species).
+function Screen.openList(game, OptionsMenu, opts)
+  local pokemon = opts.pokemon
+  local list = Starter.list(pokemon)
+  local page = setmetatable({}, OptionsMenu)
+  page.game = game
+  page.options = {}
+  page.index, page.scroll, page.sub = 1, 0, true
+  page.screenId = "GleamingRunsStarters"
+  page.cartTitle, page.cartTileId = "Choose a starter", "gleaming.rules"
+  page.rows, page.view = {}, {}
+  for i, species in ipairs(list) do
+    local row = { id = "gleaming_runs.pick." .. species, label = Starter.name(pokemon, species), romLabel = true,
+      gleamingMod = "gleaming_runs", species = species, desc = Screen.DESC.list }
+    row.value = function() return Starter.types(pokemon, species) end
+    row.activate = function()
+      if game.stack:top() == page then game.stack:pop() end
+      if opts.onPick then opts.onPick(species) end
+    end
+    page.rows[i], page.view[i] = row, row
+    if species == opts.species then page.index = i end
+  end
+  page.view[#page.view + 1] = { label = "BACK", romLabel = true, cancel = true, id = "cancel" }
+  page.onDone = function() end
+  local update = OptionsMenu.update
+  local PAGE = 6
+  function page.update(self, dt)
+    local input = game.input
+    if not input then return end
+    if input:wasPressed("left") or input:wasPressed("right") then
+      local d = input:wasPressed("left") and -PAGE or PAGE
+      self.index = math.max(1, math.min(#self.view, self.index + d))
+      self:ensureVisible()
+      return
+    end
+    return update(self, dt)
+  end
+  page:ensureVisible()
+  game.stack:push(page)
+  return page
 end
 
 -- Opens the screen over the title menu.  `OptionsMenu` is the engine's
@@ -122,21 +183,29 @@ function Screen.open(game, OptionsMenu, opts)
     pcall(function() require("src.core.Sound").play(data, name) end)
   end
 
+
   local function rowFor(key)
     local row = { id = "gleaming_runs." .. key, key = nil, label = LABEL[key], romLabel = true,
       gleamingMod = "gleaming_runs" }
     row.value = function()
       local blink = page.editing ~= nil and math.floor((page.frames or 0) / 16) % 2 == 1
-      return Screen.valueText(r, key, page.editing, blink)
+      return Screen.valueText(r, key, page.editing, blink, opts.pokemon)
     end
     row.step = function(_, dir)
       if page.editing then return false end
-      r = Screen.stepRule(r, locks, key, dir or 1, opts.roll)
+      r = Screen.stepRule(r, locks, key, dir or 1, opts.roll, opts.pokemon)
       page.refresh()
       return true
     end
-    if key == "seed" then
-      row.activate = nil
+    if key == "species" then
+      row.activate = function()
+        if Rules.heldBy(r, locks, "species") then return end
+        sound("Sfx_ReadText2")
+        Screen.openList(game, OptionsMenu, { pokemon = opts.pokemon, species = r.species, onPick = function(species)
+          r.species = species
+          page.refresh()
+        end })
+      end
     end
     return row
   end
@@ -156,6 +225,7 @@ function Screen.open(game, OptionsMenu, opts)
     elseif key == "starter" then
       row.gleamingDefault = "Classic"
     end
+    if key == "species" and held then row.gleamingLocked = Screen.valueText(r, key, nil, nil, opts.pokemon) end
     local desc = Screen.DESC[key]
     if key == "challenge" then
       desc = Screen.DESC.challenge[r.challenge] or Screen.DESC.challenge.off

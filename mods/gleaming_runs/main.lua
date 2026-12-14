@@ -4,6 +4,8 @@
 -- save.
 --
 -- PR 1: the skeleton.  PR 4: the randomizer (src/Randomizer.lua, src/Lab.lua).
+-- PR 5: ANY STARTER (src/Starter.lua; the pick on the screen's POKeMON row,
+-- Elm's three balls through src/Lab.lua).
 --   * NEW GAME opens the "Run rules" screen first (src/Screen.lua, the
 --     engine's OPTION screen as a page): START GAME begins Crystal's own
 --     new game, B goes back to the title menu.  CONTINUE never shows it.
@@ -27,7 +29,7 @@
 -- exports: rules() (a copy of this save's, nil before New Game or on an
 -- older save), on(kind), seed(), completed(), fallen(), locks(), Rules,
 -- Screen, open(game, opts) (the screen, for the driver and the debug tab),
--- randomized(species), mapping(), Randomizer, Lab.
+-- randomized(species), mapping(), Randomizer, Lab, Starter.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Rules = require(src .. "Rules")
@@ -35,6 +37,7 @@ return function(mod)
   local Patch = require(src .. "Patch")
   local Challenges = require(src .. "Challenges")
   local Randomizer = require(src .. "Randomizer")
+  local Starter = require(src .. "Starter")
   local Lab = require(src .. "Lab")
   local Nuzlocke = require(src .. "Nuzlocke")
 
@@ -99,7 +102,10 @@ return function(mod)
       if r.randomizer == "off" then return "OFF" end
       return Rules.label(Rules.RANDOMIZERS, r.randomizer) .. " " .. Rules.seedText(r.seed)
     end
-    if key == "starter" then return Rules.label(Rules.STARTERS, r.starter) end
+    if key == "starter" then
+      if r.starter == "any" and r.species then return r.species end
+      return Rules.label(Rules.STARTERS, r.starter)
+    end
     return "OFF"
   end
 
@@ -142,8 +148,37 @@ return function(mod)
     opts = opts or {}
     return Screen.open(g, OptionsMenu, {
       rules = opts.rules, locks = locks, roll = roll, hardcoreNote = hardcoreNote(),
+      pokemon = g and g.data and g.data.pokemon,
       onStart = opts.onStart, onBack = opts.onBack,
     })
+  end
+
+  -- ANY STARTER (PR 5): Elm's three balls hold this save's pick, and each
+  -- sets the event of the Johto starter the rival's counter implies
+  -- (src/Starter.lua).  A save without it gets the balls back as the import
+  -- gave them, unless another rule (RANDOMIZER All, which never mixes with
+  -- Any) wrote them: they are only put back here after this mod wrote them.
+  -- Applied again on every call (three scripts' rows), so a randomizer's
+  -- restore never leaves a save with Any on the ROM's balls.
+  local starterApplied
+  local function applyStarter()
+    local d = game and game.data
+    if not (d and d.pokemon) then return end
+    local r = current()
+    local pick = r and r.starter == "any" and r.species
+    if pick and not Starter.offered(d.pokemon, pick) then pick = nil end
+    if not pick and not starterApplied then return end
+    local lab = Lab.collect(d)
+    if not lab then return end
+    if pick then
+      local map = {}
+      for _, id in ipairs(Starter.CLASSIC) do map[id] = pick end
+      Lab.apply(lab, map, d, { event = Starter.taken(d.pokemon, pick) })
+    else
+      Lab.apply(lab, nil, d)
+    end
+    if mod.log and pick ~= starterApplied then mod.log:info("starter: %s", tostring(pick or "classic")) end
+    starterApplied = pick
   end
 
   -- NEW GAME: the screen first; START GAME runs the engine's new game and
@@ -156,6 +191,7 @@ return function(mod)
           newGame(self)  -- Game2:newGame takes no arguments
           if mod.save then mod.save:set("rules", rules) end
           relabel()
+          applyStarter()
           if mod.log then mod.log:info("new game with rules: %s", table.concat(Rules.summary(rules), ", ")) end
         end,
         onBack = function()
@@ -189,6 +225,13 @@ return function(mod)
     rules = current, Lab = Lab, Mon = require("src.battle.gen2.Mon"),
   })
 
+  -- After the randomizer's handlers, so a save with Any always ends on the
+  -- pick, whatever the randomizer put back before.
+  mod.events:on("game.ready", function() starterApplied = nil applyStarter() end)
+  mod.events:on("save.loaded", applyStarter)
+  mod.events:on("save.created", applyStarter)
+  mod.events:on("map.entered", applyStarter)
+
   -- PR 3: Monotype, Solo, No Items and Inverse (src/Challenges.lua).
   local challenges = Challenges.install({ mod = mod, Rules = Rules, Patch = Patch, rules = current })
 
@@ -209,6 +252,7 @@ return function(mod)
     for k, v in pairs(randomizer.map) do copy[k] = v end
     return copy
   end
+  exports.Starter = Starter
   exports.rules = function()
     local r = current()
     if not r then return nil end
