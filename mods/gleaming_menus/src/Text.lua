@@ -18,6 +18,23 @@ function Text.mixedCase(text)
   end))
 end
 
+-- The game's name in a description: on Gold and Silver (gen1recomp's
+-- GameVersion id), "Crystal" reads "Gold" or "Silver" ("Crystal's list" ->
+-- "Gold's list"); "Gleaming Crystal" is a name and stays.
+Text.GAMES = { gold = "Gold", silver = "Silver" }
+function Text.forGame(text, version)
+  if text == nil then return nil end
+  if version == nil then
+    local ok, GameVersion = pcall(require, "src.core.GameVersion")
+    version = ok and GameVersion.get and GameVersion.get() or "crystal"
+  end
+  local name = Text.GAMES[version]
+  if not name then return text end
+  local out = tostring(text):gsub("Gleaming Crystal", "\1GC\1")
+  out = out:gsub("%f[%a]Crystal%f[%A]", name)
+  return (out:gsub("\1GC\1", "Gleaming Crystal"))
+end
+
 -- A name for `n` of an item: "Potion", "Potions", "Berries", "Carbos".
 function Text.plural(name, n)
   name = Text.mixedCase(name)

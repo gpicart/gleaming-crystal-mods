@@ -42,8 +42,16 @@ return function(game)
     end
     local world, save = game.world, game.save
     world:warpToMapId("GOLDENROD_CITY", 12, 20, "down")
-    for _, n in ipairs({ "ENGINE_POKEGEAR", "ENGINE_RADIO_CARD", "ENGINE_MAP_CARD", "ENGINE_PHONE_CARD",
-        "ENGINE_JOEY_READY_FOR_REMATCH", "ENGINE_BEVERLY_HAS_NUGGET", "ENGINE_QWILFISH_SWARM" }) do
+    -- Gold and Silver keep a rematch in an event flag and have no gift or
+    -- news flags (GLEAMING_DRIVER_VERSION: tools/driver.sh).
+    local crystal = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal"
+    local flags = { "ENGINE_POKEGEAR", "ENGINE_RADIO_CARD", "ENGINE_MAP_CARD", "ENGINE_PHONE_CARD" }
+    if crystal then
+      for _, n in ipairs({ "ENGINE_JOEY_READY_FOR_REMATCH", "ENGINE_BEVERLY_HAS_NUGGET", "ENGINE_QWILFISH_SWARM" }) do
+        flags[#flags + 1] = n
+      end
+    end
+    for _, n in ipairs(flags) do
       world:setEngineFlag(EngineFlags.id(n), true)
     end
     local function idOf(member)
@@ -51,6 +59,9 @@ return function(game)
         if c.member == member then return id end
       end
       return nil
+    end
+    if not crystal then
+      ok(Phone.setRematchReady(world.events, idOf("JOEY1"), true), "Joey's rematch event set")
     end
     local ids = { Phone.PHONECONTACT_MOM, Phone.PHONECONTACT_ELM }
     for _, m in ipairs({ "JOEY1", "WADE1", "RALPH1", "BEVERLY1", "LIZ1", "TODD1" }) do
@@ -137,7 +148,12 @@ return function(game)
     ok(gear.gleamingInfo, "SELECT opens the number's card")
     drawnOnce()
     local info = gear.gleamingPhoneView and gear.gleamingPhoneView.info
-    ok(info and info.day and info.day.weekday == 1, "Joey calls on Mondays")
+    if crystal then
+      ok(info and info.day and info.day.weekday == 1, "Joey calls on Mondays")
+    else
+      -- Gold and Silver have no day-call flags: the card names no day.
+      ok(info and info.day == nil, "Joey's card names no day (no day-call flags)")
+    end
     shot("info-joey")
     press("down", 10)
     drawnOnce()
@@ -209,6 +225,14 @@ return function(game)
     loader.modOptions.gleaming_pokegear.book = "nolimit"
 
     -- PHONE OFFERS KEEP: midnight leaves Joey's rematch and Beverly's Nugget.
+    -- Gold and Silver never drop a rematch at midnight: nothing to keep.
+    if not crystal then
+      local Apricorns = require("src.core.gen2.Apricorns")
+      Apricorns.dailyReset(save)
+      ok(Phone.isReadyForRematch(world.events, idOf("JOEY1")), "Joey's rematch past midnight")
+      ok(exports.failed() == nil, "no drawing error (%s)", tostring(exports.failed()))
+      return finish()
+    end
     local Apricorns = require("src.core.gen2.Apricorns")
     world:setEngineFlag(EngineFlags.id("ENGINE_GOLDENROD_DEPT_STORE_SALE_IS_ON"), true)
     Apricorns.dailyReset(save)

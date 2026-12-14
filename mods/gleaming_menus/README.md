@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's menus for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), the base of every Gleaming UI mod.
+Gleaming Crystal's menus for the original Pokemon Gold, Silver and Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), the base of every Gleaming UI mod.
 
 The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 pull requests, all in: 1.0.0). The pockets and the sorting are in [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md).
 
@@ -52,13 +52,17 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
 
 With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Menus tab: the mod's options, then rows that open each screen over the menu. **Sample bag** puts an item of every kind the bag draws in the bag (balls, medicine, berries, an Apricorn, a stone, a treasure, held items, a Repel, an X item, mail, a key item, TMs and an HM). **Bag** opens the bag and **Bag view** switches its cards and grid; **Every item** puts one of every item of Crystal's Items pocket in the bag (more kinds than Crystal's 20, Held items among them) and **Mix the bag** turns the bag's order round, for the sort menu to sort; **Mart** and **TM Corner** open Cherrygrove's mart and Goldenrod's TM counter; **Options** opens OPTIONS; **Save screen** opens the save screen with a stand-in that writes nothing; **Title menu** opens the title menu with this game's card (any row closes it and changes nothing).
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal: the phone START menu, the bag, the marts, OPTIONS, the file card and the title menu. The file card shows Gold and Silver's own player picture, and the title menu's bar names the game. Every CRYSTAL choice reads ORIGINAL there, and OPTIONS' descriptions name the game you play. Where this page says Crystal, read the game you play. The Gleaming mods that are for Crystal only (Gleaming Comforts, Gleaming House, Gleaming Debug and others) have no rows there.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_menus-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_menus-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - It replaces the START menu's screen (`Gen2StartMenu`) with the engine's own menu wearing the phone, so the rows still come from the engine's `ui.start_menu.items` hook and every mod that adds a row there keeps working. It reads the engine's modules (permission `engine_internals`).
 - With `pokegear_menu` (another author's START grid) installed the phone stands down: the START MENU row shows "LIST: OTHER MOD".
 - If the phone ever fails to draw, START is Crystal's list for the rest of the session and the log says why; the same for the bag.

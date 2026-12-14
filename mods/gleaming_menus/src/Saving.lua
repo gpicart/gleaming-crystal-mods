@@ -28,6 +28,16 @@ Saving.drawn = { save = 0, title = 0 }
 
 Saving.LABELS = { question = "Save the game?", save = "A Save", cancel = "B Cancel", bar = "Save",
   title = "Crystal" }
+-- The title menu's bar names the game being played (gen1recomp's
+-- GameVersion id).
+Saving.TITLES = { crystal = "Crystal", gold = "Gold", silver = "Silver" }
+function Saving.title(version)
+  if version == nil then
+    local ok, GameVersion = pcall(require, "src.core.GameVersion")
+    version = ok and GameVersion.get and GameVersion.get() or "crystal"
+  end
+  return Saving.TITLES[version] or Saving.LABELS.title
+end
 Saving.CARD_Y, Saving.CARD_H = 98, 43
 Saving.QUESTION_Y = 104
 Saving.LINE_Y, Saving.LINE_STEP = 112, 16
@@ -129,7 +139,8 @@ end
 function Saving.titleLayout(view)
   local out = {}
   out[#out + 1] = { rect = C.panel, x = 0, y = 0, w = Draw.W, h = 144 }
-  Draw.bar(out, Saving.LABELS.title, C.blue, nil, view.clock)
+  Saving.lastTitle = view.title or Saving.title()
+  Draw.bar(out, Saving.lastTitle, C.blue, nil, view.clock)
   local hasCard = view.file ~= nil
   local places = Saving.places(view.items, hasCard)
   for i, item in ipairs(view.items or {}) do

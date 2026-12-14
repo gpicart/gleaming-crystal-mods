@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's Pokegear for the original Pokemon Crystal, as an app. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
+Gleaming Crystal's Pokegear for the original Pokemon Gold, Silver and Crystal, as an app. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
 The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear, 5 pull requests, all in: the frame and the home, the phone, the map, the radio and the closing one; Chill and Battle Channel came as an extra).
 
@@ -33,13 +33,17 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear,
 
 With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Pokegear tab: the mod's options, then **Pokegear** (opens it over the menu, as START does), **All cards** (the map, phone and radio cards, and the EXPN card for Kanto's Poke Flute station), **Every number** (every number of the game in the phone, to see PHONE BOOK NO LIMIT), **Offers waiting** (every rematch and gift waiting, to see the phone's marks and PHONE OFFERS) and **Station** (the song on Chill or Battle Channel; A plays the next).
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal: the clock home, the dock, the phone, the map and the radio, with Chill Channel and Battle Channel. Gold and Silver have no Buena's Password, so the radio lists the stations those games have; Battle Channel leaves out Suicune's battle theme, which is Crystal's own. A trainer ready for a rematch shows its mark in the phone list (Gold and Silver keep it in an event flag, which the mod reads too); the gift and news marks are Crystal's flags, so they do not show there. PHONE OFFERS changes nothing there: Gold and Silver never drop a rematch at midnight. POKEGEAR's, MAP's and PHONE BOOK's CRYSTAL choice reads ORIGINAL there. Where this page says Crystal, read the game you play.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_pokegear-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_pokegear-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - It changes the engine's Pokegear screen (`src/ui/gen2/Pokegear.lua`: `update`, `drawClock`, `drawStrip`, `drawModeArrow`, for the phone `phoneSelection`, `updatePhone`, `updatePhoneSubmenu`, `drawPhone`, for the map `mapCursorIndex`, `moveMapCursor`, `drawMap`, for the radio `drawRadio`, `stations`, `tuneRadio`; the engine's `Phone.state`, `Apricorns.dailyReset`, `Music.update`, `Music.duckForFanfare` and the `music.select` hook; permission `engine_internals`). If anything goes wrong while drawing, Crystal's Pokegear takes over for the rest of the session and the mod logs why.
 - Another mod that redraws the Pokegear's clock card, strip, phone, map or radio card would clash with this one, and so would one that adds radio stations at 11.5 or 14.5 (EXTRA STATIONS OFF leaves those knobs to it).
 - Other mods can add an app to the dock: `exports.addApp({ id, name, colour, rows, update = function(gear, input) end, draw = function(gear, ctx) end })` (call it at `game.ready`; `rows` is the 16 x 16 icon, '#' white). The dock then spreads its buttons to fit; the app gets the title bar with its button and name, `update` while it is open (B goes home, unless the app gives `ownsBack = function(gear)` answering true while it takes its own B), and `draw` under the bar. `exports.appsOn()` says whether the dock is drawn now (POKEGEAR GLEAMING, nothing failed). Gleaming Agenda is such an app.

@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's look for the original Pokemon Crystal, the base. Four more mods are planned on top of it (the battle, the menus, the party and the Pokegear), each needing this one.
+Gleaming Crystal's look for the original Pokemon Gold, Silver and Crystal, the base. Four more mods are planned on top of it (the battle, the menus, the party and the Pokegear), each needing this one.
 
 The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_ui, 3 pull requests, all in).
 
@@ -45,13 +45,17 @@ The other Gleaming UI mods draw with the pieces this mod exports, and so do the 
 
 With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a UI tab: the two options, then rows that open a real dialogue box over the menu: **Named line** (ELM's line, with his tab), **Page by page** (the player named on some pages only), **Trainer** (the longest trainer tab Crystal has, PKMN TRAINER RED) and **YES/NO** (a question, to see the highlight). **Names found** counts the paragraphs of your ROM's texts that start with a name, **Kit** shows the kit's version.
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal: the cards, the YES/NO highlight and the speaker tab (Gold and Silver's lines name their speaker the same way, ELM: and the rest; BUENA is Crystal's only). FRAME's second choice reads ORIGINAL there, and keeps the game's own frame. Where this page says Crystal, read the game you play. Gleaming Debug is for Crystal only, so there is no UI tab in its menu on Gold and Silver.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - It changes how the engine's `Font.drawBox`, `Chrome.paletteBox`, the dialogue box (`TextBox.new` and its drawing) and the YES/NO box's drawing work (permission `engine_internals`: no hook reaches them); the trainers' tab rides the public `script.command` hook. Another mod that redraws the boxes the same way: use one or the other.
 - Every other mod of this repository works beside it. Gleaming Comforts' marks are drawn in Crystal's font, as before.
 

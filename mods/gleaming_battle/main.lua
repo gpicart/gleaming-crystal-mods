@@ -24,6 +24,11 @@
 -- Needs gleaming_ui: the cards are drawn with its kit (the card, the small
 -- font, the HP bar, the badges, the palette).
 return function(mod)
+  -- The choice that keeps the game's own screen reads CRYSTAL on Crystal
+  -- and ORIGINAL on Gold and Silver (its value stays "crystal").
+  local okVersion, GameVersion = pcall(require, "src.core.GameVersion")
+  local version = okVersion and GameVersion.get and GameVersion.get() or "crystal"
+  local ORIGINAL = (version == "gold" or version == "silver") and "ORIGINAL" or "CRYSTAL"
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Hud3d = require(src .. "Hud3d")
   local Flat = require(src .. "Flat")
@@ -33,7 +38,7 @@ return function(mod)
 
   mod.options:define({
     { key = "hud", type = "choice", label = "BATTLE HUD", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
   })
   local function on() return mod.options:get("hud") ~= "crystal" end
   local function log(fmt, ...) mod.log:info(fmt, ...) end

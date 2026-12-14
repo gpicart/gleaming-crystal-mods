@@ -77,7 +77,10 @@ return function(game)
   print("[speaker] names: " .. keys(taken))
   print("[speaker] left: " .. keys(left))
   ok(count >= 250, "the sweep finds the texts' names (%d paragraphs)", count)
-  ok(taken.ELM and taken.BUENA and taken["{PLAYER}"] and true or false, "ELM, BUENA and the player among them")
+  -- BUENA is Crystal's only (GLEAMING_DRIVER_VERSION: tools/driver.sh).
+  local crystal = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal"
+  ok(taken.ELM and (taken.BUENA or not crystal) and taken["{PLAYER}"] and true or false,
+    crystal and "ELM, BUENA and the player among them" or "ELM and the player among them")
   ok(not taken.LEADER, "a gym's sign is not a speaker")
 
   -- Drawn tabs, counted through the mod's export (a mod's love.graphics is
@@ -107,8 +110,22 @@ return function(game)
     end
   end
 
+  -- A text found by what it is: Crystal's at its address, Gold and Silver's
+  -- (texts are keyed by ROM address) the first that `fits`, by address.
+  local function find(address, fits)
+    if crystal then return texts[address] end
+    local found = {}
+    for k, body in pairs(texts) do
+      if type(body) == "string" and fits(body) then found[#found + 1] = k end
+    end
+    table.sort(found)
+    return found[1] and texts[found[1]]
+  end
+
   -- ELM's line, a real ROM text.
-  local elm = texts["1e:53c8"]
+  local elm = find("1e:53c8", function(body)
+    return not body:find("\f") and Speaker.split(body) == "ELM"
+  end)
   if ok(type(elm) == "string" and elm:find("^ELM: "), "ELM's line is in the ROM's texts") then
     local box = TextBox.new(game, elm)
     game.stack:push(box)
@@ -120,8 +137,12 @@ return function(game)
   end
 
   -- The player on pages 1, 3 and 4 only: page 2 has no tab.
-  local doll = texts["62:7064"]
-  if ok(type(doll) == "string" and doll:find("^{PLAYER}: "), "the POKé DOLL text is in the ROM's texts") then
+  local doll = find("62:7064", function(body)
+    local first, second = body:match("^(.-)\f(.-)\f")
+    return first and first:find("^{PLAYER}: ") and not Speaker.split(second)
+  end)
+  if ok(type(doll) == "string" and doll:find("^{PLAYER}: "),
+      crystal and "the POKé DOLL text is in the ROM's texts" or "a text naming the player, then no one") then
     local box = TextBox.new(game, doll)
     game.stack:push(box)
     U.wait(90)

@@ -8,11 +8,11 @@
   "entry": "main.lua",
   "profile": "content",
   "category": "UI",
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "priority": 100,
   "dependencies": ["gleaming_ui@>=1.0.0#gpicart/gleaming-crystal-mods"],
   "optional_dependencies": ["gleaming_records", "gleaming_frontier"],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "Gleaming Crystal's trainer card for Pokemon Crystal: a licence with your picture, name, ID, money, Pokedex and play time, four rank stars and a band that takes the rank's colour, and a row of buttons that open the cards (TRAINER CARD GLEAMING, or CRYSTAL for Crystal's own card). Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Gleaming Crystal's trainer card for Pokemon Gold, Silver and Crystal: a licence with your picture, name, ID, money, Pokedex and play time, four rank stars and a band that takes the rank's colour, and a row of buttons that open the cards (TRAINER CARD GLEAMING, or CRYSTAL for Crystal's own card). Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

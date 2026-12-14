@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's party menu, summary and move lists for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
+Gleaming Crystal's party menu, summary and move lists for the original Pokemon Gold, Silver and Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
 The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 pull requests, all in).
 
@@ -39,13 +39,17 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 
 
 With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Party tab: the two options, then rows that open each screen over the menu. **Sample party** puts six Pokemon in the party that show every kind of row (a shiny, a poisoned one with Pokerus and an item, a sleeping one, a fainted one, one with four moves, an Egg). **Party menu** and **Summary** open those screens; **Learn a move** has the first Pokemon learn a move it does not know (the forget list, with four moves); **Move Deleter** and **PP pick** open those lists for it (nothing is deleted or restored).
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal: the party list, the summary and the move screens. Which Pokemon can learn a TM is the game's own, read from the ROM. PARTY MENU's and SUMMARY's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Comforts and Gleaming Debug are for Crystal only, so RELEARN, CAN EVOLVE and the debug tab are not on Gold and Silver.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_party-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_party-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - It draws the engine's party list in place of Crystal's (`PartyMenu:drawPanel`, `count` and `isCancel`; permission `engine_internals`). Another mod that draws on that screen through the same function is not seen while PARTY MENU is GLEAMING. If anything goes wrong while drawing, Crystal's screen is drawn instead and the reason is logged.
 - The summary draws the engine's `SummaryMenu:drawPanel` in place of Crystal's and changes the page order in `turnPage`; A and SELECT on the Moves page open the move cursor (`update`); the cursor, the swap and B are the engine's own. The move lists draw `MoveDeleter:draw` and, in battle, `ForgetMoveList.draw` in place of Crystal's; which list is which is told by wrapping `Game2:learnMoveOn`, `World:chooseMoveToDelete` and `MoveDeleter.new`. With Gleaming EVs, its own EV view on the blue page (SELECT) is not needed: the Stats page shows the EVs.
 - Gleaming Comforts' RELEARN list is drawn in this mod's look (a blue Remind tile, five rows, a "3/9" counter) while SUMMARY is GLEAMING; its input stays Comforts'.

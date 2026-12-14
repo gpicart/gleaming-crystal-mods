@@ -1,4 +1,4 @@
-Gleaming Crystal's look for the original Pokemon Crystal: the base of the Gleaming UI mods.
+Gleaming Crystal's look for the original Pokemon Gold, Silver and Crystal: the base of the Gleaming UI mods.
 
 - FRAME GLEAMING (default): every box Crystal draws, the dialogue box, YES/NO, START, the marts' lists, the battle's boxes, is a white card with rounded corners, a thin navy outline and a soft shadow, and the "more" arrow is a small blue triangle.
 - FRAME CRYSTAL keeps Crystal's frame, whichever the OPTION screen picked. It changes at once, with no restart.

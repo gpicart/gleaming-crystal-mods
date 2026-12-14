@@ -194,4 +194,16 @@ do
   T.check(broke ~= nil and crystal == 2, "a draw error: Crystal's screen and the mod told")
 end
 
+do
+  -- Gold and Silver: a description names the game being played.
+  local Text = require("mods.gleaming_menus.src.Text")
+  T.eq(Text.forGame("Every box as a white card. Crystal: the old frame.", "gold"),
+    "Every box as a white card. Gold: the old frame.", "Gold: Crystal reads Gold")
+  T.eq(Text.forGame("Gleaming's look or Crystal's, screen by screen.", "silver"),
+    "Gleaming's look or Silver's, screen by screen.", "Silver: Crystal's reads Silver's")
+  T.eq(Text.forGame("Gleaming Crystal's own, or Crystal's.", "gold"), "Gleaming Crystal's own, or Gold's.",
+    "Gleaming Crystal stays a name")
+  T.eq(Text.forGame("Crystal: the old frame.", "crystal"), "Crystal: the old frame.", "Crystal: unchanged")
+end
+
 T.finish("gleaming_menus options")
