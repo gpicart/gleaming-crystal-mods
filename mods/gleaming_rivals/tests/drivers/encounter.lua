@@ -203,9 +203,11 @@ return function(game)
     end
     local wantBattle = ex.CapLaserTrainer.battleMusic(key, n)
     if not late then
-      ok(afterSong == ex.CapLaserTrainer.ENCOUNTER_MUSIC, "his song plays again for his words after (%s)", tostring(afterSong))
+      ok(afterSong == ex.CapLaserTrainer.ENCOUNTER_MUSIC, "his song plays again for his words after (%s)",
+        tostring(afterSong))
     end
-    ok(battleSong == wantBattle, "his battle song plays in the battle (%s, %s)", tostring(wantBattle), tostring(battleSong))
+    ok(battleSong == wantBattle, "his battle song plays in the battle (%s, %s)",
+      tostring(wantBattle), tostring(battleSong))
     ok(inBattle, "they battled")
     local team = ex.CapLaserTeams.party(key, n)
     if foe then
