@@ -45,8 +45,10 @@ before the trip and may try again. Lyra (or Ethan) comes along.
    the past.
 4. **Route 22, three years ago.** Giovanni and young Silver stand by the
    League gate. Giovanni says he will disband Team Rocket after his loss to
-   a child, and to train alone; he walks out west. Silver, angry, runs into
-   the player, says something cold and leaves south. Celebi glows again.
+   a child, and to train alone; he walks off east, towards Viridian (west
+   of the gate is a cliff in Crystal's map), stopping by the player for a
+   moment. Silver, angry, runs into the player, says something cold and
+   follows him. Celebi glows again.
 5. **The cave under Tohjo Falls.** A small new cave room, reached only by
    Celebi. A man in black stands by a crackling radio: the executives
    calling Giovanni from the Radio Tower. He notices the player, says their
@@ -86,8 +88,9 @@ speak a line in each place. Without it, the player goes alone.
    door: Celebi brings the player and takes them back.
 6. **Young Silver** uses Crystal's rival sprite. **Giovanni** has no
    overworld sprite in Crystal (he only appears in Gold/Silver/Crystal as a
-   name); pull request 3 checks the ROM's sprites and, if none fits, uses
-   the Rocket executive's sprite recoloured dark (picture first). His battle
+   name, with no sprite and no picture of him in the ROM); pull request 3
+   dresses the ROM's Cooltrainer, short dark hair and no cap, in a black
+   suit (picture first; the Rocket's and the Gentleman's were shown too). His battle
    picture is Crystal's Rocket executive's, unless the ROM has a better one.
 7. **Giovanni's team, from the 251**: Nidoking 42, Murkrow 43 (in place of
    Honchkrow, which is not in Gen 2), Nidoqueen 46, Kangaskhan 40, HGSS's
