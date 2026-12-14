@@ -4,8 +4,10 @@ Four mods that only touch Pokemon, battles and stats also run on the
 original Pokemon Gold and Silver: `gleaming_natures`, `gleaming_evs`,
 `gleaming_ivs` and `gleaming_abilities`. The other mods stay Crystal-only.
 
-Status: plan, agreed with the owner on 2026-12-14 (all four, with a Bottle
-Cap source for Gold and Silver). Nothing coded yet.
+Status: done. Agreed with the owner on 2026-12-14 (all four, with a Bottle
+Cap source for Gold and Silver); the five pull requests are in: #257
+(driver harness), #259 (EVs and abilities), #260 (IVs and the Game Corner
+cap), #267 (natures) and the closing one.
 
 ## Why it is possible
 

@@ -6,7 +6,9 @@
 #   <out>/<id>-<version>.zip.sha256
 #   <out>/index-listing/mods/gpicart@<id>/   (--github) the mod index entry:
 #                                     docs/dev/index-listing/<id>/ plus this
-#                                     release's manifest values
+#                                     release's manifest values (the
+#                                     listing's games must match the
+#                                     manifest's and be among its tags)
 #
 #   tools/release.sh [--github] [<out dir>]     (default: dist/)
 #   tools/release.sh --dev [<out dir>]          the development-only mods
@@ -103,8 +105,14 @@ for i in ids:
             sys.exit(f"error: no docs/dev/index-listing/{i}/meta.json")
         meta = json.load(open(os.path.join(tpl, "meta.json"), encoding="utf-8"))
         m = manifests[i]
+        if meta.get("games") != m["games"]:
+            sys.exit(f"error: docs/dev/index-listing/{i}/meta.json games {meta.get('games')} "
+                     f"differ from the manifest's {m['games']}")
+        missing = [g for g in m["games"] if g not in meta.get("tags", [])]
+        if missing:
+            sys.exit(f"error: docs/dev/index-listing/{i}/meta.json tags lack the games {missing}")
         meta.update(version=version, api=m["api"], game_version=m["game_version"],
-                    profile=m["profile"], permissions=m["permissions"])
+                    profile=m["profile"], permissions=m["permissions"], games=m["games"])
         dest = os.path.join(out, "index-listing", "mods", f"{meta['author']}@{i}")
         os.makedirs(dest, exist_ok=True)
         with open(os.path.join(dest, "meta.json"), "w", encoding="utf-8") as fh:
