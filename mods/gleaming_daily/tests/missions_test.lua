@@ -35,6 +35,24 @@ for _, id in ipairs({ "RARE_CANDY", "PP_UP", "NUGGET", "BERRY", "GOLD_BERRY", "A
 end
 T.eq(M.draw(7, 1, full)[2].item, M.draw(7, 1, full)[2].item, "the same day, the same draw")
 
+-- Gleaming Exp's candies: only with ctx.candy (the mod and its jar), sized
+-- by the badges.
+local function candies(badges)
+  local got = {}
+  local ctx = { cap = true, candy = true, badges = badges }
+  for day = 1, 300 do
+    for _, row in ipairs(M.draw(day, 4242, ctx)) do
+      if row.candy then got[row.item] = true end
+    end
+  end
+  return got
+end
+local s0, s5, s9 = candies(2), candies(5), candies(9)
+T.check(s0.EXP_CANDY_S and not s0.EXP_CANDY_M and not s0.EXP_CANDY_L, "under 4 badges: S")
+T.check(s5.EXP_CANDY_M and not s5.EXP_CANDY_S and not s5.EXP_CANDY_L, "under 8: M")
+T.check(s9.EXP_CANDY_M and s9.EXP_CANDY_L and not s9.EXP_CANDY_S, "after: M or L")
+for id in pairs(itemsSeen) do T.check(not id:find("EXP_CANDY"), "no candy without the jar: " .. id) end
+
 local bare = {}
 local bareKinds = {}
 for day = 1, 200 do

@@ -2,9 +2,9 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-How fast your team grows in the original Pokemon Crystal: Gleaming Crystal's experience options for the original game.
+How fast your team grows in the original Pokemon Crystal: Gleaming Crystal's experience options and its Exp. Candies for the original game.
 
-The plan was [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_exp, 3 pull requests, all in). The Exp. Candies follow [docs/dev/candy-plan.md](../../docs/dev/candy-plan.md).
+The plan was [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_exp, 3 pull requests, all in). The Exp. Candies followed [docs/dev/candy-plan.md](../../docs/dev/candy-plan.md) (4 pull requests, all in).
 
 ## What it changes
 
@@ -25,9 +25,9 @@ The plan was [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleamin
 - With EXP SHARE HELD, stat experience (and Gleaming EVs' EVs) stays as it was.
 - **Exp. Candies**, as in Gleaming Crystal: five sizes, XS (100 Exp. Points), S (800), M (3,000), L (10,000) and XL (30,000), kept in the **CANDY JAR**, a key item, up to 99 of each. They are not in the bag. Use the jar from the bag's KEY ITEMS: pick a Pokemon, then the candy ("Which candy for CYNDAQUIL? (Lv12)", with how many of each you have), then how many (up and down one, left and right ten; the text box shows the level it reaches), then YES. The Pokemon grows as with a Rare Candy, one or many levels at once: the moves of every level it passed are offered, then it evolves if its level says so. With Gleaming Moveset, the line's moves are offered too.
   - The jar offers no more candies than the Pokemon can use before Lv 100. With LEVEL CAP ON, before the cap: the last candy stops at the cap's first point, and a Pokemon at the cap is refused with "<MON> is at the level cap!". An Egg or a Pokemon at Lv 100: "It won't have any effect.". Candies not used stay in the jar.
-  - With Gleaming UI installed and its FRAME on GLEAMING (the default), the jar has Gleaming's own screen instead of Crystal's boxes: a "Candy Jar" bar with the Pokemon's name, level and icon, one card per size (its icon, "+800 Exp.", how many), and a footer with the level, the experience bar, the points to the next level and what the candy does ("×5 Candy S: reaches Lv19"). Up and down pick the size, A asks how many (the count in a pill on the card, the same keys), A again asks YES/NO, B steps back. With FRAME CRYSTAL, or without Gleaming UI, the jar keeps Crystal's boxes.
+  - With Gleaming UI installed and its FRAME on GLEAMING (the default), the jar has Gleaming's own screen instead of Crystal's boxes: a "Candy Jar" bar with the Pokemon's name, level and icon, one card per size (its icon, an ice-blue crystal drawn for the mod; "+800 Exp."; how many), and a footer with the level, the experience bar, the points to the next level and what the candy does ("×5 Candy S: reaches Lv19"). Up and down pick the size, A asks how many (the count in a pill on the card, the same keys), A again asks YES/NO, B steps back. With FRAME CRYSTAL, or without Gleaming UI, the jar keeps Crystal's boxes.
   - **The candy man**, a Super Nerd in Goldenrod's Underground (on the open floor between the two pairs of counters, every day). The first talk gives the CANDY JAR with one EXP.CANDY S. After that he sells the five sizes at one yen an Exp. Point (XS ¥100, S ¥800, M ¥3,000, L ¥10,000, XL ¥30,000) through Crystal's own mart, the candies going straight into the jar; the quantity stops at what the jar holds (99) and what your money pays, and a size at 99 says "Your JAR can't hold any more of those!". With Gleaming Menus' cards the counter is called "Candies".
-  - Cap and Laser's gifts, the daily missions and COMPLETION come in the next pull request.
+  - **More candies from the other mods**, when they are installed: Cap and Laser's visits to your house (Gleaming House with Gleaming Rivals) bring three EXP.CANDY S where they would bring a Rare Candy (under 6 badges), then two EXP.CANDY M; Gleaming Daily's missions add two candy prizes once the CANDY JAR is in your bag (an S under 4 badges, an M under 8, then an M or an L); Gleaming Records pays COMPLETION's prize when its Badges row reaches 8 of 16, three EXP.CANDY L, once a save (a save already past 8 badges gets it at its next quiet moment). A gift that finds no jar in the bag brings the jar too.
 
 ## For other mods
 

@@ -41,8 +41,19 @@ Missions.ORDER = { "trainers", "wild", "catch", "type", "hatch", "steps", "fish"
 
 -- The prizes: Crystal's items; BERRY draws one of Crystal's berries, CAP is
 -- Gleaming Abilities' ABILITY CAP when that mod is installed (a BERRY
--- otherwise).
+-- otherwise).  With Gleaming Exp installed and its CANDY JAR in the bag,
+-- Gleaming's two CANDY prizes join the list: an Exp. Candy sized by the
+-- badges (S under 4, M under 8, then M or L).
 Missions.REWARDS = { "RARE_CANDY", "PP_UP", "NUGGET", "BERRY", "BERRY", "CAP" }
+Missions.CANDY_REWARDS = { "CANDY", "CANDY" }
+
+-- The candy a CANDY prize is with `badges` badges (`roll(n)` draws 0..n-1).
+function Missions.candyFor(badges, roll)
+  badges = tonumber(badges) or 0
+  if badges < 4 then return "EXP_CANDY_S" end
+  if badges < 8 then return "EXP_CANDY_M" end
+  return roll(2) == 0 and "EXP_CANDY_M" or "EXP_CANDY_L"
+end
 Missions.BERRIES = { "BERRY", "GOLD_BERRY", "MINT_BERRY", "PRZCUREBERRY", "ICE_BERRY", "BURNT_BERRY",
   "PSNCUREBERRY", "BITTER_BERRY", "MIRACLEBERRY", "MYSTERYBERRY" }
 Missions.CAP = "ABILITY_CAP"
@@ -72,8 +83,9 @@ end
 -- ------------------------------------------------------------ the draw
 
 -- Three distinct kinds for (day, trainer ID).  ctx: { rod = bool, egg =
--- bool, types = { sorted type ids }, berries = { ids }, cap = bool }.
--- Returns rows { kind, n, type, item }.
+-- bool, types = { sorted type ids }, berries = { ids }, cap = bool, candy =
+-- bool (Gleaming Exp and its jar), badges = n }.  Returns rows { kind, n,
+-- type, item, candy } (`candy`: the item is one of Gleaming Exp's candies).
 function Missions.draw(day, tid, ctx)
   ctx = ctx or {}
   local kinds = {}
@@ -86,14 +98,24 @@ function Missions.draw(day, tid, ctx)
     if ok then kinds[#kinds + 1] = kind end
   end
   local berries = ctx.berries and #ctx.berries > 0 and ctx.berries or { "BERRY" }
+  local rewards = Missions.REWARDS
+  if ctx.candy then
+    rewards = {}
+    for _, r in ipairs(Missions.REWARDS) do rewards[#rewards + 1] = r end
+    for _, r in ipairs(Missions.CANDY_REWARDS) do rewards[#rewards + 1] = r end
+  end
   local rows = {}
   for i = 1, math.min(Missions.COUNT, #kinds) do
     local kind = table.remove(kinds, Today.roll(#kinds, day, tid, Missions.SALT, "kind", i) + 1)
     local k = Missions.KINDS[kind]
     local row = { kind = kind, n = k.ns[Today.roll(#k.ns, day, tid, Missions.SALT, "n", i) + 1] }
     if kind == "type" then row.type = ctx.types[Today.roll(#ctx.types, day, tid, Missions.SALT, "type", i) + 1] end
-    local item = Missions.REWARDS[Today.roll(#Missions.REWARDS, day, tid, Missions.SALT, "item", i) + 1]
+    local item = rewards[Today.roll(#rewards, day, tid, Missions.SALT, "item", i) + 1]
     if item == "CAP" then item = ctx.cap and Missions.CAP or "BERRY" end
+    if item == "CANDY" then
+      item = Missions.candyFor(ctx.badges, function(n) return Today.roll(n, day, tid, Missions.SALT, "candy", i) end)
+      row.candy = true
+    end
     if item == "BERRY" then item = berries[Today.roll(#berries, day, tid, Missions.SALT, "berry", i) + 1] end
     row.item = item
     rows[#rows + 1] = row

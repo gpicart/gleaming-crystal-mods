@@ -96,6 +96,7 @@ return function(mod)
     })
   end
 
+  local BadgePrize = require(src .. "BadgePrize")
   local CardPage = require(src .. "CardPage")
   CardPage.install(require("src.ui.gen2.TrainerCard"), require("src.ui.gen2.Chrome"), Patch, {
     { caption = "RECORDS", rows = function() return CardPage.list(Counters.rows(store(), game and game.save)) end },
@@ -119,6 +120,27 @@ return function(mod)
     Bag.pcAdd(save, id, n, data)
     return false
   end
+  -- COMPLETION's prize at 8 of 16 badges (src/BadgePrize.lua): three
+  -- EXP.CANDY L through Gleaming Exp, marked paid as its first box shows.
+  local function badgePrize(world, s)
+    local exp = mod.find and mod.find("gleaming_exp")
+    exp = exp and exp.exports
+    if not (exp and exp.giveCandy) then return false end
+    local badges = Completion.badges(game.save)
+    if not BadgePrize.due(s:get(BadgePrize.KEY) == true, badges, exp) then return false end
+    s:set(BadgePrize.KEY, true)
+    local _, lines = exp.giveCandy(BadgePrize.CANDY, BadgePrize.COUNT, game.save)
+    local boxes = BadgePrize.boxes(badges, Completion.BADGES * 2, lines)
+    local function step(i)
+      if i > #boxes then
+        showing = false
+        return
+      end
+      world:showText(boxes[i], function() step(i + 1) end)
+    end
+    step(1)
+    return true
+  end
   Patch.wrap(World, "tickFrameClocks", "gleaming_records.prizes", function(original, self, ...)
     local r = original(self, ...)
     local s = store()
@@ -129,6 +151,8 @@ return function(mod)
         Achievements.markPaid(s, tier.key, tier.index)
         local player = game.save.player and game.save.player.name or "PLAYER"
         Prizes.show(self, tier, Achievements, itemName, player, give, function() showing = false end)
+      elseif badgePrize(self, s) then
+        showing = true
       end
     end
     return r

@@ -65,6 +65,7 @@ From gen1recomp's mod manager, or download `gleaming_records-<version>.zip` from
 ## With other mods
 
 - **Gleaming Agenda**: the AGENDA's You page gets two rows, *Completion* (the COMPLETION share over a bar, a tick at 100) and *Next prize* (the counter closest to its next tier, as "8/10"), and its GUIDE an entry, *Records*. Without the agenda, nothing changes.
+- **Gleaming Exp**: when COMPLETION's Badges row reaches 8 of 16, a prize box pays three EXP.CANDY L into Gleaming Exp's CANDY JAR (and the jar, if your bag has none), once a save, at the next quiet moment on the map, as the achievements are paid. A save already past 8 badges gets it then. Without Gleaming Exp, no prize.
 - **Gleaming Debug** (a development tool): a Records tab on its Mods page, with the counters (A sets one, and its prize then pays on the map as in a game), the prizes paid (A makes every tier reached pay again), Red beaten (A flips it), the marks and the COMPLETION rows.
 - Neither is named in the manifest: the mod looks for them once the game is ready.
 

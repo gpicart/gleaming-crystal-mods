@@ -70,6 +70,16 @@ do
     T.eq(#g, 1, "one row a visit")
   end
   T.check(seen.PP_UP and seen.RARE_CANDY and seen.REVIVE and not seen.SUPER_POTION, "Cap's middle tier")
+  local candy = {}
+  for day = 1, 60 do
+    for _, badges in ipairs({ 4, 10 }) do
+      local g = V.gift("cap", day, 7, { badges = badges })[1]
+      if g[1] == "RARE_CANDY" then candy[badges] = g end
+    end
+  end
+  T.check(candy[4] and candy[4].candy == "EXP_CANDY_S" and candy[4].candies == 3,
+    "Cap's Rare Candy: 3 S with Gleaming Exp")
+  T.check(candy[10] and candy[10].candy == "EXP_CANDY_M" and candy[10].candies == 2, "then 2 M")
   T.eq(V.gift("laser", 3, 7, { badges = 8 })[1][2], 2, "Laser's top tier: two vitamins")
   local x = V.gift("laser", 3, 7, { badges = 0 })[1][1]
   T.check(x:sub(1, 2) == "X_", "Laser's first tier: an X item (" .. x .. ")")

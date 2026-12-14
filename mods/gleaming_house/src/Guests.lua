@@ -345,6 +345,19 @@ function Guests.install(mod, deps)
     if where == "pc" then say(vm, Visitors.TEXT.toPc) end
   end
 
+  -- A gift's row: Gleaming Exp's candies into its jar (the jar first if the
+  -- bag has none; its lines say what came) when the row has some and the
+  -- mod is installed, else the item.
+  local function giveRow(vm, row)
+    local exp = row.candy and find("gleaming_exp")
+    if exp and exp.giveCandy then
+      local _, got = exp.giveCandy(row.candy, row.candies or 1, game().save)
+      for _, line in ipairs(got or {}) do say(vm, line) end
+      return
+    end
+    give(vm, row[1], row[2])
+  end
+
   -- Kris's last team (gleaming_rivals).
   local function krisTrainer()
     local r = rivals()
@@ -405,7 +418,7 @@ function Guests.install(mod, deps)
       if hello then say(vm, Visitors.fill(hello, { N = n })) end
       if lines.gift then say(vm, lines.gift) end
       for _, row in ipairs(Visitors.gift(key, v.day, v.tid, { badges = badges(), hof = hof(), caught = caught() })) do
-        give(vm, row[1], row[2])
+        giveRow(vm, row)
       end
       v.gifted = true
       local b = book()

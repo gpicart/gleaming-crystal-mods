@@ -33,6 +33,12 @@ local function count(set)
   return n
 end
 
+-- The badges row's count: Johto's and Kanto's badges.
+function Completion.badges(save)
+  local player = type(save) == "table" and type(save.player) == "table" and save.player or {}
+  return count(player.badges) + count(player.kantoBadges)
+end
+
 -- The trainers' and item balls' flags, from the game's maps (once a data).
 local flagCache = setmetatable({}, { __mode = "k" })
 function Completion.flags(data)
@@ -148,13 +154,12 @@ function Completion.rows(save, env)
   save = type(save) == "table" and save or {}
   env = env or {}
   local data = env.data or {}
-  local player = type(save.player) == "table" and save.player or {}
   local flags = Completion.flags(data)
   local isSet = env.flag or function() return false end
   local prizes = env.prizes or {}
   local own = {
     dex = dexRow(save, data),
-    badges = { count(player.badges) + count(player.kantoBadges), Completion.BADGES * 2 },
+    badges = { Completion.badges(save), Completion.BADGES * 2 },
     unown = unownRow(save),
     legends = legendsRow(save),
     trainers = { flagsSet(flags.trainers, isSet), #flags.trainers },
