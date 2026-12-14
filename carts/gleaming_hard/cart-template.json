@@ -1,0 +1,71 @@
+{
+  "id": "gleaming_hard",
+  "title": "Gleaming Hard",
+  "author": "gpicart",
+  "repo": "gpicart/gleaming-crystal-mods",
+  "summary": "Pokemon Crystal on HARD: modern battles, a sharper AI, trained bosses and Gleaming Crystal's look",
+  "shell": "#8c2a36",
+  "finish": "holo",
+  "label": "label.png",
+  "base": "crystal",
+  "seal": "open",
+  "mods": [
+    {
+      "id": "gleaming_abilities"
+    },
+    {
+      "id": "gleaming_ai"
+    },
+    {
+      "id": "gleaming_battle"
+    },
+    {
+      "id": "gleaming_box"
+    },
+    {
+      "id": "gleaming_card"
+    },
+    {
+      "id": "gleaming_dex"
+    },
+    {
+      "id": "gleaming_dexnav"
+    },
+    {
+      "id": "gleaming_difficulty",
+      "options": {
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": "gleaming_evs"
+    },
+    {
+      "id": "gleaming_ivs"
+    },
+    {
+      "id": "gleaming_menus"
+    },
+    {
+      "id": "gleaming_moveset"
+    },
+    {
+      "id": "gleaming_natures"
+    },
+    {
+      "id": "gleaming_party"
+    },
+    {
+      "id": "gleaming_pokegear"
+    },
+    {
+      "id": "gleaming_scaling"
+    },
+    {
+      "id": "gleaming_split"
+    },
+    {
+      "id": "gleaming_ui"
+    }
+  ]
+}

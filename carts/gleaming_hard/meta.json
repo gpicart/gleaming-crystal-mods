@@ -1,0 +1,17 @@
+{
+  "id": "gleaming_hard",
+  "title": "Gleaming Hard",
+  "author": "gpicart",
+  "tags": [
+    "cart",
+    "crystal",
+    "pack",
+    "hard",
+    "challenge"
+  ],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "downloadURL": "https://github.com/gpicart/gleaming-crystal-mods/releases/latest/download/cart-gleaming_hard.zip",
+  "automatic_version_check": true,
+  "license": "GPL-3.0-only with Section 7 terms"
+}

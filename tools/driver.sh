@@ -30,6 +30,10 @@
 #   DRIVER_SPEED     logic steps per drawn frame (default 10).
 #   DRIVER_MODS      only these of this repository's mods, a space list of
 #                    ids (default all of them; "none" for none).
+#   CART             a cartridge, <id>-<version>.g1rcart as tools/release.sh
+#                    writes it: installed in the identity's carts/ for the
+#                    run and played (POKEPORT_CART), as the launcher plays it
+#                    (tools/drivers/carts.lua).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/.upstream"
@@ -59,7 +63,11 @@ export GLEAMING_DRIVER_VERSION="$VERSION"
 mkdir -p "$SHOT_DIR"
 
 installed=()
-cleanup() { for d in "${installed[@]}"; do rm -rf "$DIR/mods/$d"; done; }
+CART_FILE=""
+cleanup() {
+  for d in "${installed[@]}"; do rm -rf "$DIR/mods/$d"; done
+  if [ -n "$CART_FILE" ]; then rm -f "$CART_FILE"; fi
+}
 trap cleanup EXIT
 install_mod() {
   local src="$1" id
@@ -105,5 +113,15 @@ if [ ! -f "$SAVE_DIR/$VERSION/rom-cache.complete" ]; then
   # game's ROM lands in that game's folder and leaves this one empty.
   [ -f "$SAVE_DIR/$VERSION/rom-cache.complete" ] || {
     echo "error: $ROM_VAR did not import as Pokemon $GAME (wrong ROM or revision?)" >&2; exit 2; }
+fi
+if [ -n "${CART:-}" ]; then
+  [ -f "$CART" ] || { echo "CART: no such file: $CART" >&2; exit 2; }
+  cart_id="$(basename "$CART" .g1rcart)"
+  cart_id="${cart_id%%-[0-9]*}"
+  mkdir -p "$SAVE_DIR/carts"
+  CART_FILE="$SAVE_DIR/carts/$cart_id.g1rcart"
+  cp "$CART" "$CART_FILE"
+  export POKEPORT_CART="$cart_id" GLEAMING_DRIVER_CART="$cart_id"
+  echo "cartridge for the run: $cart_id"
 fi
 POKEPORT_VERSION="$VERSION" POKEPORT_DRIVER="$DRIVER" run_love

@@ -20,17 +20,27 @@ carries every mod's zip, named `<id>-<version>.zip`.
    A mod that also claims Gold or Silver runs its drivers there too, with
    that game's ROM (`VERSION=gold GOLD_ROM=<rom>`, `VERSION=silver
    SILVER_ROM=<rom>`); `tools/drivers/boot.lua` checks the harness itself
-   on any of the three.
+   on any of the three. Each cartridge (`carts/README.md`) is played
+   once, from a build of the branch:
+
+       tools/release.sh dist/
+       CART=dist/<cart>-<version>.g1rcart DRIVER_MODS="<its pinned ids>" \
+         CRYSTAL_ROM=<rom> tools/driver.sh tools/drivers/carts.lua
 3. After the merge, from a fresh clone of `main`:
 
        tools/release.sh --github dist/
 
    It writes each `<id>-<version>.zip`, its `.sha256`, and
-   `dist/index-listing/mods/gpicart@<id>/` for the mod index. The zips are
+   `dist/index-listing/mods/gpicart@<id>/` for the mod index; then each
+   cartridge, `<cart>-<version>.g1rcart` (pinning the zips just built, by
+   sha256), its Lua-free bundle `cart-<cart>.zip` and
+   `dist/index-listing/carts/gpicart@<cart>/`. It needs `.upstream/` at the
+   pinned commit (`tools/upstream.sh`) for the engine's cartkit. The zips are
    built from the commit with `core.autocrlf` off, so a Windows clone gives
    the same content.
 4. A Release is created as a **draft**: tag `v<version>` on the merge
-   commit, not a pre-release, every zip and `.sha256` as assets, the
+   commit, not a pre-release, every zip and `.sha256`, each
+   `<cart>-<version>.g1rcart` and each `cart-<cart>.zip` as assets, the
    CHANGELOG section as the notes. The owner publishes it.
 
 The debug menu (`gleaming_debug`) is a development tool and is never part
@@ -39,4 +49,5 @@ of a Release: `tools/release.sh` skips it and it has no index entry.
 install by hand.
 5. For a mod new to the index, or when its entry changes, a pull request to
    the mod index sends `index-listing/mods/gpicart@<id>/`. The fixed fields
-   and description live in `docs/dev/index-listing/<id>/`.
+   and description live in `docs/dev/index-listing/<id>/`. A cartridge's
+   entry is `index-listing/carts/gpicart@<cart>/`, from `carts/<cart>/`.
