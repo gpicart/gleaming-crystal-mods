@@ -93,6 +93,11 @@ return function(mod)
       local e = mod.find and mod.find("gleaming_abilities")
       return e and e.exports or nil
     end
+    -- Gleaming Natures' nature on Info and Stats, when it is installed.
+    SummaryScreen.natures = function()
+      local e = mod.find and mod.find("gleaming_natures")
+      return e and e.exports or nil
+    end
     SummaryScreen.install(Patch, require("src.ui.gen2.SummaryMenu"), kit, summaryOn, evs, split, log)
     MovesScreen.install(Patch, kit, summaryOn, split, log)
     -- For another mod's list (Gleaming Comforts' RELEARN): spec = { mode =

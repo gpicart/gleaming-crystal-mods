@@ -111,6 +111,21 @@ SummaryScreen.unlocks = function() return nil end
 -- Gleaming Abilities' exports, or nil (main.lua sets the getter).
 SummaryScreen.abilities = function() return nil end
 
+-- Gleaming Natures' exports, or nil (main.lua sets the getter).
+SummaryScreen.natures = function() return nil end
+
+-- A Pokemon's nature for Info and Stats: { name, up, down } (STATS keys,
+-- nil for a neutral nature), or nil without Gleaming Natures or for a
+-- Pokemon that has none (an enemy's).
+function SummaryScreen.natureOf(mon, data)
+  local n = SummaryScreen.natures()
+  if not (n and n.get and n.effect) then return nil end
+  local ok, name = pcall(n.get, mon, data)
+  if not ok or not name then return nil end
+  local up, down = n.effect(name)
+  return { name = name, up = up, down = down }
+end
+
 -- A Pokemon's ability for the Stats page: { name, text, hidden, works },
 -- or nil without Gleaming Abilities, with ABILITIES OFF or for a species
 -- it does not know.
@@ -151,6 +166,7 @@ function SummaryScreen.draw(kit, menu, evs, split)
     placeName = world and world.landmarkName and function(byte) return world:landmarkName(byte) end or nil,
     expFraction = menu.mon and HpBar.expFraction(menu.mon, menu:growth(), Mon.experienceForLevel) or 0,
     ability = SummaryScreen.abilityOf,
+    nature = function(mon) return SummaryScreen.natureOf(mon, data) end,
     hiddenPower = SummaryScreen.hiddenPower,
     dexHint = function(m)
       local dex = SummaryScreen.dex()

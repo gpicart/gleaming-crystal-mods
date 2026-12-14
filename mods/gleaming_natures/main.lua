@@ -16,6 +16,8 @@
 --     a link's or an NPC's, gets one when it joins (src/Link.lua);
 --   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua);
 --   * the mint tea lady in Goldenrod's Flower Shop (src/Tea.lua);
+--   * Crystal's own summary shows it on the stats page (src/Summary.lua;
+--     gleaming_party's Gleaming look reads the exports instead);
 --   * the exports other mods use: NAMES, STATS, get, set, effect, pick,
 --     hasNature, tea.
 --
@@ -70,6 +72,8 @@ return function(mod)
     Link.install({ Natures = Natures, Mon = Mon, Patch = Patch, Saves = Saves,
       Protocol = require("src.link.Protocol"), NpcTrade = require("src.core.gen2.NpcTrade"),
       events = mod.events, dataOf = dataOf })
+    require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"),
+      function(mon, data) return mod.exports.get(mon, data) end, Natures.effect)
   end
   -- A Pokemon that kept a link record in a game without the mod gets the
   -- record's nature, not the sum's.

@@ -5,7 +5,7 @@
 -- through a save, the 0-15 clamp, the boxes, the Day-Care, evolution,
 -- hatching and an Egg whose species another mod changes, and the exports,
 -- with the mod loaded by gen1recomp's own loader as if Crystal were running
--- (tests/modkit).
+-- (tests/modkit); and PR 2, Crystal's summary (pink and blue pages).
 --
 -- No ROM: the species the tests need are typed below, in the shape
 -- gen1recomp's import writes them.
@@ -388,6 +388,70 @@ do
   T.eq(up2 .. "," .. down2, "defense,attack", "effect")
   T.eq(exports.pick("specialDefense", "speed"), "Sassy", "pick")
   T.check(exports.hasNature(mon.dvs) and not exports.hasNature(DVS), "hasNature")
+end
+
+-- ---------------------------------------------------------- Crystal's summary (PR 2)
+
+do
+  local Summary = require("mods.gleaming_natures.src.Summary")
+  local pink = Summary.pinkEntries("Adamant")
+  T.eq(#pink == 1 and pink[1].text .. "@" .. pink[1].x .. "," .. pink[1].y, "ADAMANT@11,15",
+    "pink page: the name in capitals, row 15 at the right")
+  T.eq(#Summary.pinkEntries(nil), 0, "pink page: nothing without a nature")
+  local function values()
+    local list = {}
+    for _, y in pairs(Summary.VALUE_ROW) do list[#list + 1] = { text = " 99", x = 17, y = y } end
+    list[#list + 1] = { text = "SPEED", x = 11, y = 16 }
+    return list
+  end
+  local function inks(list)
+    local up, down = {}, {}
+    for _, e in ipairs(list) do
+      if e.natureInk == "up" then up[#up + 1] = e.y elseif e.natureInk == "down" then down[#down + 1] = e.y end
+    end
+    return table.concat(up, ",") .. "/" .. table.concat(down, ",")
+  end
+  T.eq(inks(Summary.markBlue(values(), "speed", "attack")), "17/9",
+    "blue page: Speed's value (row 17) marked up, Attack's (row 9) down")
+  T.eq(inks(Summary.markBlue(values(), nil, nil)), "/", "a neutral nature: no marks")
+  local inked = Summary.inked({ "a", "b", "c", { 0, 0, 0 } }, "up")
+  T.check(inked[1] == "a" and inked[4] == Summary.INK.up, "the page's palette with the ink swapped")
+
+  -- On a stand-in of the engine's SummaryMenu (the wraps only add to its lists).
+  local Patch = require("mods.gleaming_natures.src.Patch")
+  local drawn = {}
+  local Menu = {
+    otColumn = function() return 2 end,
+    pinkPlacements = function() return { { text = "STATUS/", x = 0, y = 12 } } end,
+    bluePlacements = function()
+      return { { text = "ATTACK", x = 11, y = 8 }, { text = " 90", x = 17, y = 9 }, { text = " 50", x = 17, y = 13 } }
+    end,
+    drawPlacements = function(_, list, palette)
+      for _, e in ipairs(list) do drawn[#drawn + 1] = { text = e.text, ink = palette and palette[4] } end
+    end,
+  }
+  local names = { mine = "Modest" }
+  Summary.install(Patch, Menu, function(mon) return names[mon.who] end, Natures.effect)
+  local m = { mon = { who = "mine" } }
+  local list = Menu.pinkPlacements(m)
+  T.eq(#list == 2 and list[2].text, "MODEST", "the pink page gains the name")
+  list = Menu.bluePlacements(m)
+  T.eq(inks(list), "13/9", "Modest: Sp. Atk's value up, Attack's down")
+  m.gleamingIvsView = true
+  T.eq(inks(Menu.bluePlacements(m)), "/", "not in Gleaming IVs' view")
+  m.gleamingIvsView = nil
+  T.eq(#Menu.pinkPlacements({ mon = { who = "enemy" } }), 1, "a Pokemon without a nature: nothing")
+  T.eq(#Menu.pinkPlacements({ mon = { who = "mine", isEgg = true } }), 1, "an Egg: nothing")
+  T.eq(Summary.install(Patch, Menu, function() end, Natures.effect), false, "put on twice: refused")
+  local black = { 0, 0, 0 }
+  Menu.drawPlacements(m, list, { {}, {}, {}, black })
+  local got = {}
+  for _, d in ipairs(drawn) do got[#got + 1] = d.text .. ":" .. (d.ink == black and "black"
+    or d.ink == Summary.INK.up and "red" or d.ink == Summary.INK.down and "blue" or "?") end
+  T.eq(table.concat(got, ","), "ATTACK:black, 90:blue, 50:red", "drawn: the rest in the page's ink, then red and blue")
+  drawn = {}
+  Menu.drawPlacements(m, list, nil)
+  T.eq(#drawn, 3, "without a palette: drawn as they were")
 end
 
 run.release()
