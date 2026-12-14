@@ -193,10 +193,13 @@ return function(mod)
     if not (okM and Map.isOutside(def)) then return end
     local call = Calls.pick(exports.calls(toldSet()), toldSet())
     if not call then return end
+    local contact = who.Kris.PHONE_INDEX
+    local by = type(who.callerFor) == "function" and who.callerFor(call.id)
+    if by then call, contact = { id = call.id, lines = by.lines }, by.contact end
     local key = prepare(call)
     markTold(call.id, true)
     sinceCall = 0
-    world:receivePhoneCall({ contact = who.Kris.PHONE_INDEX, scriptKey = key })
+    world:receivePhoneCall({ contact = contact, scriptKey = key })
   end
   -- The debug tab's: call `id` now, wherever the player is (the menus
   -- close; the ring runs once the map is free).
@@ -213,10 +216,12 @@ return function(mod)
     end)
     if not (ok and type(lines) == "table" and #lines > 0) then return nil, "No lines now" end
     if game.stack and game.stack.clear then game.stack:clear() end
+    local contact = who.Kris.PHONE_INDEX
+    local by = type(who.callerFor) == "function" and who.callerFor(id)
+    if by then lines, contact = by.lines, by.contact end
     local key = prepare({ id = id, lines = lines })
     markTold(id, true)
     local Phone = require("src.core.gen2.Phone")
-    local contact = who.Kris.PHONE_INDEX
     local name, className = Phone.contactName(contact, game.data and game.data.trainers)
     world.queuedScript = require("src.core.gen2.PhoneRing").script({ contact = contact, scriptKey = key },
       name, className)

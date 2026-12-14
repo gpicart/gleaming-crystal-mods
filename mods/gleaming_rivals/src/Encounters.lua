@@ -296,7 +296,8 @@ Encounters.textKey = textKey
 
 -- The rows of one scene for object `obj`: `mode` TALK, SEEN or LATE,
 -- `place` the place number (0 for the catch-up).  opts: music (the
--- encounter song's id), heal (HealParty's special id).  Answers the rows
+-- encounter song's id), heal (HealParty's special id), number(key) (the row
+-- that gives his number after the first battle).  Answers the rows
 -- and the two tails' rows by key.
 function Encounters.scene(rival, n, place, obj, mode, opts)
   opts = opts or {}
@@ -342,9 +343,13 @@ function Encounters.scene(rival, n, place, obj, mode, opts)
       { op = "writetext", text = textKey(rival, n, which) },
       { op = "waitbutton" },
       { op = "closetext" },
+    }
+    -- After the first battle, won or lost: his number (opts.number).
+    if n == 1 and opts.number then t[#t + 1] = opts.number(rival.key) end
+    for _, row in ipairs({
       { op = "applymovement", object = obj, movement = Encounters.LEAVE },
       { op = "disappear", object = obj, args = { obj } },
-    }
+    }) do t[#t + 1] = row end
     if b.canLose and opts.heal then t[#t + 1] = { op = "special", id = opts.heal } end
     t[#t + 1] = { op = "modcommand", verb = Encounters.DONE }
     t[#t + 1] = { op = "playmapmusic" }
@@ -400,7 +405,7 @@ function Encounters.apply(data, opts)
   local numbers = {}
   for _, rival in ipairs(Encounters.list()) do
     local look = (opts.sprites or {})[rival.key] or {}
-    local sceneOpts = { music = (opts.music or {})[rival.key], heal = opts.heal }
+    local sceneOpts = { music = (opts.music or {})[rival.key], heal = opts.heal, number = opts.number }
     for n in ipairs(rival.battles) do
       for place, p in ipairs(Encounters.places(rival, n)) do
         local def = maps[p.map]
@@ -504,7 +509,7 @@ function Encounters.placeLate(data, mapId, env, opts)
   object.scriptKey = key
   data.gen2Scripts = data.gen2Scripts or {}
   local rows, tails = Encounters.scene(rival, n, 0, obj, Encounters.LATE,
-    { music = (opts.music or {})[rival.key], heal = opts.heal })
+    { music = (opts.music or {})[rival.key], heal = opts.heal, number = opts.number })
   data.gen2Scripts[key] = rows
   for k, t in pairs(tails) do data.gen2Scripts[k] = t end
   Encounters.state.late = { map = mapId, key = rival.key, n = n, obj = obj, script = key }
