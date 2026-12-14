@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Celebi's event for the original Pokemon Crystal, with the trip to the past that HeartGold and SoulSilver added: the GS Ball, Kurt, the Ilex Forest shrine, Celebi, and then a journey three years back to see Giovanni leave Team Rocket and to fight him.
 
-**In progress.** The plan is [docs/dev/celebi-plan.md](../../docs/dev/celebi-plan.md) (5 pull requests). This one is the first: the mod and the GS Ball. Celebi's descent, the trip to the past, Giovanni and the hints follow.
+**In progress.** The plan is [docs/dev/celebi-plan.md](../../docs/dev/celebi-plan.md) (5 pull requests). Done: the mod and the GS Ball, and Celebi's descent. The trip to the past, Giovanni and the hints follow.
 
 Part of [Gleaming Pack: Living Johto](../gleaming_pack_world/README.md).
 
@@ -12,6 +12,7 @@ Part of [Gleaming Pack: Living Johto](../gleaming_pack_world/README.md).
 
 - **The GS Ball comes back.** Crystal carries a whole GS Ball event, but outside Japan it was never switched on: only the Mobile System GB, and later the 3DS Virtual Console, told the game to start it. With this mod, once you have entered the Hall of Fame, the receptionist in Goldenrod's Pokemon Center calls you back as you step onto the door mat to leave, and gives you the GS Ball, with Crystal's own lines.
 - **From there it is Crystal's own event**, untouched: Kurt in Azalea Town takes the ball and studies it for a day; the next time you come, he waits outside his house, gives it back and says the forest is restless; placed in the Ilex Forest shrine, it wakes Celebi, level 30. Catch it or not, the ball is used once.
+- **Celebi comes down.** When the ball is placed, Celebi flies in from above the screen and circles down around you in a narrowing spiral, flapping, until it hovers beside you; then the battle. This is Crystal's own animation (320 frames), which gen1recomp skipped. It is drawn over the map in 2D and over the 3D view alike. Celebi's drawing is Crystal's own: import your Crystal ROM once on this mod's page (see [Celebi's drawing](#celebis-drawing)); without it the shrine goes straight to the battle, as before.
 - **Before the Hall of Fame, nothing changes.** The receptionist stays silent as in Crystal.
 - **A save converted from the 3DS Virtual Console**, which already had the event switched on, plays as it did.
 
@@ -21,7 +22,11 @@ This mod's page under START > MODS (or OPTIONS with Gleaming Menus):
 
 | Row | Values | What it does |
 | --- | --- | --- |
-| CELEBI EVENT | ON (default), OFF | Off, the receptionist never offers the ball, as in Crystal. A ball already given stays yours, and Kurt and the shrine keep working: they are Crystal's own. |
+| CELEBI EVENT | ON (default), OFF | Off, the receptionist never offers the ball, as in Crystal, and Celebi does not come down at the shrine. A ball already given stays yours, and Kurt and the shrine keep working: they are Crystal's own. |
+
+## Celebi's drawing
+
+gen1recomp does not take Celebi's little flying drawing out of the ROM, and a mod cannot read the game's ROM on its own. So the mod asks for it as an **optional import**: in the launcher's mod page, Gleaming Celebi lists "Pokemon Crystal ROM"; pick the same Crystal 1.1 file you play (USA or Europe; the launcher checks it). Only the 256 bytes of the drawing are read. The file stays in the mod's own folder and is never shared. Without it, everything else works.
 
 ## Works with
 
@@ -38,12 +43,17 @@ Pokemon Crystal only. Gold and Silver have no GS Ball event in the game to switc
 - `enabled()`: whether CELEBI EVENT is on.
 - `gsBallOpen([save])`: whether the receptionist offers the ball now (the option on and the Hall of Fame entered). Whether the ball was already given is Crystal's own event flag, `EVENT_GOT_GS_BALL_FROM_GOLDENROD_POKEMON_CENTER`.
 - `GsBall`: the decision itself (`src/GsBall.lua`).
+- `descent()`: the descent on screen (`src/Show.lua`): `active()`, and `stats` (`started`, `finished`, `drawn`).
 
 ## How it works
 
 Crystal's Goldenrod Pokemon Center asks `special BattleTowerAction` with `BATTLETOWERACTION_GSBALL` when you step onto its door mat, and starts the receptionist's scene only on the answer `GS_BALL_AVAILABLE`. gen1recomp gives that answer only to a save converted from one that had it. The mod wraps that one special (permission `engine_internals`): for that one action, with the option on and the Hall of Fame entered, it answers `GS_BALL_AVAILABLE`; every other action, and every other case, goes to the engine as before. Nothing is written to the save.
 
+Celebi's descent: gen1recomp's `special CelebiShrineEvent` only sets the battle type. The mod wraps it (`engine_internals`): the engine's part runs first, then the script waits 320 frames while `src/Descent.lua` moves Celebi exactly as `UpdateCelebiPosition` in Crystal's `engine/events/celebi.asm` does (8-bit coordinates, the cosine table, the amplitude shrinking from $80 to $3a, the far side of the circle rising), and `src/Show.lua` draws it on `render.hud` in the overworld palette `PAL_OW_GREEN` for the hour. The clock is the map-name sign's 60 Hz frame, which runs while the script holds the world. The drawing (`SpecialCelebiGFX`, 16 tiles of 2bpp at $499a2 in Crystal 1.1) is decoded by `src/Art.lua` from the optional import.
+
 ## Tests
 
 - `tests/gsball_test.lua` (no ROM): the decision, the numbers against gen1recomp's, the wrapped special in gen1recomp's own loader, the option, the manifest's conflict and the pack tag.
+- `tests/descent_test.lua` (no ROM): the movement against Crystal's (start, spiral, where it hovers, facing, drawings), the 2bpp layout, the special waiting only with a drawing and the option on, the optional import.
+- `tests/drivers/descent.lua` (your own Crystal ROM, copied to `mods/gleaming_celebi/baseroms/crystal.gbc` as the import leaves it, and `CELEBI_IMPORT=1`): the ball placed, Celebi drawn for 320 frames before the battle with Celebi 30; without the import or with the option off, straight to the battle.
 - `tests/drivers/gsball.lua` (your own Crystal ROM): `CRYSTAL_ROM=<rom> tools/driver.sh mods/gleaming_celebi/tests/drivers/gsball.lua` walks the whole event in the real game.
