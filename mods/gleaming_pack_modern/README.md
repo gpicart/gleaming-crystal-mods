@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-One install for battles as in the later games in Pokemon Crystal: the physical/special split, newer moves and the Fairy type, abilities, natures, EVs and IVs. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
+One install for battles as in the later games in Pokemon Gold, Silver and Crystal: the physical/special split, newer moves and the Fairy type, abilities, natures, EVs and IVs. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
 
 The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 
@@ -10,12 +10,16 @@ The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 
 | Mod | What it does |
 | --- | --- |
-| [Gleaming Split](../gleaming_split/README.md) (`gleaming_split`) | The physical/special split for Pokemon Crystal: every move is physical or special by itself, with Counter, Mirror Coat, the AI and a category mark to match. |
-| [Gleaming Moveset](../gleaming_moveset/README.md) (`gleaming_moveset`) | Gleaming Crystal's movesets for Pokemon Crystal: level-up, egg, TM and tutor lists written by role, and the newer moves they need. |
+| [Gleaming Split](../gleaming_split/README.md) (`gleaming_split`) | The physical/special split for Pokemon Gold, Silver and Crystal: every move is physical or special by itself, with Counter, Mirror Coat, the AI and a category mark to match. |
+| [Gleaming Moveset](../gleaming_moveset/README.md) (`gleaming_moveset`) | Gleaming Crystal's movesets for Pokemon Gold, Silver and Crystal: level-up, egg, TM and tutor lists written by role, and the newer moves they need. |
 | [Gleaming Abilities](../gleaming_abilities/README.md) (`gleaming_abilities`) | The later games' abilities for Pokemon Gold, Silver and Crystal: each of the 251 Pokemon gets its abilities, hidden ones included. |
 | [Gleaming Natures](../gleaming_natures/README.md) (`gleaming_natures`) | Natures for Pokemon Gold, Silver and Crystal: each Pokemon has one of the 25 natures of the modern games, which raises one stat by a tenth and lowers another. |
 | [Gleaming EVs](../gleaming_evs/README.md) (`gleaming_evs`) | Modern EVs for Pokemon Gold, Silver and Crystal: 252 a stat and 510 in all in place of stat experience, Special Attack and Special Defense trained apart. |
 | [Gleaming IVs](../gleaming_ivs/README.md) (`gleaming_ivs`) | Modern IVs for Pokemon Gold, Silver and Crystal: six individual values from 0 to 31 in place of the four DVs, HP and Special Defense with their own. |
+
+## Gold and Silver
+
+The pack installs on Pokemon Gold and Silver as on Crystal: all its members run there ([plan](../../docs/dev/gold-silver-ai-plan.md)).
 
 ## Installing
 

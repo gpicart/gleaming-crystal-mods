@@ -5,7 +5,9 @@
 Per DIFFICULTY: teams, Pokemon, the EV totals seen, EV problems, the written
 teams' illegal or over-cap moves (src/Teams.lua: they fail the report), and the
 moves no rule of Crystal gives a Pokemon (the same list on every
-DIFFICULTY while the teams are Crystal's).  --teams prints every Pokemon.
+DIFFICULTY while the teams are Crystal's).  On Gold and Silver the written
+teams' Crystal moves are listed apart and do not fail it
+(docs/dev/gold-silver-ai-plan.md).  --teams prints every Pokemon.
 """
 import csv
 import sys
@@ -47,6 +49,12 @@ def main(argv):
         print(f"   moves no rule gives: {sum(len(r['illegal'].split(',')) for r in illegal)}")
         for r in illegal:
             print(f"     {r['member']} {r['species']} {r['level']}: {r['illegal']}")
+        crystal = [r for r in rs if r.get("crystalMoves")]
+        if crystal:
+            print(f"   Crystal moves kept on Gold and Silver (written teams, not a problem): "
+                  f"{sum(len(r['crystalMoves'].split(',')) for r in crystal)}")
+            for r in crystal:
+                print(f"     {r['member']} {r['species']} {r['level']}: {r['crystalMoves']}")
         written = [r for r in rs if r.get("written") == "1"]
         wbad = [r for r in written if r["illegal"] or r.get("overCap")]
         problems += sum(len(r["illegal"].split(",")) if r["illegal"] else 0 for r in wbad)

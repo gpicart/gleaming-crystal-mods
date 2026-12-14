@@ -4,8 +4,10 @@ What the player notices, per release. All the mods in this repository share one 
 
 ## 1.0.0 (not released yet)
 
-The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty, Gleaming Exp, Gleaming Shiny, Gleaming Comforts, Gleaming UI, Gleaming Battle, Gleaming Menus, Gleaming Pokegear, Gleaming Party, Gleaming Dex, Gleaming Abilities, Gleaming DexNav, Gleaming Box and Gleaming Clock. Gleaming Natures, Gleaming EVs, Gleaming IVs, Gleaming Abilities, Gleaming AI, Gleaming Scaling, Gleaming Split and Gleaming Moveset also run on Pokemon Gold and Silver; the others are for Crystal only.
+The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty, Gleaming Exp, Gleaming Shiny, Gleaming Comforts, Gleaming UI, Gleaming Battle, Gleaming Menus, Gleaming Pokegear, Gleaming Party, Gleaming Dex, Gleaming Abilities, Gleaming DexNav, Gleaming Box and Gleaming Clock. Gleaming Natures, Gleaming EVs, Gleaming IVs, Gleaming Abilities, Gleaming AI, Gleaming Scaling, Gleaming Difficulty, Gleaming Split and Gleaming Moveset also run on Pokemon Gold and Silver; the others are for Crystal only.
 
+- Gleaming Pack: Challenge and Gleaming Pack: Modern Battles also install on Pokemon Gold and Silver, now that all their members run there.
+- Gleaming Difficulty: also runs on Pokemon Gold and Silver, whose bosses have Crystal's teams; HARD and ULTRA bring the same written teams there, Crystal moves included (Flamethrower, Thunderbolt, Ice Beam; Crunch on the executives' Arbok, Metal Claw on Whitney's Teddiursa, Tri Attack on Magneton).
 - Gleaming Split and Gleaming Moveset: also run on Pokemon Gold and Silver, with the same lists, new moves, Fairy type, TMs, marts and tutors; there Flamethrower, Thunderbolt and Ice Beam are only Moveset's TMs (Gold and Silver have no Goldenrod tutor).
 - Gleaming Scaling: also runs on Pokemon Gold and Silver, trainers and wild Pokemon alike; WILD SCALING raises their Ho-Oh and Lugia (40 and 70 there) as it raises Crystal's.
 - Gleaming AI: also runs on Pokemon Gold and Silver, the same three levels for every trainer; there TRAINER AI calls the game's own AI ORIGINAL instead of CRYSTAL.
