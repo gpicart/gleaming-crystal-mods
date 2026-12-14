@@ -2,8 +2,8 @@
 -- request 4): Gleaming Crystal's rivals/Scenes.lua on Crystal's maps.
 -- Azalea and Ecruteak's west gate are at Gleaming's cells (Crystal's maps
 -- have floor there); Saffron's ways in are Crystal's gates and the Magnet
--- Train station's corridor.  Lavender, the invitation and the summit come
--- with the ending (pull request 7).
+-- Train station's corridor.  The invitation is in Gleaming House's room
+-- (pull request 7a); Lavender comes with pull request 7b.
 --
 -- A scene's record:
 --   key, map           its key (its lines are LINES[key]) and map
@@ -16,7 +16,8 @@
 --                      it too (a Fly, a door); when neither is on screen
 --                      they walk in to the player and leave the same way
 --   when, lapse        Encounters.holds conditions; { won = "cap" }: his
---                      last story battle won; { all = { ... } }
+--                      last story battle won; { all = { ... } }; { finale =
+--                      "beaten" }: the finale's stage (src/Finale.lua)
 --   notice             the line at which they see the player: a "!" over
 --                      that line's speaker, and both turn to the player
 --   music              their encounter song while it plays
@@ -63,6 +64,23 @@ CapLaserScenes.LINES = {
     { "laser", "I'll be quick.\nWatch me." },
     { "cap", "I've studied him\nfor weeks! See\vya, {PLAYER}!" },
   },
+  -- The house, the day after the player and both last story battles: they
+  -- have beaten RED too, and want a witness who has beaten both.
+  invitation = {
+    { "cap", "{PLAYER}! Nice\nplace!" },
+    { "laser", "Don't touch\nanything, CAP." },
+    { "cap", "Guess what? We\nbeat RED! Both of\vus!" },
+    { "laser", "The day after\nyou. I went first." },
+    { "cap", "By an hour! My\nplan fell apart.\vI just attacked." },
+    { "laser", "I couldn't rush\nhim. I had to\vwait. Fifty turns." },
+    { "cap", "But we still\nhaven't finished\vours." },
+    { "laser", "The one from\nLAVENDER. When we\vwere six." },
+    { "laser", "It needs someone\nwatching. So\vnobody walks off." },
+    { "cap", "Someone who's\nbeaten us both!" },
+    { "laser", "The CHAMPION." },
+    { "cap", "Come to the top of\nMT.SILVER.\fFirst you fight\nus. One, then the\vother!" },
+    { "laser", "Then you watch.\nDon't be late." },
+  },
 }
 
 CapLaserScenes.PLACES = {
@@ -108,9 +126,23 @@ CapLaserScenes.PLACES = {
     triggers = { { 16, 32 }, { 17, 32 }, { 38, 22 }, { 38, 23 }, { 1, 24 }, { 1, 25 },
       { 18, 4 }, { 8, 5 }, { 9, 5 } },
     anywhere = true,
-    when = { all = { { won = "cap" }, { won = "laser" } } },
+    when = { all = { { won = "cap" }, { won = "laser" } } }, lapse = { finale = "climbed" },
     notice = 5,
     music = true,
+  },
+  {
+    -- Gleaming House's room (with that mod), the day the two have beaten
+    -- RED: above the table, where the day's visitor would wait (nobody
+    -- else comes that day).  The first step off the door's cells starts
+    -- it; they leave by the rug.
+    key = "invitation", map = "GLEAMING_HOUSE_1F",
+    actors = {
+      { who = "cap", at = { 4, 3 }, facing = "down", leave = { { 4, 6 }, { 3, 6 }, { 2, 6 } } },
+      { who = "laser", at = { 5, 3 }, facing = "down", leave = { { 5, 6 }, { 6, 6 }, { 7, 6 } } },
+    },
+    triggers = { { 4, 6 }, { 5, 6 }, { 3, 7 }, { 6, 7 } },
+    when = { finale = "beaten" },
+    notice = 1,
   },
 }
 

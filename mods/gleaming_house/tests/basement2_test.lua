@@ -162,6 +162,16 @@ do
   local has = hasOf({ "gleaming_evs", "gleaming_ui", "gleaming_ivs" })
   T.eq(table.concat(Trainer.rows(has), ","), "EFFORT,HYPER TRAIN,NICKNAME", "every row")
   T.eq(table.concat(Trainer.rows(hasOf({ "gleaming_evs" })), ","), "NICKNAME", "EFFORT needs the UI")
+  T.eq(table.concat(Trainer.rows(hasOf({ "gleaming_natures" })), ","), "MINT TEA,NICKNAME", "MINT TEA with natures")
+  T.eq(table.concat(Trainer.rows(hasOf({ "gleaming_evs", "gleaming_ui", "gleaming_ivs", "gleaming_natures" })), ","),
+    "EFFORT,HYPER TRAIN,MINT TEA,NICKNAME", "every row, natures too")
+  for k, v in pairs(Trainer.TEA_LINES) do
+    for line in (v .. "\n"):gmatch("([^\n\v\f]*)[\n\v\f]") do
+      local filled = line:gsub("{NAME}", "NNNNNNNNNN"):gsub("{NATURE}", "NNNNNNN"):gsub("{PRICE}", "500")
+      local width = #(filled:gsub("\195\169", "e"))
+      T.check(width <= 18, "MINT TEA " .. k .. " fits: " .. line)
+    end
+  end
   local ivs = { hp = 31, attack = 10, defense = 31, specialAttack = 31, specialDefense = 31, speed = 31 }
   T.eq(Trainer.hyper(ivs, "attack", 31).attack, 31, "one stat")
   T.eq(Trainer.hyper(ivs, "hp", 31), nil, "already at its best")
