@@ -109,6 +109,7 @@ Agent.ABOUT_SOURCE = {
 Agent.TRAINER_ROWS = {
   { mod = "gleaming_evs", words = "sets effort" },
   { mod = "gleaming_ivs", words = "does Hyper / Training" },
+  { mod = "gleaming_natures", words = "brews MINT / TEA" },
 }
 function Agent.trainerAbout(installed)
   local parts = {}
@@ -118,7 +119,7 @@ function Agent.trainerAbout(installed)
   local text = "A trainer in the / basement. // He "
   if #parts == 0 then return text .. "renames / Pokémon." end
   if #parts == 1 then return text .. parts[1] .. " / and renames / Pokémon." end
-  return text .. parts[1] .. ", / " .. parts[2] .. " / and renames / Pokémon."
+  return text .. table.concat(parts, ", / ") .. " / and renames / Pokémon."
 end
 
 -- The advisor's one row for the pen's three levels.

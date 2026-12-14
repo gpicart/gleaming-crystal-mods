@@ -9,8 +9,9 @@
 --     keeps its own (src/Roll.lua);
 --   * the player's Pokemon from before the mod get one from their DVs and
 --     trainer ID when a save is loaded or written (src/Saves.lua);
+--   * the mint tea lady in Goldenrod's Flower Shop (src/Tea.lua);
 --   * the exports other mods use: NAMES, STATS, get, set, effect, pick,
---     hasNature.
+--     hasNature, tea.
 --
 -- The wraps on the engine are put on at `game.ready`, when every mod has
 -- loaded, so that they sit outside Gleaming IVs' and Gleaming EVs' own
@@ -34,9 +35,12 @@ return function(mod)
     Roll.install({ Natures = Natures, Mon = Mon, Patch = Patch, Gift = require("src.core.gen2.Gift") })
   end
 
+  local Tea = require(src .. "Tea")
+
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     install()
+    if game and game.data then Tea.apply(game.data) end
   end)
   mod.events:on("save.loaded", function(payload)
     install()
@@ -91,4 +95,31 @@ return function(mod)
   -- The name that raises `up` and lowers `down` (STATS keys); the same stat
   -- twice gives the neutral nature of that row.
   exports.pick = function(up, down) return Natures.pick(up, down) end
+
+  -- The mint tea's talk (src/Tea.lua), from a script's mod command inside an
+  -- open text box; the price is Gleaming Comforts' when installed (half with
+  -- CASUAL).  opts: lines (lines in place of the lady's, by Tea.TEXT key),
+  -- price (another base).  Gleaming House's trainer runs it as MINT TEA.
+  local function tea(vm, opts)
+    return Tea.run({
+      game = game, S = require("src.script.gen2.Specials").shared,
+      price = function(n)
+        local comforts = mod.find and mod.find("gleaming_comforts")
+        local x = comforts and comforts.exports
+        return x and x.price and x.price(n) or n
+      end,
+      get = function(mon) return exports.get(mon) end,
+      set = function(mon, name) return exports.set(mon, name) end,
+      sfx = function(name)
+        local w = game and game.world
+        if w and w.playSfxNamed then pcall(w.playSfxNamed, w, name) end
+      end,
+    }, vm, opts)
+  end
+  mod.commands:register(Tea.TALK, function(ctx)
+    tea(ctx and ctx.vm)
+    return nil
+  end)
+  exports.tea = tea
+  exports.Tea = Tea
 end
