@@ -19,9 +19,13 @@
 -- An Egg and a Pokemon at Lv 100 are refused with Crystal's "It won't have
 -- any effect."; one at the level cap with the cap's line.
 --
+-- With Gleaming UI installed and its FRAME on GLEAMING, steps 2 to 4 are
+-- one screen in Gleaming's look instead (src/JarScreen.lua).
+--
 --   Jar.open(game, deps)   deps: Candy, ListBox, Mon, ItemEffects, Happiness,
 --                          counts() -> the five counts, setCounts(list),
---                          cap() -> the level cap or nil, capText(name)
+--                          cap() -> the level cap or nil, capText(name),
+--                          kit() -> Gleaming UI's exports or nil, JarScreen
 local Jar = {}
 
 -- The text box's rows and the quantity box, in tiles (Crystal's toss box
@@ -212,6 +216,15 @@ function Jar.open(game, deps)
     local cap = deps.cap()
     if cap and (mon.level or 1) >= cap then
       return noEffect(slot, deps.capText(Mon.displayName(mon)))
+    end
+    local kit = deps.kit and deps.kit()
+    if kit and deps.JarScreen and (not kit.frameOn or kit.frameOn()) then
+      game.stack:push(deps.JarScreen.new(game, {
+        kit = kit, Candy = Candy, Mon = Mon, mon = mon, menu = menu, counts = deps.counts,
+        ceiling = function(m) return Jar.ceiling(Mon, data, m, deps.cap()) end,
+        onUse = function(i, n) use(slot, mon, i, n) end,
+      }))
+      return
     end
     pickSize(slot, mon)
   end
