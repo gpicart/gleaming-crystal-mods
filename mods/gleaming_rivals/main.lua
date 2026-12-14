@@ -26,6 +26,11 @@
 -- World.tryCoordScript wrap, and five mod commands work out their walks
 -- while a scene plays.
 --
+-- Cap and Laser together (src/Scenes.lua, src/CapLaserScenes.lua): their
+-- objects and flags go with the battles', the same wrap starts a scene on
+-- its cells (or Saffron's first step), and four more mod commands turn and
+-- walk them while it plays.
+--
 -- Kris as a trainer (src/KrisTrainer.lua, src/KrisTeams.lua): the classes
 -- KRIS and CHRIS (the portrait is Crystal's own picture of that
 -- protagonist), eight meetings, nicknames and abilities; the first meeting
@@ -43,6 +48,7 @@ return function(mod)
   local Lab = require(src .. "Lab")
   local Meetings = require(src .. "Meetings")
   local Encounters = require(src .. "Encounters")
+  local Scenes = require(src .. "Scenes")
   local Phone = require("src.core.gen2.Phone")
   local exports = mod.exports or {}
   mod.exports = exports
@@ -54,6 +60,7 @@ return function(mod)
   exports.Lab = Lab
   exports.Meetings = Meetings
   exports.Encounters = Encounters
+  exports.Scenes = Scenes
   local function gender()
     return game and game.save and game.save.player and game.save.player.gender
   end
@@ -282,11 +289,15 @@ return function(mod)
   -- commands their scripts run and the trigger cells.
   local function rivalEnv()
     local ids = eventIds()
-    return {
+    local env
+    env = {
       event = function(name) return event(ids[name]) end,
       badge = badge,
       won = function(key, n) return event(Encounters.wonFlag(key, n)) end,
+      seen = function(scene) return event(Scenes.seenFlag(scene)) end,
     }
+    env.sceneOn = function(mapId) return Scenes.activeOn(mapId, env) ~= nil end
+    return env
   end
   exports.rivalEnv = rivalEnv
   -- PAL_NPC_* (constants/sprite_data_constants.asm): 8 + the PAL_OW_ row.
@@ -303,9 +314,12 @@ return function(mod)
       sprites[key] = { sprite = look.sprite, palette = PAL_NPC[look.palette] or 0 }
     end
     local song = songId(CapLaserTrainer.ENCOUNTER_MUSIC)
+    local ui = mod.find and mod.find("gleaming_ui")
+    local tabOn = ui and ui.exports and ui.exports.tabOn
+    local okTab, tab = pcall(function() return tabOn and tabOn() end)
     return {
       kris = Kris.who(gender()).name, music = { cap = song, laser = song },
-      heal = specialId("HealParty"), sprites = sprites,
+      heal = specialId("HealParty"), sprites = sprites, song = song, tab = okTab and tab or false,
     }
   end
   placeRivals = function(mapId)
@@ -314,13 +328,16 @@ return function(mod)
     local world = game.world
     local opts = rivalOpts()
     Encounters.apply(data, opts)
+    Scenes.apply(data, { music = opts.song, sprites = opts.sprites, tab = opts.tab })
     local env = rivalEnv()
     if mapId then
       Encounters.leftScene(mapId)
+      Scenes.leftScene(mapId)
       Encounters.placeLate(data, mapId, env, opts)
       if steps.map ~= mapId then steps.map, steps.n, steps.cell = mapId, 0, nil end
     end
     Encounters.sync(world and world.events, env)
+    Scenes.sync(world and world.events, env)
   end
 
   if mod.commands then
@@ -359,6 +376,26 @@ return function(mod)
     end)
     mod.commands:register(Encounters.DONE, function()
       Encounters.runDone()
+      return nil
+    end)
+    -- The two together (src/Scenes.lua).
+    mod.commands:register(Scenes.PREP, function(ctx, key, mode)
+      local vm = ctx and ctx.vm
+      if vm and world() then Scenes.runPrep(world(), vm, key, mode) end
+      return nil
+    end)
+    mod.commands:register(Scenes.LINE, function(_, key, i)
+      if world() then Scenes.runLine(world(), key, i) end
+      return nil
+    end)
+    mod.commands:register(Scenes.LEAVE, function(ctx, key, who)
+      local vm = ctx and ctx.vm
+      if vm and world() then Scenes.runLeave(world(), vm, key, who) end
+      return nil
+    end)
+    mod.commands:register(Scenes.DONE, function(_, key)
+      local w = world()
+      Scenes.runDone(w and w.events, key)
       return nil
     end)
   end
@@ -414,6 +451,12 @@ return function(mod)
         if rival then
           self.talkNpc = nil
           return self.vm:start(Encounters.scriptKey(rival, rn, place, "seen"))
+        end
+        local scene = Scenes.triggerAt(mapId, self.player.cellX, self.player.cellY, env)
+          or (steps.map == mapId and steps.n >= 1 and Scenes.anywhereOn(mapId, env))
+        if scene then
+          self.talkNpc = nil
+          return self.vm:start(Scenes.scriptKey(scene, "seen"))
         end
         local late = Encounters.lateStep(self, steps.n)
         if late then
