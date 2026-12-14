@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-The physical/special split for the original Pokemon Crystal: every move is physical or special by itself, as in the fourth generation and later, instead of by its type. Crunch hits with Attack, Shadow Ball with Special Attack.
+The physical/special split for the original Pokemon Gold, Silver and Crystal: every move is physical or special by itself, as in the fourth generation and later, instead of by its type. Crunch hits with Attack, Shadow Ball with Special Attack.
 
 **Version 1.0.0.** The plan is [docs/dev/split-plan.md](../../docs/dev/split-plan.md).
 
@@ -48,3 +48,7 @@ From gen1recomp's mod manager, or download `gleaming_split-<version>.zip` from t
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Gold and Silver
+
+The mod works on Pokemon Gold and Silver as on Crystal ([plan](../../docs/dev/gold-silver-ai-plan.md)): gen1recomp plays the three games with the same Gen 2 battle code, and the moves are the same.

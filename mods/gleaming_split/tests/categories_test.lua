@@ -103,7 +103,7 @@ local mf = assert(io.open("mods/gleaming_split/manifest.json", "rb"))
 local modManifest = Json.decode(mf:read("*a"))
 mf:close()
 check(modManifest.id == "gleaming_split", "manifest id")
-check(modManifest.games[1] == "crystal" and #modManifest.games == 1, "Crystal only")
+check(table.concat(modManifest.games, ",") == "gold,silver,crystal", "Gold, Silver and Crystal")
 check(modManifest.conflicts[1] == "modern_johto", "conflicts with Modern Johto")
 
 -- The player's own imported data, when given.
