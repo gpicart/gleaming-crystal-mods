@@ -284,6 +284,31 @@ return function(game)
     for _, pm in ipairs(game.save.party) do if pm.species == m[1] then fromParty = true end end
   end
   ok(#mine == 3 and not fromParty, "RENTAL: three lent Pokemon, none of the party (%d)", #mine)
+
+  -- Cap and Laser retired: Cap, then Laser in the rival weeks' finals.
+  local rivals = game.mods.exports.gleaming_rivals
+  if rivals and rivals.rivalBoss then
+    local E = rivals.Encounters
+    for _, key in ipairs({ "cap", "laser" }) do
+      for n = 1, #E.byKey(key).battles do world.events:set(E.wonFlag(key, n), true) end
+    end
+    ok(rivals.retired(), "Cap and Laser retired")
+    debug.setRule("LITTLE")
+    debug.setRival(true)
+    for _, want in ipairs({ "CAP", "LASER", "KRIS" }) do
+      ok(debug.rivalKey():upper() == want, "the turn: %s (%s)", want, debug.rivalKey())
+      seen = cup({ 1, 2, 4 }, { true, true, true }, "rival-" .. want:lower())
+      local final = seen.battles[3]
+      if want == "KRIS" then
+        ok(final and (final.classId == "KRIS" or final.classId == "CHRIS"), "the final: Kris (%s)",
+          tostring(final and final.classId))
+      else
+        ok(final and final.classId == want, "the final: %s (%s)", want, tostring(final and final.classId))
+      end
+    end
+    local rec = cupEx.record()
+    ok(rec.rivalWins.cap >= 1 and rec.rivalWins.laser >= 1, "finals won against Cap and Laser counted")
+  end
   debug.setRule(nil)
   debug.setRival(nil)
   print("[cup] " .. (fails == 0 and "PASS all claims" or (fails .. " claims failed")))

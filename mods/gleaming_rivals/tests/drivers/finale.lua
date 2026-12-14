@@ -152,6 +152,12 @@ return function(game)
             if fights == 1 then firstClass = t.classId or t.class end
             local high = 0
             for _, mon in ipairs(b.enemyParty or {}) do high = math.max(high, mon.level or 0) end
+            if all.gleaming_shiny then
+              local shiny = "-"
+              for _, mon in ipairs(b.enemyParty or {}) do if mon.shiny then shiny = mon.species end end
+              ok(shiny == "BLASTOISE" or shiny == "CHARIZARD", "%s fight %d: the shiny starter (%s)",
+                tag, fights, shiny)
+            end
             ok(high == math.max(redTop, 70), "%s fight %d: raised to %d (RED %d)", tag, fights, high, redTop)
             U.wait(100)
             shot(tag .. "-fight" .. fights)
@@ -189,6 +195,12 @@ return function(game)
     local c2 = npcOf("cap")
     ok(c2 == nil or c2.hidden, "the summit is empty after")
 
+    if all.gleaming_records then
+      local marks = {}
+      for _, m in ipairs(all.gleaming_records.marks()) do marks[m.key] = m.done end
+      ok(marks.rivals == true and marks.summit == true, "RECORDS 2: Rivals and Summit (%s, %s)",
+        tostring(marks.rivals), tostring(marks.summit))
+    end
     -- The Lavender scene stands now; the house's ask line is the new one.
     ok(Scenes.active(Scenes.byKey("lavender"), ex.rivalEnv()), "Lavender's scene stands")
     ok(ex.houseGuest("cap").ask == F.ASK_AFTER.cap, "the house: Cap's new ask line")

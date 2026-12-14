@@ -35,6 +35,9 @@ species("CHIKORITA", "BAYLEEF"); species("BAYLEEF", "MEGANIUM"); species("MEGANI
 species("CYNDAQUIL"); species("TOTODILE")
 species("GASTLY", "HAUNTER"); species("HAUNTER", "GENGAR"); species("GENGAR")
 species("SCYTHER", "SCIZOR"); species("SCIZOR"); species("METAPOD"); species("KAKUNA")
+species("SQUIRTLE", "WARTORTLE"); species("WARTORTLE", "BLASTOISE"); species("BLASTOISE")
+species("CHARMANDER", "CHARMELEON"); species("CHARMELEON", "CHARIZARD"); species("CHARIZARD")
+species("MAREEP"); species("AMPHAROS")
 species("RATTATA"); species("ZUBAT", "GOLBAT"); species("GOLBAT"); species("DRAGONITE"); species("PIKACHU")
 
 local function team(...)
@@ -78,6 +81,12 @@ do
   T.eq(Trainers.slot("KRIS", "KRIS4_TOTODILE", team("ZUBAT", "TOTODILE"), { root = root }), 2,
     "Gleaming Rivals' Kris carries her starter")
   T.eq(Trainers.slot("CHRIS", "CHRIS4_CYNDAQUIL", team("CYNDAQUIL", "ZUBAT"), { root = root }), 1, "and Chris his")
+  T.eq(Trainers.slot("CAP", "CAP1", team("SQUIRTLE", "MAREEP"), { root = root }), 1, "Cap's Squirtle")
+  T.eq(Trainers.slot("CAP", "CAP6", team("AMPHAROS", "BLASTOISE", "DRAGONITE"), { root = root }), 2,
+    "and his Blastoise")
+  T.eq(Trainers.slot("LASER", "LASER5", team("CHARIZARD", "GENGAR"), { root = root }), 1, "Laser's Charizard")
+  T.eq(Trainers.slot("LASER", "GLEAMING_TRIAL_ISLE_BOSS", team("CHARIZARD"), { root = root }), nil,
+    "not on Trial Isle")
 end
 
 do

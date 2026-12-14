@@ -348,7 +348,7 @@ end
 
 -- The floor's boss, from the seed (or the debug tab's pick).
 function Run.bossOf(env, state)
-  local list = Bosses.list(state.floor, env.hasKris and env.hasKris())
+  local list = Bosses.list(state.floor, env.hasKris and env.hasKris(), env.rivalLooks and env.rivalLooks())
   for _, boss in ipairs(list) do
     if state.debugBoss and boss.key == state.debugBoss then return boss end
   end
@@ -366,6 +366,8 @@ function Run.roomPlan(env, state, kind, door)
   if kind == "boss" then
     plan.boss = Run.bossOf(env, state)
     plan.sprite = plan.boss and plan.boss.sprite
+    plan.palette = plan.boss and plan.boss.palette
+    plan.who = plan.boss and plan.boss.who
   elseif kind == "trainer" or kind == "hard" then
     local roster = env.roster()
     local n = roster and #roster.trainers or 0
@@ -398,6 +400,10 @@ function Run.dressRoom(env, plan)
     if plan.kind == "vendor" then name = env.vendorSprite and env.vendorSprite() or Run.SPRITES.vendor end
     if env.hasSprite and not env.hasSprite(name) then name = Run.SPRITES.fallback end
     opp.sprite = name
+    -- Cap in blue, Laser in purple (gleaming_rivals paints objects that
+    -- carry gleamingRivalsWho); everyone else as Crystal has them.
+    opp.palette = plan.palette or 0
+    opp.gleamingRivalsWho = plan.who
     opp.x, opp.y = Run.AT.opponent[1], Run.AT.opponent[2]
   end
 end

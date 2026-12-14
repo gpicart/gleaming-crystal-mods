@@ -12,10 +12,12 @@
 --     say(text), menu(text, labels) -> index or 0, pick(list) -> slot of
 --     `list` (the party, or the rentals) or nil, party, pokemon (the
 --     species table), name(mon), egg(mon), store (the mod's save), day,
---     rule (the week's), rivalName (nil without Gleaming Rivals),
---     rentals() -> six Pokemon, fight(n, rule, mons, shared, final) ->
---     "win" or "lose", rivalIn (true: the rival waits in the final),
---     rivalBefore (their line), give(bp), goldCap() -> its name or nil.
+--     rule (the week's), rivalNames ({ kris, cap, laser } names, nil
+--     without Gleaming Rivals), rentals() -> six Pokemon, fight(n, rule,
+--     mons, shared, final) -> "win" or "lose", rivalIn (true: the rival
+--     waits in the final), rivalKey (who), rivalBefore (their line),
+--     fought() (the final was fought), give(bp), goldCap() -> its name or
+--     nil.
 --     Answers what happened: "done", "results", "later", "refused",
 --     "won" or "lost" (and the battles won).
 --   Steward.object(sprite, script)  the map object, for the Center's list.
@@ -76,7 +78,7 @@ end
 
 local function results(env)
   local r = Cup.record(env.store)
-  env.say(Cup.resultText(Cup.resultLines(r, env.rivalName)))
+  env.say(Cup.resultText(Cup.resultLines(r, env.rivalNames)))
   return "results"
 end
 
@@ -153,7 +155,10 @@ function Steward.cup(env, rule, mons, shared)
     env.say(Cup.TEXT.next:format(n))
     if final and env.rivalBefore then env.say(env.rivalBefore) end
     local outcome = env.fight(n, rule, mons, shared, final)
-    if final then rival = true end
+    if final then
+      rival = env.rivalKey or true
+      if env.fought then env.fought() end
+    end
     if outcome ~= "win" then break end
     wins = wins + 1
   end

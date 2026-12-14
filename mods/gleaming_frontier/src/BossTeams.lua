@@ -275,7 +275,8 @@ B.LEADER_TEAMS = {
 -- ------------------------------------------------------------ floor 10
 
 -- { key, class, Crystal's member, sprite }.  "SILVER" picks his member by
--- his starter; "KRIS" is gleaming_rivals'.
+-- his starter; "KRIS", "CAP" and "LASER" are gleaming_rivals' (Cap's and
+-- Laser's look comes from that mod).
 B.FINALS = {
   { "WILL", "WILL", "WILL1", "SPRITE_WILL" },
   { "KOGA", "KOGA", "KOGA1", "SPRITE_KOGA" },
@@ -285,6 +286,8 @@ B.FINALS = {
   { "RED", "RED", "RED1", "SPRITE_RED" },
   { "SILVER", "RIVAL2", "RIVAL2_2_", "SPRITE_RIVAL" },
   { "KRIS", "KRIS", nil, "SPRITE_KRIS" },
+  { "CAP", "CAP", nil, "SPRITE_COOLTRAINER_M" },
+  { "LASER", "LASER", nil, "SPRITE_ROCKER" },
 }
 
 -- HARD, by Crystal's member: gleaming_difficulty's league.lua.
@@ -498,6 +501,9 @@ B.LINES = {
   RED = { "...", "..." },
   SILVER = { "...You again.\nLet's see if you\vgot any better.", "...Tch. Fine.\nYou're strong." },
   KRIS = { "{PLAYER}! I knew\nyou'd make it up\vhere! Let's go!", "Wow, amazing!\nThat was so fun!" },
+  -- Gleaming Crystal's Trial Isle lines.
+  CAP = { "I've studied your\nteam. My move.", "I had you figured\nout... again?!" },
+  LASER = { "Finally! I've been\nwaiting all day!", "Tch! Next time\nyou're mine!" },
 }
 
 return B
