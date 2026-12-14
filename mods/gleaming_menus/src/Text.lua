@@ -8,9 +8,11 @@ Text.KEEP = { HP = true, PP = true, TM = true, HM = true, EXP = true, SS = true,
 -- "SUPER POTION" -> "Super Potion", "KING'S ROCK" -> "King's Rock",
 -- "DOUBLE-EDGE" -> "Double-Edge", "HP UP" -> "HP Up", "POK\195\169DEX" ->
 -- "Pok\195\169dex".  A name that already has lower case (but for the accent)
--- is left as it is.
+-- is left as it is.  The ROM's "<PO><KE>" pair (Crystal's START menu
+-- spells "<PO><KE>GEAR" with it) is read as "POK\195\169" first: its tokens
+-- are not words, and "<Po><Ke>" drew each letter of them in the font.
 function Text.mixedCase(text)
-  text = tostring(text or "")
+  text = tostring(text or ""):gsub("<PO><KE>", "POK\195\169")
   if text:gsub("\195\169", ""):find("%l") then return text end
   return (text:gsub("[%a\128-\255']+", function(word)
     if Text.KEEP[word] then return word end
