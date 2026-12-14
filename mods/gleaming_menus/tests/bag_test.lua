@@ -99,9 +99,9 @@ do
     local icon = ItemIcons.lookup(c[1], { pocket = "ITEM", fieldMenu = "ITEMMENU_PARTY" })
     T.eq(icon.key .. " " .. icon.kind, c[1] .. " " .. c[2], c[1] .. " has its own colours")
   end
-  local objects = 0
-  for id, entry in pairs(ItemIcons.OBJECTS) do
-    objects = objects + 1
+  local drawn = 0
+  for id, entry in pairs(ItemIcons.ART) do
+    drawn = drawn + 1
     local whole = ItemIcons.valid(entry.rows)
     for _, row in ipairs(entry.rows) do
       for ch in row:gmatch("[^.]") do
@@ -110,7 +110,11 @@ do
     end
     T.check(whole, id .. "'s drawing is 16x16 with a colour for every pixel")
   end
-  T.eq(objects, 108, "108 items have their own object drawing")
+  T.eq(drawn, 188, "188 items have a drawing of their own")
+  for _, id in ipairs({ "FLOWER_MAIL", "X_ATTACK", "ZINC", "BOTTLE_CAP", "POWER_WEIGHT", "TREE_MALLET",
+    "TM_RADAR", "CANDY_JAR", "ABILITYPATCH" }) do
+    T.eq(ItemIcons.lookup(id, { pocket = "ITEM" }).key, id, id .. " is no longer a shared drawing")
+  end
   for _, c in ipairs({ { "LEFTOVERS", { pocket = "ITEM", heldEffect = "HELD_LEFTOVERS" } },
     { "ESCAPE_ROPE", { pocket = "ITEM", fieldMenu = "ITEMMENU_CLOSE" } }, { "POKE_DOLL", { pocket = "ITEM" } },
     { "KINGS_ROCK", { pocket = "ITEM" } }, { "BICYCLE", { pocket = "KEY_ITEM" } },
