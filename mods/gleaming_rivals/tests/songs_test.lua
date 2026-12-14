@@ -8,6 +8,7 @@ local T = require("tests.modkit")
 local CS = require("mods.gleaming_rivals.src.CrystalSong")
 local CapSongs = require("mods.gleaming_rivals.src.CapSongs")
 local LaserSongs = require("mods.gleaming_rivals.src.LaserSongs")
+local KrisSongs = require("mods.gleaming_rivals.src.KrisSongs")
 
 local function bytes(def)
   local t = {}
@@ -84,6 +85,19 @@ do
     T.eq(#def.chip.channels, 3, id .. ": two pulses and wave")
     T.check(#def.chip.blob < 0x4000, id .. ": fits in a bank")
   end
+end
+
+-- Kris's songs, two arrangements each, assemble, four channels each.
+do
+  local defs = KrisSongs.defs(CS)
+  for _, id in ipairs({ KrisSongs.KRIS, KrisSongs.CHRIS, KrisSongs.KRIS_CHAMPION, KrisSongs.CHRIS_CHAMPION,
+    KrisSongs.KRIS_ENCOUNTER, KrisSongs.CHRIS_ENCOUNTER }) do
+    local def = defs[id]
+    T.check(def and def.chip and #def.chip.blob > 0, id .. " assembles")
+    T.eq(#def.chip.channels, 4, id .. ": two pulses, wave and noise")
+    T.check(#def.chip.blob < 0x4000, id .. ": fits in a bank")
+  end
+  T.check(defs[KrisSongs.KRIS].chip.blob ~= defs[KrisSongs.CHRIS].chip.blob, "two arrangements")
 end
 
 T.finish("gleaming_rivals songs")

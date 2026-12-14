@@ -48,6 +48,7 @@ return function(mod)
   local CrystalSong = require(src .. "CrystalSong")
   local CapSongs = require(src .. "CapSongs")
   local LaserSongs = require(src .. "LaserSongs")
+  local KrisSongs = require(src .. "KrisSongs")
   local Lab = require(src .. "Lab")
   local Meetings = require(src .. "Meetings")
   local Encounters = require(src .. "Encounters")
@@ -157,13 +158,13 @@ return function(mod)
   end
   exports.CapLaserTeams, exports.CapLaserTrainer = CapLaserTeams, CapLaserTrainer
 
-  -- Cap's and Laser's own songs (src/CapSongs.lua, src/LaserSongs.lua),
+  -- The rivals' own songs (src/CapSongs.lua, src/LaserSongs.lua, src/KrisSongs.lua),
   -- assembled at load; a song that does not assemble leaves Crystal's in its
-  -- place (CapLaserTrainer.ready).
+  -- place (CapLaserTrainer.ready, KrisTrainer.ready).
   local function registerSongs(content)
     local music = content and content.music
     if not music then return end
-    for who, module in pairs({ Cap = CapSongs, Laser = LaserSongs }) do
+    for who, module in pairs({ Cap = CapSongs, Laser = LaserSongs, Kris = KrisSongs }) do
       local okSongs, songs = pcall(module.defs, CrystalSong)
       if not okSongs then warn(who .. "'s songs did not assemble: " .. tostring(songs)) end
       for id, def in pairs(okSongs and songs or {}) do
@@ -366,6 +367,9 @@ return function(mod)
       mod.commands:register(Meetings.battleVerb(n), function(ctx)
         local vm = ctx and ctx.vm
         local m = exports.member(n)
+        local classes = game and game.data and game.data.trainers and game.data.trainers.classes
+        local class = m and m.classId and classes and classes[m.classId]
+        if class then class.battleTheme = KrisTrainer.battleMusic(m.classId, n) end
         if vm and m and m.member and vm.lookupTrainer then
           vm.trainer = vm:lookupTrainer(m.class, m.member)
         end
