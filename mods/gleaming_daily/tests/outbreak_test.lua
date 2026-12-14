@@ -90,6 +90,39 @@ end
 T.eq(Outbreak.pick(pools, 7, 1).species, Outbreak.pick(pools, 7, 1).species, "the same day, the same outbreak")
 T.eq(Outbreak.pick(nil, 7, 1), nil, "no pools, no outbreak")
 
+-- ---------------------------------------------------------- evolved species
+
+-- A player met a wild Arbok at level 3 on Route 29: Arbok is met at level 10
+-- on Routes 3 and 4, inside the ten-level span, but no Ekans is an Arbok
+-- before level 22.
+do
+  local enc = {
+    grass = {
+      ROUTE_29 = grassRow("ROUTE_29", { "PIDGEY", "SENTRET", "RATTATA" }, 3),
+      ROUTE_3 = grassRow("ROUTE_3", { "EKANS", "ARBOK", "SPEAROW", "PICHU", "PIKACHU" }, 10),
+    },
+  }
+  local mons = {}
+  for _, id in ipairs({ "PIDGEY", "SENTRET", "RATTATA", "EKANS", "ARBOK", "SPEAROW", "PIKACHU" }) do
+    mons[id] = { id = id, name = id, eggGroups = { "EGG_GROUND", "EGG_GROUND" } }
+  end
+  mons.PICHU = { id = "PICHU", name = "PICHU", eggGroups = { "EGG_NONE", "EGG_NONE" },
+    evolutions = { { method = "EVOLVE_HAPPINESS", into = "PIKACHU" } } }
+  mons.EKANS.evolutions = { { method = "EVOLVE_LEVEL", level = 22, into = "ARBOK" } }
+  local p = Outbreak.build(enc, mons)
+  T.eq(p.reach.ARBOK, 22, "Arbok is reached at 22")
+  T.eq(p.reach.EKANS, 0, "a first stage at any level")
+  T.eq(p.reach.PIKACHU, 0, "Pikachu by friendship from a baby: any level")
+  T.eq(p.floor.ROUTE_29, 3, "the third slot's lowest level")
+  local seen = {}
+  for day = 1, 400 do
+    local o = Outbreak.pick(p, day, 777, true)
+    if o and o.map == "ROUTE_29" then seen[o.species] = true end
+  end
+  T.check(not seen.ARBOK, "no Arbok at level 3 on Route 29")
+  T.check(seen.EKANS and seen.PIKACHU, "Ekans and Pikachu still break out there")
+end
+
 -- ---------------------------------------------------------- the roll
 
 do

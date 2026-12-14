@@ -10,8 +10,10 @@
 --     caves, the grass swarms, the Headbutt trees and the rocks; never one
 --     met only in the water or on a rod), none of the "no eggs"
 --     group (the legendaries, Unown and the babies), none the route already
---     has, and none first met more than ten levels above the route's
---     (no Ursaring at level 3 on Route 29);
+--     has, none first met more than ten levels above the route's
+--     (no Ursaring at level 3 on Route 29), and none that a Pokemon only
+--     reaches by levelling past the route's level (no Arbok, which Ekans
+--     becomes at 22, at level 3 on Route 29);
 --   * both from the day and the trainer ID (src/Today.lua), so the outbreak
 --     is the same all day and differs between players;
 --   * it takes the route's third grass slot (Crystal's 20%) in the morning,
@@ -62,13 +64,27 @@ local function noEggs(def)
   return false
 end
 
+-- The third grass slot's highest and lowest level over the times of day.
+local function thirdSlotLevels(slots)
+  local top, floor
+  for _, list in pairs(slots) do
+    local slot = type(list) == "table" and list[Outbreak.SLOT]
+    local level = slot and slot.level
+    if level and (top == nil or level > top) then top = level end
+    if level and (floor == nil or level < floor) then floor = level end
+  end
+  return top, floor
+end
+
 -- The pools, from the game's wild tables (data.gen2Encounters) and species
 -- (data.pokemon): { johto = {maps}, kanto = {maps}, species = {ids},
--- minLevel = {id -> level}, onRoute = {map -> {id -> true}},
--- level = {map -> the third slot's highest level} }, every list sorted.
+-- minLevel = {id -> level}, reach = {id -> level}, onRoute = {map -> {id ->
+-- true}}, level = {map -> the third slot's highest level}, floor = {map ->
+-- its lowest} }, every list sorted.
 function Outbreak.build(encounters, pokemon)
   encounters, pokemon = encounters or {}, pokemon or {}
-  local pools = { johto = {}, kanto = {}, species = {}, minLevel = {}, onRoute = {}, level = {} }
+  local pools = { johto = {}, kanto = {}, species = {}, minLevel = {}, reach = {}, onRoute = {}, level = {},
+    floor = {} }
   local minLevel = pools.minLevel
   local seen = {}
   -- The land's species, and the lowest level each is met at anywhere.
@@ -88,28 +104,51 @@ function Outbreak.build(encounters, pokemon)
     local region = Outbreak.region(map)
     local row = grass[map]
     if region and type(row) == "table" and type(row.slots) == "table" then
-      local here, top = {}, nil
+      local here = {}
       walk(row, function(species) here[species] = true end, {})
       for _, kind in ipairs({ "water", "swarmGrass", "swarmWater" }) do
         walk(encounters[kind] and encounters[kind][map], function(species) here[species] = true end, {})
       end
-      for _, list in pairs(row.slots) do
-        local slot = type(list) == "table" and list[Outbreak.SLOT]
-        if slot and slot.level and (top == nil or slot.level > top) then top = slot.level end
-      end
+      local top, floor = thirdSlotLevels(row.slots)
       if top then
         local list = pools[region]
         list[#list + 1] = map
         pools.onRoute[map] = here
         pools.level[map] = top
+        pools.floor[map] = floor
       end
     end
   end
   for _, id in ipairs(sortedKeys(minLevel)) do
     local def = pokemon[id]
-    if land[id] and type(def) == "table" and not noEggs(def) then pools.species[#pools.species + 1] = id end
+    if land[id] and type(def) == "table" and not noEggs(def) then
+      pools.species[#pools.species + 1] = id
+      pools.reach[id] = Outbreak.reachLevel(pokemon, id)
+    end
   end
   return pools
+end
+
+-- The lowest level a Pokemon can have as `species` by levelling up from
+-- its first stage: 0 for a first stage, the level of the row for a level
+-- evolution (EVOLVE_LEVEL, or Tyrogue's EVOLVE_STAT), its pre-evolution's
+-- for any other (a stone, a trade, friendship: Pikachu from Pichu).
+function Outbreak.reachLevel(pokemon, species, depth)
+  depth = depth or 0
+  if type(pokemon) ~= "table" or depth > 4 then return 0 end
+  local best
+  for name, def in pairs(pokemon) do
+    for _, row in ipairs(type(def) == "table" and def.evolutions or {}) do
+      if row.into == species and name ~= species then
+        local level = Outbreak.reachLevel(pokemon, name, depth + 1)
+        if row.method == "EVOLVE_LEVEL" or row.method == "EVOLVE_STAT" then
+          level = math.max(level, tonumber(row.level) or 0)
+        end
+        if best == nil or level < best then best = level end
+      end
+    end
+  end
+  return best or 0
 end
 
 -- The day's outbreak: { map, species, day, level }, or nil.  `kanto` adds
@@ -126,7 +165,8 @@ function Outbreak.pick(pools, day, trainerId, kanto)
   local here, level = pools.onRoute[map] or {}, pools.level[map] or 0
   local choices = {}
   for _, s in ipairs(pools.species) do
-    if not here[s] and (pools.minLevel[s] or 0) <= level + Outbreak.LEVEL_SPAN then
+    if not here[s] and (pools.minLevel[s] or 0) <= level + Outbreak.LEVEL_SPAN
+        and (pools.reach[s] or 0) <= (pools.floor[map] or level) then
       choices[#choices + 1] = s
     end
   end
