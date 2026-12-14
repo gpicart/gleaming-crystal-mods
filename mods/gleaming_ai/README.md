@@ -18,7 +18,7 @@ Wild Pokemon, the Battle Tower and link battles always keep the game's own AI.
 
 ## Gold and Silver
 
-The mod works on Pokemon Gold and Silver as on Crystal: gen1recomp plays the three games with the same Gen 2 battle code and the same trainer AI, and the trainers' teams are read from the ROM being played. Measured with the simulator on Gold, IMPROVED takes about 98 knock-outs of 100 where the game's own AI takes 75. Gleaming Abilities is read there when it is installed, as on Crystal; Gleaming Split only where it runs.
+The mod works on Pokemon Gold and Silver as on Crystal: gen1recomp plays the three games with the same Gen 2 battle code and the same trainer AI, and the trainers' teams are read from the ROM being played. Measured with the simulator on Gold, IMPROVED takes about 98 knock-outs of 100 where the game's own AI takes 75. Gleaming Split and Gleaming Abilities are read there when they are installed, as on Crystal.
 
 ## For other mods
 

@@ -80,7 +80,8 @@ return function(game)
     if page.tabs and page.tabs[page.tab] == "Moveset" then break end
     tapWait("select")
   end
-  ok(labels(page) == "MOVESETS, Teach a new move, Give the new TMs, Mechanic tests", "the Moveset rows (%s)",
+  ok(labels(page) == "MOVESETS, Teach a new move, Give the new TMs, Mechanic tests, Egg-move tutor",
+    "the Moveset rows (%s)",
     labels(page))
   shot("moveset-debug-1-tab.png")
 

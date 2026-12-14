@@ -2,12 +2,12 @@
   "id": "gleaming_split",
   "title": "Gleaming Split",
   "author": "gpicart",
-  "summary": "The physical/special split for Pokemon Crystal: every move is physical or special by itself, with Counter, Mirror Coat, the AI and a category mark to match.",
+  "summary": "The physical/special split for Pokemon Gold, Silver and Crystal: every move is physical or special by itself, with Counter, Mirror Coat, the AI and a category mark to match.",
   "categories": ["GAMEPLAY"],
-  "tags": ["crystal", "battle", "physical special split", "mechanics"],
+  "tags": ["gold", "silver", "crystal", "battle", "physical special split", "mechanics"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "license": "GPL-3.0-only with Section 7 terms"
 }

@@ -207,12 +207,18 @@ return function(game)
   settle()
   ok(getmetatable(top()) ~= MoveTutor and not (world.vm and world.vm.busy), "and the script ended back on the map")
 
-  -- Crystal's own tutor, in Goldenrod, dressed too.
+  -- Crystal's own tutor, in Goldenrod, dressed too.  Gold and Silver have
+  -- no such tutor (docs/dev/gold-silver-ai-plan.md): none is dressed there.
+  local crystal = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal"
   local dressed
   for _, obj in ipairs(data.gen2Maps.GOLDENROD_CITY.objects) do
     if obj.sprite == TutorSprite.NAME then dressed = obj end
   end
-  ok(dressed ~= nil, "Crystal's Goldenrod tutor wears the tutors' sprite")
+  if crystal then
+    ok(dressed ~= nil, "Crystal's Goldenrod tutor wears the tutors' sprite")
+  else
+    ok(dressed == nil, "no Goldenrod tutor to dress on Gold or Silver")
+  end
   if dressed then
     world.events:set(dressed.eventFlag, false)
     world:warpToMapId("GOLDENROD_CITY", dressed.x, dressed.y + 1, "up")
