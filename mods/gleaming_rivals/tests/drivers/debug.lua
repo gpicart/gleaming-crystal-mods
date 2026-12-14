@@ -7,7 +7,9 @@
 -- its state); A on meeting 6 goes to Route 27 and Kris's meeting runs to
 -- the end (present given, marked done) whatever the story says; "Meetings
 -- again" clears it; the Teams list (eight) and a test battle against the
--- Mt. Silver team.  Screenshots in SHOT_DIR (rivals-debug-*.png).
+-- Mt. Silver team.  Cap and Laser (pull request 9): the Rival battles list
+-- (eleven, Cap 1 due), the Scenes list (five), the Ending's stage.
+-- Screenshots in SHOT_DIR (rivals-debug-*.png).
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
 
@@ -135,6 +137,31 @@ return function(game)
     goTo("Meetings again")
     tapWait("a", 10)
     ok(not world.events:get(ex.Meetings.doneFlag(6)), "Meetings again: 6 not done")
+    -- Cap and Laser.
+    ok(labels(page):find("Cap & Laser, Rival battles, Rival teams, Scenes, Scenes again, Ending", 1, true) ~= nil,
+      "Cap and Laser's rows")
+    goTo("Rival battles")
+    tapWait("a", 10)
+    list = top()
+    ok(list.title == "Rival battles" and #(list.rows or {}) == 11, "eleven story battles (%d)", #(list.rows or {}))
+    ok(list.rows[1].label == "Cap 1 ROUTE_31_VIOLET_GATE" and list.rows[1].value == "due",
+      "Cap 1 due (%s %s)", tostring(list.rows[1].label), tostring(list.rows[1].value))
+    print("[rivals-debug] battles: " .. values(list))
+    U.wait(10)
+    shot("rivals-debug-5-rival-battles.png")
+    tapWait("b", 10)
+    goTo("Scenes")
+    tapWait("a", 10)
+    list = top()
+    ok(list.title == "Scenes" and #(list.rows or {}) == 5, "five scenes (%d)", #(list.rows or {}))
+    print("[rivals-debug] scenes: " .. values(list))
+    U.wait(10)
+    shot("rivals-debug-6-scenes.png")
+    tapWait("b", 10)
+    page = top()
+    local stage
+    for _, row in ipairs(page.rows or {}) do if row.label == "Ending" then stage = row.value end end
+    ok(stage == "none", "the ending: none yet (%s)", tostring(stage))
     goTo("Teams")
     tapWait("a", 10)
     list = top()
