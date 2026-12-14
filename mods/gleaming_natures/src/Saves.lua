@@ -1,0 +1,41 @@
+-- The player's Pokemon from before the mod get a nature.  A Pokemon of the
+-- player's with none (one caught before the mod was installed, an Egg from
+-- the Day-Care, a trade) gets one the first time the mod sees it:
+--
+--   * when a save is loaded;
+--   * when the game is saved (whatever joined since without one);
+--   * when another mod asks for a Pokemon's nature (exports.get).
+--
+-- The nature is not rolled: it is a sum over Crystal's four DVs and the
+-- original trainer's ID (Natures.fromSum), so loading the same save twice
+-- without saving gives every Pokemon the same nature.  It is written down
+-- and kept from then on.  Enemy and Battle Tower Pokemon are never the
+-- player's and never get one.
+local Saves = {}
+
+-- Gives one Pokemon its nature if its table has none.  Returns true when it
+-- changed.  `data` (the game's) lets its stats be worked out again; without
+-- it they are left for the next recalculation.
+function Saves.stamp(Natures, Mon, mon, data)
+  if type(mon) ~= "table" or type(mon.dvs) ~= "table" or Natures.has(mon.dvs) then return false end
+  Natures.write(mon.dvs, Natures.fromSum(mon.dvs, mon.otId))
+  -- A Pokemon in a box may carry no stats; it is worked out when read.  An
+  -- Egg stays at zero HP.
+  if data and mon.stats ~= nil then
+    local hp = mon.hp
+    Mon.refreshStats(mon, data)
+    if mon.isEgg then mon.hp = hp end
+  end
+  return true
+end
+
+-- Every Pokemon of a save: party, boxes, both Day-Care sides, the Egg.
+function Saves.stampAll(Natures, Mon, save, data)
+  local n = 0
+  Mon.eachSaveMon(save, function(mon)
+    if Saves.stamp(Natures, Mon, mon, data) then n = n + 1 end
+  end)
+  return n
+end
+
+return Saves
