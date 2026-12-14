@@ -118,10 +118,10 @@ do
   T.eq(m.member, 4, "member 4")
   T.eq(m.id, "LASER4", "its id")
   T.eq(Trainer.member("laser", 6), nil, "no Laser 6")
-  T.eq(Trainer.battleMusic("cap", 4), "Music_JohtoGymLeaderBattle", "Cap's battle theme")
+  T.eq(Trainer.battleMusic("cap", 4), "Music_JohtoGymBattle", "Cap's battle theme")
   T.eq(Trainer.battleMusic("cap", 5), "Music_ChampionBattle", "the champion's from Route 26")
   T.eq(Trainer.battleMusic("laser", 4), "Music_ChampionBattle", "Laser's from Blackthorn")
-  T.eq(Trainer.battleMusic("laser", 3), "Music_KantoGymLeaderBattle", "Laser's own before")
+  T.eq(Trainer.battleMusic("laser", 3), "Music_KantoGymBattle", "Laser's own before")
 end
 
 -- Dressing: Gleaming's moves when the game has them all, nicknames, EVs.
@@ -205,8 +205,8 @@ do
   T.eq(c.CAP.pic, "ct.png", "Cap wears Cooltrainer's picture")
   T.eq(c.LASER.pic, "boarder.png", "Laser the Boarder's")
   T.eq(c.CAP.attributes[1], 1, "Silver's AI")
-  T.eq(c.LASER.encounterMusic, "Music_MysticalmanEncounter", "one walk-up song")
-  T.eq(c.CAP.battleTheme, "Music_JohtoGymLeaderBattle", "Cap's battle theme")
+  T.eq(c.LASER.encounterMusic, "Music_LookMysticalMan", "one walk-up song")
+  T.eq(c.CAP.battleTheme, "Music_JohtoGymBattle", "Cap's battle theme")
   T.eq(data.gen2Palettes.trainers.LASER[2][3], 181, "Laser's jacket purple")
   T.check(S.BOSS_CLASSES.CAP and D.BOSS_CLASSES.LASER, "bosses")
   T.eq(#D.UNTOUCHED_PREFIXES, 2, "first battles never toughened (added once)")
