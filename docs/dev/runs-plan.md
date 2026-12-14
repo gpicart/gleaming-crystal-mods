@@ -5,7 +5,7 @@ Crystal on gen1recomp, as one mod: a Nuzlocke, five challenges (Monotype,
 Solo, No Items, Hardcore, Inverse), a randomizer and ANY STARTER. The
 player picks them once, at NEW GAME, and they stay with that save.
 
-Status: PR 1 (skeleton and the New Game screen) in progress (2026-12-14).
+Status: PR 1 (skeleton and the New Game screen) merged (#294); PR 4 (randomizer) in progress (2026-12-14).
 
 ## What changes for the player, said plainly
 
