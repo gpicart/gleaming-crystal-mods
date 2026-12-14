@@ -14,6 +14,9 @@
 --     the YES/NO's highlight on its picked row and its rows in mixed case
 --     (src/Menus.lua), and kit.ListBox, the scrolling menu the other mods
 --     share (src/ListBox.lua);
+--   * SIGN GLEAMING (the default) or CRYSTAL, on Crystal only: the map's
+--     name sign as a small card in the colour of the kind of place, sliding
+--     up from the bottom (src/Sign.lua);
 --   * the debug menu's UI tab, with gleaming_debug installed (src/Debug.lua);
 --   * the kit the other Gleaming UI mods and the marks of the other mods
 --     draw with, as exports: the small font, the palette, the card and the
@@ -38,6 +41,7 @@ return function(mod)
   local Speaker = require(src .. "Speaker")
   local Menus = require(src .. "Menus")
   local ListBox = require(src .. "ListBox")
+  local Sign = require(src .. "Sign")
 
   mod.options:define({
     { key = "frame", type = "choice", label = "FRAME", default = "gleaming",
@@ -45,10 +49,14 @@ return function(mod)
     { key = "speaker", type = "toggle", label = "SPEAKER TAB", default = true },
     { key = "menus", type = "choice", label = "MENUS", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
+    -- Only Crystal has the map's name sign.
+    version == "crystal" and { key = "sign", type = "choice", label = "SIGN", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } } or nil,
   })
   local function frameOn() return mod.options:get("frame") ~= "crystal" end
   local function tabOn() return mod.options:get("speaker") ~= false end
   local function menusOn() return mod.options:get("menus") ~= "crystal" end
+  local function signOn() return version == "crystal" and mod.options:get("sign") ~= "crystal" end
 
   SmallFont.log = function(fmt, ...) mod.log:info(fmt, ...) end
   Speaker.log = SmallFont.log
@@ -74,6 +82,12 @@ return function(mod)
   local menuEngine = { Chrome = require("src.ui.gen2.Chrome"), Font = require("src.render.Font") }
   Menus.install(Patch, menuEngine, menusOn)
   Menus.style(Patch, ListBox, "draw", menusOn)
+  -- The map's name sign as a card (Crystal only).
+  local okSign, MapNameSign = pcall(require, "src.world.gen2.MapNameSign")
+  if okSign then
+    Sign.install(Patch, { MapNameSign = MapNameSign, Font = require("src.render.Font"),
+      GameVersion = okVersion and GameVersion or nil }, signOn, SmallFont.log)
+  end
   local game = nil
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game or game
@@ -96,7 +110,8 @@ return function(mod)
     -- is installed.  Asked when the game is ready, when every mod has run.
     local debug = mod.find and mod.find("gleaming_debug")
     if debug and debug.exports and debug.exports.addPage then
-      require(src .. "Debug").register(debug.exports, { TextBox = TextBox, Speaker = Speaker, KIT = mod.exports.KIT })
+      require(src .. "Debug").register(debug.exports, { TextBox = TextBox, Speaker = Speaker, KIT = mod.exports.KIT,
+        MapNameSign = version == "crystal" and okSign and MapNameSign or nil })
     end
   end)
   Speaker.hook(mod, TextBox, function() return game end)

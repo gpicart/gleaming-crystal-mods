@@ -160,6 +160,7 @@ ModOptions.DESC = {
   ["gleaming_comforts.giftsToPc"] = "Gifts go to the PC when the party is full.",
   ["gleaming_ui.frame"] = "Every box as a white card. Crystal: the old frame.",
   ["gleaming_ui.speaker"] = "Who speaks on a tab over the dialogue box.",
+  ["gleaming_ui.sign"] = "The place's name as a card. Crystal: the board.",
   ["gleaming_battle.hud"] = "The battle's HP boxes and move box as cards.",
   ["gleaming_menus.startMenu"] = "START as a phone with icons, or Crystal's list.",
   ["gleaming_menus.bag"] = "The bag as cards or a grid with drawings.",
