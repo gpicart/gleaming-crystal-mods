@@ -33,7 +33,8 @@ return function(game)
 
   U.wait(60)
   local loader = game.mods
-  for _, id in ipairs({ "gleaming_ai", "gleaming_evs", "gleaming_difficulty", "gleaming_rivals", "gleaming_natures" }) do
+  local ids = { "gleaming_ai", "gleaming_evs", "gleaming_difficulty", "gleaming_rivals", "gleaming_natures" }
+  for _, id in ipairs(ids) do
     local entry = loader and loader.mods and loader.mods[id]
     ok(entry ~= nil and entry.state == "loaded", "%s loaded (%s)", id, tostring(entry and entry.state))
   end
