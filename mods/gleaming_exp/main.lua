@@ -37,6 +37,7 @@ return function(mod)
   local Jar = require(src .. "Jar")
   local ListBox = require(src .. "ListBox")
   local JarScreen = require(src .. "JarScreen")
+  local CandyMan = require(src .. "CandyMan")
 
   local game
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
@@ -233,6 +234,157 @@ return function(mod)
     return nextFn(g, battle, id, ...)
   end)
 
+  -- ------------------------------------------------------- the candy man
+
+  local CANDY_SCRIPT = "gleaming_exp:candy_man"
+  local CANDY_TALK = "gleaming_exp:candy_man_talk"
+
+  -- His object on the Underground's map, put in (last, so no other index
+  -- moves) every time the map is set, and taken out of it first.
+  local function placeCandyMan(mapId)
+    local data = game and game.data
+    local def = data and data.gen2Maps and data.gen2Maps[CandyMan.MAP]
+    if type(def) ~= "table" then return end
+    local list = def.objects or {}
+    def.objects = list
+    for i = #list, 1, -1 do
+      if type(list[i]) == "table" and list[i].gleamingCandyMan then table.remove(list, i) end
+    end
+    if mapId ~= CandyMan.MAP then return end
+    if not (data.gen2Sprites and data.gen2Sprites[CandyMan.NPC.sprite]) then return end
+    data.gen2Scripts = data.gen2Scripts or {}
+    data.gen2Scripts[CANDY_SCRIPT] = {
+      { op = "faceplayer" },
+      { op = "opentext" },
+      { op = "modcommand", verb = CANDY_TALK, args = {} },
+      { op = "closetext" },
+      { op = "end" },
+    }
+    local n = 0
+    for _, other in ipairs(list) do n = math.max(n, other.index or 0) end
+    local npc = CandyMan.NPC
+    list[#list + 1] = {
+      type = 0, sprite = npc.sprite, movement = npc.movement, x = npc.x, y = npc.y,
+      radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0,
+      eventFlag = 0xFFFF, scriptKey = CANDY_SCRIPT, gleamingCandyMan = true, index = n + 1,
+    }
+  end
+
+  local World = require("src.world.gen2.World")
+  Patch.wrap(World, "setMap", "gleaming_exp.candyMan", function(original, self, mapId, ...)
+    if game and self == game.world then
+      local ok, err = pcall(placeCandyMan, mapId)
+      if not ok and mod.log then mod.log:warn("candy man: %s", tostring(err)) end
+    end
+    return original(self, mapId, ...)
+  end)
+  -- A save loaded in the Underground: the map was set before the mod had
+  -- the game.
+  mod.events:on("game.ready", function()
+    local world = game and game.world
+    local map = world and world.map
+    if not (map and map.id == CandyMan.MAP and world.rebuildPeople) then return end
+    pcall(placeCandyMan, map.id)
+    pcall(world.rebuildPeople, world)
+  end)
+
+  -- The mart with the candies: Crystal's pharmacist kind (an intro, then
+  -- the list with a quantity), the candy man's lines, and the jar's counts
+  -- instead of the bag.
+  local MartMenu = require("src.ui.gen2.MartMenu")
+  Patch.wrap(MartMenu, "new", "gleaming_exp.candyMan", function(original, g, opts, ...)
+    local self = original(g, opts, ...)
+    if not (type(opts) == "table" and opts.gleamingCandy and self) then return self end
+    local T = CandyMan.TEXT
+    self.text = setmetatable({ intro = T.intro, howMany = T.howMany, comeAgain = T.comeAgain,
+      thanks = T.thanks, noMoney = T.noMoney, finalPrice = T.finalPrice }, { __index = self.text })
+    -- With Gleaming Menus' cards: the pill's name, and names in mixed case
+    -- ("Exp.Candy XS", which its own casing would write "Exp.Candy Xs").
+    local menus = mod.find and mod.find("gleaming_menus")
+    local cards = menus and menus.exports and menus.exports.martOn
+    self.martName = CandyMan.PILL
+    self.entries = CandyMan.entries(Candy, cards and cards() == true)
+    function self.offerToBuy(menu)
+      local entry = menu:selected()
+      if not entry then return end
+      local room = CandyMan.room(Candy, counts(), entry.size)
+      if room <= 0 then
+        menu:say(T.full)
+        return
+      end
+      menu.qtyItem = entry
+      menu.qty = 1
+      menu.qtyMax = CandyMan.most(room, menu:money(), entry.price)
+      menu.phase = "buyQuantity"
+    end
+    function self.completePurchase(menu, total)
+      local entry = menu.qtyItem
+      menu.phase = "buy"
+      if menu:money() < total then
+        menu:say(T.noMoney)
+        return
+      end
+      local list = counts()
+      Candy.add(list, entry.size, menu.qty)
+      setCounts(list)
+      menu:playTransaction()
+      menu:setMoney(menu:money() - total)
+      menu:say(T.thanks)
+    end
+    self:say(T.intro, function() self:enterBuy() end)
+    return self
+  end)
+
+  local function playSfx(vm, name)
+    local h = vm and vm.specials
+    if h and h.playSfxNamed then pcall(h.playSfxNamed, name) end
+  end
+
+  mod.commands:register(CANDY_TALK, function(ctx)
+    local vm = ctx and ctx.vm
+    if not (vm and game and game.save) then return nil end
+    local save = game.save
+    local player = (save.player and save.player.name) or "PLAYER"
+    local T = CandyMan.TEXT
+    if not mod.save:get(CandyMan.MET) then
+      vm:showRaw(T.hello)
+      if giveJar(save) then
+        playSfx(vm, "Sfx_KeyItem")
+        vm:showRaw(Candy.TEXT.gotJar:format(player))
+      end
+      local list = counts()
+      Candy.add(list, Candy.INDEX[CandyMan.FIRST], 1)
+      setCounts(list)
+      playSfx(vm, "Sfx_Item")
+      vm:showRaw(Candy.TEXT.got:format(player, Candy.SIZES[Candy.INDEX[CandyMan.FIRST]].name))
+      mod.save:set(CandyMan.MET, true)
+      vm:showRaw(T.after)
+      return nil
+    end
+    -- A jar lost to a debug reset: he hands another one over.
+    if giveJar(save) then
+      playSfx(vm, "Sfx_KeyItem")
+      vm:showRaw(Candy.TEXT.gotJar:format(player))
+    end
+    if not game.stack then return nil end
+    local S = require("src.script.gen2.Specials").shared
+    S.block(vm, function(done)
+      require("src.ui.Screens").push(game, "Gen2MartMenu", {
+        save = save,
+        items = game.data.items,
+        martType = "PHARMACY",
+        martId = 0,
+        text = game.world and game.world.text,
+        gleamingCandy = true,
+        onClose = function()
+          game.stack:pop()
+          done()
+        end,
+      })
+    end)
+    return nil
+  end)
+
   -- Red beaten: Crystal writes no flag for it, so the mod keeps one.
   mod.events:on("battle.ended", function(payload)
     local b = type(payload) == "table" and payload.battle
@@ -305,4 +457,7 @@ return function(mod)
   end
   -- Opens the jar's party menu (the debug tab, the tests).
   exports.openJar = openJar
+  exports.CandyMan = CandyMan
+  -- Whether the candy man has given the jar and the first candy.
+  exports.candyManMet = function() return mod.save:get(CandyMan.MET) == true end
 end
