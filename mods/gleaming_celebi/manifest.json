@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_celebi",
+  "name": "Gleaming Celebi",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": ["gmarcs_gen2_celebi_time_travel"],
+  "permissions": ["engine_internals"],
+  "description": "Celebi's event for Pokemon Crystal: after the Hall of Fame, the receptionist in Goldenrod's Pokemon Center gives the GS Ball, and Crystal's own event runs, Kurt and the Ilex Forest shrine. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

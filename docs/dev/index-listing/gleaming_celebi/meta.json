@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_celebi",
+  "title": "Gleaming Celebi",
+  "author": "gpicart",
+  "summary": "Celebi's event for Pokemon Crystal: after the Hall of Fame, Goldenrod's Pokemon Center gives the GS Ball, and Kurt and the Ilex Forest shrine do the rest.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "event", "celebi", "gs-ball", "pack-world"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
