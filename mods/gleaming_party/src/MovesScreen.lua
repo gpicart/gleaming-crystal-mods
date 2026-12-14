@@ -22,8 +22,12 @@ local Party = require(here .. "Party")
 
 local MovesScreen = {}
 
+local function hidden() return false end
+
 MovesScreen.TAG = "gleaming_party.moves"
 MovesScreen.drawn = 0
+-- Frames the battle's forget list was drawn over a 3D frame.
+MovesScreen.drawn3d = 0
 MovesScreen.last = nil
 -- What the next Gen2MoveDeleter is for, set around the engine's calls.
 MovesScreen.pending = nil
@@ -160,18 +164,89 @@ function MovesScreen.install(Patch, kit, on, split, log)
       return unpack(results, 2)
     end)
   end
+  local function battleSpec(state, moves, cursor, dx)
+    local learn = state.pendingLearn
+    local mon = learn and state.battle and state.battle.party and state.battle.party[learn.index]
+    return {
+      mode = "learn", mon = mon, list = moves, cursor = cursor, newMove = learn and learn.move, dx = dx,
+    }
+  end
   Patch.wrap(ForgetMoveList, "draw", MovesScreen.TAG, function(original, moves, cursor, ...)
     local state = MovesScreen.battle
     if not (state and state.phase == "choose-forget") then return original(moves, cursor, ...) end
-    local learn = state.pendingLearn
-    local mon = learn and state.battle and state.battle.party and state.battle.party[learn.index]
+    -- In 3D the bottom is a capture keyed onto glass (white is cut out):
+    -- the screen is drawn whole over the frame instead (below).
+    if not failed and on() and MovesScreen.voxel(state) then return end
     return guarded(function(_, ...) return original(moves, cursor, ...) end, nil, function()
-      MovesScreen.draw(kit, state.game and state.game.data, {
-        mode = "learn", mon = mon, list = moves, cursor = cursor, newMove = learn and learn.move,
-        dx = MovesScreen.battleDx,
-      }, split)
+      MovesScreen.draw(kit, state.game and state.game.data,
+        battleSpec(state, moves, cursor, MovesScreen.battleDx), split)
     end, ...)
   end)
+
+  -- Gmarc's Gen 2 Voxel Mod draws the 3D battle in BattleState's
+  -- drawWidescreen (wrapped when it loads, inside this wrap): its HUD
+  -- captures the bottom on a canvas and cuts the white paper out of it, and
+  -- the cards and the 3D picture show through and over the list.  The list
+  -- is drawn here after the whole frame, opaque, over the GB screen.
+  if okB and type(BattleState) == "table" and BattleState.drawWidescreen then
+    Patch.wrap(BattleState, "drawWidescreen", MovesScreen.TAG, function(original, self, winW, winH, ...)
+      if not (self.phase == "choose-forget" and not failed and on() and MovesScreen.voxel(self)) then
+        return original(self, winW, winH, ...)
+      end
+      -- No HP cards, message box or glass beside the list: the 3D picture
+      -- alone around it, as the flat screen has the list alone.
+      local ownStatus, ownBottom = rawget(self, "statusHUDVisible"), rawget(self, "bottomUIVisible")
+      self.statusHUDVisible, self.bottomUIVisible = hidden, hidden
+      local results = { pcall(original, self, winW, winH, ...) }
+      self.statusHUDVisible, self.bottomUIVisible = ownStatus, ownBottom
+      if not results[1] then error(results[2], 0) end
+      MovesScreen.drawOver(winW, winH, function()
+        local ok, err = pcall(MovesScreen.draw, kit, self.game and self.game.data,
+          battleSpec(self, MovesScreen.forgetList(self), self.forgetIndex), split)
+        if not ok then
+          if log then log("move screen: failed in 3D, Crystal's drawn: %s", tostring(err)) end
+          failed = true
+          love.graphics.setColor(1, 1, 1, 1)
+        else
+          MovesScreen.drawn3d = MovesScreen.drawn3d + 1
+        end
+      end)
+      return unpack(results, 2)
+    end)
+  end
+end
+
+-- The moves the battle's forget list shows, as BattleState:drawBottom
+-- reads them.
+function MovesScreen.forgetList(state)
+  local learn = state.pendingLearn
+  local mon = learn and state.battle and state.battle.party and state.battle.party[learn.index]
+  return (mon and state.battle:partyMoves(mon)) or state:playerMoves()
+end
+
+-- Whether `state` is a battle the voxel mod draws in 3D.
+function MovesScreen.voxel(state)
+  if type(state.bgMode) ~= "function" then return false end
+  local ok, mode = pcall(state.bgMode, state)
+  return ok and mode == "voxel"
+end
+
+-- Runs `fn` in GB pixels over the battle's 160x144 screen in a
+-- `winW` x `winH` window, as the engine places it.
+function MovesScreen.drawOver(winW, winH, fn)
+  local Chrome = require("src.ui.gen2.Chrome")
+  local scale = Chrome.fitScale(winW, winH)
+  local ox, oy = Chrome.fitOrigin(winW, winH, scale)
+  local G = love.graphics
+  G.push("all")
+  G.setShader()
+  G.setBlendMode("alpha")
+  G.setScissor()
+  G.translate(ox, oy)
+  G.scale(scale, scale)
+  G.setColor(1, 1, 1, 1)
+  fn()
+  G.pop()
 end
 
 return MovesScreen
