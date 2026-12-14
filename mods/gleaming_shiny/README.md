@@ -23,7 +23,7 @@ The plans are [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleami
 - Some trainers carry one shiny Pokemon, always the same one, in every battle and every save. It shows the shiny colours and comes out with the sparkle.
 - **Looks only.** Its DVs, and so its stats, are the ones Crystal gives it (and Gleaming Difficulty's on HARD and ULTRA): nothing gets stronger or weaker.
 - **Who**:
-  - Silver's starter, from the Cherrygrove battle, through its evolutions; with Gleaming Rivals, Kris's (Chris's) starter too;
+  - Silver's starter, from the Cherrygrove battle, through its evolutions; with Gleaming Rivals, Kris's (Chris's) starter too, Cap's Squirtle and Laser's Charmander;
   - Bugsy's Scyther, Morty's Gengar, Clair's Kingdra, Misty's Starmie, Blaine's Rapidash, Sabrina's Alakazam, Karen's Houndoom and Blue's Arcanine, in the first battle and the rematches (when another mod has evolved it, as Gleaming Scaling turns Scyther into Scizor, the last Pokemon of its line);
   - about one ordinary trainer in forty, picked by its class and name, shows its last Pokemon shiny, in its phone rematches too. Trainers that share one name (Team Rocket's grunts) are picked one by one.
 - One shiny a team at most. Lance, Red and the other leaders and Elite Four keep Crystal's teams.

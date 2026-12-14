@@ -409,6 +409,20 @@ do -- Floor 10's bosses; Kris only with gleaming_rivals; the prize.
   end
   T.check(not seen.KRIS, "no Kris without gleaming_rivals")
   T.check(kris, "Kris with it")
+  local looks = { CAP = { sprite = "SPRITE_COOLTRAINER_M", palette = 9, who = "cap" },
+    LASER = { sprite = "SPRITE_ROCKER", palette = 12, who = "laser" } }
+  local cl = {}
+  for seed = 1, 300 do
+    local b = Run.bossOf({ hasKris = function() return true end, rivalLooks = function() return looks end },
+      { floor = 10, seed = seed })
+    cl[b.key] = b
+  end
+  T.check(cl.CAP ~= nil and cl.LASER ~= nil, "Cap and Laser wait on floor 10 with gleaming_rivals")
+  T.eq(cl.LASER and cl.LASER.who, "laser", "Laser in his purple")
+  local plan = Run.roomPlan({ hasKris = function() return true end, rivalLooks = function() return looks end },
+    { floor = 10, seed = 1, debugBoss = "CAP" }, "boss", 1)
+  T.eq(plan.palette, 9, "Cap's blue goes on the opponent")
+  T.check(not seen.CAP and not seen.LASER, "not without it")
   local store = started(true)
   store.run.floor, store.run.doors = 10, { "boss" }
   local st = stage({ store = store, ball = 2 })
@@ -481,6 +495,8 @@ do -- The bosses' teams.
   T.eq(#Bosses.list(5), 16, "sixteen leaders")
   T.eq(#Bosses.list(10, false), 7, "seven on floor 10")
   T.eq(#Bosses.list(10, true), 8, "eight with Kris")
+  T.eq(#Bosses.list(10, true, { CAP = {}, LASER = {} }), 10, "ten with Cap and Laser")
+  T.eq(B.LINES.CAP[1], "I've studied your\nteam. My move.", "Cap's line from Gleaming")
   for _, row in ipairs(B.LEADERS) do
     local team = B.LEADER_TEAMS[row[1]]
     T.eq(#team.normal, 4, row[1] .. ": four")
@@ -496,6 +512,7 @@ do -- The bosses' teams.
     WILL = { WILL1 = { { species = "XATU", level = 40 }, { species = "JYNX", level = 41 } } },
     RIVAL2 = { RIVAL2_2_TOTODILE = { { species = "SNEASEL", level = 45 }, { species = "FERALIGATR", level = 50 } } },
     KRIS = { [9] = { { species = "TOGETIC", level = 50 } } },
+    CAP = { CAP6 = { { species = "BLASTOISE", level = 60 } } },
   }
   local ctx = { rom = function(c, m) return rom[c] and rom[c][m] end }
   local rows = Bosses.rows({ key = "WILL", class = "WILL", member = "WILL1" }, ctx)
@@ -510,6 +527,10 @@ do -- The bosses' teams.
   rows = Bosses.rows({ key = "SILVER", class = "RIVAL2", member = "RIVAL2_2_" }, ctx)
   T.eq(rows[2].species, "FERALIGATR", "Silver's starter beats the player's")
   ctx.kris = function() return { classId = "KRIS", member = 9 } end
+  ctx.rival = function(key) return { classId = key:upper(), member = key:upper() .. "6" } end
+  local crows, cclass, cmember = Bosses.rows({ key = "CAP", class = "CAP" }, ctx)
+  T.eq(cclass .. ":" .. tostring(cmember), "CAP:CAP6", "Cap's last story member")
+  T.eq(crows and crows[1].species, "BLASTOISE", "his rows")
   local krows, classId = Bosses.rows({ key = "KRIS", class = "KRIS" }, ctx)
   T.eq(krows[1].species, "TOGETIC", "Kris's meeting from gleaming_rivals")
   T.eq(classId, "KRIS", "in their class")

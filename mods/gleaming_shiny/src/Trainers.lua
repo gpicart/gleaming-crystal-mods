@@ -32,6 +32,10 @@ Trainers.BOSSES = {
   -- Gleaming Rivals' Kris (a boy player) and Chris (a girl).
   KRIS = STARTERS,
   CHRIS = STARTERS,
+  -- Gleaming Rivals' Cap and Laser: their first Pokemon's line, as in
+  -- Gleaming Crystal.
+  CAP = { "SQUIRTLE" },
+  LASER = { "CHARMANDER" },
   BUGSY = { "SCYTHER" },
   MORTY = { "GENGAR" },
   CLAIR = { "KINGDRA" },
