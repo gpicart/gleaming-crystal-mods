@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's story moments for the original Pokemon Gold, Silver and Crystal: an evolution, an egg hatching and the Hall of Fame. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with. [Gleaming Abilities](../gleaming_abilities/README.md), [Gleaming Natures](../gleaming_natures/README.md), [Gleaming IVs](../gleaming_ivs/README.md) and [Gleaming Dex](../gleaming_dex/README.md) are optional: with them the cards show more.
 
-The plan is [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md) (pull requests 8 to 10).
+The plan is [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md) (pull requests 8 to 10, all done).
 
 ## What it changes
 
@@ -20,6 +20,10 @@ The plan is [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md)
   - The photo's caption is what you had on the day the team was inducted, kept in this mod's part of the save. A team inducted before the mod was installed has a photo with the name alone.
 - With CRYSTAL, Crystal's own screens are back.
 - If a screen ever fails to draw, Crystal's takes over until the game is closed, and the log says why.
+
+## In the debug menu
+
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a **Moments** tab: the option, then four rows. **Evolve** evolves the party's first Pokemon into the first species its evolutions name, as after a level up (the party is changed for real). **Hatch** adds a ready Egg of the first Pokemon's species and hatches it. **Hall of Fame** inducts the party without the credits (a team is added to the save's Hall of Fame). **PC viewer** opens the Hall of Fame as the PC does. The rows that change the save back it up first.
 
 ## Gold and Silver
 

@@ -14,6 +14,9 @@
 -- caption (name, time, badges, Pokedex, day) is kept in this mod's save
 -- bucket (`photos`, by win count).
 --
+-- PR 10: the debug menu's Moments tab (src/Debug.lua), with
+-- gleaming_debug.
+--
 -- Needs gleaming_ui (its kit draws the bar and the cards).  Gleaming
 -- Abilities, Gleaming Natures and Gleaming IVs are optional: their exports
 -- put the ability, the nature and the IVs on the cards.  With Gleaming Dex
@@ -141,6 +144,14 @@ return function(mod)
       return ok and now or nil
     end
     require(src .. "HallScreen").install(deps)
+    -- The debug menu's Moments tab, only when gleaming_debug, a
+    -- development tool, is installed.  No manifest entry names it, so a
+    -- player's launcher never lists it.
+    local debug = other("gleaming_debug")
+    if debug and debug.addPage then
+      require(src .. "Debug").register(debug, {
+        Screens = require("src.ui.Screens"), Mon = require("src.battle.gen2.Mon"), Core = deps.Core })
+    end
     installed = true
     log("moments: the evolution, the hatching and the Hall of Fame on a stage (MOMENTS CRYSTAL for Crystal's)")
   end, -10)
