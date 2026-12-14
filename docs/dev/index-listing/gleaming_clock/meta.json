@@ -4,7 +4,7 @@
   "author": "gpicart",
   "summary": "The game's own clock for Pokemon Crystal: a game day every 72 real minutes (or 24, 3 hours, or the computer's clock), kept in the save.",
   "categories": ["GAMEPLAY"],
-  "tags": ["crystal", "clock", "time", "events"],
+  "tags": ["crystal", "clock", "time", "events", "pack-world"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,

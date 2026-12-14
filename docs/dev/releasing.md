@@ -51,3 +51,25 @@ install by hand.
    the mod index sends `index-listing/mods/gpicart@<id>/`. The fixed fields
    and description live in `docs/dev/index-listing/<id>/`. A cartridge's
    entry is `index-listing/carts/gpicart@<cart>/`, from `carts/<cart>/`.
+
+## Packs
+
+The six `mods/gleaming_pack_*/` folders ([packs-plan.md](packs-plan.md)) are
+released like any other mod: same version, their own zip and `.sha256`,
+their own index entry. `tools/release.sh` writes each listing's
+`dependencies` from the manifest, so a pack's entry in the index shows
+which members are missing.
+
+- **A new mod** goes into exactly one pack (or into `NO_PACK` in
+  `tests/packs_test.lua`, as Gleaming Unlocks is): add it to the pack's
+  manifest with its own hard dependencies, flat, to the pack's README and
+  index description, to `MEMBERS` in the test, and tag its listing
+  `pack-<name>`. `tests/packs_test.lua` fails until all of that agrees.
+- **A mod that gains or loses a game** can change a pack's games: a pack
+  runs on the games all its dependencies run on. Change the pack's
+  manifest, listing (`games` and the game tags), README and the Games
+  column of the root README's Packs table together.
+- **After the first public Release**, the owner installs one pack in the
+  real launcher on Windows, from the index and from a dropped zip, and
+  checks that Pull All Available brings every member. That is the only
+  check that needs the published repository.

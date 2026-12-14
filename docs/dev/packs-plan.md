@@ -7,8 +7,8 @@ whole game in one click. The mods stay as they are: every one still
 installs, switches on and off and updates on its own.
 
 Status: plan, agreed with the owner on 2026-12-14 (stackable packs plus two
-cartridges, and the README grouped by pack). PR 1 (the packs) is coded; see
-"Changes while coding" at the end.
+cartridges, and the README grouped by pack). PR 1 (the packs) and PR 3
+(README and index) are coded; see "Changes while coding" at the end.
 
 ## The packs
 
@@ -180,6 +180,18 @@ PR 1, 2026-12-14, against gen1recomp v0.4.7 (and the same code on its
   `packs_launcher_test.lua`), and `scripts/test.sh` runs them when any mod,
   listing or test changes.
 
+PR 3, 2026-12-14:
+
+- **Look, Modern Battles and Challenge run on Gold and Silver.** Once
+  Split and Moveset (#274), Difficulty (#275) and the nine look mods (#277)
+  ran there, every dependency of those three packs did, so their games
+  follow (the rule above). The other three packs stay on Crystal.
+- **The tag is `pack-<name>`, the id's last word** (`pack-look`,
+  `pack-world`), on the pack and on each member, never on a dependency a
+  pack only carries (UI is `pack-look`, not `pack-world`). The index takes
+  at most eight tags of 24 characters; `tests/packs_test.lua` checks both.
+- The cartridges' lines in the README and `releasing.md` come with PR 2.
+
 PR 2, 2026-12-14:
 
 - **Both cartridges are `open`, and pin no 3D.** gen1recomp 0.4.7 gives the
@@ -207,6 +219,4 @@ PR 2, 2026-12-14:
   `tools/drivers/carts.lua` checks the loader plays it: every pin at its
   version, on and loaded, in the cartridge's order, HARD on Gleaming Hard.
   Both pass on Crystal.
-- The cartridges' lines in the README come once PR 3's Packs section is on
-  `main`.
-
+- The README's Packs section ends with the two cartridges.
