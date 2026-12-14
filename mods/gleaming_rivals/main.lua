@@ -210,9 +210,13 @@ return function(mod)
     local ev = mod.find and mod.find("gleaming_evs")
     local set = ev and ev.exports and ev.exports.set
     local data = game and game.data
+    local nat = mod.find and mod.find("gleaming_natures")
+    local setNat = nat and nat.exports and nat.exports.set
     return CapLaserTrainer.dress(classId, memberId, party, {
       moves = data and data.moves,
       setEvs = set and function(mon, evs) set(mon, evs, nil, data) end,
+      -- Gleaming's natures too, with Gleaming Natures, as in the story.
+      setNature = setNat and function(mon, name) setNat(mon, name, data) end,
     })
   end
 
