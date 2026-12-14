@@ -184,6 +184,9 @@ return function(mod)
   end
 
   local celadon = require(src .. "Celadon").install(mod, { Patch = Patch, exports = exports,
-    game = function() return game end })
+    game = function() return game end,
+    -- Gleaming Frontier's BP shop sells caps; without it the Game Corner
+    -- does (src/Prize.lua).  Gold and Silver never load Gleaming Frontier.
+    capsElsewhere = function() return mod.find ~= nil and mod.find("gleaming_frontier") ~= nil end })
   exports.hyperTrainer = function() return celadon.last end
 end

@@ -8,11 +8,11 @@
   "entry": "main.lua",
   "profile": "content",
   "category": "GAMEPLAY",
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "priority": 100,
   "dependencies": [],
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "Modern IVs for Pokemon Crystal: six individual values from 0 to 31 in place of the four DVs, HP and Special Defense with their own. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Modern IVs for Pokemon Gold, Silver and Crystal: six individual values from 0 to 31 in place of the four DVs, HP and Special Defense with their own. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }
