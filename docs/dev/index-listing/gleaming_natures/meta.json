@@ -2,12 +2,12 @@
   "id": "gleaming_natures",
   "title": "Gleaming Natures",
   "author": "gpicart",
-  "summary": "Natures for Pokemon Crystal: each Pokemon has one of the 25 natures of the modern games, which raises one stat by a tenth and lowers another.",
+  "summary": "Natures for Pokemon Gold, Silver and Crystal: each Pokemon has one of the 25 natures of the modern games, which raises one stat by a tenth and lowers another.",
   "categories": ["GAMEPLAY"],
-  "tags": ["crystal", "battle", "natures", "training"],
+  "tags": ["gold", "silver", "crystal", "battle", "natures", "training"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "license": "GPL-3.0-only with Section 7 terms"
 }
