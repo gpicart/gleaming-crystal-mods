@@ -476,9 +476,11 @@ Scaling.WILD_MARGIN = -10
 Scaling.COMMON_EVOLVE_DELAY = 10
 Scaling.RARE_GRASS_FROM, Scaling.RARE_WATER_FROM = 4, 3
 
--- The scripted wild battles WILD SCALING raises: species -> Crystal's
--- levels (`loadwildmon` in Crystal's map scripts).  Keyed by the level as
--- well, so another `loadwildmon` of the same species is not caught.
+-- The scripted wild battles WILD SCALING raises: species -> the levels of
+-- the `loadwildmon` rows in the game's map scripts (Crystal's, and Gold's
+-- and Silver's where they differ: their Ho-Oh and Lugia are 40 and 70, not
+-- 60).  Keyed by the level as well, so another `loadwildmon` of the same
+-- species is not caught.
 Scaling.SCRIPTED = {
   VOLTORB = { [23] = true },    -- the Rocket Hideout's traps (B1F)
   GEODUDE = { [21] = true },
@@ -489,8 +491,8 @@ Scaling.SCRIPTED = {
   LAPRAS = { [20] = true },     -- Union Cave B2F, Fridays
   SNORLAX = { [50] = true },    -- Vermilion City
   SUICUNE = { [40] = true },    -- Tin Tower 1F
-  HO_OH = { [60] = true },      -- Tin Tower's roof
-  LUGIA = { [60] = true },      -- Whirl Islands
+  HO_OH = { [60] = true, [40] = true, [70] = true },  -- Tin Tower's roof (Crystal 60; Gold/Silver 40, 70)
+  LUGIA = { [60] = true, [40] = true, [70] = true },  -- Whirl Islands (Crystal 60; Gold/Silver 40, 70)
   CELEBI = { [30] = true },     -- Ilex Forest's shrine
 }
 

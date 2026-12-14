@@ -4,8 +4,10 @@
 original Pokemon Gold and Silver, after the four mods of
 `docs/dev/gold-silver-plan.md` (natures, EVs, IVs, abilities).
 
-Status: plan. Agreed with the owner on 2026-12-14: all three; the
+Status: in progress. Agreed with the owner on 2026-12-14: all three; the
 difficulty's written teams keep their Crystal moves on Gold and Silver.
+Added the same day: `gleaming_split` and `gleaming_moveset` too (PR 3).
+PR 1 is in (#271).
 
 ## What was measured
 
@@ -35,9 +37,17 @@ opened to Gold on a local copy only:
   all THUNDERBOLT, ICE_BEAM and FLAMETHROWER (Crystal's move tutor; no TM
   in Gen 2), plus CRUNCH on the executives' Arbok and METAL_CLAW on
   Whitney's Teddiursa. EVs and abilities: no problem.
-  `gleaming_split`, `gleaming_moveset` and `gleaming_debug` stay
-  Crystal-only, so on Gold and Silver the Moveset rows never apply and the
-  three mods' debug tabs are not there.
+  `gleaming_debug` stays Crystal-only, so on Gold and Silver the three
+  mods' debug tabs are not there.
+- **gleaming_split and gleaming_moveset** (asked after the plan). On Gold,
+  with both manifests opened locally: `split` 23 of 23 claims; Moveset
+  13 of its 15 drivers pass whole (animations, Fairy, TMs and marts,
+  tutors, eggs, modern numbers, TM balls, egg-move tutor). The two others:
+  `places` checks Crystal's Goldenrod move tutor, which Gold does not
+  have; `debug` expects the debug tab's rows from before the egg-move
+  tutor row (a stale claim, Crystal too). Moveset sells the THUNDERBOLT,
+  ICE_BEAM and FLAMETHROWER TMs in Mahogany, so with it installed the
+  difficulty's written teams are legal on Gold and Silver as well.
 
 ## Decisions
 
@@ -53,6 +63,9 @@ opened to Gold on a local copy only:
   **ORIGINAL** on Gold and Silver, CRYSTAL on Crystal.
 - Ho-Oh and Lugia: WILD SCALING raises their Gold and Silver rows (40 and
   70) as it raises Crystal's 60.
+- `gleaming_split` and `gleaming_moveset` run on Gold and Silver too
+  (the owner's pick); Moveset's sprite for Crystal's Goldenrod tutor only
+  applies where that tutor exists.
 - `gleaming_debug` is not part of this plan.
 
 ## Pull requests
@@ -64,15 +77,18 @@ opened to Gold on a local copy only:
    `tests/games_test.lua`; Ho-Oh and Lugia rows; the `scaling` driver
    reads its Route 29 expectations from the table it runs on. Driver on
    Gold, Silver and Crystal.
-3. **Difficulty on Gold and Silver, and closing.** Manifest, listing,
+3. **Split and Moveset on Gold and Silver.** Manifests, listings,
+   READMEs, CHANGELOG, `tests/games_test.lua` for both; the `places`
+   driver checks Crystal's Goldenrod tutor only on Crystal; the `debug`
+   driver's row list brought up to date. Every Split and Moveset driver
+   on Gold, Silver and Crystal.
+4. **Difficulty on Gold and Silver, and closing.** Manifest, listing,
    README (the Crystal moves said plainly), CHANGELOG,
    `tests/games_test.lua`; `boss_report` per version; the `difficulty`
-   driver on Gold and Silver (Moveset/split parts skipped where those mods
-   are not loaded). The repository README's Gold and Silver section lists
-   the three mods; this plan marked done.
+   driver on Gold and Silver, with and without Moveset. The repository
+   README's Gold and Silver section lists the mods; this plan marked done.
 
-PRs 1 and 2 can run in parallel. PR 3 after both (it needs the AI loaded
-on Gold).
+PRs 1 to 3 can run in parallel. PR 4 last.
 
 ## Rules
 

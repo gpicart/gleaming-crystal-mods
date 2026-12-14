@@ -2,12 +2,12 @@
   "id": "gleaming_scaling",
   "title": "Gleaming Scaling",
   "author": "gpicart",
-  "summary": "Level scaling for Pokemon Crystal: the leaders', the rival's and, if you want, every trainer's Pokemon rise to your team's level.",
+  "summary": "Level scaling for Pokemon Gold, Silver and Crystal: the leaders', the rival's and, if you want, every trainer's Pokemon rise to your team's level.",
   "categories": ["GAMEPLAY"],
-  "tags": ["crystal", "battle", "level scaling", "difficulty"],
+  "tags": ["gold", "silver", "crystal", "battle", "level scaling", "difficulty"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "license": "GPL-3.0-only with Section 7 terms"
 }
