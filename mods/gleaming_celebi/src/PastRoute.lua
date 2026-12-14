@@ -7,8 +7,8 @@
 -- that Team Rocket is finished; he walks off east, towards Viridian, stopping
 -- by the player on the way; Silver runs into the player and follows him.
 -- With Gleaming Rivals, Kris (or Chris) came along and has a word.  Then
--- Celebi glows again and takes the player back to the shrine (pull request
--- 4 sends the trip on to the cave instead).
+-- Celebi glows again and takes the player on to the cave under Tohjo Falls
+-- (src/Cave.lua), or back to the shrine when there is no cave.
 --
 --   PastRoute.record()            the map, for mod.content.maps:register
 --   PastRoute.apply(data, o)      the map's blocks and objects, the scripts,
@@ -170,7 +170,8 @@ local function push(rows, row) if row then rows[#rows + 1] = row end end
 -- The scripts.  o: objs { [who] = object number }, original (the shrine's
 -- own script key), music { rocket, rival } (playmusic ids or nil),
 -- special(name) (a special's id or nil), sfx (the bump's sound id or
--- nil), home { group, map, x, y } (where the trip ends: the shrine).
+-- nil), home { group, map, x, y } (where Celebi takes the player next: the
+-- cave, or the shrine), after (the script that goes on there, or nil).
 function PastRoute.scripts(o)
   o = o or {}
   local objs = o.objs or {}
@@ -249,7 +250,8 @@ function PastRoute.scripts(o)
   local h = o.home or {}
   home[#home + 1] = { op = "warpfacing", facing = DIR.up, group = h.group, map = h.map, x = h.x, y = h.y }
   flashIn(home)
-  home[#home + 1] = { op = "end" }
+  -- The trip goes on (the cave, pull request 4), or ends here.
+  home[#home + 1] = o.after and { op = "sjump", script = o.after } or { op = "end" }
   s[key("home")] = home
   return s
 end
@@ -391,6 +393,7 @@ end
 -- o = { special = function(name), music = { rocket, rival }, sfx (the bump's
 --       Sfx_Tackle), warpSfx (Sfx_WarpTo), tab, kris = { name, sprite } or
 --       nil, original (the shrine's key), home = { group, map, x, y },
+--       after (the script that goes on at home, or nil),
 --       slot (Giovanni's palette slot) }
 -- Answers { [who] = object number }, or nil when Route 22 is not there.
 function PastRoute.apply(data, o)
@@ -405,7 +408,7 @@ function PastRoute.apply(data, o)
   data.gen2Scripts.movements = data.gen2Scripts.movements or {}
   data.gen2Text = data.gen2Text or {}
   for k, rows in pairs(PastRoute.scripts({ objs = objs, original = o.original, music = o.music,
-    special = o.special, sfx = o.sfx, warpSfx = o.warpSfx, home = o.home })) do
+    special = o.special, sfx = o.sfx, warpSfx = o.warpSfx, home = o.home, after = o.after })) do
     data.gen2Scripts[k] = rows
   end
   for k, bytes in pairs(PastRoute.movements()) do data.gen2Scripts.movements[k] = bytes end
