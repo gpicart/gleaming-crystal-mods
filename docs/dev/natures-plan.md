@@ -156,14 +156,17 @@ The mods that use them, each only when this mod is installed:
    a free cup, B.
 4. **Everstone and Synchronize.** Driver: a Day-Care Egg from a parent
    holding an Everstone.
-5. **Trainers and rivals.** `gleaming_difficulty`'s natures, Cap's, Laser's
-   and Kris's, Cap's tea tip.
-6. **Closing.** Links and trades, debug row, README and CHANGELOG reviewed,
-   other mods' READMEs (abilities' Synchronize), the index listing, test
-   zip.
+5. **Links, trades and debug.** The nature in the link packet, NPC
+   trades, the debug row. The README's paragraph on trading with a game
+   without the mod.
+6. **Trainers and rivals, and closing.** Last, on purpose (the owner's
+   pick): `gleaming_difficulty`'s natures on HARD and ULTRA, the bosses',
+   Cap's, Laser's and Kris's, Cap's tea tip; then README and CHANGELOG
+   reviewed, other mods' READMEs (abilities' Synchronize), the index
+   listing, test zip.
 
 Pull request 1 comes first. Pull requests 2, 3, 4 and 5 are independent
-after 1 and can be coded in parallel; 6 last.
+after 1 and can be coded in parallel; 6 last, once the rest is merged.
 
 ## Rules
 
