@@ -134,10 +134,10 @@ do
   local seen = {}
   local BattleState = {}
   BattleState.__index = BattleState
-  function BattleState:statusHUDVisible() return true end
-  function BattleState:bottomUIVisible() return true end
+  BattleState.statusHUDVisible = function() return true end
+  BattleState.bottomUIVisible = function() return true end
   function BattleState:bgMode() return self.mode end
-  function BattleState:playerMoves() return known end
+  BattleState.playerMoves = function() return known end
   function BattleState:drawBottom() ForgetMoveList.draw(known, self.forgetIndex) end
   function BattleState:drawWidescreen()
     seen.status, seen.bottom = self:statusHUDVisible(), self:bottomUIVisible()
