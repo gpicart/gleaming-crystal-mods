@@ -215,7 +215,9 @@ return function(game)
         if d.small == name and d.y < 34 and d.x >= 0 and d.x + 4 <= 160 then seen = true end
       end
       if not seen then unseen[#unseen + 1] = name end
-      if name == "Records" then ok(U.shot(game, out .. "/debug-3-mods-records.png"), "shot debug-3-mods-records.png") end
+      if name == "Records" then
+        ok(U.shot(game, out .. "/debug-3-mods-records.png"), "shot debug-3-mods-records.png")
+      end
       if mods.tab == #mods.tabs then ok(U.shot(game, out .. "/debug-3-mods-last.png"), "shot debug-3-mods-last.png") end
     end
     ok(#unseen == 0, "every picked tab shows on the strip (%d tabs; hidden: %s)", #mods.tabs,

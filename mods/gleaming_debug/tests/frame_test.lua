@@ -137,7 +137,8 @@ check(List.tabsFirst(many, 3, 2) == 2, "a tab already in view doesn't move the s
 local mods = List.new(nil, { tabs = many, tab = 9, rows = function() return {} end })
 check(shown(mods:layoutNow()).Rockets, "a page opened on a far tab shows it")
 for _ = 1, #many - 9 + 1 do mods:step(function(k) return k == "select" end) end
-check(mods.tab == 1 and mods.tabFirst == 1 and shown(mods:layoutNow()).Abilities, "SELECT past the last tab wraps the strip")
+check(mods.tab == 1 and mods.tabFirst == 1 and shown(mods:layoutNow()).Abilities,
+  "SELECT past the last tab wraps the strip")
 
 local empty = List.layout({ rows = {}, index = 1, empty = "No other mod has options" })
 local said = false

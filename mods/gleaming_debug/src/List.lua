@@ -289,7 +289,8 @@ end
 
 function List:layoutNow()
   return List.layout({
-    title = self.title, tabs = self.tabs, tab = self.tab, tabFirst = self.tabFirst, rows = self.rows, index = self.index,
+    title = self.title, tabs = self.tabs, tab = self.tab, tabFirst = self.tabFirst, rows = self.rows,
+    index = self.index,
     scroll = self.scroll, hint = self.hint, note = self.note, noteColour = self.noteColour, empty = self.empty,
   })
 end
