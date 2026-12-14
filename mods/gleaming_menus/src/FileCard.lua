@@ -209,6 +209,7 @@ local function iconHost(game)
   end
   return host
 end
+FileCard.iconHost = iconHost
 
 -- Draws a layout.  env: game.  In true colours: the screen's palette
 -- shader is put aside, as gleaming_ui's cards do.

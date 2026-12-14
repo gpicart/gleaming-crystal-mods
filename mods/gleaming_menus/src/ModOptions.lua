@@ -166,6 +166,7 @@ ModOptions.DESC = {
   ["gleaming_menus.mart"] = "The marts as cards, with a how-many panel.",
   ["gleaming_menus.options"] = "This screen. Crystal: the old OPTION screen.",
   ["gleaming_menus.fileCard"] = "Saving and the title menu with your file's card.",
+  ["gleaming_menus.mail"] = "Letters as a sheet, MAILBOX as cards.",
   ["gleaming_box.boxes"] = "The PC boxes as Gleaming's grid, or Crystal's.",
   ["gleaming_box.start"] = "A BOX row in START opens the boxes anywhere.",
   ["gleaming_box.full"] = "Next: a catch goes on to the next box with room.",

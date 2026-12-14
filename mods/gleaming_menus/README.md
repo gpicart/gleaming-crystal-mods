@@ -8,7 +8,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
 
 ## What it changes
 
-- **START MENU** PHONE (the default) or LIST, on the mod's own page under START > MODS (and in OPTIONS > Look). All six of the mod's options sit there and take effect at once or on the next opening. A change shows the next time START opens.
+- **START MENU** PHONE (the default) or LIST, on the mod's own page under START > MODS (and in OPTIONS > Look). All seven of the mod's options sit there and take effect at once or on the next opening. A change shows the next time START opens.
 - With PHONE, START opens a phone on the right of the screen, over the map:
   - a bar on top with the day and the game's clock (24-hour);
   - the name of the row under the cursor, and under it an icon for each row of Crystal's menu, three a row: Pokedex, Pokemon, Pack, Pokegear, your card, Save, Option, Mods and Quit. A row only shows once Crystal shows it (the Pokedex after Oak gives it, and so on);
@@ -47,6 +47,11 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - saving shows a dark "Save" bar and your file's card over the map: your picture (Chris or Kris), your name, where you are, Badges, Pokedex and Time, and your party's icons along the bottom. Under it one question, "Save the game?", with two buttons, A Save and B Cancel (left and right or up and down pick one); Crystal's second question about the file already there is gone, the file is always this game's own. When it is written, a green "Saved" pill;
   - the title menu: the bar with the game's day and time, the card as the CONTINUE row (lit with "A Play" when picked), the other rows as buttons in rows of three (New Game, Option, Exit Game, and any row another mod adds, as Gleaming Comforts' AUTOSAVE); left and right move along a row of buttons. CONTINUE goes in on one press: the card shows what Crystal's second panel did;
   - with CRYSTAL both screens are Crystal's.
+- **MAIL** GLEAMING (the default) or CRYSTAL, on the same page; it changes at once:
+  - a letter, read from the party or from the PC's MAILBOX, is a white sheet on its stationery's colour (Flower Mail pink, Surf Mail blue, Portrait Mail cream...) under a dark bar with a pink "Mail" tile and the stationery's name: the message on Crystal's two ruled lines, the mail's drawing at the bottom left, "From" and the author at the bottom right. Read from the party, the Pokemon holding it is named under the sheet with its icon. Crystal's stationery art is not in the game's data, so each is its own paper colour;
+  - MAILBOX is a list of the bag's cards, five in view: the mail's drawing, the author and the start of the message, with "3/10" on the bar. Crystal's submenu (Read Mail, Put In Pack, Attach Mail, Cancel), its lines and its YES/NO open over the cards;
+  - the names are in mixed case ("Lyra"); the letter's own words are as they were written;
+  - with CRYSTAL both screens are Crystal's. Writing a letter is still Crystal's screen.
 
 ## In the debug menu
 
@@ -54,7 +59,7 @@ With Gleaming Debug installed (a development tool, never in a Release), the Mods
 
 ## Gold and Silver
 
-The mod runs on Pokemon Gold and Silver as on Crystal: the phone START menu, the bag, the marts, OPTIONS, the file card and the title menu. The file card shows Gold and Silver's own player picture, and the title menu's bar names the game. Every CRYSTAL choice reads ORIGINAL there, and OPTIONS' descriptions name the game you play. Where this page says Crystal, read the game you play. The Gleaming mods that are for Crystal only (Gleaming House, Gleaming Debug and others) have no rows there.
+The mod runs on Pokemon Gold and Silver as on Crystal: the phone START menu, the bag, the marts, OPTIONS, the file card and the title menu, and the mail. The file card shows Gold and Silver's own player picture, and the title menu's bar names the game. Every CRYSTAL choice reads ORIGINAL there, and OPTIONS' descriptions name the game you play. Where this page says Crystal, read the game you play. The Gleaming mods that are for Crystal only (Gleaming House, Gleaming Debug and others) have no rows there.
 
 ## Installing
 
@@ -69,6 +74,7 @@ From gen1recomp's mod manager, or download `gleaming_menus-<version>.zip` and `g
 - The mart changes the engine's mart screen (`src/ui/gen2/MartMenu.lua`: its buy list, its row count without CANCEL, its quantity box, the quantity's ceiling) the same way; Gleaming Comforts' PAGE JUMP still turns pages of its buy list.
 - OPTIONS adds its pages through the engine's `ui.options.rows` hook and draws the engine's OPTIONS screen (`src/ui/gen2/OptionsMenu.lua`: its panel, its scroll, its top level's order) through `engine_internals`; the rows are built by the engine's own mod manager (`ManagerState`), so a value set on a page is the one the Mods page shows and the mod hears `mod.options_changed`. If OPTIONS ever fails to draw, it is Crystal's for the rest of the session.
 - The file card changes the engine's save screen and title menu (`src/ui/gen2/SaveMenu.lua`, `MainMenu.lua`: their panels, the save's first question, CONTINUE's second panel) through `engine_internals`; the write, the timings and the sounds stay Crystal's. If the card ever fails to draw, both screens are Crystal's for the rest of the session.
+- The mail changes the engine's letter and MAILBOX (`src/ui/gen2/MailRead.lua`: its panel and wide screen, and who holds the letter; `MailboxMenu.lua`: its list, its text box and its scroll on five rows) through `engine_internals`; reading, the submenu, the questions and the save stay Crystal's. If the mail ever fails to draw, it is Crystal's for the rest of the session.
 - The sort menu changes the engine's PACK (`PackMenu.update`: START; `chooseSubmenu` and `submenuLabel`: its rows) through `engine_internals`; it is the engine's own submenu, and the sort rewrites the bag's order as SELECT does.
 - The pockets change the engine's bag and PACK (`src/inventory/Bag.lua`: `capacity` and `move`; `src/ui/gen2/PackMenu.lua`: its `POCKETS` table, `pocketOf`, `rebuild`, `new`; `src/ui/gen2/PackGfx.lua`: `draw`) through `engine_internals`. The Held pocket is the PACK's view: the items keep Crystal's ITEM pocket in the data and the save, so the PC, the marts and every other mod see them as before. Exporting a save to Crystal's own .sav keeps Crystal's limits there: a bag over 20 kinds of Items loses the rest in the .sav.
 - The bag changes the engine's PACK screen (`src/ui/gen2/PackMenu.lua`: its panel, its row count without CANCEL) through `engine_internals`; the model, the actions and the sounds stay Crystal's.

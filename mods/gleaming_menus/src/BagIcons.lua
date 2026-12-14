@@ -80,6 +80,11 @@ BagIcons.POCKETS.MART = { name = "Pok\xc3\xa9 Mart", colour = { 48, 112, 208 }, 
   "..........", ".#......#.", "..#....#..", "##########", "#.#.##.#.#",
   "#.#.##.#.#", ".#.#..#.#.", ".########.", "..........", "..........",
 } }
+-- The mail's bar (src/MailView.lua): an envelope, Gleaming Crystal's pink.
+BagIcons.POCKETS.MAIL = { name = "Mail", colour = { 232, 104, 152 }, rows = {
+  "..........", "##########", "##......##", "#.#....#.#", "#..#..#..#",
+  "#...##...#", "#........#", "#........#", "##########", "..........",
+} }
 
 BagIcons.DEFAULT = { name = "?", colour = { 136, 136, 144 } }
 -- True for SIZE strings of SIZE characters.

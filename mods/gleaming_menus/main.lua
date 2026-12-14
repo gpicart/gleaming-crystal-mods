@@ -34,6 +34,11 @@
 --
 -- PR 7: the debug menu's Menus tab (src/Debug.lua), with gleaming_debug.
 --
+-- The screens-rest plan (docs/dev/screens-rest-plan.md), PR 4: the mail
+-- (src/Mail.lua, src/MailView.lua): a letter as a sheet on its stationery's
+-- colour, MAILBOX as the bag's cards.  MAIL GLEAMING (the default) or
+-- CRYSTAL, read on every frame.
+--
 -- The helpers plan (docs/dev/helpers-plan.md), PR 1: no pocket of the bag is
 -- ever full and a Held items pocket, with either BAG (src/Pockets.lua).
 -- PR 2: START in the bag opens a sort menu (NAME, QTY, TYPE, VIEW, QUIT;
@@ -67,6 +72,8 @@ return function(mod)
     { key = "options", type = "choice", label = "OPTIONS", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "fileCard", type = "choice", label = "FILE CARD", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
+    { key = "mail", type = "choice", label = "MAIL", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
   }
   mod.options:define(schema)
@@ -118,6 +125,8 @@ return function(mod)
     savingInstalled = true
   end
   pcall(installSaving)
+  local mailBroken, mailInstalled = false, false
+  local function mailOn() return mailInstalled and not mailBroken and mod.options:get("mail") ~= "crystal" end
   local function martOn() return bagInstalled and not martBroken and mod.options:get("mart") ~= "crystal" end
   local function bagOn() return bagInstalled and not bagBroken and mod.options:get("bag") ~= "crystal" end
   local function phoneOn()
@@ -157,6 +166,12 @@ return function(mod)
   exports.martOn = martOn
   exports.martsDrawn = function() return require(src .. "Mart").drawn end
   exports.optionsOn = optionsOn
+  exports.mailOn = mailOn
+  -- How many letters and mailboxes have been drawn (drivers).
+  exports.mailsDrawn = function()
+    local d = require(src .. "Mail").drawn
+    return { letters = d.letters, boxes = d.boxes }
+  end
   exports.fileCardOn = savingOn
   exports.fileCardsDrawn = function() return Saving.drawn end
   -- The title menu's bar and the player's picture last drawn (drivers).
@@ -215,6 +230,23 @@ return function(mod)
           mod.log:error("the mart failed to draw, it is Crystal's for this session: %s", tostring(why))
         end, tags)
       bagInstalled = true
+      -- The mail: the letter and MAILBOX (screens-rest plan, PR 4).
+      local FileCard = require(src .. "FileCard")
+      require(src .. "Mail").install(Patch, {
+        MailRead = require("src.ui.gen2.MailRead"), MailboxMenu = require("src.ui.gen2.MailboxMenu"),
+        MailMenu = require("src.ui.gen2.MailMenu"), Mail = require("src.core.gen2.Mail"),
+        Chrome = require("src.ui.gen2.Chrome"),
+      }, mailOn, function(why)
+        mailBroken = true
+        mod.log:error("the mail failed to draw, it is Crystal's for this session: %s", tostring(why))
+      end, {
+        mini = function(mon, x, y, game) FileCard.iconHost(game):drawIcon(mon, x, y - 2) end,
+        monName = function(mon, game)
+          local species = game and game.data and game.data.pokemon and game.data.pokemon[mon.species]
+          return mon.nickname or (species and species.name) or tostring(mon.species or "")
+        end,
+      }, kit)
+      mailInstalled = true
       -- START in the bag: the sort menu (its VIEW row with BAG GLEAMING).
       require(src .. "Sort").install(Patch, require("src.ui.gen2.PackMenu"), {
         gleaming = bagOn, toggle = toggleView, Bag = require("src.inventory.Bag"),
