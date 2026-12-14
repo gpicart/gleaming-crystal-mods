@@ -418,7 +418,9 @@ function Guests.install(mod, deps)
       end
       setVisit(v)
     end
-    local ask = (mode == "fight" and lines.rematch) or lines.ask
+    -- Cap and Laser after their ending: their own new line.
+    local guest = rivalGuest(key)
+    local ask = (guest and guest.ask) or (mode == "fight" and lines.rematch) or lines.ask
     if not ask then return nil end
     if not yesNo(vm, ask) then
       say(vm, lines.later)

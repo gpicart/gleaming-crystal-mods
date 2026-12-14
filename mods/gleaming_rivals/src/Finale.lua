@@ -1,4 +1,5 @@
--- Cap and Laser's ending (docs/dev/cap-laser-plan.md, pull request 7a):
+-- Cap and Laser's ending (docs/dev/cap-laser-plan.md, pull requests 7a
+-- and 7b):
 -- Gleaming Crystal's cart/runtime/RivalsFinale.lua for Crystal.
 --
 --   * the calendar: the first day the player has beaten RED and both last
@@ -14,12 +15,19 @@
 --     plays the two fights in a row: the first one's line and battle, the
 --     second one's heal question (YES heals the party as a Center does)
 --     and battle.  Both can be lost: no white-out, the party healed, the
---     two stay.  Who goes first alternates, Laser the first time.  The
+--     two stay.  Who goes second alternates with each win, Laser the
+--     first time (as in Gleaming).  The
 --     teams are their last story teams, raised so the highest is the
 --     higher of RED's highest and the player's;
 --   * the first win: the closing lines, a decoration from each (Gleaming
 --     House), a GOLD CAP (Gleaming IVs) and 10 BP (Gleaming Frontier).
---     After it the summit is empty (the weekly rematch is pull request 7b).
+--     After it the summit is empty;
+--   * the weekly rematch: seven days after the last win they wait at the
+--     summit again, the same two fights, 5 BP (no closing lines).  The
+--     AGENDA's You page says so while they wait;
+--   * GLEAMING NEWS: for three days from the day they beat RED;
+--   * after the first win: Lavender's scene (src/CapLaserScenes.lua) and
+--     new ask lines on their house visits (Finale.ASK_AFTER).
 --
 -- Pure: the main file runs the commands.
 local Finale = {}
@@ -35,6 +43,9 @@ Finale.OBJECT_FLAG = { cap = 4730, laser = 4731 }
 Finale.DAYS = 1      -- from day 1 to the day both have beaten RED
 Finale.CALL_DAYS = 1 -- from that day to Cap's call, with a house
 Finale.BP_FIRST = 10
+Finale.BP_WEEK = 5
+Finale.WEEK = 7      -- from a win to the next rematch
+Finale.NEWS_DAYS = 3 -- the news from the day they beat RED
 Finale.VAR_BATTLETYPE, Finale.BATTLETYPE_CANLOSE = 0x03, 1
 
 -- The mod commands.
@@ -43,6 +54,7 @@ Finale.LOAD = Finale.KEY .. ":load"
 Finale.RESULT = Finale.KEY .. ":result"
 Finale.HEAL = Finale.KEY .. ":heal"
 Finale.CLOSE = Finale.KEY .. ":close"
+Finale.PRIZES = Finale.KEY .. ":prizes"
 Finale.LOST = Finale.KEY .. ":lost"
 
 Finale.NAMES = { cap = "CAP", laser = "LASER" }
@@ -96,6 +108,14 @@ Finale.TEXT = {
   bp = "{PLAYER} got\n{N} BP!",
   item = "{PLAYER} received\n{WHAT}!",
   deco = "{WHAT}\nwas sent home!",
+  agenda = "Cap & Laser wait",
+  news = "Mt. Silver summit: Cap and Laser have beaten Red!",
+}
+-- Their house visits' ask line after the first win (the new battle of
+-- their own they started).
+Finale.ASK_AFTER = {
+  cap = "We finished it!\nSo we started a\vnew one.\fWarm me up for\nit? Match!",
+  laser = "CAP says he's\nwinning the new\vone.\fHe isn't. I need\npractice. Battle?",
 }
 
 local function other(who) return who == "cap" and "laser" or "cap" end
@@ -147,14 +167,44 @@ function Finale.callDue(rec, seen, day, house)
   return day - rec.beat >= (house and Finale.CALL_DAYS or 0)
 end
 
--- They wait at the summit.
-function Finale.atSummit(rec, seen) return Finale.stage(rec, seen) == "invited" end
+-- They wait at the summit on `day`: from the invitation to the first
+-- win, then a week after each win.
+function Finale.atSummit(rec, seen, day)
+  rec = Finale.record(rec)
+  local stage = Finale.stage(rec, seen)
+  if stage == "invited" then return true end
+  if stage ~= "won" or not day then return false end
+  return day - (tonumber(rec.lastWin) or day) >= Finale.WEEK
+end
 
--- Who fights first this time: Laser the first time, then in turn.
+-- Who fights first this time: Laser goes second the first time, then
+-- they swap with each win (a lost run keeps the order).
 function Finale.order(rec)
   rec = Finale.record(rec)
-  local first = rec.runs % 2 == 0 and "laser" or "cap"
+  local first = rec.wins % 2 == 0 and "cap" or "laser"
   return { first, other(first) }
+end
+
+-- The news station's line on `day`, or nil: three days from the day they
+-- beat RED.
+function Finale.news(rec, day)
+  rec = Finale.record(rec)
+  if not (rec.beat and day) then return nil end
+  local since = day - rec.beat
+  if since >= 0 and since < Finale.NEWS_DAYS then return Finale.TEXT.news end
+  return nil
+end
+
+-- The AGENDA's row on `day` while they wait at the summit, or nil.
+function Finale.agendaRow(rec, seen, day)
+  if not Finale.atSummit(rec, seen, day) then return nil end
+  return { icon = "swords", title = "Mt. Silver", detail = Finale.TEXT.agenda, map = Finale.MAP }
+end
+
+-- The ask line of `who`'s house visit after the first win, or nil.
+function Finale.askLine(rec, who)
+  if Finale.record(rec).wins > 0 then return Finale.ASK_AFTER[who] end
+  return nil
 end
 
 -- The level their teams go up to: the higher of RED's and the player's.
@@ -213,21 +263,29 @@ function Finale.scripts(heal)
     { op = "closetext" },
     { op = "sjump", script = k("fight2") },
   }
+  -- CLOSE leaves 1 after the first win (the closing lines), 0 after a
+  -- weekly one (the BP only).
   local two = fight(2)
   for _, r in ipairs({
     { op = "opentext" },
     { op = "modcommand", verb = Finale.CLOSE, args = {} },
+    { op = "iffalse", script = k("week") },
   }) do two[#two + 1] = r end
   for i in ipairs(Finale.CLOSING) do
     two[#two + 1] = { op = "writetext", text = k("closing" .. i) }
     two[#two + 1] = { op = "waitbutton" }
   end
   for _, r in ipairs({
-    { op = "modcommand", verb = Finale.KEY .. ":prizes", args = {} },
+    { op = "modcommand", verb = Finale.PRIZES, args = {} },
     { op = "closetext" },
     { op = "end" },
   }) do two[#two + 1] = r end
   s[k("fight2")] = two
+  s[k("week")] = {
+    { op = "modcommand", verb = Finale.PRIZES, args = {} },
+    { op = "closetext" },
+    { op = "end" },
+  }
   local lost = {}
   if healRow then lost[#lost + 1] = healRow end
   for _, r in ipairs({

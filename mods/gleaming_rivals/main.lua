@@ -161,7 +161,8 @@ return function(mod)
   -- Cap or Laser as Gleaming House's visitor: { sprite, palette, who,
   -- started (the first battle fought), done (the last one), last (the last
   -- battle fought, or nil), trainer = { class, member } for that battle's
-  -- team }, or nil for another key.
+  -- team, away (waiting at the summit), ask (the ask line after the
+  -- ending's first win, or nil) }, or nil for another key.
   function exports.houseGuest(key)
     local rival = Encounters.byKey(key)
     local look = CapLaserTrainer.SPRITE[key]
@@ -175,6 +176,7 @@ return function(mod)
       sprite = look.sprite, palette = PAL_NPC_ROWS[look.palette] or 0, who = key,
       started = last ~= nil, done = last == #rival.battles, last = last,
       away = exports.finaleStage ~= nil and exports.finaleStage() == "invited",
+      ask = exports.finaleAsk ~= nil and exports.finaleAsk(key) or nil,
       trainer = m and { class = m.class, member = m.member, classId = m.classId } or nil,
     }
   end
@@ -638,6 +640,26 @@ return function(mod)
   function exports.finaleStage()
     return Finale.stage(exports.finaleUpdate(), invitationSeen())
   end
+  -- Their house visits' ask line after the first win, or nil.
+  function exports.finaleAsk(key)
+    if not mod.save then return nil end
+    return Finale.askLine(finaleRec(), key)
+  end
+  -- Gleaming Agenda: the You page's row while they wait at the summit, and
+  -- the news for three days from the day they beat RED.
+  function exports.finaleAgenda(a)
+    if not (a and a.API == 1 and type(a.add) == "function") then return 0 end
+    local n = 0
+    if a.add({ id = "gleaming_rivals.summit", kind = "row", page = "you", rows = function()
+      if not mod.save then return nil end
+      return Finale.agendaRow(exports.finaleUpdate(), invitationSeen(), today())
+    end }) then n = n + 1 end
+    if a.add({ id = "gleaming_rivals.news", kind = "news", lines = function()
+      if not mod.save then return nil end
+      return Finale.news(exports.finaleUpdate(), today())
+    end }) then n = n + 1 end
+    return n
+  end
   -- The house's room is theirs today (Gleaming House asks: no visitor).
   function exports.roomTaken()
     local scene = Scenes.byKey("invitation")
@@ -686,7 +708,7 @@ return function(mod)
     for k, rows in pairs(Finale.scripts(specialId("HealParty"))) do data.gen2Scripts[k] = rows end
     summit.objs = summitObjects(data)
     local events = game.world and game.world.events
-    local on = Finale.atSummit(exports.finaleUpdate(), invitationSeen())
+    local on = Finale.atSummit(exports.finaleUpdate(), invitationSeen(), today())
     if events and not (summit.run and summit.run.map == mapId) then
       for _, flag in pairs(Finale.OBJECT_FLAG) do events:set(flag, not on) end
     end
@@ -699,7 +721,7 @@ return function(mod)
   local function summitStep(world)
     if summit.tried or summit.run then return nil end
     local mapId = world.map.def and world.map.def.id or world.map.id
-    if mapId ~= Finale.MAP or not Finale.atSummit(finaleRec(), invitationSeen()) then return nil end
+    if mapId ~= Finale.MAP or not Finale.atSummit(finaleRec(), invitationSeen(), today()) then return nil end
     if not Finale.near(world.player.cellX, world.player.cellY) then return nil end
     summit.tried = true
     return Finale.k("summit")
@@ -816,17 +838,19 @@ return function(mod)
       if summit.run and not yes then summit.run.refused = true end
       return nil
     end)
-    -- Both won: the record (its prizes come after the closing lines).
-    mod.commands:register(Finale.CLOSE, function()
+    -- Both won: the record (its prizes come after the closing lines, the
+    -- first time).  scriptVar 1 for the first win, 0 for a weekly one.
+    mod.commands:register(Finale.CLOSE, function(ctx)
       local rec = finaleRec()
       summit.firstWin = rec.wins == 0
       rec.wins = rec.wins + 1
       rec.lastWin = today()
       if summit.run and summit.run.refused then rec.refused = true end
       store(Finale.SAVE, rec)
+      if ctx and ctx.vm then ctx.vm.scriptVar = summit.firstWin and 1 or 0 end
       return nil
     end)
-    mod.commands:register(Finale.KEY .. ":prizes", function(ctx)
+    mod.commands:register(Finale.PRIZES, function(ctx)
       local vm = ctx and ctx.vm
       if not vm then return nil end
       if summit.firstWin then
@@ -837,10 +861,10 @@ return function(mod)
         end
         local ivs = other("gleaming_ivs")
         if ivs and ivs.GOLD_CAP then giveItem(vm, ivs.GOLD_CAP, 1) end
-        local fr = other("gleaming_frontier")
-        local given = fr and fr.give and fr.give(Finale.BP_FIRST) or 0
-        if given > 0 then say(vm, (Finale.TEXT.bp:gsub("{N}", tostring(given)))) end
       end
+      local fr = other("gleaming_frontier")
+      local given = fr and fr.give and fr.give(summit.firstWin and Finale.BP_FIRST or Finale.BP_WEEK) or 0
+      if given > 0 then say(vm, (Finale.TEXT.bp:gsub("{N}", tostring(given)))) end
       summit.run, summit.firstWin = nil, nil
       local events = game.world and game.world.events
       if events then for _, flag in pairs(Finale.OBJECT_FLAG) do events:set(flag, true) end end
@@ -988,6 +1012,10 @@ return function(mod)
         end
         return party
       end, 5)
+    end
+    local agenda = mod.find and mod.find("gleaming_agenda")
+    if agenda and agenda.exports and not exports.agendaAdded then
+      exports.agendaAdded = exports.finaleAgenda(agenda.exports) > 0
     end
     if not exports.deleteGuarded then
       exports.deleteGuarded = true
