@@ -17,6 +17,10 @@ carries every mod's zip, named `<id>-<version>.zip`.
    `tools/driver.sh` copies every `mods/<id>/` into `.upstream/mods/` for
    the run and takes them out after; another author's mod (Gmarc's Voxel
    Mod) is unpacked from its own Release and passed as an extra folder.
+   A mod that also claims Gold or Silver runs its drivers there too, with
+   that game's ROM (`VERSION=gold GOLD_ROM=<rom>`, `VERSION=silver
+   SILVER_ROM=<rom>`); `tools/drivers/boot.lua` checks the harness itself
+   on any of the three.
 3. After the merge, from a fresh clone of `main`:
 
        tools/release.sh --github dist/
