@@ -3,7 +3,7 @@
 Gleaming's look for the screens the Look pack still leaves as Crystal
 draws them. The owner asked for all of them but a few (see "Left out").
 
-Status: PR 1 coded (MENUS and `kit.ListBox`, rows in Title Case by the owner's pick); PR 3 coded (NAMING); PR 5 coded (PC: the item PC, DECORATION, the Bank of Mom, the elevator, the Day-Care's card); PR 7 coded (FLY MAP); PR 8 coded (`gleaming_moments` with evolution and hatching; it joins the Look pack and both cartridges already, as the repository's tests require every mod in a pack); the rest next.
+Status: PR 1 coded (MENUS and `kit.ListBox`, rows in Title Case by the owner's pick); PR 3 coded (NAMING); PR 5 coded (PC: the item PC, DECORATION, the Bank of Mom, the elevator, the Day-Care's card); PR 6 coded (the new game's screens, NEW GAME row); PR 7 coded (FLY MAP); PR 8 coded (`gleaming_moments` with evolution and hatching; it joins the Look pack and both cartridges already, as the repository's tests require every mod in a pack); the rest next.
 
 ## Where we are
 
@@ -175,3 +175,12 @@ By the owner's choice: the trade's animation, the slot machine and Card
 Flip, the Unown puzzle, the diploma, the Ruins of Alph's stamp, the photo
 studio. Also the intros, the title screen and the credits (films, not
 screens).
+
+## Changes while coding
+
+- **PR 6**: decision 3 named no row for the new game's screens; they have
+  their own, `gleaming_menus` NEW GAME (GLEAMING / CRYSTAL), beside FILE
+  CARD. Elm's yes / no is two buttons on the clock's card, so left and
+  right pick one too (up, down and B as in Crystal). The period's pill
+  reads the world's own ladder (Morning, Day, Night), not Polished
+  Crystal's four.
