@@ -86,7 +86,7 @@ return function(game)
   ok(kinds >= 4, "without an Everstone the Eggs roll their own (%d natures in 12 Eggs)", kinds)
 
   -- The Everstone Egg: handed over, hatched, saved, read back.
-  e = egg("EVERSTONE", nil)
+  ok(egg("EVERSTONE", nil) ~= nil, "(another Everstone Egg decided)")
   local dc = Breeding.dayCare(save)
   dc.hasEgg = true
   save.party = { own("TYPHLOSION", 50) }
