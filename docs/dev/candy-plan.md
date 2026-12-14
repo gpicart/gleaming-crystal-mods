@@ -11,7 +11,7 @@ which goes to 1.1.0, and has the other mods give them when it is installed.
 | The Candy Jar, the five candies, their use with Crystal's boxes | `gleaming_exp` | 1 |
 | The jar's screen in Gleaming's look | `gleaming_exp` | 2 |
 | The candy man in Goldenrod's Underground | `gleaming_exp` | 3 |
-| Candies from Cap and Laser, the daily missions and COMPLETION; closing | `gleaming_rivals`, `gleaming_daily`, `gleaming_records`, `gleaming_exp` | 4 |
+| Candies from Cap and Laser, the daily missions and COMPLETION; closing | `gleaming_house`, `gleaming_daily`, `gleaming_records`, `gleaming_exp` | 4 |
 
 ## What was checked
 
@@ -98,9 +98,11 @@ which goes to 1.1.0, and has the other mods give them when it is installed.
 
 ## 4. The other mods, and closing
 
-- `gleaming_rivals`: Cap and Laser's house gifts give 3 EXP.CANDY S (under
-  6 badges) or 2 EXP.CANDY M (6 and over), as in Gleaming, instead of the
-  Rare Candies, when `gleaming_exp` is installed.
+- `gleaming_house`: Cap and Laser's visit gifts (`src/Visitors.lua`,
+  `Visitors.RIVAL_GIFTS`, given by `Guests.lua`'s TALK) give 3 EXP.CANDY S
+  (under 6 badges) or 2 EXP.CANDY M (6 and over), as in Gleaming, instead
+  of the Rare Candies that stand in for them, when `gleaming_exp` is
+  installed.
 - `gleaming_daily`: the missions' list gets Gleaming's two candy rewards,
   sized by badges (S under 4, M under 8, M or L after), when
   `gleaming_exp` is installed.
