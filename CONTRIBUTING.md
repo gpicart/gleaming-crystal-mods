@@ -21,8 +21,23 @@ On a pull request the CI runs only the tests of the mods it touches (`scripts/te
 
 ## Before a pull request
 
+One command runs every check the CI makes, against the newest `main`:
+
+    scripts/preflight.sh --title "<title>" --body-file <body.md>   # before opening it
+    scripts/preflight.sh --pr <number>                             # before asking for the merge
+
+It installs LuaJIT and luacheck when they are missing (apt), merges `origin/main` into the branch, then runs `luacheck .`, **every** suite (`scripts/test.sh`), `tools/public_check.sh` and `tools/identity_check.sh` over the branch's commits and the pull request's title and body. Run it again right before asking for a merge: other pull requests land in between, and the repository's own tests (`tests/`, the packs and the cartridges) read every mod, so a branch that passed alone can fail against the new `main`.
+
+What usually turns a first CI run red, and how the preflight catches it:
+
+- **luacheck**: a line over 120 characters, an unused argument or a shadowed local, often in a test or a driver. Run it; do not assume it is clean.
+- **identity**: the owner's display name in the pull request's text, most often its "Requested by" line. The public name is gpicart everywhere. Pass the body to the preflight before opening the pull request.
+- **a repository test after another merge**: only the full run against the newest `main` sees it.
+
+The steps one by one, when one needs running alone:
+
     tools/upstream.sh                      # gen1recomp at the pinned commit, in .upstream/
-    scripts/test.sh --changed origin/main  # the tests of the mods you touched; no ROM needed
+    scripts/test.sh                        # every suite; --changed origin/main for a quick pass
     luacheck .                             # .luacheckrc
     tools/public_check.sh                  # English, names, ROM data, file sizes
     tools/identity_check.sh origin/main..HEAD
