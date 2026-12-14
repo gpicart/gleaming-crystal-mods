@@ -3,7 +3,7 @@
 Gleaming's look for the screens the Look pack still leaves as Crystal
 draws them. The owner asked for all of them but a few (see "Left out").
 
-Status: PR 1 coded (MENUS and `kit.ListBox`, rows in Title Case by the owner's pick); PRs 2-10 next.
+Status: PR 1 coded (MENUS and `kit.ListBox`, rows in Title Case by the owner's pick); PR 6 coded (the new game's screens, NEW GAME row); the others next.
 
 ## Where we are
 
@@ -175,3 +175,12 @@ By the owner's choice: the trade's animation, the slot machine and Card
 Flip, the Unown puzzle, the diploma, the Ruins of Alph's stamp, the photo
 studio. Also the intros, the title screen and the credits (films, not
 screens).
+
+## Changes while coding
+
+- **PR 6**: decision 3 named no row for the new game's screens; they have
+  their own, `gleaming_menus` NEW GAME (GLEAMING / CRYSTAL), beside FILE
+  CARD. Elm's yes / no is two buttons on the clock's card, so left and
+  right pick one too (up, down and B as in Crystal). The period's pill
+  reads the world's own ladder (Morning, Day, Night), not Polished
+  Crystal's four.

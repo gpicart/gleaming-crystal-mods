@@ -39,6 +39,10 @@
 -- PR 2: START in the bag opens a sort menu (NAME, QTY, TYPE, VIEW, QUIT;
 -- src/Sort.lua), with either BAG.
 --
+-- The screens-rest plan (docs/dev/screens-rest-plan.md), PR 6: the new
+-- game's clock, Mom's weekday and the boy-or-girl question as cards
+-- (src/NewGame.lua).  NEW GAME GLEAMING (the default) or CRYSTAL.
+--
 -- Needs gleaming_ui (the base every Gleaming UI mod stands on: its cards
 -- frame the phone's yes/no and messages).  With `pokegear_menu` (another
 -- author's START grid) installed this mod's phone stands down and its row
@@ -67,6 +71,8 @@ return function(mod)
     { key = "options", type = "choice", label = "OPTIONS", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "fileCard", type = "choice", label = "FILE CARD", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
+    { key = "newGame", type = "choice", label = "NEW GAME", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
   }
   mod.options:define(schema)
@@ -118,6 +124,31 @@ return function(mod)
     savingInstalled = true
   end
   pcall(installSaving)
+
+  -- The new game's clock, Mom's weekday and the boy-or-girl question:
+  -- patched now too, they come before game.ready.
+  local NewGame = require(src .. "NewGame")
+  local newGameBroken, newGameInstalled = false, false
+  local function newGameOn()
+    return newGameInstalled and not newGameBroken and mod.options:get("newGame") ~= "crystal"
+  end
+  local function installNewGame()
+    if newGameInstalled then return end
+    local ui = mod.find and mod.find("gleaming_ui")
+    local kit = ui and ui.exports
+    if not (kit and kit.Draw and kit.Palette) then return end
+    NewGame.install(Patch, {
+      InitClock = require("src.ui.gen2.InitClock"), GenderSelect = require("src.ui.gen2.GenderSelect"),
+      Chrome = require("src.ui.gen2.Chrome"), Typer = require("src.ui.gen2.Typer"),
+      Clock = require("src.core.gen2.Clock"), Palettes = require("src.world.gen2.Palettes"),
+    }, kit, newGameOn, function(why)
+      newGameBroken = true
+      mod.log:error("the new game's clock failed to draw, it is Crystal's for this session: %s", tostring(why))
+    end)
+    newGameInstalled = true
+  end
+  local okNewGame, whyNewGame = pcall(installNewGame)
+  if not okNewGame then log("the new game's screens stay Crystal's: %s", tostring(whyNewGame)) end
   local function martOn() return bagInstalled and not martBroken and mod.options:get("mart") ~= "crystal" end
   local function bagOn() return bagInstalled and not bagBroken and mod.options:get("bag") ~= "crystal" end
   local function phoneOn()
@@ -164,6 +195,9 @@ return function(mod)
     return { title = Saving.lastTitle, picture = require(src .. "FileCard").lastPicture }
   end
   exports.optionsDrawn = function() return Options.drawn end
+  exports.newGameOn = newGameOn
+  -- How many clocks, weekday wheels and boy-or-girl questions were drawn.
+  exports.newGameDrawn = function() return NewGame.drawn end
   -- The view (for drivers: what a row shows, whether a footer fits).
   exports.OptionsView = require(src .. "OptionsView")
   -- The bag's view now ("cards" or "grid"), and START's switch.
@@ -225,6 +259,7 @@ return function(mod)
       end)
       optionsInstalled = true
       installSaving()
+      if not newGameInstalled then pcall(installNewGame) end
       -- The debug menu's Menus tab, only when gleaming_debug, a development
       -- tool, is installed.  No manifest entry names it, so a player's
       -- launcher never lists it.
