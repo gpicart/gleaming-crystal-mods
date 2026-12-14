@@ -2,9 +2,11 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Natures for the original Pokemon Crystal: every Pokemon has one of the 25 natures of the modern games, which raises one stat by a tenth and lowers another by a tenth.
+Natures for the original Pokemon Gold, Silver and Crystal: every Pokemon has one of the 25 natures of the modern games, which raises one stat by a tenth and lowers another by a tenth.
 
-**Version 1.0.0.** The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull requests, all in).
+**Version 1.0.0.** The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull requests, all in); Gold and Silver came with [docs/dev/gold-silver-plan.md](../../docs/dev/gold-silver-plan.md).
+
+Gold and Silver keep their Pokemon in the same DVs as Crystal and work their stats out with the same rules, so where this page says "Crystal's" (stats, summary, trainers) it means Gold's and Silver's too. Gold and Silver have no Battle Tower, and Gleaming Difficulty, Gleaming Rivals, Gleaming House, Gleaming Party and Gleaming Comforts run on Crystal only, so the lines about them are Crystal's only.
 
 ## What changes, said plainly
 
@@ -19,7 +21,7 @@ Natures for the original Pokemon Crystal: every Pokemon has one of the 25 nature
   - **With [Gleaming Rivals](../gleaming_rivals/README.md)**, Cap and Laser have the natures Gleaming Crystal gives them (Cap's Vaporeon is Bold from Mahogany on, his last two teams and Laser's last are all natured), and Kris's last two teams have theirs, on every difficulty. Their other Pokemon are neutral, or follow Gleaming Difficulty's rule on HARD and ULTRA. Cap's phone tip about the mint tea comes back once you have been to Goldenrod.
 - **The summary shows it.** On Crystal's summary the name stands on the first (pink) page, on the free row under LEVEL UP, and on the stats (blue) page the value of the stat the nature raises is printed in red and the one it lowers in blue (a neutral nature colours none; nor do Gleaming EVs' and Gleaming IVs' SELECT views, which put their own rows there). With [Gleaming Party](../gleaming_party/README.md)'s GLEAMING summary, Info has the nature under the ID, "Adamant +Atk -SpA", the raised stat in red and the lowered one in blue, and Stats shows those two values in the same colours.
 - **The nature travels with the Pokemon**: through the PC boxes, the Day-Care, evolution, hatching and the save.
-- **Mint tea changes it.** A lady in Goldenrod's Flower Shop, between the flower boxes at the back, brews a cup for ¥500 (half with [Gleaming Comforts](../gleaming_comforts/README.md)' CASUAL): pick the Pokemon, the stat the tea should bring out, then one of that stat's five natures (each says the stat it lowers). The nature it already has is free, B at any step leaves without paying, and an Egg is refused. With [Gleaming House](../gleaming_house/README.md), the basement's trainer has a MINT TEA row: the same cup, in his words.
+- **Mint tea changes it.** A lady in Goldenrod's Flower Shop, between the flower boxes at the back, brews a cup for ¥500 (half with [Gleaming Comforts](../gleaming_comforts/README.md)' CASUAL): pick the Pokemon, the stat the tea should bring out, then one of that stat's five natures (each says the stat it lowers). The nature it already has is free, B at any step leaves without paying, and an Egg is refused. She stands in the same place in Gold, Silver and Crystal: the Flower Shop is the same room in the three games. With [Gleaming House](../gleaming_house/README.md), the basement's trainer has a MINT TEA row: the same cup, in his words.
 
 ## Trading
 
@@ -70,3 +72,8 @@ With `gleaming_debug` (a development tool, never in a release) installed: a **Na
     CRYSTAL_ROM=<your Crystal 1.1 ROM> DRIVER_MODS="gleaming_debug gleaming_natures gleaming_ivs gleaming_evs" \
       tools/driver.sh mods/gleaming_natures/tests/drivers/link_debug.lua
     CRYSTAL_ROM=<your Crystal 1.1 ROM> DRIVER_MODS="gleaming_natures gleaming_house" tools/driver.sh mods/gleaming_natures/tests/drivers/tea.lua
+
+The drivers run on Gold and Silver too, with that game's own ROM (the house part of `tea.lua` and the Crystal-only mods' parts are skipped there):
+
+    VERSION=gold GOLD_ROM=<your Gold ROM> tools/driver.sh mods/gleaming_natures/tests/drivers/natures.lua
+    VERSION=silver SILVER_ROM=<your Silver ROM> tools/driver.sh mods/gleaming_natures/tests/drivers/tea.lua

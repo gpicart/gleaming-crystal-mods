@@ -27,6 +27,26 @@ Tea.TAG = "mint_tea"
 -- in Gleaming Crystal; the owner's pick from the picture), facing the room.
 Tea.MAP = "GOLDENROD_FLOWER_SHOP"
 Tea.X, Tea.Y = 4, 1
+-- Her place per game ("gold", "silver", "crystal"): Gold's and Silver's
+-- Flower Shop is Crystal's room, same blocks and same people (Floria
+-- wanders by the counter, far from the back wall), so the cell is the same.
+Tea.PLACES = {
+  crystal = { map = Tea.MAP, x = Tea.X, y = Tea.Y },
+  gold = { map = Tea.MAP, x = Tea.X, y = Tea.Y },
+  silver = { map = Tea.MAP, x = Tea.X, y = Tea.Y },
+}
+
+-- Her place in the game `version`; Crystal's for any other.
+function Tea.placeFor(version)
+  return Tea.PLACES[version] or Tea.PLACES.crystal
+end
+
+-- The game running now (gen1recomp's GameVersion), Crystal when unknown.
+function Tea.version()
+  local ok, GameVersion = pcall(require, "src.core.GameVersion")
+  local v = ok and GameVersion.get and GameVersion.get()
+  return type(v) == "string" and v or "crystal"
+end
 Tea.SPRITE = "SPRITE_GRANNY"
 Tea.STANDING_DOWN = 6
 
@@ -97,9 +117,11 @@ end
 
 -- Puts the lady in the Flower Shop and her script in the game's pool; a
 -- second run adds nothing.  False when the game has no Flower Shop.
-function Tea.apply(data)
+-- `version` picks her place (default: the game running).
+function Tea.apply(data, version)
+  local at = Tea.placeFor(version or Tea.version())
   local maps = data and data.gen2Maps
-  local def = type(maps) == "table" and maps[Tea.MAP]
+  local def = type(maps) == "table" and maps[at.map]
   if type(def) ~= "table" then return false end
   data.gen2Scripts = data.gen2Scripts or {}
   data.gen2Scripts[Tea.SCRIPT] = Tea.script()
@@ -111,7 +133,7 @@ function Tea.apply(data)
   end
   table.insert(def.objects, {
     type = 0, sprite = Tea.SPRITE, movement = Tea.STANDING_DOWN,
-    x = Tea.X, y = Tea.Y, radius = { x = 0, y = 0 }, hours = { -1, -1 },
+    x = at.x, y = at.y, radius = { x = 0, y = 0 }, hours = { -1, -1 },
     palette = 0, sight = 0, eventFlag = 0xFFFF, scriptKey = Tea.SCRIPT,
     index = n + 1, gleamingNatures = Tea.TAG,
   })
