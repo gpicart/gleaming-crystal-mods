@@ -38,14 +38,15 @@ Phone.ABOUT = {
 Phone.MARK_TEXTS = { rematch = "Wants a rematch!", item = "Has a gift for you", news = "Has news" }
 
 -- "JOEY" -> "Joey", "BUG CATCHER" -> "Bug Catcher", "PROF.ELM" ->
--- "Prof.Elm", "ROUTE\n30" -> "Route 30".
+-- "Prof.Elm", "ROUTE\n30" -> "Route 30", "LAKE OF RAGE" -> "Lake of Rage".
 function Phone.title(text)
   text = tostring(text or ""):gsub("\n", " "):lower()
-  return (text:gsub("()(%a)", function(at, c)
+  text = text:gsub("()(%a)", function(at, c)
     local before = at > 1 and text:sub(at - 1, at - 1) or " "
     if before == " " or before == "." or before == "-" then return c:upper() end
     return c
-  end))
+  end)
+  return (text:gsub(" Of ", " of "))
 end
 
 -- The cursor's number in the compacted list.
