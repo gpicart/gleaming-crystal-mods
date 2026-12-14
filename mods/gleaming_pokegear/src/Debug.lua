@@ -15,6 +15,9 @@
 --   Offers waiting every trainer held ready for a rematch, and the gifts
 --                  waiting (PHONE OFFERS and the phone's marks)
 --   Station        the extra station on now and its song; A plays the next
+--   Fly map        Fly's map with the party's first Pokemon (FLY MAP),
+--                  to look at: A names the place and goes back, no flight
+--   Town map       the town map on the wall (FLY MAP)
 local Debug = {}
 
 Debug.ID = "gleaming_pokegear"
@@ -94,6 +97,32 @@ function Debug.register(api, deps)
             if not Stations.current() then return ctx.say("Tune Chill or Battle first") end
             Stations.next(ctx.game.data)
             ctx.say(Stations.current().title)
+          end },
+        { label = "Fly map", value = "Open", action = function(ctx)
+            local game = ctx.game
+            local mon = game.save and game.save.party and game.save.party[1]
+            if not mon then return ctx.say("No Pokemon in the party") end
+            local points, region = game.world:flyPoints()
+            if #points == 0 then return ctx.say("No flypoint visited yet") end
+            require("src.ui.Screens").push(game, "Gen2Pokegear", {
+              save = game.save,
+              currentLandmark = game:currentLandmark(),
+              fly = points,
+              flyRegion = region,
+              flyMon = mon,
+              onFly = function(spawn)
+                game.stack:pop()
+                ctx.say("Fly would go to " .. tostring(spawn))
+              end,
+              onClose = function() game.stack:pop() end,
+            })
+          end },
+        { label = "Town map", value = "Open", action = function(ctx)
+            require("src.ui.Screens").push(ctx.game, "Gen2Pokegear", {
+              townMap = true,
+              currentLandmark = ctx.game:currentLandmark(),
+              onClose = function() end,
+            })
           end },
       }
     end,
