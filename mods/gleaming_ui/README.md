@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's look for the original Pokemon Gold, Silver and Crystal, the base. Four more mods are planned on top of it (the battle, the menus, the party and the Pokegear), each needing this one.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_ui, 3 pull requests, all in); the box menus and kit.ListBox come from [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md) (PR 1).
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_ui, 3 pull requests, all in); the box menus and kit.ListBox come from [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md) (PR 1), and so does the map's name sign (PR 2).
 
 ## What it changes
 
@@ -18,6 +18,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_ui, 3 pul
 - **SPEAKER TAB** (on by default): who speaks shows on a small dark tab over the dialogue box's top edge. About 290 of Crystal's lines start with a name and a colon ("ELM: ", "BUENA: ", your own name): the name moves to the tab and leaves the line, page by page, so a page where no one is named has no tab. A trainer who talks to you shows their class and name (YOUNGSTER MIKEY). Everyone else, Crystal never names, so they get no tab. Off, the names stay in the text as in Crystal. The tab shows with either FRAME.
 - **MENUS** GLEAMING (the default) or CRYSTAL. With GLEAMING every menu in a box gets the YES/NO's soft yellow highlight on the row the cursor is on, under Crystal's cursor, and its rows in mixed case, every word with a capital (Withdraw Item, Bill's PC, Soda Pop  ¥300, Turn Off). PC, HP, PP, TM, HM, ID and OT stay in capitals, a word with a digit (B1F) or with small letters already stays as it is, and PKMN reads Pokémon where the box has room for it (Withdraw Pokémon; Move PKMN W/O Mail keeps Crystal's PKMN). The player's and the rival's names are in the rows already written, so they change too (Chris's PC). That is a script's menu (the vending machines, the Game Corner's counters, Earl's blackboard), the Pokemon Center's PC and every menu of Bill's PC, the item PC and the MAILBOX, GIVE / TAKE, the mail's menu, Buena's password and prizes, the elevator, DECORATION, and the YES/NO boxes of the Day-Care, the trades, the Bug-Catching Contest and the move deleter. A box with no cursor is drawn as it came: the game's lines are not touched, and the Battle Tower's level picker, a single row with arrows, stays Crystal's. CRYSTAL draws them all as Crystal does. The change shows at once.
 - The other Gleaming mods' scrolling menus on the right (Gleaming Natures' tea, Gleaming IVs' Hyper Trainer, Gleaming Exp's candy sizes without FRAME GLEAMING, Gleaming Moveset's egg-move tutor, Gleaming House's Nora, advisor, counters, Day-Care and pen) are this mod's kit.ListBox when it is installed, drawn as the box menus above; without it each mod draws its own copy, as Crystal would.
+- **SIGN** GLEAMING (the default) or CRYSTAL, on Crystal only (Gold and Silver have no sign). When you walk into a new place, Crystal's wooden board at the bottom of the screen becomes a small white card that slides up from the bottom: a chip in the colour of the kind of place with its little drawing (orange with a house for a town, green with a tree for a route, brown with a mountain for a cave, purple with a building for a tower or the ruins, blue with waves for the sea's routes 19, 20, 21, 40 and 41) and the name in mixed case (Route 29, Lake of Rage). Ilex Forest, a cave to the game, is green. The sign shows in the same places and for the same time as Crystal's, and a dialogue box hides it as it hides the board. With Gmarc's Gen 2 Voxel Mod the card shows over the 3D view too. CRYSTAL keeps the board. The change shows at once.
 
 ## For other mods
 
@@ -48,7 +49,7 @@ The other Gleaming UI mods draw with the pieces this mod exports, and so do the 
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a UI card: the options, then rows that open a real dialogue box over the menu: **Named line** (ELM's line, with his tab), **Page by page** (the player named on some pages only), **Trainer** (the longest trainer tab Crystal has, PKMN TRAINER RED) and **YES/NO** (a question, to see the highlight). **Names found** counts the paragraphs of your ROM's texts that start with a name, **Kit** shows the kit's version.
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a UI card: the options, then rows that open a real dialogue box over the menu: **Named line** (ELM's line, with his tab), **Page by page** (the player named on some pages only), **Trainer** (the longest trainer tab Crystal has, PKMN TRAINER RED) and **YES/NO** (a question, to see the highlight); **Map sign** closes the menu and puts up the sign of the place you are in (Crystal only). **Names found** counts the paragraphs of your ROM's texts that start with a name, **Kit** shows the kit's version.
 
 ## Gold and Silver
 
