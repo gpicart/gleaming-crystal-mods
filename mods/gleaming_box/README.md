@@ -25,7 +25,7 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
 - **Item** on a party Pokemon is Crystal's own GIVE / TAKE (or its MAIL); on a boxed one, Move (into the cursor's hand) and Bag (into the bag) when it holds something, or Give (the bag as a chooser; no key items, no MAIL in a box).
 - **The box's menu**: A on the box's name opens Change, Rename and Colour.
   - **Change**: the fourteen boxes as a list; the grid shows the box under the list's cursor at once. A stays there, B goes back to the box that was shown. Crystal's current box (where caught Pokemon go) is still set by CHANGE BOX on the PC's menu, with its save.
-  - **Rename**: Crystal's own naming screen for a box (eight letters); B or an empty name keeps the old one.
+  - **Rename**: Crystal's own naming screen for a box (eight letters); B or an empty name keeps the old one. With Gleaming Menus' NAMING GLEAMING the screen shows the box's name and its colour.
   - **Colour**: twelve colours for the box's tile (Green, Red, Orange, Yellow, Lime, Teal, Blue, Navy, Purple, Pink, Brown, Grey), shown as you move on the list. The colours are this mod's own data in your save; without the mod they are simply not used.
 - The lines are Crystal's own, with the names in mixed case ("Took Miracleberry from Spinarak.").
 - Crystal's rules stay, with Crystal's lines: the last Pokemon that can fight never leaves the party, a Pokemon holding MAIL never goes into a box, a box holds twenty and the party six. A Pokemon going into a box is healed and gets its PP back; one coming out is healed, as Crystal's WITHDRAW does.
