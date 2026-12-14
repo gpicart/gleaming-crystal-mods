@@ -7,7 +7,7 @@
 --   { nuzlocke = bool, challenge = "off"/"monotype"/"solo"/"noItems"/
 --     "hardcore"/"inverse", type = "FIRE" (Monotype only),
 --     randomizer = "off"/"wild"/"all", seed = 0-99999 (randomizer only),
---     starter = "classic"/"any" }
+--     starter = "classic"/"any", species = "PIKACHU" (Any only) }
 -- Nothing here reads the engine, so the tests run it alone.
 local Rules = {}
 
@@ -58,6 +58,7 @@ function Rules.normalize(r, locks)
   if valid(Rules.TYPES, r.type) then out.type = r.type end
   if valid(Rules.RANDOMIZERS, r.randomizer) then out.randomizer = r.randomizer end
   if valid(Rules.STARTERS, r.starter) then out.starter = r.starter end
+  if type(r.species) == "string" and r.species ~= "" then out.species = r.species end
   local seed = tonumber(r.seed)
   if seed then out.seed = math.max(0, math.min(Rules.SEED_MAX, math.floor(seed))) end
   if locks.nuzlocke then
@@ -70,6 +71,7 @@ function Rules.normalize(r, locks)
   if out.randomizer == "all" then out.starter = "classic" end
   if out.challenge ~= "monotype" then out.type = nil end
   if out.randomizer == "off" then out.seed = nil end
+  if out.starter ~= "any" then out.species = nil end
   return out
 end
 
@@ -80,7 +82,7 @@ function Rules.heldBy(r, locks, key)
   if key == "nuzlocke" or key == "challenge" or key == "randomizer" or key == "seed" or key == "type" then
     if locks.nuzlocke then return locks.nuzlocke end
   end
-  if key == "starter" and locks.starter then return locks.starter end
+  if (key == "starter" or key == "species") and locks.starter then return locks.starter end
   if key == "nuzlocke" and r and r.challenge == "hardcore" then return "hardcore" end
   if key == "starter" and r and r.randomizer == "all" then return "all" end
   return nil
@@ -150,7 +152,7 @@ function Rules.summary(r)
   if Rules.on(r, "randomizer") then
     out[#out + 1] = Rules.label(Rules.RANDOMIZERS, r.randomizer) .. " " .. Rules.seedText(r.seed)
   end
-  if r.starter == "any" then out[#out + 1] = "ANY STARTER" end
+  if r.starter == "any" then out[#out + 1] = "ANY STARTER" .. (r.species and (" " .. r.species) or "") end
   return out
 end
 
