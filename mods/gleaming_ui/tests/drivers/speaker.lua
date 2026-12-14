@@ -114,11 +114,11 @@ return function(game)
   -- (texts are keyed by ROM address) the first that `fits`, by address.
   local function find(address, fits)
     if crystal then return texts[address] end
-    local keys = {}
+    local found = {}
     for k, body in pairs(texts) do
-      if type(body) == "string" and fits(body) then keys[#keys + 1] = k end
+      if type(body) == "string" and fits(body) then found[#found + 1] = k end
     end
-    table.sort(keys)
+    table.sort(found)
     return keys[1] and texts[keys[1]]
   end
 
