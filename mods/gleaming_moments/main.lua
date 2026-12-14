@@ -8,6 +8,12 @@
 -- once), on the mod's own page under START > MODS.  If a screen ever fails
 -- to draw, Crystal's takes over for the session and the log says why.
 --
+-- PR 9: the Hall of Fame (src/Hall.lua, src/HallScreen.lua): the
+-- induction's slides on the stage with each Pokemon's card, and the team's
+-- photo; the PC's viewer opens each team on its photo.  The photo's
+-- caption (name, time, badges, Pokedex, day) is kept in this mod's save
+-- bucket (`photos`, by win count).
+--
 -- Needs gleaming_ui (its kit draws the bar and the cards).  Gleaming
 -- Abilities, Gleaming Natures and Gleaming IVs are optional: their exports
 -- put the ability, the nature and the IVs on the cards.  With Gleaming Dex
@@ -20,6 +26,7 @@ return function(mod)
   local Patch = require(src .. "Patch")
   local Evolution = require(src .. "Evolution")
   local Hatch = require(src .. "Hatch")
+  local Hall = require(src .. "Hall")
 
   mod.options:define({
     { key = "moments", type = "choice", label = "MOMENTS", default = "gleaming",
@@ -37,13 +44,16 @@ return function(mod)
   -- drivers': a mod's love.graphics is its own copy).
   exports.drawn = function()
     return { evolution = Evolution.drawn.stage, evolutionCard = Evolution.drawn.card,
-      hatch = Hatch.drawn.stage, hatchCard = Hatch.drawn.card }
+      hatch = Hatch.drawn.stage, hatchCard = Hatch.drawn.card,
+      hall = Hall.drawn.stage, hallCard = Hall.drawn.card, hallPhoto = Hall.drawn.photo }
   end
+  exports.lastHall = function() return Hall.last end
   exports.lastEvolution = function() return Evolution.last end
   exports.lastHatch = function() return Hatch.last end
   exports.Stage = require(src .. "Stage")
   exports.Evolution = Evolution
   exports.Hatch = Hatch
+  exports.Hall = Hall
 
   -- Another mod's exports, when it is installed.
   local function other(id)
@@ -106,7 +116,32 @@ return function(mod)
     Evolution.install(deps)
     deps.EggHatchAnim = require("src.ui.gen2.EggHatchAnim")
     Hatch.install(deps)
+    deps.HallOfFame = require("src.ui.gen2.HallOfFame")
+    deps.Core = require("src.core.gen2.HallOfFame")
+    deps.Save = require("src.core.gen2.Save")
+    deps.Palettes = require("src.world.gen2.Palettes")
+    deps.Assets = require("src.render.Assets")
+    deps.GbcPalette = require("src.render.GbcPalette")
+    -- The photos' captions, by win count, in this save's bucket.
+    deps.captions = {
+      get = function(winCount)
+        local photos = mod.save and mod.save:get("photos")
+        return type(photos) == "table" and photos[tostring(winCount)] or nil
+      end,
+      set = function(winCount, caption)
+        if not (mod.save and caption) then return end
+        local photos = mod.save:get("photos")
+        if type(photos) ~= "table" then photos = {} end
+        photos[tostring(winCount)] = caption
+        mod.save:set("photos", photos)
+      end,
+    }
+    deps.now = function()
+      local ok, now = pcall(os.date, "*t")
+      return ok and now or nil
+    end
+    require(src .. "HallScreen").install(deps)
     installed = true
-    log("moments: the evolution and the hatching on a stage, with their cards (MOMENTS CRYSTAL for Crystal's)")
+    log("moments: the evolution, the hatching and the Hall of Fame on a stage (MOMENTS CRYSTAL for Crystal's)")
   end, -10)
 end

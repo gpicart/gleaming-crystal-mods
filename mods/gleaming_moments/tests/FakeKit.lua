@@ -62,6 +62,9 @@ K.Draw = {
     if hp ~= nil and hp <= 0 then return "FNT" end
     return status and STATUS[tostring(status):lower()] or nil
   end,
+  card = function(out, x, y, w, h, fill, outline)
+    out[#out + 1] = { card = true, x = x, y = y, w = w, h = h, fill = fill, outline = outline }
+  end,
   list = function(list) K.drawn[#K.drawn + 1] = list end,
 }
 

@@ -141,7 +141,23 @@ function Stage.extras(view, extras, mon)
   return view
 end
 
+-- A shiny star, drawn in gold.
+Stage.STAR = { "...#...", "...#...", "#######", ".#####.", "..###..", ".##.##.", "##...##" }
+
 -- ------------------------------------------------------------ drawing
+
+-- Runs `fn` with drawing cut to the rectangle (x, y, w, h) of the current
+-- transform.
+function Stage.clipped(x, y, w, h, fn)
+  local G = love.graphics
+  G.push("all")
+  local x1, y1 = G.transformPoint(x, y)
+  local x2, y2 = G.transformPoint(x + w, y + h)
+  G.intersectScissor(math.floor(x1), math.floor(y1), math.max(0, math.ceil(x2 - x1)), math.max(0, math.ceil(y2 - y1)))
+  local ok, err = pcall(fn)
+  G.pop()
+  if not ok then error(err, 0) end
+end
 
 -- Draws a list with the kit, `ctx`'s calls and the ellipse.
 function Stage.draw(kit, list, ctx)

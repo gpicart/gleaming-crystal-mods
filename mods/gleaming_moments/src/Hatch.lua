@@ -24,7 +24,7 @@ Hatch.TEXT = {
 local TEXT = Hatch.TEXT
 Hatch.SHIFT_X, Hatch.SHIFT_Y = -4, 6
 Hatch.SHORT = { attack = "Atk", defense = "Def", specialAttack = "SpA", specialDefense = "SpD", speed = "Spe" }
-Hatch.STAR = { "...#...", "...#...", "#######", ".#####.", "..###..", ".##.##.", "##...##" }
+Hatch.STAR = Stage.STAR
 
 -- How many times the card and the stage were drawn, and the last card's
 -- view (the driver's).
