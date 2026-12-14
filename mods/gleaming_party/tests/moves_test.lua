@@ -122,4 +122,47 @@ do
   T.eq(pp.isOpaque, true, "drawn over the whole screen")
 end
 
+-- ------------------------------------------------------------ 3D battle
+
+-- The voxel mod's 3D battle keys the white out of the bottom's capture: the
+-- forget list is drawn after the whole frame instead, with the HUD hidden.
+do
+  local ForgetMoveList = { draw = function() end }
+  local crystalDrawn = 0
+  ForgetMoveList.draw = function() crystalDrawn = crystalDrawn + 1 end
+  package.loaded["src.ui.gen2.ForgetMoveList"] = ForgetMoveList
+  local seen = {}
+  local BattleState = {}
+  BattleState.__index = BattleState
+  BattleState.statusHUDVisible = function() return true end
+  BattleState.bottomUIVisible = function() return true end
+  function BattleState:bgMode() return self.mode end
+  BattleState.playerMoves = function() return known end
+  function BattleState:drawBottom() ForgetMoveList.draw(known, self.forgetIndex) end
+  function BattleState:drawWidescreen()
+    seen.status, seen.bottom = self:statusHUDVisible(), self:bottomUIVisible()
+    self:drawBottom(0)
+  end
+  package.loaded["src.ui.gen2.BattleState"] = BattleState
+  local drawn, overs = {}, 0
+  local draw, drawOver = MovesScreen.draw, MovesScreen.drawOver
+  MovesScreen.draw = function(_, _, spec) drawn[#drawn + 1] = spec end
+  MovesScreen.drawOver = function(_, _, fn) overs = overs + 1 fn() end
+  MovesScreen.install(Patch, kit, function() return true end, nil, nil)
+  local state = setmetatable({ phase = "choose-forget", forgetIndex = 2, mode = "voxel",
+    pendingLearn = { index = 1, move = "EMBER" },
+    battle = { party = { mon }, partyMoves = function() return known end } }, BattleState)
+  state:drawWidescreen(640, 576)
+  T.eq(crystalDrawn, 0, "3D: nothing drawn into the bottom's capture")
+  T.eq(overs, 1, "3D: the list over the whole frame")
+  T.eq(#drawn == 1 and drawn[1].newMove .. "/" .. drawn[1].cursor, "EMBER/2", "3D: the new move and the cursor")
+  T.eq(tostring(seen.status) .. "/" .. tostring(seen.bottom), "false/false", "3D: no cards or glass beside it")
+  T.eq(state:statusHUDVisible() and state:bottomUIVisible(), true, "3D: the HUD is back after the frame")
+  T.eq(rawget(state, "statusHUDVisible"), nil, "3D: nothing left on the battle screen")
+  state.mode, drawn, overs = "classic", {}, 0
+  state:drawWidescreen(640, 576)
+  T.eq(overs .. "/" .. #drawn, "0/1", "flat: the list in the bottom, as before")
+  MovesScreen.draw, MovesScreen.drawOver = draw, drawOver
+end
+
 T.finish("gleaming_party moves")
