@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_pack_world",
+  "title": "Gleaming Pack: Living Johto",
+  "author": "gpicart",
+  "summary": "A pack for Pokemon Crystal, for a world that goes on without you: Gleaming Clock, Agenda, Daily, Rockets, Rivals and House in one install.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "pack", "events", "world"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

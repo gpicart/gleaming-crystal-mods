@@ -7,14 +7,15 @@ whole game in one click. The mods stay as they are: every one still
 installs, switches on and off and updates on its own.
 
 Status: plan, agreed with the owner on 2026-12-14 (stackable packs plus two
-cartridges, and the README grouped by pack). Nothing coded yet.
+cartridges, and the README grouped by pack). PR 1 (the packs) is coded; see
+"Changes while coding" at the end.
 
 ## The packs
 
 | Pack (id) | Members | Games |
 | --- | --- | --- |
 | Gleaming Pack: Look (`gleaming_pack_look`) | ui, menus, party, box, dex, dexnav, pokegear, battle, card | Crystal |
-| Gleaming Pack: Modern Battles (`gleaming_pack_modern`) | split, moveset, abilities, natures, evs, ivs | Crystal; Gold and Silver get the four that run there |
+| Gleaming Pack: Modern Battles (`gleaming_pack_modern`) | split, moveset, abilities, natures, evs, ivs | Crystal (see "Changes while coding") |
 | Gleaming Pack: Challenge (`gleaming_pack_challenge`) | ai, difficulty, scaling (+ evs, which difficulty needs) | Crystal |
 | Gleaming Pack: Comforts (`gleaming_pack_comforts`) | comforts, exp, shiny | Crystal |
 | Gleaming Pack: Living Johto (`gleaming_pack_world`) | clock, agenda, daily, rockets, rivals, house (+ ui, which agenda needs) | Crystal |
@@ -50,6 +51,7 @@ All of this is from gen1recomp v0.4.7 (`.upstream`).
   (`src/mods/Manifest.lua`: the table form `{ id, range, github, games }`;
   `ModTargets.specApplies`). That lets Modern Battles on Gold and Silver ask
   only for natures, evs, ivs and abilities (`gold-silver-plan.md`).
+  (Wrong within one generation: see "Changes while coding".)
 - **A disabled dependency blocks the mod that needs it**
   (`Loader:_enforceDependencies`). If the player switches off a member,
   the pack is reported as blocked. That is harmless, since the pack runs
@@ -79,8 +81,7 @@ All of this is from gen1recomp v0.4.7 (`.upstream`).
   index listing. Category `PACK` if the index accepts a new category;
   otherwise the category of most of its members.
 - `dependencies` names every member, written
-  `<id>@>=<version>#gpicart/gleaming-crystal-mods`. In Modern Battles,
-  split and moveset carry `games: ["crystal"]`.
+  `<id>@>=<version>#gpicart/gleaming-crystal-mods`.
 - It has no options and no save data, and it changes nothing in the game.
   Removing a pack leaves its members installed, and the README says so.
 - It shares the repository's version, like every other mod.
@@ -116,8 +117,7 @@ All of this is from gen1recomp v0.4.7 (`.upstream`).
 
    An engine test feeds a made-up Release listing to the launcher's
    `checkDependencies` and `pickZipAsset`, and checks the dialog would pull
-   every member from this repository. It checks Gold for Modern Battles
-   too. The PR also checks the index's rules for a mod with no code
+   every member from this repository. The PR also checks the index's rules for a mod with no code
    (repository and CI), and changes the plan if they say no.
 2. **Cartridges.** `tools/release.sh` builds the two carts and their
    bundles. `cartkit.py validate --strict` checks each bundle offline. A
@@ -143,3 +143,39 @@ published repository.
 - A cart per pack. Carts don't stack, so packs are better as mods.
 - Gold and Silver cartridges. They can come later, once the Gold and
   Silver plan is done.
+
+## Changes while coding
+
+PR 1, 2026-12-14, against gen1recomp v0.4.7 (and the same code on its
+`dev` branch that day):
+
+- **The index takes a mod with no code.** Its schema
+  (`schema/mod.schema.json`) and CONTRIBUTING ask nothing of `main.lua`
+  beyond the sandbox scan, which a one-line log passes; one listing is
+  already a "modpack" (a code bundle, though). Its categories are a fixed
+  list with no `PACK`, so a pack takes its members' category (UI for Look,
+  GAMEPLAY for the rest) and the tag `pack`. Each pack passes
+  `modkit.py validate --strict` and `lint`, and its listing passes the
+  index's `validate.mjs`, `check-duplicates.mjs` and `check-blocklist.mjs`.
+- **`tools/release.sh` now writes `dependencies` into each listing**, as the
+  index's CONTRIBUTING asks (`meta.json` matches the manifest). The index
+  shows "Needs ... (not installed)" before an install from it.
+- **The resolver does not open by itself after an install from the index.**
+  After an index install, an update, and each pulled dependency, the
+  launcher checks a stub `{ id = ... }` with no dependencies
+  (`RomImporter` ~8389, ~8673). It opens for a zip dropped on the launcher
+  (`_installMod` passes the real manifest) and from the mod's **Check
+  dependencies** button. Each pack's README says so. "Pull All Available"
+  starts every download at once; they go on while the window is open, and
+  the list may empty after the first one finishes.
+- **Modern Battles is for Crystal only.** The loader asks
+  `ModTargets.specApplies(spec, version, generation)`, and a dependency
+  with `games: ["crystal"]` matches Gold by generation. So on Gold the pack
+  would still need split and moveset: left out if they are installed, a
+  "missing dependency" error if not. Every pack now runs on the games all
+  its dependencies run on, and Gold and Silver players install the four
+  mods that run there one by one (the pack's README says so). If the engine
+  ever tells games apart within a generation, this can come back.
+- The tests live in `tests/` at the root (`packs_test.lua`,
+  `packs_launcher_test.lua`), and `scripts/test.sh` runs them when any mod,
+  listing or test changes.

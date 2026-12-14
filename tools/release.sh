@@ -8,7 +8,8 @@
 #                                     docs/dev/index-listing/<id>/ plus this
 #                                     release's manifest values (the
 #                                     listing's games must match the
-#                                     manifest's and be among its tags)
+#                                     manifest's and be among its tags;
+#                                     its hard dependencies as strings)
 #
 #   tools/release.sh [--github] [<out dir>]     (default: dist/)
 #   tools/release.sh --dev [<out dir>]          the development-only mods
@@ -113,6 +114,14 @@ for i in ids:
             sys.exit(f"error: docs/dev/index-listing/{i}/meta.json tags lack the games {missing}")
         meta.update(version=version, api=m["api"], game_version=m["game_version"],
                     profile=m["profile"], permissions=m["permissions"], games=m["games"])
+        # The index's dependencies are strings ("id@range"); a manifest's
+        # entry limited to some games (a table) goes as "id@range#owner/repo",
+        # its games left out: the index warns before an install, the
+        # launcher decides per game.
+        deps = [d if isinstance(d, str) else f"{d['id']}@{d['range']}#{d['github']}"
+                for d in m.get("dependencies", [])]
+        if deps:
+            meta["dependencies"] = deps
         dest = os.path.join(out, "index-listing", "mods", f"{meta['author']}@{i}")
         os.makedirs(dest, exist_ok=True)
         with open(os.path.join(dest, "meta.json"), "w", encoding="utf-8") as fh:

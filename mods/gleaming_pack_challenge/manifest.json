@@ -1,0 +1,23 @@
+{
+  "id": "gleaming_pack_challenge",
+  "name": "Gleaming Pack: Challenge",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": [
+    "gleaming_ai@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_evs@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_difficulty@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_scaling@>=1.0.0#gpicart/gleaming-crystal-mods"
+  ],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": [],
+  "description": "A pack for Pokemon Crystal, for a harder game: a smarter trainer AI, HARD and ULTRA bosses, and trainers that rise to your level. It has no code of its own: it needs Gleaming AI, Gleaming Difficulty and Gleaming Scaling (plus Gleaming EVs, which Gleaming Difficulty needs), and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
