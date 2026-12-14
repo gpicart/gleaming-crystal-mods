@@ -9,6 +9,7 @@ Gleaming Crystal's menus for the original Pokemon Gold, Silver and Crystal.
 - FILE CARD GLEAMING (default): saving and the title menu with your file's card (your picture, place, badges, Pokedex, time and party), one question with two buttons when saving, CONTINUE on one press and the other title rows as buttons. FILE CARD CRYSTAL gives Crystal's screens back.
 - MAIL GLEAMING (default): a letter as a sheet on its stationery's colour with the author and who holds it, and the PC's MAILBOX as the bag's cards with the start of each letter. MAIL CRYSTAL gives Crystal's screens back.
 - NAMING GLEAMING (default): the naming screen and the mail's keyboard with a bar saying what is named, the game's icon, the entry in a field with a count, the keys as white cards (the picked one yellow) and three buttons with their shortcuts (SEL Shift, B Del, START OK). NAMING CRYSTAL gives Crystal's screens back.
+- PC GLEAMING (default): the item PC's lists as the bag's cards, DECORATION as rows with what is in the room, the Bank of Mom as a keypad panel, the elevator with every floor and what is on it, and a card of the two Pokemon in the Day-Care while its people talk. PC CRYSTAL gives Crystal's screens back.
 - Needs Gleaming UI.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).

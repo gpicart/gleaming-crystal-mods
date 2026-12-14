@@ -82,6 +82,10 @@ function Debug.mix(save)
   return n
 end
 
+-- The Elevator row's floors: Goldenrod's department store.
+Debug.LIFT = { "GOLDENROD_DEPT_STORE_B1F", "GOLDENROD_DEPT_STORE_1F", "GOLDENROD_DEPT_STORE_2F",
+  "GOLDENROD_DEPT_STORE_3F", "GOLDENROD_DEPT_STORE_4F", "GOLDENROD_DEPT_STORE_5F", "GOLDENROD_DEPT_STORE_6F" }
+
 -- Adds the Menus tab.  `api` is gleaming_debug's exports; `exports` this
 -- mod's (toggleBagView, bagView).
 function Debug.register(api, exports)
@@ -168,6 +172,27 @@ function Debug.register(api, exports)
             screens().push(game, "Gen2MailCompose", {
               menuGfx = game.data and game.data.gen2MenuGfx, onDone = function() game.stack:pop() end,
             })
+          end },
+        { label = "Item PC", value = "Open", action = function(ctx)
+            local world = ctx.game.world
+            if not (world and world.openPc) then return ctx.say("No world") end
+            world:openPc({ house = true })
+          end },
+        { label = "Bank of Mom", value = "Open", action = function(ctx)
+            local world = ctx.game.world
+            if not (world and world.bankOfMomAmount) then return ctx.say("No world") end
+            local money = ctx.game.save and ctx.game.save.player and ctx.game.save.player.money or 0
+            world:bankOfMomAmount("deposit", 1000, money, function() end)
+          end },
+        { label = "Elevator", value = "Open", action = function(ctx)
+            local world = ctx.game.world
+            if not (world and world.openElevator) then return ctx.say("No world") end
+            -- Goldenrod's store from 1F: B1F to 6F (FLOOR_B1F is 3).
+            local floors = {}
+            for i, map in ipairs(Debug.LIFT) do floors[i] = { floorId = i + 2, warp = 4, destMap = map } end
+            local back = world.backupMapId
+            world.backupMapId = Debug.LIFT[2]
+            world:openElevator(floors, function() world.backupMapId = back end)
           end },
       }
     end,

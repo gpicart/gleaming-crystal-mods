@@ -86,6 +86,31 @@ BagIcons.POCKETS.MAIL = { name = "Mail", colour = { 232, 104, 152 }, rows = {
   "#...##...#", "#........#", "#........#", "##########", "..........",
 } }
 
+-- Not pockets: the PC's screens' bar tiles (docs/dev/screens-rest-plan.md,
+-- PR 5): the item PC, the elevator's up and down, the decorations' lamp,
+-- the Day-Care's egg and the Bank of Mom's coin.  Gleaming Crystal's
+-- drawings but the coin.
+BagIcons.POCKETS.ITEM_PC = { name = "Item PC", colour = { 64, 112, 168 }, rows = {
+  "..........", "#########.", "#.......#.", "#.......#.", "#.......#.",
+  "#########.", "....#.....", "..#####...", "..........", "..........",
+} }
+BagIcons.POCKETS.LIFT = { name = "Elevator", colour = { 104, 120, 152 }, rows = {
+  "..........", "....#.....", "...###....", "..#####...", "..........",
+  "..........", "..#####...", "...###....", "....#.....", "..........",
+} }
+BagIcons.POCKETS.LAMP = { name = "Decoration", colour = { 40, 160, 168 }, rows = {
+  "..........", "...###....", "..#####...", ".#######..", ".#######..",
+  "....#.....", "....#.....", "....#.....", "..#####...", "..........",
+} }
+BagIcons.POCKETS.EGG = { name = "Day-Care", colour = { 232, 104, 152 }, rows = {
+  "..........", "...###....", "..#####...", ".###.###..", ".#######..",
+  ".##.####..", ".#######..", "..#####...", "...###....", "..........",
+} }
+BagIcons.POCKETS.BANK = { name = "Mom's savings", colour = { 200, 148, 32 }, rows = {
+  "..######..", ".#......#.", "#..#..#..#", "#...##...#", "#..####..#",
+  "#...##...#", "#..####..#", "#...##...#", ".#......#.", "..######..",
+} }
+
 BagIcons.DEFAULT = { name = "?", colour = { 136, 136, 144 } }
 -- True for SIZE strings of SIZE characters.
 function BagIcons.valid(rows)

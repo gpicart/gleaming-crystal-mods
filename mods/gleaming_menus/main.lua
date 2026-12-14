@@ -44,6 +44,12 @@
 -- colour, MAILBOX as the bag's cards.  MAIL GLEAMING (the default) or
 -- CRYSTAL, read on every frame.
 --
+-- The screens-rest plan, PR 5: the PC and the screens beside it in the
+-- bag's look (src/Pc.lua): the item PC's Withdraw and Toss as cards, the
+-- Bank of Mom as a keypad panel, the elevator as a list of floors,
+-- DECORATION as rows, a card of the two Pokemon in the Day-Care while its
+-- people talk.  PC GLEAMING (the default) or CRYSTAL.
+--
 -- The helpers plan (docs/dev/helpers-plan.md), PR 1: no pocket of the bag is
 -- ever full and a Held items pocket, with either BAG (src/Pockets.lua).
 -- PR 2: START in the bag opens a sort menu (NAME, QTY, TYPE, VIEW, QUIT;
@@ -81,6 +87,8 @@ return function(mod)
     { key = "mail", type = "choice", label = "MAIL", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "naming", type = "choice", label = "NAMING", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
+    { key = "pc", type = "choice", label = "PC", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
   }
   mod.options:define(schema)
@@ -158,6 +166,8 @@ return function(mod)
     namingInstalled = true
   end
   pcall(installNaming)
+  local pcBroken, pcInstalled = false, false
+  local function pcOn() return pcInstalled and not pcBroken and mod.options:get("pc") ~= "crystal" end
   local function martOn() return bagInstalled and not martBroken and mod.options:get("mart") ~= "crystal" end
   local function bagOn() return bagInstalled and not bagBroken and mod.options:get("bag") ~= "crystal" end
   local function phoneOn()
@@ -213,6 +223,14 @@ return function(mod)
     return { title = Saving.lastTitle, picture = require(src .. "FileCard").lastPicture }
   end
   exports.optionsDrawn = function() return Options.drawn end
+  -- PC GLEAMING, and how many times each of its screens was drawn
+  -- ({ items, bank, elevator, decoration, dayCare }).
+  exports.pcOn = pcOn
+  exports.pcDrawn = function()
+    local out = {}
+    for k, v in pairs(require(src .. "Pc").drawn) do out[k] = v end
+    return out
+  end
   -- The view (for drivers: what a row shows, whether a footer fits).
   exports.OptionsView = require(src .. "OptionsView")
   -- The bag's view now ("cards" or "grid"), and START's switch.
@@ -281,6 +299,22 @@ return function(mod)
         end,
       }, kit)
       mailInstalled = true
+      -- The PC and the screens beside it, in the bag's look.
+      local function engine(name)
+        local okReq, m = pcall(require, name)
+        return okReq and type(m) == "table" and m or nil
+      end
+      require(src .. "Pc").install(Patch, {
+        ItemPcMenu = engine("src.ui.gen2.ItemPcMenu"), BankOfMom = engine("src.ui.gen2.BankOfMom"),
+        ElevatorMenu = engine("src.ui.gen2.ElevatorMenu"), DecorationMenu = engine("src.ui.gen2.DecorationMenu"),
+        DayCareMenu = engine("src.ui.gen2.DayCareMenu"), Decorations = engine("src.core.gen2.Decorations"),
+        Breeding = engine("src.core.gen2.Breeding"), PartyMenu = engine("src.ui.gen2.PartyMenu"),
+        RomText = require("src.core.RomText"),
+      }, pcOn, function(why)
+        pcBroken = true
+        mod.log:error("the PC failed to draw, its screens are Crystal's for this session: %s", tostring(why))
+      end, log)
+      pcInstalled = true
       -- START in the bag: the sort menu (its VIEW row with BAG GLEAMING).
       require(src .. "Sort").install(Patch, require("src.ui.gen2.PackMenu"), {
         gleaming = bagOn, toggle = toggleView, Bag = require("src.inventory.Bag"),
