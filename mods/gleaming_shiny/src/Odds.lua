@@ -24,6 +24,16 @@ Odds.CHOICES = {
   { "ALWAYS", Odds.ALWAYS },
 }
 
+-- The row's values with the game's own odds named for the game played:
+-- CRYSTAL on Crystal, ORIGINAL on Gold and Silver (gen1recomp's GameVersion
+-- id); the value stays 0.
+function Odds.choices(version)
+  local out = {}
+  for i, choice in ipairs(Odds.CHOICES) do out[i] = { choice[1], choice[2] } end
+  if version == "gold" or version == "silver" then out[1][1] = "ORIGINAL" end
+  return out
+end
+
 -- The eight Attack DVs Crystal's shiny check accepts, and the three others.
 Odds.SHINY_ATTACK = { 2, 3, 6, 7, 10, 11, 14, 15 }
 Odds.SHINY_DV = 10

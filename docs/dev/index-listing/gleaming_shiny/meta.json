@@ -2,12 +2,12 @@
   "id": "gleaming_shiny",
   "title": "Gleaming Shiny",
   "author": "gpicart",
-  "summary": "Shiny odds for Pokemon Crystal: shiny Pokemon as common as you want, from Crystal's 1 in 8192 to always.",
+  "summary": "Shiny odds for Pokemon Gold, Silver and Crystal: shiny Pokemon as common as you want, from Crystal's 1 in 8192 to always.",
   "categories": ["GAMEPLAY"],
-  "tags": ["crystal", "shiny", "options", "pack-comforts"],
+  "tags": ["gold", "silver", "crystal", "shiny", "options", "pack-comforts"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "license": "GPL-3.0-only with Section 7 terms"
 }

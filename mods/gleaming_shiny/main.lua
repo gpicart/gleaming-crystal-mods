@@ -23,6 +23,8 @@
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Odds = require(src .. "Odds")
+  local okVersion, GameVersion = pcall(require, "src.core.GameVersion")
+  local version = okVersion and GameVersion.get and GameVersion.get() or "crystal"
   local Trainers = require(src .. "Trainers")
   local Battle = require("src.battle.gen2.Battle")
   local Roamers = require("src.core.gen2.Roamers")
@@ -30,7 +32,7 @@ return function(mod)
 
   mod.options:define({
     { key = "shinyOdds", type = "choice", label = "SHINY ODDS", default = Odds.DEFAULT,
-      choices = Odds.CHOICES },
+      choices = Odds.choices(version) },
     { key = "shinyTrainers", type = "toggle", label = "SHINY TRAINERS", default = true },
   })
   local function trainersOn()

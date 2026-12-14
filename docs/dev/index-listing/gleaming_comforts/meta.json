@@ -2,12 +2,12 @@
   "id": "gleaming_comforts",
   "title": "Gleaming Comforts",
   "author": "gpicart",
-  "summary": "Small comforts for Pokemon Crystal, one OPTIONS row each: another Repel when one wears off, a one-press nurse, the map's music on the bike and the water, a retry after losing to a boss, gifts to the PC with a full party, running, field moves from the machines in the bag, TMs that are never used up, autosaves, the last item on SELECT, effectiveness marks and catch chances in battle, forgotten moves relearned from the party menu.",
+  "summary": "Small comforts for Pokemon Gold, Silver and Crystal, one OPTIONS row each: another Repel when one wears off, a one-press nurse, the map's music on the bike and the water, a retry after losing to a boss, gifts to the PC with a full party, running, field moves from the machines in the bag, TMs that are never used up, autosaves, the last item on SELECT, effectiveness marks and catch chances in battle, forgotten moves relearned from the party menu.",
   "categories": ["GAMEPLAY"],
-  "tags": ["crystal", "quality-of-life", "options", "pack-comforts"],
+  "tags": ["gold", "silver", "crystal", "quality-of-life", "options", "pack-comforts"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "license": "GPL-3.0-only with Section 7 terms"
 }

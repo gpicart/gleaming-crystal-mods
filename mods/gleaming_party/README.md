@@ -41,7 +41,7 @@ With Gleaming Debug installed (a development tool, never in a Release), the Mods
 
 ## Gold and Silver
 
-The mod runs on Pokemon Gold and Silver as on Crystal: the party list, the summary and the move screens. Which Pokemon can learn a TM is the game's own, read from the ROM. PARTY MENU's and SUMMARY's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Comforts and Gleaming Debug are for Crystal only, so RELEARN, CAN EVOLVE and the debug tab are not on Gold and Silver.
+The mod runs on Pokemon Gold and Silver as on Crystal: the party list, the summary and the move screens. Which Pokemon can learn a TM is the game's own, read from the ROM. PARTY MENU's and SUMMARY's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Comforts runs there too, so RELEARN and CAN EVOLVE are there as on Crystal; Gleaming Debug is for Crystal only, so the debug tab is not.
 
 ## Installing
 

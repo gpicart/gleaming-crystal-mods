@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-One install for a smoother game in Pokemon Crystal: small comforts, the experience options and the shiny odds. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
+One install for a smoother game in Pokemon Gold, Silver and Crystal: small comforts, the experience options and the shiny odds. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
 
 The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 
@@ -10,9 +10,13 @@ The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 
 | Mod | What it does |
 | --- | --- |
-| [Gleaming Comforts](../gleaming_comforts/README.md) (`gleaming_comforts`) | Small comforts for Pokemon Crystal, one OPTIONS row each: another Repel when one wears off, a one-press nurse, the map's music on the bike and the water, a retry after losing to a boss, gifts to the PC with a full party, running, field moves from the machines in the bag, TMs that are never used up, autosaves, the last item on SELECT, effectiveness marks and catch chances in battle, forgotten moves relearned from the party menu. |
-| [Gleaming Exp](../gleaming_exp/README.md) (`gleaming_exp`) | How fast your team grows in Pokemon Crystal: an experience rate of 100%, 75%, 50% or 25%, an Exp. Share for the whole party, and a level cap at the next leader. |
-| [Gleaming Shiny](../gleaming_shiny/README.md) (`gleaming_shiny`) | Shiny odds for Pokemon Crystal: shiny Pokemon as common as you want, from Crystal's 1 in 8192 to always. |
+| [Gleaming Comforts](../gleaming_comforts/README.md) (`gleaming_comforts`) | Small comforts for Pokemon Gold, Silver and Crystal, one OPTIONS row each: another Repel when one wears off, a one-press nurse, the map's music on the bike and the water, a retry after losing to a boss, gifts to the PC with a full party, running, field moves from the machines in the bag, TMs that are never used up, autosaves, the last item on SELECT, effectiveness marks and catch chances in battle, forgotten moves relearned from the party menu. |
+| [Gleaming Exp](../gleaming_exp/README.md) (`gleaming_exp`) | How fast your team grows in Pokemon Gold, Silver and Crystal: an experience rate of 100%, 75%, 50% or 25%, an Exp. Share for the whole party, and a level cap at the next leader. |
+| [Gleaming Shiny](../gleaming_shiny/README.md) (`gleaming_shiny`) | Shiny odds for Pokemon Gold, Silver and Crystal: shiny Pokemon as common as you want, from Crystal's 1 in 8192 to always. |
+
+## Gold and Silver
+
+The pack and its three members run on Pokemon Gold and Silver as on Crystal, so the pack installs there the same way.
 
 ## Installing
 

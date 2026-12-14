@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Shiny odds for the original Pokemon Crystal: the SHINY ODDS option makes shiny Pokemon as common as you want, from Crystal's own 1 in 8192 to every one. SHINY TRAINERS gives some trainers a shiny Pokemon of their own.
+Shiny odds for the original Pokemon Gold, Silver and Crystal: the SHINY ODDS option makes shiny Pokemon as common as you want, from Crystal's own 1 in 8192 to every one. SHINY TRAINERS gives some trainers a shiny Pokemon of their own.
 
 The plans are [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_shiny, 2 pull requests, both done) and part 2 of [docs/dev/casual-cup-shiny-plan.md](../../docs/dev/casual-cup-shiny-plan.md) (SHINY TRAINERS, 1 pull request, done).
 
@@ -56,12 +56,16 @@ SHINY TRAINERS is one link on the engine's `trainer.party` chain (priority 50, a
 
 With Gleaming Debug installed (a development tool, never in a Release), its Mods page has a Shiny tab: SHINY ODDS, the chance now (Crystal's and the mod's roll together: 1 in 482 at 1/512), **Fight a wild** (any species at level 5, through the game's wild battle, so it takes the roll), **Gift a Pokemon** and **Gift an Egg** (any species, through Crystal's own `givepoke` and `giveegg`, saying whether it came out shiny), and **Shiny trainer here** (ON: the next trainer battle shows its last Pokemon shiny, whoever the trainer is).
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal, which share its shiny DVs: SHINY ODDS for wild Pokemon, gifts, Eggs and the roaming beasts, and SHINY TRAINERS. There the first value of SHINY ODDS, the game's own odds, reads ORIGINAL instead of CRYSTAL. Where this page says Crystal, read the game you play. Crystal's Odd Egg is not in Gold and Silver.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_shiny-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_shiny-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - Works alone, and beside every other mod of this repository: Gleaming EVs never touches DVs, and Gleaming Scaling raises a wild Pokemon's level before this mod rolls it.
 - A mod that wraps `shiny.roll` to answer differently still decides how a Pokemon reads; this mod only gives the DVs.

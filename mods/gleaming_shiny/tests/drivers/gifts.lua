@@ -18,6 +18,13 @@ local Breeding = require("src.core.gen2.Breeding")
 local Odds = require("mods.gleaming_shiny.src.Odds")
 
 return function(game)
+  -- Gleaming Debug is for Crystal only: on Gold and Silver there is nothing
+  -- to check (GLEAMING_DRIVER_VERSION: tools/driver.sh).
+  if (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") ~= "crystal" then
+    print("[shiny-gifts] SKIP Gleaming Debug is for Crystal only")
+    love.event.quit(0)
+    return
+  end
   local out = os.getenv("POKEPORT_SHOT_DIR") or "/tmp/gleaming-mods-shots"
   local fails = 0
   local function ok(cond, fmt, ...)
