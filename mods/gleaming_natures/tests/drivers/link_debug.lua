@@ -59,7 +59,12 @@ return function(game)
 
   U.wait(60)
   local loader = game.mods
-  for _, id in ipairs({ "gleaming_debug", "gleaming_natures" }) do
+  -- gleaming_debug runs on Crystal only: on Gold and Silver only the NPC
+  -- trade is checked (the link trades go through the debug menu's rows).
+  local version = require("src.core.GameVersion").get()
+  local ids = version == "crystal" and { "gleaming_debug", "gleaming_natures" } or { "gleaming_natures" }
+  print("[natures-debug] game: " .. tostring(version))
+  for _, id in ipairs(ids) do
     local entry = loader and loader.mods and loader.mods[id]
     ok(entry ~= nil and entry.state == "loaded", "%s loaded (%s)", id, tostring(entry and entry.state))
   end
@@ -92,6 +97,10 @@ return function(game)
     ok(names[1] == names[2], "the same trade gives the same nature (%s, %s)", names[1], names[2])
   end
 
+  if not loader.exports.gleaming_debug then
+    print("[natures-debug] gleaming_debug not loaded (Crystal only): its rows not checked")
+    return finish()
+  end
   local Debug = loader.exports.gleaming_debug.Debug
   ok(Debug.warp(game, "ROUTE_29"), "warped to Route 29")
   U.wait(60)
