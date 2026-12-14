@@ -42,7 +42,13 @@ function ListBox.glyphs(s)
   return n
 end
 
+-- Gleaming UI's kit.ListBox, when that mod is installed (main.lua sets
+-- this to a function answering it): the same menu, drawn as its box menus.
+ListBox.kit = nil
+
 function ListBox.new(game, opts)
+  local kit = ListBox.kit and ListBox.kit()
+  if kit and kit ~= ListBox and kit.new then return kit.new(game, opts) end
   local Chrome = require("src.ui.gen2.Chrome")
   local self = setmetatable({}, ListBox)
   self.game = game

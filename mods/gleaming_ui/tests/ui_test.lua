@@ -75,7 +75,7 @@ local run = T.sdk.loadMods({ MOD }, { generation = 2 })
 local entry = run.mods.gleaming_ui
 T.check(entry ~= nil and entry.state == "loaded", "the mod loaded (" .. tostring(entry and entry.error) .. ")")
 local kit = run.loader.exports.gleaming_ui
-T.check(kit ~= nil and kit.KIT == 1, "the kit is exported, version 1")
+T.check(kit ~= nil and kit.KIT == 2, "the kit is exported, version 2")
 T.check(kit and kit.Draw and kit.SmallFont and kit.Palette and kit.Card and true or false,
   "with the draw list, the small font, the palette and the card")
 T.eq(kit.frameOn(), true, "FRAME is GLEAMING by default")

@@ -9,6 +9,11 @@
 --   * SPEAKER TAB (on by default): who speaks on a tab over the dialogue
 --     box, the "NAME: " of Crystal's texts and a trainer's class and name
 --     (src/Speaker.lua);
+--   * MENUS GLEAMING (the default) or CRYSTAL: every menu in a box (a
+--     script's, the PC's, GIVE / TAKE, Buena's, the Battle Tower's...) with
+--     the YES/NO's highlight on its picked row and its rows in mixed case
+--     (src/Menus.lua), and kit.ListBox, the scrolling menu the other mods
+--     share (src/ListBox.lua);
 --   * the debug menu's UI tab, with gleaming_debug installed (src/Debug.lua);
 --   * the kit the other Gleaming UI mods and the marks of the other mods
 --     draw with, as exports: the small font, the palette, the card and the
@@ -16,7 +21,8 @@
 --
 --   local ui = mod.find("gleaming_ui")
 --   local kit = ui and ui.exports  -- kit.SmallFont, kit.Palette, kit.Card,
---                                  -- kit.Draw, kit.frameOn()
+--                                  -- kit.Draw, kit.frameOn(), kit.menusOn(),
+--                                  -- kit.ListBox (KIT 2)
 return function(mod)
   -- The choice that keeps the game's own screen reads CRYSTAL on Crystal
   -- and ORIGINAL on Gold and Silver (its value stays "crystal").
@@ -30,17 +36,23 @@ return function(mod)
   local Draw = require(src .. "Draw")
   local Patch = require(src .. "Patch")
   local Speaker = require(src .. "Speaker")
+  local Menus = require(src .. "Menus")
+  local ListBox = require(src .. "ListBox")
 
   mod.options:define({
     { key = "frame", type = "choice", label = "FRAME", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "speaker", type = "toggle", label = "SPEAKER TAB", default = true },
+    { key = "menus", type = "choice", label = "MENUS", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
   })
   local function frameOn() return mod.options:get("frame") ~= "crystal" end
   local function tabOn() return mod.options:get("speaker") ~= false end
+  local function menusOn() return mod.options:get("menus") ~= "crystal" end
 
   SmallFont.log = function(fmt, ...) mod.log:info(fmt, ...) end
   Speaker.log = SmallFont.log
+  Menus.log = SmallFont.log
 
   Card.install(Patch, {
     Font = require("src.render.Font"),
@@ -57,6 +69,11 @@ return function(mod)
     Font = require("src.render.Font"),
     UIVisibility = require("src.battle.UIVisibility"),
   }, tabOn, frameOn)
+  -- The box menus: after the card and the highlight, so the boxes they
+  -- hold back are drawn as cards.
+  local menuEngine = { Chrome = require("src.ui.gen2.Chrome"), Font = require("src.render.Font") }
+  Menus.install(Patch, menuEngine, menusOn)
+  Menus.style(Patch, ListBox, "draw", menusOn)
   local game = nil
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game or game
@@ -87,13 +104,19 @@ return function(mod)
   local exports = mod.exports or {}
   mod.exports = exports
   -- Bumped when an export changes in a way a caller must know about.
-  exports.KIT = 1
+  exports.KIT = 2
   exports.SmallFont = SmallFont
   exports.Palette = Palette
   exports.Card = Card
   exports.Draw = Draw
   exports.frameOn = frameOn
   exports.tabOn = tabOn
+  exports.menusOn = menusOn
+  -- KIT 2: the scrolling menu on the right the other mods share (they keep
+  -- a copy for when this mod is missing), and Menus.style(Patch, Class,
+  -- method, on) for a screen of their own drawn as a box menu.
+  exports.ListBox = ListBox
+  exports.Menus = Menus
   -- Speaker.as(name, fn, ...): fn(...) with the tab armed with `name` for
   -- the box it opens, for another mod's own lines.
   exports.Speaker = Speaker

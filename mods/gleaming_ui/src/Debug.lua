@@ -3,7 +3,7 @@
 -- installed: main.lua asks `mod.find("gleaming_debug")` when the game is
 -- ready and hands its exports here.  Nothing here runs in a game without it.
 --
--- The rows sit on the Mods page, in the UI tab, under the mod's two options
+-- The rows sit on the Mods page, in the UI tab, under the mod's options
 -- (FRAME and SPEAKER TAB; the debug menu lists those itself).  Each opens a
 -- real dialogue box over the menu, so the card, the tab and the highlight
 -- can be looked at without walking to someone:
