@@ -1,9 +1,11 @@
 -- Laser's own songs (Gleaming Rivals): written for the mod, in Crystal's
--- music format (src/CrystalSong.lua).  Serious eurotrance in A minor, three
--- channels (lead, harmony, bass) like Crystal's battle songs: no drums.
---   LaserSongs.BATTLE     his battle theme until his full team
---   LaserSongs.CHAMPION   his battle theme with the full team
---   LaserSongs.ENCOUNTER  his song as he walks up
+-- music format (src/CrystalSong.lua).  Three channels (lead, harmony, bass)
+-- like Crystal's battle songs: no drums.
+--   LaserSongs.BATTLE     his battle theme until his full team: a trainer-
+--                         battle drive in G minor taken to trance (octave
+--                         8th bass, a syncopated riff, 16th arpeggios)
+--   LaserSongs.CHAMPION   the same with the full team, faster and bigger
+--   LaserSongs.ENCOUNTER  his song as he walks up: eurotrance in A minor
 --   LaserSongs.defs(CrystalSong)   { [id] = registry def } for content.music
 local LaserSongs = {}
 
@@ -18,115 +20,107 @@ local function tr(up, text, n)
   return (text:gsub("([A-G][#b]?%d):", function(p) return up(p, n) .. ":" end))
 end
 
-local P = { "Am", "F", "C", "G", "Am", "F", "C", "G" }
-local P2 = { "Am", "F", "Dm", "E", "Am", "F", "Dm", "E" }
-
--- the 3-3-2 hit, one per chord
-local MOTIF = { Am = "E5", F = "F5", C = "G5", G = "D5" }
-local function motif(chords)
-  local t = {}
-  for _, c in ipairs(chords) do
-    local n = MOTIF[c]
-    t[#t + 1] = ("%s:3 %s:3 %s:2 R:8 |"):format(n, n, n)
-  end
-  return table.concat(t, "\n") .. "\n"
-end
-
-local MELODY = [[
-E5:3 A5:3 C6:2 B5:4 A5:4 |
-A5:3 F5:3 A5:2 C6:4 A5:4 |
-D6:3 C6:3 A5:2 F5:4 A5:4 |
-G#5:3 B5:3 E6:2 D6:4 B5:4 |
-E5:3 A5:3 C6:2 E6:4 D6:4 |
-C6:3 A5:3 F5:2 A5:4 C6:4 |
-D6:3 F5:3 A5:2 D6:4 C6:4 |
-B5:6 G#5:2 E5:8 |
-]]
-local BREAK = [[
-E5:8 A5:8 |
-C6:8 A5:8 |
-G5:8 E5:8 |
-D5:8 G5:8 |
-A5:16 |
-A5:8 C6:8 |
-E6:8 D6:4 C6:4 |
-B5:8 D6:4 G5:2 B5:2 |
-]]
-
-local ARP = {
-  Am = { "A4", "E5", "A5", "C6" }, F = { "F4", "C5", "F5", "A5" }, C = { "G4", "C5", "E5", "G5" },
-  G = { "G4", "D5", "G5", "B5" }, Dm = { "A4", "D5", "F5", "A5" }, E = { "G#4", "B4", "E5", "G#5" },
-}
 local ORDER = { 1, 2, 3, 2, 4, 2, 3, 2 }
--- a bar of arpeggio per chord, `len` sixteenths a note
-local function arps(chords, len)
+-- a bar of arpeggio per chord from `voicings`, `len` sixteenths a note
+local function arpsOf(voicings, chords, len)
   len = len or 1
   local t = {}
   for _, c in ipairs(chords) do
     local bar = {}
-    for i = 1, 16 / len do bar[#bar + 1] = ARP[c][ORDER[(i - 1) % 8 + 1]] .. ":" .. len end
+    for i = 1, 16 / len do bar[#bar + 1] = voicings[c][ORDER[(i - 1) % 8 + 1]] .. ":" .. len end
     t[#t + 1] = table.concat(bar, " ") .. " |"
   end
   return table.concat(t, "\n") .. "\n"
 end
--- each chord's middle note held a bar; the last bar arpeggiates up
-local function pads(chords)
+-- the offbeat bass on `roots`
+local function offOf(roots, chords)
   local t = {}
-  for i, c in ipairs(chords) do
-    t[#t + 1] = i == #chords and arps({ c }) or (ARP[c][2] .. ":16 |\n")
-  end
-  return table.concat(t)
-end
-
-local ROOT = { Am = "A2", F = "F2", C = "C3", G = "G2", Dm = "D3", E = "E2" }
--- the offbeat bass
-local function off(chords)
-  local t = {}
-  for _, c in ipairs(chords) do t[#t + 1] = rep("R:2 " .. ROOT[c] .. ":2", 4) .. "|" end
+  for _, c in ipairs(chords) do t[#t + 1] = rep("R:2 " .. roots[c] .. ":2", 4) .. "|" end
   return table.concat(t, "\n") .. "\n"
 end
-local function held(chords)
+
+-- ------------------------------------------------------------ battle
+local A = [[
+G5:3 A#5:3 D6:2 C6:2 A#5:2 A5:2 G5:2 |
+G5:2 A#5:2 R:2 G5:2 D#6:4 D6:2 C6:2 |
+A5:3 C6:3 F6:2 D#6:2 D6:2 C6:2 A5:2 |
+F#5:6 A5:2 D6:4 C6:2 A5:2 |
+G5:3 A#5:3 D6:2 G6:4 F6:2 D6:2 |
+D#6:3 D6:3 C6:2 A#5:2 C6:2 D6:2 D#6:2 |
+D#6:3 D6:3 C6:2 G5:4 A5:2 A#5:2 |
+A5:6 F#5:2 D5:8 |
+]]
+local B = [[
+A#5:2 G5:2 D#5:2 G5:2 A#5:2 D#6:2 D6:2 A#5:2 |
+C6:2 A5:2 F5:2 A5:2 C6:2 F6:2 D#6:2 C6:2 |
+D6:4 A#5:4 G5:4 A#5:2 C6:2 |
+D6:12 C6:2 A#5:2 |
+C6:2 D#6:2 G6:2 D#6:2 C6:2 D#6:2 G6:2 D#6:2 |
+F#6:4 D6:4 A5:4 F#5:4 |
+G5:2 A#5:2 D6:2 G6:2 F6:2 D6:2 A#5:2 G5:2 |
+F#5:2 A5:2 D6:2 F#6:2 A6:4 F#6:4 |
+]]
+local INTRO = [[
+R:16 |
+R:16 |
+G4:2 A#4:2 D5:2 G5:2 A#5:2 D6:2 G6:4 |
+F#6:4 D6:4 A5:4 F#5:2 A5:2 |
+]]
+local CA = { "Gm", "Eb", "F", "D", "Gm", "Eb", "Cm", "D" }
+local CB = { "Eb", "F", "Gm", "Gm", "Cm", "D", "Gm", "D" }
+local VOICE = {
+  Gm = { "G4", "D5", "G5", "A#5" }, Eb = { "G4", "D#5", "G5", "A#5" }, F = { "A4", "C5", "F5", "A5" },
+  D = { "F#4", "A4", "D5", "F#5" }, Cm = { "G4", "C5", "D#5", "G5" },
+}
+local ROOTS = { Gm = "G2", Eb = "D#2", F = "F2", D = "D2", Cm = "C2" }
+-- the root and its octave in 8ths
+local function octaves(up, chords)
   local t = {}
-  for _, c in ipairs(chords) do t[#t + 1] = ROOT[c] .. ":16 |" end
+  for _, c in ipairs(chords) do
+    t[#t + 1] = rep(ROOTS[c] .. ":1 R:1 " .. up(ROOTS[c], 12) .. ":1 R:1", 4) .. "|"
+  end
   return table.concat(t, "\n") .. "\n"
 end
 -- the offbeat bass jumping an octave
 local function gallop(up, chords)
   local t = {}
   for _, c in ipairs(chords) do
-    local r = ROOT[c]
-    t[#t + 1] = rep("R:2 " .. r .. ":1 " .. up(r, 12) .. ":1", 4) .. "|"
+    t[#t + 1] = rep("R:2 " .. ROOTS[c] .. ":1 " .. up(ROOTS[c], 12) .. ":1", 4) .. "|"
   end
   return table.concat(t, "\n") .. "\n"
 end
 
--- Until the full team: the 3-3-2 hit, then the melody over 16th arps.
+-- Until the full team.
 local function battle(CrystalSong)
-  local line = CrystalSong.line
-  local lead = line("tempo:138 vol:77 duty:2 vib:24:22 nt:12:B4\nR:16 | R:16 | R:16 | R:16 |\nL env:B1\n"
-    .. motif(P) .. "env:B4\n" .. MELODY .. "env:B7\n" .. BREAK .. "env:B4\n" .. MELODY .. "J")
-  local harmony = line("duty:2 pof:1 nt:12:81\n" .. arps({ "Am", "Am", "Am", "Am" }) .. "L env:81\n"
-    .. arps(P) .. arps(P2) .. arps(P) .. "env:91\n" .. arps(P2) .. "J")
-  local bass = line("nt:12:19\nR:16 | R:16 |\n" .. off({ "Am", "Am" }) .. "L\n"
-    .. off(P) .. off(P2) .. held(P) .. off(P2) .. "J", true)
+  local line, up = CrystalSong.line, CrystalSong.up
+  local lead = line("tempo:124 vol:77 duty:2 vib:20:23 nt:12:B4\n" .. INTRO .. "L env:B2\n" .. A
+    .. "env:B4\n" .. B .. "J")
+  local harmony = line("duty:2 pof:1 nt:12:81\n" .. arpsOf(VOICE, { "Gm", "Eb", "F", "D" }) .. "L env:81\n"
+    .. arpsOf(VOICE, CA) .. "env:91\n" .. arpsOf(VOICE, CB) .. "J")
+  local bass = line("nt:12:19\nR:16 |\nR:16 |\n" .. octaves(up, { "F", "D" }) .. "L\n" .. octaves(up, CA)
+    .. offOf(ROOTS, CB) .. "J", true)
   return (CrystalSong.build({ lead, harmony, bass }))
 end
 
--- With the full team: faster and bigger (pads in the breakdown, the last
--- chorus a tone up with the melody doubled, the bass galloping).
+-- With the full team: faster, the intro riff over its chords, louder; the
+-- A part's return doubled an octave below over a galloping bass.
 local function champion(CrystalSong)
   local line, up = CrystalSong.line, CrystalSong.up
-  local lead = line("tempo:118 vol:77 duty:2 vib:20:33 nt:12:C4\n" .. motif({ "Am", "F", "C", "G" })
-    .. "L env:C1\n" .. motif(P) .. "env:C4\n" .. MELODY .. "duty:1 env:C7\n" .. BREAK
-    .. "duty:2 env:D4\n" .. tr(up, MELODY, 2) .. "J")
-  local harmony = line("duty:2 pof:1 nt:12:81\n" .. arps({ "Am", "F", "C", "G" }) .. "L env:91\n"
-    .. arps(P) .. arps(P2) .. "duty:3 env:A0\n" .. pads(P) .. "duty:1 env:B4\n" .. tr(up, MELODY, -10)
-    .. "duty:2 env:91 J")
-  local bass = line("nt:12:19\n" .. off({ "Am", "F", "C", "G" }) .. "L\n"
-    .. off(P) .. off(P2) .. held(P) .. tr(up, gallop(up, P2), 2) .. "J", true)
+  local lead = line("tempo:112 vol:77 duty:2 vib:20:33 nt:12:C4\n" .. INTRO .. "L env:C2\n" .. A
+    .. "duty:1 env:C4\n" .. B .. "duty:2 env:D3\n" .. A .. "J")
+  local harmony = line("duty:2 pof:1 nt:12:91\n" .. arpsOf(VOICE, { "Gm", "Eb", "F", "D" }) .. "L env:91\n"
+    .. arpsOf(VOICE, CA) .. "env:A1\n" .. arpsOf(VOICE, CB) .. "duty:1 env:B3\n" .. tr(up, A, -12) .. "duty:2 J")
+  local bass = line("nt:12:19\n" .. octaves(up, { "Gm", "Eb", "F", "D" }) .. "L\n" .. octaves(up, CA)
+    .. offOf(ROOTS, CB) .. gallop(up, CA) .. "J", true)
   return (CrystalSong.build({ lead, harmony, bass }))
 end
 
+-- ------------------------------------------------------------ walk-up
+local AM = {
+  Am = { "A4", "E5", "A5", "C6" }, F = { "F4", "C5", "F5", "A5" }, G = { "G4", "D5", "G5", "B5" },
+  Dm = { "A4", "D5", "F5", "A5" }, E = { "G#4", "B4", "E5", "G#5" },
+}
+local AM_ROOTS = { Am = "A2", F = "F2", G = "G2", Dm = "D3", E = "E2" }
 -- As he walks up: the 3-3-2 hit and a long note, then a sparse phrase over
 -- 8th arps and the offbeat bass.
 local function encounter(CrystalSong)
@@ -147,9 +141,10 @@ local function encounter(CrystalSong)
   J
   ]])
   local chords = { "Am", "F", "Am", "G", "Am", "F", "Dm", "E" }
-  local harmony = line("duty:2 pof:1 nt:12:71\n" .. arps({ "Am" }) .. arps({ "E" })
-    .. "L env:82\n" .. arps(chords, 2) .. "J")
-  local bass = line("nt:12:19\nA2:8 R:8 |\n" .. off({ "E" }) .. "L\n" .. off(chords) .. "J", true)
+  local harmony = line("duty:2 pof:1 nt:12:71\n" .. arpsOf(AM, { "Am" }) .. arpsOf(AM, { "E" })
+    .. "L env:82\n" .. arpsOf(AM, chords, 2) .. "J")
+  local bass = line("nt:12:19\nA2:8 R:8 |\n" .. offOf(AM_ROOTS, { "E" }) .. "L\n" .. offOf(AM_ROOTS, chords)
+    .. "J", true)
   return (CrystalSong.build({ lead, harmony, bass }))
 end
 
