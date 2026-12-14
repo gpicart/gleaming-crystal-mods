@@ -100,6 +100,7 @@ function Encounters.holds(cond, env)
     local rival = Encounters.byKey(cond.won)
     return rival and env.won(rival.key, #rival.battles) and true or false
   end
+  if cond.finale then return env.finale ~= nil and env.finale(cond.finale) and true or false end
   if cond.all then
     for _, c in ipairs(cond.all) do
       if not Encounters.holds(c, env) then return false end
