@@ -1,15 +1,18 @@
 -- Puts the caps and the Hyper Trainer in the game (src/Caps.lua,
 -- src/HyperTrainer.lua): the two items, the man in Celadon Mansion 2F and
--- his talk.
+-- his talk; and, when no installed mod gives caps, a BOTTLE CAP among
+-- Goldenrod Game Corner's prizes (src/Prize.lua).
 --
 --   Celadon.install(mod, deps)
 --
 -- deps: Patch, exports (this mod's: get, set, MAX), game() (the running
--- game or nil).
+-- game or nil), capsElsewhere() (true when a mod that gives caps is
+-- installed: Gleaming Frontier's BP shop).
 local base = (...):gsub("Celadon$", "")
 local Caps = require(base .. "Caps")
 local HyperTrainer = require(base .. "HyperTrainer")
 local ListBox = require(base .. "ListBox")
+local Prize = require(base .. "Prize")
 
 local Celadon = {}
 
@@ -34,12 +37,18 @@ function Celadon.install(mod, deps)
     return nil
   end
 
+  local function where()
+    local ok, GameVersion = pcall(require, "src.core.GameVersion")
+    return HyperTrainer.placeFor(ok and GameVersion.get() or "crystal")
+  end
+
   local function place(mapId)
     local g = game()
     local data = g and g.data
     local maps = data and data.gen2Maps
-    local def = type(maps) == "table" and maps[HyperTrainer.MAP]
-    if type(def) ~= "table" or mapId ~= HyperTrainer.MAP then return end
+    local at = where()
+    local def = type(maps) == "table" and maps[at.map]
+    if type(def) ~= "table" or mapId ~= at.map then return end
     def.objects = def.objects or {}
     for _, o in ipairs(def.objects) do
       if type(o) == "table" and o.gleamingIvs == "hyper_trainer" then return end
@@ -57,11 +66,23 @@ function Celadon.install(mod, deps)
     local n = 0
     for _, other in ipairs(def.objects) do n = math.max(n, other.index or 0) end
     table.insert(def.objects, {
-      index = n + 1, type = 0, sprite = s, movement = HyperTrainer.NPC.movement,
-      x = HyperTrainer.NPC.x, y = HyperTrainer.NPC.y, radius = { x = 0, y = 0 }, hours = { -1, -1 },
+      index = n + 1, type = 0, sprite = s, movement = at.npc.movement,
+      x = at.npc.x, y = at.npc.y, radius = { x = 0, y = 0 }, hours = { -1, -1 },
       palette = 0, sight = 0, eventFlag = 0xFFFF, scriptKey = Celadon.SCRIPT,
       gleamingIvs = "hyper_trainer",
     })
+  end
+
+  -- ------------------------------------------------------------ the prize
+  local function prize(mapId)
+    if mapId ~= Prize.MAP or self.prize ~= nil then return end
+    if deps.capsElsewhere and deps.capsElsewhere() then self.prize = false return end
+    local g = game()
+    local data = g and g.data
+    local cap = data and data.items and data.items[Caps.BOTTLE]
+    if not (cap and cap.index and data.gen2Scripts) then return end
+    self.prize = Prize.apply(data.gen2Scripts, data.gen2Maps, cap.index, Prize.COINS)
+    if not self.prize and mod.log then mod.log:warn("no prize counter found in %s", Prize.MAP) end
   end
 
   local okW, World = pcall(require, "src.world.gen2.World")
@@ -71,6 +92,8 @@ function Celadon.install(mod, deps)
       if g and w == g.world then
         local ok, err = pcall(place, mapId)
         if not ok and mod.log then mod.log:warn("hyper trainer: %s", tostring(err)) end
+        ok, err = pcall(prize, mapId)
+        if not ok and mod.log then mod.log:warn("prize: %s", tostring(err)) end
       end
       return original(w, mapId, ...)
     end)
@@ -80,10 +103,11 @@ function Celadon.install(mod, deps)
     local g = game()
     local world = g and g.world
     local map = world and world.map
-    if map and map.id == HyperTrainer.MAP and world.rebuildPeople then
+    if map and map.id == where().map and world.rebuildPeople then
       pcall(place, map.id)
       pcall(world.rebuildPeople, world)
     end
+    if map then pcall(prize, map.id) end
   end)
 
   -- ------------------------------------------------------------ the talk

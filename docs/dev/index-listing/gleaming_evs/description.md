@@ -1,4 +1,4 @@
-Modern effort values for the original Pokemon Crystal, in place of stat experience.
+Modern effort values for the original Pokemon Gold, Silver and Crystal, in place of stat experience.
 
 - 252 EVs a stat and 510 in all: 252 gives exactly the stat Crystal's maxed stat experience gives, but a Pokemon maxes two stats, not all of them.
 - Special Attack and Special Defense are trained apart. DVs are untouched.

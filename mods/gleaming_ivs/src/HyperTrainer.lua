@@ -22,6 +22,19 @@ HyperTrainer.MAP = "CELADON_MANSION_2F"
 -- The meeting room: floor x 1-4, y 4-7; the doorway at (5, 7).  He stands
 -- at (4, 5) facing down, talked to from (4, 6).
 HyperTrainer.NPC = { x = 4, y = 5, movement = 6 } -- SPRITEMOVEDATA_STANDING_DOWN
+-- His place in each game (docs/dev/gold-silver-plan.md): Celadon Mansion 2F
+-- is the same map in Gold, Silver and Crystal (same blocks, same people),
+-- so all three are Crystal's.  A game not listed gets Crystal's.
+HyperTrainer.PLACES = {
+  crystal = { map = HyperTrainer.MAP, npc = HyperTrainer.NPC },
+  gold = { map = HyperTrainer.MAP, npc = HyperTrainer.NPC },
+  silver = { map = HyperTrainer.MAP, npc = HyperTrainer.NPC },
+}
+
+-- His place in the game `version` ("gold", "silver", "crystal").
+function HyperTrainer.placeFor(version)
+  return HyperTrainer.PLACES[version] or HyperTrainer.PLACES.crystal
+end
 HyperTrainer.SPRITES = { "SPRITE_BLACK_BELT", "SPRITE_COOLTRAINER_M" }
 
 -- 18 glyphs a line.  {NAME} is the Pokemon's, {ITEM} the cap's.

@@ -666,6 +666,7 @@ return function(mod)
     saveArcade = function(s) if store() then store():set("arcade", s) end end,
     types = types,
     hasKris = function() return env.hasKris() end,
+    rivalLooks = function() return env.rivalLooks() end,
     canSail = function() return badgeCount() >= Isle.BADGES end,
     cup = exports.Cup,
     warp = function(map, x, y)

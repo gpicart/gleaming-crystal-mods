@@ -181,6 +181,54 @@ return function(mod)
     }
   end
 
+  -- Both last story battles won (Gleaming Frontier's cup asks).
+  function exports.retired()
+    for _, key in ipairs({ "cap", "laser" }) do
+      local rival = Encounters.byKey(key)
+      if not (rival and event(Encounters.wonFlag(key, #rival.battles))) then return false end
+    end
+    return true
+  end
+  -- Cap or Laser as another mod's boss (Gleaming Frontier): the last story
+  -- battle's member, the trainer's name, the look on the map and the
+  -- nicknames by species.
+  function exports.rivalBoss(key)
+    local rival = Encounters.byKey(key)
+    local look = CapLaserTrainer.SPRITE[key]
+    local m = rival and CapLaserTrainer.member(key, #rival.battles)
+    if not (m and look) then return nil end
+    return {
+      classId = m.classId, member = m.member, id = m.id, name = CapLaserTrainer.CLASSES[m.classId].name,
+      sprite = look.sprite, palette = PAL_NPC_ROWS[look.palette] or 0, who = key,
+      nicknames = CapLaserTeams.NICKNAMES[key],
+    }
+  end
+  -- The story battles' dress for a party another mod built from the
+  -- member's rows: Gleaming's moves (with Gleaming Moveset), nicknames,
+  -- EVs (with Gleaming EVs).  Not raised.
+  function exports.dressRival(classId, memberId, party)
+    local ev = mod.find and mod.find("gleaming_evs")
+    local set = ev and ev.exports and ev.exports.set
+    local data = game and game.data
+    return CapLaserTrainer.dress(classId, memberId, party, {
+      moves = data and data.moves,
+      setEvs = set and function(mon, evs) set(mon, evs, nil, data) end,
+    })
+  end
+
+  -- Gleaming Records' RECORDS 2: both last story battles won; the summit
+  -- won.  Once, at game.ready.
+  function exports.addMarks()
+    local records = mod.find and mod.find("gleaming_records")
+    local addMark = records and records.exports and records.exports.addMark
+    if not addMark or exports.marksAdded then return end
+    exports.marksAdded = true
+    addMark({ key = "rivals", label = "Rivals", met = function() return exports.retired() end })
+    addMark({ key = "summit", label = "Summit", met = function()
+      return exports.finaleStage ~= nil and exports.finaleStage() == "won"
+    end })
+  end
+
   local JOHTO = { "ZEPHYR", "HIVE", "PLAIN", "FOG", "STORM", "MINERAL", "GLACIER", "RISING" }
   local KANTO = { "BOULDER", "CASCADE", "THUNDER", "RAINBOW", "SOUL", "MARSH", "VOLCANO", "EARTH" }
   local EngineFlags = require("src.core.gen2.EngineFlags")
@@ -1020,6 +1068,7 @@ return function(mod)
         return party
       end, 5)
     end
+    exports.addMarks()
     local agenda = mod.find and mod.find("gleaming_agenda")
     if agenda and agenda.exports and not exports.agendaAdded then
       exports.agendaAdded = exports.finaleAgenda(agenda.exports) > 0

@@ -2,12 +2,12 @@
   "id": "gleaming_ivs",
   "title": "Gleaming IVs",
   "author": "gpicart",
-  "summary": "Modern IVs for Pokemon Crystal: six individual values from 0 to 31 in place of the four DVs, HP and Special Defense with their own.",
+  "summary": "Modern IVs for Pokemon Gold, Silver and Crystal: six individual values from 0 to 31 in place of the four DVs, HP and Special Defense with their own.",
   "categories": ["GAMEPLAY"],
-  "tags": ["crystal", "battle", "ivs", "training"],
+  "tags": ["gold", "silver", "crystal", "battle", "ivs", "training"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "license": "GPL-3.0-only with Section 7 terms"
 }

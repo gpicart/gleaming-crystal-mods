@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-The later games' abilities for the original Pokemon Crystal: each of the 251 Pokemon gets the abilities the later games gave it, hidden ones included, and they work in battle.
+The later games' abilities for the original Pokemon Gold, Silver and Crystal: each of the 251 Pokemon gets the abilities the later games gave it, hidden ones included, and they work in battle.
 
 Every ability works as in the newest games, in battle and, for the ones that have a use there, outside it (below). Also here: the summary's ABILITY page, the battle's line, hidden abilities in the wild, two items to change an ability, trainers with mixed abilities and a small layer on Crystal's AI, and abilities on Gleaming Difficulty's bosses. The plan was [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md).
 
@@ -153,6 +153,10 @@ A Pokemon the item would not change refuses it with "It won't have any effect." 
 ## Trainers
 
 Crystal's trainer AI does not know abilities. The mod adds one small layer to it: once a trainer has seen your Pokemon's ability at work in this battle (its line in the text box), it no longer picks a move that ability makes useless: a Ground attack on a Levitate Pokemon, an Electric move on Volt Absorb, a sleep move on Insomnia, Growl on Clear Body or Hyper Cutter, a stat drop on Defiant or Competitive, a status move on Magic Bounce, a one-hit KO on Sturdy, Confuse Ray or Swagger on Own Tempo, Self-Destruct beside Damp. The first time it can still walk into it, as a person would. Its own Pokemon's ability it always knows: no Rest under Insomnia. With Gleaming AI at IMPROVED or SHARP the layer steps aside and that mod reads abilities itself.
+
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal: the same abilities and rules, the ABILITY page, hidden abilities in the wild, ABILITY CAP and ABILITYPATCH (sold after the vitamins at Goldenrod Dept. Store 4F and Celadon Dept. Store 5F, as in Crystal) and the layer on the trainer AI. Where this page says Crystal, read the game you play. The Gleaming mods it works beside (Gleaming Difficulty, Gleaming AI, Gleaming Party, Gleaming Moveset, Gleaming Debug) are for Crystal only, so on Gold and Silver the parts that need them are not there.
 
 ## In the debug menu
 
