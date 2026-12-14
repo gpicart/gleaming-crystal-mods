@@ -65,9 +65,20 @@ local function readBall(list, starter, n, text, texts)
   return ball
 end
 
+-- One lab per game data, so every caller (the randomizer, ANY STARTER)
+-- rewrites the same rows and keeps the same originals, whoever came first.
+local cache = setmetatable({}, { __mode = "k" })
+
 -- The lab from the game's data: { balls = { [starter] = ball }, texts = {} }
--- or nil when the scripts are not there.
+-- or nil when the scripts are not there.  The same `data` gives the same lab.
 function Lab.collect(data)
+  if type(data) == "table" and cache[data] ~= nil then return cache[data] or nil end
+  local lab = Lab.read(data)
+  if type(data) == "table" then cache[data] = lab or false end
+  return lab
+end
+
+function Lab.read(data)
   local scripts = data and data.gen2Scripts
   local pokemon = data and data.pokemon
   if type(scripts) ~= "table" or type(pokemon) ~= "table" then return nil end

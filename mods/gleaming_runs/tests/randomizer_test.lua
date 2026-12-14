@@ -146,6 +146,7 @@ local data = {
 }
 pokemon.MON70.types = { "ELECTRIC" }
 local lab = Lab.collect(data)
+T.eq(Lab.collect(data), lab, "the same data gives the same lab")
 T.check(lab and lab.balls.CHIKORITA and lab.balls.CYNDAQUIL and lab.balls.TOTODILE, "the three balls are found")
 Lab.apply(lab, { CHIKORITA = "MON70", CYNDAQUIL = "MON71", TOTODILE = "MON72" }, data)
 local s1 = data.gen2Scripts["1e:0001"]
