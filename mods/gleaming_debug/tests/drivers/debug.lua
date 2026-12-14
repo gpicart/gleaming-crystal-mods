@@ -176,52 +176,68 @@ return function(game)
   tapWait("b", 10)
   ok(U.shot(game, out .. "/debug-9-root-after.png"), "shot debug-9-root-after.png")
 
-  -- The Mods page.
+  -- The Mods page: a card a mod.
   goTo("Mods")
   tapWait("a", 10)
   local mods = top()
-  ok(mods ~= root and mods.title == "Mods", "the Mods page is open")
-  print("[debug] mod tabs: " .. table.concat(mods.tabs or {}, ", ") .. " -- rows: " .. labels(mods))
+  ok(mods ~= root and mods.title == "Mods" and mods.cards, "the Mods page is open, with cards")
+  local function cardLabels()
+    local t = {}
+    for i, c in ipairs(mods.cards or {}) do t[i] = c.label .. "=" .. tostring(c.value) end
+    return table.concat(t, ", ")
+  end
+  print("[debug] mod cards: " .. cardLabels())
   ok(U.shot(game, out .. "/debug-3-mods.png"), "shot debug-3-mods.png")
-  local split = loader.mods.gleaming_split
-  if split and split.state == "loaded" then
-    for _ = 1, #(mods.tabs or {}) do
-      if mods.tabs[mods.tab] == "Split" then break end
-      tapWait("select")
+  -- The pad to a card: rows with up/down, the column with left/right.
+  local function toCard(name)
+    local want
+    for i, c in ipairs(mods.cards) do if c.label == name then want = i end end
+    if not want then return false end
+    for _ = 1, 60 do
+      if mods.index == want then break end
+      local row, wantRow = math.floor((mods.index - 1) / 2), math.floor((want - 1) / 2)
+      tapWait(row < wantRow and "down" or row > wantRow and "up" or mods.index < want and "right" or "left", 2)
     end
-    local row = mods.rows[1]
+    return mods.index == want
+  end
+  -- Every card can be reached and shows on the screen.
+  local unseen = {}
+  for i, c in ipairs(mods.cards) do
+    toCard(c.label)
+    local seen = false
+    for _, d in ipairs(mods:layoutNow()) do
+      if d.small == c.label and d.y >= 20 and d.y < 131 then seen = true end
+    end
+    if not (seen and mods.index == i) then unseen[#unseen + 1] = c.label end
+  end
+  ok(#unseen == 0, "every card is reached with the pad and shows (%d cards; not: %s)", #mods.cards,
+    table.concat(unseen, ", "))
+  ok(U.shot(game, out .. "/debug-3-mods-last.png"), "shot debug-3-mods-last.png")
+  if toCard("Records") then
+    ok(U.shot(game, out .. "/debug-3-mods-records-card.png"), "shot debug-3-mods-records-card.png")
+    tapWait("a", 10)
+    ok(top().title == "Records", "A opens the Records page (%s)", tostring(top().title))
+    ok(U.shot(game, out .. "/debug-3-mods-records.png"), "shot debug-3-mods-records.png")
+    tapWait("b", 10)
+  end
+  local split = loader.mods.gleaming_split
+  if split and split.state == "loaded" and toCard("Split") then
+    ok(mods.cards[mods.index].value == "On", "the Split card says On (%s)", tostring(mods.cards[mods.index].value))
+    tapWait("a", 10)
+    local page = top()
+    local row = page.rows and page.rows[1]
     ok(row and row.label == "SPLIT" and row.value == "On", "SPLIT shows On (%s %s)", tostring(row and row.label),
       tostring(row and row.value))
     tapWait("a")
     ok(loader.exports.gleaming_split.enabled() == false, "A turns SPLIT off in the mod itself")
     ok(U.shot(game, out .. "/debug-3-mods-split-off.png"), "shot debug-3-mods-split-off.png")
+    tapWait("b", 10)
+    ok(top() == mods and mods.cards[mods.index].value == "Off", "back on the cards, Split says Off (%s)",
+      tostring(mods.cards[mods.index].value))
+    tapWait("a", 10)
     tapWait("a")
     ok(loader.exports.gleaming_split.enabled() == true, "and on again")
-    if mods.tabs and #mods.tabs > 1 then
-      local was = mods.tab
-      tapWait("select")
-      ok(mods.tab ~= was, "SELECT goes to the next mod (%s: %s)", tostring(mods.tabs[mods.tab]), labels(mods))
-      ok(U.shot(game, out .. "/debug-3-mods-tab2.png"), "shot debug-3-mods-tab2.png")
-    end
-  end
-  -- Every mod's tab: SELECT through them all, the picked one always on the
-  -- strip (it scrolls when they don't fit), back to the first at the end.
-  if mods.tabs and #mods.tabs > 1 then
-    local unseen = {}
-    for _ = 1, #mods.tabs do
-      tapWait("select")
-      local name, seen = mods.tabs[mods.tab], false
-      for _, d in ipairs(mods:layoutNow()) do
-        if d.small == name and d.y < 34 and d.x >= 0 and d.x + 4 <= 160 then seen = true end
-      end
-      if not seen then unseen[#unseen + 1] = name end
-      if name == "Records" then
-        ok(U.shot(game, out .. "/debug-3-mods-records.png"), "shot debug-3-mods-records.png")
-      end
-      if mods.tab == #mods.tabs then ok(U.shot(game, out .. "/debug-3-mods-last.png"), "shot debug-3-mods-last.png") end
-    end
-    ok(#unseen == 0, "every picked tab shows on the strip (%d tabs; hidden: %s)", #mods.tabs,
-      table.concat(unseen, ", "))
+    tapWait("b", 10)
   end
   tapWait("b", 10)
   ok(top() == root, "B goes back to the root")

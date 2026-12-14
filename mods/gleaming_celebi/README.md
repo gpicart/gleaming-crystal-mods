@@ -36,7 +36,7 @@ gen1recomp does not take Celebi's little flying drawing out of the ROM, and a mo
 
 - **Gleaming Agenda** and **Gleaming Rivals**: the two GUIDE entries and Kris's two calls.
 - **Gleaming Records**: the CELEBI mark and Celebi counted in the Pokedex.
-- **Gleaming Debug** (a development tool): a Celebi tab on its Mods page: *Event now* (the step you are at), *Jump to* (sets the save as the event stands at a step: the flags, the GS Ball, a Celebi in the party), *Trip* (none, lost, won), *Go to* (the receptionist, Kurt's door, the Tohjo cave, the shrine) and *Ring a call* (Kris's two calls now).
+- **Gleaming Debug** (a development tool): a Celebi card on its Mods page: *Event now* (the step you are at), *Jump to* (sets the save as the event stands at a step: the flags, the GS Ball, a Celebi in the party), *Trip* (none, lost, won), *Go to* (the receptionist, Kurt's door, the Tohjo cave, the shrine) and *Ring a call* (Kris's two calls now).
 - **Gleaming Difficulty**, **Gleaming Abilities** and **Gleaming Scaling**: Giovanni is a boss. On HARD and ULTRA his team has a set of its own (Nidoking Sludge Bomb, Murkrow Drill Peck, Haze and Toxic, Nidoqueen and Kangaskhan Curse) and abilities (Sheer Force on both Nidos, Prankster, Scrappy); his levels go up with LEVEL SCALING as any boss's.
 - None of these is named in the manifest: the mod looks for them once the game is ready.
 - **Not with Gmarc's Celebi Time Travel** (`gmarcs_gen2_celebi_time_travel`), which tells the same story its own way: the manifest declares the conflict, and the launcher will not run the two together.

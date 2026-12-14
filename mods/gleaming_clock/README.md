@@ -26,7 +26,7 @@ With Gleaming Agenda installed, its Today page has a **Clock** row (the next par
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Clock tab: DAY LENGTH, then, to read only, **Now** (weekday, hour and the day counter) and **Dusk** (the dusk's step, or off), and **Set the hour** (0 to 23, the same day), **Next hour**, **Next part** (the next 4:00, 10:00 or 18:00), **Next day** (the next midnight) and **Dusk preview** (17:45, half way from day to night).
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Clock card: DAY LENGTH, then, to read only, **Now** (weekday, hour and the day counter) and **Dusk** (the dusk's step, or off), and **Set the hour** (0 to 23, the same day), **Next hour**, **Next part** (the next 4:00, 10:00 or 18:00), **Next day** (the next midnight) and **Dusk preview** (17:45, half way from day to night).
 
 ## For other mods
 

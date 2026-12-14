@@ -79,7 +79,7 @@ Each call converts a Pokemon still on Crystal's DVs first, and takes the game's 
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an IVs tab: **Party IVs** lists each Pokemon with its six IVs and opens its page: the six IVs (0 to 31), Hidden Power's type, Shiny, Gender, All 31 and All 0. In the party editor, "DVs" becomes "IVs" and opens the same page, "Shiny" turns this mod's mark on and off (the IVs stay) and a "Gender" row follows it.
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an IVs card: **Party IVs** lists each Pokemon with its six IVs and opens its page: the six IVs (0 to 31), Hidden Power's type, Shiny, Gender, All 31 and All 0. In the party editor, "DVs" becomes "IVs" and opens the same page, "Shiny" turns this mod's mark on and off (the IVs stay) and a "Gender" row follows it.
 
 ## Installing
 

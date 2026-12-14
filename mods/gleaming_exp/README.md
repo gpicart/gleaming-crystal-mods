@@ -54,7 +54,7 @@ The CANDY JAR is used through the `item.use` hook: the jar opens its own boxes a
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an Exp tab: the three options, **Cap now** (the cap and whose team sets it, "20  Whitney"), **Red beaten** (A flips the mod's record) **Fight for EXP** (a wild Rattata of a level you pick, each Pokemon of the party with what it would be paid now, and Fight; the party keeps what it earns), **Candy Jar** (the counts; A gives the jar and 5 of each) and **Empty the jar**.
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an Exp card: the three options, **Cap now** (the cap and whose team sets it, "20  Whitney"), **Red beaten** (A flips the mod's record) **Fight for EXP** (a wild Rattata of a level you pick, each Pokemon of the party with what it would be paid now, and Fight; the party keeps what it earns), **Candy Jar** (the counts; A gives the jar and 5 of each) and **Empty the jar**.
 
 ## Gold and Silver
 
