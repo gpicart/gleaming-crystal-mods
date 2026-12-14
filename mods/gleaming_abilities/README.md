@@ -160,7 +160,7 @@ The mod runs on Pokemon Gold and Silver as on Crystal: the same abilities and ru
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the party editor's Pokemon page has an **Ability** row after Shiny: the ability now ("(H)" for the hidden one); A opens the species' slots (the one it has in green, an ability whose rule is still to come in grey) and A writes the picked one. The Mods page has an **Abilities** tab: the option, **Lead's ability** (the same slots for your first Pokemon), **Fight an ability** (every ability some species has, in two tabs, A-M and N-Z, each with the first species that has it; A fights it wild at your lead's level, in that slot, and your party stays as the battle leaves it) and **Coded** (how many of the 132 have their rule).
+With Gleaming Debug installed (a development tool, never in a Release), the party editor's Pokemon page has an **Ability** row after Shiny: the ability now ("(H)" for the hidden one); A opens the species' slots (the one it has in green, an ability whose rule is still to come in grey) and A writes the picked one. The Mods page has an **Abilities** card: the option, **Lead's ability** (the same slots for your first Pokemon), **Fight an ability** (every ability some species has, in two tabs, A-M and N-Z, each with the first species that has it; A fights it wild at your lead's level, in that slot, and your party stays as the battle leaves it) and **Coded** (how many of the 132 have their rule).
 
 ## Removing the mod
 

@@ -54,7 +54,7 @@ SHINY TRAINERS is one link on the engine's `trainer.party` chain (priority 50, a
 
 ## Debug rows
 
-With Gleaming Debug installed (a development tool, never in a Release), its Mods page has a Shiny tab: SHINY ODDS, the chance now (Crystal's and the mod's roll together: 1 in 482 at 1/512), **Fight a wild** (any species at level 5, through the game's wild battle, so it takes the roll), **Gift a Pokemon** and **Gift an Egg** (any species, through Crystal's own `givepoke` and `giveegg`, saying whether it came out shiny), and **Shiny trainer here** (ON: the next trainer battle shows its last Pokemon shiny, whoever the trainer is).
+With Gleaming Debug installed (a development tool, never in a Release), its Mods page has a Shiny card: SHINY ODDS, the chance now (Crystal's and the mod's roll together: 1 in 482 at 1/512), **Fight a wild** (any species at level 5, through the game's wild battle, so it takes the roll), **Gift a Pokemon** and **Gift an Egg** (any species, through Crystal's own `givepoke` and `giveegg`, saying whether it came out shiny), and **Shiny trainer here** (ON: the next trainer battle shows its last Pokemon shiny, whoever the trainer is).
 
 ## Gold and Silver
 

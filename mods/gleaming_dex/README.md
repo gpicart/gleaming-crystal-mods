@@ -33,7 +33,7 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Dex tab: the POKEDEX option, then rows to set up the Pokedex and open it. **Fill the dex** marks every species seen and caught, **Only seen** every one seen and none caught (Stats, Bio and Moves dimmed), **Some caught** every one seen and one in three caught, **Empty dex** clears it. **Unown dex** unlocks the Unown dex with all 26 letters. **Pokedex** opens it as START does; **New entry** opens the new entry after a catch for your lead Pokemon (Chikorita with an empty party); **Evolve lead** has your lead Pokemon evolve now (its first evolution), its new species taken off the Pokedex first so the new entry opens after it.
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Dex card: the POKEDEX option, then rows to set up the Pokedex and open it. **Fill the dex** marks every species seen and caught, **Only seen** every one seen and none caught (Stats, Bio and Moves dimmed), **Some caught** every one seen and one in three caught, **Empty dex** clears it. **Unown dex** unlocks the Unown dex with all 26 letters. **Pokedex** opens it as START does; **New entry** opens the new entry after a catch for your lead Pokemon (Chikorita with an empty party); **Evolve lead** has your lead Pokemon evolve now (its first evolution), its new species taken off the Pokedex first so the new entry opens after it.
 
 ## Gold and Silver
 

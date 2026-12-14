@@ -22,6 +22,7 @@ local Look = require(BASE .. "Look")
 local List = {}
 List.__index = List
 List.isOpaque = true
+List.isDebugScreen = true
 
 List.W, List.H = 160, 144
 List.BAR_H = 20
@@ -240,7 +241,7 @@ function List:close()
   if self.onClose then self.onClose() end
   -- The page under it shows what this one changed.
   local under = stack and stack.top and stack:top()
-  if under and under ~= self and under.screenId == self.screenId and under.refresh and not under.done then
+  if under and under ~= self and under.isDebugScreen and under.refresh and not under.done then
     under:refresh()
   end
 end

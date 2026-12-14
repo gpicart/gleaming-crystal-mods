@@ -72,7 +72,7 @@ The mod wraps the `world.talk` hook. An A press on a beaten trainer it covers st
 
 ## Debug
 
-With Gleaming Debug (a development tool, not in a Release) installed, the Mods page has a Rematch tab under the two options: Gym rematches (Open, Off or After Red), Red beaten (A flips it), Teams (Normal or Hard), Today (the day and whether it comes from Gleaming Clock or the PC), Leaders (the sixteen, each Ready, Done today or Never; A fights that leader's second team as a test battle that marks nothing) and Reset today.
+With Gleaming Debug (a development tool, not in a Release) installed, the Mods page has a Rematch card under the two options: Gym rematches (Open, Off or After Red), Red beaten (A flips it), Teams (Normal or Hard), Today (the day and whether it comes from Gleaming Clock or the PC), Leaders (the sixteen, each Ready, Done today or Never; A fights that leader's second team as a test battle that marks nothing) and Reset today.
 
 ## Installing
 

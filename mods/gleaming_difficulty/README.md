@@ -43,7 +43,7 @@ A trained Pokemon, and every Pokemon of an ordinary trainer on HARD and ULTRA, c
 
 `tools/boss_report.sh` builds every boss team on each DIFFICULTY on your own ROM and checks their EVs and moves (`--ordinary`: every other trainer's team; `--mods "gleaming_ai gleaming_evs gleaming_split gleaming_moveset gleaming_difficulty"`: against Moveset's lists; with `gleaming_abilities` in `--mods` it also checks each written Pokemon's ability); `tools/ai_report.sh --difficulty hard --mods "gleaming_ai gleaming_evs gleaming_difficulty"` plays them. `tests/drivers/difficulty.lua` (run with `tools/driver.sh`) fights Whitney on each DIFFICULTY and drives the debug rows.
 
-With Gleaming Debug installed, the debug menu's Mods page has a **Difficulty** tab: DIFFICULTY, the share of the spread a boss gets now (Boss spread), whose moves the bosses use (Boss moves: Crystal or Gleaming), and **Preview a boss**, every boss's team as the battle would bring it now (level, held item, moves, EV total) with Fight.
+With Gleaming Debug installed, the debug menu's Mods page has a **Difficulty** card: DIFFICULTY, the share of the spread a boss gets now (Boss spread), whose moves the bosses use (Boss moves: Crystal or Gleaming), and **Preview a boss**, every boss's team as the battle would bring it now (level, held item, moves, EV total) with Fight.
 
 ## Installing
 

@@ -54,7 +54,7 @@ With [Gleaming Unlocks](../gleaming_unlocks/README.md) installed, the chain wait
 
 ## Debug menu
 
-With Gleaming Debug installed, the Mods page has a DexNav tab: open the DexNav here or on any map with wild Pokemon, step the chain through 5, 10, 20, 30 and none, and fight a wild Pokemon of the chained species.
+With Gleaming Debug installed, the Mods page has a DexNav card: open the DexNav here or on any map with wild Pokemon, step the chain through 5, 10, 20, 30 and none, and fight a wild Pokemon of the chained species.
 
 ## What it knows
 
