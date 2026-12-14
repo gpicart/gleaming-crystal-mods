@@ -6,7 +6,7 @@ stat by a tenth and lowers another by a tenth, and the game's people and
 rules around them (Goldenrod's mint tea, the Everstone in the Day-Care,
 Synchronize, the trainers' natures) come with it.
 
-Status: plan, agreed with the owner on 2026-12-14 (the full scope). Nothing coded yet.
+Status: done, version 1.0.0 (2026-12-14): pull requests 1 to 6 are in (#249, #256, #253, #251, #252 and the closing one).
 
 ## Why it is possible after all
 

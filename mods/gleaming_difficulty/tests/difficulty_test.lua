@@ -337,6 +337,77 @@ do
   eq(t[1].statExp.special, 0, "without gleaming_evs the team is Crystal's")
 end
 
+-- ------------------------------------------------------------ natures
+
+-- The rule on its own.
+do
+  local function nat(side, spread) return table.concat({ Difficulty.natureFor(side, spread) }, ">") end
+  eq(nat("attack", { attack = 252, hp = 252, defense = 6 }), "attack>specialAttack", "a slow attacker: Adamant")
+  eq(nat("specialAttack", { specialAttack = 252, hp = 252 }), "specialAttack>attack", "a slow special one: Modest")
+  eq(nat("attack", { attack = 252, speed = 252, hp = 6 }), "speed>specialAttack", "a fast attacker: Jolly")
+  eq(nat("specialAttack", { specialAttack = 252, speed = 252 }), "speed>attack", "a fast special one: Timid")
+  eq(nat("specialAttack", { hp = 252, defense = 252, specialAttack = 6 }), "defense>attack", "a wall: Bold")
+  eq(nat("attack", { hp = 252, specialDefense = 252, attack = 6 }), "specialDefense>specialAttack",
+    "a special wall that hits physically: Careful")
+  eq(nat("attack", { hp = 252, attack = 252, specialDefense = 6 }), "attack>specialAttack",
+    "252 HP and 252 Attack is an attacker, not a wall")
+  eq(nat(nil, nil), "attack>specialAttack", "nothing known: Adamant")
+  check(not Difficulty.naturesOn("hard", 2, "X1"), "two badges: no natures yet")
+  check(Difficulty.naturesOn("hard", 3, "X1") and Difficulty.naturesOn("ultra", 3, "X1"), "three badges: natures")
+  check(not Difficulty.naturesOn("normal", 8, "X1"), "Normal: never")
+  check(not Difficulty.naturesOn("ultra", 8, "RIVAL1_1_TOTODILE"), "the rival's first battle: never")
+  check(not Difficulty.naturesOn("ultra", 8, 3), "the Battle Tower: never")
+end
+
+-- Through the hook, with a fake Gleaming Natures (the real pick table).
+do
+  local NAMES = {
+    "Hardy", "Lonely", "Brave", "Adamant", "Naughty", "Bold", "Docile", "Relaxed", "Impish", "Lax",
+    "Timid", "Hasty", "Serious", "Jolly", "Naive", "Modest", "Mild", "Quiet", "Bashful", "Rash",
+    "Calm", "Gentle", "Sassy", "Careful", "Quirky" }
+  local STATS = { "attack", "defense", "speed", "specialAttack", "specialDefense" }
+  local AT = {}
+  for i, k in ipairs(STATS) do AT[k] = i - 1 end
+  local natSets = {}
+  local fakeNatures = {
+    hasNature = function(dvs) return type(dvs) == "table" and dvs.natUp ~= nil end,
+    pick = function(up, down) return NAMES[AT[up] * 5 + AT[down] + 1] end,
+    set = function(m, name, d)
+      natSets[#natSets + 1] = { mon = m, data = d }
+      m.dvs.natUp, m.nature = 0, name
+      return name
+    end,
+  }
+  local m6 = FakeMod.new({ gleaming_ai = fakeAi, gleaming_evs = fakeEvs, gleaming_natures = fakeNatures })
+  dofile("mods/gleaming_difficulty/main.lua")(m6)
+  local save6 = { player = { badges = { ZEPHYR = true, HIVE = true }, kantoBadges = {} }, party = {} }
+  m6.events:emit("game.ready", { game = { data = data, save = save6 } })
+  local function fight(c, id, p) return m6.hooks:call("trainer.party", function(_, _, x) return x end, c, id, p) end
+  m6.options:set("difficulty", "hard")
+  local t = fight("FALKNER", "FALKNER0", { mon("PIDGEOTTO", 9, { "TACKLE" }) })
+  eq(t[1].nature, nil, "two badges on Hard: no nature")
+  save6.player.badges.PLAIN = true
+  t = fight("FALKNER", "FALKNER0", { mon("CHARMELEON", 30, { "EMBER", "FLAMETHROWER" }) })
+  eq(t[1].nature, "Timid", "three badges: a fast special boss Pokemon is Timid")
+  check(natSets[#natSets].data == data, "Gleaming Natures is handed the game's data")
+  t = fight("YOUNGSTER", "JOEY1", { mon("PIDGEOTTO", 9, { "TACKLE" }) })
+  eq(t[1].nature, "Adamant", "an ordinary trainer's slow attacker is Adamant")
+  local own = mon("PIDGEOTTO", 30, { "TACKLE" })
+  own.dvs.natUp, own.nature = 1, "Bold"
+  t = fight("YOUNGSTER", "JOEY1", { own })
+  eq(t[1].nature, "Bold", "a Pokemon given a nature already (a rival's) keeps it")
+  t = fight("RIVAL1", "RIVAL1_1_CHIKORITA", { mon("PIDGEOTTO", 5, { "TACKLE" }) })
+  eq(t[1].nature, nil, "the rival's first battle: none")
+  m6.options:set("difficulty", "normal")
+  t = fight("FALKNER", "FALKNER0", { mon("CHARMELEON", 30, { "EMBER" }) })
+  eq(t[1].nature, nil, "Normal: none")
+  m6.options:set("difficulty", "ultra")
+  local egg = mon("PIDGEOTTO", 5, { "TACKLE" })
+  egg.isEgg = true
+  fight("FALKNER", "FALKNER0", { egg })
+  eq(egg.nature, nil, "an Egg: none")
+end
+
 if failures > 0 then
   io.stderr:write(("%d of %d checks failed\n"):format(failures, checks))
   os.exit(1)

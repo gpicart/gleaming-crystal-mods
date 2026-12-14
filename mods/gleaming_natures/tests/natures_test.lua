@@ -457,4 +457,11 @@ end
 run.release()
 Mon.stats = plain
 Mon.randomDVs = plainRandom
+-- The tea poured once is remembered (Gleaming Rivals' Cap reads it).
+T.eq(exports.teaUsed(), false, "no cup yet")
+run.loader.modSave.gleaming_natures = run.loader.modSave.gleaming_natures or {}
+run.loader.modSave.gleaming_natures.teaUsed = true
+T.eq(exports.teaUsed(), true, "a cup remembered in the mod's save")
+run.loader.modSave.gleaming_natures.teaUsed = nil
+
 T.finish("gleaming_natures")

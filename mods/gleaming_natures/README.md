@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Natures for the original Pokemon Crystal: every Pokemon has one of the 25 natures of the modern games, which raises one stat by a tenth and lowers another by a tenth.
 
-The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull requests). Done: the natures themselves, trades, Goldenrod's mint tea, the Everstone and Synchronize, and the summary screens. The trainers' natures come in the last one.
+**Version 1.0.0.** The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull requests, all in).
 
 ## What changes, said plainly
 
@@ -14,7 +14,9 @@ The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull r
 - **The Everstone passes it on in the Day-Care.** A parent holding an EVERSTONE (a Ditto too) passes its nature to the Egg, every time; with both parents holding one, the Egg takes one of the two at random. Otherwise the Egg rolls its own. The nature is decided when Crystal decides the Egg (when the pair is left together), and the hatchling keeps it.
 - **Synchronize** (with [Gleaming Abilities](../gleaming_abilities/README.md) installed and ABILITIES on): when the first Pokemon of your party has Synchronize, a wild Pokemon takes its nature one time in two, wherever it is met (grass, water, fishing, trees, the Bug-Catching Contest, a Pokemon that waits on the map). An Egg at the head of the party has no ability and does not count. A roaming beast takes it only the first time you meet it, and keeps that nature.
 - **Your Pokemon from before the mod get one** the first time the game is loaded or saved with it. It is not rolled: it comes from the Pokemon's DVs and its trainer's ID, so loading the same save twice gives every Pokemon the same nature. It is kept from then on. A Pokemon that joins later without one (a trade) gets one the same way when you save. An Egg already waiting at the Day-Care when the mod is installed takes the nature of a parent holding an Everstone, or else its own sum.
-- **Enemy trainers, the Battle Tower and link opponents have none**: their Pokemon fight with Crystal's stats, as before.
+- **Crystal's trainers, the Battle Tower and link opponents have none**: their Pokemon fight with Crystal's stats, as before, with two exceptions:
+  - **With [Gleaming Difficulty](../gleaming_difficulty/README.md) on HARD or ULTRA**, from your third badge every trainer's Pokemon (bosses and ordinary trainers) has a nature that fits it: a fast one raises Speed (Jolly or Timid), a wall the defence it trained (Bold, Impish, Calm or Careful), any other the attack it hits with (Adamant or Modest); each lowers the attack it does not use. Your rival's first battle stays as Crystal has it.
+  - **With [Gleaming Rivals](../gleaming_rivals/README.md)**, Cap and Laser have the natures Gleaming Crystal gives them (Cap's Vaporeon is Bold from Mahogany on, his last two teams and Laser's last are all natured), and Kris's last two teams have theirs, on every difficulty. Their other Pokemon are neutral, or follow Gleaming Difficulty's rule on HARD and ULTRA. Cap's phone tip about the mint tea comes back once you have been to Goldenrod.
 - **The summary shows it.** On Crystal's summary the name stands on the first (pink) page, on the free row under LEVEL UP, and on the stats (blue) page the value of the stat the nature raises is printed in red and the one it lowers in blue (a neutral nature colours none; nor do Gleaming EVs' and Gleaming IVs' SELECT views, which put their own rows there). With [Gleaming Party](../gleaming_party/README.md)'s GLEAMING summary, Info has the nature under the ID, "Adamant +Atk -SpA", the raised stat in red and the lowered one in blue, and Stats shows those two values in the same colours.
 - **The nature travels with the Pokemon**: through the PC boxes, the Day-Care, evolution, hatching and the save.
 - **Mint tea changes it.** A lady in Goldenrod's Flower Shop, between the flower boxes at the back, brews a cup for ¥500 (half with [Gleaming Comforts](../gleaming_comforts/README.md)' CASUAL): pick the Pokemon, the stat the tea should bring out, then one of that stat's five natures (each says the stat it lowers). The nature it already has is free, B at any step leaves without paying, and an Egg is refused. With [Gleaming House](../gleaming_house/README.md), the basement's trainer has a MINT TEA row: the same cup, in his words.
@@ -42,6 +44,7 @@ Installing the mod is the switch: there is no option. Removing it leaves every P
 | `effect(name)` | The stat it raises and the stat it lowers, as `STATS` keys; nil, nil for a neutral one. |
 | `pick(up, down)` | The name that raises `up` and lowers `down`; the same stat twice is that row's neutral nature. |
 | `hasNature(dvs)` | Whether a Pokemon's `dvs` table carries one. |
+| `teaUsed()` | Whether the player has ever had a nature changed by the tea (here or at the house). |
 | `tea(vm, opts?)` | The mint tea's talk, from a script's mod command inside an open text box. `opts.lines` replaces her lines by key (`Tea.TEXT`), `opts.price` the base price. Answers `"no"`, `"poor"`, `"none"`, `"egg"`, `"same"` or `"changed"`. |
 
 ## How it works

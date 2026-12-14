@@ -510,6 +510,7 @@ return function(mod)
       effectiveness = function() return ask("gleaming_comforts", "effectivenessOn") == true end,
       lastItem = function() return ask("gleaming_comforts", "lastItemOn") == true end,
       radar = function() return ask("gleaming_unlocks", "owned", "TM_RADAR") == true end,
+      tea = function() return ask("gleaming_natures", "teaUsed") == true end,
       rematch = function() return ask("gleaming_rematch", "on") == true end,
       hard = function()
         local ex = other("gleaming_difficulty")
@@ -540,7 +541,7 @@ return function(mod)
   -- first battle is owed, the tips opened or found, and who calls.
   function exports.refreshPhone(mapId)
     if not (game and game.save) then return end
-    if mapId == "GLEAMING_TRIAL_ISLE" or mapId == "GLEAMING_TRIAL_ISLE_HALL" then
+    if mapId == "GLEAMING_TRIAL_ISLE" or mapId == "GLEAMING_TRIAL_ISLE_HALL" or mapId == "GOLDENROD_CITY" then
       local visited = store("visited") or {}
       visited[mapId] = true
       store("visited", visited)
@@ -997,16 +998,22 @@ return function(mod)
       -- Difficulty (10).
       mod.hooks:wrap("trainer.party", function(nextFn, classId, memberId, party)
         party = nextFn(classId, memberId, party)
+        -- With Gleaming Natures, the natures Gleaming writes (Cap's and
+        -- Laser's) and Kris's last two meetings'.
+        local nat = mod.find and mod.find("gleaming_natures")
+        local setNat = nat and nat.exports and nat.exports.set
+        local data = game and game.data
+        local setNature = setNat and function(mon, name) setNat(mon, name, data) end
         if KrisTrainer.CLASSES[classId] then
           local ab = mod.find and mod.find("gleaming_abilities")
-          KrisTrainer.dress(party, ab and ab.exports)
+          KrisTrainer.dress(party, ab and ab.exports, memberId, setNature)
         elseif CapLaserTrainer.CLASSES[classId] then
           local ev = mod.find and mod.find("gleaming_evs")
           local set = ev and ev.exports and ev.exports.set
-          local data = game and game.data
           CapLaserTrainer.dress(classId, memberId, party, {
             moves = data and data.moves,
             setEvs = set and function(mon, evs) set(mon, evs, nil, data) end,
+            setNature = setNature,
           })
           raiseParty(party)
         end

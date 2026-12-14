@@ -11,7 +11,7 @@
   "games": ["crystal"],
   "priority": 100,
   "dependencies": [],
-  "optional_dependencies": ["gleaming_ui", "gleaming_agenda", "gleaming_pokegear"],
+  "optional_dependencies": ["gleaming_ui", "gleaming_agenda", "gleaming_pokegear", "gleaming_natures"],
   "conflicts": [],
   "permissions": ["engine_internals"],
   "description": "Rivals for Pokemon Crystal beside Silver. The first is Kris: the protagonist you did not choose (Kris for the boy, Chris for the girl), an optimistic rival who lives next door in New Bark Town, gives you a number that cannot be deleted and cheers you on as your badges grow. Kris walks into Elm's lab, takes the starter weak against yours and battles you at the door, then catches up with you seven times on the way for a battle and a present. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."

@@ -16,7 +16,7 @@ local Lab = require("mods.gleaming_rivals.src.Lab")
 local function facts(over)
   local f = {
     mods = {}, badges = 0, hof = false, house = false, upgrades = {}, effectiveness = false, lastItem = true,
-    radar = false, rematch = false, hard = false, sharp = false, visited = {},
+    radar = false, rematch = false, hard = false, sharp = false, tea = false, visited = {},
   }
   for k, v in pairs(over or {}) do f[k] = v end
   f.e = {
@@ -28,6 +28,7 @@ local function facts(over)
     effectiveness = function() return f.effectiveness end,
     lastItem = function() return f.lastItem end,
     radar = function() return f.radar end,
+    tea = function() return f.tea end,
     rematch = function() return f.rematch end,
     hard = function() return f.hard end,
     sharp = function() return f.sharp end,
@@ -75,7 +76,7 @@ do
   end
   local whose = { cap = 0, laser = 0 }
   for _, tip in ipairs(Tips.LIST) do whose[tip.who] = whose[tip.who] + 1 end
-  T.eq(whose.cap, 9, "nine of Cap's")
+  T.eq(whose.cap, 10, "ten of Cap's")
   T.eq(whose.laser, 5, "five of Laser's")
 end
 
@@ -129,6 +130,26 @@ do
   r = Tips.refresh(r, g.e)
   T.check(r.told.trial, "the isle visited before he said it: told silently")
   T.check(r.opened.arcade ~= nil, "the ARCADE opens with the visit")
+end
+
+-- Cap's mint tea (Gleaming Natures).
+do
+  local f = facts({ badges = 2 })
+  T.check(not Tips.exists(Tips.BY_KEY.tea, f.e), "no natures: no tea tip")
+  f.mods.gleaming_natures = true
+  local rec = Tips.refresh(nil, f.e)
+  T.eq(Tips.pending(rec, "cap", f.e), nil, "Goldenrod not seen yet: not open")
+  f.visited.GOLDENROD_CITY = true
+  rec = Tips.refresh(rec, f.e)
+  T.eq(Tips.pending(rec, "cap", f.e).key, "tea", "Goldenrod seen: the tea")
+  local _, tip = Tips.tell(rec, "cap", "out", f.e)
+  T.check(tip:find("mint tea") ~= nil, "the tip's text")
+  local g = facts({ mods = { gleaming_natures = true }, badges = 3 })
+  local r = Tips.refresh(nil, g.e)
+  T.eq(Tips.pending(r, "cap", g.e).key, "tea", "a save past Whitney: open without the visit")
+  g.tea = true
+  r = Tips.refresh(r, g.e)
+  T.check(r.told.tea, "a cup already poured: told silently")
 end
 
 -- The house's tips.

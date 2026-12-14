@@ -98,6 +98,29 @@ do
   T.eq(KrisTrainer.dress(nil), nil, "no party: nothing")
 end
 
+-- dress(): the last two meetings' natures, with Gleaming Natures.
+do
+  local named = {}
+  local function setNature(mon, name) named[#named + 1] = mon.species .. "=" .. name end
+  local function names(n, starter)
+    named = {}
+    local party = {}
+    for i, row in ipairs(KrisTeams.party(n, starter, false)) do party[i] = { species = row.species } end
+    KrisTrainer.dress(party, nil, KrisTeams.memberId("KRIS", n, starter, false), setNature)
+    return table.concat(named, ",")
+  end
+  T.eq(names(6, "TOTODILE"), "", "meeting 6: none")
+  T.eq(names(7, "CYNDAQUIL"), "JOLTEON=TIMID,AZUMARILL=ADAMANT,TYPHLOSION=TIMID", "meeting 7: three")
+  T.eq(names(8, "CHIKORITA"),
+    "TOGETIC=IMPISH,JOLTEON=TIMID,HERACROSS=ADAMANT,AZUMARILL=ADAMANT,DRAGONITE=ADAMANT,MEGANIUM=BOLD",
+    "meeting 8: all six")
+  T.eq(KrisTeams.meetingOf("CHRIS8_TOTODILE_HARD"), 8, "Chris's hard member id: meeting 8")
+  T.eq(KrisTeams.meetingOf(nil), nil, "no id: nil")
+  local party = { { species = "JOLTEON" } }
+  KrisTrainer.dress(party, nil, "KRIS8_TOTODILE")
+  T.eq(party[1].nickname, "SPARK", "no Gleaming Natures: nicknames only")
+end
+
 -- ready(): Silver's attributes and music, palette rows, exemptions.
 do
   local data = {

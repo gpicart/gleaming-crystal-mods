@@ -23,6 +23,7 @@ Hard and Ultra for the original Pokemon Crystal: trained bosses and a sharper tr
   - a trainer with one or two Pokemon may bring one more, from the wild Pokemon of the place you meet it, or of its own type in a gym or a building (a grunt brings one of Team Rocket's). On HARD a third of them do, always the same ones; on ULTRA all of them, up to three;
   - a Pokemon Crystal gives its last four level-up moves gets a real set instead: its best attacks of different types, a useful status move (sleep, paralysis, Toxic, a set-up, a recovery...) and, from two badges, at most one TM. New moves keep to the early gyms' power (60 with one badge, 65 with two, 80 with three, 90 up to seven badges). Moves the game wrote for a trainer stay as they are;
   - every Pokemon holds an item: a Berry or the booster of its best attack's type; from four badges a Gold Berry, Leftovers on a wall and Light Ball, Thick Club, Metal Powder or Stick on their own species; from six a MiracleBerry. No Quick Claw, King's Rock, BrightPowder, Focus Band or Scope Lens.
+- **With Gleaming Natures installed, natures on HARD and ULTRA** from your third badge: every trainer's Pokemon, bosses and ordinary trainers alike, gets a nature that fits its spread. A fast one raises Speed (Jolly or Timid), a wall the defence it trained (Bold, Impish, Calm or Careful), any other the attack it hits with (Adamant or Modest), and each lowers the attack it does not use. A Pokemon given a nature already (Cap's, Laser's and Kris's written ones, with Gleaming Rivals) keeps it.
 - Your rival's first battle, in Cherrygrove, the Battle Tower and link battles stay as Crystal has them.
 - Nothing is stored: each team is worked out when the battle starts, so a changed option counts from the next battle, with no restart.
 
@@ -52,7 +53,7 @@ From gen1recomp's mod manager, or download `gleaming_difficulty-<version>.zip` f
 
 - Pokemon Crystal only, gen1recomp v0.4.7 or newer.
 - Needs Gleaming AI and Gleaming EVs.
-- Beside Gleaming Scaling, bosses are trained at their raised level, and on ULTRA it always raises them (its `request`). Beside Gleaming Split, the side a Pokemon trains follows its moves' own categories. Beside Gleaming Moveset, the bosses' own teams take its moves. Beside Gleaming Abilities, they take their written abilities. Beside Gleaming Debug, the Difficulty tab.
+- Beside Gleaming Scaling, bosses are trained at their raised level, and on ULTRA it always raises them (its `request`). Beside Gleaming Split, the side a Pokemon trains follows its moves' own categories. Beside Gleaming Moveset, the bosses' own teams take its moves. Beside Gleaming Abilities, they take their written abilities. Beside Gleaming Natures, trainers' natures from the third badge. Beside Gleaming Debug, the Difficulty tab.
 
 ## License
 

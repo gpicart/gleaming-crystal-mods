@@ -10,11 +10,13 @@
 --   * Polished's names for Crystal moves are Crystal's (FEINT_ATTACK is
 --     FAINT_ATTACK, HEALINGLIGHT is MOONLIGHT);
 --   * held items Crystal lacks are Crystal's nearest (CapLaserTeams.ITEMS);
---   * natures are gone (vanilla has none); the EVs stay, for Gleaming EVs.
+--   * the EVs stay, for Gleaming EVs; the natures Gleaming writes stay
+--     too, for Gleaming Natures (`nature`, none on a row Gleaming leaves
+--     neutral).
 --
 --   CapLaserTeams.party(key, n)        the battle's rows, Crystal version:
 --                                      { species, level, moves, item, evs,
---                                        gleamingMoves }
+--                                        gleamingMoves, nature }
 --   CapLaserTeams.rows(key, name)      the class's trainers list and
 --                                      { [memberId] = number }
 --   CapLaserTeams.memberId(key, n)     "CAP3", "LASER1"
@@ -107,8 +109,8 @@ CapLaserTeams.NICKNAMES = {
   },
 }
 
-local function m(level, species, moves, item, evs)
-  return { level = level, species = species, moves = moves, item = item, evs = evs }
+local function m(level, species, moves, item, evs, nature)
+  return { level = level, species = species, moves = moves, item = item, evs = evs, nature = nature }
 end
 
 -- The battles in story order.  `items`: what the AI may use in that battle
@@ -134,7 +136,7 @@ CapLaserTeams.BATTLES = {
       m(33, "WARTORTLE", { "WATERFALL", "BITE", "RAPID_SPIN", "PROTECT" }, "SITRUS_BERRY"),
     } },
     { items = { "HYPER_POTION" }, party = {
-      m(39, "VAPOREON", { "SCALD", "ICE_BEAM", "HAZE", "RECOVER" }, "LEFTOVERS"),
+      m(39, "VAPOREON", { "SCALD", "ICE_BEAM", "HAZE", "RECOVER" }, "LEFTOVERS", nil, "BOLD"),
       m(39, "DRAGONAIR", { "DRAGON_PULSE", "AQUA_TAIL", "THUNDER_WAVE", "AGILITY" }, "DRAGON_FANG"),
       m(39, "SCIZOR", { "BULLET_PUNCH", "X_SCISSOR", "SWORDS_DANCE", "ROOST" }, "METAL_COAT"),
       m(40, "ALAKAZAM", { "PSYCHIC_M", "SHADOW_BALL", "CALM_MIND", "RECOVER" }, "TWISTEDSPOON"),
@@ -143,25 +145,25 @@ CapLaserTeams.BATTLES = {
     } },
     { items = { "HYPER_POTION" }, party = {
       m(46, "DRAGONAIR", { "DRAGON_PULSE", "AQUA_TAIL", "THUNDER_WAVE", "AGILITY" }, "DRAGON_FANG"),
-      m(46, "VAPOREON", { "SCALD", "ICE_BEAM", "HAZE", "RECOVER" }, "LEFTOVERS"),
+      m(46, "VAPOREON", { "SCALD", "ICE_BEAM", "HAZE", "RECOVER" }, "LEFTOVERS", nil, "BOLD"),
       m(47, "SCIZOR", { "BULLET_PUNCH", "X_SCISSOR", "SWORDS_DANCE", "ROOST" }, "METAL_COAT"),
-      m(47, "ALAKAZAM", { "PSYCHIC_M", "SHADOW_BALL", "FOCUS_BLAST", "CALM_MIND" }, "TWISTEDSPOON"),
-      m(48, "AMPHAROS", { "THUNDER", "FOCUS_BLAST", "POWER_GEM", "THUNDER_WAVE" }, "MAGNET"),
-      m(50, "BLASTOISE", { "SURF", "ICE_BEAM", "EARTHQUAKE", "RAPID_SPIN" }, "SITRUS_BERRY"),
+      m(47, "ALAKAZAM", { "PSYCHIC_M", "SHADOW_BALL", "FOCUS_BLAST", "CALM_MIND" }, "TWISTEDSPOON", nil, "TIMID"),
+      m(48, "AMPHAROS", { "THUNDER", "FOCUS_BLAST", "POWER_GEM", "THUNDER_WAVE" }, "MAGNET", nil, "MODEST"),
+      m(50, "BLASTOISE", { "SURF", "ICE_BEAM", "EARTHQUAKE", "RAPID_SPIN" }, "SITRUS_BERRY", nil, "MODEST"),
     } },
     { items = { "FULL_RESTORE" }, party = {
       m(61, "VAPOREON", { "SCALD", "ICE_BEAM", "HAZE", "RECOVER" }, "LEFTOVERS",
-        { hp = 252, def = 252, sdf = 4 }),
+        { hp = 252, def = 252, sdf = 4 }, "BOLD"),
       m(62, "DRAGONITE", { "DRAGON_DANCE", "OUTRAGE", "EXTREMESPEED", "FIRE_PUNCH" }, "LUM_BERRY",
-        { atk = 252, spe = 252, hp = 4 }),
+        { atk = 252, spe = 252, hp = 4 }, "ADAMANT"),
       m(62, "SCIZOR", { "BULLET_PUNCH", "X_SCISSOR", "SWORDS_DANCE", "ROOST" }, "LIFE_ORB",
-        { hp = 252, atk = 252, sdf = 4 }),
+        { hp = 252, atk = 252, sdf = 4 }, "ADAMANT"),
       m(63, "ALAKAZAM", { "PSYCHIC_M", "SHADOW_BALL", "FOCUS_BLAST", "CALM_MIND" }, "FOCUS_SASH",
-        { sat = 252, spe = 252, hp = 4 }),
+        { sat = 252, spe = 252, hp = 4 }, "TIMID"),
       m(63, "AMPHAROS", { "THUNDER", "FOCUS_BLAST", "THUNDER_WAVE", "POWER_GEM" }, "SITRUS_BERRY",
-        { hp = 252, sat = 252, sdf = 4 }),
+        { hp = 252, sat = 252, sdf = 4 }, "MODEST"),
       m(66, "BLASTOISE", { "HYDRO_PUMP", "ICE_BEAM", "EARTHQUAKE", "RAPID_SPIN" }, "LIFE_ORB",
-        { hp = 252, sat = 252, spe = 4 }),
+        { hp = 252, sat = 252, spe = 4 }, "MODEST"),
     } },
   },
   laser = {
@@ -195,17 +197,17 @@ CapLaserTeams.BATTLES = {
     } },
     { items = { "FULL_RESTORE" }, party = {
       m(56, "UMBREON", { "DARK_PULSE", "TOXIC", "HEALINGLIGHT", "PROTECT" }, "LEFTOVERS",
-        { hp = 252, sdf = 252, def = 4 }),
+        { hp = 252, sdf = 252, def = 4 }, "CALM"),
       m(56, "FERALIGATR", { "WATERFALL", "CRUNCH", "ICE_PUNCH", "DRAGON_DANCE" }, "MYSTIC_WATER",
-        { atk = 252, spe = 252, hp = 4 }),
+        { atk = 252, spe = 252, hp = 4 }, "ADAMANT"),
       m(57, "TYRANITAR", { "STONE_EDGE", "CRUNCH", "EARTHQUAKE", "DRAGON_DANCE" }, "HARD_STONE",
-        { hp = 252, atk = 252, sdf = 4 }),
+        { hp = 252, atk = 252, sdf = 4 }, "ADAMANT"),
       m(57, "DRAGONITE", { "OUTRAGE", "EXTREMESPEED", "FIRE_PUNCH", "DRAGON_DANCE" }, "SITRUS_BERRY",
-        { atk = 252, spe = 252, hp = 4 }),
+        { atk = 252, spe = 252, hp = 4 }, "ADAMANT"),
       m(57, "CHARIZARD", { "FLAMETHROWER", "AIR_SLASH", "FOCUS_BLAST", "ROOST" }, "CHARCOAL",
-        { sat = 252, spe = 252, hp = 4 }),
+        { sat = 252, spe = 252, hp = 4 }, "TIMID"),
       m(60, "GENGAR", { "SHADOW_BALL", "SLUDGE_BOMB", "FOCUS_BLAST", "HYPNOSIS" }, "LIFE_ORB",
-        { sat = 252, spe = 252, hp = 4 }),
+        { sat = 252, spe = 252, hp = 4 }, "TIMID"),
     } },
   },
 }
@@ -283,6 +285,7 @@ function CapLaserTeams.party(key, n)
       gleamingMoves = CapLaserTeams.gleamingMoves(row.moves),
       item = CapLaserTeams.crystalItem(row.item, row.species),
       evs = CapLaserTeams.evs(row, battle.evs),
+      nature = row.nature,
     }
   end
   return out

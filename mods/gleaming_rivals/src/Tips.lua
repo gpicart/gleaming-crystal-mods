@@ -2,7 +2,8 @@
 -- request 5): Gleaming Crystal's cart/runtime/Tips.lua and
 -- rivals/TipLines.lua, for the Gleaming mods that are installed (the
 -- owner's list of 2026-12-14: Gleaming's own tips that have a mod, and two
--- new ones, the TM RADAR for Cap and the SHARP AI for Laser).
+-- new ones, the TM RADAR for Cap and the SHARP AI for Laser; Cap's mint tea
+-- came back with Gleaming Natures).
 --
 --   * a tip exists only with its mods installed; it OPENS with the story
 --     (badges, the house, the Hall of Fame, a place) and is FOUND once the
@@ -39,6 +40,8 @@ Tips.LINES = {
   effect = "My secret? I know what hits hard. / Turn on EFFECTIVENESS in the MODS menu. Every move gets a mark!",
   sort = "Messy PACK? Press START in it. / Sort by name or quantity!",
   select = "Battle trick: on the menu, SELECT uses your last item again. / A ball, a potion. No digging!",
+  tea = "The FLOWER SHOP lady in GOLDENROD brews mint tea. / " ..
+    "It changes a POKéMON's nature. Half my strategy is right there!",
   radar = "Missing TMs? USE your TM RADAR. / It says where each one is!",
   dummy = "I test my moves on a DUMMY. / Ask NORA in GOLDENROD for one for your basement! / " ..
     "It shows the damage of every hit!",
@@ -79,6 +82,11 @@ Tips.LIST = {
   { key = "sort", who = "cap", mods = { "gleaming_menus" }, opens = badges(1), found = never },
   { key = "select", who = "cap", mods = { "gleaming_comforts" }, opens = badges(2),
     found = function(e) return not e.lastItem() end },
+  -- Gleaming's: once the player has been to Goldenrod (a save past
+  -- Whitney counts), found once a cup is poured.
+  { key = "tea", who = "cap", mods = { "gleaming_natures" },
+    opens = function(e) return e.visited("GOLDENROD_CITY") or e.badges() >= 3 end,
+    found = function(e) return e.tea() end },
   { key = "radar", who = "cap", mods = { "gleaming_unlocks" }, opens = function(e) return e.radar() end,
     found = never },
   { key = "dummy", who = "cap", mods = { "gleaming_house" }, opens = house(3), found = upgrade("dummy") },

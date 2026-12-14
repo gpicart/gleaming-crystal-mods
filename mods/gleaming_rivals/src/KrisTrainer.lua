@@ -16,9 +16,10 @@
 --                                    { class, member, id, classId } of
 --                                    meeting n (got(name) answers whether
 --                                    the player got that starter from Elm)
---   KrisTrainer.dress(party, abilities)
---                                    nicknames, and abilities with Gleaming
---                                    Abilities' exports
+--   KrisTrainer.dress(party, abilities, memberId, setNature)
+--                                    nicknames, abilities with Gleaming
+--                                    Abilities' exports, and the meeting's
+--                                    natures with Gleaming Natures' `set`
 local KrisTeams = require((...):gsub("KrisTrainer$", "KrisTeams"))
 
 local KrisTrainer = {}
@@ -132,11 +133,14 @@ function KrisTrainer.member(n, gender, got, difficulty)
   return { class = KrisTrainer.CLASSES[classId].index, member = numbers[id], id = id, classId = classId }
 end
 
-function KrisTrainer.dress(party, abilities)
+function KrisTrainer.dress(party, abilities, memberId, setNature)
   if type(party) ~= "table" then return party end
+  local n = KrisTeams.meetingOf(memberId)
   for _, mon in ipairs(party) do
     if type(mon) == "table" then
       mon.nickname = KrisTeams.NICKNAMES[mon.species] or mon.nickname
+      local nature = setNature and KrisTeams.nature(n, mon.species)
+      if nature then pcall(setNature, mon, nature) end
       local want = KrisTeams.ABILITIES[mon.species]
       local list = want and abilities and abilities.list and abilities.list(mon.species)
       for slot = 1, 3 do

@@ -16,6 +16,9 @@
 --
 --   * with gleaming_moveset installed (MOVESETS on GLEAMING) the written
 --     boss teams take its moves (src/teams/moveset.lua, PR 6);
+--   * with gleaming_natures installed, on HARD and ULTRA from three badges,
+--     every trainer's Pokemon gets a nature that fits its spread
+--     (src/Difficulty.lua);
 --   * the debug menu's Difficulty tab when gleaming_debug is installed.
 --
 -- Needs gleaming_ai and gleaming_evs (their `exports`, looked up when they
@@ -40,7 +43,7 @@ return function(mod)
   local function difficulty() return Difficulty.normalize(mod.options:get("difficulty")) end
 
   local game
-  local ordinary, movesetOn
+  local ordinary, movesetOn, natures
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
 
   local function exportsOf(id)
@@ -131,6 +134,22 @@ return function(mod)
     })
   end
 
+  -- With Gleaming Natures installed, on HARD and ULTRA from three badges:
+  -- a nature for every Pokemon of the team that has none, by its side and
+  -- spread (Difficulty.natureFor).  Last, once moves and EVs are final.
+  function natures(data, memberId, party)
+    local x = exportsOf("gleaming_natures")
+    if not x then return end
+    if not Difficulty.naturesOn(difficulty(), Difficulty.badges(game and game.save), memberId) then return end
+    Difficulty.giveNatures(party, {
+      natures = x, data = data, categoryOf = categoryOf, moves = data.moves,
+      base = function(species)
+        local def = data.pokemon and data.pokemon[species]
+        return def and def.baseStats
+      end,
+    })
+  end
+
   -- gleaming_moveset installed with MOVESETS on GLEAMING: the bosses'
   -- written teams take src/teams/moveset.lua's moves (PR 6).
   function movesetOn()
@@ -148,6 +167,7 @@ return function(mod)
     if not (data and type(party) == "table") then return party end
     if not Difficulty.isBoss(classId) then
       ordinary(data, classId, memberId, party)
+      natures(data, memberId, party)
       return party
     end
     local evs = exportsOf("gleaming_evs")
@@ -185,6 +205,7 @@ return function(mod)
       moves = data.moves,
       setEvs = function(mon, spread, first) evs.set(mon, spread, first, data) end,
     })
+    natures(data, memberId, party)
     return party
   end, Difficulty.PRIORITY)
 

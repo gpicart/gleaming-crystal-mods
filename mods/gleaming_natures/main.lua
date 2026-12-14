@@ -189,10 +189,18 @@ return function(mod)
       end,
     }, vm, opts)
   end
+  -- A cup poured (here or at the house) is remembered: Gleaming Rivals'
+  -- Cap keeps his tip about the tea for a player who never had one.
+  local function poured(result)
+    if result == "changed" and mod.save then mod.save:set("teaUsed", true) end
+    return result
+  end
   mod.commands:register(Tea.TALK, function(ctx)
-    tea(ctx and ctx.vm)
+    poured(tea(ctx and ctx.vm))
     return nil
   end)
-  exports.tea = tea
+  exports.tea = function(vm, opts) return poured(tea(vm, opts)) end
+  -- Has the player ever had a nature changed by the tea?
+  exports.teaUsed = function() return mod.save ~= nil and mod.save:get("teaUsed") == true end
   exports.Tea = Tea
 end
