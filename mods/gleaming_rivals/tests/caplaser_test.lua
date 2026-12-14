@@ -118,8 +118,10 @@ do
   T.eq(m.member, 4, "member 4")
   T.eq(m.id, "LASER4", "its id")
   T.eq(Trainer.member("laser", 6), nil, "no Laser 6")
-  T.eq(Trainer.battleMusic("cap", 4), "Music_JohtoGymBattle", "Cap's battle theme")
-  T.eq(Trainer.battleMusic("cap", 5), "Music_ChampionBattle", "the champion's from Route 26")
+  T.eq(Trainer.battleMusic("cap", 4), "Music_GleamingCapBattle", "Cap's own battle theme")
+  T.eq(Trainer.battleMusic("cap", 5), "Music_GleamingCapChampion", "his bigger one from Route 26")
+  T.eq(Trainer.encounterSong("cap"), "Music_GleamingCapEncounter", "Cap's own walk-up song")
+  T.eq(Trainer.encounterSong("laser"), "Music_LookMysticalMan", "Laser's is Crystal's")
   T.eq(Trainer.battleMusic("laser", 4), "Music_ChampionBattle", "Laser's from Blackthorn")
   T.eq(Trainer.battleMusic("laser", 3), "Music_KantoGymBattle", "Laser's own before")
 end
@@ -205,14 +207,33 @@ do
   T.eq(c.CAP.pic, "ct.png", "Cap wears Cooltrainer's picture")
   T.eq(c.LASER.pic, "boarder.png", "Laser the Boarder's")
   T.eq(c.CAP.attributes[1], 1, "Silver's AI")
-  T.eq(c.LASER.encounterMusic, "Music_LookMysticalMan", "one walk-up song")
-  T.eq(c.CAP.battleTheme, "Music_JohtoGymBattle", "Cap's battle theme")
+  T.eq(c.LASER.encounterMusic, "Music_LookMysticalMan", "Laser's walk-up song")
+  T.eq(c.CAP.encounterMusic, "Music_LookMysticalMan", "no Cap songs in the game: Crystal's walk-up song")
+  T.eq(c.CAP.battleTheme, "Music_JohtoGymBattle", "and Crystal's battle theme")
+  T.eq(Trainer.battleMusic("cap", 5), "Music_ChampionBattle", "and the champion's")
   T.eq(data.gen2Palettes.trainers.LASER[2][3], 181, "Laser's jacket purple")
   T.check(S.BOSS_CLASSES.CAP and D.BOSS_CLASSES.LASER, "bosses")
   T.eq(#D.UNTOUCHED_PREFIXES, 2, "first battles never toughened (added once)")
   T.eq(#S.NO_RAISE_PREFIXES, 0, "but scaled, as in Gleaming")
   Trainer.ready(data, function() return nil end)
   T.check(true, "alone: no error")
+
+  -- With Cap's songs registered: his own, his walk-up song in musicOrder once.
+  local songs = {
+    Music_GleamingCapBattle = {}, Music_GleamingCapChampion = {}, Music_GleamingCapEncounter = {},
+  }
+  local withSongs = {
+    trainers = { classes = { RIVAL1 = { attributes = { 1 } }, CAP = {}, LASER = {} } },
+    audio = { songs = songs, musicOrder = { "Music_Nothing", "Music_LookMysticalMan" } },
+  }
+  Trainer.ready(withSongs, find)
+  Trainer.ready(withSongs, find)
+  local order = withSongs.audio.musicOrder
+  T.eq(#order, 3, "the walk-up song added once")
+  T.eq(order[3], "Music_GleamingCapEncounter", "past Crystal's songs")
+  T.eq(withSongs.trainers.classes.CAP.encounterMusic, "Music_GleamingCapEncounter", "Cap walks up to his song")
+  T.eq(withSongs.trainers.classes.CAP.battleTheme, "Music_GleamingCapBattle", "and battles to his own")
+  T.eq(Trainer.battleMusic("cap", 6), "Music_GleamingCapChampion", "the bigger one for Vermilion")
 end
 
 -- Laser's purple: the middle colour of his objects.

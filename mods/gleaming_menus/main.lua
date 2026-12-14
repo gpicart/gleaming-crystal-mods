@@ -34,6 +34,11 @@
 --
 -- PR 7: the debug menu's Menus tab (src/Debug.lua), with gleaming_debug.
 --
+-- The screens-rest plan (docs/dev/screens-rest-plan.md), PR 3: the naming
+-- screen and the mail's keyboard (src/Naming.lua, src/NamingView.lua): a
+-- dark bar, who is named, the entry, the keys as white cards and the three
+-- buttons with their shortcuts.  NAMING GLEAMING (the default) or CRYSTAL.
+--
 -- The screens-rest plan (docs/dev/screens-rest-plan.md), PR 4: the mail
 -- (src/Mail.lua, src/MailView.lua): a letter as a sheet on its stationery's
 -- colour, MAILBOX as the bag's cards.  MAIL GLEAMING (the default) or
@@ -74,6 +79,8 @@ return function(mod)
     { key = "fileCard", type = "choice", label = "FILE CARD", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "mail", type = "choice", label = "MAIL", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
+    { key = "naming", type = "choice", label = "NAMING", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
   }
   mod.options:define(schema)
@@ -127,6 +134,30 @@ return function(mod)
   pcall(installSaving)
   local mailBroken, mailInstalled = false, false
   local function mailOn() return mailInstalled and not mailBroken and mod.options:get("mail") ~= "crystal" end
+
+  -- The naming screen and the mail's keyboard: patched now too (the player
+  -- is named before the game is ready on a new game's first boot).
+  local Naming = require(src .. "Naming")
+  local namingBroken, namingInstalled = false, false
+  local function namingOn()
+    return namingInstalled and not namingBroken and mod.options:get("naming") ~= "crystal"
+  end
+  local function installNaming()
+    if namingInstalled then return end
+    local ui = mod.find and mod.find("gleaming_ui")
+    local kit = ui and ui.exports
+    if not (kit and kit.Draw and kit.Palette and kit.SmallFont) then return end
+    Naming.install(Patch, {
+      NamingScreen = require("src.ui.gen2.NamingScreen"), MailCompose = require("src.ui.gen2.MailCompose"),
+      Mail = require("src.core.gen2.Mail"), Chrome = require("src.ui.gen2.Chrome"),
+      Strings = require("src.core.Strings"),
+    }, kit, namingOn, function(why)
+      namingBroken = true
+      mod.log:error("the naming screen failed to draw, it is Crystal's for this session: %s", tostring(why))
+    end)
+    namingInstalled = true
+  end
+  pcall(installNaming)
   local function martOn() return bagInstalled and not martBroken and mod.options:get("mart") ~= "crystal" end
   local function bagOn() return bagInstalled and not bagBroken and mod.options:get("bag") ~= "crystal" end
   local function phoneOn()
@@ -173,6 +204,9 @@ return function(mod)
     return { letters = d.letters, boxes = d.boxes }
   end
   exports.fileCardOn = savingOn
+  exports.namingOn = namingOn
+  exports.namingsDrawn = function() return Naming.drawn end
+  exports.NamingView = require(src .. "NamingView")
   exports.fileCardsDrawn = function() return Saving.drawn end
   -- The title menu's bar and the player's picture last drawn (drivers).
   exports.fileCardFacts = function()
@@ -257,6 +291,8 @@ return function(mod)
       end)
       optionsInstalled = true
       installSaving()
+      local okNaming, whyNaming = pcall(installNaming)
+      if not okNaming then mod.log:error("the naming screen stays Crystal's: %s", tostring(whyNaming)) end
       -- The debug menu's Menus tab, only when gleaming_debug, a development
       -- tool, is installed.  No manifest entry names it, so a player's
       -- launcher never lists it.

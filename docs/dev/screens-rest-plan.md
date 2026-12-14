@@ -3,7 +3,7 @@
 Gleaming's look for the screens the Look pack still leaves as Crystal
 draws them. The owner asked for all of them but a few (see "Left out").
 
-Status: PR 1 coded (MENUS and `kit.ListBox`, rows in Title Case by the owner's pick); PR 4 coded (MAIL: the letter and MAILBOX; names in Title Case as the menus); PRs 2, 3 and 5-10 next.
+Status: PR 1 coded (MENUS and `kit.ListBox`, rows in Title Case by the owner's pick); PR 3 coded (NAMING); PR 4 coded (MAIL: the letter and MAILBOX; names in Title Case as the menus); the rest next.
 
 ## Where we are
 
