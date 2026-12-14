@@ -16,7 +16,8 @@
 --   * With Stone696's Nuzlocke installed the Nuzlocke, Challenge and
 --     Randomizer rows stay Off; with inmento's Starter Picker, Starter stays
 --     Classic (src/Rules.lua, OTHERS).
--- The rules themselves come in PRs 2 to 6; until then they are only kept.
+-- PR 3: the challenges Monotype, Solo, No Items and Inverse
+-- (src/Challenges.lua).  The other rules come in PRs 2, 4, 5 and 6.
 --
 -- exports: rules() (a copy of this save's, nil before New Game or on an
 -- older save), on(kind), seed(), completed(), fallen(), locks(), Rules,
@@ -27,6 +28,7 @@ return function(mod)
   local Rules = require(src .. "Rules")
   local Screen = require(src .. "Screen")
   local Patch = require(src .. "Patch")
+  local Challenges = require(src .. "Challenges")
   local Randomizer = require(src .. "Randomizer")
   local Starter = require(src .. "Starter")
   local Lab = require(src .. "Lab")
@@ -182,9 +184,13 @@ return function(mod)
   mod.events:on("save.created", applyStarter)
   mod.events:on("map.entered", applyStarter)
 
+  -- PR 3: Monotype, Solo, No Items and Inverse (src/Challenges.lua).
+  local challenges = Challenges.install({ mod = mod, Rules = Rules, Patch = Patch, rules = current })
+
   local exports = mod.exports or {}
   exports.Rules, exports.Screen = Rules, Screen
   exports.Randomizer, exports.Lab = Randomizer, Lab
+  exports.Challenges, exports.challenges = Challenges, challenges
   -- The species a randomized save puts in place of `species` (the species
   -- itself with the randomizer off), and the whole mapping (a copy, nil off).
   exports.randomized = function(species)

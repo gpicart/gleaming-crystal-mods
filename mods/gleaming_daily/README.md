@@ -13,7 +13,7 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
 ## The outbreak
 
 - Every day one Johto route with tall grass has an outbreak of a Pokemon that does not live there: about one wild Pokemon in five in that route's grass (Crystal's third grass slot), morning, day and night, at that slot's level. The next day the route is Crystal's again and another one has its outbreak.
-- The Pokemon is one you can meet on land somewhere in Crystal (grass, caves, Headbutt trees, rocks), never a legendary, an Unown or a baby, and never one first met more than ten levels above the route's.
+- The Pokemon is one you can meet on land somewhere in Crystal (grass, caves, Headbutt trees, rocks), never a legendary, an Unown or a baby, and never one first met more than ten levels above the route's, and never an evolved Pokemon below the level it evolves at (no Arbok at level 3 on Route 29: an Ekans becomes Arbok at 22).
 - After you enter the Hall of Fame, Kanto's routes can have it too.
 - Oak's Pokemon Talk tells it: the first time you listen on a day, Oak names the outbreak and its route ("OAK: SENTRET / may be seen around / ROUTE 30."). The rest of the show is Crystal's.
 - Crystal's phone swarms (Dunsparce, Yanma, Snubbull, Marill...) stay as they are.

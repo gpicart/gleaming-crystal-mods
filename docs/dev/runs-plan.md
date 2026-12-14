@@ -5,7 +5,7 @@ Crystal on gen1recomp, as one mod: a Nuzlocke, five challenges (Monotype,
 Solo, No Items, Hardcore, Inverse), a randomizer and ANY STARTER. The
 player picks them once, at NEW GAME, and they stay with that save.
 
-Status: PR 1 (skeleton and the New Game screen) merged (#294); PR 4 (randomizer) in progress (2026-12-14). PR 5 (Any Starter) in review (2026-12-14).
+Status: PR 1 (skeleton and the New Game screen) merged (#294), PR 4 (randomizer) merged (#296); PR 3 (the challenges) in progress; PR 5 (Any Starter) in review (2026-12-14).
 
 ## What changes for the player, said plainly
 
@@ -86,6 +86,7 @@ Status: PR 1 (skeleton and the New Game screen) merged (#294); PR 4 (randomizer)
 | `rules` | `{ nuzlocke = bool, challenge = "off"/..., type = "FIRE", randomizer = "off"/"wild"/"all", seed = 0-99999, starter = "classic"/"any", species = "PIKACHU" }`, written once at New Game. |
 | `nuzlocke` | `{ met = { [map] = species }, fallen = { ... }, ended = bool }`. |
 | `solo` | the solo's identity (its OT ID and DVs, as the engine compares Pokemon). |
+| `monotype` | `{ starter = identity }`: the first Pokemon of the party, free of the type. |
 | `completed` | `{ [kind] = true }`, written at the Hall of Fame. |
 
 A save made before the mod was installed has no `rules`: every rule is off
@@ -103,9 +104,9 @@ pull request against gen1recomp v0.4.7.
 | `MainMenu` / `Game2:newGame` (`onNewGame`) | Opens the Run rules screen before the intro; its choices go into the new save through `save.new_game`. |
 | `battle.started`, `battle.ended`, `pokemon.caught`, `map.entered` | Nuzlocke encounters, releases, end and completion. |
 | `item.use` | The refused balls (Nuzlocke, Monotype) and bag items (No Items). |
-| `Battle.firstHealthy`, the party menu in battle, `battle.exp_award` | Solo. |
-| `Storage` swap, gifts, hatching | Monotype's boxing of other types. |
-| `TypeChart.effectiveness` / `rows` | Inverse. |
+| `Battle.firstHealthy`, `BattleState.openParty`, `Battle:giveExperiencePass`, the Baton Pass and force-switch effect records | Solo. |
+| `input.step` (the map free), `Boxes.deposit`, `Boxes.canWithdraw` | Monotype's boxing of other types, after a gift, a trade or a hatch. |
+| the battle's `data.type_chart` (a view set at `battle.started`) | Inverse: every reader of the chart (damage, the AI, Foresight, the effectiveness marks) gets the inverse rows. |
 | `data.gen2Encounters`, `trainer.party`, Elm's lab scripts | Randomizer and Starter (Gleaming rewrites the same tables). |
 | `ui.options.rows` | BATTLE STYLE locked at SET (Hardcore). |
 
