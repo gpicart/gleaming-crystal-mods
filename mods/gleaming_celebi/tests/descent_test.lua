@@ -82,6 +82,15 @@ T.check(not Art.valid(Art.decode(string.rep("\0", Art.BYTES))), "blank bytes are
 T.eq(Art.decode("short"), nil, "too few bytes: nothing")
 T.eq(Art.fromRom(string.rep("\0", 0x200000), "0123"), nil, "an unknown ROM: nothing")
 T.eq(Art.OFFSETS["301899b8087289a6436b0a241fbbb474"], 0x499a2, "Crystal 1.1: SpecialCelebiGFX at $499a2")
+local own = Art.own()
+T.check(Art.valid(own), "the mod's own drawing is a drawing, 4 of them")
+for f = 0, 3 do
+  T.eq(#Art.OWN[f], 16, ("own drawing %d: 16 rows"):format(f))
+  local wide = true
+  for _, row in ipairs(Art.OWN[f]) do wide = wide and #row == 16 and row:match("^[%.123]+$") ~= nil end
+  T.check(wide, ("own drawing %d: 16 columns of . 1 2 3"):format(f))
+end
+T.check(table.concat(Art.OWN[0]) ~= table.concat(Art.OWN[2]), "its wings move")
 
 -- ------------------------------------------------------------ the show
 local function vmStub()
@@ -128,7 +137,7 @@ local manifest = Json.decode(f:read("*a"))
 f:close()
 local import = manifest.optional_imports and manifest.optional_imports[1]
 T.check(import and import.id == Art.IMPORT, "the ROM is an optional import, id " .. Art.IMPORT)
-T.check(not manifest.required_imports, "never required: the event works without it")
+T.check(not manifest.required_imports, "never required: the mod's own drawing stands in")
 for _, md5 in ipairs(import.md5) do
   T.check(Art.OFFSETS[md5] ~= nil, "every ROM the import accepts has its offset (" .. md5 .. ")")
 end
@@ -145,11 +154,19 @@ T.check(entry ~= nil and entry.state == "loaded",
 T.check(Specials.ALL.CelebiShrineEvent ~= engineSpecial, "CelebiShrineEvent is wrapped")
 local exported = run.loader.exports.gleaming_celebi.descent()
 T.check(type(exported) == "table" and exported.special, "descent() is exported")
--- No ROM imported here: the special is the engine's alone.
+-- No ROM imported here: the mod's own drawing comes down.
 local v = vmStub()
+local waited = 0
+Specials.block = function(_, start)
+  start(function() end)
+  for _ = 1, Descent.FRAMES do waited = waited + 1 exported:tick() end
+end
 Specials.ALL.CelebiShrineEvent(v)
-T.eq(#v.writes, 1, "without the ROM, the engine's battle type and nothing else")
-T.check(not exported:active(), "no descent without the ROM")
+Specials.block = block
+T.eq(#v.writes, 1, "the engine's battle type is set")
+T.eq(waited, Descent.FRAMES, "without the ROM, the descent still plays")
+T.eq(run.loader.exports.gleaming_celebi.drawing(), "own", "with the mod's own drawing")
+T.check(not exported:active(), "and is over")
 run.release()
 GameVersion.set(before)
 
