@@ -5,9 +5,9 @@
 --
 -- A party of an Adamant Typhlosion, a Hardy (neutral) Pikachu, a Timid
 -- Gengar and an Egg.  Checks: on Crystal's pink page the name on row 15
--- at the right, over the EXP bar; on the blue page an up arrow (the ▼ tile
--- flipped) by the raised stat's value and ▼ by the lowered one, none for a
--- neutral nature, in Gleaming EVs' view or for an Egg; with
+-- at the right, over the EXP bar; on the blue page the raised stat's value
+-- marked red and the lowered one's blue, none for a neutral nature, in
+-- Gleaming EVs' view or for an Egg; with
 -- gleaming_party on GLEAMING, Info's view and draw list carry the nature
 -- line ("+Atk" red, "-SpA" blue) and Stats colours the two values.  Shots in
 -- SHOT_DIR (natures-summary-<n>-<what>.png).
@@ -74,9 +74,7 @@ return function(game)
   local function marks(list)
     local up, down = {}, {}
     for _, e in ipairs(list) do
-      if e.text == "▼" and e.x == 16 then
-        if e.flip then up[#up + 1] = e.y else down[#down + 1] = e.y end
-      end
+      if e.natureInk == "up" then up[#up + 1] = e.y elseif e.natureInk == "down" then down[#down + 1] = e.y end
     end
     return table.concat(up, ","), table.concat(down, ",")
   end
@@ -91,12 +89,12 @@ return function(game)
   menu.page = 3
   U.wait(10)
   local up, down = marks(menu:bluePlacements())
-  ok(up == "9" and down == "13", "blue page: up mark by Attack, down mark by Special Attack (%s / %s)", up, down)
+  ok(up == "9" and down == "13", "blue page: Attack red, Special Attack blue (%s / %s)", up, down)
   shoot("crystal-blue-adamant")
   U.tap(game, "down")
   U.wait(30)
   up, down = marks(menu:bluePlacements())
-  ok(up == "" and down == "", "a neutral nature: no marks (%s / %s)", up, down)
+  ok(up == "" and down == "", "a neutral nature: no colours (%s / %s)", up, down)
   menu.page = 1
   U.wait(10)
   ok(has(menu:pinkPlacements(), "HARDY", 11, 15), "the next Pokemon: HARDY")
@@ -106,11 +104,11 @@ return function(game)
   menu.page = 3
   U.wait(10)
   up, down = marks(menu:bluePlacements())
-  ok(up == "17" and down == "9", "TIMID: up by Speed, down by Attack (%s / %s)", up, down)
+  ok(up == "17" and down == "9", "TIMID: Speed red, Attack blue (%s / %s)", up, down)
   shoot("crystal-blue-timid")
   menu.gleamingEvsView = true
   up, down = marks(menu:bluePlacements())
-  ok(up == "" and down == "", "Gleaming EVs' SELECT view: no marks (%s / %s)", up, down)
+  ok(up == "" and down == "", "Gleaming EVs' SELECT view: no colours (%s / %s)", up, down)
   menu.gleamingEvsView = nil
   U.tap(game, "down")
   U.wait(30)

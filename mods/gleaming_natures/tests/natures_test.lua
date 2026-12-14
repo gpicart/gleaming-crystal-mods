@@ -398,12 +398,24 @@ do
   T.eq(#pink == 1 and pink[1].text .. "@" .. pink[1].x .. "," .. pink[1].y, "ADAMANT@11,15",
     "pink page: the name in capitals, row 15 at the right")
   T.eq(#Summary.pinkEntries(nil), 0, "pink page: nothing without a nature")
-  local blue = Summary.blueEntries("speed", "attack")
-  T.eq(#blue, 2, "blue page: two marks")
-  T.check(blue[1].flip and blue[1].x == 16 and blue[1].y == 17,
-    "the raised stat (Speed, row 17): the arrow upside down")
-  T.check(not blue[2].flip and blue[2].x == 16 and blue[2].y == 9, "the lowered one (Attack, row 9): the arrow")
-  T.eq(#Summary.blueEntries(nil, nil), 0, "a neutral nature: no marks")
+  local function values()
+    local list = {}
+    for _, y in pairs(Summary.VALUE_ROW) do list[#list + 1] = { text = " 99", x = 17, y = y } end
+    list[#list + 1] = { text = "SPEED", x = 11, y = 16 }
+    return list
+  end
+  local function inks(list)
+    local up, down = {}, {}
+    for _, e in ipairs(list) do
+      if e.natureInk == "up" then up[#up + 1] = e.y elseif e.natureInk == "down" then down[#down + 1] = e.y end
+    end
+    return table.concat(up, ",") .. "/" .. table.concat(down, ",")
+  end
+  T.eq(inks(Summary.markBlue(values(), "speed", "attack")), "17/9",
+    "blue page: Speed's value (row 17) marked up, Attack's (row 9) down")
+  T.eq(inks(Summary.markBlue(values(), nil, nil)), "/", "a neutral nature: no marks")
+  local inked = Summary.inked({ "a", "b", "c", { 0, 0, 0 } }, "up")
+  T.check(inked[1] == "a" and inked[4] == Summary.INK.up, "the page's palette with the ink swapped")
 
   -- On a stand-in of the engine's SummaryMenu (the wraps only add to its lists).
   local Patch = require("mods.gleaming_natures.src.Patch")
@@ -411,8 +423,12 @@ do
   local Menu = {
     otColumn = function() return 2 end,
     pinkPlacements = function() return { { text = "STATUS/", x = 0, y = 12 } } end,
-    bluePlacements = function() return { { text = "ATTACK", x = 11, y = 8 } } end,
-    drawPlacements = function(_, list) for _, e in ipairs(list) do drawn[#drawn + 1] = e end end,
+    bluePlacements = function()
+      return { { text = "ATTACK", x = 11, y = 8 }, { text = " 90", x = 17, y = 9 }, { text = " 50", x = 17, y = 13 } }
+    end,
+    drawPlacements = function(_, list, palette)
+      for _, e in ipairs(list) do drawn[#drawn + 1] = { text = e.text, ink = palette and palette[4] } end
+    end,
   }
   local names = { mine = "Modest" }
   Summary.install(Patch, Menu, function(mon) return names[mon.who] end, Natures.effect)
@@ -420,26 +436,22 @@ do
   local list = Menu.pinkPlacements(m)
   T.eq(#list == 2 and list[2].text, "MODEST", "the pink page gains the name")
   list = Menu.bluePlacements(m)
-  T.eq(#list, 3, "the blue page gains two marks")
+  T.eq(inks(list), "13/9", "Modest: Sp. Atk's value up, Attack's down")
   m.gleamingIvsView = true
-  T.eq(#Menu.bluePlacements(m), 1, "not in Gleaming IVs' view")
+  T.eq(inks(Menu.bluePlacements(m)), "/", "not in Gleaming IVs' view")
   m.gleamingIvsView = nil
   T.eq(#Menu.pinkPlacements({ mon = { who = "enemy" } }), 1, "a Pokemon without a nature: nothing")
   T.eq(#Menu.pinkPlacements({ mon = { who = "mine", isEgg = true } }), 1, "an Egg: nothing")
   T.eq(Summary.install(Patch, Menu, function() end, Natures.effect), false, "put on twice: refused")
-  -- love.graphics stand-in for the flip
-  local calls = {}
-  local hadLove = rawget(_G, "love")
-  _G.love = { graphics = {
-    push = function() calls[#calls + 1] = "push" end, pop = function() calls[#calls + 1] = "pop" end,
-    translate = function(_, y) calls[#calls + 1] = "translate " .. y end,
-    scale = function(_, y) calls[#calls + 1] = "scale " .. y end,
-  } }
-  Menu.drawPlacements(m, list)
-  _G.love = hadLove
-  T.eq(#drawn, 3, "every entry drawn")
-  T.eq(table.concat(calls, ";"), "push;translate 216;scale -1;pop",
-    "the up arrow (Sp. Atk, row 13) drawn mirrored about its own cell")
+  local black = { 0, 0, 0 }
+  Menu.drawPlacements(m, list, { {}, {}, {}, black })
+  local got = {}
+  for _, d in ipairs(drawn) do got[#got + 1] = d.text .. ":" .. (d.ink == black and "black"
+    or d.ink == Summary.INK.up and "red" or d.ink == Summary.INK.down and "blue" or "?") end
+  T.eq(table.concat(got, ","), "ATTACK:black, 90:blue, 50:red", "drawn: the rest in the page's ink, then red and blue")
+  drawn = {}
+  Menu.drawPlacements(m, list, nil)
+  T.eq(#drawn, 3, "without a palette: drawn as they were")
 end
 
 run.release()
