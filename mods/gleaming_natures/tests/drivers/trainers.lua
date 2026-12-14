@@ -6,7 +6,8 @@
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_natures/tests/drivers/trainers.lua
 --
 -- Checks, each in a real battle (the enemy's party as the battle holds it):
---   * Whitney on HARD with two badges: no nature (Crystal's stats);
+--   * Whitney on HARD with two badges: natured already (a boss); Cap's
+--     second battle too (a rival), his first stays neutral;
 --   * Whitney on HARD with three badges: every Pokemon has one, and the
 --     stat it raises is a tenth over the neutral number;
 --   * Whitney on NORMAL with eight badges: none;
@@ -112,7 +113,7 @@ return function(game)
   save.player.badges = { ZEPHYRBADGE = true, HIVEBADGE = true }
   local w = fight("WHITNEY", 1)
   show("HARD, two badges", w)
-  ok(noneIn(w), "HARD, two badges: Whitney's Pokemon have no nature")
+  ok(allIn(w), "HARD, two badges: Whitney (a boss) is natured already")
 
   save.player.badges = { ZEPHYRBADGE = true, HIVEBADGE = true, PLAINBADGE = true }
   w = fight("WHITNEY", 1)
@@ -122,6 +123,15 @@ return function(game)
     ok(raised(m), "%s %s: the raised stat in battle is a tenth over (%s)", m.species, tostring(m.nature),
       tostring(m.stats and m.stats[N.effect(m.nature) or "attack"]))
   end
+
+  save.player.badges = { ZEPHYRBADGE = true, HIVEBADGE = true }
+  local cap2 = fight("CAP", 2)
+  show("Cap 2, HARD, two badges", cap2)
+  ok(allIn(cap2), "HARD, two badges: Cap (a rival) is natured already")
+  local cap1 = fight("CAP", 1)
+  show("Cap 1, HARD", cap1)
+  ok(noneIn(cap1), "Cap's very first battle stays neutral")
+  save.player.badges = { ZEPHYRBADGE = true, HIVEBADGE = true, PLAINBADGE = true }
 
   setOption("gleaming_difficulty", "difficulty", "normal")
   local cap6 = fight("CAP", 6)

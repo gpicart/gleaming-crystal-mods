@@ -353,6 +353,8 @@ do
     "252 HP and 252 Attack is an attacker, not a wall")
   eq(nat(nil, nil), "attack>specialAttack", "nothing known: Adamant")
   check(not Difficulty.naturesOn("hard", 2, "X1"), "two badges: no natures yet")
+  check(Difficulty.naturesOn("hard", 0, "FALKNER1", true), "a boss: from the first battle")
+  check(not Difficulty.naturesOn("ultra", 0, "RIVAL1_1_TOTODILE", true), "but never the rival's first")
   check(Difficulty.naturesOn("hard", 3, "X1") and Difficulty.naturesOn("ultra", 3, "X1"), "three badges: natures")
   check(not Difficulty.naturesOn("normal", 8, "X1"), "Normal: never")
   check(not Difficulty.naturesOn("ultra", 8, "RIVAL1_1_TOTODILE"), "the rival's first battle: never")
@@ -385,7 +387,9 @@ do
   local function fight(c, id, p) return m6.hooks:call("trainer.party", function(_, _, x) return x end, c, id, p) end
   m6.options:set("difficulty", "hard")
   local t = fight("FALKNER", "FALKNER0", { mon("PIDGEOTTO", 9, { "TACKLE" }) })
-  eq(t[1].nature, nil, "two badges on Hard: no nature")
+  eq(t[1].nature, "Adamant", "a boss on Hard: a nature from the first battle")
+  t = fight("YOUNGSTER", "JOEY1", { mon("PIDGEOTTO", 9, { "TACKLE" }) })
+  eq(t[1].nature, nil, "an ordinary trainer, two badges: none yet")
   save6.player.badges.PLAIN = true
   t = fight("FALKNER", "FALKNER0", { mon("CHARMELEON", 30, { "EMBER", "FLAMETHROWER" }) })
   eq(t[1].nature, "Timid", "three badges: a fast special boss Pokemon is Timid")

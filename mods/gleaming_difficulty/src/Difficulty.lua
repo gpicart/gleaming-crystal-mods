@@ -190,9 +190,10 @@ end
 
 -- ------------------------------------------------------------ the nature
 
--- With Gleaming Natures installed, on HARD and ULTRA, from this many badges
--- (Gleaming Crystal's rule): every trainer's Pokemon gets a nature that
--- fits its spread.  Before, they stay neutral, as Crystal's.
+-- With Gleaming Natures installed, on HARD and ULTRA, a nature that fits
+-- its spread: a boss's Pokemon from the first battle (gpicart, 2026-12-14),
+-- an ordinary trainer's from this many badges (Gleaming Crystal's rule).
+-- Before, they stay neutral, as Crystal's.
 Difficulty.NATURE_BADGES = 3
 
 -- The other attacking stat.
@@ -218,9 +219,10 @@ function Difficulty.natureFor(side, spread)
   return side, down
 end
 
--- Does a team's Pokemon get natures now?
-function Difficulty.naturesOn(difficulty, badges, memberId)
+-- Does a team's Pokemon get natures now?  `boss`: a boss's team.
+function Difficulty.naturesOn(difficulty, badges, memberId, boss)
   if not Difficulty.raised(difficulty) or Difficulty.untouched(memberId) then return false end
+  if boss then return true end
   return (tonumber(badges) or 0) >= Difficulty.NATURE_BADGES
 end
 
