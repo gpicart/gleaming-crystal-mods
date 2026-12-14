@@ -2,9 +2,11 @@
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_menus/tests/drivers/options.lua
 --
--- OPTIONS opens drawn as Gleaming's list with the Gleaming pages first;
--- the Comfort page shows gleaming_comforts' rows, a switch steps the
--- mod's own option (the same value its Mods page shows); OPTIONS CRYSTAL
+-- OPTIONS opens drawn as Gleaming's list with the Gleaming pages first and
+-- no Gleaming mod under Other (docs/dev/options-tree-plan.md); every page
+-- and sub-page opens, each row described in two lines; Comfort > Walking
+-- shows gleaming_comforts' rows, a switch steps the mod's own option (the
+-- same value its Mods page shows); World holds the house; OPTIONS CRYSTAL
 -- gives Crystal's screen back, the pages still there.  Shots in SHOT_DIR
 -- (options-<n>-<name>.png).
 local U = require("tests.drivers.util")
@@ -52,15 +54,15 @@ return function(game)
   shot("top-scrolled")
   for _ = 1, 6 do U.tap(game, "up") U.wait(6) end
 
-  -- The pages: each opens on A.
-  local function open(id)
-    for i, row in ipairs(menu:visible()) do
+  -- The pages: each opens on A, and a sub-page's row on a page too.
+  local function open(on, id)
+    for i, row in ipairs(on:visible()) do
       if row.id == id then
-        menu.index = i
-        menu:ensureVisible()
+        on.index = i
+        on:ensureVisible()
         U.wait(5)
         U.tap(game, "a") U.wait(30)
-        return game.stack:top() ~= menu and game.stack:top() or nil
+        return game.stack:top() ~= on and game.stack:top() or nil
       end
     end
     return nil
@@ -71,45 +73,57 @@ return function(game)
   end
   -- The pages whose mods are installed (Gold and Silver have no Comforts,
   -- Exp. or House: those pages are not there).
-  local present = {}
-  for _, row in ipairs(menu:visible()) do present[row.id or ""] = true end
+  local present, strays = {}, {}
+  for _, row in ipairs(menu:visible()) do
+    present[row.id or ""] = true
+    local mod = tostring(row.id or ""):match("^mod:(.+)$")
+    if mod and mod:match("^gleaming_") then strays[#strays + 1] = mod end
+  end
+  ok(#strays == 0, "no Gleaming mod under Other (%s)", table.concat(strays, ", "))
   local comforts = loader.mods and loader.mods.gleaming_comforts and loader.mods.gleaming_comforts.state == "loaded"
+  local house = loader.mods and loader.mods.gleaming_house and loader.mods.gleaming_house.state == "loaded"
   ok(present["gleaming.look"] and (present["gleaming.comfort"] or not comforts) and true or false,
     "the Look page, and the Comfort page with Gleaming Comforts")
-  for _, id in ipairs({ "gleaming.rules", "gleaming.exp", "gleaming.comfort", "gleaming.look" }) do
-    local page = present[id] and open(id)
+  -- Every row's description fits the footer in the real small font.
+  local function described(id, page)
+    local long = {}
+    for _, row in ipairs(page.rows) do
+      local d = OptionsView.describe(row, page)
+      if not d.desc or not OptionsView.footer(d.desc, d.default).fits then long[#long + 1] = row.label end
+    end
+    ok(#long == 0, "%s: every row described in two lines (%s)", id, table.concat(long, ", "))
+  end
+  for _, id in ipairs({ "gleaming.rules", "gleaming.exp", "gleaming.comfort", "gleaming.world", "gleaming.look" }) do
+    local page = present[id] and open(menu, id)
     if present[id] and ok(page ~= nil, "%s opens", id) then
-      -- Every row's description fits the footer in the real small font.
-      local long = {}
-      for _, row in ipairs(page.rows) do
-        local d = OptionsView.describe(row, page)
-        if not d.desc or not OptionsView.footer(d.desc, d.default).fits then long[#long + 1] = row.label end
-      end
-      ok(#long == 0, "%s: every row described in two lines (%s)", id, table.concat(long, ", "))
+      described(id, page)
       shot(id:gsub("gleaming%.", ""))
-      if id == "gleaming.comfort" then
-        loader.modOptions.gleaming_comforts = loader.modOptions.gleaming_comforts or {}
-        loader.modOptions.gleaming_comforts.repelAgain = true
-        local was = true
-        local row = page:row()
-        ok(row and row.gleamingMod == "gleaming_comforts", "the first row is Comforts' (%s)",
-          tostring(row and row.label))
-        U.tap(game, "right") U.wait(10)
-        local now = loader.modOptions.gleaming_comforts.repelAgain
-        ok(now == (was == false), "right steps REPEL AGAIN (%s -> %s)", tostring(was), tostring(now))
-        shot("comfort-changed")
-        -- Gleaming House's two rows close the page, under its own header.
-        if loader.mods and loader.mods.gleaming_house and loader.mods.gleaming_house.state == "loaded" then
-          local shown = page:visible()
-          local at = #shown
-          while at > 1 and not shown[at].gleamingMod do at = at - 1 end
-          local last = shown[at]
-          ok(last and last.gleamingMod == "gleaming_house", "the Comfort page ends with the house's rows (%s)",
-            tostring(last and last.label))
-          page.index = at - 1
-          page:ensureVisible()
-          U.wait(10)
-          shot("comfort-house")
+      if id == "gleaming.world" and house then
+        local found = false
+        for _, row in ipairs(page.rows) do found = found or row.gleamingMod == "gleaming_house" end
+        ok(found, "the World page holds the house's rows")
+      end
+      local subs = {}
+      for _, row in ipairs(page.rows) do if row.gleamingSub then subs[#subs + 1] = row.gleamingSub end end
+      for _, subId in ipairs(subs) do
+        local sub = open(page, subId)
+        if ok(sub ~= nil and sub.sub == true, "%s opens", subId) then
+          described(subId, sub)
+          shot(subId:gsub("gleaming%.", ""))
+          if subId == "gleaming.comfort.walking" then
+            loader.modOptions.gleaming_comforts = loader.modOptions.gleaming_comforts or {}
+            loader.modOptions.gleaming_comforts.repelAgain = true
+            local was = true
+            sub.index = 1
+            local row = sub:row()
+            ok(row and row.gleamingMod == "gleaming_comforts" and row.id == "repelAgain",
+              "Walking's first row is REPEL AGAIN (%s)", tostring(row and row.label))
+            U.tap(game, "right") U.wait(10)
+            local now = loader.modOptions.gleaming_comforts.repelAgain
+            ok(now == (was == false), "right steps REPEL AGAIN (%s -> %s)", tostring(was), tostring(now))
+            shot("walking-changed")
+          end
+          ok(back(sub), "B goes back to the page")
         end
       end
       ok(back(page), "B goes back")
