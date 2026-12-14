@@ -12,7 +12,7 @@ This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Ninten
 
 ## Packs
 
-Thirty-one mods are a lot to pick one by one, so they also come in six **packs**. A pack is a mod with no code of its own: it asks for its members, and gen1recomp's launcher downloads them from this repository's latest Release. Every member stays its own mod, switched on and off, updated and removed on its own. Packs stack: install as many as you want, since no mod is in two of them. Each mod's index entry is tagged with its pack (`pack-look`, `pack-modern`...), so searching the tag lists the pack and its members.
+Thirty-two mods are a lot to pick one by one, so they also come in six **packs**. A pack is a mod with no code of its own: it asks for its members, and gen1recomp's launcher downloads them from this repository's latest Release. Every member stays its own mod, switched on and off, updated and removed on its own. Packs stack: install as many as you want, since no mod is in two of them. Each mod's index entry is tagged with its pack (`pack-look`, `pack-modern`...), so searching the tag lists the pack and its members.
 
 | Pack | Members | Games |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Thirty-one mods are a lot to pick one by one, so they also come in six **packs**
 | [Gleaming Pack: Modern Battles](mods/gleaming_pack_modern/README.md) (`gleaming_pack_modern`) | Gleaming Split, Moveset, Abilities, Natures, EVs and IVs: battles as in the later games. | Gold, Silver, Crystal |
 | [Gleaming Pack: Challenge](mods/gleaming_pack_challenge/README.md) (`gleaming_pack_challenge`) | Gleaming AI, Difficulty and Scaling (and EVs, which Difficulty needs): a harder game. | Gold, Silver, Crystal |
 | [Gleaming Pack: Comforts](mods/gleaming_pack_comforts/README.md) (`gleaming_pack_comforts`) | Gleaming Comforts, Exp and Shiny: a smoother game. | Gold, Silver, Crystal |
-| [Gleaming Pack: Living Johto](mods/gleaming_pack_world/README.md) (`gleaming_pack_world`) | Gleaming Clock, Agenda, Daily, Rockets, Rivals and House (and UI, which Agenda needs): a world that goes on without you. | Crystal |
+| [Gleaming Pack: Living Johto](mods/gleaming_pack_world/README.md) (`gleaming_pack_world`) | Gleaming Clock, Agenda, Daily, Rockets, Rivals, House and Celebi (and UI, which Agenda needs): a world that goes on without you. | Crystal |
 | [Gleaming Pack: Postgame](mods/gleaming_pack_postgame/README.md) (`gleaming_pack_postgame`) | Gleaming Frontier, Rematch and Records: more to do after the story. | Crystal |
 
 Gleaming Unlocks is in no pack, on purpose: it hides information the other mods show, and a pack would hide it from players who never asked for that.
@@ -74,6 +74,7 @@ Both are open cartridges: the options you change are kept, and other mods you ha
 | [Gleaming Rivals](mods/gleaming_rivals/README.md) (`gleaming_rivals`) | Rivals beside Silver. Kris, the protagonist you did not choose: an optimistic rival next door with an undeletable number, who cheers you on as your badges grow; and Gleaming Crystal's Cap and Laser, with their eleven battles on the way. | 1.0.0 ([plan](docs/dev/rivals-plan.md)) |
 | [Gleaming Frontier](mods/gleaming_frontier/README.md) (`gleaming_frontier`) | Trial Isle, from Olivine's port after the fourth badge: a tower of ten floors with bosses and a prize, the Battle Hall and the Battle Arcade. Battle Points won there and in Crystal's Battle Tower, spent in a BP shop on training items (MACHO BRACE, the Power items) and what money cannot easily buy. | 1.0.0 ([plan](docs/dev/frontier-plan.md)) |
 | [Gleaming House](mods/gleaming_house/README.md) (`gleaming_house`) | A house of your own in Cherrygrove City, with a fenced yard behind it: bought in Goldenrod, laid out by you, with a garden, a pen, visitors and a basement of services. | 1.0.0 ([plan](docs/dev/house-plan.md)) |
+| [Gleaming Celebi](mods/gleaming_celebi/README.md) (`gleaming_celebi`) | Celebi's event: after the Hall of Fame, Goldenrod's Pokemon Center gives the GS Ball and Crystal's own event runs, Kurt and the Ilex Forest shrine (CELEBI EVENT). Not with Gmarc's Celebi Time Travel. | in progress ([plan](docs/dev/celebi-plan.md)) |
 | [Gleaming Unlocks](mods/gleaming_unlocks/README.md) (`gleaming_unlocks`) | Gleaming Crystal's info key items: the leaders and Prof. Elm hand out eight keys along the story, each opening what the other Gleaming mods keep back until then (IVs and EVs, Hidden Power's type, evolutions and moves in the Pokedex, RELEARN, DexNav calls and chains), and the TM RADAR lists every missing TM and where to get it (INFO STORY or ALL). Needs no other mod; the radar's screen needs Gleaming UI. | 1.0.0 ([plan](docs/dev/helpers-plan.md)) |
 | [Gleaming Debug](mods/gleaming_debug/README.md) (`gleaming_debug`) | A debug menu to test the other mods by hand. Development only, not in a Release. | in progress ([plan](docs/dev/debug-plan.md)) |
 
