@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_natures",
+  "name": "Gleaming Natures",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Natures for Pokemon Crystal: each Pokemon has one of the 25 natures of the modern games, which raises one stat by a tenth and lowers another. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
