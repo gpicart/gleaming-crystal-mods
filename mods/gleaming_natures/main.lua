@@ -9,6 +9,9 @@
 --     keeps its own (src/Roll.lua);
 --   * the player's Pokemon from before the mod get one from their DVs and
 --     trainer ID when a save is loaded or written (src/Saves.lua);
+--   * the nature travels in the link packet, and a Pokemon from a trade,
+--     a link's or an NPC's, gets one when it joins (src/Link.lua);
+--   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua);
 --   * the mint tea lady in Goldenrod's Flower Shop (src/Tea.lua);
 --   * the exports other mods use: NAMES, STATS, get, set, effect, pick,
 --     hasNature, tea.
@@ -22,6 +25,7 @@ return function(mod)
   local Patch = require(src .. "Patch")
   local Saves = require(src .. "Saves")
   local Roll = require(src .. "Roll")
+  local Link = require(src .. "Link")
   local Mon = require("src.battle.gen2.Mon")
 
   local game
@@ -33,7 +37,15 @@ return function(mod)
     installed = true
     require(src .. "Stats").install(Patch, Mon, Natures)
     Roll.install({ Natures = Natures, Mon = Mon, Patch = Patch, Gift = require("src.core.gen2.Gift") })
+    Link.install({ Natures = Natures, Mon = Mon, Patch = Patch, Saves = Saves,
+      Protocol = require("src.link.Protocol"), NpcTrade = require("src.core.gen2.NpcTrade"),
+      events = mod.events, dataOf = dataOf })
   end
+  -- A Pokemon that kept a link record in a game without the mod gets the
+  -- record's nature, not the sum's.
+  Saves.restore = function(mon) return Link.restore(Natures, mon) end
+
+  local debugged = false
 
   local Tea = require(src .. "Tea")
 
@@ -41,6 +53,26 @@ return function(mod)
     game = payload and payload.game
     install()
     if game and game.data then Tea.apply(game.data) end
+    -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+    -- development tool, is installed.  No manifest entry names it, so a
+    -- player's launcher never lists it.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if not debugged and debug and debug.exports and debug.exports.addPage then
+      debugged = true
+      local Runtime = require("src.mods.Runtime")
+      local trip = { Natures = Natures, Protocol = require("src.link.Protocol"), Json = require("src.link.Json"),
+        emit = function(name, p) Runtime.emit(name, p) end }
+      require(src .. "Debug").register(debug.exports, {
+        Natures = Natures, exports = mod.exports,
+        refresh = function(mon, data)
+          if not (data and mon.stats ~= nil) then return end
+          local hp = mon.hp
+          Mon.refreshStats(mon, data)
+          if mon.isEgg then mon.hp = hp end
+        end,
+        trade = function(mon, data, keep) return Link.roundTrip(trip, mon, data, keep) end,
+      })
+    end
   end)
   mod.events:on("save.loaded", function(payload)
     install()
