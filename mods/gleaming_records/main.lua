@@ -240,6 +240,10 @@ return function(mod)
   -- Another mod's completion row: { key, label, count = function(save) ->
   -- have, all, after = a row's key or nil }.  True when added.
   exports.addCompletion = Completion.register
+  -- Counts an event species (MEW or CELEBI) in the Pokedex mark and
+  -- COMPLETION's Pokedex row while `when()` is true (Gleaming Celebi:
+  -- while its event is on).  True when taken.
+  exports.countEventSpecies = require(src .. "EventOnly").count
   -- A counter's next tier not paid yet: { at, items }, or nil when every
   -- tier is paid (or the counter has none).
   exports.tier = function(key)

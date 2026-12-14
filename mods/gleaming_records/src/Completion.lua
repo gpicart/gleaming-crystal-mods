@@ -1,7 +1,8 @@
 -- The COMPLETION page (docs/dev/events-plan.md, gleaming_records PR 4):
 -- how much of Crystal is done, one row a part, and the total.
 --
---   dex       species caught, but Mew and Celebi (only at an event)
+--   dex       species caught, but Mew and Celebi (only at an event;
+--             src/EventOnly.lua: Gleaming Celebi has Celebi counted)
 --   badges    Johto's and Kanto's badges
 --   unown     Unown forms caught
 --   legends   Raikou, Entei, Suicune, Lugia and Ho-Oh caught
@@ -15,6 +16,8 @@
 -- Other mods add rows with `register` ({ key, label, count = function(save)
 -- -> have, all, after }).  The total is the mean of the rows' shares, each
 -- row weighing the same, floored: 100 only once every row is full.
+local EventOnly = require((...):gsub("Completion$", "EventOnly"))
+
 local Completion = {}
 
 Completion.LIST = {
@@ -104,7 +107,7 @@ local function dexRow(save, data)
   local have, all = 0, 0
   for id, def in pairs(data.pokemon or {}) do
     if type(id) == "string" and id ~= "EGG" and type(def) == "table" and def.baseStats
-      and id ~= "MEW" and id ~= "CELEBI" then
+      and not EventOnly.leftOut(id) then
       all = all + 1
       if caught[id] then have = have + 1 end
     end

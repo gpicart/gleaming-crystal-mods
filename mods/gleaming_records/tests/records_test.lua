@@ -361,4 +361,32 @@ do
   T.eq(#boxes, 2, "then the candy line")
 end
 
+-- Event species counted by another mod (Gleaming Celebi counts Celebi
+-- while its event is on).
+do
+  local EventOnly = require("mods.gleaming_records.src.EventOnly")
+  local M = require("mods.gleaming_records.src.Marks")
+  local C = require("mods.gleaming_records.src.Completion")
+  local data = { pokemon = { PIDGEY = { baseStats = {} }, MEW = { baseStats = {} }, CELEBI = { baseStats = {} } } }
+  local sv = { pokedex = { caught = { PIDGEY = true } } }
+  local function dex()
+    for _, r in ipairs(C.rows(sv, { data = data })) do
+      if r.key == "dex" then return r.have .. "/" .. r.all end
+    end
+  end
+  T.eq(dex(), "1/1", "Mew and Celebi left out by default")
+  T.eq(EventOnly.count("PIDGEY", true), false, "only an event species can be counted")
+  local on = true
+  T.eq(EventOnly.count("CELEBI", function() return on end), true, "Celebi counted while the event is on")
+  T.eq(dex(), "1/2", "COMPLETION asks for Celebi")
+  local have, all = M.dexCount(sv, data)
+  T.eq(have .. "/" .. all, "1/2", "the Pokedex mark too")
+  T.check(not M.compute(sv, { data = data }).dex, "no Pokedex mark without Celebi")
+  sv.pokedex.caught.CELEBI = true
+  T.check(M.compute(sv, { data = data }).dex, "the mark with Celebi, Mew still out")
+  on = false
+  T.eq(dex(), "1/1", "the event off: Celebi left out again")
+  EventOnly.counted = {}
+end
+
 T.finish("gleaming_records")

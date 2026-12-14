@@ -7,7 +7,8 @@
 --   red        Red beaten on Mt. Silver (Crystal writes it nowhere: the
 --              mod keeps it, from the day it is installed)
 --   dex        every species caught but Mew and Celebi, which Crystal only
---              gives at an event
+--              gives at an event (src/EventOnly.lua: Gleaming Celebi has
+--              Celebi counted)
 --   unown      the 26 Unown caught
 --   shiny      a shiny Pokemon caught (counted from the day the mod is
 --              installed)
@@ -22,6 +23,8 @@
 --   eevee      Vaporeon, Jolteon, Flareon, Espeon and Umbreon caught
 --
 -- Other mods add marks of their own with `register`.
+local EventOnly = require((...):gsub("Marks$", "EventOnly"))
+
 local Marks = {}
 
 Marks.LIST = {
@@ -39,8 +42,8 @@ Marks.EVENTS = {
   sudowoodo = "EVENT_FOUGHT_SUDOWOODO",
   snorlax = "EVENT_FOUGHT_SNORLAX",
 }
--- The species the Pokedex mark does not ask for.
-Marks.EVENT_ONLY = { MEW = true, CELEBI = true }
+-- The species the Pokedex mark does not ask for (unless counted).
+Marks.EVENT_ONLY = EventOnly.SPECIES
 Marks.UNOWN = 26
 Marks.RED = "RED"
 
@@ -55,7 +58,8 @@ function Marks.dexCount(save, data)
   local caught = type(save) == "table" and save.pokedex and save.pokedex.caught or {}
   local have, all = 0, 0
   for id, def in pairs(data and data.pokemon or {}) do
-    if type(id) == "string" and id ~= "EGG" and type(def) == "table" and def.baseStats and not Marks.EVENT_ONLY[id] then
+    if type(id) == "string" and id ~= "EGG" and type(def) == "table" and def.baseStats
+      and not EventOnly.leftOut(id) then
       all = all + 1
       if caught[id] then have = have + 1 end
     end
