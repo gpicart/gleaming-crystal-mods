@@ -103,6 +103,42 @@ check(texts.DEBUG and texts["DEV MOD"] and texts.Warp, "the bar says DEBUG, the 
 check(texts.L1 and texts.L8 and not texts.L9, "eight rows show under the tabs")
 check(down, "a down arrow when rows are below")
 check(texts["A Go"], "the footer shows the keys")
+
+-- Many tabs (every mod installed): the strip scrolls with the picked tab.
+local many = { "Abilities", "Celebi", "Clock", "EVs", "IVs", "Daily", "Records", "Rivals", "Rockets",
+  "Shiny", "Split", "Unlocks" }
+local function shown(lay)
+  local seen, left, right = {}, false, false
+  for _, d in ipairs(lay) do
+    if d.small then seen[d.small] = d end
+    if d.glyph == Look.LEFT then left = true end
+    if d.glyph == Look.RIGHT then right = true end
+  end
+  return seen, left, right
+end
+check(List.tabsFirst(many, 1, 1) == 1, "the strip starts at the first tab")
+local s1, l1, r1 = shown(List.layout({ tabs = many, tab = 1, rows = {} }))
+check(s1.Abilities and not s1.Unlocks and not l1 and r1, "first tab: a right arrow, the far tabs hidden")
+local first = 1
+for t = 2, #many do
+  first = List.tabsFirst(many, t, first)
+  local seen = shown(List.layout({ tabs = many, tab = t, tabFirst = first, rows = {} }))
+  check(seen[many[t]] ~= nil, "tab %d (%s) is in view", t, many[t])
+  for _, d in ipairs(List.layout({ tabs = many, tab = t, tabFirst = first, rows = {} })) do
+    if d.small and d.y < List.BAR_H + List.TABS_H then
+      check(d.x >= 0 and d.x + SmallFont.width(d.small) <= 160, "tab %q fits the screen", d.small)
+    end
+  end
+end
+local sl, ll, rl = shown(List.layout({ tabs = many, tab = #many, tabFirst = first, rows = {} }))
+check(sl.Unlocks and ll and not rl, "last tab: a left arrow only")
+check(List.tabsFirst(many, 1, first) == 1, "wrapping to the first tab scrolls back to the start")
+check(List.tabsFirst(many, 3, 2) == 2, "a tab already in view doesn't move the strip")
+local mods = List.new(nil, { tabs = many, tab = 9, rows = function() return {} end })
+check(shown(mods:layoutNow()).Rockets, "a page opened on a far tab shows it")
+for _ = 1, #many - 9 + 1 do mods:step(function(k) return k == "select" end) end
+check(mods.tab == 1 and mods.tabFirst == 1 and shown(mods:layoutNow()).Abilities, "SELECT past the last tab wraps the strip")
+
 local empty = List.layout({ rows = {}, index = 1, empty = "No other mod has options" })
 local said = false
 for _, d in ipairs(empty) do if d.small == "No other mod has options" then said = true end end

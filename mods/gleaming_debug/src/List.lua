@@ -5,7 +5,8 @@
 --               MOD" in gold at the right
 --   the tabs    (a page with tabs: the warp's regions, the Mods page's mods)
 --               a strip under the bar, the picked one underlined in orange;
---               SELECT steps to the next one (the pad has no shoulder keys)
+--               SELECT steps to the next one (the pad has no shoulder keys);
+--               when they don't fit the strip scrolls, arrows at its ends
 --   the rows    12 px each, the label at the left, the current value in
 --               grey at the right; the picked row is highlighted
 --   the footer  one line: the keys ("A Open   B Back"), or for a moment
@@ -72,22 +73,64 @@ function List.move(index, scroll, total, view, key)
   return index, List.scrollFor(index, scroll, total, view)
 end
 
-local function tabsLayout(out, tabs, tab)
+List.TAB_X, List.TAB_GAP, List.TAB_EDGE = 6, 10, 12
+
+-- Whether the tabs from `first` to `last` fit between `left` and `right`.
+local function tabsFit(tabs, first, last, left, right)
+  local x = left
+  for i = first, last do
+    x = x + SmallFont.width(tabs[i])
+    if x > right then return false end
+    x = x + List.TAB_GAP
+  end
+  return true
+end
+
+-- The first tab the strip shows: 1 when they all fit; else the least shift
+-- from `first` that keeps the picked tab `tab` in view, so the strip scrolls
+-- as SELECT steps past its edge (and back to the start when it wraps).
+function List.tabsFirst(tabs, tab, first)
+  local n = #tabs
+  if n == 0 or tabsFit(tabs, 1, n, List.TAB_X, List.W - List.TAB_X) then return 1 end
+  tab = math.max(1, math.min(n, tab or 1))
+  first = math.max(1, math.min(first or 1, tab))
+  while first < tab and not tabsFit(tabs, first, tab, List.TAB_EDGE, List.W - List.TAB_EDGE) do
+    first = first + 1
+  end
+  return first
+end
+
+local function tabsLayout(out, tabs, tab, first)
   out[#out + 1] = { rect = COL.tab, x = 0, y = List.TABS_Y, w = List.W, h = List.TABS_H }
-  local x = 6
-  for i, label in ipairs(tabs) do
+  first = List.tabsFirst(tabs, tab, first)
+  local all = tabsFit(tabs, 1, #tabs, List.TAB_X, List.W - List.TAB_X)
+  local x = all and List.TAB_X or List.TAB_EDGE
+  local right = all and (List.W - List.TAB_X) or (List.W - List.TAB_EDGE)
+  local last = first - 1
+  for i = first, #tabs do
+    local label = tabs[i]
     local w = SmallFont.width(label)
+    if x + w > right then break end
     local picked = i == tab
     out[#out + 1] = { small = label, x = x, y = List.TABS_Y + 3, colour = picked and COL.ink or COL.grey }
     if picked then
       out[#out + 1] = { rect = COL.outline, x = x - 1, y = List.TABS_Y + List.TABS_H - 2, w = w + 2, h = 2 }
     end
-    x = x + w + 10
+    last = i
+    x = x + w + List.TAB_GAP
+  end
+  -- Arrows at the ends when tabs are hidden that way.
+  if first > 1 then
+    out[#out + 1] = { glyph = Look.LEFT, x = 3, y = List.TABS_Y + 3, colour = COL.ink }
+  end
+  if last < #tabs then
+    out[#out + 1] = { glyph = Look.RIGHT, x = List.W - 7, y = List.TABS_Y + 3, colour = COL.ink }
   end
 end
 
 -- The draw list.  view: { title, tabs, tab, rows ({ label, value, colour,
--- dim }), index, scroll, hint, note, noteColour, empty }.
+-- dim }), index, scroll, tabFirst (the first tab shown), hint, note,
+-- noteColour, empty }.
 function List.layout(view)
   local out = {}
   local rows = view.rows or {}
@@ -103,7 +146,7 @@ function List.layout(view)
     out[#out + 1] = { small = Look.fit(view.title, badgeX - x - 4), x = x, y = 6, colour = COL.white }
   end
   out[#out + 1] = { small = List.BADGE, x = badgeX, y = 6, colour = COL.gold }
-  if hasTabs then tabsLayout(out, view.tabs, view.tab) end
+  if hasTabs then tabsLayout(out, view.tabs, view.tab, view.tabFirst) end
   local scroll = view.scroll or 0
   for k = 1, n do
     local i = scroll + k
@@ -152,6 +195,7 @@ function List.new(game, opts)
   self.rowsFn = opts.rows or function() return {} end
   self.tabs = opts.tabs
   self.tab = opts.tab or 1
+  self.tabFirst = self.tabs and List.tabsFirst(self.tabs, self.tab, 1) or 1
   self.onTab = opts.onTab
   self.hint = opts.hint or "A Open   B Back"
   self.empty = opts.empty
@@ -210,6 +254,7 @@ function List:step(pressed)
   if self.tabs and #self.tabs > 1 and pressed("select") then
     self.tab = self.tab % #self.tabs + 1
     self.index, self.scroll = 1, 0
+    self.tabFirst = List.tabsFirst(self.tabs, self.tab, self.tabFirst)
     if self.onTab then self.onTab(self.tab) end
     self:refresh()
     return
@@ -244,7 +289,7 @@ end
 
 function List:layoutNow()
   return List.layout({
-    title = self.title, tabs = self.tabs, tab = self.tab, rows = self.rows, index = self.index,
+    title = self.title, tabs = self.tabs, tab = self.tab, tabFirst = self.tabFirst, rows = self.rows, index = self.index,
     scroll = self.scroll, hint = self.hint, note = self.note, noteColour = self.noteColour, empty = self.empty,
   })
 end
