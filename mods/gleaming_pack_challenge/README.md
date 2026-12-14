@@ -1,0 +1,32 @@
+# Gleaming Pack: Challenge
+
+A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+
+One install for a harder game in Pokemon Crystal: a smarter trainer AI, HARD and ULTRA bosses, and trainers that rise to your level. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
+
+The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
+
+## Members
+
+| Mod | What it does |
+| --- | --- |
+| [Gleaming AI](../gleaming_ai/README.md) (`gleaming_ai`) | A trainer AI for Pokemon Crystal that plays better: CRYSTAL, IMPROVED or SHARP in the options. |
+| [Gleaming Difficulty](../gleaming_difficulty/README.md) (`gleaming_difficulty`) | Hard and Ultra for Pokemon Crystal: trained bosses and a sharper trainer AI. |
+| [Gleaming Scaling](../gleaming_scaling/README.md) (`gleaming_scaling`) | Level scaling for Pokemon Crystal: the leaders', the rival's and, if you want, every trainer's Pokemon rise to your team's level. |
+
+It also needs Gleaming EVs ([`gleaming_evs`](../gleaming_evs/README.md)), which another member needs: the launcher can only offer the pack's own dependencies, one level, so the pack lists it too. It is not counted as a member.
+
+## Installing
+
+- **By hand:** download `gleaming_pack_challenge-<version>.zip` from the [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and drop it on gen1recomp's launcher. The launcher opens its Dependency Resolver with every member; press **Pull All Available** and keep the window open until the downloads finish: closing it pauses them.
+- **From the mod index:** install the pack, then open its actions in the mod manager and press **Check dependencies**, then **Pull All Available**. (gen1recomp 0.4.7 does not open that window by itself after an install from the index.)
+- If a member is still missing afterwards, press **Check dependencies** again: the launcher lists what is left.
+
+Every member comes from this repository's latest Release, the same zips as installing them one by one.
+
+## What it does not do
+
+- It has no options and no save data, and it changes nothing in the game.
+- Removing the pack leaves its members installed. Remove them one by one if you want them gone.
+- Switching a member off is fine: the member stops, and the launcher marks the pack as needing it. The pack itself does nothing either way.
+- A member's optional companions (another Gleaming mod it works with when present) are not part of the pack.

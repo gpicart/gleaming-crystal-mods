@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_pack_modern",
+  "title": "Gleaming Pack: Modern Battles",
+  "author": "gpicart",
+  "summary": "A pack for Pokemon Crystal, for battles as in the later games: Gleaming Split, Moveset, Abilities, Natures, EVs and IVs in one install.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "pack", "battle", "abilities"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Runs every mod's tests (mods/*/tests/*_test.lua) on LuaJIT, from the
-# repository's root.  They need no ROM, only gen1recomp's modules, which
-# they take from the pinned, unmodified checkout in .upstream/
-# (tools/upstream.sh).
+# Runs every mod's tests (mods/*/tests/*_test.lua) and the repository's
+# own (tests/*_test.lua: the packs) on LuaJIT, from the repository's root.
+# They need no ROM, only gen1recomp's modules, which they take from the
+# pinned, unmodified checkout in .upstream/ (tools/upstream.sh).
 #
 #   scripts/test.sh                   every suite
 #   scripts/test.sh <file>...         only these
@@ -11,6 +11,7 @@
 #                                     the CI runs on a pull request)
 #
 # Each mod's tests live in its own folder and run when that mod changes.
+# The repository's own run when any mod, an index listing or tests/ changes.
 # A change to what every suite shares (this script, tools/upstream.sh and
 # its engine pin, the CI workflow, .luacheckrc) runs them all; a change to
 # nothing but docs, the README or the CHANGELOG runs none.
@@ -34,7 +35,7 @@ if [ "${1:-}" = "--changed" ]; then
   changed="$(git diff --name-only "$base"...HEAD)"
   if echo "$changed" | grep -Eq "$SHARED"; then
     echo "shared files changed: every mod's suites"
-    mapfile -t suites < <(ls mods/*/tests/*_test.lua 2>/dev/null | sort)
+    mapfile -t suites < <(ls mods/*/tests/*_test.lua tests/*_test.lua 2>/dev/null | sort)
   else
     mapfile -t mods < <(echo "$changed" | sed -n 's|^mods/\([^/]*\)/.*|\1|p' | sort -u)
     suites=()
@@ -43,12 +44,16 @@ if [ "${1:-}" = "--changed" ]; then
       echo "changed: $m"
       for s in mods/"$m"/tests/*_test.lua; do [ -f "$s" ] && suites+=("$s"); done
     done
+    if echo "$changed" | grep -Eq '^(mods/|docs/dev/index-listing/|tests/)'; then
+      echo "changed: the repository's own tests"
+      for s in tests/*_test.lua; do [ -f "$s" ] && suites+=("$s"); done
+    fi
   fi
   if [ "${#suites[@]}" = 0 ]; then echo "no mod changed: no suite to run"; exit 0; fi
 elif [ "$#" -gt 0 ]; then
   suites=("$@")
 else
-  mapfile -t suites < <(ls mods/*/tests/*_test.lua 2>/dev/null | sort)
+  mapfile -t suites < <(ls mods/*/tests/*_test.lua tests/*_test.lua 2>/dev/null | sort)
 fi
 pass=0; fail=0; failed=()
 for s in "${suites[@]}"; do

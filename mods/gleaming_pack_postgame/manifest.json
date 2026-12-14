@@ -1,0 +1,22 @@
+{
+  "id": "gleaming_pack_postgame",
+  "name": "Gleaming Pack: Postgame",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": [
+    "gleaming_frontier@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_rematch@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_records@>=1.0.0#gpicart/gleaming-crystal-mods"
+  ],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": [],
+  "description": "A pack for Pokemon Crystal, for more to do after the story: Trial Isle and its battle facilities, rematches and records. It has no code of its own: it needs Gleaming Frontier, Gleaming Rematch and Gleaming Records, and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

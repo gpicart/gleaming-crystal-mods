@@ -43,7 +43,8 @@ for _, version in ipairs({ "gold", "silver", "crystal" }) do
   T.check(entry ~= nil and entry.state == "loaded",
     version .. ": the mod loaded (" .. tostring(entry and (entry.error or entry.skipReason)) .. ")")
   local exports = run.loader.exports.gleaming_ai
-  T.eq(exports and exports.LEVELS and exports.LEVELS.CRYSTAL, "crystal", version .. ": the game's own AI is still \"crystal\"")
+  T.eq(exports and exports.LEVELS and exports.LEVELS.CRYSTAL, "crystal",
+    version .. ": the game's own AI is still \"crystal\"")
   T.eq(exports and exports.chosen and exports.chosen(), "improved", version .. ": IMPROVED by default")
   run.release()
 end
