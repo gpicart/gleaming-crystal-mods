@@ -108,7 +108,7 @@ return function(game)
     ok(c and c.name == "CAP", "named CAP (%s)", tostring(c and c.name))
 
     -- A tip.
-    save.player.badges.ZEPHYRBADGE = true
+    world:setEngineFlag(EngineFlags.id("ENGINE_ZEPHYRBADGE"), true)
     local comforts = loader.exports.gleaming_comforts
     ok(comforts and not comforts.effectivenessOn(), "EFFECTIVENESS off")
     ex.refreshPhone(world.map.id)

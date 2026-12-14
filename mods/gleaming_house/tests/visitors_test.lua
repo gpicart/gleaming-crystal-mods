@@ -13,16 +13,17 @@ local View = require("mods.gleaming_house.src.GuestBookView")
 
 -- The people: five gift visitors, Kris, Silver and sixteen leaders.
 do
-  T.eq(#V.PEOPLE, 23, "23 people")
+  T.eq(#V.PEOPLE, 25, "25 people")
   local kinds = {}
   for _, p in ipairs(V.PEOPLE) do kinds[p.kind] = (kinds[p.kind] or 0) + 1 end
   T.eq(kinds.gift, 5, "five bring a gift")
   T.eq(kinds.friend, 1, "Kris: a gift, then a battle")
   T.eq(kinds.fight, 17, "Silver and the leaders fight")
+  T.eq(kinds.rival, 2, "Cap and Laser: friends, then fights")
   T.check(V.fights("kris") and V.fights("whitney") and not V.fights("mom"), "who fights")
   T.eq(V.person("lt_surge").name, "LT.SURGE", "Lt. Surge's name")
   T.eq(V.everyone(function() return false end), 6, "without the other mods: six can come")
-  T.eq(V.everyone(function() return true end), 23, "with them: all 23")
+  T.eq(V.everyone(function() return true end), 25, "with them: all 25")
 end
 
 -- The pool: nothing before the house; the story and the mods open the rest.
@@ -43,6 +44,40 @@ do
   T.eq(#V.pool(env), 7, "a leader needs gleaming_rematch")
   set.gleaming_rematch = true
   T.eq(V.pool(env)[8], "whitney", "Whitney from her badge")
+end
+
+-- Cap and Laser (gleaming_rivals): from their first story battle, friends
+-- until the last one, then a battle; Gleaming Crystal's gifts by their own
+-- tiers.
+do
+  local guests = {}
+  local env = { owned = true, event = function() return false end, badge = function() return false end,
+    has = function(id) return id == "gleaming_rivals" end, krisNumber = function() return false end,
+    rival = function(k) return guests[k] end }
+  T.eq(table.concat(V.pool(env), ","), "mom,elm,oak", "before any battle: not them")
+  guests.cap = { started = true }
+  T.eq(V.pool(env)[4], "cap", "Cap after his first battle")
+  guests.laser = { started = true, away = true }
+  T.eq(#V.pool(env), 4, "not while away (the summit)")
+  T.eq(V.mode("cap", guests.cap), "friend", "a friend during the story")
+  T.eq(V.mode("cap", { started = true, done = true }), "fight", "a battle after the last one")
+  T.eq(V.mode("mom"), "gift", "Mom brings a gift")
+  T.check(V.fights("cap") and V.fights("laser"), "they fight")
+  local seen = {}
+  for day = 1, 60 do
+    local g = V.gift("cap", day, 7, { badges = 4 })
+    seen[g[1][1]] = true
+    T.eq(#g, 1, "one row a visit")
+  end
+  T.check(seen.PP_UP and seen.RARE_CANDY and seen.REVIVE and not seen.SUPER_POTION, "Cap's middle tier")
+  T.eq(V.gift("laser", 3, 7, { badges = 8 })[1][2], 2, "Laser's top tier: two vitamins")
+  local x = V.gift("laser", 3, 7, { badges = 0 })[1][1]
+  T.check(x:sub(1, 2) == "X_", "Laser's first tier: an X item (" .. x .. ")")
+  for _, key in ipairs({ "cap", "laser" }) do
+    for _, f in ipairs({ "ask", "rematch", "later", "win", "loss", "after", "gift" }) do
+      T.check(V.LINES[key][f] ~= nil, key .. "'s " .. f)
+    end
+  end
 end
 
 -- The draw: one day in four nobody, never yesterday's, the new first.

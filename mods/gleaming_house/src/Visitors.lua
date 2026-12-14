@@ -11,11 +11,14 @@
 --   * family (Mom, Prof. Elm, Prof. Oak, from the purchase), friends (Kurt
 --     once the Slowpoke Well is cleared, Bill once he gave you Eevee, Kris or
 --     Chris with gleaming_rivals once their number is held), rivals (Silver
---     after Mt. Moon) and the sixteen leaders with gleaming_rematch, each
+--     after Mt. Moon; Cap and Laser with gleaming_rivals from their first
+--     story battle) and the sixteen leaders with gleaming_rematch, each
 --     from their badge;
 --   * a gift visit (Mom, Elm, Oak, Kurt, Bill), a friend's (Kris: a gift,
---     then a battle asked) or a battle (Silver, the leaders).  NO leaves
---     them there for the day;
+--     then a battle asked) or a battle (Silver, the leaders).  Cap and Laser
+--     come as friends until their last story battle (Gleaming Crystal's
+--     gift, then a battle with the team of the last one fought), then for
+--     a battle.  NO leaves them there for the day;
 --   * gifts of Crystal's items that grow with the badges (4 to 7, 8 to 15,
 --     16 or the Hall of Fame); Oak's with the Pokedex's caught count;
 --   * the battles can be lost (BATTLETYPE_CANLOSE), the party is healed
@@ -71,6 +74,12 @@ Visitors.PEOPLE = {
     -- MountMoon.asm: the player's Totodile meets member 1 (his Chikorita),
     -- Chikorita member 2, Cyndaquil member 3.
     rows = { TOTODILE = 1, CHIKORITA = 2, CYNDAQUIL = 3 } },
+  -- Gleaming Rivals' Cap and Laser: `rival` people, whose look and team
+  -- the rivals mod answers (env.rival(key)).
+  { key = "cap", name = "CAP", sprite = "SPRITE_COOLTRAINER_M", group = "rivals", kind = "rival",
+    mod = "gleaming_rivals" },
+  { key = "laser", name = "LASER", sprite = "SPRITE_ROCKER", group = "rivals", kind = "rival",
+    mod = "gleaming_rivals" },
 }
 
 -- The sixteen leaders, each from their badge (gleaming_rematch's list):
@@ -101,13 +110,23 @@ function Visitors.person(key) return byKey[key] end
 -- Whether `key` fights (a battle visit or a friend's battle).
 function Visitors.fights(key)
   local p = byKey[key]
-  return p ~= nil and (p.kind == "fight" or p.kind == "friend")
+  return p ~= nil and (p.kind == "fight" or p.kind == "friend" or p.kind == "rival")
+end
+
+-- How `key` comes: "gift", "friend" or "fight".  A rival is a friend until
+-- their last story battle (`guest`: the rivals mod's answer), then fights.
+function Visitors.mode(key, guest)
+  local p = byKey[key]
+  if not p then return "gift" end
+  if p.kind == "rival" then return (guest and guest.done) and "fight" or "friend" end
+  return p.kind
 end
 
 -- ------------------------------------------------------------ the pool
 
 -- The keys that can come now, in the people's order.  `env`: owned,
--- event(name), badge(name), has(modId), krisNumber().
+-- event(name), badge(name), has(modId), krisNumber(), rival(key) (the
+-- rivals mod's guest: started, away).
 function Visitors.pool(env)
   local out = {}
   if not (env and env.owned) then return out end
@@ -117,6 +136,10 @@ function Visitors.pool(env)
     if on and p.event and not (env.event and env.event(p.event)) then on = false end
     if on and p.badge and not (env.badge and env.badge(p.badge)) then on = false end
     if on and p.key == "kris" and not (env.krisNumber and env.krisNumber()) then on = false end
+    if on and p.kind == "rival" then
+      local g = env.rival and env.rival(p.key)
+      on = type(g) == "table" and g.started == true and not g.away
+    end
     if on then out[#out + 1] = p.key end
   end
   return out
@@ -229,6 +252,21 @@ Visitors.GIFTS = {
     { rows = { { "FULL_RESTORE", 2 }, { "ULTRA_BALL", 5 }, { "MAX_REVIVE", 1 } } },
   },
 }
+-- Cap's and Laser's, Gleaming Crystal's by their own badge tiers (the
+-- first whose `below` the badge count is under; one row a visit).  Crystal
+-- has no Exp. Candy (3 small ones: a Rare Candy), no X Sp. Def nor Zinc.
+Visitors.RIVAL_GIFTS = {
+  cap = {
+    { below = 3, rows = { { "REVIVE", 2 }, { "SUPER_POTION", 3 } } },
+    { below = 6, rows = { { "PP_UP", 1 }, { "RARE_CANDY", 1 }, { "REVIVE", 3 } } },
+    { rows = { { "PP_UP", 2 }, { "RARE_CANDY", 2 }, { "MAX_REVIVE", 1 } } },
+  },
+  laser = {
+    { below = 4, rows = { { "X_ATTACK", 2 }, { "X_SPECIAL", 2 }, { "X_SPEED", 2 }, { "X_DEFEND", 2 } } },
+    { below = 8, rows = { { "HP_UP", 1 }, { "PROTEIN", 1 }, { "IRON", 1 }, { "CARBOS", 1 }, { "CALCIUM", 1 } } },
+    { rows = { { "HP_UP", 2 }, { "PROTEIN", 2 }, { "IRON", 2 }, { "CARBOS", 2 }, { "CALCIUM", 2 } } },
+  },
+}
 -- Kurt's balls and the Apricorns, in the same colour order (Red Level,
 -- Blue Lure, Yellow Moon, Green Friend, White Fast, Black Heavy, Pink Love).
 Visitors.KURT_BALLS = { "LEVEL_BALL", "LURE_BALL", "MOON_BALL", "FRIEND_BALL", "FAST_BALL", "HEAVY_BALL",
@@ -254,6 +292,16 @@ function Visitors.gift(key, day, trainerId, ctx)
     local caught = tonumber(ctx.caught) or 0
     for _, row in ipairs(Visitors.OAK) do
       if not row.below or caught < row.below then return { { row.item, row.count } } end
+    end
+  end
+  local rival = Visitors.RIVAL_GIFTS[key]
+  if rival then
+    local badges = tonumber(ctx.badges) or 0
+    for _, t in ipairs(rival) do
+      if not t.below or badges < t.below then
+        local row = t.rows[roll(#t.rows, "row") + 1]
+        return { { row[1], row[2] } }
+      end
     end
   end
   local t = Visitors.GIFTS[key] and Visitors.GIFTS[key][tier]
@@ -316,6 +364,24 @@ Visitors.LINES = {
     win = "Wow! You're\namazing, {PLAYER}!",
     loss = "I won? I won!\nHehe!",
     after = "Thanks for having\nme! See you!",
+  },
+  -- Cap and Laser: `ask` after the gift while they are friends, `rematch`
+  -- once their last story battle is won (Gleaming Crystal's lines).
+  cap = {
+    hello = { "Hey! {N} badges,\nhuh? The road's\vlong, though." },
+    gift = "Take this for the\nroad. You'll need\vit more than me.",
+    ask = "Got a minute? I\nhave a new trick\vto try out.\fA quick match?",
+    rematch = "Hey, the house\nlooks great!\fHow about a match\nbefore I go?",
+    later = "Sure, I'll hang\naround.", win = "Ha! You got me\nagain!",
+    loss = "Got you this\ntime!", after = "See you on the\nroad!",
+  },
+  laser = {
+    hello = { "{N} badges. Hmph.\nI have more." },
+    gift = "Take this. Maybe\nthen you'll keep\vup with me.",
+    ask = "Gift's done. Now\nthe real reason.\fBattle. Quick.",
+    rematch = "Your house, huh?\nIt's quiet here.\fLet's make some\nnoise. Battle!",
+    later = "I'll be right\nhere.", win = "Not bad at all.",
+    loss = "Too slow!", after = "Don't fall\nbehind.",
   },
   silver = { ask = "…Nice place.\nDon't think it\vmakes you soft.\fBattle me. Now.",
     later = "Hmph. I'll wait.", win = "…Tch. You're still\nthe better one.",
@@ -385,6 +451,10 @@ Visitors.GUIDE = {
     .. "The first win against each brings a decoration home.",
   "The table holds the guest book: everyone who came, and the battles won and lost.",
 }
+
+-- With Gleaming Rivals, one more page.
+Visitors.GUIDE_RIVALS = "With Gleaming Rivals, CAP and LASER come once you have fought them: a gift and a "
+  .. "battle while the story goes on, a battle once you have beaten them for the last time."
 
 -- "PROF.ELM" -> "Prof.Elm"; a name in mixed case stays.
 function Visitors.mixed(name)

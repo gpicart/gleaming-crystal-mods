@@ -153,8 +153,30 @@ return function(mod)
     if not okCL then warn("Cap and Laser are not trainers: " .. tostring(errCL)) end
   end
   exports.CapLaserTeams, exports.CapLaserTrainer = CapLaserTeams, CapLaserTrainer
+  -- PAL_NPC_* (constants/sprite_data_constants.asm): 8 + the PAL_OW_ row.
+  local PAL_NPC_ROWS = { PAL_NPC_RED = 8, PAL_NPC_BLUE = 9, PAL_NPC_GREEN = 10, PAL_NPC_BROWN = 11, PAL_NPC_PINK = 12 }
   -- Cap's or Laser's member for battle `n` (key "cap" or "laser").
   function exports.rivalMember(key, n) return CapLaserTrainer.member(key, n) end
+
+  -- Cap or Laser as Gleaming House's visitor: { sprite, palette, who,
+  -- started (the first battle fought), done (the last one), last (the last
+  -- battle fought, or nil), trainer = { class, member } for that battle's
+  -- team }, or nil for another key.
+  function exports.houseGuest(key)
+    local rival = Encounters.byKey(key)
+    local look = CapLaserTrainer.SPRITE[key]
+    if not (rival and look) then return nil end
+    local last
+    for n = 1, #rival.battles do
+      if event(Encounters.wonFlag(key, n)) then last = n end
+    end
+    local m = last and CapLaserTrainer.member(key, last)
+    return {
+      sprite = look.sprite, palette = PAL_NPC_ROWS[look.palette] or 0, who = key,
+      started = last ~= nil, done = last == #rival.battles, last = last,
+      trainer = m and { class = m.class, member = m.member, classId = m.classId } or nil,
+    }
+  end
 
   local JOHTO = { "ZEPHYR", "HIVE", "PLAIN", "FOG", "STORM", "MINERAL", "GLACIER", "RISING" }
   local KANTO = { "BOULDER", "CASCADE", "THUNDER", "RAINBOW", "SOUL", "MARSH", "VOLCANO", "EARTH" }
@@ -307,8 +329,7 @@ return function(mod)
     return env
   end
   exports.rivalEnv = rivalEnv
-  -- PAL_NPC_* (constants/sprite_data_constants.asm): 8 + the PAL_OW_ row.
-  local PAL_NPC = { PAL_NPC_RED = 8, PAL_NPC_BLUE = 9, PAL_NPC_GREEN = 10, PAL_NPC_BROWN = 11, PAL_NPC_PINK = 12 }
+  local PAL_NPC = PAL_NPC_ROWS
   local function songId(label)
     local order = game and game.data and game.data.audio and game.data.audio.musicOrder
     for i, name in ipairs(order or {}) do if name == label then return i - 1 end end
@@ -449,10 +470,12 @@ return function(mod)
     local ok, v = pcall(f, ...)
     return ok and v or nil
   end
+  -- Johto's and Kanto's, through the world (Kanto's live in another table).
   local function badgeCount()
     local n = 0
-    local badges = game and game.save and game.save.player and game.save.player.badges
-    for _, v in pairs(badges or {}) do if v then n = n + 1 end end
+    for _, list in ipairs({ JOHTO, KANTO }) do
+      for _, b in ipairs(list) do if badge(b) then n = n + 1 end end
+    end
     return n
   end
   local function tipsEnv()
