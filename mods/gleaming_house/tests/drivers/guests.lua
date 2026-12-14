@@ -10,7 +10,9 @@
 -- player's Crystal; the pool and the draw; Mom's gift visit; a leader's
 -- battle lost (no white-out, healed) and another won (the first win's
 -- decoration, Battle Points); Kris's gift and battle; Silver refused, then
--- fought; the guest book from the table.  Shots in SHOT_DIR (guests-*.png).
+-- fought; with Gleaming Rivals, Cap after his first battle (a gift, then a
+-- battle with that team) and Laser after his last (a battle only, in his
+-- purple); the guest book from the table.  Shots in SHOT_DIR (guests-*.png).
 local U = require("tests.drivers.util")
 local ChoiceBox = require("src.ui.ChoiceBox")
 
@@ -46,6 +48,9 @@ return function(game)
       for _, r in ipairs(t.rows or {}) do item(r[1]) end
       if t.rare then item(t.rare[1]) end
     end
+  end
+  for _, tiers in pairs(V.RIVAL_GIFTS) do
+    for _, t in ipairs(tiers) do for _, r in ipairs(t.rows) do item(r[1]) end end
   end
   for _, list in ipairs({ V.KURT_BALLS, V.APRICORNS, V.STONES }) do for _, k in ipairs(list) do item(k) end end
   for _, r in ipairs(V.OAK) do item(r.item) end
@@ -209,6 +214,46 @@ return function(game)
     meet("kris")
     ok(talk("a", true, "kris"), "Kris gives a present and fights")
     ok(guest("kris").visits == 1 and guest("kris").wins == 1, "one visit, one win for Kris")
+  end
+
+  -- Cap: after his first battle, a friend (a gift, then a battle with
+  -- that battle's team); Laser after his last: a battle only.
+  local rivals = all.gleaming_rivals
+  if rivals and rivals.houseGuest then
+    local E = rivals.Encounters
+    ok(not table.concat(G.pool(), ","):find("cap"), "Cap not before his first battle")
+    events:set(E.wonFlag("cap", 1), true)
+    ok(table.concat(G.pool(), ","):find("cap") ~= nil, "Cap after it (%s)", table.concat(G.pool(), ","))
+    local bag = 0
+    for _, t in ipairs(V.RIVAL_GIFTS.cap[1].rows) do bag = bag + (save.inventory[t[1]] or 0) end
+    local npc = meet("cap")
+    ok(npc and npc.def.sprite == "SPRITE_COOLTRAINER_M", "Cap's sprite")
+    local capFought, cb = talk("a", true, "cap")
+    ok(capFought, "Cap gives a gift and fights")
+    local now = 0
+    for _, t in ipairs(V.RIVAL_GIFTS.cap[1].rows) do now = now + (save.inventory[t[1]] or 0) end
+    ok(now > bag, "his gift (%d -> %d)", bag, now)
+    local team = rivals.CapLaserTeams.party("cap", 1)
+    ok(cb and #(cb.enemyParty or {}) == #team, "his first battle's team (%d)", cb and #(cb.enemyParty or {}) or 0)
+    ok(guest("cap").visits == 1 and guest("cap").wins == 1, "one visit, one win for Cap")
+    local laser = rivals.Encounters.byKey("laser")
+    for n = 1, #laser.battles do events:set(E.wonFlag("laser", n), true) end
+    local lnpc = meet("laser")
+    ok(lnpc and lnpc.def.gleamingRivalsWho == "laser", "Laser in his purple")
+    local before2 = 0
+    for _, v in pairs(save.inventory) do before2 = before2 + (tonumber(v) or 0) end
+    local lf, lb = talk("a", true, "laser")
+    ok(lf, "Laser asks for a battle")
+    local after2 = 0
+    for _, v in pairs(save.inventory) do after2 = after2 + (tonumber(v) or 0) end
+    ok(after2 == before2, "no gift after the story (%d %d)", before2, after2)
+    local lteam = rivals.CapLaserTeams.party("laser", #laser.battles)
+    ok(lb and #(lb.enemyParty or {}) == #lteam, "his last team (%d)", lb and #(lb.enemyParty or {}) or 0)
+    ok(guest("laser").wins == 1, "the book counts Laser")
+    -- Laser's level 50s taught the lead new moves: a fresh one for Silver.
+    lead = Mon.new(data, "TYPHLOSION", 40, {})
+    Mon.stampOT(save, lead)
+    save.party = { lead }
   end
 
   -- Silver: NO, then YES.

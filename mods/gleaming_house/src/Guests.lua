@@ -70,12 +70,14 @@ function Guests.script(heal)
   return rows
 end
 
--- The visitor's object, or nil.
-function Guests.object(sprite)
+-- The visitor's object, or nil.  `look` (Gleaming Rivals' Cap and Laser):
+-- palette, who (the rivals mod paints Laser purple by it).
+function Guests.object(sprite, look)
+  look = look or {}
   return {
     type = 0, sprite = sprite, movement = Guests.STANDING_DOWN, x = Visitors.CELL.x, y = Visitors.CELL.y,
-    radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0, eventFlag = 0xFFFF,
-    scriptKey = Guests.SCRIPT, gleamingHouse = Guests.TAG,
+    radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = look.palette or 0, sight = 0, eventFlag = 0xFFFF,
+    scriptKey = Guests.SCRIPT, gleamingHouse = Guests.TAG, gleamingRivalsWho = look.who,
   }
 end
 
@@ -176,6 +178,15 @@ function Guests.install(mod, deps)
     local r = rivals()
     return r and r.Kris and r.Kris.who and r.Kris.who(gender()) or { name = "KRIS", sprite = "SPRITE_KRIS" }
   end
+  -- Cap or Laser as the rivals mod tells them, or nil.
+  local function rivalGuest(key)
+    local p = Visitors.person(key)
+    local r = rivals()
+    if not (p and p.kind == "rival" and r and type(r.houseGuest) == "function") then return nil end
+    local ok, g = pcall(r.houseGuest, key)
+    return ok and type(g) == "table" and g or nil
+  end
+  local function modeOf(key) return Visitors.mode(key, rivalGuest(key)) end
   local function nameOf(key)
     if key == "kris" then return krisWho().name end
     local p = Visitors.person(key)
@@ -183,6 +194,8 @@ function Guests.install(mod, deps)
   end
   local function spriteOf(key)
     if key == "kris" then return krisWho().sprite end
+    local g = rivalGuest(key)
+    if g and g.sprite then return g.sprite end
     local p = Visitors.person(key)
     return p and p.sprite
   end
@@ -200,6 +213,7 @@ function Guests.install(mod, deps)
         local r = rivals()
         return r ~= nil and r.hasNumber ~= nil and r.hasNumber() == true
       end,
+      rival = rivalGuest,
     }
   end
   -- The day's draw, made once a day (and again for another trainer).
@@ -255,7 +269,7 @@ function Guests.install(mod, deps)
     data.gen2Text[Guests.TEXT_LOSS] = Visitors.fill(lines.loss or "…", fill)
     data.gen2Scripts = data.gen2Scripts or {}
     data.gen2Scripts[Guests.SCRIPT] = Guests.script(special("HealParty"))
-    Guests.place(def, Guests.object(sprite))
+    Guests.place(def, Guests.object(sprite, rivalGuest(v.key)))
   end
   Guests.prepare = prepare
 
@@ -279,13 +293,16 @@ function Guests.install(mod, deps)
     a.add({ id = "gleaming_house.visitor", kind = "row", page = "you", rows = function()
       local ok, v = pcall(waiting)
       if not (ok and v) then return nil end
-      local p = Visitors.person(v.key)
       local name = Visitors.mixed(nameOf(v.key))
-      local fight = p.kind == "fight" or (p.kind == "friend" and v.gifted)
+      local mode = modeOf(v.key)
+      local fight = mode == "fight" or (mode == "friend" and v.gifted)
       return { icon = fight and "swords" or "present", title = "Visitor",
         detail = name .. (fight and " wants a battle" or " at home"), map = Room.TOWN }
     end })
-    a.add({ id = "gleaming_house.guide", kind = "guide", title = "Visitors", pages = Visitors.GUIDE })
+    local pages = {}
+    for i, page in ipairs(Visitors.GUIDE) do pages[i] = page end
+    if has("gleaming_rivals") then pages[#pages + 1] = Visitors.GUIDE_RIVALS end
+    a.add({ id = "gleaming_house.guide", kind = "guide", title = "Visitors", pages = pages })
   end
   mod.events:on("game.ready", function()
     pcall(agenda)
@@ -342,6 +359,10 @@ function Guests.install(mod, deps)
     local classes = data.trainers and data.trainers.classes
     if not (p and classes) then return nil end
     if key == "kris" then return krisTrainer() end
+    if p.kind == "rival" then
+      local g = rivalGuest(key)
+      return g and g.trainer
+    end
     local class = classes[p.class]
     if not class then return nil end
     if p.leader then return { class = class.index, member = leaderMember(p, class), classId = p.class } end
@@ -367,9 +388,9 @@ function Guests.install(mod, deps)
     local data = game() and game().data
     if not (v and data) then return nil end
     local key = v.key
-    local p = Visitors.person(key)
+    local mode = modeOf(key)
     local lines = Visitors.LINES[key] or {}
-    if p.kind ~= "fight" and not v.gifted then
+    if mode ~= "fight" and not v.gifted then
       local n = key == "oak" and caught() or badges()
       local hello = Visitors.hello(key, v.day, v.tid)
       if hello then say(vm, Visitors.fill(hello, { N = n })) end
@@ -381,15 +402,16 @@ function Guests.install(mod, deps)
       local b = book()
       Visitors.count(b, key, "gift")
       setBook(b)
-      if p.kind == "gift" then
+      if mode == "gift" then
         v.done = true
         setVisit(v)
         return nil
       end
       setVisit(v)
     end
-    if not lines.ask then return nil end
-    if not yesNo(vm, lines.ask) then
+    local ask = (mode == "fight" and lines.rematch) or lines.ask
+    if not ask then return nil end
+    if not yesNo(vm, ask) then
       say(vm, lines.later)
       return nil
     end
