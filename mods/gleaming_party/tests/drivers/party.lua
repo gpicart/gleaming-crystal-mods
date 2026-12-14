@@ -191,8 +191,12 @@ return function(game)
   last = exports.last()
   local labels = {}
   for i, row in ipairs(last.view.rows) do labels[i] = tostring(row.label) end
+  -- Gyarados learns Thunderbolt from the TM in Crystal; Gold and Silver's
+  -- lists are their own (GLEAMING_DRIVER_VERSION: tools/driver.sh).
+  local crystal = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal"
+  local third = last.view.rows[3].label
   ok(last.view.rows[1].label == "Not able" and last.view.rows[2].label == "Learned"
-    and last.view.rows[3].label == "Able", "a TM's labels (%s)", table.concat(labels, ", "))
+    and (third == "Able" or (not crystal and third == "Not able")), "a TM's labels (%s)", table.concat(labels, ", "))
   if teach then game.stack:pop() end
   U.wait(10)
 

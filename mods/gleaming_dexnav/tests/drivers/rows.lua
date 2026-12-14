@@ -213,10 +213,20 @@ return function(game)
     treesChecked)
 
   -- -------------------------------------------------- Crystal's own maps
+  -- Gold and Silver's tables are their own: where the shares or counts
+  -- differ, those claims are the game's (GLEAMING_DRIVER_VERSION:
+  -- tools/driver.sh).
+  local crystal = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal"
   do
     local day = byWay(ex.rows("ROUTE_29", { daytime = "DAY" }))
-    ok(day.land and day.land.rows[1].species == "PIDGEY" and near(day.land.rows[1].share, 0.5)
-      and near(shareOf(day.land, "SENTRET"), 0.4), "Route 29 by day: Pidgey 50%%, Sentret 40%%")
+    if crystal then
+      ok(day.land and day.land.rows[1].species == "PIDGEY" and near(day.land.rows[1].share, 0.5)
+        and near(shareOf(day.land, "SENTRET"), 0.4), "Route 29 by day: Pidgey 50%%, Sentret 40%%")
+    else
+      ok(day.land and shareOf(day.land, "PIDGEY") > 0 and shareOf(day.land, "SENTRET") > 0,
+        "Route 29 by day: Pidgey %.0f%%, Sentret %.0f%%", shareOf(day.land, "PIDGEY") * 100,
+        shareOf(day.land, "SENTRET") * 100)
+    end
     local night = byWay(ex.rows("ROUTE_29", { daytime = "NITE" }))
     ok(night.land and shareOf(night.land, "HOOTHOOT") > 0 and shareOf(night.land, "PIDGEY") == 0,
       "Route 29 by night: Hoothoot, no Pidgey")
@@ -235,12 +245,25 @@ return function(game)
     local r40 = byWay(ex.rows("ROUTE_40", { daytime = "DAY" }))
     ok(r40.rocksmash and near(shareOf(r40.rocksmash, "SHUCKLE"), 0.1), "Route 40's rocks: Shuckle 10%%")
     local _, n = ex.area("ROUTE_29")
-    ok(n >= 8, "Route 29's area: %d species", n)
+    ok(n >= (crystal and 8 or 7), "Route 29's area: %d species", n)
     show("ROUTE_29", "DAY"); show("ROUTE_32", "NITE"); show("ROUTE_41", "DAY"); show("ILEX_FOREST", "DAY")
   end
 
   -- ------------------------------------------------------- a swarm, the bag
-  do
+  if not crystal then
+    -- Gold and Silver keep one swarm flag for the day (no engine flags).
+    local before35 = shareOf(byWay(ex.rows("ROUTE_35", { daytime = "DAY" })).land, "YANMA")
+    Roamers.Swarm.set(save, "ROUTE_35", "YANMA")
+    local yanma = shareOf(byWay(ex.rows("ROUTE_35", { daytime = "DAY" })).land, "YANMA")
+    ok(yanma > before35, "Route 35's swarm: Yanma %.0f%% (%.0f%% without)", yanma * 100, before35 * 100)
+    save.dailyFlags.swarm = nil
+    for _, rod in ipairs(Rows.RODS) do save.inventory[rod.item] = nil end
+    save.inventory.GOOD_ROD = 1
+    local w = byWay(ex.rows("ROUTE_41", { daytime = "DAY" }))
+    ok(w.good and not w.old and not w.super, "only the rods in the bag")
+    w = byWay(ex.rows("ROUTE_41", { daytime = "DAY", allRods = true }))
+    ok(w.old and w.good and w.super, "allRods: all three")
+  else
     local flag = EngineFlags.id("ENGINE_YANMA_SWARM")
     save.engineFlags = save.engineFlags or {}
     Roamers.Swarm.set(save, "ROUTE_35", "YANMA")

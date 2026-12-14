@@ -1,4 +1,4 @@
-Gleaming Crystal's battle HUD for the original Pokemon Crystal, in the 3D battle of Gmarc's Gen 2 Voxel Mod and on the flat screen.
+Gleaming Crystal's battle HUD for the original Pokemon Gold, Silver and Crystal, in the 3D battle of Gmarc's Gen 2 Voxel Mod and on the flat screen.
 
 - BATTLE HUD GLEAMING (default): each Pokemon's HP box is a card, with the name, gender, shiny star, level, HP bar, your HP numbers and experience, and the status as a coloured badge. A trainer's balls sit on a card of their own before the first send-out.
 - The move box is a card: each move with its type's colour and PP, and a tab with the selected move's type, power and accuracy (and its category with Gleaming Split).

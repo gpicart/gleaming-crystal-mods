@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's DexNav for the original Pokemon Crystal: what lives where you stand, by way of meeting it. Needs Gleaming UI.
+Gleaming Crystal's DexNav for the original Pokemon Gold, Silver and Crystal: what lives where you stand, by way of meeting it. Needs Gleaming UI.
 
 The plan was [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dexnav, 5 pull requests), all in: version 1.0.0.
 
@@ -93,6 +93,10 @@ Each way has one row per species: its share of that way's Pokemon (Crystal's own
 - `ex.open(game, mapId)`: opens the area screen (default: where the player stands).
 - `ex.callOn()`, `ex.Call`: DEXNAV CALL and the call's module (`Call.start(game, species, level)` starts a wild battle).
 - `ex.chain()`: the chain now, `{ species, count, map }`, or nil (none, or DEXNAV CHAIN OFF); `ex.setChain(chain)`; `ex.chainOn()`; `ex.Chain` (the rules, pure).
+
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal: the screen, the species card, DEXNAV CALL and DEXNAV CHAIN. What lives where is the game's own, read from the ROM, so Route 29's grass is Gold's or Silver's. Where this page says Crystal, read the game you play. Gleaming IVs and Gleaming Scaling run there too and are read as on Crystal; Gleaming Comforts, Gleaming Unlocks and Gleaming Debug are for Crystal only.
 
 ## Tests
 

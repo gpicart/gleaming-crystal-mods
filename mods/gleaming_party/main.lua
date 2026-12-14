@@ -15,6 +15,11 @@
 --     party.exports.addRowMark(function(place) ... end)  -- { slot, mon,
 --   end                                                  -- menu, x, y, room }
 return function(mod)
+  -- The choice that keeps the game's own screen reads CRYSTAL on Crystal
+  -- and ORIGINAL on Gold and Silver (its value stays "crystal").
+  local okVersion, GameVersion = pcall(require, "src.core.GameVersion")
+  local version = okVersion and GameVersion.get and GameVersion.get() or "crystal"
+  local ORIGINAL = (version == "gold" or version == "silver") and "ORIGINAL" or "CRYSTAL"
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Screen = require(src .. "Screen")
   local SummaryScreen = require(src .. "SummaryScreen")
@@ -23,9 +28,9 @@ return function(mod)
 
   mod.options:define({
     { key = "party", type = "choice", label = "PARTY MENU", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "summary", type = "choice", label = "SUMMARY", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
   })
   local installed = false
   local function on() return installed and mod.options:get("party") ~= "crystal" end

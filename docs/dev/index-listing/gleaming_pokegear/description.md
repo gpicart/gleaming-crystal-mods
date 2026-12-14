@@ -1,4 +1,4 @@
-Gleaming Crystal's Pokegear for the original Pokemon Crystal, as an app.
+Gleaming Crystal's Pokegear for the original Pokemon Gold, Silver and Crystal, as an app.
 
 - POKEGEAR GLEAMING (default): the Pokegear opens on its home, the clock card made new: a sky of the time of day with the sun or the moon, a bar of the day's hours, the time at twice its size, how long until the next period and the new day, and a dock that opens the map, the phone and the radio. A dark title bar replaces Crystal's icon strip; B on an app goes back home.
 - The phone as a card: each number with its sprite, name, class and place, marks for a rematch, a gift or news, and SELECT for a number's card (when it calls, what waits).

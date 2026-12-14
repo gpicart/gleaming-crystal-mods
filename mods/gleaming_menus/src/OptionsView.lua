@@ -413,7 +413,7 @@ function OptionsView.model(menu)
   out.more = scroll + OptionsView.AREA < total
   local picked = list[menu.index or 1]
   local d = picked and OptionsView.describeIn(menu, picked) or {}
-  local desc = d.desc or (picked and OptionsView.ENGINE_DESC[picked.id]) or nil
+  local desc = Text.forGame(d.desc or (picked and OptionsView.ENGINE_DESC[picked.id]) or nil)
   out.footer = OptionsView.footer(desc, d.default, menu.footerRight)
   return out
 end

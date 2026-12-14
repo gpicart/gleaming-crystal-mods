@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's trainer card for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with. [Gleaming Records](../gleaming_records/README.md) is optional: with it the card gets more to show.
+Gleaming Crystal's trainer card for the original Pokemon Gold, Silver and Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with. [Gleaming Records](../gleaming_records/README.md) is optional: with it the card gets more to show.
 
 The plan is [docs/dev/card-plan.md](../../docs/dev/card-plan.md) (gleaming_card, 4 pull requests, all done).
 
@@ -27,13 +27,17 @@ The plan is [docs/dev/card-plan.md](../../docs/dev/card-plan.md) (gleaming_card,
 
 With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Card tab: the option, then four rows. **Rank** shows the licence with 0 to 4 stars (A goes round, back to the save's own; the save is not touched). **All badges** puts the sixteen badges into the save. **Sample cards** fills Records and Stats with sample rows (twenty marks, ten counters, nine parts, so both scroll), with or without Gleaming Records. **Open card** opens the card as START does.
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal: the licence with Gold and Silver's own player picture and the sixteen badges. TRAINER CARD's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Records and Gleaming Frontier are for Crystal only, so on Gold and Silver the card has no Records page, COMPLETION star or BP.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_card-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_card-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - The card is the screen START opens (`Gen2TrainerCard`), registered again by this mod: the engine's `TrainerCard` with its own input and drawing, so the save, your picture and its colours are the engine's. With CRYSTAL the engine's screen opens untouched, with whatever other mods add to it.
 - Another mod that registers its own `Gen2TrainerCard` and this one cannot both have the card: the one loaded last wins.
 - With Gleaming Records it reads that mod's exports `marks()`, `rows()`, `tier(key)` and `completion()` each time the card draws; marks, rows and COMPLETION rows other mods add there show on the card too.

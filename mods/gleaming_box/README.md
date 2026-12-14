@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's PC boxes for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
+Gleaming Crystal's PC boxes for the original Pokemon Gold, Silver and Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
 The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_box, 4 pull requests, all done).
 
@@ -37,13 +37,17 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
 
 With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Boxes tab: the option, then four rows. **Sample boxes** fills box 1 with seventeen Pokemon that show every kind of cell and card (a shiny holding Leftovers, an Egg, two more holding items), box 2 with twenty and box 3 with one. **Open boxes** opens the screen on Crystal's current box and **Open on party** with the cursor on the party. **Colours** puts every box back to green.
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal: the box grid, the party strip, the card, FULL BOX and START's BOX row. PC BOXES' and FULL BOX's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Comforts and Gleaming Debug are for Crystal only, so their parts of the boxes are not on Gold and Silver.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_box-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_box-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - The boxes are the engine's: Crystal's fourteen boxes of twenty, in the save as they always were. Removing the mod leaves every Pokemon where it is.
 - It opens its screen from the PC's menu by wrapping `PcMenu:choose` (permission `engine_internals`) for the WITHDRAW, DEPOSIT and MOVE rows; any other row, one added by another mod included, is the engine's. The screen is the engine's `BoxMenu` with its own input and drawing, so the sounds, Crystal's lines and the message boxes are the engine's; the yes/no, the summary, the bag, GIVE / TAKE and MAIL are the engine's own screens.
 - FULL BOX wraps `BattleState:currentBox` (the ball's gate, the catch and the "box just filled" test all ask it), `BattleState:sentToPcText`, `World:readVar` (BOXSPACE) and `BugContest.collectCaughtMon`.

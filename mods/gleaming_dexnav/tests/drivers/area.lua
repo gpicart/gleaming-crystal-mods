@@ -110,7 +110,10 @@ return function(game)
     tostring(area and area.screenId)) then shot("not-open"); return finish() end
   ok(ex.drawn() > drawn, "it draws (%d frames)", ex.drawn() - drawn)
   ok(area.mapId == "ROUTE_29" and #area.ways >= 2, "Route 29: %d ways", #area.ways)
-  ok(area.total >= 8 and area.caught >= 2, "the count %d/%d", area.caught, area.total)
+  -- Route 29 has eight species in Crystal, seven in Gold and Silver
+  -- (GLEAMING_DRIVER_VERSION: tools/driver.sh).
+  local crystal = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal"
+  ok(area.total >= (crystal and 8 or 7) and area.caught >= 2, "the count %d/%d", area.caught, area.total)
   shot("route29")
   local first = area:picked()
   U.tap(game, "right")

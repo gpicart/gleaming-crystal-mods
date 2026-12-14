@@ -2,12 +2,12 @@
   "id": "gleaming_menus",
   "title": "Gleaming Menus",
   "author": "gpicart",
-  "summary": "Gleaming Crystal's menus for Pokemon Crystal: START opens a phone with an icon for each row, and the bag is a list of cards. Needs Gleaming UI.",
+  "summary": "Gleaming Crystal's menus for Pokemon Gold, Silver and Crystal: START opens a phone with an icon for each row, and the bag is a list of cards. Needs Gleaming UI.",
   "categories": ["UI"],
-  "tags": ["crystal", "ui", "menu", "start menu", "bag"],
+  "tags": ["gold", "silver", "crystal", "ui", "menu", "start menu", "bag"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "license": "GPL-3.0-only with Section 7 terms"
 }

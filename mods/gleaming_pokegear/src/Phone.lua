@@ -138,6 +138,14 @@ function Phone.install(Patch, engine, kit, active, fail)
     local info = { id = id, name = Phone.title(name), className = trainer and Phone.title(className) or nil,
       place = place(gear, contact.map), trainer = trainer }
     local marks = PhoneBook.marks(contact, index(gear), function(flag) return flagOn(gear, flag) end)
+    -- Gold and Silver keep a rematch in an event flag (EVENT_<WHO>_READY_
+    -- FOR_REMATCH), not an engine flag: the engine's contact names it.
+    local world = gear.game and gear.game.world
+    local events = world and world.events
+    if contact.rematchEvent and events and (marks[1] == nil or marks[1].kind ~= "rematch") then
+      local okEvent, set = pcall(events.get, events, contact.rematchEvent)
+      if okEvent and set then table.insert(marks, 1, { kind = "rematch" }) end
+    end
     for _, m in ipairs(marks) do
       if m.kind == "item" then
         m.text = m.item and ("Has a gift: " .. m.item) or Phone.MARK_TEXTS.item

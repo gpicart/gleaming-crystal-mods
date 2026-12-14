@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's Pokedex for the original Pokemon Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
+Gleaming Crystal's Pokedex for the original Pokemon Gold, Silver and Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
 The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dex, 5 pull requests, all in); its two helpers are part 1 of [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md).
 
@@ -35,13 +35,17 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
 
 With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Dex tab: the POKEDEX option, then rows to set up the Pokedex and open it. **Fill the dex** marks every species seen and caught, **Only seen** every one seen and none caught (Stats, Bio and Moves dimmed), **Some caught** every one seen and one in three caught, **Empty dex** clears it. **Unown dex** unlocks the Unown dex with all 26 letters. **Pokedex** opens it as START does; **New entry** opens the new entry after a catch for your lead Pokemon (Chikorita with an empty party); **Evolve lead** has your lead Pokemon evolve now (its first evolution), its new species taken off the Pokedex first so the new entry opens after it.
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal: the list, the entry with its tabs, the area, the option screen, the search and the Unown dex. The entries' texts, the areas and the moves are the game's own, read from the ROM. POKEDEX's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Split, Gleaming Unlocks and Gleaming Debug are for Crystal only; Gleaming EVs and Gleaming Abilities run on Gold and Silver too and show in the entry as on Crystal.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_dex-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_dex-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - It draws all of the engine's Pokedex screens in place of Crystal's (`PokedexMenu:drawPanel`: the list, the entry, the area, the option screen, the search and the Unown dex; permission `engine_internals`), and takes the entry's and the area's keys (`PokedexMenu:update` there: tabs, species before and after, cry, abilities, evolutions, moves' pages and lists, region, back; Crystal's PAGE / AREA / CRY / PRNT bar is not used while POKEDEX is GLEAMING). Stats, Bio and Moves are views of its own on the engine's menu (`gleaming_stats`, `gleaming_bio`, `gleaming_moves`); with POKEDEX CRYSTAL, or if drawing fails, they turn back into Crystal's entry.
 - It reads Gleaming EVs' `yield`, Gleaming Abilities' `list`, `name`, `text` and `on`, and Gleaming Split's `categoryOf` and `enabled` exports when those mods are installed; it needs none of them. The cursor, the orders, the search and the keys of the list, the option screen, the search and the Unown dex stay the engine's. If anything goes wrong while drawing, Crystal's screen is drawn instead for the rest of the session and the reason is logged.
 - With another Pokedex mod installed (`gen3_dex`, `useful_dex`) this one stands down: the Pokedex stays that mod's or Crystal's.

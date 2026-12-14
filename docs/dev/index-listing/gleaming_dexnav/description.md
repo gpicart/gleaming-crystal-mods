@@ -1,4 +1,4 @@
-Gleaming Crystal's DexNav for the original Pokemon Crystal.
+Gleaming Crystal's DexNav for the original Pokemon Gold, Silver and Crystal.
 
 - A DEXNAV row in START (an icon on Gleaming Menus' phone) opens what lives on the map you stand on, by way of meeting it: the grass or the cave's floor by time of day, the water, each rod in the bag, Headbutt trees, Rock Smash rocks.
 - Each species with its icon, a grey shape until seen and a Poke Ball once caught, its share (Crystal's own slot chances), its levels, and whether you have seen or caught it. Swarms show while they last.

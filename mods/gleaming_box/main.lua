@@ -25,6 +25,11 @@
 -- own) and so are the rules (src/core/gen2/Boxes.lua): removing the mod
 -- leaves every Pokemon where it is.
 return function(mod)
+  -- The choice that keeps the game's own screen reads CRYSTAL on Crystal
+  -- and ORIGINAL on Gold and Silver (its value stays "crystal").
+  local okVersion, GameVersion = pcall(require, "src.core.GameVersion")
+  local version = okVersion and GameVersion.get and GameVersion.get() or "crystal"
+  local ORIGINAL = (version == "gold" or version == "silver") and "ORIGINAL" or "CRYSTAL"
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Screen = require(src .. "Screen")
   local Patch = require(src .. "Patch")
@@ -34,11 +39,11 @@ return function(mod)
 
   mod.options:define({
     { key = "boxes", type = "choice", label = "PC BOXES", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "start", type = "choice", label = "START BOX", default = "on",
       choices = { { "ON", "on" }, { "OFF", "off" } } },
     { key = "full", type = "choice", label = "FULL BOX", default = "next",
-      choices = { { "NEXT", "next" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "NEXT", "next" }, { ORIGINAL, "crystal" } } },
   })
   local installed = false
   local function on() return installed and mod.options:get("boxes") ~= "crystal" end
