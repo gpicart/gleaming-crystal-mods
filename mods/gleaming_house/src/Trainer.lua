@@ -9,7 +9,9 @@
 --   * the TRAINER: his rows follow the mods installed: EFFORT (the EV
 --     editor, ¥500 a use) with gleaming_evs, HYPER TRAIN (IVs to 31, one
 --     stat or all six, free: the owner's pick, 2026-12-13; Crystal has no
---     Bottle Caps) with gleaming_ivs; NICKNAME always.
+--     Bottle Caps) with gleaming_ivs; MINT TEA (a nature, ¥500 a cup, the
+--     Flower Shop lady's rules and talk, in his words) with
+--     gleaming_natures; NICKNAME always.
 local Trainer = {}
 
 Trainer.EFFORT_PRICE = 500
@@ -48,6 +50,20 @@ Trainer.TEXT = {
   nickSame = "{STRBUF} keeps\nits name.",
 }
 
+-- MINT TEA's lines in his words, in place of the Flower Shop lady's
+-- (gleaming_natures' Tea.TEXT keys; the menus' questions stay hers).
+Trainer.TEA_LINES = {
+  hello = "MINT TEA brings\nout a new nature\vin a POKéMON.\nWorks every time!\f"
+    .. "A cup's ¥{PRICE}.\nWant one?",
+  poor = "You don't have\nenough money.",
+  which = "Which POKéMON\ngets the tea?",
+  egg = "An EGG can't\ndrink tea!",
+  same = "{NAME} already\nhas that nature!\vNo charge!",
+  serve = "Down the hatch!",
+  changed = "{NAME} is\n{NATURE} now!",
+  bye = "Suit yourself!",
+}
+
 Trainer.HYPER_ROWS = { "ONE STAT", "ALL SIX" }
 Trainer.STATS = { "hp", "attack", "defense", "specialAttack", "specialDefense", "speed" }
 Trainer.STAT_NAMES = {
@@ -74,6 +90,7 @@ function Trainer.rows(has)
   local out = {}
   if has("gleaming_evs") and has("gleaming_ui") then out[#out + 1] = "EFFORT" end
   if has("gleaming_ivs") then out[#out + 1] = "HYPER TRAIN" end
+  if has("gleaming_natures") then out[#out + 1] = "MINT TEA" end
   out[#out + 1] = "NICKNAME"
   return out
 end
