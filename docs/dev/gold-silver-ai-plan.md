@@ -4,10 +4,11 @@
 original Pokemon Gold and Silver, after the four mods of
 `docs/dev/gold-silver-plan.md` (natures, EVs, IVs, abilities).
 
-Status: in progress. Agreed with the owner on 2026-12-14: all three; the
+Status: done. Agreed with the owner on 2026-12-14: all three; the
 difficulty's written teams keep their Crystal moves on Gold and Silver.
 Added the same day: `gleaming_split` and `gleaming_moveset` too (PR 3).
-PR 1 is in (#271), PR 2 is #272.
+The four pull requests are in: #271 (AI), #272 (scaling), #274 (Split and
+Moveset) and the closing one (difficulty).
 
 ## What was measured
 

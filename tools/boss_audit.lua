@@ -31,6 +31,24 @@ local function badgesFor(level)
   for _, r in ipairs(BADGES_BY_LEVEL) do if level <= r[1] then return r[2] end end
   return 16
 end
+-- Crystal moves on Gold and Silver (docs/dev/gold-silver-ai-plan.md): the
+-- written teams keep them there (the owner's pick), so on Gold and Silver
+-- they are listed apart and do not fail the report.  Crystal's move tutor
+-- (Flamethrower, Thunderbolt, Ice Beam) for any Pokemon, and the moves
+-- Crystal added to a line's lists that the written teams use.  Measured on Gold: no other
+-- written move is illegal there.
+local CRYSTAL_MOVES = {
+  ANY = { FLAMETHROWER = true, THUNDERBOLT = true, ICE_BEAM = true },
+  EKANS = { CRUNCH = true }, ARBOK = { CRUNCH = true },
+  TEDDIURSA = { METAL_CLAW = true }, URSARING = { METAL_CLAW = true },
+  MAGNEMITE = { TRI_ATTACK = true }, MAGNETON = { TRI_ATTACK = true },
+}
+local function crystalMove(species, move)
+  if CRYSTAL_MOVES.ANY[move] then return true end
+  local own = CRYSTAL_MOVES[species]
+  return own ~= nil and own[move] == true
+end
+
 local EV_KEYS = { "hp", "attack", "defense", "speed", "specialAttack", "specialDefense" }
 
 return function(game)
@@ -74,7 +92,7 @@ return function(game)
     out:write(table.concat(t, "\t"), "\n")
   end
   row({ "difficulty", "badges", "class", "member", "slot", "species", "level", "item", "moves", "evs", "evTotal",
-    "dvs", "stats", "illegal", "evProblem", "written", "overCap", "ability", "abilityProblem" })
+    "dvs", "stats", "illegal", "evProblem", "written", "overCap", "ability", "abilityProblem", "crystalMoves" })
   local ab = exports.gleaming_abilities
   local abilityProblems = 0
 
@@ -93,6 +111,9 @@ return function(game)
   table.sort(ids)
 
   local ok, teams, mons, evProblems, illegal, ownIllegal = true, 0, 0, 0, 0, 0
+  local GameVersion = require("src.core.GameVersion")
+  local onCrystal = GameVersion.get() == "crystal"
+  local crystalCount = 0
   for _, level in ipairs(levels) do
     if not setDifficulty(level) then
       say("ERROR DIFFICULTY %s did not take", level)
@@ -133,6 +154,20 @@ return function(game)
               local dvs = mon.dvs or {}
               local stats = mon.stats or {}
               local bad = Legal.illegal(data.pokemon, mon)
+              -- On Gold and Silver, a written row's Crystal moves go apart.
+              local crystalMoves = {}
+              if not onCrystal and mon.gleamingTeamRow then
+                local rest = {}
+                for _, id in ipairs(bad) do
+                  if crystalMove(mon.species, id) then
+                    crystalMoves[#crystalMoves + 1] = id
+                  else
+                    rest[#rest + 1] = id
+                  end
+                end
+                bad = rest
+                crystalCount = crystalCount + #crystalMoves
+              end
               local problem = Legal.evProblem(statExp)
               if problem then evProblems = evProblems + 1 end
               illegal = illegal + #bad
@@ -175,7 +210,7 @@ return function(game)
                 slash(dvs, { "attack", "defense", "speed", "special" }),
                 slash(stats, { "hp", "attack", "defense", "speed", "specialAttack", "specialDefense" }),
                 table.concat(bad, ","), problem or "", mon.gleamingTeamRow and 1 or 0,
-                table.concat(over, ","), abilityText, abilityProblem })
+                table.concat(over, ","), abilityText, abilityProblem, table.concat(crystalMoves, ",") })
             end
           end
         end
@@ -188,6 +223,9 @@ return function(game)
   say("%d teams, %d Pokemon, %d illegal moves (%d illegal or over the cap in written teams), %d EV problems, "
     .. "%d ability problems%s", teams, mons, illegal, ownIllegal, evProblems, abilityProblems,
     ab and "" or " (Gleaming Abilities not installed)")
+  if not onCrystal then
+    say("%s: %d Crystal moves in written teams, kept on purpose", GameVersion.get(), crystalCount)
+  end
   local pass = ok and evProblems == 0 and ownIllegal == 0 and abilityProblems == 0
   say(pass and "PASS" or "FAIL")
   love.event.quit(pass and 0 or 1)
