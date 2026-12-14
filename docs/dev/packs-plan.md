@@ -191,3 +191,32 @@ PR 3, 2026-12-14:
   pack only carries (UI is `pack-look`, not `pack-world`). The index takes
   at most eight tags of 24 characters; `tests/packs_test.lua` checks both.
 - The cartridges' lines in the README and `releasing.md` come with PR 2.
+
+PR 2, 2026-12-14:
+
+- **Both cartridges are `open`, and pin no 3D.** gen1recomp 0.4.7 gives the
+  pinned mods of a `sealed` or `sealed+` cartridge only the cartridge's
+  options at every boot (`Loader:_applyCart`; its own test
+  `tests/engine/cart_seal.lua`), so an option changed in OPTIONS would be
+  back at the cartridge's value the next time. The owner chose `open`: the
+  player's options win and are kept, a mod the cartridge does not pin may
+  run beside it, and a pinned mod cannot be switched off in the cartridge
+  (each Look mod has its own GLEAMING/CRYSTAL row instead). Gmarc's Voxel
+  Mod is not pinned (the owner's call): Gleaming Complete pins only this
+  repository's mods.
+- Gleaming Complete pins Gleaming Unlocks too: it is a released mod, and
+  "every released mod" is the cartridge.
+- `carts/<id>/` holds a `cart-template.json`, the label, and the index
+  entry's fixed fields and description (`carts/README.md`).
+  `tools/release.sh` fills the pins, writes `<id>-<version>.g1rcart` (the
+  name the index's `build-index.mjs` and the launcher prefer for a cart in
+  a Release that also holds other carts), checks and packs it with the
+  engine's cartkit, and with `--github` writes the Lua-free bundle and the
+  index entry, whose `downloadURL` names the bundle: the index's Lua scan
+  would otherwise open a mod's zip from the same Release.
+- `tests/carts_test.lua` checks the templates; `tools/driver.sh` takes
+  `CART=<file.g1rcart>` and boots the game with it, and
+  `tools/drivers/carts.lua` checks the loader plays it: every pin at its
+  version, on and loaded, in the cartridge's order, HARD on Gleaming Hard.
+  Both pass on Crystal.
+- The README's Packs section ends with the two cartridges.

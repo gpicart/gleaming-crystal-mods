@@ -1,0 +1,107 @@
+{
+  "id": "gleaming_complete",
+  "title": "Gleaming Complete",
+  "author": "gpicart",
+  "repo": "gpicart/gleaming-crystal-mods",
+  "summary": "Pokemon Crystal with every Gleaming Crystal mod: the look, modern battles, the challenge, comforts and a living Johto",
+  "shell": "#2f5fae",
+  "finish": "sparkle+holo",
+  "label": "label.png",
+  "base": "crystal",
+  "seal": "open",
+  "mods": [
+    {
+      "id": "gleaming_abilities"
+    },
+    {
+      "id": "gleaming_agenda"
+    },
+    {
+      "id": "gleaming_ai"
+    },
+    {
+      "id": "gleaming_battle"
+    },
+    {
+      "id": "gleaming_box"
+    },
+    {
+      "id": "gleaming_card"
+    },
+    {
+      "id": "gleaming_clock"
+    },
+    {
+      "id": "gleaming_comforts"
+    },
+    {
+      "id": "gleaming_daily"
+    },
+    {
+      "id": "gleaming_dex"
+    },
+    {
+      "id": "gleaming_dexnav"
+    },
+    {
+      "id": "gleaming_difficulty"
+    },
+    {
+      "id": "gleaming_evs"
+    },
+    {
+      "id": "gleaming_exp"
+    },
+    {
+      "id": "gleaming_frontier"
+    },
+    {
+      "id": "gleaming_house"
+    },
+    {
+      "id": "gleaming_ivs"
+    },
+    {
+      "id": "gleaming_menus"
+    },
+    {
+      "id": "gleaming_moveset"
+    },
+    {
+      "id": "gleaming_natures"
+    },
+    {
+      "id": "gleaming_party"
+    },
+    {
+      "id": "gleaming_pokegear"
+    },
+    {
+      "id": "gleaming_records"
+    },
+    {
+      "id": "gleaming_rematch"
+    },
+    {
+      "id": "gleaming_rivals"
+    },
+    {
+      "id": "gleaming_rockets"
+    },
+    {
+      "id": "gleaming_scaling"
+    },
+    {
+      "id": "gleaming_shiny"
+    },
+    {
+      "id": "gleaming_split"
+    },
+    {
+      "id": "gleaming_ui"
+    },
+    {
+      "id": "gleaming_unlocks"
+    }
+  ]
+}

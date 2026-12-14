@@ -33,6 +33,13 @@ Installing a pack:
 
 Removing a pack leaves its members installed. Switching a member off is fine: the launcher marks the pack as needing it, and the pack does nothing either way. The plan is [docs/dev/packs-plan.md](docs/dev/packs-plan.md).
 
+Two **cartridges** set up a whole Crystal game in one click, each in its own save folder (a game started with the mods one by one does not carry over):
+
+- **Gleaming Complete** (`gleaming_complete-<version>.g1rcart`): every Gleaming mod, Gleaming Unlocks included.
+- **Gleaming Hard** (`gleaming_hard-<version>.g1rcart`): the Look, Modern Battles and Challenge packs' mods, with DIFFICULTY on HARD.
+
+Both are open cartridges: the options you change are kept, and other mods you have installed run beside them. Download the `.g1rcart` from the [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest), or install it from the mod index; the launcher downloads every mod it pins. More in [carts/README.md](carts/README.md).
+
 ## The mods
 
 | Mod | What it does | Status |
