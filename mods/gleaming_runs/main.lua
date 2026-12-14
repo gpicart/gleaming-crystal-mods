@@ -14,7 +14,8 @@
 --   * With Stone696's Nuzlocke installed the Nuzlocke, Challenge and
 --     Randomizer rows stay Off; with inmento's Starter Picker, Starter stays
 --     Classic (src/Rules.lua, OTHERS).
--- The rules themselves come in PRs 2 to 6; until then they are only kept.
+-- PR 3: the challenges Monotype, Solo, No Items and Inverse
+-- (src/Challenges.lua).  The other rules come in PRs 2, 4, 5 and 6.
 --
 -- exports: rules() (a copy of this save's, nil before New Game or on an
 -- older save), on(kind), seed(), completed(), fallen(), locks(), Rules,
@@ -24,6 +25,7 @@ return function(mod)
   local Rules = require(src .. "Rules")
   local Screen = require(src .. "Screen")
   local Patch = require(src .. "Patch")
+  local Challenges = require(src .. "Challenges")
 
   -- OPTIONS' read-only view of this save's rules: one locked choice each,
   -- relabelled whenever a save is loaded or started.
@@ -130,8 +132,12 @@ return function(mod)
     return newGame(self, ...)
   end)
 
+  -- PR 3: Monotype, Solo, No Items and Inverse (src/Challenges.lua).
+  local challenges = Challenges.install({ mod = mod, Rules = Rules, Patch = Patch, rules = current })
+
   local exports = mod.exports or {}
   exports.Rules, exports.Screen = Rules, Screen
+  exports.Challenges, exports.challenges = Challenges, challenges
   exports.rules = function()
     local r = current()
     if not r then return nil end
