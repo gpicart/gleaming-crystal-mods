@@ -1,5 +1,5 @@
--- Cap's songs: src/CrystalSong.lua (Crystal's music bytes) and
--- src/CapSongs.lua.  Pure Lua, no ROM.
+-- Cap's and Laser's songs: src/CrystalSong.lua (Crystal's music bytes),
+-- src/CapSongs.lua and src/LaserSongs.lua.  Pure Lua, no ROM.
 package.path = "./?.lua;" .. package.path
 local ENGINE = os.getenv("ENGINE") or ".upstream"
 package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
@@ -7,6 +7,7 @@ package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
 local T = require("tests.modkit")
 local CS = require("mods.gleaming_rivals.src.CrystalSong")
 local CapSongs = require("mods.gleaming_rivals.src.CapSongs")
+local LaserSongs = require("mods.gleaming_rivals.src.LaserSongs")
 
 local function bytes(def)
   local t = {}
@@ -70,6 +71,17 @@ do
     local def = defs[id]
     T.check(def and def.chip and #def.chip.blob > 0, id .. " assembles")
     T.eq(#def.chip.channels, 4, id .. ": two pulses, wave and noise")
+    T.check(#def.chip.blob < 0x4000, id .. ": fits in a bank")
+  end
+end
+
+-- Laser's three songs assemble, three channels each (no drums).
+do
+  local defs = LaserSongs.defs(CS)
+  for _, id in ipairs({ LaserSongs.BATTLE, LaserSongs.CHAMPION, LaserSongs.ENCOUNTER }) do
+    local def = defs[id]
+    T.check(def and def.chip and #def.chip.blob > 0, id .. " assembles")
+    T.eq(#def.chip.channels, 3, id .. ": two pulses and wave")
     T.check(#def.chip.blob < 0x4000, id .. ": fits in a bank")
   end
 end
