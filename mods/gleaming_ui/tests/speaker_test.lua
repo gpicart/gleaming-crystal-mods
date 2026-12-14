@@ -215,7 +215,7 @@ do
   T.eq(page and page.id, "gleaming_ui", "the UI tab is the mod's page")
   local labels = {}
   for _, r in ipairs(page.rows()) do labels[#labels + 1] = r.label end
-  T.eq(table.concat(labels, ","), "Named line,Page by page,Trainer,YES/NO,Names found,Kit", "its rows")
+  T.eq(table.concat(labels, ","), "Named line,Page by page,Trainer,YES/NO,Map sign,Names found,Kit", "its rows")
 end
 
 run.release()
