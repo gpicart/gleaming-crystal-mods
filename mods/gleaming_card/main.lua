@@ -19,12 +19,17 @@
 -- optional: its exports, when it has them, give the Records and Stats
 -- buttons (PR 3) and the fourth star (COMPLETION at 100%).
 return function(mod)
+  -- The choice that keeps the game's own screen reads CRYSTAL on Crystal
+  -- and ORIGINAL on Gold and Silver (its value stays "crystal").
+  local okVersion, GameVersion = pcall(require, "src.core.GameVersion")
+  local version = okVersion and GameVersion.get and GameVersion.get() or "crystal"
+  local ORIGINAL = (version == "gold" or version == "silver") and "ORIGINAL" or "CRYSTAL"
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Screen = require(src .. "Screen")
 
   mod.options:define({
     { key = "card", type = "choice", label = "TRAINER CARD", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
   })
   local function log(fmt, ...) mod.log:info(fmt, ...) end
 

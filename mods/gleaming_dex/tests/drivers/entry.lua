@@ -116,7 +116,12 @@ return function(game)
   tap("a", 30)
   shoot("gengar")
   v = exports.last().view
-  ok(v.lines and #v.lines == 4, "Gengar's text in four lines (%d)", v.lines and #v.lines or -1)
+  -- Crystal's Gengar text is its longest (four lines); Gold and Silver's
+  -- texts are their own, so there it only has to fit.
+  local crystal = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal"
+  local nLines = v.lines and #v.lines or -1
+  ok(crystal and nLines == 4 or (not crystal and nLines >= 1 and nLines <= 4),
+    crystal and "Gengar's text in four lines (%d)" or "Gengar's text in four lines at most (%d)", nLines)
   tap("b", 20)
 
   -- Bayleef: only seen.

@@ -1,4 +1,4 @@
-Gleaming Crystal's menus for the original Pokemon Crystal.
+Gleaming Crystal's menus for the original Pokemon Gold, Silver and Crystal.
 
 - START MENU PHONE (default): START opens a phone with an icon for each row of the menu, the day and the clock on top and the row's name over the icons. SELECT picks an icon up to move it; the order is kept.
 - START MENU LIST gives Crystal's list back, the next time START opens.

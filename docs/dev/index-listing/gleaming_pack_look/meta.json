@@ -2,12 +2,12 @@
   "id": "gleaming_pack_look",
   "title": "Gleaming Pack: Look",
   "author": "gpicart",
-  "summary": "A pack for Pokemon Crystal, for Gleaming Crystal's look: Gleaming UI, Menus, Party, Box, Dex, DexNav, Pokegear, Battle and Card in one install.",
+  "summary": "A pack for Pokemon Gold, Silver and Crystal, for Gleaming Crystal's look: Gleaming UI, Menus, Party, Box, Dex, DexNav, Pokegear, Battle and Card in one install.",
   "categories": ["UI"],
-  "tags": ["crystal", "pack", "look", "menus", "pack-look"],
+  "tags": ["gold", "silver", "crystal", "pack", "look", "menus", "pack-look"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "license": "GPL-3.0-only with Section 7 terms"
 }

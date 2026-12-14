@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-One install for a harder game in Pokemon Crystal: a smarter trainer AI, HARD and ULTRA bosses, and trainers that rise to your level. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
+One install for a harder game in Pokemon Gold, Silver and Crystal: a smarter trainer AI, HARD and ULTRA bosses, and trainers that rise to your level. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
 
 The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 
@@ -10,11 +10,15 @@ The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 
 | Mod | What it does |
 | --- | --- |
-| [Gleaming AI](../gleaming_ai/README.md) (`gleaming_ai`) | A trainer AI for Pokemon Crystal that plays better: CRYSTAL, IMPROVED or SHARP in the options. |
-| [Gleaming Difficulty](../gleaming_difficulty/README.md) (`gleaming_difficulty`) | Hard and Ultra for Pokemon Crystal: trained bosses and a sharper trainer AI. |
-| [Gleaming Scaling](../gleaming_scaling/README.md) (`gleaming_scaling`) | Level scaling for Pokemon Crystal: the leaders', the rival's and, if you want, every trainer's Pokemon rise to your team's level. |
+| [Gleaming AI](../gleaming_ai/README.md) (`gleaming_ai`) | A trainer AI for Pokemon Gold, Silver and Crystal that plays better: the game's own, IMPROVED or SHARP in the options. |
+| [Gleaming Difficulty](../gleaming_difficulty/README.md) (`gleaming_difficulty`) | Hard and Ultra for Pokemon Gold, Silver and Crystal: trained bosses and a sharper trainer AI. |
+| [Gleaming Scaling](../gleaming_scaling/README.md) (`gleaming_scaling`) | Level scaling for Pokemon Gold, Silver and Crystal: the leaders', the rival's and, if you want, every trainer's Pokemon rise to your team's level. |
 
 It also needs Gleaming EVs ([`gleaming_evs`](../gleaming_evs/README.md)), which another member needs: the launcher can only offer the pack's own dependencies, one level, so the pack lists it too. It is not counted as a member.
+
+## Gold and Silver
+
+The pack installs on Pokemon Gold and Silver as on Crystal: all its members run there ([plan](../../docs/dev/gold-silver-ai-plan.md)). On Gold and Silver, Gleaming Difficulty's written teams keep their Crystal moves (see its README).
 
 ## Installing
 

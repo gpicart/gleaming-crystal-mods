@@ -36,6 +36,11 @@
 -- Needs gleaming_ui: the home is drawn with its kit (the card, the small
 -- font, the draw list).
 return function(mod)
+  -- The choice that keeps the game's own screen reads CRYSTAL on Crystal
+  -- and ORIGINAL on Gold and Silver (its value stays "crystal").
+  local okVersion, GameVersion = pcall(require, "src.core.GameVersion")
+  local version = okVersion and GameVersion.get and GameVersion.get() or "crystal"
+  local ORIGINAL = (version == "gold" or version == "silver") and "ORIGINAL" or "CRYSTAL"
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Gear = require(src .. "Gear")
   local Patch = require(src .. "Patch")
@@ -44,11 +49,11 @@ return function(mod)
 
   mod.options:define({
     { key = "gear", type = "choice", label = "POKEGEAR", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "map", type = "choice", label = "MAP", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "book", type = "choice", label = "PHONE BOOK", default = "nolimit",
-      choices = { { "NO LIMIT", "nolimit" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "NO LIMIT", "nolimit" }, { ORIGINAL, "crystal" } } },
     { key = "offers", type = "choice", label = "PHONE OFFERS", default = "keep",
       choices = { { "KEEP", "keep" }, { "DAILY", "daily" } } },
     { key = "stations", type = "choice", label = "EXTRA STATIONS", default = "on",

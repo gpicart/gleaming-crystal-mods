@@ -94,6 +94,15 @@ return function(game)
   drawn = menus.fileCardsDrawn().title
   U.wait(10)
   ok(menus.fileCardsDrawn().title > drawn, "the title menu drawn with the card")
+  -- The bar names the game; the player's picture is the game's own
+  -- (GLEAMING_DRIVER_VERSION: tools/driver.sh).
+  local version = os.getenv("GLEAMING_DRIVER_VERSION") or "crystal"
+  local facts = menus.fileCardFacts()
+  local wantTitle = ({ crystal = "Crystal", gold = "Gold", silver = "Silver" })[version]
+  ok(facts.title == wantTitle, "the bar reads %s (%s)", wantTitle, tostring(facts.title))
+  local wantPic = version == "crystal" and "intro/chris.png" or "intro/cal.png"
+  ok(facts.picture ~= nil and facts.picture:find(wantPic, 1, true) ~= nil, "the player's picture: %s (%s)",
+    wantPic, tostring(facts.picture))
   shot("title")
   U.tap(game, "down") U.wait(10)
   ok(title.list.index == 2, "down: NEW GAME")

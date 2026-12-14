@@ -2,12 +2,12 @@
   "id": "gleaming_difficulty",
   "title": "Gleaming Difficulty",
   "author": "gpicart",
-  "summary": "Hard and Ultra for Pokemon Crystal: trained bosses and a sharper trainer AI.",
+  "summary": "Hard and Ultra for Pokemon Gold, Silver and Crystal: trained bosses and a sharper trainer AI.",
   "categories": ["GAMEPLAY"],
-  "tags": ["crystal", "battle", "difficulty", "hard mode", "pack-challenge"],
+  "tags": ["gold", "silver", "crystal", "battle", "difficulty", "hard mode", "pack-challenge"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "license": "GPL-3.0-only with Section 7 terms"
 }

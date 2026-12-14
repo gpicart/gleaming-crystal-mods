@@ -182,10 +182,10 @@ PR 1, 2026-12-14, against gen1recomp v0.4.7 (and the same code on its
 
 PR 3, 2026-12-14:
 
-- **Modern Battles and Challenge run on Gold and Silver.** Once Split,
-  Moveset (#274) and Difficulty (#275) ran there, every dependency of those
-  two packs did, so their games follow (the rule above). The other four
-  packs stay on Crystal.
+- **Look, Modern Battles and Challenge run on Gold and Silver.** Once
+  Split and Moveset (#274), Difficulty (#275) and the nine look mods (#277)
+  ran there, every dependency of those three packs did, so their games
+  follow (the rule above). The other three packs stay on Crystal.
 - **The tag is `pack-<name>`, the id's last word** (`pack-look`,
   `pack-world`), on the pack and on each member, never on a dependency a
   pack only carries (UI is `pack-look`, not `pack-world`). The index takes

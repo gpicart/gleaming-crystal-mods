@@ -56,11 +56,19 @@ Playlists.BATTLE = {
   { "Music_ChampionBattle", "Champion Battle" },
 }
 
--- The list of a station id ("chill" / "battle").
-function Playlists.of(id)
-  if id == "chill" then return Playlists.CHILL end
-  if id == "battle" then return Playlists.BATTLE end
-  return nil
+-- The list of a station id ("chill" / "battle").  With `songs` (the game's
+-- song table, data.audio.songs), only the rows whose song the game has:
+-- Suicune's battle theme is Crystal's own, not Gold and Silver's.
+function Playlists.of(id, songs)
+  local list
+  if id == "chill" then list = Playlists.CHILL end
+  if id == "battle" then list = Playlists.BATTLE end
+  if not (list and songs) then return list end
+  local out = {}
+  for _, row in ipairs(list) do
+    if songs[row[1]] then out[#out + 1] = row end
+  end
+  return out
 end
 
 return Playlists

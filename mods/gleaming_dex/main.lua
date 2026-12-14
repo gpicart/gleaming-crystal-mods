@@ -31,6 +31,11 @@
 -- With another author's Pokedex mod installed (`gen3_dex`, `useful_dex`)
 -- this one stands down and Crystal's (or that mod's) screen is drawn.
 return function(mod)
+  -- The choice that keeps the game's own screen reads CRYSTAL on Crystal
+  -- and ORIGINAL on Gold and Silver (its value stays "crystal").
+  local okVersion, GameVersion = pcall(require, "src.core.GameVersion")
+  local version = okVersion and GameVersion.get and GameVersion.get() or "crystal"
+  local ORIGINAL = (version == "gold" or version == "silver") and "ORIGINAL" or "CRYSTAL"
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Screen = require(src .. "Screen")
   local Patch = require(src .. "Patch")
@@ -41,7 +46,7 @@ return function(mod)
 
   mod.options:define({
     { key = "dex", type = "choice", label = "POKEDEX", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
   })
   local installed, other = false, nil
   local function on() return installed and not other and mod.options:get("dex") ~= "crystal" end

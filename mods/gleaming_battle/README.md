@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's battle HUD for the original Pokemon Crystal, in the 3D battle of [Gmarc's Gen 2 Voxel Mod](https://github.com/gmarcmods/gmarcs_gen2_voxel_mod). It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
+Gleaming Crystal's battle HUD for the original Pokemon Gold, Silver and Crystal, in the 3D battle of [Gmarc's Gen 2 Voxel Mod](https://github.com/gmarcmods/gmarcs_gen2_voxel_mod). It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
 The cards are made for the 3D battle of the voxel mod, the way Gleaming Crystal is meant to be played, and the flat screen has them too.
 
@@ -39,13 +39,17 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4
 
 With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Battle HUD tab: the option, then rows that start a test battle as the debug menu's Battle page does (no black out, the world put back after it). **Wild battle** fights a shiny Sentret at your lead's level (the cards, the move box, the buttons, INFO); **Level-up** leaves your lead one point short of its next level against a level 2 Sentret, so one hit shows the level-up card; **Trainer battle** fights Falkner (a trainer's balls on the cards).
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal, in the 3D battle (Gmarc's Gen 2 Voxel Mod plays all three games) and on the flat screen. BATTLE HUD's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Abilities and Gleaming Split run on Gold and Silver too and show on the cards and the move box as on Crystal; Gleaming Comforts and Gleaming Debug are for Crystal only, so the move box has no effectiveness there.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_battle-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. Install Gmarc's Gen 2 Voxel Mod from the mod manager too, and turn its 3D on. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_battle-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. Install Gmarc's Gen 2 Voxel Mod from the mod manager too, and turn its 3D on. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer; checked with Gmarc's Gen 2 Voxel Mod 1.0.19.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer; checked with Gmarc's Gen 2 Voxel Mod 1.0.19.
 - It takes over the voxel mod's HUD drawing (its `lib/GoldBattleHud.lua`, reached through the library that mod exports; permission `engine_internals`). If a newer voxel mod moves it, this mod logs why and the voxel mod's own HUD stays. If anything goes wrong while drawing a card, the voxel mod's own HUD takes over for the rest of the session.
 - Gleaming Comforts' EFFECTIVENESS is drawn on the move box's card; its STAT TAGS are left off the cards, which keep the Pokemon clear. In both cases it leaves its own out of Crystal's boxes while this mod draws the HUD.
 - With Gleaming Abilities it reads the battle screen's queue as it advances (`advanceQueue` wrapped) to see the ability's line come up; nothing changes in what the screen does.

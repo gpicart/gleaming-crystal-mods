@@ -137,25 +137,43 @@ end
 
 -- ------------------------------------------------------------ drawing
 
--- Crystal's player pictures (the engine's import, DrawIntroPlayerPic) and
--- their palette rows (CAL for Chris, FALKNER's for Kris).
+-- The player's pictures (the engine's import, DrawIntroPlayerPic) and their
+-- palette rows (CAL for Chris, FALKNER's for Kris).  Gold and Silver have
+-- only the boy, imported as intro/cal.png (`alt`).
 FileCard.PICS = {
-  male = { path = "assets/generated/intro/chris.png", class = "CAL" },
+  male = { path = "assets/generated/intro/chris.png", alt = "assets/generated/intro/cal.png", class = "CAL" },
   female = { path = "assets/generated/intro/kris.png", class = "FALKNER" },
 }
 FileCard.BUST_CUT_X = 6
 
 local images = {}
-local function picture(gender, palettes)
-  local def = FileCard.PICS[gender] or FileCard.PICS.male
-  local image = images[def.path]
+local function load(path)
+  local image = images[path]
   if image == nil then
     local ok, img = pcall(function()
-      return require("src.ui.gen2.TileSheet").loadImage(def.path)
+      return require("src.ui.gen2.TileSheet").loadImage(path)
     end)
     image = ok and img or false
-    images[def.path] = image
+    images[path] = image
   end
+  return image
+end
+
+-- The picture's path for `gender`: the first of `path` and `alt` that
+-- `exists(path)` says is there (Crystal's chris.png, Gold and Silver's
+-- cal.png), or nil.
+function FileCard.picturePath(gender, exists)
+  local def = FileCard.PICS[gender] or FileCard.PICS.male
+  for _, path in ipairs({ def.path, def.alt }) do
+    if exists(path) then return path, def end
+  end
+  return nil, def
+end
+
+local function picture(gender, palettes)
+  local path, def = FileCard.picturePath(gender, function(p) return load(p) ~= false end)
+  FileCard.lastPicture = path
+  local image = path and load(path)
   local colours
   local ok, Palettes = pcall(require, "src.world.gen2.Palettes")
   local c = ok and Palettes.trainerColors(palettes, def.class)

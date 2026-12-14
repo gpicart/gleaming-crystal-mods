@@ -69,9 +69,16 @@ return function(game)
     U.tap(game, "b") U.wait(20)
     return game.stack:top() ~= page
   end
+  -- The pages whose mods are installed (Gold and Silver have no Comforts,
+  -- Exp. or House: those pages are not there).
+  local present = {}
+  for _, row in ipairs(menu:visible()) do present[row.id or ""] = true end
+  local comforts = loader.mods and loader.mods.gleaming_comforts and loader.mods.gleaming_comforts.state == "loaded"
+  ok(present["gleaming.look"] and (present["gleaming.comfort"] or not comforts) and true or false,
+    "the Look page, and the Comfort page with Gleaming Comforts")
   for _, id in ipairs({ "gleaming.rules", "gleaming.exp", "gleaming.comfort", "gleaming.look" }) do
-    local page = open(id)
-    if ok(page ~= nil, "%s opens", id) then
+    local page = present[id] and open(id)
+    if present[id] and ok(page ~= nil, "%s opens", id) then
       -- Every row's description fits the footer in the real small font.
       local long = {}
       for _, row in ipairs(page.rows) do
@@ -121,6 +128,7 @@ return function(game)
     if game.stack:top() == overworld then break end
     U.tap(game, "b") U.wait(20)
   end
+  if not comforts then return finish() end
   -- Left: the step is kept, where the Mods page keeps it.
   local saved = game.options and game.options.modOptions and game.options.modOptions.gleaming_comforts
   local kept = game.save.options and game.save.options.modOptions and game.save.options.modOptions.gleaming_comforts

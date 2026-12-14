@@ -44,6 +44,11 @@
 -- author's START grid) installed this mod's phone stands down and its row
 -- shows LIST.
 return function(mod)
+  -- The choice that keeps the game's own screen reads CRYSTAL on Crystal
+  -- and ORIGINAL on Gold and Silver (its value stays "crystal").
+  local okVersion, GameVersion = pcall(require, "src.core.GameVersion")
+  local version = okVersion and GameVersion.get and GameVersion.get() or "crystal"
+  local ORIGINAL = (version == "gold" or version == "silver") and "ORIGINAL" or "CRYSTAL"
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local PhoneMenu = require(src .. "PhoneMenu")
   local Pack = require(src .. "Pack")
@@ -56,13 +61,13 @@ return function(mod)
     { key = "startMenu", type = "choice", label = "START MENU", default = "phone",
       choices = { { "PHONE", "phone" }, { "LIST", "list" } } },
     { key = "bag", type = "choice", label = "BAG", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "mart", type = "choice", label = "MART", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "options", type = "choice", label = "OPTIONS", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "fileCard", type = "choice", label = "FILE CARD", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
   }
   mod.options:define(schema)
   local function log(fmt, ...) mod.log:info(fmt, ...) end
@@ -154,6 +159,10 @@ return function(mod)
   exports.optionsOn = optionsOn
   exports.fileCardOn = savingOn
   exports.fileCardsDrawn = function() return Saving.drawn end
+  -- The title menu's bar and the player's picture last drawn (drivers).
+  exports.fileCardFacts = function()
+    return { title = Saving.lastTitle, picture = require(src .. "FileCard").lastPicture }
+  end
   exports.optionsDrawn = function() return Options.drawn end
   -- The view (for drivers: what a row shows, whether a footer fits).
   exports.OptionsView = require(src .. "OptionsView")

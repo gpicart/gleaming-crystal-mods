@@ -168,7 +168,14 @@ return function(game)
   local buttonsBefore = exports.buttonsDrawn()
   U.wait(10)
   ok(exports.buttonsDrawn() > buttonsBefore, "3d: the menu as the coloured buttons")
-  ok(exports.quickDrawn() > quickBefore, "3d: SELECT's item beside them")
+  -- Gleaming Comforts (SELECT's item) and Gleaming Split (the category
+  -- mark) are for Crystal only: on Gold and Silver they are not there.
+  local function loaded(id)
+    local e = loader.mods and loader.mods[id]
+    return e ~= nil and e.state == "loaded"
+  end
+  local comforts, hasSplit = loaded("gleaming_comforts"), loaded("gleaming_split")
+  if comforts then ok(exports.quickDrawn() > quickBefore, "3d: SELECT's item beside them") end
   ok(rawget(screen, "bottomUIVisible") == nil, "the screen's own bottom answers as before")
   U.tap(game, "right")
   U.wait(10)
@@ -195,7 +202,9 @@ return function(game)
   -- The cursor on the second move (EMBER is not learnt by level 14: give
   -- the lead a few moves of different kinds).
   local split = loader.exports.gleaming_split
-  ok(split and split.mark ~= nil, "gleaming_split is installed with its mark (%s)", tostring(split ~= nil))
+  if hasSplit then
+    ok(split and split.mark ~= nil, "gleaming_split is installed with its mark (%s)", tostring(split ~= nil))
+  end
   U.tap(game, "down")
   U.wait(10)
   ok(screen.moveIndex == 2, "the cursor on the second move")
@@ -280,7 +289,7 @@ return function(game)
     local flatButtons = exports.buttonsDrawn()
     U.wait(10)
     ok(exports.buttonsDrawn() > flatButtons, "flat: the menu as the coloured buttons too")
-    ok(exports.quickDrawn() > quickBefore, "flat: SELECT's item over them")
+    if comforts then ok(exports.quickDrawn() > quickBefore, "flat: SELECT's item over them") end
     shoot("flat-buttons")
     U.tap(game, "a")
     for _ = 1, 60 do

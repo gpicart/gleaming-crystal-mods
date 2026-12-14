@@ -201,7 +201,10 @@ return function(game)
     local e = type(s.battle) == "table" and s.battle.enemy
     if type(e) == "table" and e.species then foe = e end
   end
-  ok(foe and foe.species == "PIDGEY" and foe.level >= 2 and foe.level <= 3, "wild %s L%s",
+  -- Route 29's Pidgey: 2 to 3 in Crystal, 2 to 4 in Gold and Silver
+  -- (GLEAMING_DRIVER_VERSION: tools/driver.sh).
+  local top = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal" and 3 or 4
+  ok(foe and foe.species == "PIDGEY" and foe.level >= 2 and foe.level <= top, "wild %s L%s",
     tostring(foe and foe.species), tostring(foe and foe.level))
   finish()
 end
