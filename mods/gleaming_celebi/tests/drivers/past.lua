@@ -15,9 +15,11 @@
 --     (past-1-arrival.png); Giovanni stops by the player (past-2-giovanni.png)
 --     and leaves; Silver runs into the player (past-3-silver.png) and leaves;
 --     Kris speaks (past-4-kris.png); both are gone (past-5-gone.png); then
---     Celebi brings the player back to the shrine (past-6-back.png);
+--     Celebi takes the player on to the cave, where Giovanni's battle is
+--     won at once (tests/drivers/cave.lua plays it), and back to the shrine
+--     (past-6-back.png);
 --   * the gate's door is walled up and the map has no way out by foot;
---   * a second trip shows Giovanni and Silver again.
+--   * a second trip (the outcome cleared) shows Giovanni and Silver again.
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
 local TextBox = require("src.render.TextBox")
@@ -125,6 +127,14 @@ return function(game)
       if onText then onText(lines) end
       -- B moves the text on too, and is NO at the yes/no.
       if not asked and has(lines, "Go with it?") then asked = true end
+      -- The cave's battle (pull request 4) is won at once: tests/drivers/cave.lua
+      -- plays it.
+      local top = game.stack:top()
+      local b = top and (top.battle or top.core)
+      if type(b) == "table" and b.enemyParty then
+        for _, m in ipairs(b.enemyParty) do m.hp = 0 end
+        if b.enemy then b.enemy.hp = 0 end
+      end
       U.tap(game, asked and (answer or "a") or "a")
       U.wait(14)
     end
@@ -155,7 +165,7 @@ return function(game)
     "Celebi not first: Crystal's own shrine (%s)", table.concat(lines, " | "))
 
   -- The option off.
-  save.party = { celebi, typhlosion }
+  save.party = { celebi }
   setOption(false)
   lines = readShrine()
   ok(not has(lines, "glowing"), "CELEBI EVENT off: Crystal's own shrine (%s)", table.concat(lines, " | "))
@@ -201,7 +211,7 @@ return function(game)
       end
     end
   end
-  lines = readShrine("a", onText, 900)
+  lines = readShrine("a", onText, 2000)
   print("[past] lines: " .. table.concat(lines, " | "))
   ok(seenMap == PastRoute.ID, "YES: the player was on the past's Route 22")
   local function count(list, sprite)
@@ -226,9 +236,10 @@ return function(game)
 
   -- ------------------------------------------------------------ again
   spritesAtArrival = nil
+  exports.setTrip(nil)
   shots = {}
   out = out .. "/again"
-  readShrine("a", onText, 900)
+  readShrine("a", onText, 2000)
   ok(count(spritesAtArrival, PastRoute.LOOK.giovanni.sprite) == 1 and count(spritesAtArrival, "SPRITE_RIVAL") == 1,
     "a second trip: Giovanni and Silver there again (%s)", table.concat(spritesAtArrival or {}, ","))
   ok(world.map.id == "ILEX_FOREST", "and back at the shrine again")
