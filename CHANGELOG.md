@@ -213,4 +213,4 @@ The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming 
 - Gleaming Unlocks: the TM RADAR works. USE it from the KEY pocket, or pick NEED in the TM/HM pocket's START menu, for the list of every TM you are missing and where to get it (ball, gift, leader, Game Corner prize, or the mart and its price); A shows every place. Kanto's places stay "In Kanto" until the Hall of Fame. TMs other mods place show up too.
 - Gleaming Menus: other mods can add a row to the bag's START menu (the TM Radar's NEED).
 - Gleaming IVs: runs on Pokemon Gold and Silver too, with everything it does in Crystal (six IVs, the stats screen, breeding, Hidden Power, trades, the caps). The Hyper Trainer stands in Celadon Mansion 2F in all three games.
-- Gleaming IVs: without Gleaming Frontier (always so in Gold and Silver), Goldenrod Game Corner's TM prize counter has a fifth row, BOTTLE CAP for 5000 coins. Caps are still never sold for money.
+- Gleaming IVs: without Gleaming Frontier (always so in Gold and Silver), Goldenrod Game Corner's TM prize counter has a fifth row, BOTTLE CAP for 2500 coins. Caps are still never sold for money.

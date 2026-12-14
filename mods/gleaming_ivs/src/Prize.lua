@@ -26,7 +26,7 @@ local Prize = {}
 Prize.MAP = "GOLDENROD_GAME_CORNER"
 Prize.KEY = "gleaming_ivs:prize_bottle_cap"
 Prize.NAME = "BOTTLE CAP"
-Prize.COINS = 5000
+Prize.COINS = 2500
 
 -- The script keys a person of `mapId` reaches, following every jump.
 local function reached(scripts, maps, mapId)
