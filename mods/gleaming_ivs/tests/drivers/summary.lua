@@ -121,10 +121,13 @@ return function(game)
   ok(not menu.gleamingIvsView and not menu.gleamingEvsView and at(11, 9) == nil,
     "SELECT again: the stats are back")
 
-  U.tap(game, "right")  -- wraps to the pink page
-  U.wait(10)
-  U.tap(game, "right")
-  U.wait(10)
+  -- Right wraps round to the green page: two steps on Crystal's three pages,
+  -- three with Gleaming Abilities' orange ABILITY page after the blue one.
+  for _ = 1, 4 do
+    if menu.page == SummaryMenu.GREEN_PAGE then break end
+    U.tap(game, "right")
+    U.wait(10)
+  end
   ok(menu.page == SummaryMenu.GREEN_PAGE, "on the green page (%s)", tostring(menu.page))
   U.tap(game, "select")
   U.wait(10)
