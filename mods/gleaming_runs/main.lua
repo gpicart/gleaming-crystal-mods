@@ -14,8 +14,15 @@
 --   * With Stone696's Nuzlocke installed the Nuzlocke, Challenge and
 --     Randomizer rows stay Off; with inmento's Starter Picker, Starter stays
 --     Classic (src/Rules.lua, OTHERS).
+--
 -- PR 3: the challenges Monotype, Solo, No Items and Inverse
--- (src/Challenges.lua).  The other rules come in PRs 2, 4, 5 and 6.
+-- (src/Challenges.lua).  The other rules come in PRs 5 and 6.
+--
+-- PR 2: the Nuzlocke (src/Nuzlocke.lua): one catch per map, the dupes and
+-- shiny clauses, a nickname for everyone, the fainted released at the end
+-- of the battle, the run's end and its completion at the Hall of Fame.
+-- Its record is the bucket's `nuzlocke`; once the run has ended, on
+-- ("nuzlocke") answers false and the game goes on as a normal game.
 --
 -- exports: rules() (a copy of this save's, nil before New Game or on an
 -- older save), on(kind), seed(), completed(), fallen(), locks(), Rules,
@@ -29,6 +36,7 @@ return function(mod)
   local Challenges = require(src .. "Challenges")
   local Randomizer = require(src .. "Randomizer")
   local Lab = require(src .. "Lab")
+  local Nuzlocke = require(src .. "Nuzlocke")
 
   -- OPTIONS' read-only view of this save's rules: one locked choice each,
   -- relabelled whenever a save is loaded or started.
@@ -55,9 +63,33 @@ return function(mod)
     return Rules.normalize(r, locks)
   end
 
+  -- The Nuzlocke's record in this save's bucket (made when missing).
+  local function nuzlockeRecord()
+    if not mod.save then return Nuzlocke.record({}) end
+    local rec = mod.save:get("nuzlocke")
+    if type(rec) ~= "table" then
+      rec = {}
+      mod.save:set("nuzlocke", rec)
+    end
+    return Nuzlocke.record(rec)
+  end
+  local function nuzlockeOver()
+    local rec = mod.save and mod.save:get("nuzlocke")
+    return type(rec) == "table" and rec.ended ~= nil
+  end
+  local function nuzlockeOn()
+    return Rules.on(current(), "nuzlocke") and not nuzlockeOver()
+  end
+
   local function shownText(r, key)
     r = r or Rules.normalize(nil)
-    if key == "nuzlocke" then return r.nuzlocke and "ON" or "OFF" end
+    if key == "nuzlocke" then
+      if not r.nuzlocke then return "OFF" end
+      local rec = mod.save and mod.save:get("nuzlocke")
+      if type(rec) == "table" and rec.ended then return "ENDED" end
+      if type(rec) == "table" and rec.completed then return "COMPLETE" end
+      return "ON"
+    end
     if key == "challenge" then
       local text = Rules.label(Rules.CHALLENGES, r.challenge)
       if r.challenge == "monotype" and r.type then text = r.type end
@@ -135,6 +167,22 @@ return function(mod)
     return newGame(self, ...)
   end)
 
+  -- The Nuzlocke's rules.
+  local nuzlocke = Nuzlocke.install(mod, {
+    Patch = Patch,
+    active = nuzlockeOn,
+    record = nuzlockeRecord,
+    game = function() return game end,
+    completed = function()
+      local c = mod.save:get("completed")
+      if type(c) ~= "table" then c = {} mod.save:set("completed", c) end
+      c.nuzlocke = true
+      relabel()
+    end,
+    log = function(fmt, ...) if mod.log then mod.log:info("nuzlocke: " .. fmt, ...) end end,
+  })
+  mod.events:on("battle.ended", function() if nuzlockeOver() then relabel() end end)
+
   -- RANDOMIZER (PR 4): the wild tables, Elm's balls and the trainers' teams
   -- of this save's seed (src/Randomizer.lua).
   local randomizer = Randomizer.install(mod, {
@@ -145,7 +193,7 @@ return function(mod)
   local challenges = Challenges.install({ mod = mod, Rules = Rules, Patch = Patch, rules = current })
 
   local exports = mod.exports or {}
-  exports.Rules, exports.Screen = Rules, Screen
+  exports.Rules, exports.Screen, exports.Nuzlocke = Rules, Screen, Nuzlocke
   exports.Randomizer, exports.Lab = Randomizer, Lab
   exports.Challenges, exports.challenges = Challenges, challenges
   -- The species a randomized save puts in place of `species` (the species
@@ -168,7 +216,10 @@ return function(mod)
     for k, v in pairs(r) do copy[k] = v end
     return copy
   end
-  exports.on = function(kind) return Rules.on(current(), kind) end
+  exports.on = function(kind)
+    if kind == "nuzlocke" then return nuzlockeOn() end
+    return Rules.on(current(), kind)
+  end
   exports.seed = function()
     local r = current()
     return r and Rules.on(r, "randomizer") and r.seed or nil
@@ -182,6 +233,7 @@ return function(mod)
     return type(n) == "table" and type(n.fallen) == "table" and n.fallen or {}
   end
   exports.locks = function() return locks end
+  exports.nuzlockePending = nuzlocke.pending
   exports.open = function(g, opts) return open(g or game, opts) end
   exports.relabel = relabel
   mod.exports = exports
