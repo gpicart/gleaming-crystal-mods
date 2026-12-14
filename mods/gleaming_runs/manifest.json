@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_runs",
+  "name": "Gleaming Runs",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["gold", "silver", "crystal"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": ["gleaming_menus", "gleaming_exp"],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Run rules for Pokemon Gold, Silver and Crystal, picked once at NEW GAME and kept with that save: a Nuzlocke, a challenge (Monotype, Solo, No Items, Hardcore, Inverse), a randomizer with a seed and ANY STARTER. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

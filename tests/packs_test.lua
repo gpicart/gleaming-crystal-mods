@@ -39,7 +39,7 @@ local MEMBERS = {
     "gleaming_dexnav", "gleaming_pokegear", "gleaming_battle", "gleaming_card" },
   gleaming_pack_modern = { "gleaming_split", "gleaming_moveset", "gleaming_abilities", "gleaming_natures",
     "gleaming_evs", "gleaming_ivs" },
-  gleaming_pack_challenge = { "gleaming_ai", "gleaming_difficulty", "gleaming_scaling" },
+  gleaming_pack_challenge = { "gleaming_ai", "gleaming_difficulty", "gleaming_scaling", "gleaming_runs" },
   gleaming_pack_comforts = { "gleaming_comforts", "gleaming_exp", "gleaming_shiny" },
   gleaming_pack_world = { "gleaming_clock", "gleaming_agenda", "gleaming_daily", "gleaming_rockets",
     "gleaming_rivals", "gleaming_house", "gleaming_celebi" },

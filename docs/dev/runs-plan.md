@@ -5,14 +5,15 @@ Crystal on gen1recomp, as one mod: a Nuzlocke, five challenges (Monotype,
 Solo, No Items, Hardcore, Inverse), a randomizer and ANY STARTER. The
 player picks them once, at NEW GAME, and they stay with that save.
 
-Status: planned (2026-12-14).
+Status: PR 1 (skeleton and the New Game screen) in progress (2026-12-14).
 
 ## What changes for the player, said plainly
 
 - **NEW GAME asks first.** After NEW GAME is picked, a "Run rules" screen
   lists five rows: Nuzlocke, Challenge, Type (only for Monotype),
   Randomizer, Seed (only when Randomizer is not Off) and Starter. Every row
-  is Off (or Classic) by default; START or B starts the game. A Continue
+  is Off (or Classic) by default; START GAME or START starts the game, B
+  goes back to the title menu (owner's OK on the mock-up, 2026-12-14). A Continue
   never shows it.
 - **The rules stay with the save.** Another save, or a new game, has its
   own. OPTIONS shows them on the Rules page, locked, with "Set at New
@@ -114,11 +115,11 @@ pull request against gen1recomp v0.4.7.
 
 | Call | What it does |
 | --- | --- |
-| `rules(save)` | The save's rules (a copy). |
-| `on(save, kind)` | Whether a rule is on: "nuzlocke", "monotype", "solo", "noItems", "hardcore", "inverse", "randomizer", "anyStarter". |
-| `seed(save)` | The randomizer's seed, or nil. |
-| `completed(save)` | The runs completed. |
-| `fallen(save)` | The Nuzlocke's memorial list. |
+| `rules()` | The current save's rules (a copy), nil when it has none. |
+| `on(kind)` | Whether a rule is on: "nuzlocke", "monotype", "solo", "noItems", "hardcore", "inverse", "randomizer", "anyStarter". |
+| `seed()` | The randomizer's seed, or nil. |
+| `completed()` | The runs completed. |
+| `fallen()` | The Nuzlocke's memorial list. |
 
 Each used only when that mod is installed:
 
@@ -140,6 +141,9 @@ Each used only when that mod is installed:
    index mods), the screen, `mod.save` storage, the read-only rows in
    OPTIONS, exports. Mock-up first. Driver: New Game with Nuzlocke on,
    save, load, rules still on; Continue on an old save shows nothing.
+   The Challenge pack and both cartridges list the mod from here on (the
+   repository's tests want every released mod in a pack; every rule is
+   off by default).
 2. **Nuzlocke.** Driver: a refused second catch on Route 29, a faint
    released, the run's end with an empty box.
 3. **Challenges.** Monotype + Type, Solo, No Items, Inverse. Driver per
@@ -151,8 +155,7 @@ Each used only when that mod is installed:
    forced Classic under All. Driver on Crystal and Gold (their lab
    scripts differ).
 6. **Hardcore and closing.** Hardcore (needs 2 and 3), LEVEL CAP with
-   `gleaming_exp`, the records mark, the card's seed, debug tab, the
-   Challenge pack, README/CHANGELOG/index listing, test zip.
+   `gleaming_exp`, the records mark, the card's seed, debug tab, README/CHANGELOG/index listing, test zip.
 
 Pull request 1 comes first. Pull requests 2, 3, 4 and 5 are independent
 after it and can be coded in parallel; 6 last.

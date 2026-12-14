@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_runs",
+  "title": "Gleaming Runs",
+  "author": "gpicart",
+  "summary": "Run rules for Gold, Silver and Crystal, picked at NEW GAME and kept with the save: a Nuzlocke, a challenge, a randomizer with a seed and ANY STARTER.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["gold", "silver", "crystal", "nuzlocke", "challenge", "randomizer", "pack-challenge"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["gold", "silver", "crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

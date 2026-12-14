@@ -1,0 +1,159 @@
+-- Gleaming Runs: Gleaming Crystal's run rules for Pokemon Gold, Silver and
+-- Crystal (docs/dev/runs-plan.md): a Nuzlocke, five challenges, a
+-- randomizer and ANY STARTER, picked once at NEW GAME and kept with that
+-- save.
+--
+-- PR 1: the skeleton.
+--   * NEW GAME opens the "Run rules" screen first (src/Screen.lua, the
+--     engine's OPTION screen as a page): START GAME begins Crystal's own
+--     new game, B goes back to the title menu.  CONTINUE never shows it.
+--   * The rules go into this mod's save bucket (`rules`), so another save
+--     has its own; a save from before the mod has none: every rule off.
+--   * OPTIONS (this mod's Mods page, and Gleaming Menus' Rules page) shows
+--     them read-only, "Set at New Game".
+--   * With Stone696's Nuzlocke installed the Nuzlocke, Challenge and
+--     Randomizer rows stay Off; with inmento's Starter Picker, Starter stays
+--     Classic (src/Rules.lua, OTHERS).
+-- The rules themselves come in PRs 2 to 6; until then they are only kept.
+--
+-- exports: rules() (a copy of this save's, nil before New Game or on an
+-- older save), on(kind), seed(), completed(), fallen(), locks(), Rules,
+-- Screen, open(game, opts) (the screen, for the driver and the debug tab).
+return function(mod)
+  local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  local Rules = require(src .. "Rules")
+  local Screen = require(src .. "Screen")
+  local Patch = require(src .. "Patch")
+
+  -- OPTIONS' read-only view of this save's rules: one locked choice each,
+  -- relabelled whenever a save is loaded or started.
+  local SHOWN = {
+    { key = "nuzlocke", label = "NUZLOCKE" },
+    { key = "challenge", label = "CHALLENGE" },
+    { key = "randomizer", label = "RANDOMIZER" },
+    { key = "starter", label = "STARTER" },
+  }
+  local NOTE = "Set at New Game."
+  local defs = {}
+  for _, s in ipairs(SHOWN) do
+    defs[#defs + 1] = { key = s.key, type = "choice", label = s.label, default = "set",
+      choices = { { "OFF: SET AT NEW GAME", "set" } }, lockedBy = "gleaming_runs", lockNote = NOTE }
+  end
+  local schema = mod.options:define(defs)
+
+  local game
+  local locks = {}
+
+  local function current()
+    local r = mod.save and mod.save:get("rules")
+    if type(r) ~= "table" then return nil end
+    return Rules.normalize(r, locks)
+  end
+
+  local function shownText(r, key)
+    r = r or Rules.normalize(nil)
+    if key == "nuzlocke" then return r.nuzlocke and "ON" or "OFF" end
+    if key == "challenge" then
+      local text = Rules.label(Rules.CHALLENGES, r.challenge)
+      if r.challenge == "monotype" and r.type then text = r.type end
+      return text
+    end
+    if key == "randomizer" then
+      if r.randomizer == "off" then return "OFF" end
+      return Rules.label(Rules.RANDOMIZERS, r.randomizer) .. " " .. Rules.seedText(r.seed)
+    end
+    if key == "starter" then return Rules.label(Rules.STARTERS, r.starter) end
+    return "OFF"
+  end
+
+  local function relabel()
+    local r = current()
+    for _, row in ipairs(schema or defs) do
+      local text = shownText(r, row.key)
+      row.choices = { { text .. ": SET AT NEW GAME", "set" } }
+    end
+  end
+
+  local function firstInstalled(ids)
+    for _, id in ipairs(ids) do
+      if mod.find and mod.find(id) then return id end
+    end
+    return nil
+  end
+
+  mod.events:on("game.ready", function(payload)
+    game = payload and payload.game
+    locks = { nuzlocke = firstInstalled(Rules.OTHERS.nuzlocke), starter = firstInstalled(Rules.OTHERS.starter) }
+    relabel()
+  end)
+  mod.events:on("save.loaded", relabel)
+  mod.events:on("save.created", relabel)
+
+  local function roll()
+    local ok, n = pcall(function() return love.math.random(0, Rules.SEED_MAX) end)
+    return ok and n or math.random(0, Rules.SEED_MAX)
+  end
+
+  local function hardcoreNote()
+    if mod.find and mod.find("gleaming_exp") then return "Level cap too." end
+    return nil
+  end
+
+  local OptionsMenu = require("src.ui.gen2.OptionsMenu")
+
+  local function open(g, opts)
+    opts = opts or {}
+    return Screen.open(g, OptionsMenu, {
+      rules = opts.rules, locks = locks, roll = roll, hardcoreNote = hardcoreNote(),
+      onStart = opts.onStart, onBack = opts.onBack,
+    })
+  end
+
+  -- NEW GAME: the screen first; START GAME runs the engine's new game and
+  -- writes the rules into the new save's bucket (adopted by then).
+  local Game2 = require("src.core.Game2")
+  Patch.wrap(Game2, "newGame", "gleaming_runs.newGame", function(newGame, self, ...)
+    if self.stack and self.stack.push and not self.gleamingRunsSkip then
+      open(self, {
+        onStart = function(rules)
+          newGame(self)  -- Game2:newGame takes no arguments
+          if mod.save then mod.save:set("rules", rules) end
+          relabel()
+          if mod.log then mod.log:info("new game with rules: %s", table.concat(Rules.summary(rules), ", ")) end
+        end,
+        onBack = function()
+          if self.stack:top() == nil and self.showMainMenu then self:showMainMenu() end
+        end,
+      })
+      return
+    end
+    return newGame(self, ...)
+  end)
+
+  local exports = mod.exports or {}
+  exports.Rules, exports.Screen = Rules, Screen
+  exports.rules = function()
+    local r = current()
+    if not r then return nil end
+    local copy = {}
+    for k, v in pairs(r) do copy[k] = v end
+    return copy
+  end
+  exports.on = function(kind) return Rules.on(current(), kind) end
+  exports.seed = function()
+    local r = current()
+    return r and Rules.on(r, "randomizer") and r.seed or nil
+  end
+  exports.completed = function()
+    local c = mod.save and mod.save:get("completed")
+    return type(c) == "table" and c or {}
+  end
+  exports.fallen = function()
+    local n = mod.save and mod.save:get("nuzlocke")
+    return type(n) == "table" and type(n.fallen) == "table" and n.fallen or {}
+  end
+  exports.locks = function() return locks end
+  exports.open = function(g, opts) return open(g or game, opts) end
+  exports.relabel = relabel
+  mod.exports = exports
+end
