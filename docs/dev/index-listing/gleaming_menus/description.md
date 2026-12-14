@@ -5,7 +5,7 @@ Gleaming Crystal's menus for the original Pokemon Gold, Silver and Crystal.
 - BAG GLEAMING (default): the bag as cards, a bar of pocket tiles on top and a card for each item with a drawing of its kind, its name, how many and its description. BAG CRYSTAL gives Crystal's pack back. START in the bag opens a sort menu (name, quantity, type) whose VIEW switches to a grid.
 - With either BAG no pocket is ever full, and a Held items pocket holds the items whose only use is to be held.
 - MART GLEAMING (default): the marts as the bag's cards with your money on the bar and the price on each card, a panel for how many with the total and your money after. MART CRYSTAL gives Crystal's mart back.
-- OPTIONS GLEAMING (default): every mod's rows in OPTIONS on pages (Rules, Exp., Comfort, Look and one for each other mod), and OPTIONS drawn as Gleaming Crystal's list with switches, defaults and a description for each row. OPTIONS CRYSTAL gives Crystal's screen back, the pages still there.
+- OPTIONS GLEAMING (default): every mod's rows in OPTIONS on Gleaming pages (Rules, Exp., Comfort, World, Look, with a page a row opens where one would be long) and one for each other author's mod, and OPTIONS drawn as Gleaming Crystal's list with switches, defaults and a description for each row. OPTIONS CRYSTAL gives Crystal's screen back, the pages still there.
 - FILE CARD GLEAMING (default): saving and the title menu with your file's card (your picture, place, badges, Pokedex, time and party), one question with two buttons when saving, CONTINUE on one press and the other title rows as buttons. FILE CARD CRYSTAL gives Crystal's screens back.
 - Needs Gleaming UI.
 

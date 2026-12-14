@@ -1,9 +1,11 @@
--- Every mod's rows in OPTIONS (docs/dev/ui-plan.md, gleaming_menus PR 5).
+-- Every mod's rows in OPTIONS (docs/dev/ui-plan.md, gleaming_menus PR 5;
+-- docs/dev/options-tree-plan.md).
 --
 -- Each mod keeps its rows where the engine puts them (START > MODS, the
 -- mod's page); this module adds them to OPTIONS too, as Gleaming Crystal's
--- pages: Rules, Exp., Comfort and Look for the Gleaming mods (a header over
--- each mod's rows), then one page for any other mod with rows.  A row is
+-- pages: Rules, Exp., Comfort, World and Look for the Gleaming mods (a
+-- header over each mod's rows), with sub-pages a row opens where a page
+-- would be long, then one page for any other mod with rows.  A row is
 -- the engine's own (ManagerState:buildOptionRows: the same value, step and
 -- saving as the Mods page, and mod.options_changed for the mod), with what
 -- the view shows besides: the label in sentence case, the default, the
@@ -14,32 +16,77 @@ local Text = require(ROOT .. "Text")
 
 local ModOptions = {}
 
--- The Gleaming mods' pages, in OPTIONS' order; a page shows when one of its
--- mods is installed with rows.
+-- The Gleaming mods' pages, in OPTIONS' order: the tree.  A page's `items`
+-- come in order, each one of
+--   { mod = id }               the mod's rows that no `keys` item takes
+--   { mod = id, keys = {..} }  only those rows of the mod, in that order
+--   { sub = page }             a row that opens `page` (same shape), under
+--                              the header `header` when it has one
+-- A page or a sub-page shows when it has a row; a mod not in the tree gets
+-- its own page under Other.
+local function mod(id, keys) return { mod = id, keys = keys } end
 ModOptions.PAGES = {
-  { id = "gleaming.rules", title = "Rules",
-    mods = { "gleaming_difficulty", "gleaming_ai", "gleaming_scaling", "gleaming_split", "gleaming_moveset",
-      "gleaming_evs", "gleaming_abilities" } },
-  { id = "gleaming.exp", title = "Exp.", mods = { "gleaming_exp", "gleaming_shiny" } },
-  { id = "gleaming.comfort", title = "Comfort", mods = { "gleaming_comforts", "gleaming_house" } },
-  { id = "gleaming.look", title = "Look",
-    mods = { "gleaming_ui", "gleaming_battle", "gleaming_menus", "gleaming_party", "gleaming_pokegear" } },
+  { id = "gleaming.rules", title = "Rules", items = {
+    mod("gleaming_difficulty"), mod("gleaming_ai"), mod("gleaming_scaling"), mod("gleaming_split"),
+    mod("gleaming_moveset"), mod("gleaming_evs"), mod("gleaming_abilities") } },
+  { id = "gleaming.exp", title = "Exp.", items = { mod("gleaming_exp"), mod("gleaming_shiny") } },
+  { id = "gleaming.comfort", title = "Comfort", items = {
+    { sub = { id = "gleaming.comfort.battle", title = "In battle",
+      desc = "Last item, effectiveness, catch rate, retries, casual.", items = {
+        mod("gleaming_comforts", { "lastItem", "effectiveness", "statTags", "catchRate", "criticalCatch",
+          "retryBosses", "casual" }) } } },
+    { sub = { id = "gleaming.comfort.walking", title = "Walking",
+      desc = "Repels, running, music, field moves, healing, saving.", items = {
+        mod("gleaming_comforts", { "repelAgain", "run", "rideMusic", "freeHms", "quickHeal", "giftsToPc",
+          "autosave" }) } } },
+    { sub = { id = "gleaming.comfort.menus", title = "Menus and info",
+      desc = "Lists, text, evolving, moves, TMs and what you can see.", items = {
+        mod("gleaming_comforts"), mod("gleaming_unlocks") } } } } },
+  { id = "gleaming.world", title = "World", items = {
+    mod("gleaming_clock"),
+    { header = "Daily", sub = { id = "gleaming.world.daily", title = "Daily events",
+      desc = "Outbreaks, weather, alphas, trainers, missions, gifts.", items = { mod("gleaming_daily") } } },
+    mod("gleaming_house"), mod("gleaming_rockets"), mod("gleaming_celebi"), mod("gleaming_rematch") } },
+  { id = "gleaming.look", title = "Look", items = {
+    { header = "Screens", sub = { id = "gleaming.look.menus", title = "Menus",
+      desc = "START, the bag, the marts, OPTIONS and the file card.", items = { mod("gleaming_menus") } } },
+    { header = "Screens", sub = { id = "gleaming.look.party", title = "Party",
+      desc = "The party menu and the summary.", items = { mod("gleaming_party") } } },
+    { header = "Screens", sub = { id = "gleaming.look.pokegear", title = "Pokegear",
+      desc = "The Pokegear, its map, the phone and the radio.", items = { mod("gleaming_pokegear") } } },
+    { header = "Screens", sub = { id = "gleaming.look.box", title = "PC boxes",
+      desc = "The PC boxes, START's BOX row and a full box.", items = { mod("gleaming_box") } } },
+    { header = "Screens", sub = { id = "gleaming.look.dex", title = "Pokedex",
+      desc = "The Pokedex, and the DexNav's call and chain.", items = { mod("gleaming_dex"),
+        mod("gleaming_dexnav") } } },
+    mod("gleaming_ui"), mod("gleaming_battle"), mod("gleaming_card") } },
 }
 
--- Each page's description, for the footer.
+-- Each top-level page's description, for the footer.
 ModOptions.PAGE_DESC = {
   ["gleaming.rules"] = "Difficulty, the trainers' AI, scaling and the moves.",
   ["gleaming.exp"] = "Experience, the Exp. Share, the level cap and shinies.",
-  ["gleaming.comfort"] = "Small helps: repels, healing, saving, your house.",
+  ["gleaming.comfort"] = "Small helps in battle, on the way and in the menus.",
+  ["gleaming.world"] = "The clock, daily events, your house, Rockets, rematches.",
   ["gleaming.look"] = "Gleaming's look or Crystal's, screen by screen.",
 }
+
+-- Every mod the tree places, and every page and sub-page by id.
+function ModOptions.walk(pages, fn, depth)
+  for _, page in ipairs(pages or ModOptions.PAGES) do
+    fn(page, depth or 0)
+    for _, item in ipairs(page.items or {}) do
+      if item.sub then ModOptions.walk({ item.sub }, fn, (depth or 0) + 1) end
+    end
+  end
+end
 
 -- Mods whose rows stay on their Mods page only (a development tool).
 ModOptions.SKIP = { gleaming_debug = true }
 
 -- Words a label keeps in capitals, or writes its own way.
 ModOptions.WORDS = { HP = "HP", PP = "PP", TM = "TM", TMS = "TMs", HM = "HM", HMS = "HMs", AI = "AI", EVS = "EVs",
-  EV = "EV", EXP = "Exp.", PC = "PC", START = "START", HUD = "HUD", UI = "UI" }
+  EV = "EV", EXP = "Exp.", PC = "PC", START = "START", HUD = "HUD", UI = "UI", DEXNAV = "DexNav" }
 
 -- "REPEL AGAIN" -> "Repel again", "FREE HMS" -> "Free HMs", "EXP RATE" ->
 -- "Exp. rate": Gleaming's labels.  A label with lower case is left alone.
@@ -69,6 +116,24 @@ ModOptions.DESC = {
   ["gleaming_exp.expShare"] = "Held: as Crystal. Party: everyone gets it.",
   ["gleaming_exp.levelCap"] = "No experience past the next leader's ace.",
   ["gleaming_shiny.shinyOdds"] = "The chance a Pokemon is shiny.",
+  ["gleaming_shiny.shinyTrainers"] = "Some trainers' Pokemon are shiny.",
+  ["gleaming_comforts.criticalCatch"] = "A ball can make a critical capture.",
+  ["gleaming_comforts.casual"] = "Trainers pay twice the prize money.",
+  ["gleaming_unlocks.info"] = "Story: key items open info. All: open from the start.",
+  ["gleaming_clock.dayLength"] = "How many real minutes a game day lasts.",
+  ["gleaming_daily.outbreak"] = "Each day a route has an outbreak of one Pokemon.",
+  ["gleaming_daily.weather"] = "Each day brings its own weather.",
+  ["gleaming_daily.alpha"] = "A far stronger wild Pokemon waits on a route daily.",
+  ["gleaming_daily.wanderer"] = "A wandering trainer to battle each day.",
+  ["gleaming_daily.challenger"] = "After Red, a challenger for your title at Indigo.",
+  ["gleaming_daily.missions"] = "Three missions a day, on a Pokemon Center board.",
+  ["gleaming_daily.market"] = "A seller in the Underground with new goods daily.",
+  ["gleaming_daily.gift"] = "Your PC's MYSTERY GIFT gives a gift once a day.",
+  ["gleaming_rockets.heists"] = "Team Rocket comes back to take a place.",
+  ["gleaming_rockets.teams"] = "The story's Rocket battles with new teams.",
+  ["gleaming_celebi.celebi"] = "The GS Ball, Celebi at the shrine and the trip back.",
+  ["gleaming_rematch.rematch"] = "Trainers you beat can battle you again.",
+  ["gleaming_rematch.leaders"] = "After Red, the leaders battle you again.",
   ["gleaming_house.house"] = "Your house in Cherrygrove, and Nora who sells it.",
   ["gleaming_house.cheap"] = "Every upgrade of the house costs ¥100.",
   ["gleaming_comforts.repelAgain"] = "When a Repel wears off, offers another.",
@@ -96,6 +161,13 @@ ModOptions.DESC = {
   ["gleaming_menus.mart"] = "The marts as cards, with a how-many panel.",
   ["gleaming_menus.options"] = "This screen. Crystal: the old OPTION screen.",
   ["gleaming_menus.fileCard"] = "Saving and the title menu with your file's card.",
+  ["gleaming_box.boxes"] = "The PC boxes as Gleaming's grid, or Crystal's.",
+  ["gleaming_box.start"] = "A BOX row in START opens the boxes anywhere.",
+  ["gleaming_box.full"] = "Next: a catch goes on to the next box with room.",
+  ["gleaming_card.card"] = "The trainer card as Gleaming's licence.",
+  ["gleaming_dex.dex"] = "The Pokedex as Gleaming's screens.",
+  ["gleaming_dexnav.call"] = "The DexNav's card can call a wild Pokemon out.",
+  ["gleaming_dexnav.chain"] = "Beating or catching one kind in a row builds a chain.",
   ["gleaming_party.party"] = "The party as a list with the picked one's card.",
   ["gleaming_party.summary"] = "The summary as Gleaming's tabs.",
   ["gleaming_pokegear.gear"] = "The Pokegear as Gleaming's clock and apps.",
@@ -137,17 +209,55 @@ function ModOptions.pages(game, ManagerState)
     end
     return out
   end
-  local pages, taken = {}, {}
-  for _, page in ipairs(ModOptions.PAGES) do
-    local rows = {}
-    for _, id in ipairs(page.mods) do
-      taken[id] = true
-      local schema = schemaOf(id)
-      if schema then
-        for _, row in ipairs(rowsOf(id, schema, nameOf(id))) do rows[#rows + 1] = row end
+  -- The rows the tree's `keys` items take, by mod, so that a mod's plain
+  -- item holds only the rest.
+  local claimed = {}
+  ModOptions.walk(ModOptions.PAGES, function(page)
+    for _, item in ipairs(page.items or {}) do
+      if item.mod and item.keys then
+        claimed[item.mod] = claimed[item.mod] or {}
+        for _, key in ipairs(item.keys) do claimed[item.mod][key] = true end
       end
     end
-    if #rows > 0 then pages[#pages + 1] = { id = page.id, title = page.title, tileId = page.id, rows = rows } end
+  end)
+  local taken = {}
+  local function build(page)
+    local rows, subs = {}, {}
+    for _, item in ipairs(page.items or {}) do
+      if item.sub then
+        local sub = build(item.sub)
+        if sub then
+          subs[#subs + 1] = sub
+          rows[#rows + 1] = { id = sub.id, label = sub.title, romLabel = true, section = item.header,
+            desc = item.sub.desc, gleamingSub = sub.id }
+        end
+      elseif item.mod then
+        taken[item.mod] = true
+        local schema = schemaOf(item.mod)
+        if schema then
+          local built = rowsOf(item.mod, schema, nameOf(item.mod))
+          if item.keys then
+            local byKey = {}
+            for _, row in ipairs(built) do byKey[row.id] = row end
+            for _, key in ipairs(item.keys) do
+              if byKey[key] then rows[#rows + 1] = byKey[key] end
+            end
+          else
+            local mine = claimed[item.mod] or {}
+            for _, row in ipairs(built) do
+              if not mine[row.id] then rows[#rows + 1] = row end
+            end
+          end
+        end
+      end
+    end
+    if #rows == 0 then return nil end
+    return { id = page.id, title = page.title, tileId = page.id, rows = rows, subs = subs }
+  end
+  local pages = {}
+  for _, page in ipairs(ModOptions.PAGES) do
+    local built = build(page)
+    if built then pages[#pages + 1] = built end
   end
   local others = {}
   for _, id in ipairs(loader.order or {}) do
@@ -198,12 +308,36 @@ function ModOptions.decorate(row, def, modId, section, proxy)
   return row
 end
 
+-- The built page or sub-page `id` in `pages`, or nil.
+function ModOptions.find(pages, id)
+  for _, page in ipairs(pages or {}) do
+    if page.id == id then return page end
+    local found = ModOptions.find(page.subs, id)
+    if found then return found end
+  end
+  return nil
+end
+
+-- Opens page or sub-page `id` over the screen, built again on opening: a
+-- lock or a hidden row may have changed.
+function ModOptions.open(OptionsMenu, ManagerState, Strings, game, id)
+  local page = ModOptions.find(ModOptions.pages(game, ManagerState), id)
+  if page then return ModOptions.push(OptionsMenu, ManagerState, Strings, game, page) end
+end
+
 -- A page as an OPTIONS screen: the engine's class, `rows` and BACK, editing
--- the parent's options table (the engine's own groups do the same).
-function ModOptions.push(OptionsMenu, Strings, game, page)
+-- the parent's options table (the engine's own groups do the same).  A row
+-- that opens a sub-page is given its `activate` here.
+function ModOptions.push(OptionsMenu, ManagerState, Strings, game, page)
   local parent = game.stack:top()
   local screen = setmetatable({}, OptionsMenu)
   screen.game = game
+  for _, row in ipairs(page.rows) do
+    if row.gleamingSub and not row.activate then
+      local id = row.gleamingSub
+      row.activate = function(g) return ModOptions.open(OptionsMenu, ManagerState, Strings, g, id) end
+    end
+  end
   screen.rows = page.rows
   screen.options = parent and parent.options or (game.save and game.save.options) or {}
   screen.index, screen.scroll, screen.sub = 1, 0, true
@@ -224,12 +358,7 @@ function ModOptions.rows(game, OptionsMenu, ManagerState, Strings)
       id = page.id, label = page.title, romLabel = true, tileId = page.tileId,
       section = (not page.other) and "Gleaming" or nil,
       desc = page.other and "This mod's options." or ModOptions.PAGE_DESC[page.id],
-      activate = function(g)
-        -- Built again on opening: a lock or a hidden row may have changed.
-        for _, fresh in ipairs(ModOptions.pages(g, ManagerState)) do
-          if fresh.id == page.id then return ModOptions.push(OptionsMenu, Strings, g, fresh) end
-        end
-      end,
+      activate = function(g) return ModOptions.open(OptionsMenu, ManagerState, Strings, g, page.id) end,
     }
   end
   return out

@@ -282,7 +282,7 @@ function OptionsView.describe(row, menu)
     return out
   end
   if row.gleamingMod then return modRow(row, out) end
-  if row.group or (row.activate and not hasValue(row)) then
+  if row.group or row.gleamingSub or (row.activate and not hasValue(row)) then
     out.kind = "page"
     return out
   end
