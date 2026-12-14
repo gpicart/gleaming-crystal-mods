@@ -45,6 +45,8 @@ return function(mod)
   local KrisTrainer = require(src .. "KrisTrainer")
   local CapLaserTeams = require(src .. "CapLaserTeams")
   local CapLaserTrainer = require(src .. "CapLaserTrainer")
+  local CrystalSong = require(src .. "CrystalSong")
+  local CapSongs = require(src .. "CapSongs")
   local Lab = require(src .. "Lab")
   local Meetings = require(src .. "Meetings")
   local Encounters = require(src .. "Encounters")
@@ -153,6 +155,23 @@ return function(mod)
     if not okCL then warn("Cap and Laser are not trainers: " .. tostring(errCL)) end
   end
   exports.CapLaserTeams, exports.CapLaserTrainer = CapLaserTeams, CapLaserTrainer
+
+  -- Cap's own songs (src/CapSongs.lua), assembled at load; a song that does
+  -- not assemble leaves Crystal's in its place (CapLaserTrainer.ready).
+  local function registerSongs(content)
+    local music = content and content.music
+    if not music then return end
+    local okSongs, songs = pcall(CapSongs.defs, CrystalSong)
+    if not okSongs then
+      warn("Cap's songs did not assemble: " .. tostring(songs))
+      return
+    end
+    for id, def in pairs(songs) do
+      local okReg, errReg = pcall(music.register, music, id, def)
+      if not okReg then warn("Cap's song " .. id .. " is not in the game: " .. tostring(errReg)) end
+    end
+  end
+  registerSongs(mod.content)
   -- PAL_NPC_* (constants/sprite_data_constants.asm): 8 + the PAL_OW_ row.
   local PAL_NPC_ROWS = { PAL_NPC_RED = 8, PAL_NPC_BLUE = 9, PAL_NPC_GREEN = 10, PAL_NPC_BROWN = 11, PAL_NPC_PINK = 12 }
   -- Cap's or Laser's member for battle `n` (key "cap" or "laser").
@@ -399,11 +418,12 @@ return function(mod)
       sprites[key] = { sprite = look.sprite, palette = PAL_NPC[look.palette] or 0 }
     end
     local song = songId(CapLaserTrainer.ENCOUNTER_MUSIC)
+    local capSong = songId(CapLaserTrainer.encounterSong("cap")) or song
     local ui = mod.find and mod.find("gleaming_ui")
     local tabOn = ui and ui.exports and ui.exports.tabOn
     local okTab, tab = pcall(function() return tabOn and tabOn() end)
     return {
-      kris = Kris.who(gender()).name, music = { cap = song, laser = song },
+      kris = Kris.who(gender()).name, music = { cap = capSong, laser = song },
       heal = specialId("HealParty"), sprites = sprites, song = song, tab = okTab and tab or false,
       number = CapLaserPhone.giveRow,
     }

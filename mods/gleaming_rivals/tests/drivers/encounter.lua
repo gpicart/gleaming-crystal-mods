@@ -170,7 +170,7 @@ return function(game)
       listen(inBattle and "battle" or "scene")
       local top0 = game.stack:top()
       if inBattle and not (top0 and top0.battle) and top0 == game.overworld and world:scriptRunning()
-          and afterSong ~= ex.CapLaserTrainer.ENCOUNTER_MUSIC then
+          and afterSong ~= ex.CapLaserTrainer.encounterSong(key) then
         -- reloadmapafterbattle gives the map its song a moment first.
         afterSong = Music.current()
       end
@@ -198,12 +198,12 @@ return function(game)
     end
     ok(walked, "he walked up next to the player")
     if not late then
-      ok(walkUpSong == ex.CapLaserTrainer.ENCOUNTER_MUSIC, "his encounter song plays as he walks up (%s, %s)",
-        tostring(ex.CapLaserTrainer.ENCOUNTER_MUSIC), tostring(walkUpSong))
+      ok(walkUpSong == ex.CapLaserTrainer.encounterSong(key), "his encounter song plays as he walks up (%s, %s)",
+        tostring(ex.CapLaserTrainer.encounterSong(key)), tostring(walkUpSong))
     end
     local wantBattle = ex.CapLaserTrainer.battleMusic(key, n)
     if not late then
-      ok(afterSong == ex.CapLaserTrainer.ENCOUNTER_MUSIC, "his song plays again for his words after (%s)",
+      ok(afterSong == ex.CapLaserTrainer.encounterSong(key), "his song plays again for his words after (%s)",
         tostring(afterSong))
     end
     ok(battleSong == wantBattle, "his battle song plays in the battle (%s, %s)",
