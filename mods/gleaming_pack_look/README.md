@@ -19,10 +19,11 @@ The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 | [Gleaming Pokegear](../gleaming_pokegear/README.md) (`gleaming_pokegear`) | Gleaming Crystal's Pokegear for Pokemon Gold, Silver and Crystal, as an app: a clock home with the sky of the time of day and a dock for the map, the phone and the radio. |
 | [Gleaming Battle](../gleaming_battle/README.md) (`gleaming_battle`) | Gleaming Crystal's battle HUD for Pokemon Gold, Silver and Crystal, in the 3D battle of Gmarc's Gen 2 Voxel Mod: a card for each Pokemon. |
 | [Gleaming Card](../gleaming_card/README.md) (`gleaming_card`) | Gleaming Crystal's trainer card for Pokemon Gold, Silver and Crystal: a licence with your picture, four rank stars and a band in the rank's colour, and the Badges card with Kanto's badges drawn; Records and Stats with Gleaming Records. |
+| [Gleaming Voxel](../gleaming_voxel/README.md) (`gleaming_voxel`) | Fixes for Gmarc's Gen 2 Voxel Mod on Pokemon Gold, Silver and Crystal: the 3 key steps the 3D view's angles, and the labs' bookcases stand as deep as the game blocks them. Does nothing without the voxel mod. |
 
 ## Gold and Silver
 
-The pack and all nine members run on Pokemon Gold and Silver as on Crystal, so the pack installs there the same way. Gleaming Card's Records and Stats need Gleaming Records, which is for Crystal only.
+The pack and all ten members run on Pokemon Gold and Silver as on Crystal, so the pack installs there the same way. Gleaming Card's Records and Stats need Gleaming Records, which is for Crystal only.
 
 ## Installing
 
