@@ -36,6 +36,7 @@ return function(mod)
   local Candy = require(src .. "Candy")
   local Jar = require(src .. "Jar")
   local ListBox = require(src .. "ListBox")
+  local JarScreen = require(src .. "JarScreen")
 
   local game
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
@@ -212,6 +213,12 @@ return function(mod)
       counts = counts, setCounts = setCounts,
       cap = function() return capFor(g.save, g.data) end,
       capText = function(name) return ItemEffects.text(g.data, LevelCap.LABEL, name) end,
+      JarScreen = JarScreen,
+      kit = function()
+        local ui = mod.find and mod.find("gleaming_ui")
+        local kit = ui and ui.exports
+        return kit and kit.Draw and kit or nil
+      end,
     })
     return true
   end
