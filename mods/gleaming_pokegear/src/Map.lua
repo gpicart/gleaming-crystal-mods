@@ -1,6 +1,6 @@
 -- The map card with a free cursor (docs/dev/ui-plan.md, gleaming_pokegear
 -- PR 3).  Patches on the engine's Pokegear, for the map card only (Fly
--- and the wall's Town Map keep Crystal's):
+-- and the wall's Town Map are src/FlyMap.lua's; it borrows Map.art):
 --
 --   mapCursorIndex  the place under the cursor's square (src/MapCells.lua),
 --                   nil over sea, mountains or plain land
@@ -27,6 +27,7 @@ Map.drawn = 0
 local function strip(key) return (tostring(key):gsub("^LANDMARK_", "")) end
 
 function Map.install(Patch, engine, kit, active, fail, ctx, artOn)
+  Map.artOn = artOn
   local Pokegear, Assets = engine.Pokegear, engine.Assets
   local function width(text) return kit.SmallFont.width(text) end
 

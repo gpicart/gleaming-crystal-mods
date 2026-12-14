@@ -24,8 +24,9 @@
 --                  its input and its drawing are its own
 --
 -- With POKEGEAR CRYSTAL every patch hands over to the engine, read each
--- frame.  The Fly map and the wall's town map are the same screen and are
--- never touched.  If drawing fails, Crystal's Pokegear is back for the rest
+-- frame.  The Fly map and the wall's town map are the same screen on one
+-- card: src/FlyMap.lua draws them, under FLY MAP, whatever POKEGEAR says.
+-- If drawing fails, Crystal's Pokegear is back for the rest
 -- of the session and the error is logged once.
 local base = tostring(...):gsub("Gear$", "")
 local Home = require(base .. "Home")
@@ -33,6 +34,7 @@ local Apps = require(base .. "Apps")
 local Phone = require(base .. "Phone")
 local Map = require(base .. "Map")
 local Radio = require(base .. "Radio")
+local FlyMap = require(base .. "FlyMap")
 
 local Gear = {}
 
@@ -42,6 +44,7 @@ Gear.drawn = { home = 0, bar = 0 }
 Gear.Phone = Phone
 Gear.Map = Map
 Gear.Radio = Radio
+Gear.FlyMap = FlyMap
 Gear.failed = nil
 -- Other mods' apps by card id: { update(gear, input), draw(gear, ctx) }.
 Gear.APPS = {}
@@ -73,7 +76,7 @@ function Gear.cursor(gear)
   return c, owned
 end
 
-function Gear.install(Patch, engine, kit, on, log, artOn)
+function Gear.install(Patch, engine, kit, on, log, artOn, flyOn)
   local Pokegear, Chrome, Clock = engine.Pokegear, engine.Chrome, engine.Clock
   local function active(gear)
     return not Gear.failed and on() and not (gear.fly or gear.townMap)
@@ -232,6 +235,9 @@ function Gear.install(Patch, engine, kit, on, log, artOn)
   Phone.install(Patch, engine, kit, active, fail)
   -- The map card (src/Map.lua).
   Map.install(Patch, engine, kit, active, fail, ctx, artOn or function() return true end)
+  -- Fly and the wall's town map (src/FlyMap.lua): its own switch and
+  -- fallback, outside the gear's.
+  FlyMap.install(Patch, engine, kit, Map, flyOn or function() return true end, log, ctx)
   return true
 end
 

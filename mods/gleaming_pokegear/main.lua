@@ -26,6 +26,11 @@
 -- (11.5) and Battle Channel (14.5) play Crystal's calm and battle themes in
 -- a shuffled list; works with either look and without gleaming_ui.
 --
+-- The Fly map and the town map on the wall (docs/dev/screens-rest-plan.md,
+-- PR 7; src/FlyMap.lua, src/FlyView.lua): the map card's drawing under a
+-- "Fly" or "Town Map" bar, a ring on each place Fly can reach; FLY MAP
+-- GLEAMING or CRYSTAL.  Crystal's keys.
+--
 -- PR 5: the debug menu's Pokegear tab, with gleaming_debug installed
 -- (src/Debug.lua).
 --
@@ -52,6 +57,8 @@ return function(mod)
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "map", type = "choice", label = "MAP", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
+    { key = "fly", type = "choice", label = "FLY MAP", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "book", type = "choice", label = "PHONE BOOK", default = "nolimit",
       choices = { { "NO LIMIT", "nolimit" }, { ORIGINAL, "crystal" } } },
     { key = "offers", type = "choice", label = "PHONE OFFERS", default = "keep",
@@ -61,12 +68,14 @@ return function(mod)
   })
   local function on() return mod.options:get("gear") ~= "crystal" end
   local function artOn() return mod.options:get("map") ~= "crystal" end
+  local function flyOn() return mod.options:get("fly") ~= "crystal" end
   local function log(fmt, ...) mod.log:info(fmt, ...) end
 
   local exports = mod.exports or {}
   mod.exports = exports
   exports.on = on
   exports.artOn = artOn
+  exports.flyOn = flyOn
   exports.installed = false
   -- What the driver reads (a mod's love.graphics is its own copy).
   exports.drawn = function() return Gear.drawn end
@@ -74,6 +83,8 @@ return function(mod)
   exports.mapDrawn = function() return Gear.Map.drawn or 0 end
   exports.Map = function() return Gear.Map end
   exports.radioDrawn = function() return Gear.Radio.drawn or 0 end
+  exports.flyDrawn = function() return Gear.FlyMap.drawn or 0 end
+  exports.FlyMap = function() return Gear.FlyMap end
   exports.failed = function() return Gear.failed end
   -- Another mod's app on the dock (Gleaming Agenda's): `def` = { id, name,
   -- colour = { r, g, b }, rows (sixteen of sixteen, '#' white),
@@ -152,7 +163,8 @@ return function(mod)
       Palettes = require("src.world.gen2.Palettes"),
       EngineFlags = require("src.core.gen2.EngineFlags"),
       Assets = require("src.render.Assets"),
-    }, kit, on, log, artOn)
+      FieldMoves = require("src.world.gen2.FieldMoves"),
+    }, kit, on, log, artOn, flyOn)
     log("the Pokegear as an app: the bar and the clock home with its dock")
   end)
 end
