@@ -44,6 +44,8 @@ G.menu = { "..........", "#########.", "..........", "..........", "#########.",
   "#########.", "..........", ".........." }
 G.eye = { "..........", "..........", "..#####...", ".#.....#..", "#..###..#.", "#..###..#.", ".#.....#..",
   "..#####...", "..........", ".........." }
+G.globe = { "...###....", ".##.#.##..", ".#..#..#..", "#########.", "#...#...#.", "#########.", ".#..#..#..",
+  ".##.#.##..", "...###....", ".........." }
 G.hand = { "...#......", "...#.#....", "...#.#.#..", "...#.#.#..", "#..#####..", "##.#####..", ".#######..",
   "..#####...", "..#####...", ".........." }
 
@@ -55,6 +57,7 @@ OptionIcons.ROWS = {
   ["gleaming.rules"] = { glyph = "sword", colour = { 216, 56, 48 } },
   ["gleaming.exp"] = { glyph = "star", colour = { 64, 144, 248 } },
   ["gleaming.comfort"] = { glyph = "heart", colour = { 48, 168, 96 } },
+  ["gleaming.world"] = { glyph = "globe", colour = { 32, 150, 150 } },
   ["gleaming.look"] = { glyph = "eye", colour = { 232, 152, 32 } },
   ["gleaming.mods"] = { glyph = "flag", colour = { 136, 88, 200 } },
   mods = { glyph = "flag" },
@@ -74,10 +77,16 @@ OptionIcons.ROWS = {
   hotbar = { glyph = "pad" },
 }
 
--- A row's tile: { glyph (a name in GLYPHS), colour }.  Any id the cart does
--- not know is the slate gear.
+-- A row's tile: { glyph (a name in GLYPHS), colour }.  A Gleaming
+-- sub-page ("gleaming.comfort.battle") takes its page's tile; any other id
+-- the cart does not know is the slate gear.
 function OptionIcons.lookup(id)
   local def = OptionIcons.ROWS[id]
+  local up = type(id) == "string" and id:match("^gleaming%.") and id or nil
+  while not def and up do
+    up = up:match("^(.+)%.[^.]+$")
+    def = up and OptionIcons.ROWS[up]
+  end
   if not def and type(id) == "string" and id:match("^pipeline:") then def = { glyph = "brush" } end
   def = def or { glyph = "gear" }
   return { glyph = def.glyph, colour = def.colour or OptionIcons.SLATE }
