@@ -76,7 +76,7 @@ The mod wraps six engine functions (permission `engine_internals`): `Mon.stats` 
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an EVs tab: **Party EVs** opens each Pokemon's six EVs (set one, max a spread of two stats, clear them) and **Fight a yield** lists, a tab a stat, the species that give it and fights one at level 2, the party keeping what it earned. The party editor's "Stat exp" row becomes "EVs" and opens the same page.
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an EVs card: **Party EVs** opens each Pokemon's six EVs (set one, max a spread of two stats, clear them) and **Fight a yield** lists, a tab a stat, the species that give it and fights one at level 2, the party keeping what it earned. The party editor's "Stat exp" row becomes "EVs" and opens the same page.
 
 ## Gold and Silver
 

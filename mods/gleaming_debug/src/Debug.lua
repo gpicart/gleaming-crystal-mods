@@ -17,6 +17,7 @@
 local MODULE = ...
 local BASE = (MODULE or "src.Debug"):gsub("Debug$", "")
 local List = require(BASE .. "List")
+local Cards = require(BASE .. "Cards")
 local Number = require(BASE .. "Number")
 local Warp = require(BASE .. "Warp")
 local Backup = require(BASE .. "Backup")
@@ -36,7 +37,7 @@ function Debug.reset()
   Debug.monRows = {}      -- monRow's rows, by the label of the row they replace
   Debug.monAdds = {}      -- monRow's new rows (`after`), in the order given
   Debug.backup = {}       -- Backup.touch's state
-  Debug.state = { warpTab = 1, modsTab = 1 }
+  Debug.state = { warpTab = 1, modsCard = 1 }
   Debug.game = nil        -- the game of the open menu
 end
 Debug.reset()
@@ -261,24 +262,51 @@ function Debug.modRows(game, modId, list)
   return resolve(rows, game, list)
 end
 
-function Debug.openMods(game)
-  local tabs = Debug.modTabs(game)
-  local labels = {}
-  for i, t in ipairs(tabs) do labels[i] = t.tab end
+-- One mod's page: its rows in the menu's list, titled with its name.
+function Debug.openMod(game, tab)
   local list = List.new(game, {
-    title = "Mods",
-    tabs = #labels > 0 and labels or nil,
-    tab = math.min(Debug.state.modsTab, math.max(1, #labels)),
-    hint = "A Change   SEL Mod   B Back",
-    empty = "No other mod has options",
-    onTab = function(i) Debug.state.modsTab = i end,
-    rows = function(l)
-      local t = tabs[l.tab]
-      return t and Debug.modRows(game, t.id, l) or {}
-    end,
+    title = tab.tab,
+    hint = "A Change   B Back",
+    empty = "Nothing to change",
+    rows = function(l) return Debug.modRows(game, tab.id, l) end,
   })
   game.stack:push(list)
   return list
+end
+
+-- A mod's card: its name, and its first row's value (green when it is a
+-- toggle that is on).
+function Debug.modCard(game, tab, page)
+  local ok, rows = pcall(Debug.modRows, game, tab.id, page)
+  local first
+  for _, row in ipairs(ok and rows or {}) do
+    if row.value ~= nil and row.value ~= "" then first = row break end
+  end
+  return {
+    id = tab.id, label = tab.tab,
+    value = first and tostring(first.value) or (ok and #rows > 0 and (#rows .. (#rows == 1 and " row" or " rows")))
+      or nil,
+    colour = first and first.colour or nil,
+    action = function() Debug.openMod(game, tab) end,
+  }
+end
+
+-- The Mods page: a card a mod (src/Cards.lua); A opens the mod's page.
+function Debug.openMods(game)
+  local page = Cards.new(game, {
+    title = "Mods",
+    hint = "A Open   B Back",
+    empty = "No other mod has options",
+    index = Debug.state.modsCard,
+    onIndex = function(i) Debug.state.modsCard = i end,
+    cards = function(p)
+      local out = {}
+      for i, tab in ipairs(Debug.modTabs(game)) do out[i] = Debug.modCard(game, tab, p) end
+      return out
+    end,
+  })
+  game.stack:push(page)
+  return page
 end
 
 -- ------------------------------------------------------------ the root

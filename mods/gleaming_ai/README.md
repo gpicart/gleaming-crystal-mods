@@ -32,7 +32,7 @@ The mod works on Pokemon Gold and Silver as on Crystal: gen1recomp plays the thr
 
 The highest level asked for wins; a request never lowers the player's choice.
 
-`ai.exports.log()` lists the last trainer battle's decisions (the turn, the trainer's Pokemon, what it did and which rules decided it), and `ai.exports.stats` the layers' counters since the game started. With Gleaming Debug installed the same appear on its Mods page, in the AI tab, with a quick battle against any boss.
+`ai.exports.log()` lists the last trainer battle's decisions (the turn, the trainer's Pokemon, what it did and which rules decided it), and `ai.exports.stats` the layers' counters since the game started. With Gleaming Debug installed the same appear on its Mods page, in the AI card, with a quick battle against any boss.
 
 ## Installing
 

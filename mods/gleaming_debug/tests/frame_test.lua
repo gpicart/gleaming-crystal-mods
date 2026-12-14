@@ -140,6 +140,39 @@ for _ = 1, #many - 9 + 1 do mods:step(function(k) return k == "select" end) end
 check(mods.tab == 1 and mods.tabFirst == 1 and shown(mods:layoutNow()).Abilities,
   "SELECT past the last tab wraps the strip")
 
+-- The cards (the Mods page): two columns, four rows in view.
+local Cards = require("mods.gleaming_debug.src.Cards")
+check(Cards.move(1, 32, "right") == 2 and Cards.move(2, 32, "right") == 2, "right: the next column, not past it")
+check(Cards.move(2, 32, "left") == 1 and Cards.move(1, 32, "left") == 1, "left: the first column")
+check(Cards.move(1, 32, "down") == 3 and Cards.move(3, 32, "up") == 1 and Cards.move(1, 32, "up") == 1,
+  "down and up a row")
+check(Cards.move(29, 31, "down") == 31 and Cards.move(30, 31, "down") == 31 and Cards.move(31, 31, "down") == 31,
+  "down onto a shorter last row lands on its card")
+check(Cards.scrollFor(1, 0, 32) == 0 and Cards.scrollFor(9, 0, 32) == 1 and Cards.scrollFor(32, 0, 32) == 12,
+  "the rows scroll with the cursor")
+check(Cards.scrollFor(3, 5, 32) == 1, "and back up")
+local deck = {}
+for k = 1, 32 do deck[k] = { label = many[(k - 1) % #many + 1] .. k, value = k % 2 == 0 and "On" or "Off",
+  action = function(p) p:say("opened " .. k) end } end
+local seen = {}
+for _, d in ipairs(Cards.layout({ title = "Mods", cards = deck, index = 9, scroll = 1, hint = "A Open   B Back" })) do
+  if d.small then
+    seen[d.small] = true
+    check(d.x >= 0 and d.x + SmallFont.width(d.small) <= 160, "%q fits the screen", d.small)
+  end
+end
+check(seen.Celebi2 == nil and seen.Clock3 and seen.Shiny10 and seen.Split11 == nil,
+  "rows 2 to 5 in view: cards 3 to 10")
+check(seen["9/32"], "the footer counts the cards")
+local cardsPage = Cards.new(nil, { title = "Mods", cards = function() return deck end })
+local press1 = function(key) cardsPage:step(function(k) return k == key end) end
+for _ = 1, 20 do press1("down") end
+press1("right")
+check(cardsPage.index == 32 and cardsPage.scroll == 12, "the pad reaches the last card (%d, %d)", cardsPage.index,
+  cardsPage.scroll)
+press1("a")
+check(cardsPage.note == "opened 32", "A runs the card")
+
 local empty = List.layout({ rows = {}, index = 1, empty = "No other mod has options" })
 local said = false
 for _, d in ipairs(empty) do if d.small == "No other mod has options" then said = true end end

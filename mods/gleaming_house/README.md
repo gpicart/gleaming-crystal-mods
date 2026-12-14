@@ -117,7 +117,7 @@ The plan was [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull req
 - **CHEAP IMPROVEMENTS** (OPTIONS, off by default). Every upgrade costs ¥100. The house keeps its price.
 - **HOUSE** (OPTIONS, on by default). Off, Cherrygrove is as Crystal made it, pond included, and Nora and her desk are not in the store. A house you bought stays bought, with all in it, and comes back when you turn it on again.
 
-- **With Gleaming Debug**, a House tab on its Mods page: the house owned or for sale, a warp into the room, each upgrade bought or not, one more visitor in the pen now, who visits today (or nobody), and 1,000 steps for the Day-Care's pair.
+- **With Gleaming Debug**, a House card on its Mods page: the house owned or for sale, a warp into the room, each upgrade bought or not, one more visitor in the pen now, who visits today (or nobody), and 1,000 steps for the Day-Care's pair.
 - **In 3D** ([Gmarc's Gen 2 Voxel Mod](https://github.com/gmarcmods/gmarcs_gen2_voxel_mod)), the town, the room, both basements, the yard and Nora's desk stand and are walkable. Three pieces the voxel mod does not know look plain: the garden's plots are pale slabs, the room's bed is a box on its side and the DUMMY lies flat.
 
 ## Installing

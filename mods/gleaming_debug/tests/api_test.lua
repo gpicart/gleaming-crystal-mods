@@ -142,31 +142,60 @@ check(warped and warped[1] == "ELMS_LAB" and warped[4] == "down", "A warps")
 check(#stack.items == 0, "the menus close on a warp")
 Warp.landingFor = landingFor
 
--- The Mods page: a tab per mod with something to show.
+-- The Mods page: a card per mod with something to show; A opens its page.
 items[4].onSelect(game)
 root = top()
 root.index = 10
 press("a")
 local mods = top()
-check(mods.title == "Mods" and #mods.tabs == 1 and mods.tabs[1] == "Split", "one tab: Split (%s)",
-  table.concat(mods.tabs or {}, ","))
-check(mods.rows[1].label == "SPLIT" and mods.rows[1].value == "On", "the toggle shows On")
+local function cardLabels(p)
+  local t = {}
+  for i, c in ipairs(p.cards or {}) do t[i] = c.label end
+  return table.concat(t, ",")
+end
+check(mods.title == "Mods" and cardLabels(mods) == "Split", "one card: Split (%s)", cardLabels(mods))
+check(mods.cards[1].value == "On", "the card shows the first row's value (%s)", tostring(mods.cards[1].value))
 press("a")
-check(loader.modOptions.gleaming_split.split == false and mods.rows[1].value == "Off", "A flips it")
+local split = top()
+check(split ~= mods and split.title == "Split", "A opens the mod's page (%s)", tostring(split.title))
+check(split.rows[1].label == "SPLIT" and split.rows[1].value == "On", "the toggle shows On")
+press("a")
+check(loader.modOptions.gleaming_split.split == false and split.rows[1].value == "Off", "A flips it")
+press("b")
+check(top() == mods and mods.cards[1].value == "Off", "back on the cards, the card says Off (%s)",
+  tostring(mods.cards[1].value))
+press("b")
+-- SPLIT on again: Mods, its card, the toggle.
+root.index = 10
+press("a")
+press("a")
+press("a")
+press("b")
 press("b")
 
--- A page of a mod's own joins its tab; a mod with only a page gets one.
+-- A page of a mod's own joins its card; a mod with only a page gets one.
 api.addPage({ id = "gleaming_split", rows = { { label = "Show category", value = "Crunch" } } })
 api.addPage({ id = "plain_mod", title = "Plain", rows = function() return { { label = "Do it",
   action = function(ctx) ctx.say("did it") end } } end })
 press("a")
 mods = top()
-check(#mods.tabs == 2 and mods.tabs[2] == "Plain", "two tabs now (%s)", table.concat(mods.tabs, ","))
-check(labels(mods) == "SPLIT,Show category", "options first, then the page's rows (%s)", labels(mods))
-press("select")
-check(labels(mods) == "Do it", "SELECT goes to the next mod (%s)", labels(mods))
+check(cardLabels(mods) == "Split,Plain", "two cards now (%s)", cardLabels(mods))
+check(mods.cards[2].value == "1 row", "a card with no value counts its rows (%s)", tostring(mods.cards[2].value))
 press("a")
-check(mods.note == "did it", "a page row runs")
+check(labels(top()) == "SPLIT,Show category", "options first, then the page's rows (%s)", labels(top()))
+press("b")
+press("right")
+check(mods.index == 2, "right goes to the next card")
+press("a")
+local plain = top()
+check(labels(plain) == "Do it", "the other mod's page (%s)", labels(plain))
+press("a")
+check(plain.note == "did it", "a page row runs")
+press("b")
+press("b")
+root.index = 10
+press("a")
+check(top().index == 2, "the page comes back on the last card")
 press("b")
 
 -- list and number, as other mods open them.

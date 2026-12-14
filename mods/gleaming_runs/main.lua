@@ -18,7 +18,13 @@
 --     Classic (src/Rules.lua, OTHERS).
 --
 -- PR 3: the challenges Monotype, Solo, No Items and Inverse
--- (src/Challenges.lua).  The other rules come in PRs 5 and 6.
+-- (src/Challenges.lua).
+--
+-- PR 6: HARDCORE (below): the Nuzlocke and No Items held on, BATTLE STYLE
+-- held at SET (the `battle.style` hook, and the OPTIONS row locked), LEVEL
+-- CAP held on with Gleaming Exp until the Nuzlocke ends; one line at the
+-- Hall of Fame.  Gleaming Records' RECORDS 2 marks, Gleaming Card's Seed
+-- line and Gleaming Debug's Runs tab (src/Debug.lua), each with that mod.
 --
 -- PR 2: the Nuzlocke (src/Nuzlocke.lua): one catch per map, the dupes and
 -- shiny clauses, a nickname for everyone, the fainted released at the end
@@ -50,6 +56,7 @@ return function(mod)
     { key = "starter", label = "STARTER" },
   }
   local NOTE = "Set at New Game."
+  local HARDCORE_NOTE = "Hardcore holds it on."
   local defs = {}
   for _, s in ipairs(SHOWN) do
     defs[#defs + 1] = { key = s.key, type = "choice", label = s.label, default = "set",
@@ -109,12 +116,25 @@ return function(mod)
     return "OFF"
   end
 
+  -- HARDCORE holds Gleaming Exp's LEVEL CAP on until its Nuzlocke ends.
+  local function hardcoreOn() return Rules.on(current(), "hardcore") end
+  local function holdCap()
+    local exp = mod.find and mod.find("gleaming_exp")
+    local hold = exp and exp.exports and exp.exports.holdCap
+    if not hold then return end
+    hold(function()
+      if hardcoreOn() and not nuzlockeOver() then return HARDCORE_NOTE end
+      return nil
+    end)
+  end
+
   local function relabel()
     local r = current()
     for _, row in ipairs(schema or defs) do
       local text = shownText(r, row.key)
       row.choices = { { text .. ": SET AT NEW GAME", "set" } }
     end
+    holdCap()
   end
 
   local function firstInstalled(ids)
@@ -215,6 +235,8 @@ return function(mod)
       c.nuzlocke = true
       relabel()
     end,
+    -- A HARDCORE run's line is HARDCORE's (src/Challenges.lua).
+    quiet = hardcoreOn,
     log = function(fmt, ...) if mod.log then mod.log:info("nuzlocke: " .. fmt, ...) end end,
   })
   mod.events:on("battle.ended", function() if nuzlockeOver() then relabel() end end)
@@ -233,7 +255,61 @@ return function(mod)
   mod.events:on("map.entered", applyStarter)
 
   -- PR 3: Monotype, Solo, No Items and Inverse (src/Challenges.lua).
-  local challenges = Challenges.install({ mod = mod, Rules = Rules, Patch = Patch, rules = current })
+  local challenges = Challenges.install({ mod = mod, Rules = Rules, Patch = Patch, rules = current,
+    nuzlockeEnded = nuzlockeOver })
+
+  -- HARDCORE's BATTLE STYLE: SET in every battle, whatever OPTIONS holds
+  -- (the options are the machine's, not the save's, so they are not
+  -- written), and the OPTIONS row shown locked at SET.
+  mod.hooks:wrap("battle.style", function(nextFn, ...)
+    if hardcoreOn() then return "set" end
+    return nextFn(...)
+  end)
+  mod.hooks:wrap("ui.options.rows", function(nextFn, g, rows)
+    local out = nextFn(g, rows)
+    if type(out) ~= "table" or not hardcoreOn() then return out end
+    for _, row in ipairs(out) do
+      if type(row) == "table" and (row.key == "battleStyle" or row.id == "battleStyle") then
+        row.values = nil
+        row.value = function() return "SET" end
+        row.step = function() end
+        row.gleamingLocked = "Set"
+        row.desc = "Hardcore holds it at SET."
+      end
+    end
+    return out
+  end)
+
+  -- Gleaming Records' RECORDS 2: a mark for each run completed (Gleaming
+  -- Crystal's six), and Gleaming Debug's Runs tab, each with that mod.
+  -- Once, at game.ready, when every mod has run.
+  local MARKS = {
+    { "nuzlocke", "Nuzlocke" }, { "monotype", "Monotype" }, { "solo", "Solo" },
+    { "noItems", "No Items" }, { "hardcore", "Hardcore" }, { "inverse", "Inverse" },
+  }
+  local marksAdded, debugAdded = false, false
+  mod.events:on("game.ready", function()
+    local records = mod.find and mod.find("gleaming_records")
+    local addMark = records and records.exports and records.exports.addMark
+    if addMark and not marksAdded then
+      marksAdded = true
+      for _, m in ipairs(MARKS) do
+        addMark({ key = "runs." .. m[1], label = m[2], met = function()
+          local c = mod.save and mod.save:get("completed")
+          return type(c) == "table" and c[m[1]] == true
+        end })
+      end
+    end
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debug and debug.exports and debug.exports.addPage and not debugAdded then
+      debugAdded = true
+      require(src .. "Debug").register(debug.exports, {
+        rules = current, summary = Rules.summary, save = function() return mod.save end,
+        open = function(g, opts) return open(g or game, opts) end,
+        relabel = relabel,
+      })
+    end
+  end)
 
   local exports = mod.exports or {}
   exports.Rules, exports.Screen, exports.Nuzlocke = Rules, Screen, Nuzlocke

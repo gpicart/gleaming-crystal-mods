@@ -16,7 +16,7 @@ The plan was [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleamin
   - REDUCED is PARTY with a quarter for the rest.
   - EXP RATE applies after the half or the quarter.
   - With PARTY or REDUCED the rest earn their stat experience too, whole. With Gleaming EVs installed, they earn the defeated Pokemon's EVs, whole, as the ones that fought.
-- **LEVEL CAP** OFF (the default) or ON. With ON, a Pokemon at the cap earns no experience: no "gained" line, and the battle says "<MON> is at the level cap!" once. Experience that would carry a Pokemon past the cap stops at the cap's first point. A Rare Candy is refused at the cap with the same line, and kept. It still earns its stat experience (with Gleaming EVs, its EVs).
+- **LEVEL CAP** OFF (the default) or ON. With ON, a Pokemon at the cap earns no experience: no "gained" line, and the battle says "<MON> is at the level cap!" once. Experience that would carry a Pokemon past the cap stops at the cap's first point. A Rare Candy is refused at the cap with the same line, and kept. It still earns its stat experience (with Gleaming EVs, its EVs). With Gleaming Runs, a HARDCORE save holds LEVEL CAP ON while its Nuzlocke runs: the row shows ON locked, "Hardcore holds it on.", and your own choice comes back for any other save.
   - The cap is the level of the strongest Pokemon of the next leader you have to beat, as Crystal writes the team: the Johto leaders in the gyms' order (Falkner 9, Bugsy 16, Whitney 20, Morty 25, Chuck 30, Jasmine 35, Pryce 31, Clair 40), then Lance (50) with the eight badges, then after the Hall of Fame the weakest Kanto leader you have not beaten (Janine 39 first), then Red (81) with the sixteen. Once you beat Red there is no cap.
   - With a game loaded, the row shows the cap now: "ON  LV 20".
   - With Gleaming Scaling the leaders still rise to two levels above your team; the cap stays at Crystal's levels, so it keeps working as a cap. Gleaming Difficulty changes no levels.
@@ -36,6 +36,10 @@ The plan was [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleamin
       local percent = exp.exports.rate()  -- 100, 75, 50 or 25
       local share = exp.exports.share()   -- "held", "party" or "reduced"
       local cap = exp.exports.cap()       -- a level, or nil (OFF, or no cap left)
+      -- Hold LEVEL CAP on while fn() answers a note for the locked row
+      -- (Gleaming Runs' HARDCORE); holdCap(nil) lets it go.
+      exp.exports.holdCap(function() return "Hardcore holds it on." end)
+      local note = exp.exports.capHeld()  -- the holder's note, or nil
       -- The Exp. Candies: give some (the jar comes first when the bag has
       -- none); `lines` are the text box's lines ("KRIS received CANDY JAR.").
       local put, lines = exp.exports.giveCandy("EXP_CANDY_S", 3)
@@ -54,7 +58,7 @@ The CANDY JAR is used through the `item.use` hook: the jar opens its own boxes a
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an Exp tab: the three options, **Cap now** (the cap and whose team sets it, "20  Whitney"), **Red beaten** (A flips the mod's record) **Fight for EXP** (a wild Rattata of a level you pick, each Pokemon of the party with what it would be paid now, and Fight; the party keeps what it earns), **Candy Jar** (the counts; A gives the jar and 5 of each) and **Empty the jar**.
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an Exp card: the three options, **Cap now** (the cap and whose team sets it, "20  Whitney"), **Red beaten** (A flips the mod's record) **Fight for EXP** (a wild Rattata of a level you pick, each Pokemon of the party with what it would be paid now, and Fight; the party keeps what it earns), **Candy Jar** (the counts; A gives the jar and 5 of each) and **Empty the jar**.
 
 ## Gold and Silver
 

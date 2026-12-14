@@ -48,7 +48,7 @@ The other Gleaming UI mods draw with the pieces this mod exports, and so do the 
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a UI tab: the options, then rows that open a real dialogue box over the menu: **Named line** (ELM's line, with his tab), **Page by page** (the player named on some pages only), **Trainer** (the longest trainer tab Crystal has, PKMN TRAINER RED) and **YES/NO** (a question, to see the highlight). **Names found** counts the paragraphs of your ROM's texts that start with a name, **Kit** shows the kit's version.
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a UI card: the options, then rows that open a real dialogue box over the menu: **Named line** (ELM's line, with his tab), **Page by page** (the player named on some pages only), **Trainer** (the longest trainer tab Crystal has, PKMN TRAINER RED) and **YES/NO** (a question, to see the highlight). **Names found** counts the paragraphs of your ROM's texts that start with a name, **Kit** shows the kit's version.
 
 ## Gold and Silver
 

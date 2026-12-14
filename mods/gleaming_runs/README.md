@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's run rules for the original Pokemon Gold, Silver and Crystal: a Nuzlocke, a challenge, a randomizer and ANY STARTER, picked once at NEW GAME and kept with that save.
 
-In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). The screen keeps the rules; the Nuzlocke, the challenges Monotype, Solo, No Items and Inverse, RANDOMIZER and ANY STARTER work; Hardcore comes in the next pull request.
+Version 1.0.0. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md).
 
 ## What changes, said plainly
 
@@ -32,8 +32,9 @@ In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). T
 - **MONOTYPE** (with its TYPE). The starter is free. After it, a wild Pokemon can be caught only when its evolution line has the type at some stage (Azurill counts as Water, Eevee as Water, Fire, Electric, Psychic and Dark): a ball thrown at another is refused, not spent, and the turn is not lost. A gift, a trade or a hatched Pokemon of another line goes to the PC as soon as the map is free ("SENTRET went to the PC. MONOTYPE!"), never the last Pokemon of the party, and Bill's PC refuses to WITHDRAW it. Eggs are free until they hatch.
 - **SOLO**. The party's lead at your first battle is the solo. In battle only the solo fights: the party list refuses the others, Baton Pass, Whirlwind and Roar find nobody to bring in, and the battle is lost when the solo faints, whoever else stands. Only the solo earns experience (an EXP.SHARE on another Pokemon pays nothing). Outside battle the party is free. A solo released, or left out of the party, makes the next battle's lead the new solo.
 - **NO ITEMS**. In a trainer battle the bag's items are refused ("No items in trainer battles!"); held items work, and so does the bag against wild Pokemon. HARDCORE counts as No Items too.
+- **HARDCORE**. The Nuzlocke and No Items together, both held on (the NUZLOCKE row shows ON and does not move), and every battle in the SET style: no switch is offered when a foe's Pokemon faints, whatever OPTIONS says. OPTIONS shows BATTLE STYLE locked at SET ("Hardcore holds it at SET."); your own BATTLE STYLE is not changed, and another save keeps it. With Gleaming Exp installed, LEVEL CAP is on too, locked ("Hardcore holds it on.") while the Nuzlocke runs; without it, HARDCORE is the rest. If the Nuzlocke ends, LEVEL CAP is yours again, No Items and SET stay, and the run can no longer be completed.
 - **INVERSE**. Every battle but a link battle is fought on the inverse type chart: what was super effective is not very effective, and what was not very effective or had no effect is super effective (Normal hits Ghost, Ground hits Flying).
-- **The Hall of Fame** marks the run complete ("Your INVERSE run is complete!"); `completed()` lists it.
+- **The Hall of Fame** marks the run complete ("Your INVERSE run is complete!"); `completed()` lists it. A HARDCORE run counts as a Nuzlocke too: both are marked, with one line, "Your HARDCORE run is complete!".
 
 ## RANDOMIZER
 
@@ -52,6 +53,14 @@ In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). T
 - **RANDOMIZER ALL** picks the starters itself, so STARTER stays Classic under it; with inmento's Starter Picker installed, STARTER stays Classic too.
 - **A save without it**, or removing the mod, gives Elm's table Cyndaquil, Totodile and Chikorita back.
 
+## With the other Gleaming mods
+
+- **Gleaming Records**: RECORDS 2 gets six marks, Nuzlocke, Monotype, Solo, No Items, Hardcore and Inverse, each met once that run of this save is complete (and counted in COMPLETION's Marks, as in Gleaming Crystal).
+- **Gleaming Card**: with RANDOMIZER on, the licence has a **Seed** line under Play time, the five digits to share.
+- **Gleaming Exp**: LEVEL CAP held on under HARDCORE (above).
+- **Gleaming Menus**: the New Game screen and OPTIONS' Rules page in Gleaming's look, and BATTLE STYLE's lock under HARDCORE.
+- **Gleaming Debug** (a development tool): a Runs tab with this save's rules, the Run rules screen (START writes them into this save), the Nuzlocke's state (A ends a running one), the Nuzlocke again, and every run of this save complete or not.
+
 ## The rows
 
 | Row | Values |
@@ -66,4 +75,4 @@ In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). T
 
 ## For other mods
 
-`mod.find("gleaming_runs").exports`: `rules()` (a copy of this save's rules, nil when it has none), `on(kind)` ("nuzlocke", "monotype", "solo", "noItems", "hardcore", "inverse", "randomizer", "anyStarter"), `seed()`, `completed()`, `fallen()` (the Nuzlocke's memorial: `{ name, species, level, time }`, oldest first), `randomized(species)` (what this save's randomizer puts in place of a species; the species itself when it is off), `mapping()` (the whole swap table, nil when off), `locks()`. Once a Nuzlocke has ended, `on("nuzlocke")` is false.
+`mod.find("gleaming_runs").exports`: `rules()` (a copy of this save's rules, nil when it has none), `on(kind)` ("nuzlocke", "monotype", "solo", "noItems", "hardcore", "inverse", "randomizer", "anyStarter"), `seed()`, `completed()`, `fallen()` (the Nuzlocke's memorial: `{ name, species, level, time }`, oldest first), `randomized(species)` (what this save's randomizer puts in place of a species; the species itself when it is off), `mapping()` (the whole swap table, nil when off), `locks()`. Once a Nuzlocke has ended, `on("nuzlocke")` is false. A HARDCORE save answers true to `on("nuzlocke")` (until it ends), `on("noItems")` and `on("hardcore")`.

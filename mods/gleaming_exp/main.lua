@@ -49,7 +49,16 @@ return function(mod)
   local game
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
 
-  local function capOn() return mod.options:get("levelCap") == true end
+  -- Another mod may hold LEVEL CAP on for the save being played (Gleaming
+  -- Runs' HARDCORE): `holder()` answers a note ("Hardcore holds it on.")
+  -- while it does, nil otherwise.  The player's own value stays stored.
+  local holder
+  local function held()
+    if not holder then return nil end
+    local ok, note = pcall(holder)
+    return ok and note or nil
+  end
+  local function capOn() return mod.options:get("levelCap") == true or held() ~= nil end
 
   -- The leader that sets the cap now for a save ({ class, level }), with
   -- the row ON or not; `data` is the game's data (the trainer table).
@@ -70,7 +79,7 @@ return function(mod)
     return game and capFor(game.save, game.data) or nil
   end
 
-  mod.options:define({
+  local schema = mod.options:define({
     { key = "expRate", type = "choice", label = "EXP RATE", default = Rate.DEFAULT,
       choices = Rate.choices() },
     { key = "expShare", type = "choice", label = "EXP SHARE", default = Share.DEFAULT,
@@ -78,6 +87,27 @@ return function(mod)
     { key = "levelCap", type = "choice", label = "LEVEL CAP", default = false,
       choices = LevelCap.choices(capNow) },
   })
+  -- The LEVEL CAP row while held: one choice, ON, that writes the stored
+  -- value back, locked with the holder's note; freed, the row is as it was.
+  local capRow
+  for _, row in ipairs(type(schema) == "table" and schema or {}) do
+    if row.key == "levelCap" then capRow = row end
+  end
+  local freeChoices = capRow and capRow.choices
+  local function relock()
+    if not capRow then return end
+    local note = held()
+    if note then
+      local on = LevelCap.choices(capNow)[2]
+      capRow.choices = { setmetatable({ [2] = mod.options:get("levelCap") == true },
+        { __index = function(_, key) if key == 1 then return on[1] end end }) }
+      capRow.lockedBy, capRow.lockNote = "gleaming_runs", note
+    else
+      capRow.choices, capRow.lockedBy, capRow.lockNote = freeChoices, nil, nil
+    end
+  end
+  mod.events:on("save.loaded", relock)
+  mod.events:on("save.created", relock)
   for label, line in pairs(Share.TEXT) do mod.content.rom_text:register(label, line) end
   for label, line in pairs(LevelCap.TEXT) do mod.content.rom_text:register(label, line) end
 
@@ -431,6 +461,15 @@ return function(mod)
   -- LEVEL CAP as it counts now: the level, or nil (the row OFF, or no
   -- leader left).
   exports.cap = capNow
+  -- Holds LEVEL CAP on while `fn()` answers a note (shown on the locked
+  -- row), as Gleaming Runs' HARDCORE does; `fn` nil lets it go.  Call it
+  -- again whenever the answer may have changed (a save loaded or started).
+  exports.holdCap = function(fn)
+    holder = type(fn) == "function" and fn or nil
+    relock()
+  end
+  -- The note of the mod holding LEVEL CAP on, or nil.
+  exports.capHeld = held
   exports.Candy = Candy
   -- The five sizes in order: { id, short, name, points, price }.
   exports.candies = function() return Candy.SIZES end

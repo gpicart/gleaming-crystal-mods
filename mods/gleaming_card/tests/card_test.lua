@@ -392,4 +392,15 @@ do
   T.check(CardView.LINE_Y4 + 3 * CardView.LINE_STEP4 + 7 <= CardView.LICENCE_END, "the fourth line fits")
 end
 
+-- Gleaming Runs' seed: a Seed line last, five digits; five lines fit.
+do
+  T.eq(Card.view({ player = {} }, {}).seed, nil, "no randomizer: no seed")
+  local v = Card.view({ player = {} }, { seed = 42 })
+  local lines = CardView.lines(v)
+  T.eq(#lines, 4, "four lines with the seed")
+  T.eq(lines[4][1] .. " " .. lines[4][2], "Seed 00042", "Seed last, five digits")
+  T.eq(#CardView.lines(Card.view({ player = {} }, { seed = 0, bp = 5 })), 5, "five with the points")
+  T.check(CardView.LINE_Y5 + 4 * CardView.LINE_STEP5 + 7 <= CardView.LICENCE_END, "the fifth line fits")
+end
+
 T.finish("gleaming_card")

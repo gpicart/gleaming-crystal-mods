@@ -36,7 +36,7 @@ A raised Pokemon carries `gleamingRaisedFrom`, the level Crystal gave it, and an
 
 ## Testing it by hand
 
-With Gleaming Debug installed (a development tool, never in a Release), its Mods page has a Scaling tab: the three options, the level teams follow now (the party's, and the party and boxes' in brackets), **Preview a team** (every class on a Bosses and a Trainers tab with how many levels it goes up; a team shows Crystal's Pokemon next to the ones the battle would bring, its bag, and Fight) and **Wild here** (the map's grass by time of day and its water, Crystal's slots next to WILD SCALING's, even with it off; A fights a slot as WILD SCALING would roll it).
+With Gleaming Debug installed (a development tool, never in a Release), its Mods page has a Scaling card: the three options, the level teams follow now (the party's, and the party and boxes' in brackets), **Preview a team** (every class on a Bosses and a Trainers tab with how many levels it goes up; a team shows Crystal's Pokemon next to the ones the battle would bring, its bag, and Fight) and **Wild here** (the map's grass by time of day and its water, Crystal's slots next to WILD SCALING's, even with it off; A fights a slot as WILD SCALING would roll it).
 
 ## Installing
 

@@ -31,7 +31,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear,
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Pokegear tab: the mod's options, then **Pokegear** (opens it over the menu, as START does), **All cards** (the map, phone and radio cards, and the EXPN card for Kanto's Poke Flute station), **Every number** (every number of the game in the phone, to see PHONE BOOK NO LIMIT), **Offers waiting** (every rematch and gift waiting, to see the phone's marks and PHONE OFFERS) and **Station** (the song on Chill or Battle Channel; A plays the next).
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Pokegear card: the mod's options, then **Pokegear** (opens it over the menu, as START does), **All cards** (the map, phone and radio cards, and the EXPN card for Kanto's Poke Flute station), **Every number** (every number of the game in the phone, to see PHONE BOOK NO LIMIT), **Offers waiting** (every rematch and gift waiting, to see the phone's marks and PHONE OFFERS) and **Station** (the song on Chill or Battle Channel; A plays the next).
 
 ## Gold and Silver
 

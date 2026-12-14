@@ -77,6 +77,13 @@ return function(mod)
       local e = found and found.exports
       return e and e.count and e.count() or nil
     end
+    -- Gleaming Runs' randomizer seed for this save, when that mod is
+    -- installed and the save's RANDOMIZER is on.
+    local function seed()
+      local found = mod.find and mod.find("gleaming_runs")
+      local e = found and found.exports
+      return e and e.seed and e.seed() or nil
+    end
     deps = {
       TrainerCard = TrainerCard,
       Chrome = require("src.ui.gen2.Chrome"),
@@ -88,6 +95,7 @@ return function(mod)
       kit = kit,
       records = records,
       bp = bp,
+      seed = seed,
       onBroken = function(why)
         mod.log:error("the trainer card failed to draw, it is Crystal's for this session: %s", tostring(why))
       end,

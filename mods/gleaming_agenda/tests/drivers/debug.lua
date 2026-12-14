@@ -38,8 +38,39 @@ return function(game)
     U.tap(game, btn)
     U.wait(n or 6)
   end
+  -- The debug menu's Mods page is a card a mod: the pad to the card `name`,
+  -- A, and the mod's page (nil when there is no such card).
+  local function openCard(cards, name)
+    if not (cards and cards.cards) then return nil end
+    local want
+    for i, c in ipairs(cards.cards) do if c.label == name then want = i end end
+    if not want then return nil end
+    for _ = 1, 60 do
+      if cards.index == want then break end
+      local row, wantRow = math.floor((cards.index - 1) / 2), math.floor((want - 1) / 2)
+      tapWait(row < wantRow and "down" or row > wantRow and "up" or cards.index < want and "right" or "left", 2)
+    end
+    tapWait("a", 10)
+    local page = game.stack:top()
+    return page ~= cards and page.title == name and page or nil
+  end
+  -- START's cursor to DEBUG, its last row: up wraps there on the plain
+  -- list; on Gleaming Menus' phone grid it steps right, else down.
+  local function toDebugRow()
+    local menu = game.stack:top()
+    if not (menu and menu.items) then return end
+    if not menu.list then return tapWait("up", 8) end
+    for _ = 1, 20 do
+      if menu.list.index == #menu.items then return end
+      local was = menu.list.index
+      tapWait("right", 4)
+      if menu.list.index == was then tapWait("down", 4) end
+    end
+  end
   local function shot(name) ok(U.shot(game, out .. "/" .. name), "shot %s", name) end
   local function goTo(label)
+    -- Back from a mod's page on the Mods page's cards: B to the root first.
+    if top() and top().cards then tapWait("b", 10) end
     local page = top()
     local want
     for i, r in ipairs(page.rows or {}) do if r.label == label then want = i end end
@@ -57,16 +88,13 @@ return function(game)
       if top() and top().items then break end
       tapWait("start", 10)
     end
-    tapWait("up", 8)
+    toDebugRow()
     tapWait("a", 10)
     if not (top() and top().screenId == "GleamingDebugList") then return nil end
     goTo("Mods")
     tapWait("a", 10)
     local page = top()
-    for _ = 1, 40 do
-      if page.tabs and page.tabs[page.tab] == "Agenda" then break end
-      tapWait("select")
-    end
+    page = openCard(page, "Agenda") or page
     return page
   end
 
@@ -82,7 +110,7 @@ return function(game)
     U.wait(60)
 
     local page = openTab()
-    if not ok(page and page.tabs and page.tabs[page.tab] == "Agenda", "the Agenda tab is open") then return finish() end
+    if not ok(page and page.title == "Agenda", "the Agenda tab is open") then return finish() end
     ok(labels(page):find("Today, Rows, Guide, News, Caller, Calls, Calls again", 1, true) ~= nil,
       "the rows (%s)", labels(page))
     print("[agenda-debug] values: " .. values(page))
