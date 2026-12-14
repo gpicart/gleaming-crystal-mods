@@ -14,6 +14,9 @@
 --                  with what it would be paid now (the lead fights, the
 --                  rest by EXP SHARE, then EXP RATE and LEVEL CAP), and
 --                  "Fight"; the party keeps what it earns
+--   Candy Jar      the jar's counts ("5 5 5 5 5"); A gives the CANDY JAR
+--                  when the bag has none and 5 of each size (never past 99)
+--   Empty the jar  every count to 0 (the jar stays in the bag)
 local Debug = {}
 
 Debug.ID = "gleaming_exp"
@@ -160,6 +163,18 @@ function Debug.register(api, deps)
           end },
         { label = "Fight for EXP", value = ("%s %d"):format(speciesName(data, Debug.SPECIES), level),
           action = openFight },
+        { label = "Candy Jar", value = function() return table.concat(deps.counts(), " ") end,
+          action = function(c)
+            deps.giveJar()
+            local list = deps.counts()
+            for i = 1, #deps.Candy.SIZES do deps.Candy.add(list, i, 5) end
+            deps.setCounts(list)
+            c.say("Candy Jar: " .. table.concat(deps.counts(), " "))
+          end },
+        { label = "Empty the jar", action = function(c)
+            deps.setCounts({})
+            c.say("The jar is empty")
+          end },
       }
     end,
   })

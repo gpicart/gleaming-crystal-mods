@@ -20,6 +20,10 @@
 --     says "<MON> is at the level cap!" once a battle.  The Rare Candy's
 --     item effect is wrapped to refuse it at the cap.  Red's defeat, which
 --     Crystal writes nowhere, is kept in the mod's save data;
+--   * the Exp. Candies (docs/dev/candy-plan.md): the CANDY JAR key item and
+--     the five sizes it holds (src/Candy.lua), counted in the mod's save
+--     data, used from the bag with Crystal's boxes (src/Jar.lua) through
+--     the `item.use` hook; LEVEL CAP stops them at the cap;
 --   * the debug menu's Exp tab, with gleaming_debug installed (src/Debug.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
@@ -29,6 +33,9 @@ return function(mod)
   local Mon = require("src.battle.gen2.Mon")
   local ItemEffects = require("src.core.gen2.ItemEffects")
   local Patch = require(src .. "Patch")
+  local Candy = require(src .. "Candy")
+  local Jar = require(src .. "Jar")
+  local ListBox = require(src .. "ListBox")
 
   local game
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
@@ -164,6 +171,61 @@ return function(mod)
     return record
   end)
 
+  -- ------------------------------------------------------- the candies
+
+  local function candyItem(template)
+    local out = {}
+    for k, v in pairs(template or {}) do
+      if k ~= "index" and k ~= "source" then out[k] = v end
+    end
+    out.id, out.name, out.description, out.price = Candy.JAR, Candy.JAR_NAME, Candy.JAR_DESCRIPTION, 0
+    out.pocket = "KEY_ITEM"
+    out.fieldMenu = "ITEMMENU_PARTY"
+    out.battleMenu = "ITEMMENU_NOUSE"
+    out.keyItem = true
+    out.canToss = false
+    out.canSelect = false
+    return out
+  end
+  mod.content.items:register(Candy.JAR, candyItem(mod.content.items:get(Candy.TEMPLATE)))
+
+  local function counts() return Candy.counts(mod.save:get(Candy.KEY)) end
+  local function setCounts(list) mod.save:set(Candy.KEY, Candy.counts(list)) end
+  local function hasJar(save)
+    save = save or (game and game.save)
+    local inv = save and save.inventory
+    return type(inv) == "table" and (tonumber(inv[Candy.JAR]) or 0) > 0
+  end
+  local function giveJar(save)
+    save = save or (game and game.save)
+    if not save or hasJar(save) then return false end
+    local Bag = require("src.inventory.Bag")
+    return Bag.add(save, Candy.JAR, 1, game and game.data) and true or false
+  end
+
+  local function openJar(g)
+    g = g or game
+    if not (g and g.stack) then return false end
+    Jar.open(g, {
+      Candy = Candy, ListBox = ListBox, Mon = Mon, ItemEffects = ItemEffects,
+      Happiness = require("src.core.gen2.Happiness"),
+      counts = counts, setCounts = setCounts,
+      cap = function() return capFor(g.save, g.data) end,
+      capText = function(name) return ItemEffects.text(g.data, LevelCap.LABEL, name) end,
+    })
+    return true
+  end
+
+  -- The jar from the bag (and from SELECT, were it registered): its own
+  -- boxes instead of the engine's dispatch, which has no record for it.
+  mod.hooks:wrap("item.use", function(nextFn, g, battle, id, ...)
+    if id == Candy.JAR and not battle then
+      openJar(g)
+      return
+    end
+    return nextFn(g, battle, id, ...)
+  end)
+
   -- Red beaten: Crystal writes no flag for it, so the mod keeps one.
   mod.events:on("battle.ended", function(payload)
     local b = type(payload) == "table" and payload.battle
@@ -185,6 +247,7 @@ return function(mod)
         cap = capNow, on = capOn,
         leader = function() return game and leader(game.save, game.data) end,
         redBeaten = function() return mod.save:get("redBeaten") == true end,
+        Candy = Candy, counts = counts, setCounts = setCounts, giveJar = giveJar,
         setRedBeaten = function(v) mod.save:set("redBeaten", v and true or nil) end,
       })
     end
@@ -202,4 +265,37 @@ return function(mod)
   -- LEVEL CAP as it counts now: the level, or nil (the row OFF, or no
   -- leader left).
   exports.cap = capNow
+  exports.Candy = Candy
+  -- The five sizes in order: { id, short, name, points, price }.
+  exports.candies = function() return Candy.SIZES end
+  -- Whether the bag holds the CANDY JAR.
+  exports.hasJar = hasJar
+  -- How many of a size (its id, "EXP_CANDY_S") the jar holds.
+  exports.count = function(id)
+    local i = Candy.INDEX[id]
+    return i and counts()[i] or 0
+  end
+  -- Gives `n` candies of a size, with the jar first when the bag has none.
+  -- Answers how many went in (a size never passes 99) and the lines for a
+  -- text box ("<PLAYER> received CANDY JAR.", "... received 3 EXP.CANDY S.").
+  exports.giveCandy = function(id, n, save)
+    save = save or (game and game.save)
+    local i = Candy.INDEX[id]
+    if not (i and save) then return 0, {} end
+    local lines = {}
+    local player = save.player and save.player.name or "PLAYER"
+    if giveJar(save) then lines[#lines + 1] = Candy.TEXT.gotJar:format(player) end
+    local list = counts()
+    local put = Candy.add(list, i, n)
+    setCounts(list)
+    local size = Candy.SIZES[i]
+    if put > 0 then
+      lines[#lines + 1] = Candy.TEXT.got:format(player, put > 1 and (put .. " " .. size.name) or size.name)
+    else
+      lines[#lines + 1] = Candy.TEXT.full
+    end
+    return put, lines
+  end
+  -- Opens the jar's party menu (the debug tab, the tests).
+  exports.openJar = openJar
 end
