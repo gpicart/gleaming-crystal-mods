@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Level scaling for the original Pokemon Crystal: the leaders', the rival's and, if you want, every trainer's and wild Pokemon rise to your team's level, so the game keeps up with you whatever order you play it in.
+Level scaling for the original Pokemon Gold, Silver and Crystal: the leaders', the rival's and, if you want, every trainer's and wild Pokemon rise to your team's level, so the game keeps up with you whatever order you play it in.
 
 The plan was [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_scaling, 4 pull requests, all in).
 
@@ -51,3 +51,7 @@ From gen1recomp's mod manager, or download `gleaming_scaling-<version>.zip` from
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Gold and Silver
+
+The mod works on Pokemon Gold and Silver as on Crystal ([plan](../../docs/dev/gold-silver-ai-plan.md)): the trainers, their teams and the wild tables are read from the ROM being played, and the bosses are the same trainers with the same teams. WILD SCALING raises Gold's and Silver's own scripted Pokemon too, Ho-Oh and Lugia included (40 and 70 there, 60 in Crystal).

@@ -4,8 +4,9 @@ What the player notices, per release. All the mods in this repository share one 
 
 ## 1.0.0 (not released yet)
 
-The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty, Gleaming Exp, Gleaming Shiny, Gleaming Comforts, Gleaming UI, Gleaming Battle, Gleaming Menus, Gleaming Pokegear, Gleaming Party, Gleaming Dex, Gleaming Abilities, Gleaming DexNav, Gleaming Box and Gleaming Clock. Gleaming Natures, Gleaming EVs, Gleaming IVs, Gleaming Abilities and Gleaming AI also run on Pokemon Gold and Silver; the others are for Crystal only.
+The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty, Gleaming Exp, Gleaming Shiny, Gleaming Comforts, Gleaming UI, Gleaming Battle, Gleaming Menus, Gleaming Pokegear, Gleaming Party, Gleaming Dex, Gleaming Abilities, Gleaming DexNav, Gleaming Box and Gleaming Clock. Gleaming Natures, Gleaming EVs, Gleaming IVs, Gleaming Abilities, Gleaming AI and Gleaming Scaling also run on Pokemon Gold and Silver; the others are for Crystal only.
 
+- Gleaming Scaling: also runs on Pokemon Gold and Silver, trainers and wild Pokemon alike; WILD SCALING raises their Ho-Oh and Lugia (40 and 70 there) as it raises Crystal's.
 - Gleaming AI: also runs on Pokemon Gold and Silver, the same three levels for every trainer; there TRAINER AI calls the game's own AI ORIGINAL instead of CRYSTAL.
 - Gleaming Exp: more Exp. Candies from the other mods. Cap and Laser's house visits bring three EXP.CANDY S (then two M) instead of a Rare Candy; Gleaming Daily's missions can pay a candy once you have the CANDY JAR (S, M, then M or L by badges); Gleaming Records pays three EXP.CANDY L when COMPLETION's Badges row reaches 8 of 16, once a save.
 - Gleaming Exp: the candy man in Goldenrod's Underground, every day. The first talk gives the CANDY JAR and one EXP.CANDY S; after that he sells the five candies at one yen an Exp. Point, straight into the jar (never past 99 of a size).
