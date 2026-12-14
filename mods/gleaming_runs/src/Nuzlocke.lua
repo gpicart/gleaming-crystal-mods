@@ -310,7 +310,8 @@ function Nuzlocke.install(mod, deps)
     local hof = okH and HallOfFame.hasEntered and g and HallOfFame.hasEntered(g.save)
     if Nuzlocke.complete(deps.record(), hof, os.time()) then
       if deps.completed then deps.completed() end
-      say(Nuzlocke.COMPLETED)
+      -- A HARDCORE run says its own line (src/Challenges.lua), once.
+      if not (deps.quiet and deps.quiet()) then say(Nuzlocke.COMPLETED) end
     end
   end)
 

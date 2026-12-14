@@ -5,7 +5,9 @@ Crystal on gen1recomp, as one mod: a Nuzlocke, five challenges (Monotype,
 Solo, No Items, Hardcore, Inverse), a randomizer and ANY STARTER. The
 player picks them once, at NEW GAME, and they stay with that save.
 
-Status: PR 1 (skeleton and the New Game screen) merged (#294), PR 4 (randomizer) merged (#296), PR 3 (the challenges) merged (#297), PR 2 (Nuzlocke) merged (#299), PR 5 (Any Starter) merged (#300); PR 6 (Hardcore and closing) next (2026-12-14).
+Status: done (2026-12-14), version 1.0.0. PR 1 (skeleton and the New Game screen) #294, PR 4 (randomizer) #296, PR 3 (the challenges) #297, PR 2 (Nuzlocke) #299, PR 5 (Any Starter) #300 and PR 6 (Hardcore and closing) merged.
+
+Decided while coding PR 6 (owner's pick, 2026-12-14): a HARDCORE run that reaches the Hall of Fame counts as both runs, `hardcore` and `nuzlocke`, with one line, "Your HARDCORE run is complete!". Unlike Gleaming Crystal, a HARDCORE run whose Nuzlocke has ended is not marked complete. LEVEL CAP is held on until the Nuzlocke ends (as in Gleaming); BATTLE STYLE stays at SET and No Items stays on after that. The BATTLE STYLE is held through the `battle.style` hook, not by writing OPTIONS (the engine's options are the machine's, not the save's). The card's seed is a line on the licence ("Seed 04242"), as in Gleaming; the card has no back.
 
 ## What changes for the player, said plainly
 
@@ -108,7 +110,8 @@ pull request against gen1recomp v0.4.7.
 | `input.step` (the map free), `Boxes.deposit`, `Boxes.canWithdraw` | Monotype's boxing of other types, after a gift, a trade or a hatch. |
 | the battle's `data.type_chart` (a view set at `battle.started`) | Inverse: every reader of the chart (damage, the AI, Foresight, the effectiveness marks) gets the inverse rows. |
 | `data.gen2Encounters`, `trainer.party`, Elm's lab scripts | Randomizer and Starter (Gleaming rewrites the same tables). |
-| `ui.options.rows` | BATTLE STYLE locked at SET (Hardcore). |
+| `battle.style` | BATTLE STYLE SET in every battle (Hardcore). |
+| `ui.options.rows` | BATTLE STYLE shown locked at SET (Hardcore). |
 
 ## For the other mods
 
@@ -124,16 +127,16 @@ pull request against gen1recomp v0.4.7.
 
 Each used only when that mod is installed:
 
-- `gleaming_exp`: LEVEL CAP on and locked under Hardcore (a small export
-  there, `lockCap(fn)`, if its rows cannot be locked from outside today).
+- `gleaming_exp`: LEVEL CAP on and locked under Hardcore (its export
+  `holdCap(fn)`, new in PR 6).
 - `gleaming_menus`: the Rules page's read-only rows; the New Game screen's
   Gleaming look.
 - `gleaming_records`: a mark per completed run (RECORDS 2).
-- `gleaming_card`: the seed on the card's back.
+- `gleaming_card`: the seed on the licence, a Seed line.
 - `gleaming_dex` / `gleaming_dexnav`: the area pages follow the randomized
   tables (they read the same tables, to check).
-- `gleaming_debug`: a Runs tab (see the rules, end a Nuzlocke, fake a
-  completion).
+- `gleaming_debug`: a Runs tab (see and set the rules, end a Nuzlocke,
+  fake a completion).
 
 ## Pull requests
 

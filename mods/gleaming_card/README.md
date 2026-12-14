@@ -10,7 +10,7 @@ The plan is [docs/dev/card-plan.md](../../docs/dev/card-plan.md) (gleaming_card,
 
 - **TRAINER CARD** GLEAMING (the default) or CRYSTAL, on the mod's own page under START > MODS. It is read each time the card opens.
 - With GLEAMING, START's trainer card is a licence:
-  - your picture, your name in the game's font, the ID, Money (`¥48,350`), the Pokémon caught and the play time, its colon blinking as in Crystal; with Gleaming Frontier installed, a **Battle Points** line under Money;
+  - your picture, your name in the game's font, the ID, Money (`¥48,350`), the Pokémon caught and the play time, its colon blinking as in Crystal; with Gleaming Frontier installed, a **Battle Points** line under Money; with Gleaming Runs and RANDOMIZER on, a **Seed** line last (`04242`);
   - four rank stars on its band: the Hall of Fame entered, the sixteen badges, the Pokédex (every Pokémon but Mew and Celebi, which Crystal only gives through events) and COMPLETION at 100% (only with Gleaming Records). A star not earned is pale;
   - the band takes the rank's colour: blue with no star, then bronze, silver and gold, and a rainbow with all four;
   - under it, a row of buttons, each with its number: **Badges** (the badges won, out of Johto's eight, or sixteen once you have a Kanto badge). with Gleaming Records also **Records** (the marks met, "5/15") and **Stats** (COMPLETION's share, "62%"). Without Gleaming Records only Badges is drawn, in its place.

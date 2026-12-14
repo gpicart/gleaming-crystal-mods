@@ -60,7 +60,7 @@ function Screen.class(deps)
     local records = deps.records and deps.records()
     if debug and debug.state.sample then records = debug.records() end
     local view = Card.view(self.save, { name = self.defaultName, frames = self.frames, records = records,
-      bp = deps.bp and deps.bp() or nil })
+      bp = deps.bp and deps.bp() or nil, seed = deps.seed and deps.seed() or nil })
     if debug then debug.apply(view) end
     view.pick = self.pick
     view.screen = self.screen

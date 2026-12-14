@@ -19,8 +19,13 @@
 --     items work).  HARDCORE counts as No Items too.
 --   * Inverse.  Every battle but a link battle is fought on the inverse
 --     chart: every x2 is x0.5, every x0.5 and x0 is x2.
+--   * Hardcore (main.lua): No Items here, the Nuzlocke held on, BATTLE
+--     STYLE held at SET and, with Gleaming Exp, LEVEL CAP held on until the
+--     Nuzlocke ends.
 --   A run that enters the Hall of Fame with its challenge on is marked in
---   `completed` ("Your MONOTYPE run is complete!").
+--   `completed` ("Your MONOTYPE run is complete!").  A HARDCORE run whose
+--   Nuzlocke ended is not; one that is complete marks both `hardcore` and
+--   `nuzlocke`, with the HARDCORE line only.
 --
 -- The rules below read no engine module, so tests/challenges_test.lua runs
 -- them alone; Challenges.install wires them into the game.
@@ -443,6 +448,8 @@ function Challenges.install(ctx)
     local done = mod.save:get("completed")
     done = type(done) == "table" and done or {}
     if done[r.challenge] then return end
+    -- HARDCORE is a Nuzlocke too: a run whose Nuzlocke ended is not one.
+    if r.challenge == "hardcore" and ctx.nuzlockeEnded and ctx.nuzlockeEnded() then return end
     done[r.challenge] = true
     mod.save:set("completed", done)
     pending[#pending + 1] = Challenges.COMPLETED:format(Challenges.NAMES[r.challenge] or r.challenge)

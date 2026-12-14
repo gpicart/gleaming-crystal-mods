@@ -282,6 +282,12 @@ function OptionsView.describe(row, menu)
     return out
   end
   if row.gleamingMod then return modRow(row, out) end
+  -- An engine row another mod holds (Gleaming Runs' HARDCORE holds BATTLE
+  -- STYLE at SET): its value, locked.
+  if row.gleamingLocked then
+    out.kind, out.text = "locked", row.gleamingLocked
+    return out
+  end
   if row.group or row.gleamingSub or (row.activate and not hasValue(row)) then
     out.kind = "page"
     return out
