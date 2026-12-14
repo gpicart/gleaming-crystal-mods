@@ -46,6 +46,8 @@ The plan was [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull req
   | Kris or Chris | with Gleaming Rivals, their number held | a gift, then a battle asked |
   | Silver | beaten at Mt. Moon | a battle asked |
   | Cap and Laser | with Gleaming Rivals, from their first story battle | a gift, then a battle asked; only a battle once you have beaten them for the last time |
+
+  On the day Gleaming Rivals' Cap and Laser come with their invitation to Mt. Silver, nobody else visits, and the guest book counts them both. They do not visit while they wait for you at the summit.
   | The sixteen gym leaders | with Gleaming Rematch, each from their badge | a battle asked |
 
   The gifts are Crystal's items and grow with your badges (4 to 7, 8 to 15, 16 or the Hall of Fame): Mom three Berries of one kind (Gold Berries, MiracleBerries or MysteryBerries from 8 badges, five from 16), Elm a PP Up, two Ethers or two MysteryBerries (after: a Rare Candy one visit in five, else a PP Up, a Max Ether or an Elixer), Oak Poke Balls, Great Balls or Ultra Balls by how many Pokemon you have caught (ten Ultra Balls from 155), Kurt his balls of one colour and Apricorns of another, Bill an evolution stone (two from 16 badges), Kris Hyper Potions, Great Balls or Revives (then Full Restores, Ultra Balls, PP Ups; then Max Revives). Cap and Laser bring Gleaming Crystal's gifts by their own badge steps: Cap two Revives or three Super Potions (from 3 badges a PP Up, a Rare Candy or three Revives; from 6 two PP Ups, two Rare Candies or a Max Revive), Laser two of one X item (from 4 badges one vitamin, from 8 two). A full bag sends the gift to your PC.
