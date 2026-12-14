@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-How fast your team grows in the original Pokemon Crystal: Gleaming Crystal's experience options and its Exp. Candies for the original game.
+How fast your team grows in the original Pokemon Gold, Silver and Crystal: Gleaming Crystal's experience options and its Exp. Candies for the original game.
 
 The plan was [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_exp, 3 pull requests, all in). The Exp. Candies followed [docs/dev/candy-plan.md](../../docs/dev/candy-plan.md) (4 pull requests, all in).
 
@@ -56,13 +56,17 @@ The CANDY JAR is used through the `item.use` hook: the jar opens its own boxes a
 
 With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an Exp tab: the three options, **Cap now** (the cap and whose team sets it, "20  Whitney"), **Red beaten** (A flips the mod's record) **Fight for EXP** (a wild Rattata of a level you pick, each Pokemon of the party with what it would be paid now, and Fight; the party keeps what it earns), **Candy Jar** (the counts; A gives the jar and 5 of each) and **Empty the jar**.
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal: EXP RATE, EXP SHARE, LEVEL CAP (the next leader's strongest Pokemon, read from the game's own trainer data) and the Candy Jar, with the candy man in Goldenrod's Underground. Where this page says Crystal, read the game you play. Gleaming Records and Gleaming Daily are for Crystal only, so the candies they give are not there; the candy man sells all five sizes.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_exp-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_exp-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - Works alone, and beside every other mod of this repository. Gleaming Scaling's raised trainers pay what their new level pays, then EXP RATE takes its share.
 - Another mod that changes experience through `exp.gain` works too: the rate applies to the amount it gives.
 - Another mod that pays the award itself through `battle.exp_award` (another party Exp. Share) works with EXP SHARE HELD; with PARTY or REDUCED this mod's award wins. Use one or the other.

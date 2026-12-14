@@ -96,7 +96,7 @@ Each way has one row per species: its share of that way's Pokemon (Crystal's own
 
 ## Gold and Silver
 
-The mod runs on Pokemon Gold and Silver as on Crystal: the screen, the species card, DEXNAV CALL and DEXNAV CHAIN. What lives where is the game's own, read from the ROM, so Route 29's grass is Gold's or Silver's. Where this page says Crystal, read the game you play. Gleaming IVs and Gleaming Scaling run there too and are read as on Crystal; Gleaming Comforts, Gleaming Unlocks and Gleaming Debug are for Crystal only.
+The mod runs on Pokemon Gold and Silver as on Crystal: the screen, the species card, DEXNAV CALL and DEXNAV CHAIN. What lives where is the game's own, read from the ROM, so Route 29's grass is Gold's or Silver's. Where this page says Crystal, read the game you play. Gleaming IVs and Gleaming Scaling run there too and are read as on Crystal; Gleaming Comforts runs there too, so its TREE MALLET answers a tree call as on Crystal; Gleaming Unlocks and Gleaming Debug are for Crystal only.
 
 ## Tests
 

@@ -46,6 +46,15 @@ return function(game)
     loader.modOptions.gleaming_shiny.shinyOdds = value
   end
 
+  -- Gleaming DexNav's chain gives a run of the same species more shiny
+  -- tries (up to 8 at 1/2 is nearly always shiny).  On Crystal Gleaming
+  -- Unlocks keeps the chain shut until the NAV BOOSTER; on Gold and Silver,
+  -- which have no Unlocks, it is open, so it is switched off here: these
+  -- checks count SHINY ODDS' own roll.
+  loader.modOptions = loader.modOptions or {}
+  loader.modOptions.gleaming_dexnav = loader.modOptions.gleaming_dexnav or {}
+  loader.modOptions.gleaming_dexnav.chain = "off"
+
   save.party = { Mon.new(data, "TYPHLOSION", 40) }
   for _, mon in ipairs(save.party) do Mon.stampOT(save, mon) end
 
@@ -64,7 +73,13 @@ return function(game)
   -- Opens a wild battle on the world's own path, waits for the screen, shoots
   -- it at the menu when asked, and ends it (the foe fainted).
   local function fight(opts, shot)
-    for _, mon in ipairs(save.party) do mon.hp = mon.maxHp end
+    -- HP and PP back before each fight: seventy fights use up the first
+    -- move (Flame Charge has 20 PP), and A on an empty move would leave
+    -- the battle open.
+    for _, mon in ipairs(save.party) do
+      mon.hp = mon.maxHp
+      Mon.restoreAllPp(mon, data)
+    end
     world:startBattle(opts)
     local screen
     for _ = 1, 600 do

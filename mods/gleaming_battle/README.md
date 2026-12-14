@@ -41,7 +41,7 @@ With Gleaming Debug installed (a development tool, never in a Release), the Mods
 
 ## Gold and Silver
 
-The mod runs on Pokemon Gold and Silver as on Crystal, in the 3D battle (Gmarc's Gen 2 Voxel Mod plays all three games) and on the flat screen. BATTLE HUD's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Abilities and Gleaming Split run on Gold and Silver too and show on the cards and the move box as on Crystal; Gleaming Comforts and Gleaming Debug are for Crystal only, so the move box has no effectiveness there.
+The mod runs on Pokemon Gold and Silver as on Crystal, in the 3D battle (Gmarc's Gen 2 Voxel Mod plays all three games) and on the flat screen. BATTLE HUD's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Abilities and Gleaming Split run on Gold and Silver too and show on the cards and the move box as on Crystal; Gleaming Comforts runs there too, so the move box shows effectiveness as on Crystal; Gleaming Debug is for Crystal only.
 
 ## Installing
 

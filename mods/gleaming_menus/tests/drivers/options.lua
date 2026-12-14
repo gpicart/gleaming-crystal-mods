@@ -99,7 +99,7 @@ return function(game)
         ok(now == (was == false), "right steps REPEL AGAIN (%s -> %s)", tostring(was), tostring(now))
         shot("comfort-changed")
         -- Gleaming House's two rows close the page, under its own header.
-        if loader.mods and loader.mods.gleaming_house then
+        if loader.mods and loader.mods.gleaming_house and loader.mods.gleaming_house.state == "loaded" then
           local shown = page:visible()
           local at = #shown
           while at > 1 and not shown[at].gleamingMod do at = at - 1 end

@@ -17,7 +17,7 @@ cartridges, and the README grouped by pack). PR 1 (the packs) and PR 3
 | Gleaming Pack: Look (`gleaming_pack_look`) | ui, menus, party, box, dex, dexnav, pokegear, battle, card | Crystal |
 | Gleaming Pack: Modern Battles (`gleaming_pack_modern`) | split, moveset, abilities, natures, evs, ivs | Crystal (see "Changes while coding") |
 | Gleaming Pack: Challenge (`gleaming_pack_challenge`) | ai, difficulty, scaling (+ evs, which difficulty needs) | Crystal |
-| Gleaming Pack: Comforts (`gleaming_pack_comforts`) | comforts, exp, shiny | Crystal |
+| Gleaming Pack: Comforts (`gleaming_pack_comforts`) | comforts, exp, shiny | Gold, Silver, Crystal |
 | Gleaming Pack: Living Johto (`gleaming_pack_world`) | clock, agenda, daily, rockets, rivals, house (+ ui, which agenda needs) | Crystal |
 | Gleaming Pack: Postgame (`gleaming_pack_postgame`) | frontier, rematch, records | Crystal |
 

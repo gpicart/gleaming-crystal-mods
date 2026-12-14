@@ -39,7 +39,7 @@ With Gleaming Debug installed (a development tool, never in a Release), the Mods
 
 ## Gold and Silver
 
-The mod runs on Pokemon Gold and Silver as on Crystal: the box grid, the party strip, the card, FULL BOX and START's BOX row. PC BOXES' and FULL BOX's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Comforts and Gleaming Debug are for Crystal only, so their parts of the boxes are not on Gold and Silver.
+The mod runs on Pokemon Gold and Silver as on Crystal: the box grid, the party strip, the card, FULL BOX and START's BOX row. PC BOXES' and FULL BOX's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Comforts runs there too, so GIFTS TO PC and FULL BOX work together as on Crystal; Gleaming Debug is for Crystal only, so its tab is not on Gold and Silver.
 
 ## Installing
 
