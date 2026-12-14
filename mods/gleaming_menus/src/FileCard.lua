@@ -181,11 +181,15 @@ local function picture(gender, palettes)
   return image or nil, colours
 end
 
+FileCard.picture = picture
+
 local function paint(colours, body)
   local GbcPalette = require("src.render.GbcPalette")
   love.graphics.setColor(1, 1, 1, 1)
   if colours and GbcPalette.available() then GbcPalette.with(colours, body) else body() end
 end
+
+FileCard.paint = paint
 
 -- The game's font at a pixel position, `ink` on `paper`.
 function FileCard.text(str, px, py, paper, ink)
@@ -210,7 +214,8 @@ local function iconHost(game)
   return host
 end
 
--- Draws a layout.  env: game.  In true colours: the screen's palette
+-- Draws a layout.  env: game, calls (a screen's own { call = "call",
+-- name = ... } entries).  In true colours: the screen's palette
 -- shader is put aside, as gleaming_ui's cards do.
 function FileCard.draw(list, env)
   local G = love.graphics
@@ -229,6 +234,11 @@ function FileCard.draw(list, env)
     mini = function(d)
       local mon = d.slot and d.slot.mon
       if mon then iconHost(env.game):drawIcon(mon, d.x, d.y - 2) end
+    end,
+    -- A screen's own entries: env.calls[name](entry).
+    call = function(d)
+      local fn = env.calls and env.calls[d.name]
+      if fn then fn(d) end
     end,
   })
   if shader then G.setShader(shader) end
