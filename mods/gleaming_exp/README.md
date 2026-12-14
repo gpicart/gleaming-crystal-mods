@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 How fast your team grows in the original Pokemon Crystal: Gleaming Crystal's experience options for the original game.
 
-The plan was [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_exp, 3 pull requests, all in).
+The plan was [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_exp, 3 pull requests, all in). The Exp. Candies follow [docs/dev/candy-plan.md](../../docs/dev/candy-plan.md).
 
 ## What it changes
 
@@ -23,6 +23,9 @@ The plan was [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleamin
   - The Day-Care is not capped.
 - The options are read on every payment, so a change counts from the next Pokemon you defeat, with no restart. They are on the mod's own page, under START > MODS.
 - With EXP SHARE HELD, stat experience (and Gleaming EVs' EVs) stays as it was.
+- **Exp. Candies**, as in Gleaming Crystal: five sizes, XS (100 Exp. Points), S (800), M (3,000), L (10,000) and XL (30,000), kept in the **CANDY JAR**, a key item, up to 99 of each. They are not in the bag. Use the jar from the bag's KEY ITEMS: pick a Pokemon, then the candy ("Which candy for CYNDAQUIL? (Lv12)", with how many of each you have), then how many (up and down one, left and right ten; the text box shows the level it reaches), then YES. The Pokemon grows as with a Rare Candy, one or many levels at once: the moves of every level it passed are offered, then it evolves if its level says so. With Gleaming Moveset, the line's moves are offered too.
+  - The jar offers no more candies than the Pokemon can use before Lv 100. With LEVEL CAP ON, before the cap: the last candy stops at the cap's first point, and a Pokemon at the cap is refused with "<MON> is at the level cap!". An Egg or a Pokemon at Lv 100: "It won't have any effect.". Candies not used stay in the jar.
+  - Where to get them comes in the next pull requests (the candy man in Goldenrod's Underground, Cap and Laser's gifts, the daily missions, COMPLETION).
 
 ## For other mods
 
@@ -31,15 +34,25 @@ The plan was [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleamin
       local percent = exp.exports.rate()  -- 100, 75, 50 or 25
       local share = exp.exports.share()   -- "held", "party" or "reduced"
       local cap = exp.exports.cap()       -- a level, or nil (OFF, or no cap left)
+      -- The Exp. Candies: give some (the jar comes first when the bag has
+      -- none); `lines` are the text box's lines ("KRIS received CANDY JAR.").
+      local put, lines = exp.exports.giveCandy("EXP_CANDY_S", 3)
+      local n = exp.exports.count("EXP_CANDY_S")
+      local has = exp.exports.hasJar(save)
+      local sizes = exp.exports.candies()  -- { id, short, name, points, price } x5
     end
+
+The candies are counts in the mod's save data, not items: give them through `giveCandy`, never `Bag.add`. A size never goes past 99; `giveCandy` answers how many went in.
 
 The mod wraps `exp.gain` at the default priority and scales whatever the hooks further in hand back. It also wraps `battle.exp_award`: with HELD it passes the award on untouched; with PARTY or REDUCED it pays the party itself, one Pokemon at a time through the engine's own experience pass, and does not call the hooks further in. With LEVEL CAP ON and a Pokemon at the cap, it pays HELD itself too, one Pokemon at a time through the same pass, so the capped one is paid silently.
 
 The Rare Candy is refused by wrapping the engine's `ItemEffects.recordFor` for `RARE_CANDY` (permission `engine_internals`: no hook reaches an item used on a Pokemon). Red's defeat, which Crystal writes nowhere, is kept in the mod's save data.
 
+The CANDY JAR is used through the `item.use` hook: the jar opens its own boxes and the engine's dispatch never sees it. The candies' points go in through the engine's `Mon.gainExperience` (the level, the stats, and Gleaming Moveset's line moves, which wrap it); the moves and the evolution after are the Rare Candy's own (`Game2:afterRareCandy`).
+
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an Exp tab: the three options, **Cap now** (the cap and whose team sets it, "20  Whitney"), **Red beaten** (A flips the mod's record) and **Fight for EXP** (a wild Rattata of a level you pick, each Pokemon of the party with what it would be paid now, and Fight; the party keeps what it earns).
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an Exp tab: the three options, **Cap now** (the cap and whose team sets it, "20  Whitney"), **Red beaten** (A flips the mod's record) **Fight for EXP** (a wild Rattata of a level you pick, each Pokemon of the party with what it would be paid now, and Fight; the party keeps what it earns), **Candy Jar** (the counts; A gives the jar and 5 of each) and **Empty the jar**.
 
 ## Installing
 
