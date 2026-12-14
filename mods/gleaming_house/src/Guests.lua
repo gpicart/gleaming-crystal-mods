@@ -234,8 +234,17 @@ function Guests.install(mod, deps)
     return v
   end
   local function setVisit(v) if mod.save then mod.save:set("visitor", v) end end
+  -- Gleaming Rivals' Cap and Laser have the room today (their
+  -- invitation): nobody else waits.
+  local function roomTaken()
+    local r = rivals()
+    if not (r and type(r.roomTaken) == "function") then return false end
+    local ok, taken = pcall(r.roomTaken)
+    return ok and taken == true
+  end
   -- Who waits now: the visit, or nil.
   local function waiting()
+    if roomTaken() then return nil end
     local v = visit()
     if v and v.key and not v.done then return v end
     return nil
@@ -543,6 +552,12 @@ function Guests.install(mod, deps)
   return {
     visit = visit, waiting = waiting, book = book, rows = rows, prepare = prepare, nameOf = nameOf,
     pool = function() return Visitors.pool(poolEnv()) end,
+    -- A visit counted for `key` (Gleaming Rivals' invitation).
+    countVisit = function(key)
+      local b = book()
+      Visitors.count(b, key, "gift")
+      setBook(b)
+    end,
     setVisitor = function(key)
       local v = { day = today(), tid = trainerId(), key = key or false }
       setVisit(v)

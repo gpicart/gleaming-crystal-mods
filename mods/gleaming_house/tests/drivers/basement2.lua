@@ -268,7 +268,9 @@ return function(game)
   talk(Basement.ID, TR.x, TR.y + 1, "up")
   ok(tapUntil(listed, 40), "the trainer's rows")
   labels = top() and top().labels or {}
-  ok(table.concat(labels, ",") == "EFFORT,HYPER TRAIN,NICKNAME", "every row (%s)", table.concat(labels, ","))
+  local wantRows = game.mods.exports.gleaming_natures and "EFFORT,HYPER TRAIN,MINT TEA,NICKNAME"
+    or "EFFORT,HYPER TRAIN,NICKNAME"
+  ok(table.concat(labels, ",") == wantRows, "every row (%s)", table.concat(labels, ","))
   shot("trainer-rows")
   -- EFFORT: YES, the lead, Speed +8.
   U.tap(game, "a") U.wait(30)

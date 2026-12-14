@@ -174,6 +174,7 @@ return function(mod)
     return {
       sprite = look.sprite, palette = PAL_NPC_ROWS[look.palette] or 0, who = key,
       started = last ~= nil, done = last == #rival.battles, last = last,
+      away = exports.finaleStage ~= nil and exports.finaleStage() == "invited",
       trainer = m and { class = m.class, member = m.member, classId = m.classId } or nil,
     }
   end
@@ -316,6 +317,7 @@ return function(mod)
   -- Cap and Laser on the way (src/Encounters.lua, src/CapLaserPlaces.lua):
   -- the story as they read it, their objects, flags and catch-up, the four
   -- commands their scripts run and the trigger cells.
+  local finaleIs -- (name): the ending's stage (src/Finale.lua), set below
   local function rivalEnv()
     local ids = eventIds()
     local env
@@ -324,6 +326,7 @@ return function(mod)
       badge = badge,
       won = function(key, n) return event(Encounters.wonFlag(key, n)) end,
       seen = function(scene) return event(Scenes.seenFlag(scene)) end,
+      finale = function(name) return finaleIs ~= nil and finaleIs(name) end,
     }
     env.sceneOn = function(mapId) return Scenes.activeOn(mapId, env) ~= nil end
     return env
@@ -364,6 +367,10 @@ return function(mod)
       Scenes.leftScene(mapId)
       Encounters.placeLate(data, mapId, env, opts)
       if steps.map ~= mapId then steps.map, steps.n, steps.cell = mapId, 0, nil end
+    end
+    if exports.placeSummit then
+      local okS, errS = pcall(exports.placeSummit, mapId)
+      if not okS then warn("the summit: " .. tostring(errS)) end
     end
     Encounters.sync(world and world.events, env)
     Scenes.sync(world and world.events, env)
@@ -428,6 +435,13 @@ return function(mod)
     mod.commands:register(Scenes.DONE, function(_, key)
       local w = world()
       Scenes.runDone(w and w.events, key)
+      -- The invitation: a visit of each in Gleaming House's guest book.
+      local house = key == "invitation" and mod.find and mod.find("gleaming_house")
+      local guests = house and house.exports and house.exports.guests
+      if guests and type(guests.countVisit) == "function" then
+        pcall(guests.countVisit, "cap")
+        pcall(guests.countVisit, "laser")
+      end
       return nil
     end)
   end
@@ -440,6 +454,7 @@ return function(mod)
     if not (data and save and Encounters.state.raise) then return end
     local top = 0
     for _, mon in ipairs(save.party or {}) do top = math.max(top, mon.level or 0) end
+    top = math.max(top, Encounters.state.raiseTop or 0)
     Encounters.raise(party, top, function(mon, level)
       local def = data.pokemon and data.pokemon[mon.species]
       if not def then return end
@@ -583,6 +598,284 @@ return function(mod)
     end)
   end
 
+  -- Cap and Laser's ending (src/Finale.lua): the calendar, RED beaten,
+  -- the room's invitation (a scene) or Cap's call, the summit's two fights
+  -- and the first win's prizes.
+  local Finale = require(src .. "Finale")
+  exports.Finale = Finale
+  local function finaleRec() return Finale.record(store(Finale.SAVE)) end
+  local function invitationSeen()
+    local scene = Scenes.byKey("invitation")
+    return scene ~= nil and event(Scenes.seenFlag(scene))
+  end
+  finaleIs = function(name) return Finale.is(finaleRec(), invitationSeen(), name) end
+  -- RED beaten: Crystal writes no flag for it, so the mod keeps one (as
+  -- Gleaming Rematch does); a save that beat him before asks those mods.
+  local function redBeaten()
+    if store("redBeaten") == true then return true end
+    for _, id in ipairs({ "gleaming_rematch", "gleaming_daily", "gleaming_exp" }) do
+      if ask(id, "redBeaten") == true then return true end
+    end
+    return false
+  end
+  exports.redBeaten = redBeaten
+  local function lastWon(key)
+    local rival = Encounters.byKey(key)
+    return rival ~= nil and event(Encounters.wonFlag(key, #rival.battles))
+  end
+  local function today()
+    local clock = other("gleaming_clock")
+    return Finale.today(clock)
+  end
+  local function houseOwned() return ask("gleaming_house", "owned") == true end
+  -- The calendar brought to today.
+  function exports.finaleUpdate()
+    if not mod.save then return Finale.record(nil) end
+    local rec = Finale.update(store(Finale.SAVE), today(), redBeaten() and lastWon("cap") and lastWon("laser"))
+    store(Finale.SAVE, rec)
+    return rec
+  end
+  function exports.finaleStage()
+    return Finale.stage(exports.finaleUpdate(), invitationSeen())
+  end
+  -- The house's room is theirs today (Gleaming House asks: no visitor).
+  function exports.roomTaken()
+    local scene = Scenes.byKey("invitation")
+    return scene ~= nil and Scenes.active(scene, rivalEnv())
+  end
+  if mod.events and mod.events.on then
+    mod.events:on("battle.ended", function(payload)
+      local b = type(payload) == "table" and payload.battle
+      if type(b) == "table" and b.battle then b = b.battle end
+      local trainer = type(b) == "table" and b.trainer
+      if trainer and payload.result == "win" and (trainer.classId or trainer.class) == "RED" then
+        store("redBeaten", true)
+      end
+    end)
+  end
+
+  -- The summit: its two objects, the walk-up start, the commands.
+  local summit = { run = nil, entered = nil }
+  local function summitObjects(data)
+    local def = data and data.gen2Maps and (data.gen2Maps.maps or data.gen2Maps)[Finale.MAP]
+    if type(def) ~= "table" then return nil end
+    def.objects = def.objects or {}
+    local opts = rivalOpts()
+    local made = Finale.objects(Finale.k("summit"), opts.sprites)
+    local objs = {}
+    for _, who in ipairs({ "cap", "laser" }) do
+      local found
+      for _, o in ipairs(def.objects) do if o.gleamingRivals == made[who].gleamingRivals then found = o end end
+      if not found then
+        local top = #def.objects
+        for _, o in ipairs(def.objects) do top = math.max(top, o.index or 0) end
+        found = made[who]
+        found.index = top + 1
+        table.insert(def.objects, found)
+      end
+      found.movement = Encounters.STANDING[Finale.SUMMIT[who][3]]
+      objs[who] = found.index + 1
+    end
+    return objs
+  end
+  local function placeSummit(mapId)
+    local data = game and game.data
+    if not data then return end
+    data.gen2Scripts = data.gen2Scripts or {}
+    data.gen2Text = data.gen2Text or {}
+    for k, rows in pairs(Finale.scripts(specialId("HealParty"))) do data.gen2Scripts[k] = rows end
+    summit.objs = summitObjects(data)
+    local events = game.world and game.world.events
+    local on = Finale.atSummit(exports.finaleUpdate(), invitationSeen())
+    if events and not (summit.run and summit.run.map == mapId) then
+      for _, flag in pairs(Finale.OBJECT_FLAG) do events:set(flag, not on) end
+    end
+    if mapId ~= Finale.MAP then summit.run = nil end
+    summit.entered = mapId
+    summit.tried = mapId == Finale.MAP and summit.tried or nil
+  end
+  exports.placeSummit = placeSummit
+  -- The walk-up start: once a visit, near either of the two.
+  local function summitStep(world)
+    if summit.tried or summit.run then return nil end
+    local mapId = world.map.def and world.map.def.id or world.map.id
+    if mapId ~= Finale.MAP or not Finale.atSummit(finaleRec(), invitationSeen()) then return nil end
+    if not Finale.near(world.player.cellX, world.player.cellY) then return nil end
+    summit.tried = true
+    return Finale.k("summit")
+  end
+  exports.summitStep = summitStep
+  local function playerTop()
+    local top = 0
+    for _, mon in ipairs(game and game.save and game.save.party or {}) do
+      if type(mon) == "table" and not mon.isEgg then top = math.max(top, tonumber(mon.level) or 0) end
+    end
+    return top
+  end
+  local function redTop()
+    local classes = game and game.data and game.data.trainers and game.data.trainers.classes
+    local red = classes and classes.RED
+    local top = 0
+    for _, t in ipairs(red and red.trainers or {}) do
+      for _, mon in ipairs(t.party or t.pokemon or {}) do top = math.max(top, tonumber(mon.level) or 0) end
+    end
+    return top
+  end
+  exports.redTop = redTop
+  local function say(vm, text)
+    local name = game and game.save and game.save.player and game.save.player.name or "YOU"
+    vm:showRaw((text:gsub("{PLAYER}", name)))
+  end
+  local function giveItem(vm, name, count)
+    local data = game and game.data
+    local item = data and data.items and data.items[name]
+    if not (item and vm.giveItemFn) then return nil end
+    if vm.giveItemFn(item.index, count or 1) == false then return nil end
+    local label = (vm.getItemNameFn and vm.getItemNameFn(item.index)) or item.name or name
+    say(vm, (Finale.TEXT.item:gsub("{WHAT}", label)))
+    return true
+  end
+  -- A decoration not owned yet (DECOFLAG 0 to 42, as Gleaming House's
+  -- visitors' prize), or nil.
+  local function decoration(vm, salt)
+    local events = game and game.world and game.world.events
+    local okD, Decorations = pcall(require, "src.core.gen2.Decorations")
+    if not (okD and events) then return end
+    local unowned = {}
+    for flag = 0, 42 do
+      local id = Decorations.idForFlag(flag)
+      if id and not Decorations.owns(events, id) then unowned[#unowned + 1] = id end
+    end
+    if #unowned == 0 then return end
+    local id = unowned[(salt % #unowned) + 1]
+    if Decorations.give(events, id) then say(vm, (Finale.TEXT.deco:gsub("{WHAT}", Decorations.name(id)))) end
+  end
+  if mod.commands then
+    local ui = function()
+      local u = mod.find and mod.find("gleaming_ui")
+      local tabOn = u and u.exports and u.exports.tabOn
+      local ok, on = pcall(function() return tabOn and tabOn() end)
+      return ok and on and true or false
+    end
+    local function writeTexts(run, loser)
+      local data = game and game.data
+      if not data then return end
+      local tab = ui()
+      local texts = Finale.texts(run.order, function(who, text) return Scenes.spoken(who, text, tab) end, loser)
+      for k, v in pairs(texts) do data.gen2Text[k] = v end
+    end
+    mod.commands:register(Finale.PREP, function()
+      local world = game and game.world
+      local rec = exports.finaleUpdate()
+      summit.run = { map = Finale.MAP, order = Finale.order(rec), refused = false }
+      rec.runs = rec.runs + 1
+      store(Finale.SAVE, rec)
+      writeTexts(summit.run)
+      for _, obj in pairs(summit.objs or {}) do
+        local npc = world and world:objectEntity(obj)
+        if npc and world.player then
+          local dx, dy = world.player.cellX - npc.cellX, world.player.cellY - npc.cellY
+          local dir = math.abs(dx) >= math.abs(dy) and (dx < 0 and "left" or "right") or (dy < 0 and "up" or "down")
+          pcall(world.turnObject, world, obj, dir)
+        end
+      end
+      return nil
+    end)
+    mod.commands:register(Finale.LOAD, function(ctx, i)
+      local vm = ctx and ctx.vm
+      local run = summit.run
+      local who = run and run.order[i]
+      local rival = who and Encounters.byKey(who)
+      local m = rival and CapLaserTrainer.member(who, #rival.battles)
+      if not (vm and m and vm.lookupTrainer) then return nil end
+      local classes = game.data.trainers and game.data.trainers.classes
+      local class = classes and classes[m.classId]
+      if class then class.battleTheme = CapLaserTrainer.battleMusic(who, #rival.battles) end
+      vm.trainer = vm:lookupTrainer(m.class, m.member)
+      local b = CapLaserTeams.battles(who)[#rival.battles]
+      if type(vm.trainer) == "table" and b and b.items then
+        local items = {}
+        for j, id in ipairs(b.items) do items[j] = id end
+        vm.trainer.items = items
+      end
+      Encounters.state.raise = true
+      Encounters.state.raiseTop = Finale.top(redTop(), playerTop())
+      return nil
+    end)
+    -- startbattle left 0 for a win: scriptVar 1 when won.
+    mod.commands:register(Finale.RESULT, function(ctx, i)
+      local vm = ctx and ctx.vm
+      Encounters.state.raise, Encounters.state.raiseTop = nil, nil
+      if not vm then return nil end
+      local won = (vm.scriptVar or 0) == 0
+      if not won and summit.run then writeTexts(summit.run, summit.run.order[i]) end
+      vm.scriptVar = won and 1 or 0
+      return nil
+    end)
+    mod.commands:register(Finale.HEAL, function(_, yes)
+      if summit.run and not yes then summit.run.refused = true end
+      return nil
+    end)
+    -- Both won: the record (its prizes come after the closing lines).
+    mod.commands:register(Finale.CLOSE, function()
+      local rec = finaleRec()
+      summit.firstWin = rec.wins == 0
+      rec.wins = rec.wins + 1
+      rec.lastWin = today()
+      if summit.run and summit.run.refused then rec.refused = true end
+      store(Finale.SAVE, rec)
+      return nil
+    end)
+    mod.commands:register(Finale.KEY .. ":prizes", function(ctx)
+      local vm = ctx and ctx.vm
+      if not vm then return nil end
+      if summit.firstWin then
+        if other("gleaming_house") then
+          local salt = (game.save and game.save.player and tonumber(game.save.player.id)) or 0
+          decoration(vm, salt)
+          decoration(vm, salt + 7)
+        end
+        local ivs = other("gleaming_ivs")
+        if ivs and ivs.GOLD_CAP then giveItem(vm, ivs.GOLD_CAP, 1) end
+        local fr = other("gleaming_frontier")
+        local given = fr and fr.give and fr.give(Finale.BP_FIRST) or 0
+        if given > 0 then say(vm, (Finale.TEXT.bp:gsub("{N}", tostring(given)))) end
+      end
+      summit.run, summit.firstWin = nil, nil
+      local events = game.world and game.world.events
+      if events then for _, flag in pairs(Finale.OBJECT_FLAG) do events:set(flag, true) end end
+      return nil
+    end)
+    mod.commands:register(Finale.LOST, function()
+      summit.run = nil
+      return nil
+    end)
+  end
+  -- Cap's call with the invitation: on a step outside, once due.
+  local function inviteCall()
+    local world = game and game.world
+    if not (world and world.map and world.vm and game.data) then return end
+    if world:busy() or world:scriptRunning() or world.queuedScript then return end
+    if game.stack and game.overworld and game.stack:top() ~= game.overworld then return end
+    if not hasNumberOf("cap") then return end
+    local okM, Map = pcall(require, "src.world.gen2.Map")
+    if not (okM and Map.isOutside(world.map.def or {})) then return end
+    local house = houseOwned()
+    local rec = exports.finaleUpdate()
+    if not Finale.callDue(rec, invitationSeen(), today(), house) then return end
+    rec.phoned = today()
+    store(Finale.SAVE, rec)
+    game.data.gen2Text[Finale.k("call")] = Finale.CALL[house and "house" or "noHouse"]
+    world:receivePhoneCall({ contact = CapLaserPhone.INDEX.cap, scriptKey = Finale.k("call") })
+  end
+  exports.inviteCall = inviteCall
+  if mod.events and mod.events.on then
+    mod.events:on("world.stepped", function()
+      local ok, err = pcall(inviteCall)
+      if not ok then warn("Cap's invitation call: " .. tostring(err)) end
+    end)
+  end
+
   -- Before a map is built, so its objects come up right.
   local okW, World = pcall(require, "src.world.gen2.World")
   if okW and type(World) == "table" then
@@ -622,6 +915,11 @@ return function(mod)
         if scene then
           self.talkNpc = nil
           return self.vm:start(Scenes.scriptKey(scene, "seen"))
+        end
+        local top = exports.summitStep and exports.summitStep(self)
+        if top then
+          self.talkNpc = nil
+          return self.vm:start(top)
         end
         local late = Encounters.lateStep(self, steps.n)
         if late then

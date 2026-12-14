@@ -40,6 +40,8 @@ T.check(not Upgrades.qualifies("dummy", progress(2)), "DUMMY not at 2 badges")
 T.check(Upgrades.qualifies("dummy", progress(3)), "DUMMY at 3")
 T.check(not Upgrades.qualifies("tutor", progress(16, true)), "no TUTOR MASTER without Gleaming Moveset")
 T.check(Upgrades.qualifies("tutor", progress(4, false, { "gleaming_moveset" })), "TUTOR MASTER at 4 with it")
+T.check(Upgrades.qualifies("trainer", progress(16, true, { "gleaming_natures" })),
+  "TRAINER with Gleaming Natures alone")
 T.check(not Upgrades.qualifies("trainer", progress(16, false, { "gleaming_evs" })), "TRAINER needs the Hall of Fame")
 T.check(not Upgrades.qualifies("trainer", progress(16, true)), "TRAINER needs Gleaming EVs or the IVs mod")
 T.check(Upgrades.qualifies("trainer", progress(8, true, { "gleaming_ivs" })), "TRAINER with the IVs mod")
@@ -97,7 +99,8 @@ for k, v in pairs(Agent.TEXT) do fits(Agent.fill(v, { PRICE = "10,000", N = 5 })
 for k, v in pairs(Agent.ADVISOR) do fits(v, "advisor's " .. k) end
 for k, v in pairs(Agent.ABOUT) do fits(v, "about " .. k) end
 for _, key in ipairs(Upgrades.ORDER) do fits(Agent.confirmText(key, 25000), "confirm " .. key) end
-for _, list in ipairs({ {}, { "gleaming_evs" }, { "gleaming_ivs" }, { "gleaming_evs", "gleaming_ivs" } }) do
+for _, list in ipairs({ {}, { "gleaming_evs" }, { "gleaming_ivs" }, { "gleaming_evs", "gleaming_ivs" },
+  { "gleaming_natures" }, { "gleaming_evs", "gleaming_ivs", "gleaming_natures" } }) do
   fits(Agent.lines(Agent.trainerAbout(mods(list))), "trainer with " .. #list .. " mods")
 end
 T.eq(Agent.lines("a / b / c // d"), "a\nb\vc\fd", "the plan's shape into the text box's")

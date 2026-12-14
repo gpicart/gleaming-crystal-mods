@@ -25,11 +25,11 @@ end
 
 -- The data.
 do
-  T.eq(#Scenes.list(), 3, "three scenes: Azalea, Ecruteak's gate, Saffron")
+  T.eq(#Scenes.list(), 4, "four scenes: Azalea, Ecruteak's gate, Saffron, the invitation")
   for _, scene in ipairs(Scenes.list()) do
     T.eq(#scene.actors, 2, scene.key .. ": both of them")
     T.check(#Scenes.lines(scene) > 0 and scene.notice <= #Scenes.lines(scene), scene.key .. ": its lines")
-    T.check(#scene.triggers > 0, scene.key .. ": its cells")
+    T.check(#scene.triggers > 0 or scene.anywhere, scene.key .. ": its cells, or any step")
   end
   T.eq(Scenes.byKey("ecruteak").map, "ROUTE_38_ECRUTEAK_GATE", "Ecruteak: in the west gate")
   T.check(Scenes.byKey("saffron").anywhere, "Saffron: any first step")

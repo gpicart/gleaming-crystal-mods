@@ -190,6 +190,13 @@ function Counters.install(mod, deps)
     return stat and ("one:" .. stat) or "all"
   end
 
+  -- MINT TEA: gleaming_natures' Flower Shop talk, in his words.
+  function self.tea(vm)
+    local natures = find("gleaming_natures")
+    if not (natures and natures.tea) then return "off" end
+    return natures.tea(vm, { lines = Trainer.TEA_LINES })
+  end
+
   -- NICKNAME: free, the Name Rater's rule.
   function self.nickname(vm)
     local g = game()
@@ -226,6 +233,7 @@ function Counters.install(mod, deps)
       local result
       if row == "EFFORT" then result = self.effort(vm)
       elseif row == "HYPER TRAIN" then result = self.hyper(vm)
+      elseif row == "MINT TEA" then result = self.tea(vm)
       else result = self.nickname(vm) end
       self.state.trainer[#self.state.trainer + 1] = row .. ":" .. tostring(result)
       text = Trainer.TEXT.trainerMore
