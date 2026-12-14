@@ -146,6 +146,29 @@ function Debug.register(api, exports)
               onContinue = close, onNewGame = close, onOption = close, onExit = close,
             })
           end },
+        -- The naming screen and the mail's keyboard: what is written there is
+        -- thrown away.
+        { label = "Nickname", value = "Open", action = function(ctx)
+            local game = ctx.game
+            local mon = game.save and game.save.party and game.save.party[1]
+            screens().push(game, "Gen2NamingScreen", {
+              type = mon and "nickname" or "player", mon = mon, monName = mon and (mon.name or mon.species),
+              menuGfx = game.data and game.data.gen2MenuGfx, onDone = function() game.stack:pop() end,
+            })
+          end },
+        { label = "Box name", value = "Open", action = function(ctx)
+            local game = ctx.game
+            screens().push(game, "Gen2NamingScreen", {
+              type = "box", boxName = "BOX1", menuGfx = game.data and game.data.gen2MenuGfx,
+              onDone = function() game.stack:pop() end,
+            })
+          end },
+        { label = "Mail keys", value = "Open", action = function(ctx)
+            local game = ctx.game
+            screens().push(game, "Gen2MailCompose", {
+              menuGfx = game.data and game.data.gen2MenuGfx, onDone = function() game.stack:pop() end,
+            })
+          end },
       }
     end,
   })

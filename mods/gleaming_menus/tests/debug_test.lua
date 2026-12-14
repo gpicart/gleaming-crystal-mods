@@ -24,7 +24,8 @@ do
   local labels = {}
   for i, r in ipairs(rows) do labels[i] = r.label end
   T.eq(table.concat(labels, ","),
-    "Sample bag,Bag,Bag view,Every item,Mix the bag,Mart,TM Corner,Options,Save screen,Title menu", "its rows")
+    "Sample bag,Bag,Bag view,Every item,Mix the bag,Mart,TM Corner,Options,Save screen,Title menu,"
+    .. "Nickname,Box name,Mail keys", "its rows")
   local said
   rows[3].action({ say = function(t) said = t end })
   T.eq(view .. "/" .. said, "grid/The grid", "Bag view switches")

@@ -6,7 +6,7 @@
 --
 -- The tab is registered with its rows; each row's action runs and opens
 -- its screen in this mod's look (the bag, the mart, OPTIONS, the save
--- screen, the title menu), which B or the stand-in callbacks close.  Shots
+-- screen, the title menu, the naming screen, the mail's keys), which B or the stand-in callbacks close.  Shots
 -- in SHOT_DIR (menus-debug-<n>-<name>.png).
 local U = require("tests.drivers.util")
 
@@ -48,7 +48,8 @@ return function(game)
   local labels = {}
   for i, r in ipairs(rows) do labels[i] = r.label end
   ok(table.concat(labels, ",")
-    == "Sample bag,Bag,Bag view,Every item,Mix the bag,Mart,TM Corner,Options,Save screen,Title menu",
+    == "Sample bag,Bag,Bag view,Every item,Mix the bag,Mart,TM Corner,Options,Save screen,Title menu,"
+      .. "Nickname,Box name,Mail keys",
     "its rows (%s)", table.concat(labels, ","))
   local byLabel = {}
   for _, r in ipairs(rows) do byLabel[r.label] = r end
@@ -123,5 +124,17 @@ return function(game)
   shot("title")
   U.tap(game, "a") U.wait(20)
   ok(game.stack:top() == overworld, "CONTINUE closes it, the game goes on")
+
+  -- The naming screen and the mail's keyboard: START, then OK closes each.
+  for _, label in ipairs({ "Nickname", "Box name", "Mail keys" }) do
+    before = menus.namingsDrawn()
+    byLabel[label].action(ctx)
+    U.wait(40)
+    ok(menus.namingsDrawn() > before, "%s: drawn by the mod", label)
+    shot(label:lower():gsub(" ", "-"))
+    U.tap(game, "start") U.wait(6)
+    U.tap(game, "a") U.wait(20)
+    ok(game.stack:top() == overworld, "%s: OK closes it", label)
+  end
   finish()
 end
