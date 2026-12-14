@@ -3,7 +3,7 @@
 Gleaming's look for the screens the Look pack still leaves as Crystal
 draws them. The owner asked for all of them but a few (see "Left out").
 
-Status: PR 1 coded (MENUS and `kit.ListBox`, rows in Title Case by the owner's pick); PR 3 coded (NAMING); PR 5 coded (PC: the item PC, DECORATION, the Bank of Mom, the elevator, the Day-Care's card); PR 6 coded (the new game's screens, NEW GAME row); PR 7 coded (FLY MAP); the rest next.
+Status: PR 1 coded (MENUS and `kit.ListBox`, rows in Title Case by the owner's pick); PR 3 coded (NAMING); PR 5 coded (PC: the item PC, DECORATION, the Bank of Mom, the elevator, the Day-Care's card); PR 6 coded (the new game's screens, NEW GAME row); PR 7 coded (FLY MAP); PR 8 coded (`gleaming_moments` with evolution and hatching; it joins the Look pack and both cartridges already, as the repository's tests require every mod in a pack); the rest next.
 
 ## Where we are
 

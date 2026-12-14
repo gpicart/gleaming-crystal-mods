@@ -1,0 +1,18 @@
+{
+  "id": "gleaming_moments",
+  "name": "Gleaming Moments",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "UI",
+  "games": ["gold", "silver", "crystal"],
+  "priority": 100,
+  "dependencies": ["gleaming_ui@>=1.0.0#gpicart/gleaming-crystal-mods"],
+  "optional_dependencies": ["gleaming_dex", "gleaming_abilities", "gleaming_natures", "gleaming_ivs"],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Gleaming Crystal's story moments for Pokemon Gold, Silver and Crystal: an evolution and an egg hatching play Crystal's animation on a stage under a bar, and close on a card of the new Pokemon (MOMENTS GLEAMING, or CRYSTAL for Crystal's own screens). Needs Gleaming UI. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
