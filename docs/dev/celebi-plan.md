@@ -8,6 +8,9 @@ Team Rocket and to fight him.
 A new mod, `gleaming_celebi`, member of the Living Johto pack
 (`gleaming_pack_world`, [packs-plan.md](packs-plan.md)).
 
+Status: done, gleaming_celebi 1.0.0 (pull requests #283, #285, #286, #287,
+#284 and the closing one).
+
 ## What Crystal already has, and why it is locked
 
 Crystal carries a whole GS Ball event in its ROM. After the Hall of Fame,
@@ -83,7 +86,10 @@ speak a line in each place. Without it, the player goes alone.
 5. **Two new maps, both the mod's own** (`mod.content.maps:register`, as
    Gleaming House does): `CELEBI_ROUTE_22_PAST`, Crystal's Route 22 with its
    people removed and Giovanni and young Silver placed; `CELEBI_TOHJO_CAVE`,
-   a small cave room built from Crystal's cave tiles, with a radio. Pictures
+   a small cave room built from Crystal's cave tiles, with a radio (Crystal
+   has no radio sprite: the bedroom radio's four tiles, copied from the
+   player's ROM pictures into a one-frame sprite when the game first draws
+   it, the owner's pick from the picture of the cave). Pictures
    of both are sent to the owner before any map is coded. Neither has a
    door: Celebi brings the player and takes them back.
 6. **Young Silver** uses Crystal's rival sprite. **Giovanni** has no

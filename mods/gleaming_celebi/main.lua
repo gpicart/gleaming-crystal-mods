@@ -13,6 +13,13 @@
 -- mod's own (src/PastRoute.lua): Giovanni leaves Team Rocket in front of
 -- young Silver, and Celebi brings the player back (src/Trip.lua decides).
 --
+-- PR 4: the cave under Tohjo Falls.  From the past's Route 22 Celebi takes
+-- the player on to a small cave room of the mod's own (src/Cave.lua), where
+-- Giovanni listens to his executives on a radio (Crystal's bedroom radio,
+-- its tiles copied from the player's ROM pictures), then battles
+-- (src/Giovanni.lua, a trainer class of its own).  Won or lost, Celebi takes
+-- the player back to the shrine; the outcome goes to the mod's save "trip".
+--
 -- PR 2: Celebi comes down.  Crystal's `special CelebiShrineEvent` is played
 -- in full before the battle (src/Show.lua, src/Descent.lua): Celebi enters
 -- from above, circles down in a narrowing spiral and hovers by the player,
@@ -32,7 +39,8 @@
 -- exports: enabled(), gsBallOpen([save]), tripOpen([save]), stage([save]),
 -- trip(), setTrip(value), facts([save]), debugJump(stage), descent(), store(),
 -- GsBall, Trip, PastRoute, past ({ id, group, map } when the map is
--- registered), Progress, Hints, Debug
+-- registered), Cave, Giovanni, cave (the same for the cave), Progress, Hints,
+-- Debug
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local GsBall = require(src .. "GsBall")
@@ -44,6 +52,8 @@ return function(mod)
   local Progress = require(src .. "Progress")
   local Hints = require(src .. "Hints")
   local Debug = require(src .. "Debug")
+  local Cave = require(src .. "Cave")
+  local Giovanni = require(src .. "Giovanni")
 
   mod.options:define({
     { key = "celebi", type = "toggle", label = "CELEBI EVENT", default = true },
@@ -216,6 +226,10 @@ return function(mod)
       local door = warpTo("AZALEA_TOWN", "KURTS_HOUSE")
       return warp("AZALEA_TOWN", door and door.x, door and door.y + 1, "up")
     end },
+    { label = "Tohjo cave", go = function()
+      if not exports.cave then return nil, "No cave" end
+      return warp(Cave.ID, Cave.PLAYER.x, Cave.PLAYER.y, "up")
+    end },
     { label = "Ilex shrine", go = function()
       for _, b in ipairs((mapDef("ILEX_FOREST") or {}).bgEvents or {}) do
         if b.kind == 1 then return warp("ILEX_FOREST", b.x, b.y + 1, "up") end
@@ -293,6 +307,35 @@ return function(mod)
     end
   end
 
+  exports.Cave, exports.Giovanni = Cave, Giovanni
+  -- The cave and Giovanni's class: only with the past's Route 22 there.
+  local function registerCave()
+    if not (exports.past and mod.content.maps and mod.content.trainers) then return nil end
+    local okCave, err = pcall(function() mod.content.maps:register(Cave.ID, Cave.record()) end)
+    if not okCave then
+      log("celebi: no cave under Tohjo Falls: %s", tostring(err))
+      return nil
+    end
+    local okT, errT = pcall(Giovanni.register, mod.content.trainers)
+    if not okT then
+      log("celebi: no Giovanni to battle: %s", tostring(errT))
+      return nil
+    end
+    return { id = Cave.ID, group = Cave.GROUP, map = Cave.MAP }
+  end
+  exports.cave = registerCave()
+  -- The radio's sheet, made from the player's own bedroom tiles the first
+  -- time the engine draws it.
+  local okAssets, Assets = pcall(require, "src.render.Assets")
+  if okAssets and type(Assets) == "table" and Assets.compose then
+    Assets.compose(Cave.RADIO.image, function()
+      local ts = game and game.data and game.data.gen2Tilesets and game.data.gen2Tilesets[Cave.RADIO.tileset]
+      local tiles = ts and ts.image and Assets.imageData(ts.image)
+      if not tiles then return love.image.newImageData(16, 16) end
+      return Cave.radioSheet(tiles, love.image.newImageData, ts.tilesPerRow)
+    end)
+  end
+
   local function store(k) return mod.save and mod.save:get(k) end
   -- The mod's save, for the drivers and the debug tab.
   function exports.store() return mod.save end
@@ -367,11 +410,26 @@ return function(mod)
     local look = PastRoute.LOOK.giovanni
     local own = sprites[look.sprite] and sprites[look.sprite].paletteId
     placedAt.slot = PastRoute.slotFor(maps, look.sprite, own)
+    local shrineCell = { group = forest.group, map = forest.map, x = bg.x, y = bg.y + 1 }
+    -- The cave, when it is there: Route 22 goes on to it, and it goes home.
+    local caveOk = false
+    if exports.cave then
+      local radio = Cave.radioRecord(data.gen2Sprites)
+      if radio then data.gen2Sprites[Cave.RADIO.name] = radio end
+      local okCave, errCave = pcall(Cave.apply, data, {
+        special = special, music = song("Music_LakeOfRageRocketRadio"), silence = song("Music_Nothing"),
+        warpSfx = sfx("Sfx_WarpTo"), tab = tabOn(), kris = kris(), home = shrineCell, slot = placedAt.slot,
+        radio = radio and Cave.RADIO.name or nil,
+      })
+      caveOk = okCave
+      if not okCave then log("celebi: the cave is not laid out: %s", tostring(errCave)) end
+    end
     local okApply, err = pcall(PastRoute.apply, data, {
       special = special, sfx = sfx("Sfx_Tackle"), warpSfx = sfx("Sfx_WarpTo"), tab = tabOn(), kris = kris(),
       original = original,
       music = { rocket = song("Music_LookRocket"), rival = song("Music_LookRival") },
-      home = { group = forest.group, map = forest.map, x = bg.x, y = bg.y + 1 },
+      home = caveOk and { group = Cave.GROUP, map = Cave.MAP, x = Cave.PLAYER.x, y = Cave.PLAYER.y } or shrineCell,
+      after = caveOk and Cave.key("arrive") or nil,
       slot = placedAt.slot,
     })
     if not okApply then log("celebi: the past is not laid out: %s", tostring(err)) end
@@ -395,6 +453,36 @@ return function(mod)
       events:set(PastRoute.FLAG.giovanni, false)
       events:set(PastRoute.FLAG.silver, false)
       events:set(PastRoute.FLAG.kris, kris() == nil)
+      events:set(Cave.FLAG.giovanni, false)
+      events:set(Cave.FLAG.kris, kris() == nil)
+    end)
+    -- The cave's battle: Giovanni's one member.
+    mod.commands:register(Cave.BATTLE, function(ctx)
+      local vm = ctx and ctx.vm
+      if not (vm and vm.lookupTrainer) then return nil end
+      local m = Giovanni.member()
+      vm.trainer = vm:lookupTrainer(m.class, m.member)
+      return nil
+    end)
+    -- startbattle leaves 0 for a win: the save's "trip" written (a loss
+    -- keeps the trip open), read again after the map is back.
+    mod.commands:register(Cave.RESULT, function(ctx)
+      local vm = ctx and ctx.vm
+      if not vm then return nil end
+      local won = (vm.scriptVar or 0) == 0
+      exports.setTrip(won and Trip.WON or "lost")
+      log("celebi: Giovanni %s", won and "beaten" or "won")
+      vm.scriptVar = won and 1 or 0
+      return nil
+    end)
+    mod.commands:register(Cave.WON, function(ctx)
+      local vm = ctx and ctx.vm
+      if vm then vm.scriptVar = exports.trip() == Trip.WON and 1 or 0 end
+    end)
+    mod.commands:register(Cave.KRIS, function(ctx)
+      local vm = ctx and ctx.vm
+      local events = game and game.world and game.world.events
+      if vm then vm.scriptVar = (events and not events:get(Cave.FLAG.kris)) and 1 or 0 end
     end)
     mod.commands:register(PastRoute.KRIS, function(ctx)
       local vm = ctx and ctx.vm
@@ -492,6 +580,10 @@ return function(mod)
     -- Specials.ALL is rebuilt when an engine module merges more specials;
     -- the wrapper refuses to stack, so this only puts it back if it was lost.
     wrapSpecial()
+    if exports.cave then
+      local okG, errG = pcall(Giovanni.ready, game and game.data, mod.find)
+      if not okG then log("celebi: Giovanni's class not dressed: %s", tostring(errG)) end
+    end
     placePast()
     wrapShrine()
     hookOthers()
