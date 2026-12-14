@@ -49,7 +49,7 @@ through `mod.find("gleaming_debug").exports`:
 | Call | What it does |
 | --- | --- |
 | `addRow{ order, label, value, action }` | A row on the root page. `value` is a function for the text on the right; `action(ctx)` runs on A. |
-| `addPage{ id, title, rows }` | A tab of the Mods page, one per mod, with that mod's rows. |
+| `addPage{ id, title, rows }` | A card of the Mods page, one per mod, that opens that mod's rows. |
 | `list{ title, tabs, rows, onPick }` | Opens a list page (pick a move, a species, a map). |
 | `number{ title, min, max, value, onSet }` | Opens a number page. |
 | `battle{ wild = {species, level, moves}, party = ... }` | Starts a test battle and puts the party back after it. |

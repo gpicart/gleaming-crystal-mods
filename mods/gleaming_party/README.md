@@ -37,7 +37,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Party tab: the two options, then rows that open each screen over the menu. **Sample party** puts six Pokemon in the party that show every kind of row (a shiny, a poisoned one with Pokerus and an item, a sleeping one, a fainted one, one with four moves, an Egg). **Party menu** and **Summary** open those screens; **Learn a move** has the first Pokemon learn a move it does not know (the forget list, with four moves); **Move Deleter** and **PP pick** open those lists for it (nothing is deleted or restored).
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Party card: the two options, then rows that open each screen over the menu. **Sample party** puts six Pokemon in the party that show every kind of row (a shiny, a poisoned one with Pokerus and an item, a sleeping one, a fainted one, one with four moves, an Egg). **Party menu** and **Summary** open those screens; **Learn a move** has the first Pokemon learn a move it does not know (the forget list, with four moves); **Move Deleter** and **PP pick** open those lists for it (nothing is deleted or restored).
 
 ## Gold and Silver
 

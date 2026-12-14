@@ -58,7 +58,7 @@ The weekly cup is [docs/dev/casual-cup-shiny-plan.md](../../docs/dev/casual-cup-
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Frontier tab: **BP** (A sets the count), **To Trial Isle** (the tower's lobby), **Run floor** (A jumps the run to a floor and into its hallway), **Doors** (A makes the floor's three doors one kind), **??? holds** (what a ??? door holds: rolled, or the one picked), **Boss** (A picks a boss; the run jumps to its floor), **Tower records** (A clears them), **Hall rank** (a type's rank), **Hall streak** and **Arcade streak** (A sets them; the best follows), **Cup rule** (A picks the weekly cup's rule, or the week's), **Cup rival** (Kris in the final every other week, or always, or never) and **Cup entry** (A frees this week's entry).
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Frontier card: **BP** (A sets the count), **To Trial Isle** (the tower's lobby), **Run floor** (A jumps the run to a floor and into its hallway), **Doors** (A makes the floor's three doors one kind), **??? holds** (what a ??? door holds: rolled, or the one picked), **Boss** (A picks a boss; the run jumps to its floor), **Tower records** (A clears them), **Hall rank** (a type's rank), **Hall streak** and **Arcade streak** (A sets them; the best follows), **Cup rule** (A picks the weekly cup's rule, or the week's), **Cup rival** (Kris in the final every other week, or always, or never) and **Cup entry** (A frees this week's entry).
 
 ## Installing
 

@@ -61,7 +61,7 @@ Public events: `breeding.egg_created` gives a Day-Care Egg its nature (the Evers
 
 ## Debug menu
 
-With `gleaming_debug` (a development tool, never in a release) installed: a **Nature** row after Held item in the party editor (A opens the 25, one tab per stat raised, SELECT goes round them; None takes it off), and a **Natures** tab on the Mods page: Party natures, Clear the party (back to no nature, as before the mod: the next save gives the sum's), Trade the lead (the lead through the real link packet and back, with every mod's record) and Trade, no mod (the same without this mod's record).
+With `gleaming_debug` (a development tool, never in a release) installed: a **Nature** row after Held item in the party editor (A opens the 25, one tab per stat raised, SELECT goes round them; None takes it off), and a **Natures** card on the Mods page: Party natures, Clear the party (back to no nature, as before the mod: the next save gives the sum's), Trade the lead (the lead through the real link packet and back, with every mod's record) and Trade, no mod (the same without this mod's record).
 
 ## Tests
 

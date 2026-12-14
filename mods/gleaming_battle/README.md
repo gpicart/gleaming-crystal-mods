@@ -37,7 +37,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Battle HUD tab: the option, then rows that start a test battle as the debug menu's Battle page does (no black out, the world put back after it). **Wild battle** fights a shiny Sentret at your lead's level (the cards, the move box, the buttons, INFO); **Level-up** leaves your lead one point short of its next level against a level 2 Sentret, so one hit shows the level-up card; **Trainer battle** fights Falkner (a trainer's balls on the cards).
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Battle HUD card: the option, then rows that start a test battle as the debug menu's Battle page does (no black out, the world put back after it). **Wild battle** fights a shiny Sentret at your lead's level (the cards, the move box, the buttons, INFO); **Level-up** leaves your lead one point short of its next level against a level 2 Sentret, so one hit shows the level-up card; **Trainer battle** fights Falkner (a trainer's balls on the cards).
 
 ## Gold and Silver
 

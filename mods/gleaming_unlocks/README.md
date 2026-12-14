@@ -35,7 +35,7 @@ The plan is [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md), section 
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an Unlocks tab: the option, then the rows. **All keys** puts the eight key items in the bag and **No keys** takes them out (a past giver does not hand them back until the game restarts). One row a key shows Have or -- and turns it. **Every TM** puts every TM in the bag (the radar's list empties), **No TMs** takes them all out, and **TM Radar** opens the radar.
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an Unlocks card: the option, then the rows. **All keys** puts the eight key items in the bag and **No keys** takes them out (a past giver does not hand them back until the game restarts). One row a key shows Have or -- and turns it. **Every TM** puts every TM in the bag (the radar's list empties), **No TMs** takes them all out, and **TM Radar** opens the radar.
 
 ## Installing
 

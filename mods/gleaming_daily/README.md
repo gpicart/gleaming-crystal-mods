@@ -102,7 +102,7 @@ Without it, nothing changes.
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Daily tab: the eight ON/OFF rows, then **Day** (today's number), **Outbreak**, **Alpha**, **Wanderer** and **Challenger** (what is there today; A goes there), **Alpha again**, **Wanderer again** and **Challenger again** (today's back after a fight), **Red beaten** (A switches it), **Streak +5**, **Missions** (A finishes all three, paid at the next step), **Market** (A restocks it) and **Gift again**.
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Daily card: the eight ON/OFF rows, then **Day** (today's number), **Outbreak**, **Alpha**, **Wanderer** and **Challenger** (what is there today; A goes there), **Alpha again**, **Wanderer again** and **Challenger again** (today's back after a fight), **Red beaten** (A switches it), **Streak +5**, **Missions** (A finishes all three, paid at the next step), **Market** (A restocks it) and **Gift again**.
 
 ## For other mods
 

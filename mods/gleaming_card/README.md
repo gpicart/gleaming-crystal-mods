@@ -25,7 +25,7 @@ The plan is [docs/dev/card-plan.md](../../docs/dev/card-plan.md) (gleaming_card,
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Card tab: the option, then four rows. **Rank** shows the licence with 0 to 4 stars (A goes round, back to the save's own; the save is not touched). **All badges** puts the sixteen badges into the save. **Sample cards** fills Records and Stats with sample rows (twenty marks, ten counters, nine parts, so both scroll), with or without Gleaming Records. **Open card** opens the card as START does.
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a **Card** card: the option, then four rows. **Rank** shows the licence with 0 to 4 stars (A goes round, back to the save's own; the save is not touched). **All badges** puts the sixteen badges into the save. **Sample cards** fills Records and Stats with sample rows (twenty marks, ten counters, nine parts, so both scroll), with or without Gleaming Records. **Open card** opens the card as START does.
 
 ## Gold and Silver
 

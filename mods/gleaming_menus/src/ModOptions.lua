@@ -32,9 +32,9 @@ ModOptions.PAGES = {
   { id = "gleaming.exp", title = "Exp.", items = { mod("gleaming_exp"), mod("gleaming_shiny") } },
   { id = "gleaming.comfort", title = "Comfort", items = {
     { sub = { id = "gleaming.comfort.battle", title = "In battle",
-      desc = "Last item, effectiveness, catch rate, retries, casual.", items = {
+      desc = "Last item, effectiveness, catches, retries, casual, beep.", items = {
         mod("gleaming_comforts", { "lastItem", "effectiveness", "statTags", "catchRate", "criticalCatch",
-          "retryBosses", "casual" }) } } },
+          "retryBosses", "lowHpBeep", "casual" }) } } },
     { sub = { id = "gleaming.comfort.walking", title = "Walking",
       desc = "Repels, running, music, field moves, healing, saving.", items = {
         mod("gleaming_comforts", { "repelAgain", "run", "rideMusic", "freeHms", "quickHeal", "giftsToPc",
@@ -156,6 +156,7 @@ ModOptions.DESC = {
   ["gleaming_comforts.freeHms"] = "Field moves without a Pokemon that knows them.",
   ["gleaming_comforts.unlimitedTms"] = "TMs are not used up.",
   ["gleaming_comforts.retryBosses"] = "After losing to a boss, try the battle again.",
+  ["gleaming_comforts.lowHpBeep"] = "The low HP alarm: 3 seconds, always or never.",
   ["gleaming_comforts.giftsToPc"] = "Gifts go to the PC when the party is full.",
   ["gleaming_ui.frame"] = "Every box as a white card. Crystal: the old frame.",
   ["gleaming_ui.speaker"] = "Who speaks on a tab over the dialogue box.",

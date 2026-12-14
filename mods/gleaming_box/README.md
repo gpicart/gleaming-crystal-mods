@@ -35,7 +35,7 @@ The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Boxes tab: the option, then four rows. **Sample boxes** fills box 1 with seventeen Pokemon that show every kind of cell and card (a shiny holding Leftovers, an Egg, two more holding items), box 2 with twenty and box 3 with one. **Open boxes** opens the screen on Crystal's current box and **Open on party** with the cursor on the party. **Colours** puts every box back to green.
+With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Boxes card: the option, then four rows. **Sample boxes** fills box 1 with seventeen Pokemon that show every kind of cell and card (a shiny holding Leftovers, an Egg, two more holding items), box 2 with twenty and box 3 with one. **Open boxes** opens the screen on Crystal's current box and **Open on party** with the cursor on the party. **Colours** puts every box back to green.
 
 ## Gold and Silver
 

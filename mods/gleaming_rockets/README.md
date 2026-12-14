@@ -40,7 +40,7 @@ Under START > MODS > Gleaming Rockets:
 
 ## Debug
 
-With Gleaming Debug installed (a development tool), the Mods page has a Rockets tab under the two options: **Heist now** (the place and the days left), **Squad** (`g` a grunt standing, `G` beaten, `e`/`E` the executive), **Prize** (this period's), **Move heist** (a list of the places), **Fresh squad** (the four standing again), **Fight a member** (a test battle that marks nothing) and **Story teams** (ROCKET TEAMS).
+With Gleaming Debug installed (a development tool), the Mods page has a Rockets card under the two options: **Heist now** (the place and the days left), **Squad** (`g` a grunt standing, `G` beaten, `e`/`E` the executive), **Prize** (this period's), **Move heist** (a list of the places), **Fresh squad** (the four standing again), **Fight a member** (a test battle that marks nothing) and **Story teams** (ROCKET TEAMS).
 
 ## Tests
 

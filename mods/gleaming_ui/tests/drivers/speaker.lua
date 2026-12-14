@@ -255,17 +255,30 @@ return function(game)
       end
       return page.index == want
     end
+    -- The debug menu's Mods page is a card a mod: the pad to the card `name`,
+    -- A, and the mod's page (nil when there is no such card).
+    local function openCard(cards, name)
+      if not (cards and cards.cards) then return nil end
+      local want
+      for i, c in ipairs(cards.cards) do if c.label == name then want = i end end
+      if not want then return nil end
+      for _ = 1, 60 do
+        if cards.index == want then break end
+        local row, wantRow = math.floor((cards.index - 1) / 2), math.floor((want - 1) / 2)
+        tapWait(row < wantRow and "down" or row > wantRow and "up" or cards.index < want and "right" or "left", 2)
+      end
+      tapWait("a", 10)
+      local page = game.stack:top()
+      return page ~= cards and page.title == name and page or nil
+    end
     if ok(top() and top().screenId == "GleamingDebugList", "the debug menu is open") then
       goTo("Mods")
       tapWait("a", 10)
       local page = top()
-      for _ = 1, 20 do
-        if page.tabs and page.tabs[page.tab] == "UI" then break end
-        tapWait("select")
-      end
+      page = openCard(page, "UI") or page
       local values = {}
       for _, r in ipairs(page.rows or {}) do values[r.label] = r.value end
-      ok(page.tabs and page.tabs[page.tab] == "UI", "the UI tab")
+      ok(page.title == "UI", "the UI tab")
       ok(tonumber(values["Names found"]) and tonumber(values["Names found"]) >= 250,
         "Names found: %s", tostring(values["Names found"]))
       ok(values.Kit == "KIT 1", "Kit: %s", tostring(values.Kit))
