@@ -4,7 +4,7 @@
   "author": "gpicart",
   "summary": "Gleaming Crystal's movesets for Pokemon Gold, Silver and Crystal: level-up, egg, TM and tutor lists written by role, and the newer moves they need.",
   "categories": ["GAMEPLAY"],
-  "tags": ["gold", "silver", "crystal", "battle", "movesets", "new moves"],
+  "tags": ["gold", "silver", "crystal", "battle", "movesets", "new moves", "pack-modern"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,

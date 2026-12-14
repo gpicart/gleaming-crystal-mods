@@ -2,13 +2,36 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Small standalone mods for the original Pokemon Crystal on gen1recomp, each one installable on its own. They bring features of [Gleaming Crystal](https://github.com/gpicart/gleaming-crystal) to the original game, one feature per mod.
+Small standalone mods for the original Pokemon Crystal on gen1recomp, each one installable on its own. They bring features of [Gleaming Crystal](https://github.com/gpicart/gleaming-crystal) to the original game, one feature per mod. Six [packs](#packs) install them by theme in one go.
 
 Eighteen of them also run on the original Pokemon Gold and Silver: Gleaming Natures, Gleaming EVs, Gleaming IVs, Gleaming Abilities, Gleaming AI, Gleaming Scaling, Gleaming Difficulty, Gleaming Split, Gleaming Moveset and the nine mods of Gleaming's look (Gleaming UI, Menus, Party, Box, Dex, DexNav, Pokegear, Battle and Card) (see [Gold and Silver](#gold-and-silver)).
 
 > **About AI.** I make these mods with the help of AI (Claude, by Anthropic), which writes most of the code under my direction. The design and every decision are mine. More in [Use of AI](#use-of-ai).
 
 This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Nintendo, Creatures Inc. or GAME FREAK inc.
+
+## Packs
+
+Thirty-one mods are a lot to pick one by one, so they also come in six **packs**. A pack is a mod with no code of its own: it asks for its members, and gen1recomp's launcher downloads them from this repository's latest Release. Every member stays its own mod, switched on and off, updated and removed on its own. Packs stack: install as many as you want, since no mod is in two of them. Each mod's index entry is tagged with its pack (`pack-look`, `pack-modern`...), so searching the tag lists the pack and its members.
+
+| Pack | Members | Games |
+| --- | --- | --- |
+| [Gleaming Pack: Look](mods/gleaming_pack_look/README.md) (`gleaming_pack_look`) | Gleaming UI, Menus, Party, Box, Dex, DexNav, Pokegear, Battle and Card: Gleaming Crystal's look. | Gold, Silver, Crystal |
+| [Gleaming Pack: Modern Battles](mods/gleaming_pack_modern/README.md) (`gleaming_pack_modern`) | Gleaming Split, Moveset, Abilities, Natures, EVs and IVs: battles as in the later games. | Gold, Silver, Crystal |
+| [Gleaming Pack: Challenge](mods/gleaming_pack_challenge/README.md) (`gleaming_pack_challenge`) | Gleaming AI, Difficulty and Scaling (and EVs, which Difficulty needs): a harder game. | Gold, Silver, Crystal |
+| [Gleaming Pack: Comforts](mods/gleaming_pack_comforts/README.md) (`gleaming_pack_comforts`) | Gleaming Comforts, Exp and Shiny: a smoother game. | Crystal |
+| [Gleaming Pack: Living Johto](mods/gleaming_pack_world/README.md) (`gleaming_pack_world`) | Gleaming Clock, Agenda, Daily, Rockets, Rivals and House (and UI, which Agenda needs): a world that goes on without you. | Crystal |
+| [Gleaming Pack: Postgame](mods/gleaming_pack_postgame/README.md) (`gleaming_pack_postgame`) | Gleaming Frontier, Rematch and Records: more to do after the story. | Crystal |
+
+Gleaming Unlocks is in no pack, on purpose: it hides information the other mods show, and a pack would hide it from players who never asked for that.
+
+Installing a pack:
+
+- **By hand:** download `<pack id>-<version>.zip` from the [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and drop it on gen1recomp's launcher. The launcher opens its Dependency Resolver with every member; press **Pull All Available** and keep the window open until the downloads finish.
+- **From the mod index:** install the pack, then open its actions in the mod manager and press **Check dependencies**, then **Pull All Available**. gen1recomp 0.4.7 does not open that window by itself after an install from the index.
+- If a member is still missing afterwards, press **Check dependencies** again: the launcher lists what is left.
+
+Removing a pack leaves its members installed. Switching a member off is fine: the launcher marks the pack as needing it, and the pack does nothing either way. The plan is [docs/dev/packs-plan.md](docs/dev/packs-plan.md).
 
 ## The mods
 
@@ -47,7 +70,7 @@ This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Ninten
 | [Gleaming Unlocks](mods/gleaming_unlocks/README.md) (`gleaming_unlocks`) | Gleaming Crystal's info key items: the leaders and Prof. Elm hand out eight keys along the story, each opening what the other Gleaming mods keep back until then (IVs and EVs, Hidden Power's type, evolutions and moves in the Pokedex, RELEARN, DexNav calls and chains), and the TM RADAR lists every missing TM and where to get it (INFO STORY or ALL). Needs no other mod; the radar's screen needs Gleaming UI. | 1.0.0 ([plan](docs/dev/helpers-plan.md)) |
 | [Gleaming Debug](mods/gleaming_debug/README.md) (`gleaming_debug`) | A debug menu to test the other mods by hand. Development only, not in a Release. | in progress ([plan](docs/dev/debug-plan.md)) |
 
-Each mod is its own entry in the mod index and its own zip in a Release (`<id>-<version>.zip`). All the mods here share one version number.
+Each mod is its own entry in the mod index and its own zip in a Release (`<id>-<version>.zip`), and so is each pack. All the mods and packs here share one version number.
 
 ## Installing
 
@@ -63,7 +86,7 @@ Eighteen mods run on Pokemon Gold and Silver as well as Crystal:
 
 gen1recomp runs the three games on the same Gen 2 code, so these work there as in Crystal. What they do with a Crystal-only mod (Gleaming Rivals, Gleaming House, Gleaming Frontier, Gleaming Debug...) is Crystal's only.
 
-Every other mod here is for Crystal only: gen1recomp's loader leaves it out on Gold and Silver.
+Every other mod here is for Crystal only: gen1recomp's loader leaves it out on Gold and Silver. Of the [packs](#packs), Look, Modern Battles and Challenge run on Gold and Silver too; the other three are for Crystal only.
 
 ## Use of AI
 
