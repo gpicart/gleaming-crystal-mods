@@ -8,7 +8,7 @@
   "entry": "main.lua",
   "profile": "content",
   "category": "GAMEPLAY",
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "priority": 100,
   "dependencies": [
     "gleaming_comforts@>=1.0.0#gpicart/gleaming-crystal-mods",
@@ -18,5 +18,5 @@
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": [],
-  "description": "A pack for Pokemon Crystal, for a smoother game: small comforts, the experience options and the shiny odds. It has no code of its own: it needs Gleaming Comforts, Gleaming Exp and Gleaming Shiny, and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "A pack for Pokemon Gold, Silver and Crystal, for a smoother game: small comforts, the experience options and the shiny odds. It has no code of its own: it needs Gleaming Comforts, Gleaming Exp and Gleaming Shiny, and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

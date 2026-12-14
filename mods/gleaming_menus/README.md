@@ -54,7 +54,7 @@ With Gleaming Debug installed (a development tool, never in a Release), the Mods
 
 ## Gold and Silver
 
-The mod runs on Pokemon Gold and Silver as on Crystal: the phone START menu, the bag, the marts, OPTIONS, the file card and the title menu. The file card shows Gold and Silver's own player picture, and the title menu's bar names the game. Every CRYSTAL choice reads ORIGINAL there, and OPTIONS' descriptions name the game you play. Where this page says Crystal, read the game you play. The Gleaming mods that are for Crystal only (Gleaming Comforts, Gleaming House, Gleaming Debug and others) have no rows there.
+The mod runs on Pokemon Gold and Silver as on Crystal: the phone START menu, the bag, the marts, OPTIONS, the file card and the title menu. The file card shows Gold and Silver's own player picture, and the title menu's bar names the game. Every CRYSTAL choice reads ORIGINAL there, and OPTIONS' descriptions name the game you play. Where this page says Crystal, read the game you play. The Gleaming mods that are for Crystal only (Gleaming House, Gleaming Debug and others) have no rows there.
 
 ## Installing
 

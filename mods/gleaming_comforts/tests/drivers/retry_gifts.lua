@@ -10,14 +10,19 @@
 --     HP, the money and the bag as they were and Falkner unbeaten; NO is
 --     Crystal's whiteout (Pokemon Center, half the money).  OFF: no question.
 --   * GIFTS TO PC: with six in the party, Bill's Eevee (givepoke), the
---     Togepi Egg (giveegg) and the Odd Egg (GiveOddEgg) go to the current
---     box with Crystal's line; with the box full or the row OFF, Crystal's
---     "no room" answer.
+--     Togepi Egg (giveegg) and the Odd Egg (GiveOddEgg, Crystal's only) go
+--     to the current box with the game's line; with the box full or the row
+--     OFF, the game's "no room" answer.
+--
+-- VERSION=gold or silver runs it on Gold or Silver: the gift scripts are
+-- found by what they give (Bill's Eevee, the Togepi Egg) and their flags by
+-- name, so the same checks hold there; the Odd Egg is Crystal's only.
 -- Screenshots in SHOT_DIR (retry-1-question.png, gifts-1-line.png).
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
 local TextBox = require("src.render.TextBox")
 local Boxes = require("src.core.gen2.Boxes")
+local GameVersion = require("src.core.GameVersion")
 
 return function(game)
   local out = os.getenv("POKEPORT_SHOT_DIR") or "/tmp/gleaming-mods-shots"
@@ -201,6 +206,44 @@ return function(game)
     end
     return since(n)
   end
+  -- The gift scripts, found by what they give: the script that gives a Lv 20
+  -- Eevee (Bill's) and the one that gives a Togepi Egg (Elm's aide); the
+  -- first key in order when there are two.
+  local scripts = (game.world.vm and game.world.vm.scripts) or {}
+  local function dexOf(name)
+    local def = data.pokemon and data.pokemon[name]
+    return def and def.dex
+  end
+  local function findScript(match)
+    local keys = {}
+    for key, body in pairs(scripts) do
+      if type(body) == "table" then
+        for _, step in ipairs(body) do
+          if type(step) == "table" and match(step) then keys[#keys + 1] = key break end
+        end
+      end
+    end
+    table.sort(keys)
+    return keys[1]
+  end
+  local eeveeDex, togepiDex = dexOf("EEVEE"), dexOf("TOGEPI")
+  local EEVEE_GIFT = findScript(function(step)
+    return step.op == "givepoke" and step.species == eeveeDex and step.level == 20
+  end)
+  local TOGEPI_EGG = findScript(function(step)
+    return step.op == "giveegg" and type(step.args) == "table" and step.args[1] == togepiDex
+  end)
+  local version = GameVersion.get and GameVersion.get() or "crystal"
+  ok(EEVEE_GIFT ~= nil and TOGEPI_EGG ~= nil, "the gift scripts (%s): Bill's Eevee %s, the Togepi Egg %s",
+    version, tostring(EEVEE_GIFT), tostring(TOGEPI_EGG))
+  local function eventIndex(name)
+    for i, flag in ipairs(data.gen2Constants and data.gen2Constants.eventFlagOrder or {}) do
+      if flag == name then return i - 1 end
+    end
+  end
+  local GOT_EEVEE = eventIndex("EVENT_GOT_EEVEE")
+  local GOT_TOGEPI = eventIndex("EVENT_GOT_TOGEPI_EGG_FROM_ELMS_AIDE")
+
   local exports = loader.exports.gleaming_comforts
   ok(exports and exports.GiftsToPc, "the GIFTS TO PC rules are exported")
   setOption("giftsToPc", true)
@@ -210,31 +253,36 @@ return function(game)
   save.currentBox = 1
   save.boxes = save.boxes or {}
   save.boxes[1] = {}
-  local function clearEvent(id) game.world.events:set(id, false) end
-  local lines = runGift("15:4be4", out .. "/gifts-1-line.png")
+  local function clearEvent(id) if id then game.world.events:set(id, false) end end
+  clearEvent(GOT_EEVEE)
+  local lines = runGift(EEVEE_GIFT, out .. "/gifts-1-line.png")
   local box = Boxes.box(save, 1)
   ok(#save.party == 6 and box[1] and box[1].species == "EEVEE", "Bill's Eevee with six in the party: to BOX 1 (%s)",
     tostring(box[1] and box[1].species))
-  ok(lines[#lines] == "EEVEE was sent to BILL's PC.", "with Crystal's line, last: %s", tostring(lines[#lines]))
+  ok(lines[#lines] == "EEVEE was sent to BILL's PC.", "with the game's line, last: %s", tostring(lines[#lines]))
   ok(box[1] and box[1].hp == box[1].maxHp, "boxed whole, as a catch is")
 
-  -- The Togepi Egg (1a:54cc).
-  clearEvent(44)
-  lines = runGift("1a:54cc")
+  -- The Togepi Egg (Crystal's 1a:54cc).
+  clearEvent(GOT_TOGEPI)
+  lines = runGift(TOGEPI_EGG)
   ok(box[1] and box[1].isEgg and box[1].species == "TOGEPI", "the Togepi Egg: to the box (%s)",
     tostring(box[1] and box[1].species))
   ok(has(lines, "EGG was") or has(lines, "sent to BILL's PC"), "with the line: %s", table.concat(lines, " | "))
 
-  -- The Odd Egg (18:6f8f).
-  save.inventory.EGG_TICKET = 1
-  local before = #box
-  runGift("18:6f8f")
-  ok(#box == before + 1 and box[1].isEgg, "the Odd Egg: to the box (%d -> %d)", before, #box)
+  -- The Odd Egg (18:6f8f): Crystal's only.
+  if version == "crystal" then
+    save.inventory.EGG_TICKET = 1
+    local before = #box
+    runGift("18:6f8f")
+    ok(#box == before + 1 and box[1].isEgg, "the Odd Egg: to the box (%d -> %d)", before, #box)
+  else
+    print("[retry-gifts] SKIP the Odd Egg: Crystal's only, not on " .. version)
+  end
 
   -- The box full: Crystal's answer.
   for _ = #box + 1, Boxes.MONS_PER_BOX do box[#box + 1] = newMon("PIDGEY", 3) end
-  clearEvent(79)
-  lines = runGift("15:4be4")
+  clearEvent(GOT_EEVEE)
+  lines = runGift(EEVEE_GIFT)
   ok(#box == Boxes.MONS_PER_BOX and #save.party == 6 and not has(lines, "sent to BILL's PC")
     and not has(lines, "received EEVEE"),
     "BOX 1 full: no gift, Crystal's refusal: %s", table.concat(lines, " | "))
@@ -243,8 +291,8 @@ return function(game)
   save.boxes[1] = {}
   box = Boxes.box(save, 1)
   setOption("giftsToPc", false)
-  clearEvent(79)
-  lines = runGift("15:4be4")
+  clearEvent(GOT_EEVEE)
+  lines = runGift(EEVEE_GIFT)
   ok(#box == 0 and #save.party == 6 and not has(lines, "received EEVEE"), "OFF: no gift with six in the party: %s",
     table.concat(lines, " | "))
 

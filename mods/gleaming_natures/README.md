@@ -6,7 +6,7 @@ Natures for the original Pokemon Gold, Silver and Crystal: every Pokemon has one
 
 **Version 1.0.0.** The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull requests, all in); Gold and Silver came with [docs/dev/gold-silver-plan.md](../../docs/dev/gold-silver-plan.md).
 
-Gold and Silver keep their Pokemon in the same DVs as Crystal and work their stats out with the same rules, so where this page says "Crystal's" (stats, summary, trainers) it means Gold's and Silver's too. Gold and Silver have no Battle Tower, and Gleaming Difficulty, Gleaming Rivals, Gleaming House, Gleaming Party and Gleaming Comforts run on Crystal only, so the lines about them are Crystal's only.
+Gold and Silver keep their Pokemon in the same DVs as Crystal and work their stats out with the same rules, so where this page says "Crystal's" (stats, summary, trainers) it means Gold's and Silver's too. Gold and Silver have no Battle Tower, and Gleaming Rivals and Gleaming House run on Crystal only, so the lines about them are Crystal's only.
 
 ## What changes, said plainly
 

@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Small comforts for the original Pokemon Crystal, each with its own row in the mod's OPTIONS group. None of them changes how a battle is fought (CRITICAL CATCH adds the later games' critical capture to a ball's roll); some show more of it.
+Small comforts for the original Pokemon Gold, Silver and Crystal, each with its own row in the mod's OPTIONS group. None of them changes how a battle is fought (CRITICAL CATCH adds the later games' critical capture to a ball's roll); some show more of it.
 
 The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_comforts, 8 pull requests and UNLIMITED TMS, all done). CRITICAL CATCH and the TREE MALLET are part 3 of [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md). CASUAL is part 4 of [docs/dev/casual-cup-shiny-plan.md](../../docs/dev/casual-cup-shiny-plan.md).
 
@@ -59,13 +59,17 @@ RUN and FREE HMS use public hooks only: `movement.speed` (half the frames, after
 
 RELEARN adds its row through `ui.party.submenu` too (id `RELEARN`, right after `MOVE`, with an `onSelect`). Its list is the engine's own `SummaryMenu` opened as MOVE opens it, with `moveList`, `updateMoveDetail` and `drawMoveDetail` replaced on that one screen, and the move is taught by `Game2:learnMoveOn`. The moves come from `data.pokemon[species].levelMoves` at the moment the row is chosen, so a mod that changes those lists changes what is offered; with `gleaming_moveset` installed they come from its export `lineMoves(species)` (the line's full list). A mod can draw the list its own way: when `gleaming_party`'s exports have `movesScreenOn()` answering true and `drawMoveList(view)`, the screen hands it `{ mode = "reminder", mon, moves, cursor, offset, rows }` (`rows` from its `movesRows`) instead of drawing Crystal's boxes. Exported: `Relearn` (`Relearn.movesFor(data, mon, lineMoves)`) and `openRelearn(game, mon)`. CASUAL wraps the Gen 2 `Prize.award` (every trainer battle's prize, Battle's `awardPrizeMoney`) and doubles the `baseMoney` it is given, on a copy. For the prices it exports `casual()` (whether the row is on) and `price(n)` (`n` as the player pays it now: half, rounded down to 100, never below 100 unless free; `n` itself with the row off). A mod that charges money asks `price` where it charges and where it shows the price, through `mod.find("gleaming_comforts")`, so it works the same without this mod. UNLIMITED TMS wraps `Game2:consumeItem`, the one place a taught TM leaves the bag, and skips it for a `TM_` item. The locks are decided on `game.ready` with `mod.find`.
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal, every row the same: the Pokemon Center's nurse, the Ilex Forest Headbutt man who gives the TREE MALLET, Bill's Eevee and Elm's Togepi Egg for GIFTS TO PC and Falkner's prize for CASUAL are the game's own, read from its ROM. Where this page says Crystal, read the game you play. Crystal's Odd Egg is not in Gold and Silver. Gleaming Debug is for Crystal only, so the debug tab is not there.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_comforts-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_comforts-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - Works alone, and beside every other mod of this repository. With Gleaming Split installed, EFFECTIVENESS still counts by type, as the split changes only which stats a move uses.
 - Run, Run Forrest, Running Shoes, Modern Field Moves and Infinite TMs: the matching row locks on OFF (see above), so the other mod's rule plays.
 - Another mod that changes the catch roll: CATCH RATE shows nothing rather than a wrong number.
