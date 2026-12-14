@@ -5,6 +5,8 @@
 --   Card.view(save, opts) -> the view src/CardView.lua draws:
 --     name, id, money, dex (caught), hours, minutes, colon
 --     bp       Battle Points with Gleaming Frontier, else nil
+--     seed     the randomizer's seed with Gleaming Runs (RANDOMIZER on),
+--              else nil
 --     rank     { hof, badges, dex, completion }: the four stars
 --     badges   { won, all, rows }: Johto's row of eight, and Kanto's once
 --              one is won; a slot = { won, key, region, name, badge, leader,
@@ -17,7 +19,7 @@
 --     stats    { counters, parts, total } with Gleaming Records, else nil
 --
 -- opts = { name (the player's default), frames (for the colon), records =
--- Gleaming Records' exports or nil, bp = Gleaming Frontier's count or nil }.
+-- Gleaming Records' exports or nil, bp = Gleaming Frontier's count or nil, seed = Gleaming Runs' seed or nil }.
 local base = (...):gsub("Card$", "")
 local Badges = require(base .. "Badges")
 
@@ -164,6 +166,7 @@ function Card.view(save, opts)
     id = tonumber(player.id) or 0,
     money = tonumber(player.money) or 0,
     bp = tonumber(opts.bp),
+    seed = tonumber(opts.seed),
     dex = caught,
     hours = tonumber(time.hours) or 0,
     minutes = tonumber(time.minutes) or 0,

@@ -44,7 +44,7 @@ CardView.LABELS = {
   title = "TRAINER CARD", badges = "BADGES", unknown = "???", records = "RECORDS", stats = "STATS",
   recordsTitle = "Records", counters = "Counters", completion = "Completion",
   badgesButton = "Badges", recordsButton = "Records", statsButton = "Stats",
-  idNo = "ID No. %05d", money = "Money", bp = "Battle Points", dex = "Pokédex", playTime = "Play time",
+  idNo = "ID No. %05d", money = "Money", bp = "Battle Points", dex = "Pokédex", playTime = "Play time", seed = "Seed",
   open = "Open", close = "Close", back = "Back",
 }
 local TEXT = CardView.LABELS
@@ -80,6 +80,8 @@ CardView.LINE_Y, CardView.LINE_STEP, CardView.VALUE_RIGHT = 50, 10, 151
 -- Four lines (Battle Points with Gleaming Frontier): a little higher and
 -- closer, so the last stays inside the licence.
 CardView.LINE_Y4, CardView.LINE_STEP4 = 47, 9
+-- Five (the points and Gleaming Runs' Seed): closer still.
+CardView.LINE_Y5, CardView.LINE_STEP5 = 45, 8
 CardView.LICENCE_END = 88
 CardView.HINT_Y = 136
 CardView.BUTTON_Y = 96
@@ -184,6 +186,7 @@ function CardView.lines(view)
   if view.bp then lines[#lines + 1] = { TEXT.bp, CardView.bpText(view.bp) } end
   lines[#lines + 1] = { TEXT.dex, tostring(view.dex or 0) }
   lines[#lines + 1] = { TEXT.playTime, CardView.playTime(view.hours, view.minutes, view.colon) }
+  if view.seed then lines[#lines + 1] = { TEXT.seed, ("%05d"):format(view.seed) } end
   return lines
 end
 
@@ -284,7 +287,8 @@ function CardView.licence(kit, out, view)
   out[#out + 1] = { small = TEXT.idNo:format(view.id or 0), x = 70, y = 37, colour = COL.grey }
   local lines = CardView.lines(view)
   local top, step = CardView.LINE_Y, CardView.LINE_STEP
-  if #lines > 3 then top, step = CardView.LINE_Y4, CardView.LINE_STEP4 end
+  if #lines > 4 then top, step = CardView.LINE_Y5, CardView.LINE_STEP5
+  elseif #lines > 3 then top, step = CardView.LINE_Y4, CardView.LINE_STEP4 end
   for i, line in ipairs(lines) do
     local y = top + (i - 1) * step
     out[#out + 1] = { small = line[1], x = 70, y = y, colour = COL.grey }
