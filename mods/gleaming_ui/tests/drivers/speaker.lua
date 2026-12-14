@@ -119,7 +119,7 @@ return function(game)
       if type(body) == "string" and fits(body) then found[#found + 1] = k end
     end
     table.sort(found)
-    return keys[1] and texts[keys[1]]
+    return found[1] and texts[found[1]]
   end
 
   -- ELM's line, a real ROM text.
