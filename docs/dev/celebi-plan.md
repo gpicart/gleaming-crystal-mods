@@ -8,6 +8,9 @@ Team Rocket and to fight him.
 A new mod, `gleaming_celebi`, member of the Living Johto pack
 (`gleaming_pack_world`, [packs-plan.md](packs-plan.md)).
 
+Status: done, gleaming_celebi 1.0.0 (pull requests #283, #285, #286, #287,
+#284 and the closing one).
+
 ## What Crystal already has, and why it is locked
 
 Crystal carries a whole GS Ball event in its ROM. After the Hall of Fame,
