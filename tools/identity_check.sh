@@ -85,5 +85,12 @@ for var in ("PR_TITLE", "PR_BODY"):
         report(var, f)
 
 print(f"identity check: {checked}; {bad} finding(s)", file=sys.stderr)
+if bad:
+    print("how to fix: the public name is gpicart, in the pull request's text too\n"
+          "  (its 'Requested by' line included): edit the title or body and the\n"
+          "  check runs again by itself.  A committer address that is not a\n"
+          "  no-reply one usually comes from `git commit --amend`: amend again with\n"
+          "  GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL set to the no-reply identity.",
+          file=sys.stderr)
 sys.exit(1 if bad else 0)
 PY
