@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Modern effort values (EVs) for the original Pokemon Crystal: 252 a stat and 510 in all, in place of Crystal's stat experience, with Special Attack and Special Defense trained apart.
+Modern effort values (EVs) for the original Pokemon Gold, Silver and Crystal: 252 a stat and 510 in all, in place of Crystal's stat experience, with Special Attack and Special Defense trained apart.
 
 > **On its own, this mod makes your team weaker than in Crystal.** Crystal lets every Pokemon max all its stats with stat experience, and every battle trains all of them at once. Here a Pokemon maxes two stats at most (510 EVs in all), and a battle gives only 1 to 3 EVs, so training takes far longer. Crystal's trainers do not change to make up for it. The mod is made to go with a harder game (the coming Gleaming Difficulty needs it, so that your team and the bosses follow the same 510 rule); install it alone only if you want the later games' rules and accept the weaker team.
 
@@ -78,13 +78,17 @@ The mod wraps six engine functions (permission `engine_internals`): `Mon.stats` 
 
 With Gleaming Debug installed (a development tool, never in a Release), the Mods page has an EVs tab: **Party EVs** opens each Pokemon's six EVs (set one, max a spread of two stats, clear them) and **Fight a yield** lists, a tab a stat, the species that give it and fights one at level 2, the party keeping what it earned. The party editor's "Stat exp" row becomes "EVs" and opens the same page.
 
+## Gold and Silver
+
+The mod runs on Pokemon Gold and Silver as on Crystal: the same EVs, yields, vitamins, ZINC and FRESH MOCHI (sold after CALCIUM at Goldenrod Dept. Store 4F and Celadon Dept. Store 5F, which sell it in Gold and Silver too) and the same stats screen. Where this page says Crystal, read the game you play. The Gleaming mods it works beside (Gleaming Difficulty, Gleaming Party, Gleaming Unlocks, Gleaming Debug) are for Crystal only, so on Gold and Silver the mod always works alone.
+
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_evs-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_evs-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - Works alone, and beside the other Gleaming mods.
 - A mod that writes Crystal's stat experience into your Pokemon: the next save converts it.
 - With [Gleaming Unlocks](../gleaming_unlocks/README.md) installed, SELECT on the stats screen waits for its STAT SCOPE.
