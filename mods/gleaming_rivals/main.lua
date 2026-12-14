@@ -49,6 +49,8 @@ return function(mod)
   local Meetings = require(src .. "Meetings")
   local Encounters = require(src .. "Encounters")
   local Scenes = require(src .. "Scenes")
+  local CapLaserPhone = require(src .. "CapLaserPhone")
+  local Tips = require(src .. "Tips")
   local Phone = require("src.core.gen2.Phone")
   local exports = mod.exports or {}
   mod.exports = exports
@@ -61,6 +63,8 @@ return function(mod)
   exports.Meetings = Meetings
   exports.Encounters = Encounters
   exports.Scenes = Scenes
+  exports.CapLaserPhone = CapLaserPhone
+  exports.Tips = Tips
   local function gender()
     return game and game.save and game.save.player and game.save.player.gender
   end
@@ -133,6 +137,9 @@ return function(mod)
   if mod.content and mod.content.phone_contacts then
     local ok, err = pcall(function()
       mod.content.phone_contacts:register(Kris.PHONE_ID, Kris.contact())
+      for _, key in ipairs(CapLaserPhone.KEYS) do
+        mod.content.phone_contacts:register(CapLaserPhone.ID[key], CapLaserPhone.contact(key))
+      end
     end)
     if not ok then warn("Kris's number is not in the phone book: " .. tostring(err)) end
   end
@@ -320,6 +327,7 @@ return function(mod)
     return {
       kris = Kris.who(gender()).name, music = { cap = song, laser = song },
       heal = specialId("HealParty"), sprites = sprites, song = song, tab = okTab and tab or false,
+      number = CapLaserPhone.giveRow,
     }
   end
   placeRivals = function(mapId)
@@ -338,6 +346,9 @@ return function(mod)
     end
     Encounters.sync(world and world.events, env)
     Scenes.sync(world and world.events, env)
+    CapLaserPhone.apply(data)
+    local okPhone, errPhone = pcall(exports.refreshPhone, mapId)
+    if not okPhone then warn("Cap and Laser's phone: " .. tostring(errPhone)) end
   end
 
   if mod.commands then
@@ -415,6 +426,137 @@ return function(mod)
       mon.experience = Mon.experienceForLevel(Mon.growthFor(data, def.growthRate), level)
       mon.hp = nil
       Mon.refreshStats(mon, data)
+    end)
+  end
+
+  -- Cap and Laser in the phone (src/CapLaserPhone.lua) and their tips
+  -- (src/Tips.lua): the number after the first battle (or on the next map
+  -- for a save past it), the call each way, the tips' record in the mod's
+  -- save, the random draw while a tip waits, Laser's AGENDA calls.
+  local function store(name, value)
+    if not mod.save then return nil end
+    if value ~= nil then mod.save:set(name, value) end
+    return mod.save:get(name)
+  end
+  local function other(id)
+    local m = mod.find and mod.find(id)
+    return m and m.exports
+  end
+  local function ask(id, fn, ...)
+    local ex = other(id)
+    local f = ex and ex[fn]
+    if type(f) ~= "function" then return nil end
+    local ok, v = pcall(f, ...)
+    return ok and v or nil
+  end
+  local function badgeCount()
+    local n = 0
+    local badges = game and game.save and game.save.player and game.save.player.badges
+    for _, v in pairs(badges or {}) do if v then n = n + 1 end end
+    return n
+  end
+  local function tipsEnv()
+    local visited = store("visited") or {}
+    return {
+      installed = function(id) return other(id) ~= nil end,
+      badges = badgeCount,
+      hof = function() return event(eventIds().EVENT_BEAT_ELITE_FOUR) end,
+      house = function() return ask("gleaming_house", "owned") == true end,
+      upgrade = function(key)
+        local ex = other("gleaming_house")
+        if not (ex and ex.Upgrades and ex.store) then return false end
+        return ex.Upgrades.has(ex.store(), key)
+      end,
+      effectiveness = function() return ask("gleaming_comforts", "effectivenessOn") == true end,
+      lastItem = function() return ask("gleaming_comforts", "lastItemOn") == true end,
+      radar = function() return ask("gleaming_unlocks", "owned", "TM_RADAR") == true end,
+      rematch = function() return ask("gleaming_rematch", "on") == true end,
+      hard = function()
+        local ex = other("gleaming_difficulty")
+        local d = ask("gleaming_difficulty", "difficulty")
+        return ex and ex.LEVELS and d ~= nil and d ~= ex.LEVELS.NORMAL or false
+      end,
+      sharp = function()
+        local ex = other("gleaming_ai")
+        return ex and ex.LEVELS and ask("gleaming_ai", "chosen") == ex.LEVELS.SHARP or false
+      end,
+      visited = function(mapId) return visited[mapId] == true end,
+    }
+  end
+  local function hasNumberOf(key)
+    local save = game and game.save
+    return save ~= nil and Phone.hasContact(save, CapLaserPhone.INDEX[key])
+  end
+  exports.hasNumberOf = hasNumberOf
+  local phoneDeps = {
+    has = function(index) return game and game.save and Phone.hasContact(game.save, index) end,
+    add = function(index) return game and game.save and Phone.addContact(game.save, index) == true end,
+    setGiven = function(key)
+      local events = game and game.world and game.world.events
+      if events then events:set(CapLaserPhone.GIVEN_FLAG[key], true) end
+    end,
+  }
+  -- On every map: the visits the tips read, the numbers a save past the
+  -- first battle is owed, the tips opened or found, and who calls.
+  function exports.refreshPhone(mapId)
+    if not (game and game.save) then return end
+    if mapId == "GLEAMING_TRIAL_ISLE" or mapId == "GLEAMING_TRIAL_ISLE_HALL" then
+      local visited = store("visited") or {}
+      visited[mapId] = true
+      store("visited", visited)
+    end
+    for _, key in ipairs(CapLaserPhone.KEYS) do
+      local fought = false
+      for n = 1, #(Encounters.byKey(key) or { battles = {} }).battles do
+        if event(Encounters.wonFlag(key, n)) then fought = true end
+      end
+      if fought and not event(CapLaserPhone.GIVEN_FLAG[key]) and not Encounters.state.scene then
+        CapLaserPhone.give(key, phoneDeps)
+      end
+    end
+    local e = tipsEnv()
+    local rec = Tips.refresh(store("tips"), e)
+    store("tips", rec)
+    for _, key in ipairs(CapLaserPhone.KEYS) do
+      local c = Phone.CONTACTS[CapLaserPhone.INDEX[key]]
+      if c then
+        c.name = CapLaserPhone.NAMES[key]
+        c.callerTime = Tips.pending(rec, key, e) and CapLaserPhone.ANYTIME or 0
+      end
+    end
+  end
+  -- Laser says three of the AGENDA's calls once his number is held:
+  -- { contact = index, lines = { box... } } for call `id`, or nil.
+  function exports.callerFor(id)
+    local lines = Tips.laserCall(id)
+    if not (lines and hasNumberOf("laser")) then return nil end
+    return { contact = CapLaserPhone.INDEX.laser, lines = lines }
+  end
+  if mod.commands then
+    mod.commands:register(CapLaserPhone.GIVE, function(ctx, key)
+      local vm = ctx and ctx.vm
+      local ok, given = pcall(CapLaserPhone.give, key, phoneDeps)
+      if vm then vm.scriptVar = (ok and given) and 1 or 0 end
+      return nil
+    end)
+    mod.commands:register(CapLaserPhone.CALL, function(ctx, key, way)
+      local vm = ctx and ctx.vm
+      local data = game and game.data
+      local ok, greet, tip = pcall(function()
+        local e = tipsEnv()
+        local rec = Tips.refresh(store("tips"), e)
+        local g, t = Tips.tell(rec, key, way, e)
+        store("tips", rec)
+        return g, t
+      end)
+      local told = ok and greet and data and data.gen2Text
+      if told then
+        data.gen2Text[CapLaserPhone.k(key, "greet")] = greet
+        data.gen2Text[CapLaserPhone.k(key, "tip")] = tip
+      end
+      if vm then vm.scriptVar = told and 1 or 0 end
+      pcall(exports.refreshPhone)
+      return nil
     end)
   end
 
@@ -529,7 +671,7 @@ return function(mod)
     if not exports.deleteGuarded then
       exports.deleteGuarded = true
       require(src .. "Patch").wrap(Phone, "canDelete", "gleaming_rivals", function(canDelete, id, ...)
-        if id == Kris.PHONE_INDEX then return false end
+        if id == Kris.PHONE_INDEX or CapLaserPhone.keyOf(id) then return false end
         return canDelete(id, ...)
       end)
     end
