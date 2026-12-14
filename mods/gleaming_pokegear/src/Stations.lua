@@ -121,8 +121,8 @@ end
 function Stations.next(data)
   if not S.on then return end
   data = data or (S.game and S.game.data)
-  local list = Playlists.of(S.id)
-  if not (list and data) then return end
+  local list = data and Playlists.of(S.id, data.audio and data.audio.songs)
+  if not (list and #list > 0) then return end
   S.pos = (S.pos or 0) + 1
   if not S.order or S.pos > #S.order then
     local last = S.order and S.order[#S.order]

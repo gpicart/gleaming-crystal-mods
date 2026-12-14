@@ -98,27 +98,34 @@ return function(game)
       return cardId() == "radio"
     end
 
+    -- Gold and Silver have no Buena's Password: one station fewer
+    -- (GLEAMING_DRIVER_VERSION: tools/driver.sh).
+    local crystal = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal"
+    local here = crystal and 4 or 3
     if not ok(open("GOLDENROD_CITY", 12, 20), "the Pokegear opened") then return finish() end
     ok(radio(30), "the dock opens the radio")
     ok(gear.tuningKnob == 28, "dead air at 7.5+: the nearest station (knob %d)", gear.tuningKnob)
     ok(name() == "Pokémon Music", "Pokémon Music (%s)", name())
-    ok(view().count == 4, "four stations in Goldenrod by day (%d)", view().count or -1)
+    ok(view().count == here, "%d stations in Goldenrod by day (%d)", here, view().count or -1)
     U.wait(240)
     local lines = view().lines or {}
     ok((lines[1] or "") ~= "", "the show's lines in the box (%q / %q)", lines[1] or "", lines[2] or "")
     shot("music")
     press("up")
     ok(gear.tuningKnob == 32 and name() == "Lucky Channel", "up: Lucky Channel (%d, %s)", gear.tuningKnob, name())
-    ok(view().block.fm == "FM 8.5" and view().block.place == "3 of 4 here", "FM 8.5, 3 of 4 here")
+    ok(view().block.fm == "FM 8.5" and view().block.place == ("3 of %d here"):format(here),
+      "FM 8.5, 3 of %d here (%s)", here, tostring(view().block.place))
     U.wait(240)
     shot("lucky")
+    if crystal then
+      press("up")
+      ok(name() == "Buena's Password", "up: Buena's Password (%s)", name())
+    end
     press("up")
-    ok(name() == "Buena's Password", "up: Buena's Password (%s)", name())
-    press("up")
-    ok(gear.tuningKnob == 40, "past the last one the needle stays (%d)", gear.tuningKnob)
-    shot("buena")
-    for _ = 1, 3 do press("down") end
-    ok(gear.tuningKnob == 16 and name() == "Oak's Pokémon Talk", "down three: Oak's Talk (%s)", name())
+    ok(gear.tuningKnob == (crystal and 40 or 32), "past the last one the needle stays (%d)", gear.tuningKnob)
+    if crystal then shot("buena") end
+    for _ = 1, crystal and 3 or 2 do press("down") end
+    ok(gear.tuningKnob == 16 and name() == "Oak's Pokémon Talk", "down to Oak's Talk (%s)", name())
     press("down")
     ok(gear.tuningKnob == 0 and view().off and not view().block, "down from the lowest: off")
     ok(gear.radioOn == false, "off: no show playing")
@@ -131,7 +138,7 @@ return function(game)
     -- The Ruins of Alph: the Unown's station.
     if ok(open("RUINS_OF_ALPH_OUTSIDE", 10, 12), "at the Ruins of Alph") then
       radio(52)
-      ok(gear.tuningKnob == 52 and view().count == 5, "the Unown's station is one more dot (%d, %d)",
+      ok(gear.tuningKnob == 52 and view().count == here + 1, "the Unown's station is one more dot (%d, %d)",
         gear.tuningKnob, view().count or -1)
       shot("unown")
     end

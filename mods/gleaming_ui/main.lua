@@ -18,6 +18,11 @@
 --   local kit = ui and ui.exports  -- kit.SmallFont, kit.Palette, kit.Card,
 --                                  -- kit.Draw, kit.frameOn()
 return function(mod)
+  -- The choice that keeps the game's own screen reads CRYSTAL on Crystal
+  -- and ORIGINAL on Gold and Silver (its value stays "crystal").
+  local okVersion, GameVersion = pcall(require, "src.core.GameVersion")
+  local version = okVersion and GameVersion.get and GameVersion.get() or "crystal"
+  local ORIGINAL = (version == "gold" or version == "silver") and "ORIGINAL" or "CRYSTAL"
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local SmallFont = require(src .. "SmallFont")
   local Palette = require(src .. "Palette")
@@ -28,7 +33,7 @@ return function(mod)
 
   mod.options:define({
     { key = "frame", type = "choice", label = "FRAME", default = "gleaming",
-      choices = { { "GLEAMING", "gleaming" }, { "CRYSTAL", "crystal" } } },
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "speaker", type = "toggle", label = "SPEAKER TAB", default = true },
   })
   local function frameOn() return mod.options:get("frame") ~= "crystal" end

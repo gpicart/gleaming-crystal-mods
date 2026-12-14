@@ -14,6 +14,13 @@ local EngineFlags = require("src.core.gen2.EngineFlags")
 local Phone = require("src.core.gen2.Phone")
 
 return function(game)
+  -- Gleaming Debug is for Crystal only: on Gold and Silver there is nothing to
+  -- check (GLEAMING_DRIVER_VERSION: tools/driver.sh).
+  if (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") ~= "crystal" then
+    print("[pokegear-debug] SKIP Gleaming Debug is for Crystal only")
+    love.event.quit(0)
+    return
+  end
   local out = os.getenv("POKEPORT_SHOT_DIR") or "/tmp/gleaming-mods-shots"
   local fails = 0
   local function ok(cond, fmt, ...)

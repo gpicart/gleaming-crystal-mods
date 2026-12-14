@@ -22,6 +22,17 @@ for _, id in ipairs({ "chill", "battle" }) do
   T.check(good and #list > 5, id .. ": labels, titles of 16 at most, no repeat")
 end
 T.eq(Playlists.of("news"), nil, "no other list")
+do
+  -- Gold and Silver's song table: every battle theme but Suicune's.
+  local songs = {}
+  for _, row in ipairs(Playlists.BATTLE) do songs[row[1]] = {} end
+  songs.Music_SuicuneBattle = nil
+  local gs = Playlists.of("battle", songs)
+  local has = false
+  for _, row in ipairs(gs) do has = has or row[1] == "Music_SuicuneBattle" end
+  T.check(not has and #gs == #Playlists.BATTLE - 1, "a song the game lacks is left out of the list")
+  T.eq(#Playlists.of("chill", songs), 0, "no song of the list in the game: an empty list")
+end
 
 -- ------------------------------------------------------- pure parts
 

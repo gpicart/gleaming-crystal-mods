@@ -79,14 +79,23 @@ return function(game)
       return b and b.name or "-"
     end
 
-    gear.tuningKnob = 40
+    -- Gold and Silver have no Buena's Password (one station fewer) and no
+    -- Suicune battle theme (GLEAMING_DRIVER_VERSION: tools/driver.sh).
+    local crystal = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal"
+    local Playlists = require("mods.gleaming_pokegear.src.Playlists")
+    local songs = game.data.audio and game.data.audio.songs or {}
+    local battle, suicune = Playlists.of("battle", songs), false
+    for _, row in ipairs(battle) do suicune = suicune or row[1] == "Music_SuicuneBattle" end
+    ok(suicune == crystal and #battle >= 10, "Battle Channel: %d songs, Suicune's theme %s", #battle,
+      suicune and "in" or "out")
+    gear.tuningKnob = crystal and 40 or 32
     gear.radioTuned = nil
     gear.gleamingDock = "radio"
     press("a", 12)
-    ok(view().count == 6, "six stations in Goldenrod (%d)", view().count or -1)
+    ok(view().count == (crystal and 6 or 5), "%d stations in Goldenrod (%d)", crystal and 6 or 5, view().count or -1)
     press("up")
-    ok(gear.tuningKnob == 44 and name() == "Chill Channel", "up from Buena: Chill Channel (%d, %s)",
-      gear.tuningKnob, name())
+    ok(gear.tuningKnob == 44 and name() == "Chill Channel", "up from %s: Chill Channel (%d, %s)",
+      crystal and "Buena" or "Lucky Channel", gear.tuningKnob, name())
     ok(S.on and S.id == "chill" and S.song ~= nil, "it plays a song of its list (%s)", tostring(S.song))
     ok(Music.current() == S.song, "the song is what plays (%s)", tostring(Music.current()))
     local lines = view().lines or {}
@@ -138,7 +147,7 @@ return function(game)
     ok(Music.current() ~= chill, "OFF: the map's music back (%s)", tostring(Music.current()))
     local count = 0
     for _, row in ipairs(gear:stations()) do if row.station then count = count + 1 end end
-    ok(count == 4, "OFF: four stations on the dial (%d)", count)
+    ok(count == (crystal and 4 or 3), "OFF: %d stations on the dial (%d)", crystal and 4 or 3, count)
     loader.modOptions.gleaming_pokegear.stations = "on"
     ok(exports.failed() == nil, "no drawing error (%s)", tostring(exports.failed()))
     finish()

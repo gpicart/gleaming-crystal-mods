@@ -2,12 +2,12 @@
   "id": "gleaming_ui",
   "title": "Gleaming UI",
   "author": "gpicart",
-  "summary": "Gleaming Crystal's look for Pokemon Crystal, the base: every box as a white card with rounded corners, the speaker's name on a tab, a highlighted YES/NO, and the pieces the other Gleaming UI mods draw with.",
+  "summary": "Gleaming Crystal's look for Pokemon Gold, Silver and Crystal, the base: every box as a white card with rounded corners, the speaker's name on a tab, a highlighted YES/NO, and the pieces the other Gleaming UI mods draw with.",
   "categories": ["UI"],
-  "tags": ["crystal", "ui", "text box", "menus", "speaker"],
+  "tags": ["gold", "silver", "crystal", "ui", "text box", "menus", "speaker"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "license": "GPL-3.0-only with Section 7 terms"
 }

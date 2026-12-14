@@ -181,7 +181,7 @@ return function(game)
     U.wait(20)
   end
 
-  -- A TM's list: Thunderbolt (Pikachu able, Quilava not, Gyarados able).
+  -- A TM's list: Thunderbolt (Quilava not, Pikachu learned, Gyarados as its list says).
   table.insert(pika.moves, 1, { id = "THUNDERBOLT", pp = 15 })
   pika.moves[5] = nil
   Screens.push(game, "Gen2PartyMenu", { prompt = "teach", tmhm = { move = "THUNDERBOLT" },
@@ -191,8 +191,15 @@ return function(game)
   last = exports.last()
   local labels = {}
   for i, row in ipairs(last.view.rows) do labels[i] = tostring(row.label) end
+  -- Whether Gyarados takes the TM is the game's own list (and the mods'
+  -- that change it), so the label is checked against the menu's answer.
+  local third = "Able"
+  if teach and teach.tmhmAble then
+    third = teach:tmhmAble(gyarados) == teach:rom("PlacePartyMonTMHMCompatibility.string_able")
+      and "Able" or "Not able"
+  end
   ok(last.view.rows[1].label == "Not able" and last.view.rows[2].label == "Learned"
-    and last.view.rows[3].label == "Able", "a TM's labels (%s)", table.concat(labels, ", "))
+    and last.view.rows[3].label == third, "a TM's labels (%s; Gyarados %s)", table.concat(labels, ", "), third)
   if teach then game.stack:pop() end
   U.wait(10)
 

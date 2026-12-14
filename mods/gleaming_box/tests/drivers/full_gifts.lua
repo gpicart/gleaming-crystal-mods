@@ -9,6 +9,13 @@ local Mon = require("src.battle.gen2.Mon")
 local TextBox = require("src.render.TextBox")
 
 return function(game)
+  -- Gleaming Comforts is for Crystal only: on Gold and Silver there is nothing to
+  -- check (GLEAMING_DRIVER_VERSION: tools/driver.sh).
+  if (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") ~= "crystal" then
+    print("[box-gifts] SKIP Gleaming Comforts is for Crystal only")
+    love.event.quit(0)
+    return
+  end
   local out = os.getenv("POKEPORT_SHOT_DIR") or "/tmp/gleaming-mods-shots"
   local fails = 0
   local function ok(cond, fmt, ...)

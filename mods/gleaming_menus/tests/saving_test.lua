@@ -90,6 +90,18 @@ do
     clock = "Wed 16:07" })
   T.eq(find(layout, "bar", "Crystal").note, "Wed 16:07", "the bar with the clock")
   T.check(find(layout, "button", "New Game").lit, "the picked button lit")
+  T.eq(Saving.title("gold") .. "/" .. Saving.title("silver") .. "/" .. Saving.title("crystal"),
+    "Gold/Silver/Crystal", "the title bar names the game")
+  local gold = Saving.titleLayout({ items = items, index = 2, file = { name = "Gold", party = {} },
+    title = Saving.title("gold") })
+  T.check(find(gold, "bar", "Gold") ~= nil, "Gold's title menu says Gold")
+  local have = { ["assets/generated/intro/cal.png"] = true }
+  T.eq(FileCard.picturePath("male", function(p) return have[p] end), "assets/generated/intro/cal.png",
+    "Gold and Silver: the player's picture is intro/cal.png")
+  have["assets/generated/intro/chris.png"] = true
+  T.eq(FileCard.picturePath("male", function(p) return have[p] end), "assets/generated/intro/chris.png",
+    "Crystal: intro/chris.png")
+  T.eq(FileCard.picturePath("female", function() return false end), nil, "no picture: none")
   local q = Saving.questionLayout({ phase = "confirm", lines = { "Save the game?" }, choice = 2, buttons = true })
   T.check(find(q, "button", "B Cancel").lit and not find(q, "button", "A Save").lit, "B Cancel lit")
   q = Saving.questionLayout({ phase = "saving", lines = { "SAVING... DON'T TURN", "OFF THE POWER." } })
