@@ -257,22 +257,39 @@ return function(game)
     for i, r in ipairs(rolls) do t[i] = r.species .. " " .. r.level end
     return table.concat(t, ", ")
   end
+  -- The game's own Route 29 table (Crystal's, Gold's or Silver's): the
+  -- claims are worked out from it, the species ones are Crystal's.
+  local crystal = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal"
   setOption("wildScaling", false)
   local off = grassRolls("ROUTE_29")
   print("[scaling] Route 29 by day, OFF: " .. show(off))
-  ok(off[3].level == 3 and off[3].species == "PIDGEY", "WILD SCALING OFF: Route 29's Crystal levels (%s)", show(off))
+  local plain = true
+  for i, r in ipairs(off) do
+    if r.level ~= enc.grass.ROUTE_29.slots.DAY[i].level then plain = false end
+  end
+  ok(plain, "WILD SCALING OFF: Route 29's own levels (%s)", show(off))
+  if crystal then
+    ok(off[3].level == 3 and off[3].species == "PIDGEY", "Crystal's Route 29 (%s)", show(off))
+  end
   setOption("wildScaling", true)
   local on = grassRolls("ROUTE_29")
   print("[scaling] Route 29 by day, ON: " .. show(on))
-  local top = 0
+  local top, offTop = 0, Scaling.highest(enc.grass.ROUTE_29.slots.DAY)
   for _, r in ipairs(on) do top = math.max(top, r.level) end
   ok(top == 40, "ON: Route 29's highest at reference - 10 (%d)", top)
-  ok(on[1].level == 39 and on[3].level == 40, "every slot by the same amount (%s)", show(on))
-  ok(on[1].species == "PIDGEOTTO", "a common Pidgey at 39 is a Pidgeotto, Pidgeot only 10 levels late (%s)",
-    on[1].species)
-  ok(on[7].species ~= "HOPPIP", "the rare Hoppip at 40 evolved (%s)", on[7].species)
+  local same = true
+  for i, r in ipairs(on) do
+    if r.level ~= Scaling.wildLevel(off[i].level, offTop, 50) then same = false end
+  end
+  ok(same, "every slot by the same amount (%s)", show(on))
+  if crystal then
+    ok(on[1].level == 39 and on[3].level == 40, "Crystal's slots at 39 and 40 (%s)", show(on))
+    ok(on[1].species == "PIDGEOTTO", "a common Pidgey at 39 is a Pidgeotto, Pidgeot only 10 levels late (%s)",
+      on[1].species)
+    ok(on[7].species ~= "HOPPIP", "the rare Hoppip at 40 evolved (%s)", on[7].species)
+  end
   local scent = grassRolls("ROUTE_29", "sweet_scent")
-  ok(scent[3].level == 40, "Sweet Scent's roll goes up too (%d)", scent[3].level)
+  ok(scent[3].level == on[3].level, "Sweet Scent's roll goes up too (%d)", scent[3].level)
 
   -- Water: Route 41's.
   do
@@ -361,7 +378,16 @@ return function(game)
     ok(tut, "the catching tutorial's Rattata keeps its level")
     local back = true
     for _, cmd in ipairs(rows) do if idx[cmd.species] == "GYARADOS" and cmd.level ~= 30 then back = false end end
-    ok(back, "the script rows keep Crystal's levels")
+    ok(back, "the script rows keep the game's levels")
+    local legends = 0
+    for _, cmd in ipairs(rows) do
+      local sp = idx[cmd.species]
+      if sp == "HO_OH" or sp == "LUGIA" then
+        legends = legends + 1
+        ok(Scaling.isScripted(sp, cmd.level), "%s %d is a row WILD SCALING raises", sp, cmd.level)
+      end
+    end
+    ok(legends > 0, "Ho-Oh's and Lugia's rows found (%d)", legends)
   end
 
   -- A wild battle at the raised level, for the picture.
