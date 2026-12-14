@@ -47,10 +47,10 @@ return function(game)
   end
 
   -- Gleaming DexNav's chain gives a run of the same species more shiny
-  -- tries (up to 8 at 1/2 is nearly always shiny).  On Crystal Gleaming
-  -- Unlocks keeps the chain shut until the NAV BOOSTER; on Gold and Silver,
-  -- which have no Unlocks, it is open, so it is switched off here: these
-  -- checks count SHINY ODDS' own roll.
+  -- tries (up to 8 at 1/2 is nearly always shiny).  Gleaming Unlocks keeps
+  -- the chain shut until the NAV BOOSTER, but a run without Unlocks, or with
+  -- INFO ALL, has it open, so it is switched off here: these checks count
+  -- SHINY ODDS' own roll.
   loader.modOptions = loader.modOptions or {}
   loader.modOptions.gleaming_dexnav = loader.modOptions.gleaming_dexnav or {}
   loader.modOptions.gleaming_dexnav.chain = "off"

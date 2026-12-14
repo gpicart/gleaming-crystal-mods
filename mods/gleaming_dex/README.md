@@ -37,7 +37,7 @@ With Gleaming Debug installed (a development tool, never in a Release), the Mods
 
 ## Gold and Silver
 
-The mod runs on Pokemon Gold and Silver as on Crystal: the list, the entry with its tabs, the area, the option screen, the search and the Unown dex. The entries' texts, the areas and the moves are the game's own, read from the ROM. POKEDEX's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Unlocks and Gleaming Debug are for Crystal only; Gleaming Split, Gleaming EVs and Gleaming Abilities run on Gold and Silver too and show in the entry as on Crystal.
+The mod runs on Pokemon Gold and Silver as on Crystal: the list, the entry with its tabs, the area, the option screen, the search and the Unown dex. The entries' texts, the areas and the moves are the game's own, read from the ROM. POKEDEX's second choice reads ORIGINAL there. Where this page says Crystal, read the game you play. Gleaming Debug is for Crystal only; Gleaming Unlocks, Gleaming Split, Gleaming EVs and Gleaming Abilities run on Gold and Silver too and show in the entry as on Crystal.
 
 ## Installing
 

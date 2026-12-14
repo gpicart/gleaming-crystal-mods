@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Small standalone mods for the original Pokemon Crystal on gen1recomp, each one installable on its own. They bring features of [Gleaming Crystal](https://github.com/gpicart/gleaming-crystal) to the original game, one feature per mod. Six [packs](#packs) install them by theme in one go.
 
-Twenty-one of them also run on the original Pokemon Gold and Silver: Gleaming Natures, Gleaming EVs, Gleaming IVs, Gleaming Abilities, Gleaming AI, Gleaming Scaling, Gleaming Difficulty, Gleaming Split, Gleaming Moveset, Gleaming Comforts, Gleaming Exp, Gleaming Shiny and the nine mods of Gleaming's look (Gleaming UI, Menus, Party, Box, Dex, DexNav, Pokegear, Battle and Card) (see [Gold and Silver](#gold-and-silver)).
+Twenty-two of them also run on the original Pokemon Gold and Silver: Gleaming Natures, Gleaming EVs, Gleaming IVs, Gleaming Abilities, Gleaming AI, Gleaming Scaling, Gleaming Difficulty, Gleaming Split, Gleaming Moveset, Gleaming Comforts, Gleaming Exp, Gleaming Shiny, Gleaming Unlocks and the nine mods of Gleaming's look (Gleaming UI, Menus, Party, Box, Dex, DexNav, Pokegear, Battle and Card) (see [Gold and Silver](#gold-and-silver)).
 
 > **About AI.** I make these mods with the help of AI (Claude, by Anthropic), which writes most of the code under my direction. The design and every decision are mine. More in [Use of AI](#use-of-ai).
 
@@ -85,12 +85,13 @@ From gen1recomp's mod manager, or by hand: download `<id>-<version>.zip` from th
 
 ## Gold and Silver
 
-Twenty-one mods run on Pokemon Gold and Silver as well as Crystal:
+Twenty-two mods run on Pokemon Gold and Silver as well as Crystal:
 
 - [Gleaming Natures](mods/gleaming_natures/README.md), [Gleaming EVs](mods/gleaming_evs/README.md), [Gleaming IVs](mods/gleaming_ivs/README.md) and [Gleaming Abilities](mods/gleaming_abilities/README.md) ([plan](docs/dev/gold-silver-plan.md)): the same stats, summary pages, items in the same department stores, the mint tea lady and the Hyper Trainer in the same places. Without Gleaming Frontier, which is always so in Gold and Silver, Goldenrod Game Corner offers a BOTTLE CAP for 2500 coins.
 - [Gleaming AI](mods/gleaming_ai/README.md), [Gleaming Scaling](mods/gleaming_scaling/README.md), [Gleaming Difficulty](mods/gleaming_difficulty/README.md), [Gleaming Split](mods/gleaming_split/README.md) and [Gleaming Moveset](mods/gleaming_moveset/README.md) ([plan](docs/dev/gold-silver-ai-plan.md)): TRAINER AI calls the game's own AI ORIGINAL there; Gold's and Silver's bosses have Crystal's teams, so Gleaming Difficulty's written teams fit them, and keep their Crystal moves (Flamethrower, Thunderbolt and Ice Beam are Gleaming Moveset's TMs there).
 - The nine mods of Gleaming's look ([Gleaming UI](mods/gleaming_ui/README.md), [Menus](mods/gleaming_menus/README.md), [Party](mods/gleaming_party/README.md), [Box](mods/gleaming_box/README.md), [Dex](mods/gleaming_dex/README.md), [DexNav](mods/gleaming_dexnav/README.md), [Pokegear](mods/gleaming_pokegear/README.md), [Battle](mods/gleaming_battle/README.md) and [Card](mods/gleaming_card/README.md)): the same screens, reading the game's own texts, maps and Pokemon from its ROM; each choice that keeps the game's own screen reads ORIGINAL there instead of CRYSTAL.
 - [Gleaming Comforts](mods/gleaming_comforts/README.md), [Gleaming Exp](mods/gleaming_exp/README.md) and [Gleaming Shiny](mods/gleaming_shiny/README.md): every row the same, with the game's own nurse, Headbutt man, gifts and leaders, and the candy man in Goldenrod's Underground; SHINY ODDS' first value reads ORIGINAL there instead of CRYSTAL. Crystal's Odd Egg is not in Gold and Silver.
+- [Gleaming Unlocks](mods/gleaming_unlocks/README.md): the same seven leaders and Prof. Elm hand over the same eight keys after the same TMs, and the TM RADAR reads the game's own places. Without it, the DexNav's call and chain, the IVs and EVs and the rest are open from the start, as before.
 
 gen1recomp runs the three games on the same Gen 2 code, so these work there as in Crystal. What they do with a Crystal-only mod (Gleaming Rivals, Gleaming House, Gleaming Frontier, Gleaming Debug...) is Crystal's only.
 
