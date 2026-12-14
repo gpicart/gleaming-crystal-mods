@@ -6,9 +6,11 @@
 --              level at the right
 --   Info       the picture in a white box (the status and Pokerus badges
 --              on it); the nickname with gender and star, the species and
---              its number, the types, OT and ID; under a rule where and
+--              its number, the types, OT and ID (and Gleaming Natures'
+--              nature with the stats it moves); under a rule where and
 --              when it was met, the experience and its bar
 --   Stats      the picture, Hidden Power's type under it; the six stats
+--              (the nature's raised one red, its lowered one blue)
 --              with their DVs and stat experience (or Gleaming EVs' EVs and
 --              their total); under a rule the held item and its
 --              description, or with Gleaming Abilities the ability (a
@@ -65,6 +67,17 @@ SummaryView.STAT_ROWS = {
 SummaryView.STAT_X, SummaryView.DV_X = 116, 130
 
 SummaryView.POKERUS = { 168, 64, 168 }
+
+-- Gleaming Natures: the stat a nature raises in red, the one it lowers in
+-- blue (Gleaming Crystal's colours), on Info's nature line and on Stats'
+-- values.  The short names on Info's line.
+SummaryView.UP, SummaryView.DOWN = { 224, 72, 56 }, { 64, 136, 232 }
+SummaryView.NATURE_SHORT = { attack = "Atk", defense = "Def", speed = "Spe", specialAttack = "SpA",
+  specialDefense = "SpD" }
+-- With a nature, OT and ID go up a few pixels and the nature takes the row
+-- under them (Info's right column).
+SummaryView.INFO_Y = { ot = 63, id = 72 }
+SummaryView.INFO_Y_NATURE = { ot = 59, id = 68, nature = 77 }
 
 local function right(kit, out, text, x, y, colour)
   out[#out + 1] = { small = text, x = x - kit.SmallFont.width(text), y = y, colour = colour }
@@ -158,10 +171,12 @@ function SummaryView.info(kit, out, view)
     colour = C.grey }
   right(kit, out, no, R, 35, C.grey)
   PartyView.typePills(kit, out, view.types, x, 45, R)
-  out[#out + 1] = { small = TEXT.ot, x = x, y = 63, colour = C.grey }
-  out[#out + 1] = { small = Draw.fit(view.ot or "", R - x - 16), x = x + 16, y = 63, colour = C.ink }
-  out[#out + 1] = { small = TEXT.id, x = x, y = 72, colour = C.grey }
-  out[#out + 1] = { small = ("%05d"):format(view.id or 0), x = x + 16, y = 72, colour = C.ink }
+  local Y = view.nature and SummaryView.INFO_Y_NATURE or SummaryView.INFO_Y
+  out[#out + 1] = { small = TEXT.ot, x = x, y = Y.ot, colour = C.grey }
+  out[#out + 1] = { small = Draw.fit(view.ot or "", R - x - 16), x = x + 16, y = Y.ot, colour = C.ink }
+  out[#out + 1] = { small = TEXT.id, x = x, y = Y.id, colour = C.grey }
+  out[#out + 1] = { small = ("%05d"):format(view.id or 0), x = x + 16, y = Y.id, colour = C.ink }
+  if view.nature then SummaryView.natureLine(kit, out, view.nature, x, Y.nature) end
   out[#out + 1] = { rect = C.rule, x = 4, y = 88, w = 152, h = 1 }
   for j, line in ipairs(SummaryView.metLines(view.met)) do
     out[#out + 1] = { small = Draw.fit(line, 150), x = 6, y = 92 + (j - 1) * 9, colour = C.ink }
@@ -180,6 +195,32 @@ function SummaryView.info(kit, out, view)
   SummaryView.dexHint(kit, out, view)
 end
 
+-- Info's nature line: "Adamant +Atk -SpA", the name in ink, the stat it
+-- raises in red and the one it lowers in blue (nothing more for a neutral
+-- nature).
+function SummaryView.natureLine(kit, out, nature, x, y)
+  local C, SmallFont = kit.Palette.COL, kit.SmallFont
+  out[#out + 1] = { small = nature.name, x = x, y = y, colour = C.ink }
+  local nx = x + SmallFont.width(nature.name) + 4
+  if nature.up then
+    local s = "+" .. SummaryView.NATURE_SHORT[nature.up]
+    out[#out + 1] = { small = s, x = nx, y = y, colour = SummaryView.UP }
+    nx = nx + SmallFont.width(s) + 3
+  end
+  if nature.down then
+    out[#out + 1] = { small = "-" .. SummaryView.NATURE_SHORT[nature.down], x = nx, y = y, colour = SummaryView.DOWN }
+  end
+end
+
+-- The colour of a stat's value: the nature's red or blue, else `ink`.
+function SummaryView.natureColour(view, key, ink)
+  local n = view.nature
+  if not n then return ink end
+  if n.up == key then return SummaryView.UP end
+  if n.down == key then return SummaryView.DOWN end
+  return ink
+end
+
 -- START's hint at the foot's right, under the page (Gleaming Dex's START
 -- on the summary opens the species' Pokedex entry), while view.dexHint.
 SummaryView.HINT_Y, SummaryView.HINT_LIFT = 135, 4
@@ -187,8 +228,8 @@ function SummaryView.dexHint(kit, out, view)
   if view.dexHint then right(kit, out, TEXT.dex, SummaryView.RIGHT, SummaryView.HINT_Y, kit.Palette.COL.grey) end
 end
 
--- One stat's row: its name, value, DV and the last column (stat
--- experience or EV).
+-- One stat's row: its name, value (in the nature's colour, with Gleaming
+-- Natures), DV and the last column (stat experience or EV).
 function SummaryView.statRow(kit, out, view, row, y)
   local C = kit.Palette.COL
   out[#out + 1] = { small = row.name, x = SummaryView.COLUMN, y = y, colour = C.ink }
@@ -196,8 +237,9 @@ function SummaryView.statRow(kit, out, view, row, y)
     or tostring((view.stats or {})[row.key] or 0)
   -- Without Gleaming Unlocks' STAT SCOPE (view.statsHidden): the stats
   -- alone, at the right edge, no DV/IV and EV columns.
-  if view.statsHidden then return right(kit, out, value, SummaryView.RIGHT, y, C.ink) end
-  right(kit, out, value, SummaryView.STAT_X, y, C.ink)
+  local colour = SummaryView.natureColour(view, row.key, C.ink)
+  if view.statsHidden then return right(kit, out, value, SummaryView.RIGHT, y, colour) end
+  right(kit, out, value, SummaryView.STAT_X, y, colour)
   local dv = (view.dvs or {})[row.key] or 0
   local best = view.dvMode == "ivs" and 31 or 15
   right(kit, out, tostring(dv), SummaryView.DV_X, y, dv >= best and C.gold or C.grey)

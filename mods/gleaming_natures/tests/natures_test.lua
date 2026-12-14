@@ -5,7 +5,7 @@
 -- through a save, the 0-15 clamp, the boxes, the Day-Care, evolution,
 -- hatching and an Egg whose species another mod changes, and the exports,
 -- with the mod loaded by gen1recomp's own loader as if Crystal were running
--- (tests/modkit).
+-- (tests/modkit); and PR 2, Crystal's summary (pink and blue pages).
 --
 -- No ROM: the species the tests need are typed below, in the shape
 -- gen1recomp's import writes them.
@@ -388,6 +388,58 @@ do
   T.eq(up2 .. "," .. down2, "defense,attack", "effect")
   T.eq(exports.pick("specialDefense", "speed"), "Sassy", "pick")
   T.check(exports.hasNature(mon.dvs) and not exports.hasNature(DVS), "hasNature")
+end
+
+-- ---------------------------------------------------------- Crystal's summary (PR 2)
+
+do
+  local Summary = require("mods.gleaming_natures.src.Summary")
+  local pink = Summary.pinkEntries("Adamant")
+  T.eq(#pink == 1 and pink[1].text .. "@" .. pink[1].x .. "," .. pink[1].y, "ADAMANT@11,15",
+    "pink page: the name in capitals, row 15 at the right")
+  T.eq(#Summary.pinkEntries(nil), 0, "pink page: nothing without a nature")
+  local blue = Summary.blueEntries("speed", "attack")
+  T.eq(#blue, 2, "blue page: two marks")
+  T.check(blue[1].flip and blue[1].x == 16 and blue[1].y == 17,
+    "the raised stat (Speed, row 17): the arrow upside down")
+  T.check(not blue[2].flip and blue[2].x == 16 and blue[2].y == 9, "the lowered one (Attack, row 9): the arrow")
+  T.eq(#Summary.blueEntries(nil, nil), 0, "a neutral nature: no marks")
+
+  -- On a stand-in of the engine's SummaryMenu (the wraps only add to its lists).
+  local Patch = require("mods.gleaming_natures.src.Patch")
+  local drawn = {}
+  local Menu = {
+    otColumn = function() return 2 end,
+    pinkPlacements = function() return { { text = "STATUS/", x = 0, y = 12 } } end,
+    bluePlacements = function() return { { text = "ATTACK", x = 11, y = 8 } } end,
+    drawPlacements = function(_, list) for _, e in ipairs(list) do drawn[#drawn + 1] = e end end,
+  }
+  local names = { mine = "Modest" }
+  Summary.install(Patch, Menu, function(mon) return names[mon.who] end, Natures.effect)
+  local m = { mon = { who = "mine" } }
+  local list = Menu.pinkPlacements(m)
+  T.eq(#list == 2 and list[2].text, "MODEST", "the pink page gains the name")
+  list = Menu.bluePlacements(m)
+  T.eq(#list, 3, "the blue page gains two marks")
+  m.gleamingIvsView = true
+  T.eq(#Menu.bluePlacements(m), 1, "not in Gleaming IVs' view")
+  m.gleamingIvsView = nil
+  T.eq(#Menu.pinkPlacements({ mon = { who = "enemy" } }), 1, "a Pokemon without a nature: nothing")
+  T.eq(#Menu.pinkPlacements({ mon = { who = "mine", isEgg = true } }), 1, "an Egg: nothing")
+  T.eq(Summary.install(Patch, Menu, function() end, Natures.effect), false, "put on twice: refused")
+  -- love.graphics stand-in for the flip
+  local calls = {}
+  local hadLove = rawget(_G, "love")
+  _G.love = { graphics = {
+    push = function() calls[#calls + 1] = "push" end, pop = function() calls[#calls + 1] = "pop" end,
+    translate = function(_, y) calls[#calls + 1] = "translate " .. y end,
+    scale = function(_, y) calls[#calls + 1] = "scale " .. y end,
+  } }
+  Menu.drawPlacements(m, list)
+  _G.love = hadLove
+  T.eq(#drawn, 3, "every entry drawn")
+  T.eq(table.concat(calls, ";"), "push;translate 216;scale -1;pop",
+    "the up arrow (Sp. Atk, row 13) drawn mirrored about its own cell")
 end
 
 run.release()

@@ -302,4 +302,70 @@ do
   T.check(not find(list, function(d) return d.pill == "DARK" end), "and not its type")
 end
 
+-- ------------------------------------------------------------ Gleaming Natures
+
+do
+  local mon = { species = "GYARADOS", level = 30, dvs = { attack = 9, defense = 8, speed = 8, special = 8 },
+    stats = { attack = 90, defense = 60, speed = 70, specialAttack = 50, specialDefense = 80 } }
+  local m = menu(mon)
+  T.eq(Summary.view(m).nature, nil, "without Gleaming Natures: no nature")
+  local seen
+  local view = Summary.view(m, { nature = function(x) seen = x return { name = "Adamant", up = "attack",
+    down = "specialAttack" } end })
+  T.check(seen == mon and view.nature and view.nature.name == "Adamant", "opts.nature gives the view its nature")
+  T.eq(Summary.view(menu({ isEgg = true, species = "TOGEPI" }), { nature = function() return { name = "Bold" } end })
+    .nature, nil, "an Egg: none")
+
+  -- The getter reads Gleaming Natures' exports.
+  local keep = SummaryScreen.natures
+  SummaryScreen.natures = function()
+    return { get = function(x) return x.name end,
+      effect = function(name) if name == "Jolly" then return "speed", "specialAttack" end return nil, nil end }
+  end
+  local jolly = SummaryScreen.natureOf({ name = "Jolly" })
+  T.eq(jolly and (jolly.name .. "/" .. jolly.up .. "/" .. jolly.down), "Jolly/speed/specialAttack",
+    "natureOf: name, up, down")
+  local hardy = SummaryScreen.natureOf({ name = "Hardy" })
+  T.check(hardy and hardy.name == "Hardy" and hardy.up == nil and hardy.down == nil, "natureOf: a neutral one")
+  T.eq(SummaryScreen.natureOf({}), nil, "natureOf: a Pokemon without one")
+  SummaryScreen.natures = function() return nil end
+  T.eq(SummaryScreen.natureOf({ name = "Jolly" }), nil, "natureOf without the mod: nil")
+  SummaryScreen.natures = keep
+
+  view = { page = 1, nickname = "GYARADOS", speciesName = "Gyarados", dex = 130, level = 30, types = { "WATER" },
+    ot = "CHRIS", id = 1, hp = 1, maxHp = 1, stats = mon.stats, dvs = {}, extra = {}, extraMode = "statExp",
+    nature = { name = "Adamant", up = "attack", down = "specialAttack" } }
+  local info = SummaryView.layout(kit, view)
+  local name = find(info, function(d) return d.small == "Adamant" end)
+  local up = find(info, function(d) return d.small == "+Atk" end)
+  local down = find(info, function(d) return d.small == "-SpA" end)
+  T.check(name and up and down and name.y == SummaryView.INFO_Y_NATURE.nature and up.y == name.y and down.y == name.y,
+    "Info: the nature's line under OT and ID")
+  T.eq(up and up.colour, SummaryView.UP, "Info: the raised stat in red")
+  T.eq(down and down.colour, SummaryView.DOWN, "Info: the lowered stat in blue")
+  T.check(up and down and name.x < up.x and up.x < down.x and down.x + kit.SmallFont.width("-SpA") <= SummaryView.RIGHT,
+    "Info: name, raised, lowered, inside the column")
+  local ot = find(info, function(d) return d.small == "OT" end)
+  T.eq(ot and ot.y, SummaryView.INFO_Y_NATURE.ot, "Info: OT goes up for the nature")
+  view.nature.up, view.nature.down, view.nature.name = nil, nil, "Hardy"
+  info = SummaryView.layout(kit, view)
+  T.check(find(info, function(d) return d.small == "Hardy" end)
+    and not find(info, function(d) return d.small and d.small:find("^[+-]") end),
+    "Info: a neutral nature, the name alone")
+  view.nature = nil
+  info = SummaryView.layout(kit, view)
+  ot = find(info, function(d) return d.small == "OT" end)
+  T.eq(ot and ot.y, SummaryView.INFO_Y.ot, "Info: no nature, OT where it was")
+
+  view.page, view.nature = 3, { name = "Adamant", up = "attack", down = "specialAttack" }
+  local stats = SummaryView.layout(kit, view)
+  T.eq(find(stats, function(d) return d.small == "90" end).colour, SummaryView.UP, "Stats: the raised value in red")
+  T.eq(find(stats, function(d) return d.small == "50" end).colour, SummaryView.DOWN, "Stats: the lowered value in blue")
+  T.eq(find(stats, function(d) return d.small == "60" end).colour, kit.Palette.COL.ink, "Stats: the rest in ink")
+  view.statsHidden = true
+  stats = SummaryView.layout(kit, view)
+  T.eq(find(stats, function(d) return d.small == "90" end).colour, SummaryView.UP,
+    "Stats: the colour stays without STAT SCOPE")
+end
+
 T.finish("gleaming_party summary")

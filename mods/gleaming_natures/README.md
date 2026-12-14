@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Natures for the original Pokemon Crystal: every Pokemon has one of the 25 natures of the modern games, which raises one stat by a tenth and lowers another by a tenth.
 
-The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull requests). This is the first: the natures themselves. The summary screens, Goldenrod's mint tea, the Everstone and Synchronize, trades and the trainers' natures come in the next ones.
+The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull requests). The natures themselves and the summary screens are in; Goldenrod's mint tea, the Everstone and Synchronize, trades and the trainers' natures come in the next ones.
 
 ## What changes, said plainly
 
@@ -13,6 +13,7 @@ The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull r
 - **New Pokemon roll one**, each of the 25 with the same odds: wild Pokemon, gifts, the starter.
 - **Your Pokemon from before the mod get one** the first time the game is loaded or saved with it. It is not rolled: it comes from the Pokemon's DVs and its trainer's ID, so loading the same save twice gives every Pokemon the same nature. It is kept from then on. A Pokemon that joins later without one (a Day-Care Egg, a trade) gets one the same way when you save.
 - **Enemy trainers, the Battle Tower and link opponents have none**: their Pokemon fight with Crystal's stats, as before.
+- **The summary shows it.** On Crystal's summary the name stands on the first (pink) page, on the free row under LEVEL UP, and on the stats (blue) page a ▲ beside a value marks the stat the nature raises and a ▼ the one it lowers (a neutral nature has none; nor do Gleaming EVs' and Gleaming IVs' SELECT views, which put their own rows there). With [Gleaming Party](../gleaming_party/README.md)'s GLEAMING summary, Info has the nature under the ID, "Adamant +Atk -SpA", the raised stat in red and the lowered one in blue, and Stats shows those two values in the same colours.
 - **The nature travels with the Pokemon**: through the PC boxes, the Day-Care, evolution, hatching and the save.
 
 Installing the mod is the switch: there is no option. Removing it leaves every Pokemon neutral again, and nothing else changes.
@@ -35,9 +36,10 @@ Installing the mod is the switch: there is no option. Removing it leaves every P
 
 The nature is two keys of the mod's own inside the Pokemon's `dvs` table, `natUp` and `natDown`, each from 0 to 4 (the stat raised and the stat lowered). Every engine routine that copies a Pokemon carries that table, and the save keeps every key of it.
 
-Engine functions wrapped (permission `engine_internals`), each with its reason in its file: `Mon.stats` (src/Stats.lua), `Mon.randomDVs` and `Gift.giveEgg` (src/Roll.lua). They are put on when every mod has loaded, outside Gleaming IVs' and Gleaming EVs' own.
+Engine functions wrapped (permission `engine_internals`), each with its reason in its file: `Mon.stats` (src/Stats.lua), `Mon.randomDVs` and `Gift.giveEgg` (src/Roll.lua), and Crystal's summary's `SummaryMenu.pinkPlacements`, `bluePlacements` and `drawPlacements` (src/Summary.lua: the lists only gain entries; Crystal's font has no ▲ while the stats screen is open, so the ▲ is its ▼ drawn upside down). They are put on when every mod has loaded, outside Gleaming IVs' and Gleaming EVs' own.
 
 ## Tests
 
     scripts/test.sh mods/gleaming_natures/tests/natures_test.lua
     CRYSTAL_ROM=<your Crystal 1.1 ROM> tools/driver.sh mods/gleaming_natures/tests/drivers/natures.lua
+    CRYSTAL_ROM=<your Crystal 1.1 ROM> tools/driver.sh mods/gleaming_natures/tests/drivers/summary.lua

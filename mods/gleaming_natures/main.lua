@@ -9,6 +9,8 @@
 --     keeps its own (src/Roll.lua);
 --   * the player's Pokemon from before the mod get one from their DVs and
 --     trainer ID when a save is loaded or written (src/Saves.lua);
+--   * Crystal's own summary shows it on the stats page (src/Summary.lua;
+--     gleaming_party's Gleaming look reads the exports instead);
 --   * the exports other mods use: NAMES, STATS, get, set, effect, pick,
 --     hasNature.
 --
@@ -32,6 +34,8 @@ return function(mod)
     installed = true
     require(src .. "Stats").install(Patch, Mon, Natures)
     Roll.install({ Natures = Natures, Mon = Mon, Patch = Patch, Gift = require("src.core.gen2.Gift") })
+    require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"),
+      function(mon, data) return mod.exports.get(mon, data) end, Natures.effect)
   end
 
   mod.events:on("game.ready", function(payload)
