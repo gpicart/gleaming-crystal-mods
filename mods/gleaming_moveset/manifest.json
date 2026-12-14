@@ -8,11 +8,11 @@
   "entry": "main.lua",
   "profile": "content",
   "category": "GAMEPLAY",
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "priority": 100,
   "dependencies": ["gleaming_split@>=1.0.0#gpicart/gleaming-crystal-mods"],
   "optional_dependencies": ["gleaming_abilities"],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "Gleaming Crystal's movesets for Pokemon Crystal: new level-up, egg, TM and tutor lists written by role, and the newer moves they need. Needs Gleaming Split. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Gleaming Crystal's movesets for Pokemon Gold, Silver and Crystal: new level-up, egg, TM and tutor lists written by role, and the newer moves they need. Needs Gleaming Split. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

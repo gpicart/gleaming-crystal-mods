@@ -359,16 +359,16 @@ return function(game)
         end
       end
     end
-    local raised, same = {}, {}
+    local raised, unchanged = {}, {}
     for _, cmd in ipairs(rows) do
       local got
       Runtime.call("script.command", function(_, _, _, r) got = r.level end, {}, "loadwildmon", cmd.args or {}, cmd)
       local name = tostring(idx[cmd.species]) .. " " .. tostring(cmd.level) .. " -> " .. tostring(got)
-      if got ~= cmd.level then raised[#raised + 1] = name else same[#same + 1] = name end
+      if got ~= cmd.level then raised[#raised + 1] = name else unchanged[#unchanged + 1] = name end
     end
-    table.sort(raised); table.sort(same)
+    table.sort(raised); table.sort(unchanged)
     print("[scaling] loadwildmon raised: " .. table.concat(raised, ", "))
-    print("[scaling] loadwildmon kept: " .. table.concat(same, ", "))
+    print("[scaling] loadwildmon kept: " .. table.concat(unchanged, ", "))
     ok(#rows >= 15, "Crystal's loadwildmon rows found (%d)", #rows)
     local gy
     for _, n in ipairs(raised) do if n:match("^GYARADOS 30") then gy = n end end

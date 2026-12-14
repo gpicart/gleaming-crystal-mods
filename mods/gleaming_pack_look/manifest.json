@@ -1,0 +1,28 @@
+{
+  "id": "gleaming_pack_look",
+  "name": "Gleaming Pack: Look",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "UI",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": [
+    "gleaming_ui@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_menus@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_party@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_box@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_dex@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_dexnav@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_pokegear@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_battle@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_card@>=1.0.0#gpicart/gleaming-crystal-mods"
+  ],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": [],
+  "description": "A pack for Pokemon Crystal, for Gleaming Crystal's look: the text boxes, menus, party, PC boxes, Pokedex, DexNav, Pokegear, battle HUD and trainer card. It has no code of its own: it needs Gleaming UI, Gleaming Menus, Gleaming Party, Gleaming Box, Gleaming Dex, Gleaming DexNav, Gleaming Pokegear, Gleaming Battle and Gleaming Card, and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

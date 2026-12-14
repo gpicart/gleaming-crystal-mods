@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_pack_challenge",
+  "title": "Gleaming Pack: Challenge",
+  "author": "gpicart",
+  "summary": "A pack for Pokemon Crystal, for a harder game: Gleaming AI, Difficulty and Scaling in one install.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "pack", "difficulty", "hard"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

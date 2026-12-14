@@ -8,11 +8,11 @@
   "entry": "main.lua",
   "profile": "content",
   "category": "GAMEPLAY",
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "priority": 100,
   "dependencies": [],
   "optional_dependencies": [],
   "conflicts": ["modern_johto"],
   "permissions": ["engine_internals"],
-  "description": "The physical/special split for Pokemon Crystal: every move is physical or special by itself, not by its type, as in the later games. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "The physical/special split for Pokemon Gold, Silver and Crystal: every move is physical or special by itself, not by its type, as in the later games. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }
