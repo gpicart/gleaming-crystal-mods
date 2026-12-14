@@ -9,9 +9,11 @@
 --     battleHud.trainerPics, read from the player's ROM at import: nothing
 --     of the ROM is in this mod), in Gleaming's colours: Cap's coat blue,
 --     Laser's jacket purple;
---   * the songs: Crystal's.  One walk-up song for both (Gleaming's Zinnia
---     theme was theirs too), each his own battle theme, and the champion's
---     from Gleaming's `summitFrom` battle on;
+--   * the songs: Cap has his own (src/CapSongs.lua, written for this mod in
+--     Crystal's music format): a walk-up song, a battle theme and a bigger
+--     one from Gleaming's `summitFrom` battle on.  Laser has Crystal's:
+--     Mysticalman's walk-up song (also the song of their scenes together),
+--     Kanto's gym leader theme and the champion's from `summitFrom` on;
 --   * the map sprites and their OW palettes, for the objects (pull request 2).
 --
 --   CapLaserTrainer.register(registry)   the two classes (at load)
@@ -20,10 +22,12 @@
 --                                        colours, the boss marks
 --   CapLaserTrainer.member(key, n)       { class, member, id, classId }
 --   CapLaserTrainer.battleMusic(key, n)  the battle's song
+--   CapLaserTrainer.encounterSong(key)   his walk-up song
 --   CapLaserTrainer.dress(classId, memberId, party, ctx)
 --                                        Gleaming's moves back when the
 --                                        game has them, nicknames, EVs
 local CapLaserTeams = require((...):gsub("CapLaserTrainer$", "CapLaserTeams"))
+local CapSongs = require((...):gsub("CapLaserTrainer$", "CapSongs"))
 
 local CapLaserTrainer = {}
 
@@ -54,10 +58,50 @@ CapLaserTrainer.SPRITE = {
 }
 
 CapLaserTrainer.ENCOUNTER_MUSIC = "Music_LookMysticalMan"
+CapLaserTrainer.ENCOUNTER = { cap = CapSongs.ENCOUNTER }
 CapLaserTrainer.MUSIC = {
-  cap = { battle = "Music_JohtoGymBattle", champion = "Music_ChampionBattle", championFrom = 5 },
+  cap = { battle = CapSongs.BATTLE, champion = CapSongs.CHAMPION, championFrom = 5 },
   laser = { battle = "Music_KantoGymBattle", champion = "Music_ChampionBattle", championFrom = 4 },
 }
+-- Crystal's songs in place of Cap's own when the game does not have them
+-- (CapLaserTrainer.missing, worked out at ready).
+CapLaserTrainer.FALLBACK = {
+  [CapSongs.ENCOUNTER] = CapLaserTrainer.ENCOUNTER_MUSIC,
+  [CapSongs.BATTLE] = "Music_JohtoGymBattle",
+  [CapSongs.CHAMPION] = "Music_ChampionBattle",
+}
+CapLaserTrainer.missing = {}
+
+local function song(name)
+  if name and CapLaserTrainer.missing[name] then return CapLaserTrainer.FALLBACK[name] end
+  return name
+end
+
+-- Rival `key`'s walk-up song.
+function CapLaserTrainer.encounterSong(key)
+  return song(CapLaserTrainer.ENCOUNTER[key]) or CapLaserTrainer.ENCOUNTER_MUSIC
+end
+
+-- Cap's songs into the game's song list: `playmusic` takes a number, the
+-- song's place in data.audio.musicOrder, so each gets one past Crystal's.
+-- A song the game does not have is marked missing.
+local function placeSongs(data)
+  local audio = data and data.audio
+  local songs = audio and audio.songs
+  local order = audio and audio.musicOrder
+  CapLaserTrainer.missing = {}
+  for name in pairs(CapLaserTrainer.FALLBACK) do
+    if not (songs and songs[name]) then CapLaserTrainer.missing[name] = true end
+  end
+  local walkUp = CapSongs.ENCOUNTER
+  if type(order) ~= "table" then
+    CapLaserTrainer.missing[walkUp] = true
+  elseif not CapLaserTrainer.missing[walkUp] then
+    local found = false
+    for _, n in ipairs(order) do if n == walkUp then found = true break end end
+    if not found then order[#order + 1] = walkUp end
+  end
+end
 
 -- Their first battles are never toughened (Gleaming's NO_TOUGHEN).
 CapLaserTrainer.UNTOUCHED = { "CAP1", "LASER1" }
@@ -98,8 +142,8 @@ local function dressClasses(data)
     if rec then
       rec.attributes = rec.attributes or (silver and silver.attributes)
       rec.items = rec.items or {}
-      rec.encounterMusic = rec.encounterMusic or CapLaserTrainer.ENCOUNTER_MUSIC
-      rec.battleTheme = rec.battleTheme or CapLaserTrainer.MUSIC[c.key].battle
+      rec.encounterMusic = CapLaserTrainer.encounterSong(c.key)
+      rec.battleTheme = rec.battleTheme or song(CapLaserTrainer.MUSIC[c.key].battle)
       rec.pic = rec.pic or (pics and pics[CapLaserTrainer.PIC[classId]])
     end
     if pal then pal[classId] = CapLaserTrainer.PALETTE[classId] end
@@ -127,6 +171,7 @@ local function markBosses(find)
 end
 
 function CapLaserTrainer.ready(data, find)
+  placeSongs(data)
   dressClasses(data)
   markBosses(find)
 end
@@ -159,7 +204,7 @@ end
 function CapLaserTrainer.battleMusic(key, n)
   local m = CapLaserTrainer.MUSIC[key]
   if not m then return nil end
-  return (n or 0) >= m.championFrom and m.champion or m.battle
+  return song((n or 0) >= m.championFrom and m.champion or m.battle)
 end
 
 -- The battle number of a member id ("CAP3" -> "cap", 3).
