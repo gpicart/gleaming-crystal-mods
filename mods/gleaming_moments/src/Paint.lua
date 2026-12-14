@@ -25,16 +25,16 @@ function Paint.monColors(palettes, species, shiny)
 end
 
 -- A front picture (an image, up to 56x56) at the bottom of a 56 px box at
--- (x, y), centred, through `colours` (paper white) when the palette shader
--- is on.
-function Paint.pic(image, trueColor, colours, x, y)
+-- (x, y), centred, through `colours` when the palette shader is on: its
+-- first colour is the card's panel, unless `keepPaper`.
+function Paint.pic(image, trueColor, colours, x, y, keepPaper)
   if not image then return end
   local G = love.graphics
   local GbcPalette = require("src.render.GbcPalette")
   local w, h = image:getDimensions()
   local px, py = x + math.floor((56 - w) / 2), y + 56 - h
   G.setColor(1, 1, 1, 1)
-  if colours then colours = { { 236, 240, 246 }, colours[2], colours[3], colours[4] } end
+  if colours and not keepPaper then colours = { { 236, 240, 246 }, colours[2], colours[3], colours[4] } end
   if colours and not (trueColor and GbcPalette.mode == "gbc") and GbcPalette.available() then
     GbcPalette.with(colours, function() G.draw(image, px, py) end)
   else
