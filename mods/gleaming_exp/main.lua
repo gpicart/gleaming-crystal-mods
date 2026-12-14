@@ -27,6 +27,13 @@
 --   * the debug menu's Exp tab, with gleaming_debug installed (src/Debug.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  -- Its scrolling menu (src/ListBox.lua) is Gleaming UI's kit.ListBox when
+  -- that mod is installed: drawn as its box menus (MENUS).
+  require(src .. "ListBox").kit = function()
+    local ui = mod.find and mod.find("gleaming_ui")
+    local kit = ui and ui.exports
+    return kit and (tonumber(kit.KIT) or 0) >= 2 and kit.ListBox or nil
+  end
   local Rate = require(src .. "Rate")
   local Share = require(src .. "Share")
   local LevelCap = require(src .. "LevelCap")

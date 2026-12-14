@@ -331,5 +331,21 @@ do
   T.eq(p2.hp, 31, "perfect gives a new table each time")
 end
 
+-- Its scrolling menu is Gleaming UI's kit.ListBox when that mod is there
+-- (docs/dev/screens-rest-plan.md, decision 5), its own copy when not.
+do
+  local Own = require("mods.gleaming_ivs.src.ListBox")
+  local saved = Own.kit
+  local made = nil
+  local Kit = { new = function(_, o) made = o return { kit = true } end }
+  Own.kit = function() return Kit end
+  local box = Own.new(nil, { labels = { "CANCEL" } })
+  T.check(box.kit == true and made and made.labels[1] == "CANCEL", "kit.ListBox draws it when Gleaming UI is there")
+  Own.kit = function() return nil end
+  box = Own.new(nil, { labels = { "CANCEL" } })
+  T.check(rawget(box, "kit") == nil and box.list ~= nil, "its own copy without it")
+  Own.kit = saved
+end
+
 run.release()
 T.finish("gleaming_ivs")
