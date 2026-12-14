@@ -9,9 +9,12 @@
 -- members.
 --
 --   KrisTrainer.register(registry)   the two classes (at load)
---   KrisTrainer.ready(data, find)    at game.ready: Silver's AI bytes and
---                                    walk-up music, and meeting 1 kept out
+--   KrisTrainer.ready(data, find)    at game.ready: Silver's AI bytes,
+--                                    the walk-up song and their own battle
+--                                    theme (src/KrisSongs.lua; the rival's
+--                                    when the game lacks it), meeting 1 kept out
 --                                    of Gleaming Scaling and Difficulty
+--   KrisTrainer.battleMusic(classId, n)  meeting n's battle song
 --   KrisTrainer.member(n, gender, got, difficulty)
 --                                    { class, member, id, classId } of
 --                                    meeting n (got(name) answers whether
@@ -21,6 +24,7 @@
 --                                    Abilities' exports, and the meeting's
 --                                    natures with Gleaming Natures' `set`
 local KrisTeams = require((...):gsub("KrisTrainer$", "KrisTeams"))
+local KrisSongs = require((...):gsub("KrisTrainer$", "KrisSongs"))
 
 local KrisTrainer = {}
 
@@ -67,6 +71,24 @@ end
 
 KrisTrainer.ENCOUNTER_MUSIC = "Music_ShowMeAround"
 KrisTrainer.BATTLE_MUSIC = "Music_RivalBattle"
+-- Each class's own arrangement of the mod's songs (src/KrisSongs.lua): the
+-- walk-up song, the battle theme and, from meeting CHAMPION_FROM on (a full
+-- team), its bigger version.  Crystal's when the game does not have them.
+KrisTrainer.OWN = {
+  KRIS = { encounter = KrisSongs.KRIS_ENCOUNTER, battle = KrisSongs.KRIS, champion = KrisSongs.KRIS_CHAMPION },
+  CHRIS = { encounter = KrisSongs.CHRIS_ENCOUNTER, battle = KrisSongs.CHRIS, champion = KrisSongs.CHRIS_CHAMPION },
+}
+KrisTrainer.CHAMPION_FROM = 6
+KrisTrainer.songs = {}
+
+local function has(name) return name and KrisTrainer.songs[name] ~= nil end
+
+-- The song of meeting n's battle for class `classId`.
+function KrisTrainer.battleMusic(classId, n)
+  local own = KrisTrainer.OWN[classId] or {}
+  if (n or 0) >= KrisTrainer.CHAMPION_FROM and has(own.champion) then return own.champion end
+  return has(own.battle) and own.battle or KrisTrainer.BATTLE_MUSIC
+end
 KrisTrainer.PALETTE_ROWS = { KRIS = "FALKNER", CHRIS = "PLAYER" }
 
 -- The pic's colours: the rows Crystal paints its own player with (Kris
@@ -79,18 +101,30 @@ local function paint(data)
   end
 end
 
+-- Their own walk-up song (Crystal's Cherrygrove guide without it), added
+-- past Crystal's songs in musicOrder since `playmusic` takes a number.
+local function walkUpSong(classId, order)
+  local walkUp = KrisTrainer.OWN[classId].encounter
+  if has(walkUp) and type(order) == "table" then
+    addOnce(order, walkUp)
+    return walkUp
+  end
+  return KrisTrainer.ENCOUNTER_MUSIC
+end
+
 function KrisTrainer.ready(data, find)
   local classes = data and data.trainers and data.trainers.classes
+  local audio = data and data.audio
+  KrisTrainer.songs = audio and audio.songs or {}
+  local order = audio and audio.musicOrder
   local silver = classes and classes.RIVAL1
   for classId in pairs(KrisTrainer.CLASSES) do
     local c = classes and classes[classId]
     if c and silver then
       c.attributes = c.attributes or silver.attributes
       c.items = c.items or {}
-      -- Kris's own song when they walk up (Crystal's Cherrygrove guide,
-      -- heard once in the game), then the rival's battle theme.
-      c.encounterMusic = c.encounterMusic or KrisTrainer.ENCOUNTER_MUSIC
-      c.battleTheme = c.battleTheme or KrisTrainer.BATTLE_MUSIC
+      c.encounterMusic = walkUpSong(classId, order)
+      c.battleTheme = KrisTrainer.battleMusic(classId, 1)
     end
   end
   paint(data)

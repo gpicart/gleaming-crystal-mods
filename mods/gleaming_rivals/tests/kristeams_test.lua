@@ -135,7 +135,7 @@ do
   KrisTrainer.ready(data, find)
   KrisTrainer.ready(data, find)
   T.eq(data.trainers.classes.KRIS.encounterMusic, "Music_ShowMeAround", "Kris's own walk-up song")
-  T.eq(data.trainers.classes.CHRIS.battleTheme, "Music_RivalBattle", "the rival's battle theme")
+  T.eq(data.trainers.classes.CHRIS.battleTheme, "Music_RivalBattle", "no own songs: the rival's battle theme")
   T.eq(data.gen2Palettes.trainers.KRIS, data.gen2Palettes.trainers.FALKNER, "Kris painted like a girl player")
   T.eq(data.gen2Palettes.trainers.CHRIS, data.gen2Palettes.trainers.PLAYER, "Chris like a boy player")
   T.check(S.BOSS_CLASSES.KRIS and D.BOSS_CLASSES.CHRIS, "bosses for Scaling and Difficulty")
@@ -143,6 +143,23 @@ do
   T.eq(#D.UNTOUCHED_PREFIXES, 2, "never toughened (added once)")
   KrisTrainer.ready(data, function() return nil end)
   T.check(true, "alone: no error")
+  local withSongs = {
+    trainers = { classes = { RIVAL1 = { attributes = { 1 } }, KRIS = {}, CHRIS = {} } },
+    audio = { songs = {
+      Music_GleamingKrisBattle = {}, Music_GleamingChrisBattle = {},
+      Music_GleamingKrisChampion = {}, Music_GleamingChrisChampion = {},
+      Music_GleamingKrisEncounter = {}, Music_GleamingChrisEncounter = {},
+    }, musicOrder = { "Music_Nothing" } },
+  }
+  KrisTrainer.ready(withSongs, find)
+  KrisTrainer.ready(withSongs, find)
+  T.eq(#withSongs.audio.musicOrder, 3, "both walk-up songs added once")
+  T.eq(withSongs.trainers.classes.KRIS.encounterMusic, "Music_GleamingKrisEncounter", "Kris walks up to her own")
+  T.eq(withSongs.trainers.classes.CHRIS.encounterMusic, "Music_GleamingChrisEncounter", "Chris to his")
+  T.eq(KrisTrainer.battleMusic("KRIS", 5), "Music_GleamingKrisBattle", "meeting 5: the battle theme")
+  T.eq(KrisTrainer.battleMusic("CHRIS", 6), "Music_GleamingChrisChampion", "meeting 6, full team: the bigger one")
+  T.eq(withSongs.trainers.classes.KRIS.battleTheme, "Music_GleamingKrisBattle", "Kris battles to her own arrangement")
+  T.eq(withSongs.trainers.classes.CHRIS.battleTheme, "Music_GleamingChrisBattle", "Chris to his")
 end
 
 T.finish("gleaming_rivals kristeams")

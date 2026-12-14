@@ -95,13 +95,16 @@ return function(game)
       end
       return nil
     end
+    local Music = require("src.core.Music")
     local walked, inBattle, foe = false, false, nil
+    local walkUpSong, battleSong
     for _ = 1, 3000 do
       local top = game.stack:top()
       local battle = top and top.battle
       if battle and not inBattle then
         inBattle = true
         U.wait(120)
+        battleSong = Music.current()
         shot("battle")
         foe = battle.enemyParty
       end
@@ -109,6 +112,7 @@ return function(game)
       if not walked and not inBattle and k and not k.moving and world:scriptRunning()
           and math.abs(k.cellX - world.player.cellX) + math.abs(k.cellY - world.player.cellY) == 1 then
         walked = true
+        walkUpSong = Music.current()
         U.wait(100)
         shot("walks-up")
       end
@@ -119,6 +123,13 @@ return function(game)
     end
     ok(walked, "Kris walked up next to the player")
     ok(inBattle, "they battled")
+    local classes = game.data.trainers.classes
+    local classId = (os.getenv("NB_GENDER") == "female") and "CHRIS" or "KRIS"
+    local KrisTrainer = ex.KrisTrainer or require("mods.gleaming_rivals.src.KrisTrainer")
+    ok(walkUpSong == classes[classId].encounterMusic, "Kris's walk-up song plays (%s, %s)",
+      tostring(classes[classId].encounterMusic), tostring(walkUpSong))
+    ok(battleSong == KrisTrainer.battleMusic(classId, meeting), "meeting %d's battle song plays (%s, %s)", meeting,
+      tostring(KrisTrainer.battleMusic(classId, meeting)), tostring(battleSong))
     local team = KrisTeams.party(meeting, "CHIKORITA", false)
     if foe then
       ok(#foe == #team, "Kris's team has %d (%d)", #team, #foe)
