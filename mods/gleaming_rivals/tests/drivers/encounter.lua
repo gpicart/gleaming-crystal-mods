@@ -153,13 +153,33 @@ return function(game)
     end
     ok(world:scriptRunning(), "the scene starts")
 
+    local Music = require("src.core.Music")
+    local heard = {}
+    local function listen(stage)
+      local song = Music.current()
+      if song and heard[#heard] ~= song then
+        heard[#heard + 1] = song
+        print(("[encounter] music (%s): %s"):format(stage, song))
+      end
+    end
+    local mapSong = Music.current()
+    print("[encounter] map song: " .. tostring(mapSong))
     local walked, inBattle, foe = false, false, nil
+    local walkUpSong, battleSong, afterSong
     for _ = 1, 4000 do
+      listen(inBattle and "battle" or "scene")
+      local top0 = game.stack:top()
+      if inBattle and not (top0 and top0.battle) and top0 == game.overworld and world:scriptRunning()
+          and afterSong ~= ex.CapLaserTrainer.ENCOUNTER_MUSIC then
+        -- reloadmapafterbattle gives the map its song a moment first.
+        afterSong = Music.current()
+      end
       local top = game.stack:top()
       local battle = top and top.battle
       if battle and not inBattle then
         inBattle = true
         U.wait(120)
+        battleSong = Music.current()
         shot("battle")
         foe = battle.enemyParty
       end
@@ -167,6 +187,7 @@ return function(game)
       if not walked and not inBattle and r and not r.moving and world:scriptRunning() and not r.hidden
           and math.abs(r.cellX - world.player.cellX) + math.abs(r.cellY - world.player.cellY) == 1 then
         walked = true
+        walkUpSong = Music.current()
         U.wait(60)
         shot("walks-up")
       end
@@ -176,6 +197,15 @@ return function(game)
           and game.stack:top() == game.overworld then break end
     end
     ok(walked, "he walked up next to the player")
+    if not late then
+      ok(walkUpSong == ex.CapLaserTrainer.ENCOUNTER_MUSIC, "his encounter song plays as he walks up (%s, %s)",
+        tostring(ex.CapLaserTrainer.ENCOUNTER_MUSIC), tostring(walkUpSong))
+    end
+    local wantBattle = ex.CapLaserTrainer.battleMusic(key, n)
+    if not late then
+      ok(afterSong == ex.CapLaserTrainer.ENCOUNTER_MUSIC, "his song plays again for his words after (%s)", tostring(afterSong))
+    end
+    ok(battleSong == wantBattle, "his battle song plays in the battle (%s, %s)", tostring(wantBattle), tostring(battleSong))
     ok(inBattle, "they battled")
     local team = ex.CapLaserTeams.party(key, n)
     if foe then

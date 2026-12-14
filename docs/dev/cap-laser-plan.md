@@ -63,8 +63,8 @@ rivals", "Cap and Laser's ending", "More of Cap and Laser").
    as Gleaming does (Cap's coat blue, Laser's jacket purple), read from the
    player's ROM. Candidates in a picture first.
 2. **Music.** Crystal's songs only: encounter (both)
-   `Music_MysticalmanEncounter`; battle Cap `Music_JohtoGymLeaderBattle`,
-   Laser `Music_KantoGymLeaderBattle`; from Gleaming's `summitFrom` battle
+   `Music_LookMysticalMan`; battle Cap `Music_JohtoGymBattle`,
+   Laser `Music_KantoGymBattle`; from Gleaming's `summitFrom` battle
    on (Cap's 5th, Laser's 4th), `Music_ChampionBattle`.
 3. **Teams.** Gleaming's species, levels, sizes (six from Ecruteak on) and
    moves. Without Gleaming Moveset each modern move falls back to a Crystal

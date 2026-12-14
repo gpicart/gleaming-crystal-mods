@@ -53,10 +53,10 @@ CapLaserTrainer.SPRITE = {
   laser = { sprite = "SPRITE_ROCKER", palette = "PAL_NPC_PINK", dark = { 144, 64, 200 } },
 }
 
-CapLaserTrainer.ENCOUNTER_MUSIC = "Music_MysticalmanEncounter"
+CapLaserTrainer.ENCOUNTER_MUSIC = "Music_LookMysticalMan"
 CapLaserTrainer.MUSIC = {
-  cap = { battle = "Music_JohtoGymLeaderBattle", champion = "Music_ChampionBattle", championFrom = 5 },
-  laser = { battle = "Music_KantoGymLeaderBattle", champion = "Music_ChampionBattle", championFrom = 4 },
+  cap = { battle = "Music_JohtoGymBattle", champion = "Music_ChampionBattle", championFrom = 5 },
+  laser = { battle = "Music_KantoGymBattle", champion = "Music_ChampionBattle", championFrom = 4 },
 }
 
 -- Their first battles are never toughened (Gleaming's NO_TOUGHEN).
