@@ -27,8 +27,8 @@ local ModOptions = {}
 local function mod(id, keys) return { mod = id, keys = keys } end
 ModOptions.PAGES = {
   { id = "gleaming.rules", title = "Rules", items = {
-    mod("gleaming_difficulty"), mod("gleaming_ai"), mod("gleaming_scaling"), mod("gleaming_split"),
-    mod("gleaming_moveset"), mod("gleaming_evs"), mod("gleaming_abilities") } },
+    mod("gleaming_runs"), mod("gleaming_difficulty"), mod("gleaming_ai"), mod("gleaming_scaling"),
+    mod("gleaming_split"), mod("gleaming_moveset"), mod("gleaming_evs"), mod("gleaming_abilities") } },
   { id = "gleaming.exp", title = "Exp.", items = { mod("gleaming_exp"), mod("gleaming_shiny") } },
   { id = "gleaming.comfort", title = "Comfort", items = {
     { sub = { id = "gleaming.comfort.battle", title = "In battle",
@@ -104,6 +104,10 @@ end
 
 -- What each row does, by "modId.key", for the footer.
 ModOptions.DESC = {
+  ["gleaming_runs.nuzlocke"] = "One catch per area. A Pokemon that faints is gone.",
+  ["gleaming_runs.challenge"] = "Monotype, Solo, No Items, Hardcore or Inverse.",
+  ["gleaming_runs.randomizer"] = "The wild Pokemon, or trainers' too, and the seed.",
+  ["gleaming_runs.starter"] = "Any: you choose the three Pokemon in Elm's lab.",
   ["gleaming_difficulty.difficulty"] = "Hard and Ultra: stronger bosses with full teams.",
   ["gleaming_ai.trainerAi"] = "Trainers pick moves and switch with more sense.",
   ["gleaming_scaling.levelScaling"] = "Trainers' levels follow your Pokemon's.",
@@ -297,7 +301,9 @@ function ModOptions.decorate(row, def, modId, section, proxy)
     local shown = def.choices and def.choices[1] and def.choices[1][1] or "OFF"
     row.gleamingLocked = Text.mixedCase((tostring(shown):match("^(.-):") or shown))
     row.step = function() end
-    row.desc = row.desc and (row.desc .. " Held by another mod.") or "Held by another mod."
+    -- A mod that holds its own row (a rule set at New Game) says why.
+    local note = def.lockNote or "Held by another mod."
+    row.desc = row.desc and (row.desc .. " " .. note) or note
   else
     row.gleamingDefault = ModOptions.defaultText(def)
     row.gleamingChanged = function()

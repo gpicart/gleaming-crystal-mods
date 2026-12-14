@@ -13,6 +13,7 @@ The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 | [Gleaming AI](../gleaming_ai/README.md) (`gleaming_ai`) | A trainer AI for Pokemon Gold, Silver and Crystal that plays better: the game's own, IMPROVED or SHARP in the options. |
 | [Gleaming Difficulty](../gleaming_difficulty/README.md) (`gleaming_difficulty`) | Hard and Ultra for Pokemon Gold, Silver and Crystal: trained bosses and a sharper trainer AI. |
 | [Gleaming Scaling](../gleaming_scaling/README.md) (`gleaming_scaling`) | Level scaling for Pokemon Gold, Silver and Crystal: the leaders', the rival's and, if you want, every trainer's Pokemon rise to your team's level. |
+| [Gleaming Runs](../gleaming_runs/README.md) (`gleaming_runs`) | Run rules picked at NEW GAME and kept with the save: a Nuzlocke, a challenge, a randomizer and ANY STARTER, all off by default. |
 
 It also needs Gleaming EVs ([`gleaming_evs`](../gleaming_evs/README.md)), which another member needs: the launcher can only offer the pack's own dependencies, one level, so the pack lists it too. It is not counted as a member.
 
