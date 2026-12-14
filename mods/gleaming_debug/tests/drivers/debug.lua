@@ -84,7 +84,17 @@ return function(game)
   local last = menu.items[#menu.items]
   ok(last and last.label == "DEBUG", "DEBUG is the last row of START (%s)", tostring(last and last.label))
   ok(U.shot(game, out .. "/debug-0-start.png"), "shot debug-0-start.png")
-  tapWait("up", 8)
+  -- Up wraps to DEBUG on the plain list; on a grid (Gleaming Menus' phone)
+  -- the cursor steps right and down to the last tile.
+  local function at() return menu.index or (menu.list and menu.list.index) end
+  if menu.index then tapWait("up", 8) end
+  for _ = 1, 20 do
+    if at() == #menu.items then break end
+    local was = at()
+    tapWait("right", 8)
+    if at() == was then tapWait("down", 8) end
+  end
+  ok(at() == #menu.items, "the cursor is on DEBUG (%s of %d)", tostring(at()), #menu.items)
   ok(U.shot(game, out .. "/debug-0-start-cursor.png"), "shot debug-0-start-cursor.png")
   tapWait("a", 10)
   local root = top()
@@ -193,6 +203,25 @@ return function(game)
       ok(mods.tab ~= was, "SELECT goes to the next mod (%s: %s)", tostring(mods.tabs[mods.tab]), labels(mods))
       ok(U.shot(game, out .. "/debug-3-mods-tab2.png"), "shot debug-3-mods-tab2.png")
     end
+  end
+  -- Every mod's tab: SELECT through them all, the picked one always on the
+  -- strip (it scrolls when they don't fit), back to the first at the end.
+  if mods.tabs and #mods.tabs > 1 then
+    local unseen = {}
+    for _ = 1, #mods.tabs do
+      tapWait("select")
+      local name, seen = mods.tabs[mods.tab], false
+      for _, d in ipairs(mods:layoutNow()) do
+        if d.small == name and d.y < 34 and d.x >= 0 and d.x + 4 <= 160 then seen = true end
+      end
+      if not seen then unseen[#unseen + 1] = name end
+      if name == "Records" then
+        ok(U.shot(game, out .. "/debug-3-mods-records.png"), "shot debug-3-mods-records.png")
+      end
+      if mods.tab == #mods.tabs then ok(U.shot(game, out .. "/debug-3-mods-last.png"), "shot debug-3-mods-last.png") end
+    end
+    ok(#unseen == 0, "every picked tab shows on the strip (%d tabs; hidden: %s)", #mods.tabs,
+      table.concat(unseen, ", "))
   end
   tapWait("b", 10)
   ok(top() == root, "B goes back to the root")
