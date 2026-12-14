@@ -2,9 +2,11 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Modern individual values (IVs) for the original Pokemon Crystal: six IVs from 0 to 31 in place of Crystal's four DVs from 0 to 15, with HP and Special Defense getting their own.
+Modern individual values (IVs) for the original Pokemon Gold, Silver and Crystal: six IVs from 0 to 31 in place of the four DVs from 0 to 15, with HP and Special Defense getting their own.
 
-The plan was [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests).
+The plan was [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests); Gold and Silver came with [docs/dev/gold-silver-plan.md](../../docs/dev/gold-silver-plan.md).
+
+Gold and Silver keep their Pokemon in the same DVs as Crystal and read them with the same rules, so where this page says "Crystal's" (DVs, formula, Hidden Power, shiny pattern) it means Gold's and Silver's too. Gold and Silver have no Battle Tower, so the lines about it are Crystal's only.
 
 ## What changes, said plainly
 
@@ -32,7 +34,9 @@ With [Gleaming Party](../gleaming_party/README.md)'s summary, the Stats page's D
 
 - **Two new items**, in the ITEM pocket: **BOTTLE CAP** (one IV to 31) and **GOLD CAP** (all six to 31). They are not used from the bag and no mart sells them; a mart pays nothing for them.
 - **The Hyper Trainer** stands in Celadon Mansion 2F, in the meeting room nobody uses in Crystal. Talk to him with a cap: with both kinds he asks which one, then the Pokemon, and with a BOTTLE CAP the stat, each shown with its IV. He sets it to 31 and keeps the cap; a GOLD CAP does all six. Any level: there is no level rule. A stat already at 31 costs nothing, and B at any question keeps the cap. Without a cap he only says what he does.
-- **Where caps come from** is the next pull request of [the plan](../../docs/dev/casual-cup-shiny-plan.md): the BP shop with Gleaming Frontier, the weekly cup, COMPLETION with Gleaming Records, and Gleaming Daily's market.
+- **The Hyper Trainer is in the same place in Gold, Silver and Crystal**: Celadon Mansion 2F is the same map in the three games.
+- **Goldenrod Game Corner sells BOTTLE CAPs for coins** when Gleaming Frontier is not installed, which is always the case in Gold and Silver: the TM prize counter has a fifth row, BOTTLE CAP for 5000 coins, before CANCEL. It works like the TMs: YES with enough coins gives one cap and takes the coins. Caps are never sold for money. With Gleaming Frontier installed (Crystal) the counter keeps its own three TMs.
+- **Where else caps come from** is the next pull request of [the plan](../../docs/dev/casual-cup-shiny-plan.md): the BP shop with Gleaming Frontier, the weekly cup, COMPLETION with Gleaming Records, and Gleaming Daily's market. GOLD CAPs come only from those, so Gold and Silver have none.
 
 ## Trading
 
@@ -79,11 +83,11 @@ With Gleaming Debug installed (a development tool, never in a Release), the Mods
 
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_ivs-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_ivs-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - Works alone, and beside the other Gleaming mods.
 - A mod that gives a Pokemon new DVs of Crystal's: the next save converts it (each IV is the DV x 2 + 1). A mod that changes one of Crystal's four DVs in a Pokemon already on IVs changes the top part of that IV; use the exports above instead.
 - With [Gleaming Unlocks](../gleaming_unlocks/README.md) installed, SELECT on the stats screen waits for its STAT SCOPE, and Hidden Power's type reads ??? until its TYPE PRISM.
