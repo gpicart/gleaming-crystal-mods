@@ -49,7 +49,7 @@ return function(game)
   for i, r in ipairs(rows) do labels[i] = r.label end
   ok(table.concat(labels, ",")
     == "Sample bag,Bag,Bag view,Every item,Mix the bag,Mart,TM Corner,Options,Save screen,Title menu,"
-      .. "Nickname,Box name,Mail keys",
+      .. "Nickname,Box name,Mail keys,Item PC,Bank of Mom,Elevator",
     "its rows (%s)", table.concat(labels, ","))
   local byLabel = {}
   for _, r in ipairs(rows) do byLabel[r.label] = r end
@@ -135,6 +135,29 @@ return function(game)
     U.tap(game, "start") U.wait(6)
     U.tap(game, "a") U.wait(20)
     ok(game.stack:top() == overworld, "%s: OK closes it", label)
+  end
+
+  -- The PC's screens (PC GLEAMING).
+  local function close()
+    for _ = 1, 40 do
+      if game.stack:top() == overworld then return true end
+      U.tap(game, "b") U.wait(12)
+    end
+    return false
+  end
+  for _, row in ipairs({ { "Item PC", "items" }, { "Bank of Mom", "bank" }, { "Elevator", "elevator" } }) do
+    before = menus.pcDrawn()[row[2]] or 0
+    byLabel[row[1]].action(ctx)
+    U.wait(40)
+    -- The item PC opens on its turn-on line and menu: WITHDRAW for the list.
+    if row[2] == "items" then
+      local pc = game.stack:top()
+      for _ = 1, 4 do if pc.message then U.tap(game, "a") U.wait(20) end end
+      U.tap(game, "a") U.wait(30)
+    end
+    ok((menus.pcDrawn()[row[2]] or 0) > before, "%s: Gleaming's screen", row[1])
+    shot(row[2])
+    ok(close(), "%s: B closes it", row[1])
   end
   finish()
 end
