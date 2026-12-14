@@ -8,11 +8,11 @@
   "entry": "main.lua",
   "profile": "content",
   "category": "GAMEPLAY",
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "priority": 100,
   "dependencies": ["gleaming_ai@>=1.0.0#gpicart/gleaming-crystal-mods", "gleaming_evs@>=1.0.0#gpicart/gleaming-crystal-mods"],
   "optional_dependencies": ["gleaming_scaling", "gleaming_split", "gleaming_moveset", "gleaming_abilities", "gleaming_debug", "gleaming_natures"],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "Hard and Ultra for Pokemon Crystal: trained bosses and a sharper trainer AI. The DIFFICULTY option picks NORMAL, HARD or ULTRA. Needs Gleaming AI and Gleaming EVs. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "Hard and Ultra for Pokemon Gold, Silver and Crystal: trained bosses and a sharper trainer AI. The DIFFICULTY option picks NORMAL, HARD or ULTRA. Needs Gleaming AI and Gleaming EVs. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

@@ -1,5 +1,5 @@
--- Gleaming Difficulty PR 6 in the real game: Crystal from the player's own
--- ROM, with gleaming_ai, gleaming_evs, gleaming_split, gleaming_moveset and
+-- Gleaming Difficulty PR 6 in the real game: Crystal (or Gold or Silver,
+-- VERSION=gold|silver, without the debug rows) from the player's own ROM, with gleaming_ai, gleaming_evs, gleaming_split, gleaming_moveset and
 -- gleaming_debug installed beside the mod.
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_difficulty/tests/drivers/difficulty.lua
@@ -53,8 +53,12 @@ return function(game)
 
   U.wait(60)
   local loader = game.mods
-  for _, id in ipairs({ "gleaming_ai", "gleaming_evs", "gleaming_split", "gleaming_moveset", "gleaming_debug",
-    "gleaming_difficulty" }) do
+  -- gleaming_debug is Crystal-only: on Gold and Silver its rows are left out
+  -- (docs/dev/gold-silver-ai-plan.md).
+  local onCrystal = (os.getenv("GLEAMING_DRIVER_VERSION") or "crystal") == "crystal"
+  local needed = { "gleaming_ai", "gleaming_evs", "gleaming_split", "gleaming_moveset", "gleaming_difficulty" }
+  if onCrystal then needed[#needed + 1] = "gleaming_debug" end
+  for _, id in ipairs(needed) do
     local entry = loader and loader.mods and loader.mods[id]
     ok(entry ~= nil and entry.state == "loaded", "%s loaded (%s)", id, tostring(entry and entry.state))
   end
@@ -152,7 +156,8 @@ return function(game)
   ok(m and has(m, "MILK_DRINK") and not has(m, "PLAY_ROUGH"), "MOVESETS CRYSTAL: the written Crystal moves")
   setOption("gleaming_moveset", "movesets", "GLEAMING")
 
-  -- The debug rows, by the pad.
+  -- The debug rows, by the pad (Crystal only).
+  if not onCrystal then return finish() end
   local Debug = loader.exports.gleaming_debug.Debug
   ok(Debug.warp(game, "ROUTE_29"), "warped to Route 29")
   U.wait(60)
