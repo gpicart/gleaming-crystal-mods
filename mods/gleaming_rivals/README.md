@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Rivals for the original Pokemon Crystal, beside Silver. The first is **Kris**: the protagonist you did not choose (Kris when you play the boy, Chris when you play the girl), an optimistic rival who cheers you on. Then Gleaming Crystal's two rivals, **Cap** and **Laser** ([plan](../../docs/dev/cap-laser-plan.md), in progress: their story battles, scenes, phone, house visits and ending are in; the closing debug tab comes next).
+Rivals for the original Pokemon Crystal, beside Silver. The first is **Kris**: the protagonist you did not choose (Kris when you play the boy, Chris when you play the girl), an optimistic rival who cheers you on. Then Gleaming Crystal's two rivals, **Cap** and **Laser** ([plan](../../docs/dev/cap-laser-plan.md), 9 pull requests, all in): their eleven story battles, their scenes together, their numbers and tips, their house visits, their ending at Mt. Silver's summit and their places in the other Gleaming mods.
 
 The plan is [docs/dev/rivals-plan.md](../../docs/dev/rivals-plan.md) (6 pull requests). All six are in: Kris at home, Kris's teams, the scene in Elm's lab, the seven meetings on the way and the Gleaming Debug tab. More rivals may come later.
 
@@ -25,7 +25,7 @@ The plan is [docs/dev/rivals-plan.md](../../docs/dev/rivals-plan.md) (6 pull req
 
 ## Debug
 
-With Gleaming Debug (a development tool, not in a Release) installed, the Mods page has a Rivals tab: Kris (KRIS or CHRIS), Number (held or not yet), Lab (waiting, in the lab or done), Next meeting (the one due now and its map), Meetings (the seven on the way, each due, done, later or missed; A takes you onto its first cell and starts it whatever the story says, present included), Teams (Kris's eight teams; A fights one as a test battle that marks nothing) and Meetings again (every meeting can happen again).
+With Gleaming Debug (a development tool, not in a Release) installed, the Mods page has a Rivals tab: Kris (KRIS or CHRIS), Number (held or not yet), Lab (waiting, in the lab or done), Next meeting (the one due now and its map), Meetings (the seven on the way, each due, done, later or missed; A takes you onto its first cell and starts it whatever the story says, present included), Teams (Kris's eight teams; A fights one as a test battle that marks nothing) and Meetings again (every meeting can happen again). For Cap and Laser: Cap & Laser (the battle each waits for now), Rival battles (their eleven story battles, each won, due, owed, missed or later; A takes you to its first cell, and the story decides whether it starts), Rival teams (their eleven teams; A fights one as a test battle), Scenes (their five scenes, each seen, now or later; A takes you there), Scenes again, Ending (the ending's stage), Ending: day on (its calendar a day further on), Summit rematch (after a win, the weekly rematch waits now) and To the summit.
 
 ## Installing
 

@@ -948,6 +948,86 @@ return function(mod)
     end)
   end
 
+  -- Gleaming Debug's rows for Cap and Laser (src/Debug.lua).
+  local function warpTo(map, cell)
+    local world = game and game.world
+    if not (world and cell) then return nil, "No game" end
+    if game.stack and game.stack.clear then game.stack:clear() end
+    world:warpToMapId(map, cell[1], cell[2], "down")
+    return true
+  end
+  function exports.debugCapLaser()
+    local Debug = require(src .. "Debug")
+    return {
+      battles = function()
+        local env, out = rivalEnv(), {}
+        for _, rival in ipairs(Encounters.list()) do
+          local owed = Encounters.owed(rival, env)
+          for n, b in ipairs(rival.battles) do
+            out[#out + 1] = { key = rival.key, n = n, map = b.map, state = Debug.battleText({
+              won = env.won(rival.key, n), active = Encounters.active(rival, n, env), owed = owed == n,
+              pending = Encounters.pending(rival, n, env),
+              later = b.lapse == nil or not Encounters.holds(b.lapse, env),
+            }) }
+          end
+        end
+        return out
+      end,
+      next = function()
+        local env, parts = rivalEnv(), {}
+        for _, rival in ipairs(Encounters.list()) do
+          local now = "done"
+          for n = 1, #rival.battles do
+            if not env.won(rival.key, n) then now = tostring(n) break end
+          end
+          parts[#parts + 1] = (rival.key == "cap" and "Cap " or "Laser ") .. now
+        end
+        return table.concat(parts, ", ")
+      end,
+      member = function(key, n) return CapLaserTrainer.member(key, n) end,
+      go = function(key, n)
+        local rival = Encounters.byKey(key)
+        local b = rival and rival.battles[n]
+        if not b then return nil, "No battle" end
+        return warpTo(b.map, b.triggers[1])
+      end,
+      scenes = function()
+        local env, out = rivalEnv(), {}
+        for _, scene in ipairs(Scenes.list()) do
+          out[#out + 1] = { key = scene.key, map = scene.map,
+            state = Debug.sceneText(env.seen(scene), Scenes.active(scene, env)) }
+        end
+        return out
+      end,
+      goScene = function(key)
+        local scene = Scenes.byKey(key)
+        if not scene then return nil, "No scene" end
+        return warpTo(scene.map, scene.triggers[1])
+      end,
+      scenesAgain = function()
+        local events = game and game.world and game.world.events
+        if not events then return end
+        for _, scene in ipairs(Scenes.list()) do events:set(Scenes.seenFlag(scene), false) end
+      end,
+      stage = function() return exports.finaleStage() end,
+      dayOn = function()
+        local rec = finaleRec()
+        for _, k in ipairs({ "start", "beat", "phoned", "lastWin" }) do
+          if rec[k] then rec[k] = rec[k] - 1 end
+        end
+        store(Finale.SAVE, rec)
+      end,
+      rematchNow = function()
+        local rec = finaleRec()
+        if rec.wins == 0 then return false end
+        rec.lastWin = today() - Finale.WEEK
+        store(Finale.SAVE, rec)
+        return true
+      end,
+      toSummit = function() return warpTo(Finale.MAP, { 9, 15 }) end,
+    }
+  end
+
   -- Before a map is built, so its objects come up right.
   local okW, World = pcall(require, "src.world.gen2.World")
   if okW and type(World) == "table" then
@@ -1025,6 +1105,7 @@ return function(mod)
       exports.debugAdded = true
       require(src .. "Debug").register(debugMod.exports, {
         Meetings = Meetings, holds = holds, done = done, member = exports.member,
+        capLaser = exports.debugCapLaser(),
         who = function() return Kris.who(gender()).name end,
         hasNumber = function() return exports.hasNumber() end,
         labState = labState,

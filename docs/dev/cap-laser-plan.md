@@ -1,5 +1,16 @@
 # Plan: Cap and Laser in Gleaming Rivals
 
+**Done.** Pull requests #231 (trainers), #240 (Cap's six), #243 (Laser's
+five), #244 (scenes), #246 (phone and tips), #247 (house visits), #254 and
+#258 (the ending, split in two), #261 (frontier, records, shiny) and the
+closing pull request (debug tab, docs). Choices made on the way: the summit
+cells are (7,12) and (11,12) and Lavender's scene is one row up from
+Gleaming's; Laser fights second the first time at the summit, then they
+swap with each win; the weekly cup's final rival is Kris until Cap and
+Laser are retired, then Cap, Laser and Kris in turn. The repository's mods
+share one version number and 1.0.0 is not released yet, so the version
+stays 1.0.0 (not 1.1.0 as written below).
+
 Gleaming Crystal's two extra rivals, **Cap** and **Laser**, ported into
 `gleaming_rivals` for the original Pokemon Crystal, beside Kris. The owner's
 rule: as close to Gleaming as possible; only what vanilla Crystal lacks
