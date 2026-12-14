@@ -238,7 +238,10 @@ return function(game)
     local cave = byWay(ex.rows("UNION_CAVE_1F", { daytime = "DAY" }))
     ok(cave.land and cave.land.cave == true and shareOf(cave.land, "ONIX") > 0, "Union Cave 1F: a cave floor, Onix")
     local r41 = byWay(ex.rows("ROUTE_41", { daytime = "DAY" }))
-    ok(r41.surf and shareOf(r41.surf, "MANTINE") > 0, "Route 41's water: Mantine")
+    -- Mantine is Gold's and Crystal's; Silver's Route 41 has none.
+    local silver = os.getenv("GLEAMING_DRIVER_VERSION") == "silver"
+    local sea = silver and "TENTACRUEL" or "MANTINE"
+    ok(r41.surf and shareOf(r41.surf, sea) > 0, "Route 41's water: %s", sea)
     ok(r41.old and r41.good and r41.super, "Route 41: the three rods")
     local ilex = byWay(ex.rows("ILEX_FOREST", { daytime = "DAY" }))
     ok(ilex.headbutt and shareOf(ilex.headbutt, "PINECO") > 0, "Ilex Forest's trees: Pineco")
@@ -292,6 +295,8 @@ return function(game)
   -- ------------------------------------------------ WILD SCALING at 50
   local scaling = loader.exports and loader.exports.gleaming_scaling
   if scaling and scaling.Scaling then
+    -- The game's own top level on Route 29 (3 in Crystal, 4 in Gold/Silver).
+    local ownMax = byWay(ex.rows("ROUTE_29", { daytime = "DAY" })).land.rows[1].max
     loader.modOptions = loader.modOptions or {}
     loader.modOptions.gleaming_scaling = loader.modOptions.gleaming_scaling or {}
     loader.modOptions.gleaming_scaling.wildScaling = true
@@ -317,7 +322,7 @@ return function(game)
     loader.modOptions.gleaming_scaling.wildScaling = false
     save.party = party
     w = byWay(ex.rows("ROUTE_29", { daytime = "DAY" }))
-    ok(w.land.rows[1].max == 3, "WILD SCALING off: Crystal's levels again")
+    ok(w.land.rows[1].max == ownMax, "WILD SCALING off: the game's own levels again (%s)", tostring(w.land.rows[1].max))
   else
     ok(true, "gleaming_scaling not installed: WILD SCALING skipped")
   end

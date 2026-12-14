@@ -8,7 +8,7 @@
   "entry": "main.lua",
   "profile": "content",
   "category": "UI",
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "priority": 100,
   "dependencies": [
     "gleaming_ui@>=1.0.0#gpicart/gleaming-crystal-mods",
@@ -24,5 +24,5 @@
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": [],
-  "description": "A pack for Pokemon Crystal, for Gleaming Crystal's look: the text boxes, menus, party, PC boxes, Pokedex, DexNav, Pokegear, battle HUD and trainer card. It has no code of its own: it needs Gleaming UI, Gleaming Menus, Gleaming Party, Gleaming Box, Gleaming Dex, Gleaming DexNav, Gleaming Pokegear, Gleaming Battle and Gleaming Card, and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "A pack for Pokemon Gold, Silver and Crystal, for Gleaming Crystal's look: the text boxes, menus, party, PC boxes, Pokedex, DexNav, Pokegear, battle HUD and trainer card. It has no code of its own: it needs Gleaming UI, Gleaming Menus, Gleaming Party, Gleaming Box, Gleaming Dex, Gleaming DexNav, Gleaming Pokegear, Gleaming Battle and Gleaming Card, and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

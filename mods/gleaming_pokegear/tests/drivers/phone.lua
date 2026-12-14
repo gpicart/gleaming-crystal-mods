@@ -148,7 +148,12 @@ return function(game)
     ok(gear.gleamingInfo, "SELECT opens the number's card")
     drawnOnce()
     local info = gear.gleamingPhoneView and gear.gleamingPhoneView.info
-    ok(info and info.day and info.day.weekday == 1, "Joey calls on Mondays")
+    if crystal then
+      ok(info and info.day and info.day.weekday == 1, "Joey calls on Mondays")
+    else
+      -- Gold and Silver have no day-call flags: the card names no day.
+      ok(info and info.day == nil, "Joey's card names no day (no day-call flags)")
+    end
     shot("info-joey")
     press("down", 10)
     drawnOnce()

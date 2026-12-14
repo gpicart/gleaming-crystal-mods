@@ -123,7 +123,9 @@ return function(game)
   end
 
   -- ELM's line, a real ROM text.
-  local elm = find("1e:53c8", function(body) return body:find("^ELM: ") ~= nil end)
+  local elm = find("1e:53c8", function(body)
+    return not body:find("\f") and Speaker.split(body) == "ELM"
+  end)
   if ok(type(elm) == "string" and elm:find("^ELM: "), "ELM's line is in the ROM's texts") then
     local box = TextBox.new(game, elm)
     game.stack:push(box)

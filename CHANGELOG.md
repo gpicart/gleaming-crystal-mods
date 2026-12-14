@@ -9,7 +9,6 @@ The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming 
 - Gleaming UI, Gleaming Menus, Gleaming Party, Gleaming Box, Gleaming Dex, Gleaming DexNav, Gleaming Pokegear, Gleaming Battle and Gleaming Card: also run on Pokemon Gold and Silver, with the same screens (the 3D battle cards too, with Gmarc's Gen 2 Voxel Mod). There, every choice that keeps the game's own screen reads ORIGINAL instead of CRYSTAL, and OPTIONS' descriptions name the game you play.
 - Gleaming Menus: on Gold and Silver the file card and the title menu show those games' own player picture, and the title menu's bar names the game being played.
 - Gleaming Pokegear: Battle Channel leaves out a song the game does not have (Suicune's battle theme on Gold and Silver), and on Gold and Silver the phone list marks a trainer ready for a rematch, which those games keep in an event flag.
-
 - Gleaming Split and Gleaming Moveset: also run on Pokemon Gold and Silver, with the same lists, new moves, Fairy type, TMs, marts and tutors; there Flamethrower, Thunderbolt and Ice Beam are only Moveset's TMs (Gold and Silver have no Goldenrod tutor).
 - Gleaming Scaling: also runs on Pokemon Gold and Silver, trainers and wild Pokemon alike; WILD SCALING raises their Ho-Oh and Lugia (40 and 70 there) as it raises Crystal's.
 - Gleaming AI: also runs on Pokemon Gold and Silver, the same three levels for every trainer; there TRAINER AI calls the game's own AI ORIGINAL instead of CRYSTAL.
