@@ -312,8 +312,11 @@ function Screen.class(deps)
     local box = self.state.box
     local function back() game.stack:pop() end
     self.covered = true
+    -- boxName and boxColour: what Gleaming Menus' naming screen shows (the
+    -- engine's own screen does not read them).
     Screens.push(game, "Gen2NamingScreen", {
       type = "box", menuGfx = game.data and game.data.gen2MenuGfx,
+      boxName = deps.Boxes.name(self.save, box, game.data), boxColour = self:colourOf(box),
       onDone = function(name)
         back()
         if type(name) == "string" and name ~= "" then deps.Boxes.rename(self.save, box, name) end

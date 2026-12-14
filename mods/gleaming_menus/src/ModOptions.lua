@@ -49,7 +49,7 @@ ModOptions.PAGES = {
     mod("gleaming_house"), mod("gleaming_rockets"), mod("gleaming_celebi"), mod("gleaming_rematch") } },
   { id = "gleaming.look", title = "Look", items = {
     { header = "Screens", sub = { id = "gleaming.look.menus", title = "Menus",
-      desc = "START, the bag, the marts, OPTIONS and the file card.", items = { mod("gleaming_menus") } } },
+      desc = "START, the bag, the marts, OPTIONS, the file card and naming.", items = { mod("gleaming_menus") } } },
     { header = "Screens", sub = { id = "gleaming.look.party", title = "Party",
       desc = "The party menu and the summary.", items = { mod("gleaming_party") } } },
     { header = "Screens", sub = { id = "gleaming.look.pokegear", title = "Pokegear",
@@ -166,6 +166,7 @@ ModOptions.DESC = {
   ["gleaming_menus.mart"] = "The marts as cards, with a how-many panel.",
   ["gleaming_menus.options"] = "This screen. Crystal: the old OPTION screen.",
   ["gleaming_menus.fileCard"] = "Saving and the title menu with your file's card.",
+  ["gleaming_menus.naming"] = "The naming screen and the mail's keys as cards.",
   ["gleaming_box.boxes"] = "The PC boxes as Gleaming's grid, or Crystal's.",
   ["gleaming_box.start"] = "A BOX row in START opens the boxes anywhere.",
   ["gleaming_box.full"] = "Next: a catch goes on to the next box with room.",
