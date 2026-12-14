@@ -13,7 +13,9 @@
 --     dependency's games by generation (ModTargets.specApplies), so a
 --     dependency on Crystal only would still be required on Gold;
 --   * a pack has the repository's version, no options, no permissions, no
---     optional dependencies and an index listing tagged "pack".
+--     optional dependencies and an index listing tagged "pack";
+--   * the pack and each member are tagged pack-<name> in the index, at most
+--     the index's eight tags.
 --
 -- No ROM.  The launcher's side is tests/packs_launcher_test.lua.
 package.path = "./?.lua;" .. package.path
@@ -116,6 +118,24 @@ for id in pairs(released) do
   else
     T.check(packOf[id] ~= nil, id .. ": a member of a pack")
   end
+end
+
+-- Each listing is tagged with its pack: pack-<name> on the pack and on each
+-- member, so the index's search by tag lists them together; no other mod
+-- carries a pack tag.
+local listed = {}
+for id in pairs(released) do listed[#listed + 1] = id end
+for _, id in ipairs(packs) do listed[#listed + 1] = id end
+for _, id in ipairs(listed) do
+  local listing = readJson("docs/dev/index-listing/" .. id .. "/meta.json")
+  local want = id:match("^gleaming_pack_") and id or packOf[id]
+  local packTags = {}
+  for _, tag in ipairs(listing and listing.tags or {}) do
+    if tag:match("^pack%-") then packTags[#packTags + 1] = tag end
+  end
+  local expect = want and ("pack-" .. want:gsub("^gleaming_pack_", "")) or ""
+  T.eq(table.concat(packTags, ","), expect, id .. ": the listing's pack tag")
+  T.check(listing == nil or #listing.tags <= 8, id .. ": at most the index's 8 tags")
 end
 
 -- A mod's hard dependencies, at every depth.

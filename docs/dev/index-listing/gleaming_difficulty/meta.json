@@ -4,7 +4,7 @@
   "author": "gpicart",
   "summary": "Hard and Ultra for Pokemon Crystal: trained bosses and a sharper trainer AI.",
   "categories": ["GAMEPLAY"],
-  "tags": ["crystal", "battle", "difficulty", "hard mode"],
+  "tags": ["crystal", "battle", "difficulty", "hard mode", "pack-challenge"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
