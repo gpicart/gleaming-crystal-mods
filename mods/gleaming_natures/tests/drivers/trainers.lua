@@ -37,7 +37,8 @@ return function(game)
   -- and Silver there is nothing here to check: skipped, not failed.
   local version = require("src.core.GameVersion").get()
   if version ~= "crystal" then
-    print("[natures-trainers] SKIP on " .. tostring(version) .. ": Gleaming Difficulty and Gleaming Rivals are Crystal only")
+    print("[natures-trainers] SKIP on " .. tostring(version)
+      .. ": Gleaming Difficulty and Gleaming Rivals are Crystal only")
     return finish()
   end
   local loader = game.mods

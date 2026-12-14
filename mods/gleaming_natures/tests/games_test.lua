@@ -40,14 +40,16 @@ for _, version in ipairs({ "gold", "silver", "crystal" }) do
   local entry = run.mods.gleaming_natures
   T.check(entry ~= nil and entry.state == "loaded",
     version .. ": the mod loaded (" .. tostring(entry and (entry.error or entry.skipReason)) .. ")")
-  run.loader.events:emit("game.ready", { game = { data = data, save = { party = {}, boxes = {}, player = { name = "GOLD", id = 1 } } } })
+  local save = { party = {}, boxes = {}, player = { name = "GOLD", id = 1 } }
+  run.loader.events:emit("game.ready", { game = { data = data, save = save } })
   local exports = run.loader.exports.gleaming_natures
   T.eq(exports and #exports.NAMES, 25, version .. ": exports the 25 natures")
   local base = data.pokemon.TESTMON.baseStats
   local dvs = { attack = 15, defense = 10, speed = 7, special = 12 }
   local plain = Mon.stats(base, dvs, 50)
-  local up, down = 0, 3 -- Adamant: +Attack, -Special Attack
-  local adamant = Mon.stats(base, { attack = 15, defense = 10, speed = 7, special = 12, natUp = up, natDown = down }, 50)
+  -- Adamant: +Attack, -Special Attack.
+  local natured = { attack = 15, defense = 10, speed = 7, special = 12, natUp = 0, natDown = 3 }
+  local adamant = Mon.stats(base, natured, 50)
   T.eq(adamant.attack, math.floor(plain.attack * 1.1), version .. ": Adamant raises Attack by a tenth")
   T.eq(adamant.specialAttack, math.floor(plain.specialAttack * 0.9), version .. ": and lowers Special Attack")
   T.eq(adamant.hp, plain.hp, version .. ": HP untouched")

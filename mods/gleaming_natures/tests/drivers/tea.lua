@@ -74,14 +74,16 @@ return function(game)
   end
 
   -- The lady, at her place for the game running (VERSION).
-  local at = Tea.placeFor(Tea.version())
+  local place = Tea.placeFor(Tea.version())
   print("[tea] game: " .. Tea.version())
-  local def = data.gen2Maps[at.map]
+  local def = data.gen2Maps[place.map]
   local lady, count = nil, 0
   for _, o in ipairs(def.objects or {}) do
     if o.gleamingNatures == Tea.TAG then lady, count = o, count + 1 end
   end
-  ok(lady and lady.x == at.x and lady.y == at.y and at.x == 4 and at.y == 1, "between the flower boxes (%s,%s)", tostring(lady and lady.x),
+  local home = place.x == 4 and place.y == 1
+  ok(lady and lady.x == place.x and lady.y == place.y and home, "between the flower boxes (%s,%s)",
+    tostring(lady and lady.x),
     tostring(lady and lady.y))
   ok(count == 1, "once (%d)", count)
 
@@ -101,7 +103,7 @@ return function(game)
   end
 
   -- A cup: YES, the Eevee, SPEED, JOLLY.
-  talkTo(at.map, lady.x, lady.y)
+  talkTo(place.map, lady.x, lady.y)
   shot("hello")
   ok(pickFirst(stats, 120), "YES, the party, then the stats (%s)", tostring(topId()))
   ok(labels()[3] == "SPEED", "five stats (%s)", table.concat(labels(), ","))
@@ -122,7 +124,7 @@ return function(game)
   shot("after")
 
   -- The same nature again: free.
-  talkTo(at.map, lady.x, lady.y)
+  talkTo(place.map, lady.x, lady.y)
   pickFirst(stats, 120)
   down(2) U.tap(game, "a") U.wait(30)
   tapUntil(function() return listed() and labels()[3] == "SERIOUS" end, 30)
@@ -133,7 +135,7 @@ return function(game)
     tostring(x.get(eevee)), game.save.player.money)
 
   -- B on the stats: nothing.
-  talkTo(at.map, lady.x, lady.y)
+  talkTo(place.map, lady.x, lady.y)
   pickFirst(stats, 120)
   U.tap(game, "b") U.wait(30)
   tapUntil(idle, 200)
@@ -141,7 +143,7 @@ return function(game)
 
   -- The Egg: refused.
   game.save.party = { egg, eevee }
-  talkTo(at.map, lady.x, lady.y)
+  talkTo(place.map, lady.x, lady.y)
   for _ = 1, 120 do
     if topId() and topId():find("Party") then break end
     U.tap(game, "a") U.wait(6)
