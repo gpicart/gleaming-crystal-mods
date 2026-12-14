@@ -39,6 +39,11 @@
 -- dark bar, who is named, the entry, the keys as white cards and the three
 -- buttons with their shortcuts.  NAMING GLEAMING (the default) or CRYSTAL.
 --
+-- The screens-rest plan (docs/dev/screens-rest-plan.md), PR 4: the mail
+-- (src/Mail.lua, src/MailView.lua): a letter as a sheet on its stationery's
+-- colour, MAILBOX as the bag's cards.  MAIL GLEAMING (the default) or
+-- CRYSTAL, read on every frame.
+--
 -- The screens-rest plan, PR 5: the PC and the screens beside it in the
 -- bag's look (src/Pc.lua): the item PC's Withdraw and Toss as cards, the
 -- Bank of Mom as a keypad panel, the elevator as a list of floors,
@@ -82,6 +87,8 @@ return function(mod)
     { key = "options", type = "choice", label = "OPTIONS", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "fileCard", type = "choice", label = "FILE CARD", default = "gleaming",
+      choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
+    { key = "mail", type = "choice", label = "MAIL", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
     { key = "naming", type = "choice", label = "NAMING", default = "gleaming",
       choices = { { "GLEAMING", "gleaming" }, { ORIGINAL, "crystal" } } },
@@ -139,6 +146,8 @@ return function(mod)
     savingInstalled = true
   end
   pcall(installSaving)
+  local mailBroken, mailInstalled = false, false
+  local function mailOn() return mailInstalled and not mailBroken and mod.options:get("mail") ~= "crystal" end
 
   -- The naming screen and the mail's keyboard: patched now too (the player
   -- is named before the game is ready on a new game's first boot).
@@ -228,6 +237,12 @@ return function(mod)
   exports.martOn = martOn
   exports.martsDrawn = function() return require(src .. "Mart").drawn end
   exports.optionsOn = optionsOn
+  exports.mailOn = mailOn
+  -- How many letters and mailboxes have been drawn (drivers).
+  exports.mailsDrawn = function()
+    local d = require(src .. "Mail").drawn
+    return { letters = d.letters, boxes = d.boxes }
+  end
   exports.fileCardOn = savingOn
   exports.namingOn = namingOn
   exports.namingsDrawn = function() return Naming.drawn end
@@ -300,6 +315,23 @@ return function(mod)
           mod.log:error("the mart failed to draw, it is Crystal's for this session: %s", tostring(why))
         end, tags)
       bagInstalled = true
+      -- The mail: the letter and MAILBOX (screens-rest plan, PR 4).
+      local FileCard = require(src .. "FileCard")
+      require(src .. "Mail").install(Patch, {
+        MailRead = require("src.ui.gen2.MailRead"), MailboxMenu = require("src.ui.gen2.MailboxMenu"),
+        MailMenu = require("src.ui.gen2.MailMenu"), Mail = require("src.core.gen2.Mail"),
+        Chrome = require("src.ui.gen2.Chrome"),
+      }, mailOn, function(why)
+        mailBroken = true
+        mod.log:error("the mail failed to draw, it is Crystal's for this session: %s", tostring(why))
+      end, {
+        mini = function(mon, x, y, game) FileCard.iconHost(game):drawIcon(mon, x, y - 2) end,
+        monName = function(mon, game)
+          local species = game and game.data and game.data.pokemon and game.data.pokemon[mon.species]
+          return mon.nickname or (species and species.name) or tostring(mon.species or "")
+        end,
+      }, kit)
+      mailInstalled = true
       -- The PC and the screens beside it, in the bag's look.
       local function engine(name)
         local okReq, m = pcall(require, name)

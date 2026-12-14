@@ -213,6 +213,7 @@ local function iconHost(game)
   end
   return host
 end
+FileCard.iconHost = iconHost
 
 -- Draws a layout.  env: game, calls (a screen's own { call = "call",
 -- name = ... } entries).  In true colours: the screen's palette
