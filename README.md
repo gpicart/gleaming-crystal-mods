@@ -78,7 +78,7 @@ The license covers only this project's own code, tests, tools and documents. It 
 ## For developers
 
 - `mods/<id>/`: one folder per mod, with its manifest, code, README and tests.
-- `tools/`: `upstream.sh` (checks out the pinned gen1recomp in `.upstream/`), `public_check.sh` and `identity_check.sh` (the checks every pull request runs), `release.sh` (the Release zips; [docs/dev/releasing.md](docs/dev/releasing.md)), `driver.sh` (runs a mod's game driver on the real game with your own ROM), `ai_report.sh` (the trainer AI simulator: every trainer of the game against a stock team, [docs/dev/ai-baseline.md](docs/dev/ai-baseline.md)).
+- `tools/`: `upstream.sh` (checks out the pinned gen1recomp in `.upstream/`), `public_check.sh` and `identity_check.sh` (the checks every pull request runs), `release.sh` (the Release zips; [docs/dev/releasing.md](docs/dev/releasing.md)), `driver.sh` (runs a mod's game driver on the real game with your own ROM: Crystal, or Gold or Silver with `VERSION`), `ai_report.sh` (the trainer AI simulator: every trainer of the game against a stock team, [docs/dev/ai-baseline.md](docs/dev/ai-baseline.md)).
 - `scripts/test.sh`: runs every mod's tests on LuaJIT, after `tools/upstream.sh`.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the rules a pull request follows and the checks to run before one.
 - `docs/dev/`: plans and engineering notes.
