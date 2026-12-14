@@ -24,6 +24,13 @@
 --     BOTTLE_CAP, GOLD_CAP.
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  -- Its scrolling menu (src/ListBox.lua) is Gleaming UI's kit.ListBox when
+  -- that mod is installed: drawn as its box menus (MENUS).
+  require(src .. "ListBox").kit = function()
+    local ui = mod.find and mod.find("gleaming_ui")
+    local kit = ui and ui.exports
+    return kit and (tonumber(kit.KIT) or 0) >= 2 and kit.ListBox or nil
+  end
   local Ivs = require(src .. "Ivs")
   local Patch = require(src .. "Patch")
   local Saves = require(src .. "Saves")

@@ -3,7 +3,7 @@
 Gleaming's look for the screens the Look pack still leaves as Crystal
 draws them. The owner asked for all of them but a few (see "Left out").
 
-Status: plan.
+Status: PR 1 coded (MENUS and `kit.ListBox`, rows in Title Case by the owner's pick); PRs 2-10 next.
 
 ## Where we are
 

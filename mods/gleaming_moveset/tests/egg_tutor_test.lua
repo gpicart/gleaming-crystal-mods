@@ -150,4 +150,20 @@ do
   T.check(join(shownPoor.shown):find(EggTutor.TEXT.poor, 1, true) ~= nil, "You don't have enough money.")
 end
 
+-- Its scrolling menu is Gleaming UI's kit.ListBox when that mod is there
+-- (docs/dev/screens-rest-plan.md, decision 5), its own copy when not.
+do
+  local Own = require("mods.gleaming_moveset.src.ListBox")
+  local saved = Own.kit
+  local made = nil
+  local Kit = { new = function(_, o) made = o return { kit = true } end }
+  Own.kit = function() return Kit end
+  local made_box = Own.new(nil, { labels = { "CANCEL" } })
+  T.check(made_box.kit == true and made and made.labels[1] == "CANCEL", "kit.ListBox draws it with Gleaming UI")
+  Own.kit = function() return nil end
+  local own_box = Own.new(nil, { labels = { "CANCEL" } })
+  T.check(rawget(own_box, "kit") == nil and own_box.list ~= nil, "its own copy without it")
+  Own.kit = saved
+end
+
 T.finish("gleaming_moveset egg tutor")
