@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's menus for the original Pokemon Gold, Silver and Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), the base of every Gleaming UI mod.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 pull requests, all in: 1.0.0). The pockets and the sorting are in [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md).
+The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 pull requests, all in: 1.0.0). The pockets and the sorting are in [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md); the new game's screens in [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md).
 
 ## What it changes
 
@@ -70,13 +70,20 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - the **Day-Care**: while the man or the lady talks, a card at the top with the Pokemon in their care, each with its icon, name and gender, the level it came in at and the levels gained, who has it and the fee to take it back, and how the two get along when there are two (Crystal's own four answers);
   - with CRYSTAL all of them are Crystal's.
 
+- **NEW GAME** GLEAMING (the default) or CRYSTAL, on the same page:
+  - the clock at the start of a new game is one card under a dark "New game" bar: the hour and the minutes in four cells (24-hour), the pair being set lit with an arrow over and under it, and a pill under them that says Morning, Day or Night as the hour moves (the hours the world is lit by). Up and down set it and A goes on, as in Crystal;
+  - when Elm asks whether the hour, and then the minutes, are right, Yes and No are two buttons on the card (left and right, or up and down, pick one; B is No, as in Crystal). His lines are Crystal's, in the box under the card, with a "???" tab;
+  - Mom's weekday (when she hands over the Pokegear; with Gleaming Clock she no longer asks) is the same card over her room, the weekday in one cell, with Yes and No under it when she asks;
+  - "Are you a boy? Or are you a girl?" (Crystal only) shows two cards with Crystal's two pictures, Boy and Girl, the picked one outlined in orange;
+  - the hour, the minutes, the weekday and the choice are written as Crystal writes them; with CRYSTAL the three screens are Crystal's.
+
 ## In the debug menu
 
 With Gleaming Debug installed (a development tool, never in a Release), the Mods page has a Menus card: the mod's options, then rows that open each screen over the menu. **Sample bag** puts an item of every kind the bag draws in the bag (balls, medicine, berries, an Apricorn, a stone, a treasure, held items, a Repel, an X item, mail, a key item, TMs and an HM). **Bag** opens the bag and **Bag view** switches its cards and grid; **Every item** puts one of every item of Crystal's Items pocket in the bag (more kinds than Crystal's 20, Held items among them) and **Mix the bag** turns the bag's order round, for the sort menu to sort; **Mart** and **TM Corner** open Cherrygrove's mart and Goldenrod's TM counter; **Options** opens OPTIONS; **Save screen** opens the save screen with a stand-in that writes nothing; **Title menu** opens the title menu with this game's card (any row closes it and changes nothing). **Nickname**, **Box name** and **Mail keys** open the naming screen for your first Pokemon, for box 1, and the mail's keyboard; what you write there is thrown away. **Item PC** opens the bedroom's PC (with DECORATION), **Bank of Mom** the bank's keypad (a deposit, nothing is kept) and **Elevator** Goldenrod's department store's from 1F.
 
 ## Gold and Silver
 
-The mod runs on Pokemon Gold and Silver as on Crystal: the phone START menu, the bag, the marts, OPTIONS, the file card, the title menu, the naming screen, the mail's keyboard, the mail and the PC's screens. The file card shows Gold and Silver's own player picture, and the title menu's bar names the game. Every CRYSTAL choice reads ORIGINAL there, and OPTIONS' descriptions name the game you play. Where this page says Crystal, read the game you play. The Gleaming mods that are for Crystal only (Gleaming House, Gleaming Debug and others) have no rows there.
+The mod runs on Pokemon Gold and Silver as on Crystal: the phone START menu, the bag, the marts, OPTIONS, the file card, the title menu, the naming screen, the mail's keyboard, the mail, the PC's screens and the new game's clock and weekday (Gold and Silver do not ask boy or girl). The file card shows Gold and Silver's own player picture, and the title menu's bar names the game. Every CRYSTAL choice reads ORIGINAL there, and OPTIONS' descriptions name the game you play. Where this page says Crystal, read the game you play. The Gleaming mods that are for Crystal only (Gleaming House, Gleaming Debug and others) have no rows there.
 
 ## Installing
 
@@ -93,6 +100,7 @@ From gen1recomp's mod manager, or download `gleaming_menus-<version>.zip` and `g
 - The file card changes the engine's save screen and title menu (`src/ui/gen2/SaveMenu.lua`, `MainMenu.lua`: their panels, the save's first question, CONTINUE's second panel) through `engine_internals`; the write, the timings and the sounds stay Crystal's. If the card ever fails to draw, both screens are Crystal's for the rest of the session.
 - The mail changes the engine's letter and MAILBOX (`src/ui/gen2/MailRead.lua`: its panel and wide screen, and who holds the letter; `MailboxMenu.lua`: its list, its text box and its scroll on five rows) through `engine_internals`; reading, the submenu, the questions and the save stay Crystal's. If the mail ever fails to draw, it is Crystal's for the rest of the session.
 - The naming screen and the mail's keyboard change the engine's (`src/ui/gen2/NamingScreen.lua`, `MailCompose.lua`: `new`, `drawPanel`, `drawWidescreen`) through `engine_internals`; the boards, the cursor, the input and the callers stay the engine's, and another mod's board through the `ui.naming.grid` hook is drawn as keys too. A caller can pass `boxName` and `boxColour` to the naming screen (Gleaming Box does); the engine ignores them. If either screen ever fails to draw, both are Crystal's for the rest of the session.
+- NEW GAME changes the engine's clock screens and the boy-or-girl question (`src/ui/gen2/InitClock.lua`: `drawPanel`, `drawBody`, `drawWidescreen`, and `update` for left and right on the yes / no; `src/ui/gen2/GenderSelect.lua`: `drawPanel`, `drawBody`, `drawWidescreen`) through `engine_internals`; the phases, the values, the lines, the sounds and the writes stay Crystal's. If they ever fail to draw, they are Crystal's for the rest of the session.
 - The sort menu changes the engine's PACK (`PackMenu.update`: START; `chooseSubmenu` and `submenuLabel`: its rows) through `engine_internals`; it is the engine's own submenu, and the sort rewrites the bag's order as SELECT does.
 - The pockets change the engine's bag and PACK (`src/inventory/Bag.lua`: `capacity` and `move`; `src/ui/gen2/PackMenu.lua`: its `POCKETS` table, `pocketOf`, `rebuild`, `new`; `src/ui/gen2/PackGfx.lua`: `draw`) through `engine_internals`. The Held pocket is the PACK's view: the items keep Crystal's ITEM pocket in the data and the save, so the PC, the marts and every other mod see them as before. Exporting a save to Crystal's own .sav keeps Crystal's limits there: a bag over 20 kinds of Items loses the rest in the .sav.
 - The bag changes the engine's PACK screen (`src/ui/gen2/PackMenu.lua`: its panel, its row count without CANCEL) through `engine_internals`; the model, the actions and the sounds stay Crystal's.

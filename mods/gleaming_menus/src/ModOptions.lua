@@ -170,6 +170,7 @@ ModOptions.DESC = {
   ["gleaming_menus.mail"] = "Letters as a sheet, MAILBOX as cards.",
   ["gleaming_menus.naming"] = "The naming screen and the mail's keys as cards.",
   ["gleaming_menus.pc"] = "The item PC, decorations, Mom's bank, lifts, Day-Care.",
+  ["gleaming_menus.newGame"] = "The new game's clock and boy or girl as cards.",
   ["gleaming_box.boxes"] = "The PC boxes as Gleaming's grid, or Crystal's.",
   ["gleaming_box.start"] = "A BOX row in START opens the boxes anywhere.",
   ["gleaming_box.full"] = "Next: a catch goes on to the next box with room.",
