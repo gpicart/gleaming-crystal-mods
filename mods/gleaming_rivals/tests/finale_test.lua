@@ -1,5 +1,5 @@
--- Gleaming Rivals: Cap and Laser's ending, part one (docs/dev/cap-laser-plan.md,
--- pull request 7a; src/Finale.lua).  Pure Lua, no ROM; the summit in the
+-- Gleaming Rivals: Cap and Laser's ending (docs/dev/cap-laser-plan.md,
+-- pull requests 7a and 7b; src/Finale.lua).  Pure Lua, no ROM; the summit in the
 -- game is the driver's (tests/drivers/finale.lua).
 package.path = "./?.lua;" .. package.path
 local ENGINE = os.getenv("ENGINE") or ".upstream"
@@ -28,21 +28,30 @@ do
   T.check(Finale.callDue(rec, false, 102, true), "a house, nobody home: the day after")
   T.eq(Finale.stage(rec, true), "invited", "the room's invitation seen: invited")
   T.check(not Finale.callDue(rec, true, 105, true), "then no call")
-  T.check(Finale.atSummit(rec, true), "at the summit")
+  T.check(Finale.atSummit(rec, true, 102), "at the summit")
   rec.phoned = 102
   T.eq(Finale.stage(rec, false), "invited", "or Cap's call")
-  rec.wins = 1
-  T.eq(Finale.stage(rec, true), "won", "won: the summit is empty")
-  T.check(not Finale.atSummit(rec, true), "nobody waits (the weekly rematch is 7b)")
+  rec.wins, rec.lastWin = 1, 103
+  T.eq(Finale.stage(rec, true), "won", "won")
+  T.check(not Finale.atSummit(rec, true, 103), "the summit is empty")
+  T.check(not Finale.atSummit(rec, true, 109), "six days on: still empty")
+  T.check(Finale.atSummit(rec, true, 110), "a week on: the rematch")
+  T.check(Finale.atSummit(rec, true, 130), "and until it is won")
+  rec.wins, rec.lastWin = 2, 130
+  T.check(not Finale.atSummit(rec, true, 131), "won again: a week more")
   T.eq(Finale.update(Finale.record({ start = 5 }), 5, true).beat, nil, "same day: not yet")
 end
 
--- The order: Laser first, then in turn.
+-- The order: Laser second the first time, then they swap with each win.
 do
   local rec = Finale.record(nil)
-  T.eq(table.concat(Finale.order(rec), ","), "laser,cap", "Laser first the first time")
-  rec.runs = 1
-  T.eq(table.concat(Finale.order(rec), ","), "cap,laser", "then Cap")
+  T.eq(table.concat(Finale.order(rec), ","), "cap,laser", "Laser second the first time")
+  rec.runs = 3
+  T.eq(table.concat(Finale.order(rec), ","), "cap,laser", "a lost run keeps the order")
+  rec.wins = 1
+  T.eq(table.concat(Finale.order(rec), ","), "laser,cap", "a win swaps them")
+  rec.wins = 2
+  T.eq(table.concat(Finale.order(rec), ","), "cap,laser", "and back")
   T.eq(Finale.top(60, 75), 75, "raised to the player's highest")
   T.eq(Finale.top(81, 50), 81, "or RED's")
 end
@@ -62,6 +71,11 @@ do
   local closing = 0
   for _, r in ipairs(two) do if r.op == "writetext" then closing = closing + 1 end end
   T.eq(closing, #Finale.CLOSING, "every closing line")
+  T.check(Lab.has(two, { op = "iffalse", script = Finale.k("week") }) ~= nil, "a weekly win skips them")
+  local week = s[Finale.k("week")]
+  T.eq(week[1].verb, Finale.PRIZES, "the weekly win: the BP only")
+  T.check(Lab.has(two, { op = "modcommand", verb = Finale.PRIZES }) ~= nil, "the first: its prizes")
+  T.eq(Finale.BP_FIRST * 100 + Finale.BP_WEEK, 1005, "10 BP the first time, 5 a week")
   T.check(Lab.has(s[Finale.k("lost")], { op = "special", id = 20 }) ~= nil, "a loss: healed")
   local spoken = function(who, text) return Scenes.spoken(who, text, false) end
   local t = Finale.texts({ "laser", "cap" }, spoken)
@@ -81,6 +95,7 @@ do
   end
   for k, v in pairs(t) do fits(v, k) end
   for name, text in pairs(Finale.CALL) do fits(text, "call " .. name) end
+  for name, text in pairs(Finale.ASK_AFTER) do fits(text, "ask after " .. name) end
 end
 
 -- The objects and the near test.
@@ -115,6 +130,41 @@ do
   stage = "climbing"
   T.check(Scenes.active(Scenes.byKey("saffron"), env), "Saffron while they climb")
   T.check(Encounters.holds({ finale = "climbing" }, env), "holds reads the stage")
+end
+
+-- The news, the AGENDA's row and the house's ask lines.
+do
+  local rec = Finale.record({ start = 100, beat = 101 })
+  T.eq(Finale.news(rec, 100), nil, "no news before they beat RED")
+  T.eq(Finale.news(rec, 101), Finale.TEXT.news, "the news that day")
+  T.eq(Finale.news(rec, 103), Finale.TEXT.news, "for three days")
+  T.eq(Finale.news(rec, 104), nil, "then not")
+  T.eq(Finale.news(Finale.record(nil), 5), nil, "nothing on a new save")
+  T.eq(Finale.agendaRow(rec, false, 101), nil, "no row before the invitation")
+  local row = Finale.agendaRow(rec, true, 102)
+  T.check(row ~= nil and row.title == "Mt. Silver" and row.map == Finale.MAP, "a row while they wait")
+  T.eq(Finale.askLine(rec, "cap"), nil, "house: the old ask line before the win")
+  rec.wins, rec.lastWin = 1, 102
+  T.eq(Finale.agendaRow(rec, true, 103), nil, "no row the week after a win")
+  T.check(Finale.agendaRow(rec, true, 109) ~= nil, "the row again with the rematch")
+  T.eq(Finale.askLine(rec, "laser"), Finale.ASK_AFTER.laser, "then the new one")
+  T.eq(Finale.askLine(rec, "kris"), nil, "only theirs")
+end
+
+-- Lavender, once the summit is won.
+do
+  local lav = Scenes.byKey("lavender")
+  T.eq(lav.map, "LAVENDER_TOWN", "Lavender's scene")
+  T.eq(lav.actors[1].at[1] * 100 + lav.actors[1].at[2], 1515, "Laser at (15,15)")
+  T.eq(lav.actors[2].at[1] * 100 + lav.actors[2].at[2], 1615, "Cap at (16,15)")
+  local stage = "invited"
+  local env = { event = function() return false end, badge = function() return false end,
+    won = function() return true end, seen = function() return false end,
+    finale = function(name) return name == stage end }
+  T.check(not Scenes.active(lav, env), "not before the summit is won")
+  stage = "won"
+  T.check(Scenes.active(lav, env), "after it")
+  T.eq(Scenes.triggerAt("LAVENDER_TOWN", 10, 14, env), lav, "Laser's battle cells start it")
 end
 
 T.finish("gleaming_rivals finale")

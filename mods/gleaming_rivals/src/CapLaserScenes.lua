@@ -3,7 +3,8 @@
 -- Azalea and Ecruteak's west gate are at Gleaming's cells (Crystal's maps
 -- have floor there); Saffron's ways in are Crystal's gates and the Magnet
 -- Train station's corridor.  The invitation is in Gleaming House's room
--- (pull request 7a); Lavender comes with pull request 7b.
+-- (pull request 7a); Lavender's, after the summit, one row up from
+-- Gleaming's (Crystal's row 16 is the ledge) (pull request 7b).
 --
 -- A scene's record:
 --   key, map           its key (its lines are LINES[key]) and map
@@ -17,7 +18,8 @@
 --                      they walk in to the player and leave the same way
 --   when, lapse        Encounters.holds conditions; { won = "cap" }: his
 --                      last story battle won; { all = { ... } }; { finale =
---                      "beaten" }: the finale's stage (src/Finale.lua)
+--                      "beaten" }: the finale's stage (src/Finale.lua),
+--                      "won" once the summit is won
 --   notice             the line at which they see the player: a "!" over
 --                      that line's speaker, and both turn to the player
 --   music              their encounter song while it plays
@@ -81,6 +83,22 @@ CapLaserScenes.LINES = {
     { "cap", "Come to the top of\nMT.SILVER.\fFirst you fight\nus. One, then the\vother!" },
     { "laser", "Then you watch.\nDon't be late." },
   },
+  -- Lavender Town by the tower, once, after the summit: the first battle
+  -- of their childhood, told plainly for the only time.
+  lavender = {
+    { "laser", "You came.\fSee that tower?\nThat's where it\vstarted." },
+    { "cap", "Our first battle.\nWe were six." },
+    { "laser", "My first POKéMON\nfell ill halfway\vthrough." },
+    { "cap", "We stopped. A\nweek later I left\vfor JOHTO." },
+    { "laser", "And never said a\nword about it." },
+    { "cap", "Neither did you." },
+    { "laser", "…No." },
+    { "cap", "That's why I kept\nturning up, you\vknow. Wherever you\vwent." },
+    { "laser", "I know. That's\nwhy I let you." },
+    { "laser", "It's not alone up\nthere. It has the\vghosts. And us." },
+    { "cap", "You want to know\nwho won up\vthere?\fMe!" },
+    { "laser", "Me.\fWe start again\ntomorrow.\fDon't fall\nbehind, {PLAYER}." },
+  },
 }
 
 CapLaserScenes.PLACES = {
@@ -142,6 +160,20 @@ CapLaserScenes.PLACES = {
     },
     triggers = { { 4, 6 }, { 5, 6 }, { 3, 7 }, { 6, 7 } },
     when = { finale = "beaten" },
+    notice = 1,
+  },
+  {
+    -- Lavender, after the summit's first win, until seen: by the street
+    -- where Laser's last battle was, one row above the ledge.  The same
+    -- triggers as that battle; Laser goes where his battle sent him, Cap
+    -- east.
+    key = "lavender", map = "LAVENDER_TOWN",
+    actors = {
+      { who = "laser", at = { 15, 15 }, facing = "right", leave = { { 13, 12 } } },
+      { who = "cap", at = { 16, 15 }, facing = "left", leave = { { 19, 15 }, { 19, 14 } } },
+    },
+    triggers = { { 10, 13 }, { 11, 13 }, { 10, 14 }, { 10, 15 }, { 11, 15 } },
+    when = { finale = "won" },
     notice = 1,
   },
 }
