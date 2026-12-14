@@ -167,6 +167,7 @@ ModOptions.DESC = {
   ["gleaming_menus.mart"] = "The marts as cards, with a how-many panel.",
   ["gleaming_menus.options"] = "This screen. Crystal: the old OPTION screen.",
   ["gleaming_menus.fileCard"] = "Saving and the title menu with your file's card.",
+  ["gleaming_menus.mail"] = "Letters as a sheet, MAILBOX as cards.",
   ["gleaming_menus.naming"] = "The naming screen and the mail's keys as cards.",
   ["gleaming_menus.pc"] = "The item PC, decorations, Mom's bank, lifts, Day-Care.",
   ["gleaming_menus.newGame"] = "The new game's clock and boy or girl as cards.",

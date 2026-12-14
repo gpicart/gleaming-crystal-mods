@@ -9,11 +9,10 @@
 --     battleHud.trainerPics, read from the player's ROM at import: nothing
 --     of the ROM is in this mod), in Gleaming's colours: Cap's coat blue,
 --     Laser's jacket purple;
---   * the songs: Cap has his own (src/CapSongs.lua, written for this mod in
---     Crystal's music format): a walk-up song, a battle theme and a bigger
---     one from Gleaming's `summitFrom` battle on.  Laser has Crystal's:
---     Mysticalman's walk-up song (also the song of their scenes together),
---     Kanto's gym leader theme and the champion's from `summitFrom` on;
+--   * the songs: each has his own (src/CapSongs.lua, src/LaserSongs.lua,
+--     written for this mod in Crystal's music format): a walk-up song, a
+--     battle theme and a bigger one once his team is full.  Their scenes
+--     together keep Mysticalman's walk-up song;
 --   * the map sprites and their OW palettes, for the objects (pull request 2).
 --
 --   CapLaserTrainer.register(registry)   the two classes (at load)
@@ -28,6 +27,7 @@
 --                                        game has them, nicknames, EVs
 local CapLaserTeams = require((...):gsub("CapLaserTrainer$", "CapLaserTeams"))
 local CapSongs = require((...):gsub("CapLaserTrainer$", "CapSongs"))
+local LaserSongs = require((...):gsub("CapLaserTrainer$", "LaserSongs"))
 
 local CapLaserTrainer = {}
 
@@ -58,17 +58,20 @@ CapLaserTrainer.SPRITE = {
 }
 
 CapLaserTrainer.ENCOUNTER_MUSIC = "Music_LookMysticalMan"
-CapLaserTrainer.ENCOUNTER = { cap = CapSongs.ENCOUNTER }
+CapLaserTrainer.ENCOUNTER = { cap = CapSongs.ENCOUNTER, laser = LaserSongs.ENCOUNTER }
 CapLaserTrainer.MUSIC = {
   cap = { battle = CapSongs.BATTLE, champion = CapSongs.CHAMPION, championFrom = 5 },
-  laser = { battle = "Music_KantoGymBattle", champion = "Music_ChampionBattle", championFrom = 4 },
+  laser = { battle = LaserSongs.BATTLE, champion = LaserSongs.CHAMPION, championFrom = 4 },
 }
--- Crystal's songs in place of Cap's own when the game does not have them
+-- Crystal's songs in place of their own when the game does not have them
 -- (CapLaserTrainer.missing, worked out at ready).
 CapLaserTrainer.FALLBACK = {
   [CapSongs.ENCOUNTER] = CapLaserTrainer.ENCOUNTER_MUSIC,
   [CapSongs.BATTLE] = "Music_JohtoGymBattle",
   [CapSongs.CHAMPION] = "Music_ChampionBattle",
+  [LaserSongs.ENCOUNTER] = CapLaserTrainer.ENCOUNTER_MUSIC,
+  [LaserSongs.BATTLE] = "Music_KantoGymBattle",
+  [LaserSongs.CHAMPION] = "Music_ChampionBattle",
 }
 CapLaserTrainer.missing = {}
 
@@ -82,8 +85,8 @@ function CapLaserTrainer.encounterSong(key)
   return song(CapLaserTrainer.ENCOUNTER[key]) or CapLaserTrainer.ENCOUNTER_MUSIC
 end
 
--- Cap's songs into the game's song list: `playmusic` takes a number, the
--- song's place in data.audio.musicOrder, so each gets one past Crystal's.
+-- Their walk-up songs into the game's song list: `playmusic` takes a number,
+-- the song's place in data.audio.musicOrder, so each gets one past Crystal's.
 -- A song the game does not have is marked missing.
 local function placeSongs(data)
   local audio = data and data.audio
@@ -93,13 +96,14 @@ local function placeSongs(data)
   for name in pairs(CapLaserTrainer.FALLBACK) do
     if not (songs and songs[name]) then CapLaserTrainer.missing[name] = true end
   end
-  local walkUp = CapSongs.ENCOUNTER
-  if type(order) ~= "table" then
-    CapLaserTrainer.missing[walkUp] = true
-  elseif not CapLaserTrainer.missing[walkUp] then
-    local found = false
-    for _, n in ipairs(order) do if n == walkUp then found = true break end end
-    if not found then order[#order + 1] = walkUp end
+  for _, walkUp in ipairs({ CapSongs.ENCOUNTER, LaserSongs.ENCOUNTER }) do
+    if type(order) ~= "table" then
+      CapLaserTrainer.missing[walkUp] = true
+    elseif not CapLaserTrainer.missing[walkUp] then
+      local found = false
+      for _, n in ipairs(order) do if n == walkUp then found = true break end end
+      if not found then order[#order + 1] = walkUp end
+    end
   end
 end
 

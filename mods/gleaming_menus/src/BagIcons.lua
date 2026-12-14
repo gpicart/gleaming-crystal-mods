@@ -80,6 +80,11 @@ BagIcons.POCKETS.MART = { name = "Pok\xc3\xa9 Mart", colour = { 48, 112, 208 }, 
   "..........", ".#......#.", "..#....#..", "##########", "#.#.##.#.#",
   "#.#.##.#.#", ".#.#..#.#.", ".########.", "..........", "..........",
 } }
+-- The mail's bar (src/MailView.lua): an envelope, Gleaming Crystal's pink.
+BagIcons.POCKETS.MAIL = { name = "Mail", colour = { 232, 104, 152 }, rows = {
+  "..........", "##########", "##......##", "#.#....#.#", "#..#..#..#",
+  "#...##...#", "#........#", "#........#", "##########", "..........",
+} }
 
 -- Not pockets: the PC's screens' bar tiles (docs/dev/screens-rest-plan.md,
 -- PR 5): the item PC, the elevator's up and down, the decorations' lamp,
