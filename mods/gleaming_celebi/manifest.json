@@ -16,7 +16,7 @@
     {
       "id": "crystal",
       "name": "Pokemon Crystal ROM",
-      "description": "Your own Pokemon Crystal (USA, Europe) 1.1 ROM, the same one you play. Only Celebi's drawing for the shrine's descent is read from it. Without it, a Celebi drawn for the mod comes down instead.",
+      "description": "Your own Pokemon Crystal (USA, Europe) 1.1 ROM, the same one you play. Only Celebi's drawing for the shrine's descent is read from it. Without it, the event works and Celebi does not come down.",
       "file": "crystal.gbc",
       "size": 2097152,
       "md5": ["301899b8087289a6436b0a241fbbb474"],

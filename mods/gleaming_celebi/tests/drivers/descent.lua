@@ -7,14 +7,14 @@
 --
 -- The copy is what the launcher's import on the mod's page leaves (baseroms/
 -- is never committed); CELEBI_IMPORT=1 tells the run it is there.  Without
--- both, the run checks the mod's own drawing.
+-- both, the run checks the event without the drawing.
 --
 -- With the ball placed in the shrine (Crystal's own script):
 --   * with the drawing: Celebi comes down for 320 frames, drawn over the map
 --     (descent-1.png .. descent-4.png), in Crystal's spiral, and the battle
 --     with Celebi, level 30, starts only after it;
---   * without it, the same with the mod's own drawing;
---   * with CELEBI EVENT off: straight to the battle, as gen1recomp has it.
+--   * without it, or with CELEBI EVENT off: straight to the battle, as
+--     gen1recomp has it.
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
 
@@ -147,12 +147,13 @@ return function(game)
   local started = show.stats.started
   local b, maxT = placeBall(true)
   ok(b ~= nil, "the shrine started a battle")
-  ok(show.stats.started == started + 1, "Celebi came down once (%d)", show.stats.started - started)
-  ok(b and b.finished == show.stats.finished and maxT >= 310, "the battle started after the 320 frames (%d)", maxT)
-  ok(show.stats.drawn > 0, "Celebi was drawn over the map (%d frames)", show.stats.drawn)
-  local want = imported and "rom" or "own"
-  ok(exports.drawing() == want, "with %s drawing (%s)", imported and "Crystal's" or "the mod's own",
-    tostring(exports.drawing()))
+  if imported then
+    ok(show.stats.started == started + 1, "Celebi came down once (%d)", show.stats.started - started)
+    ok(b and b.finished == show.stats.finished and maxT >= 310, "the battle started after the 320 frames (%d)", maxT)
+    ok(show.stats.drawn > 0, "Celebi was drawn over the map (%d frames)", show.stats.drawn)
+  else
+    ok(show.stats.started == started, "without the ROM imported: no descent")
+  end
   local species, level = leaveBattle(b and b.opts)
   ok(tostring(species):upper():find("CELEBI") ~= nil and tonumber(level) == 30, "against Celebi, level 30 (%s %s)",
     tostring(species), tostring(level))

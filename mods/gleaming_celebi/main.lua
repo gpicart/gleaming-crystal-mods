@@ -15,10 +15,9 @@
 -- in full before the battle (src/Show.lua, src/Descent.lua): Celebi enters
 -- from above, circles down in a narrowing spiral and hovers by the player,
 -- 320 frames, in 2D and over the 3D view.  Celebi's drawing is Crystal's own
--- (src/Art.lua), read from the player's ROM imported on this mod's page, or
--- without it the mod's own drawing.
+-- (src/Art.lua), read from the player's ROM imported on this mod's page.
 --
--- exports: enabled(), gsBallOpen([save]), GsBall, descent(), drawing()
+-- exports: enabled(), gsBallOpen([save]), GsBall, descent()
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local GsBall = require(src .. "GsBall")
@@ -88,8 +87,11 @@ return function(mod)
 
   -- ------------------------------------------------------------ the descent
 
-  -- Celebi's 4 drawings from the imported ROM, or the mod's own.
-  local function romArt()
+  -- Celebi's 4 drawings from the imported ROM, read once.
+  local art
+  local function loadArt()
+    if art ~= nil then return art or nil end
+    art = false
     local imports = mod.imports
     if not (imports and imports.info) then return nil end
     local info = imports:info(Art.IMPORT)
@@ -99,25 +101,15 @@ return function(mod)
       log("celebi: the imported ROM (%s) is not a Crystal this mod knows", tostring(info.md5))
       return nil
     end
-    local frames = Art.decode(imports:read(Art.IMPORT, at, Art.BYTES))
+    local bytes = imports:read(Art.IMPORT, at, Art.BYTES)
+    local frames = Art.decode(bytes)
     if not Art.valid(frames) then
       log("celebi: no Celebi drawing at $%x of the imported ROM", at)
       return nil
     end
-    return frames
-  end
-  -- Read at each descent (once a game, at most): an import made in the
-  -- launcher after the game started counts.
-  local artSource
-  local function loadArt()
-    local frames = romArt()
-    if frames then
-      artSource = "rom"
-    else
-      frames, artSource = Art.own(), "own"
-    end
-    log("celebi: %s Celebi for the descent", artSource == "rom" and "Crystal's own" or "the mod's own")
-    return frames
+    art = frames
+    log("celebi: Crystal's own Celebi for the descent")
+    return art
   end
 
   local function colors(world)
@@ -132,8 +124,6 @@ return function(mod)
 
   local show = Show.new({ art = loadArt, enabled = enabled, colors = colors })
   exports.descent = function() return show end
-  -- "rom" or "own": the drawing the last descent used (nil before one).
-  exports.drawing = function() return artSource end
 
   local function wrapShrine()
     local okS, Specials = pcall(require, "src.script.gen2.Specials")
