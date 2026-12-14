@@ -17,8 +17,8 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
   - **Steps**: steps walked, on foot, on the bike or on the water.
   - **Time**: the play time, read from your save, so it counts from the start of the game.
 - **The RECORDS page.** The trainer card has one page more, after the badge pages, in Crystal's own look: the top half of the card stays, and the lower box lists the counters, one a row, with the number on the right (the play time is on the first page already). RIGHT from the last badge page reaches it, RIGHT again goes back to the first page; A and B close the card. When other mods add rows and they do not fit, UP and DOWN scroll and an arrow shows there is more.
-- **RECORDS 2**, the page after it, lists the marks, each with ■ once you have it and - until then: CHAMPION (the Hall of Fame), 16 BADGES, RED, POKéDEX (every species but Mew and Celebi, which Crystal only gives at an event), UNOWN (all 26), SHINY (a shiny caught), TOWER (the Battle Tower won), BEASTS (Raikou, Entei and Suicune caught), LUGIA and HO-OH (caught), RED GYARADOS, SUDOWOODO and SNORLAX (fought), LV. 100 (a Pokemon at level 100, in the party or a box) and EEVEELUTIONS (the five caught). UP and DOWN scroll the list. Red beaten and the shinies caught are counted from the day the mod is installed; the rest is read from your save.
-- **COMPLETION**, the page after RECORDS 2, says how much of Crystal you have done, one row a part, with the share of all of it on the right of the caption: POKéDEX (of 249: every species but Mew and Celebi), BADGES (of 16), UNOWN (of 26), LEGENDS (Raikou, Entei, Suicune, Lugia and Ho-Oh caught), TRAINERS (every trainer standing on Crystal's maps, beaten), ITEMS (every item ball lying on Crystal's maps, picked up), MARKS (of RECORDS 2) and PRIZES (the achievements' tiers paid). The share is the mean of the rows, each weighing the same, rounded down: 100% only once every row is full. Hidden items and phone numbers are not counted (Crystal keeps ten numbers at most).
+- **RECORDS 2**, the page after it, lists the marks, each with ■ once you have it and - until then: CHAMPION (the Hall of Fame), 16 BADGES, RED, POKéDEX (every species but Mew and Celebi, which Crystal only gives at an event; with Gleaming Celebi's event on, Celebi counts too), UNOWN (all 26), SHINY (a shiny caught), TOWER (the Battle Tower won), BEASTS (Raikou, Entei and Suicune caught), LUGIA and HO-OH (caught), RED GYARADOS, SUDOWOODO and SNORLAX (fought), LV. 100 (a Pokemon at level 100, in the party or a box) and EEVEELUTIONS (the five caught). UP and DOWN scroll the list. Red beaten and the shinies caught are counted from the day the mod is installed; the rest is read from your save.
+- **COMPLETION**, the page after RECORDS 2, says how much of Crystal you have done, one row a part, with the share of all of it on the right of the caption: POKéDEX (of 249: every species but Mew and Celebi; of 250 with Gleaming Celebi's event on, Celebi counted), BADGES (of 16), UNOWN (of 26), LEGENDS (Raikou, Entei, Suicune, Lugia and Ho-Oh caught), TRAINERS (every trainer standing on Crystal's maps, beaten), ITEMS (every item ball lying on Crystal's maps, picked up), MARKS (of RECORDS 2) and PRIZES (the achievements' tiers paid). The share is the mean of the rows, each weighing the same, rounded down: 100% only once every row is full. Hidden items and phone numbers are not counted (Crystal keeps ten numbers at most).
 - **Achievements.** Five counters pay Crystal's items at fixed tiers, each tier once:
   - Trainers 10, 50, 100, 250, 500: potions and status heals.
   - Wild KOs 10, 50, 100, 250, 500: Poke, Great and Ultra Balls.
@@ -53,6 +53,9 @@ The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_r
         key = "outbreaks", label = "Outbreaks", after = "legends",
         count = function(save) return seen(save), 20 end,   -- have, all
       })
+      records.exports.countEventSpecies("CELEBI", function()   -- count an event species (MEW, CELEBI)
+        return myEventIsOn()                                  -- in POKéDEX while this is true
+      end)
 
 A registered row's value is yours to keep and to say; the mod only shows it. `after` names one of the own keys (`trainerWins`, `wildKOs`, `caught`, `hatched`, `shiniesMet`, `steps`, `playTime`); without it the row goes last. Registering the same key again replaces the row.
 
@@ -66,6 +69,7 @@ From gen1recomp's mod manager, or download `gleaming_records-<version>.zip` from
 
 - **Gleaming Agenda**: the AGENDA's You page gets two rows, *Completion* (the COMPLETION share over a bar, a tick at 100) and *Next prize* (the counter closest to its next tier, as "8/10"), and its GUIDE an entry, *Records*. Without the agenda, nothing changes.
 - **Gleaming Exp**: when COMPLETION's Badges row reaches 8 of 16, a prize box pays three EXP.CANDY L into Gleaming Exp's CANDY JAR (and the jar, if your bag has none), once a save, at the next quiet moment on the map, as the achievements are paid. A save already past 8 badges gets it then. Without Gleaming Exp, no prize.
+- **Gleaming Celebi**: its event hands Celebi out in the game, so while CELEBI EVENT is on the POKéDEX mark and COMPLETION's POKéDEX row ask for Celebi too, and RECORDS 2 gets its CELEBI mark (Giovanni beaten in the past).
 - **Gleaming Debug** (a development tool): a Records tab on its Mods page, with the counters (A sets one, and its prize then pays on the map as in a game), the prizes paid (A makes every tier reached pay again), Red beaten (A flips it), the marks and the COMPLETION rows.
 - Neither is named in the manifest: the mod looks for them once the game is ready.
 

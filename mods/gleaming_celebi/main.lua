@@ -13,18 +13,37 @@
 -- mod's own (src/PastRoute.lua): Giovanni leaves Team Rocket in front of
 -- young Silver, and Celebi brings the player back (src/Trip.lua decides).
 --
+-- PR 2: Celebi comes down.  Crystal's `special CelebiShrineEvent` is played
+-- in full before the battle (src/Show.lua, src/Descent.lua): Celebi enters
+-- from above, circles down in a narrowing spiral and hovers by the player,
+-- 320 frames, in 2D and over the 3D view.  Celebi's drawing is Crystal's own
+-- (src/Art.lua), read from the player's ROM imported on this mod's page.
+--
+-- PR 5: hints (src/Hints.lua), each only when its mod is installed: two
+-- GUIDE entries and two calls of Kris through Gleaming Agenda, a CELEBI
+-- mark on Gleaming Records' RECORDS 2 and Celebi counted in its Pokedex
+-- mark and COMPLETION while the option is on; a Celebi tab in Gleaming
+-- Debug (src/Debug.lua).
+--
 -- Option (this mod's page under START > MODS): CELEBI EVENT, ON by default.
 -- Off, the receptionist stays silent as in Crystal and the shrine never
 -- sends anyone back.
 --
--- exports: enabled(), gsBallOpen([save]), tripOpen([save]), GsBall, Trip,
--- PastRoute, past ({ id, group, map } when the map is registered)
+-- exports: enabled(), gsBallOpen([save]), tripOpen([save]), stage([save]),
+-- trip(), setTrip(value), facts([save]), debugJump(stage), descent(), store(),
+-- GsBall, Trip, PastRoute, past ({ id, group, map } when the map is
+-- registered), Progress, Hints, Debug
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local GsBall = require(src .. "GsBall")
   local Patch = require(src .. "Patch")
   local Trip = require(src .. "Trip")
   local PastRoute = require(src .. "PastRoute")
+  local Art = require(src .. "Art")
+  local Show = require(src .. "Show")
+  local Progress = require(src .. "Progress")
+  local Hints = require(src .. "Hints")
+  local Debug = require(src .. "Debug")
 
   mod.options:define({
     { key = "celebi", type = "toggle", label = "CELEBI EVENT", default = true },
@@ -59,6 +78,182 @@ return function(mod)
       on = enabled(), hallOfFame = hallOfFame(save),
       ACTION = numbers.ACTION, AVAILABLE = numbers.AVAILABLE,
     }) ~= nil
+  end
+
+  exports.Progress, exports.Hints, exports.Debug = Progress, Hints, Debug
+
+  -- The trip's outcome, kept in the mod's save (src/Progress.lua TRIP_KEY):
+  -- nil, "lost" or "won".  Pull request 4 writes it.
+  exports.trip = function()
+    local v = mod.save and mod.save:get(Progress.TRIP_KEY)
+    return (v == "lost" or v == "won") and v or nil
+  end
+  exports.setTrip = function(value)
+    if mod.save then mod.save:set(Progress.TRIP_KEY, value) end
+  end
+
+  -- Crystal's flags by name, live from the world when there is one.
+  local function ids()
+    local data = game and game.data
+    local constants = data and data.gen2Constants
+    if not constants then return nil end
+    local FlagIds = require("src.core.gen2.FlagIds")
+    local okE, events = pcall(FlagIds.events, constants)
+    local okG, engine = pcall(FlagIds.engine, constants)
+    return okE and events or {}, okG and engine or {}
+  end
+  local function eventSet(name)
+    local events = ids()
+    local id = events and events[name]
+    local live = game and game.world and game.world.events
+    if id == nil or not live then return false end
+    return live:get(id) == true
+  end
+  local function engineSet(name)
+    local _, engine = ids()
+    local id = engine and engine[name]
+    local world = game and game.world
+    if id == nil or not world then return false end
+    return world:engineFlag(id) == true
+  end
+
+  -- The facts src/Progress.lua reads.
+  local function facts(save)
+    save = save or (game and game.save) or {}
+    local dex = type(save.pokedex) == "table" and save.pokedex or {}
+    local seen = type(dex.seen) == "table" and dex.seen or {}
+    local caught = type(dex.caught) == "table" and dex.caught or {}
+    local crystal = type(save.crystal) == "table" and save.crystal or {}
+    local bag = type(save.inventory) == "table" and save.inventory or {}
+    return {
+      on = enabled(), hof = hallOfFame(save),
+      gotBall = eventSet(Progress.EVENT_GOT_BALL),
+      ballInBag = (tonumber(bag[Progress.ITEM]) or 0) > 0,
+      restless = engineSet(Progress.ENGINE_RESTLESS),
+      seen = seen[Progress.SPECIES] and true or false,
+      caught = (caught[Progress.SPECIES] or crystal.celebiCaught) and true or false,
+      trip = exports.trip(),
+    }
+  end
+  exports.facts = facts
+  exports.stage = function(save) return Progress.stage(facts(save)) end
+
+  -- A Celebi caught at the shrine: the Pokedex, Crystal's record, one in
+  -- the party (first, if there is room).
+  local function giveCelebi(save, data)
+    save.pokedex = save.pokedex or {}
+    save.pokedex.seen = save.pokedex.seen or {}
+    save.pokedex.caught = save.pokedex.caught or {}
+    save.pokedex.seen[Progress.SPECIES] = true
+    save.pokedex.caught[Progress.SPECIES] = true
+    require("src.core.gen2.Save").crystalState(save).celebiCaught = true
+    save.party = save.party or {}
+    local has = false
+    for _, m in ipairs(save.party) do if m.species == Progress.SPECIES then has = true end end
+    if not has and #save.party < 6 then
+      local Mon = require("src.battle.gen2.Mon")
+      local mon = Mon.new(data, Progress.SPECIES, 30)
+      Mon.stampOT(save, mon)
+      mon.hp = mon.maxHp
+      table.insert(save.party, 1, mon)
+    end
+  end
+
+  -- The debug menu's jumps (src/Debug.lua Debug.jump).
+  local function apply(plan)
+    local world, save, data = game and game.world, game and game.save, game and game.data
+    if not (world and save and data) then return nil, "No game" end
+    local events, engine = ids()
+    for name, v in pairs(plan.events) do
+      if events[name] ~= nil then world.events:set(events[name], v) end
+    end
+    for name, v in pairs(plan.engine) do
+      if engine[name] ~= nil then world:setEngineFlag(engine[name], v) end
+    end
+    save.inventory = save.inventory or {}
+    save.inventory[Progress.ITEM] = plan.ball and 1 or nil
+    if plan.hof then
+      local HallOfFame = require("src.core.gen2.HallOfFame")
+      local rec = HallOfFame.record(save)
+      if not HallOfFame.hasEntered(save) then
+        rec.entered, rec.count = true, math.max(1, tonumber(rec.count) or 0)
+      end
+    end
+    if plan.celebi then giveCelebi(save, data) end
+    exports.setTrip(plan.trip)
+    return true
+  end
+
+  -- Sets the save as the event stands at `stage` (src/Debug.lua JUMPS), as
+  -- the debug menu's Jump to does; for drivers.  True, or nil and why.
+  exports.debugJump = function(stage) return apply(Debug.jump(stage)) end
+
+  -- The debug menu's places: where each step happens.
+  local function warp(map, x, y, facing)
+    local world = game and game.world
+    if not (world and x and y) then return nil, "No game" end
+    if game.stack and game.stack.clear then game.stack:clear() end
+    world:warpToMapId(map, x, y, facing)
+    return true
+  end
+  local function mapDef(id)
+    local maps = game and game.data and game.data.gen2Maps
+    maps = maps and (maps.maps or maps)
+    return maps and maps[id]
+  end
+  local function warpTo(from, to)
+    for _, w in ipairs((mapDef(from) or {}).warps or {}) do
+      if w.destMap == to then return w end
+    end
+  end
+  local places = {
+    { label = "Receptionist", go = function()
+      -- A step from the door mat: stepping down onto it starts her scene.
+      local mat = warpTo("GOLDENROD_POKECENTER_1F", "GOLDENROD_CITY")
+      return warp("GOLDENROD_POKECENTER_1F", mat and mat.x, mat and mat.y - 1, "down")
+    end },
+    { label = "Kurt's door", go = function()
+      local door = warpTo("AZALEA_TOWN", "KURTS_HOUSE")
+      return warp("AZALEA_TOWN", door and door.x, door and door.y + 1, "up")
+    end },
+    { label = "Ilex shrine", go = function()
+      for _, b in ipairs((mapDef("ILEX_FOREST") or {}).bgEvents or {}) do
+        if b.kind == 1 then return warp("ILEX_FOREST", b.x, b.y + 1, "up") end
+      end
+      return nil, "No shrine"
+    end },
+  }
+
+  -- The other mods, once every one has run.
+  local hooked = {}
+  local function other(id)
+    local m = mod.find and mod.find(id)
+    return m and m.exports
+  end
+  local deps = {
+    stage = function() return exports.stage() end,
+    trip = function() return exports.trip() end,
+    enabled = enabled,
+  }
+  local function hookOthers()
+    local agenda = other("gleaming_agenda")
+    if agenda and not hooked.agenda then hooked.agenda = Hints.agenda(agenda, deps) > 0 end
+    local records = other("gleaming_records")
+    if records and not hooked.records then hooked.records = Hints.records(records, deps) > 0 end
+    local debug = other("gleaming_debug")
+    if debug and debug.addPage and not hooked.debug then
+      hooked.debug = true
+      Debug.register(debug, {
+        stage = deps.stage, trip = deps.trip, setTrip = exports.setTrip, apply = apply, places = places,
+        calls = { { label = "The receptionist", id = Hints.ID .. ".call_ball" },
+          { label = "The shrine again", id = Hints.ID .. ".call_again" } },
+        ring = function(id)
+          local a = other("gleaming_agenda")
+          if not (a and a.ringNow) then return nil, "No Gleaming Agenda" end
+          return a.ringNow(id)
+        end,
+      })
+    end
   end
 
   -- The special's table is the one the script VM dispatches on
@@ -133,8 +328,8 @@ return function(mod)
   local function eventId(name)
     local okF, FlagIds = pcall(require, "src.core.gen2.FlagIds")
     if not okF then return nil end
-    local okE, ids = pcall(FlagIds.events, constants())
-    return okE and ids and ids[name] or nil
+    local okE, events = pcall(FlagIds.events, constants())
+    return okE and events and events[name] or nil
   end
   local function itemId(name)
     local items = game and game.data and game.data.items
@@ -209,9 +404,9 @@ return function(mod)
   end
 
   -- Giovanni's black suit (Crystal has no sprite of him).
-  local okP, Palettes = pcall(require, "src.world.gen2.Palettes")
-  if okP and type(Palettes) == "table" and type(Palettes.spritePalette) == "function" then
-    Patch.wrap(Palettes, "spritePalette", "gleaming_celebi.giovanni", function(original, pdata, time, sprite, objDef,
+  local okPal, PalettesG = pcall(require, "src.world.gen2.Palettes")
+  if okPal and type(PalettesG) == "table" and type(PalettesG.spritePalette) == "function" then
+    Patch.wrap(PalettesG, "spritePalette", "gleaming_celebi.giovanni", function(original, pdata, time, sprite, objDef,
         ...)
       local colors = original(pdata, time, sprite, objDef, ...)
       local who = type(objDef) == "table" and objDef.gleamingCelebi
@@ -219,6 +414,78 @@ return function(mod)
       return colors
     end)
   end
+  -- ------------------------------------------------------------ the descent
+
+  -- Celebi's 4 drawings from the imported ROM, read once.
+  local art
+  local function loadArt()
+    if art ~= nil then return art or nil end
+    art = false
+    local imports = mod.imports
+    if not (imports and imports.info) then return nil end
+    local info = imports:info(Art.IMPORT)
+    if not info then return nil end
+    local at = Art.OFFSETS[info.md5 and info.md5:lower() or ""]
+    if not at then
+      log("celebi: the imported ROM (%s) is not a Crystal this mod knows", tostring(info.md5))
+      return nil
+    end
+    local bytes = imports:read(Art.IMPORT, at, Art.BYTES)
+    local frames = Art.decode(bytes)
+    if not Art.valid(frames) then
+      log("celebi: no Celebi drawing at $%x of the imported ROM", at)
+      return nil
+    end
+    art = frames
+    log("celebi: Crystal's own Celebi for the descent")
+    return art
+  end
+
+  local function colors(world)
+    local okP, Palettes = pcall(require, "src.world.gen2.Palettes")
+    if not (okP and world) then return nil end
+    local daytime = world.daytime or (Palettes.daytimeFor and world.hour and
+      Palettes.daytimeFor(world.map and world.map.def, world:hour(), world.flashUsed)) or "DAY"
+    local set = Palettes.spritePalette(world.palettes, daytime, { palette = "PAL_OW_GREEN" })
+    if type(set) ~= "table" then return nil end
+    return { set[1] or { 255, 255, 255 }, set[2], set[3], set[4] or { 0, 0, 0 } }
+  end
+
+  local show = Show.new({ art = loadArt, enabled = enabled, colors = colors })
+  exports.descent = function() return show end
+
+  local function wrapShrine()
+    local okS, Specials = pcall(require, "src.script.gen2.Specials")
+    if not (okS and type(Specials) == "table" and type(Specials.ALL) == "table"
+        and type(Specials.ALL.CelebiShrineEvent) == "function") then
+      log("celebi: no CelebiShrineEvent special; Celebi does not come down")
+      return false
+    end
+    return Patch.wrap(Specials.ALL, "CelebiShrineEvent", "gleaming_celebi.descent", function(original, vm, ...)
+      return show:special(original)(vm, ...)
+    end)
+  end
+  wrapShrine()
+
+  -- The clock: the frame the map-name sign keeps, 60 a second, which runs
+  -- while a script holds the world (Game2:update; engine_internals).
+  local okSign, MapNameSign = pcall(require, "src.world.gen2.MapNameSign")
+  if okSign and type(MapNameSign) == "table" and type(MapNameSign.frame) == "function" then
+    Patch.wrap(MapNameSign, "frame", "gleaming_celebi.clock", function(original, world, ...)
+      if show:active() then show:tick() end
+      return original(world, ...)
+    end)
+  end
+
+  -- Over the finished frame, in 2D and in 3D alike.
+  mod.hooks:wrap("render.hud", function(nextFn, g, vp)
+    local r = nextFn(g, vp)
+    if show:active() and rawget(_G, "love") then
+      local ok, err = pcall(show.draw, show, love.graphics, vp, g and g.world)
+      if not ok then log("celebi: draw failed: %s", tostring(err)) end
+    end
+    return r
+  end)
 
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game or game
@@ -226,5 +493,7 @@ return function(mod)
     -- the wrapper refuses to stack, so this only puts it back if it was lost.
     wrapSpecial()
     placePast()
+    wrapShrine()
+    hookOthers()
   end)
 end
