@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's run rules for the original Pokemon Gold, Silver and Crystal: a Nuzlocke, a challenge, a randomizer and ANY STARTER, picked once at NEW GAME and kept with that save.
 
-In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). The screen keeps the rules; the challenges Monotype, Solo, No Items and Inverse, RANDOMIZER and ANY STARTER work; the Nuzlocke and Hardcore come in the next pull requests.
+In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). The screen keeps the rules; the Nuzlocke, the challenges Monotype, Solo, No Items and Inverse, RANDOMIZER and ANY STARTER work; Hardcore comes in the next pull request.
 
 ## What changes, said plainly
 
@@ -15,6 +15,17 @@ In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). T
 - **The rules stay with the save.** Another save, or another new game, has its own. A save from before this mod has none: every rule off, and nothing is asked.
 - **OPTIONS shows them, read-only**: this mod's page under START > MODS, and the Rules page with Gleaming Menus, each row locked and "Set at New Game".
 - **With another mod that does the same job**, its rows stay off: with Stone696's Nuzlocke installed, NUZLOCKE, CHALLENGE and RANDOMIZER; with inmento's Starter Picker, STARTER.
+
+## The Nuzlocke
+
+- **One catch per map.** The first wild Pokemon met on a map is the only one that may be caught there; a ball thrown at any other is refused ("SENTRET was this area's catch!"), not spent, and the turn is not taken. Static battles (the legendaries, the red Gyarados, Sudowoodo) count like any wild battle; gifts, eggs and trades do not.
+- **Dupes clause.** A first encounter whose evolution line is already caught (the Pokedex's caught marks) does not count ("Its kind is already caught!"); the next one on that map does.
+- **Shiny clause.** A shiny may always be caught, and does not count.
+- **Nicknames.** Every caught, gift and hatched Pokemon, the starter too, goes straight to the naming screen, with no YES/NO question.
+- **Fainted is gone.** At the end of a battle every fainted party Pokemon is released, "WINGS is gone...", and its held item goes back to the bag. The other mods read the memorial with `fallen()`.
+- **The end.** Lose with nobody healthy in the party but someone in the boxes: the first healthy boxed Pokemon comes to the party ("... left the PC to help."). With nobody anywhere: "Your NUZLOCKE run has ended.", the party is kept and the game goes on as a normal game (OPTIONS reads ENDED).
+- **Complete.** Entering the Hall of Fame completes the run ("Your NUZLOCKE run is complete!", OPTIONS reads COMPLETE); `completed()` then holds `nuzlocke`.
+- **Not everywhere.** The Battle Tower, Gleaming Frontier's Trial Isle and link battles keep their own rules: no encounter counted, nobody released.
 
 ## The challenges
 
@@ -55,4 +66,4 @@ In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). T
 
 ## For other mods
 
-`mod.find("gleaming_runs").exports`: `rules()` (a copy of this save's rules, nil when it has none), `on(kind)` ("nuzlocke", "monotype", "solo", "noItems", "hardcore", "inverse", "randomizer", "anyStarter"), `seed()`, `completed()`, `fallen()`, `randomized(species)` (what this save's randomizer puts in place of a species; the species itself when it is off), `mapping()` (the whole swap table, nil when off), `locks()`.
+`mod.find("gleaming_runs").exports`: `rules()` (a copy of this save's rules, nil when it has none), `on(kind)` ("nuzlocke", "monotype", "solo", "noItems", "hardcore", "inverse", "randomizer", "anyStarter"), `seed()`, `completed()`, `fallen()` (the Nuzlocke's memorial: `{ name, species, level, time }`, oldest first), `randomized(species)` (what this save's randomizer puts in place of a species; the species itself when it is off), `mapping()` (the whole swap table, nil when off), `locks()`. Once a Nuzlocke has ended, `on("nuzlocke")` is false.

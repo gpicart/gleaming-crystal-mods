@@ -5,7 +5,7 @@ Crystal on gen1recomp, as one mod: a Nuzlocke, five challenges (Monotype,
 Solo, No Items, Hardcore, Inverse), a randomizer and ANY STARTER. The
 player picks them once, at NEW GAME, and they stay with that save.
 
-Status: PR 1 (skeleton and the New Game screen) merged (#294), PR 4 (randomizer) merged (#296); PR 3 (the challenges) in progress; PR 5 (Any Starter) in review (2026-12-14).
+Status: PR 1 (skeleton and the New Game screen) merged (#294), PR 4 (randomizer) merged (#296), PR 3 (the challenges) merged (#297), PR 2 (Nuzlocke) merged (#299), PR 5 (Any Starter) merged (#300); PR 6 (Hardcore and closing) next (2026-12-14).
 
 ## What changes for the player, said plainly
 
@@ -84,7 +84,7 @@ Status: PR 1 (skeleton and the New Game screen) merged (#294), PR 4 (randomizer)
 | Key | What |
 | --- | --- |
 | `rules` | `{ nuzlocke = bool, challenge = "off"/..., type = "FIRE", randomizer = "off"/"wild"/"all", seed = 0-99999, starter = "classic"/"any", species = "PIKACHU" }`, written once at New Game. |
-| `nuzlocke` | `{ met = { [map] = species }, fallen = { ... }, ended = bool }`. |
+| `nuzlocke` | `{ met = { [map] = species }, fallen = { { name, species, level, time } }, ended = time, completed = time }`. |
 | `solo` | the solo's identity (its OT ID and DVs, as the engine compares Pokemon). |
 | `monotype` | `{ starter = identity }`: the first Pokemon of the party, free of the type. |
 | `completed` | `{ [kind] = true }`, written at the Hall of Fame. |
