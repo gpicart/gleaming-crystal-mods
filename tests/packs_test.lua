@@ -36,7 +36,7 @@ local GAMES = { "gold", "silver", "crystal" }
 -- only because a member needs it is not listed here.
 local MEMBERS = {
   gleaming_pack_look = { "gleaming_ui", "gleaming_menus", "gleaming_party", "gleaming_box", "gleaming_dex",
-    "gleaming_dexnav", "gleaming_pokegear", "gleaming_battle", "gleaming_card", "gleaming_voxel" },
+    "gleaming_dexnav", "gleaming_pokegear", "gleaming_battle", "gleaming_card", "gleaming_moments", "gleaming_voxel" },
   gleaming_pack_modern = { "gleaming_split", "gleaming_moveset", "gleaming_abilities", "gleaming_natures",
     "gleaming_evs", "gleaming_ivs" },
   gleaming_pack_challenge = { "gleaming_ai", "gleaming_difficulty", "gleaming_scaling", "gleaming_runs" },

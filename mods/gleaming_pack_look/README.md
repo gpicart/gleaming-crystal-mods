@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-One install for Gleaming Crystal's look in Pokemon Gold, Silver and Crystal: the text boxes, menus, party, PC boxes, Pokedex, DexNav, Pokegear, battle HUD and trainer card. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
+One install for Gleaming Crystal's look in Pokemon Gold, Silver and Crystal: the text boxes, menus, party, PC boxes, Pokedex, DexNav, Pokegear, battle HUD, trainer card, the evolution and the hatching. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
 
 The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 
@@ -19,11 +19,12 @@ The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 | [Gleaming Pokegear](../gleaming_pokegear/README.md) (`gleaming_pokegear`) | Gleaming Crystal's Pokegear for Pokemon Gold, Silver and Crystal, as an app: a clock home with the sky of the time of day and a dock for the map, the phone and the radio. |
 | [Gleaming Battle](../gleaming_battle/README.md) (`gleaming_battle`) | Gleaming Crystal's battle HUD for Pokemon Gold, Silver and Crystal, in the 3D battle of Gmarc's Gen 2 Voxel Mod: a card for each Pokemon. |
 | [Gleaming Card](../gleaming_card/README.md) (`gleaming_card`) | Gleaming Crystal's trainer card for Pokemon Gold, Silver and Crystal: a licence with your picture, four rank stars and a band in the rank's colour, and the Badges card with Kanto's badges drawn; Records and Stats with Gleaming Records. |
+| [Gleaming Moments](../gleaming_moments/README.md) (`gleaming_moments`) | Gleaming Crystal's story moments for Pokemon Gold, Silver and Crystal: an evolution and an egg hatching play Crystal's animation on a stage under a bar and close on a card of the new Pokemon. |
 | [Gleaming Voxel](../gleaming_voxel/README.md) (`gleaming_voxel`) | Fixes for Gmarc's Gen 2 Voxel Mod on Pokemon Gold, Silver and Crystal: the 3 key steps the 3D view's angles, and the labs' bookcases stand as deep as the game blocks them. Does nothing without the voxel mod. |
 
 ## Gold and Silver
 
-The pack and all ten members run on Pokemon Gold and Silver as on Crystal, so the pack installs there the same way. Gleaming Card's Records and Stats need Gleaming Records, which is for Crystal only.
+The pack and all eleven members run on Pokemon Gold and Silver as on Crystal, so the pack installs there the same way. Gleaming Card's Records and Stats need Gleaming Records, which is for Crystal only.
 
 ## Installing
 
