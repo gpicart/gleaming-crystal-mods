@@ -12,6 +12,9 @@
 --   * the Everstone passes a parent's nature to a Day-Care Egg, and
 --     Synchronize (with Gleaming Abilities) a lead's to a wild Pokemon
 --     (src/Breed.lua, put on in src/Roll.lua);
+--   * the nature travels in the link packet, and a Pokemon from a trade,
+--     a link's or an NPC's, gets one when it joins (src/Link.lua);
+--   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua);
 --   * the exports other mods use: NAMES, STATS, get, set, effect, pick,
 --     hasNature.
 --
@@ -25,6 +28,7 @@ return function(mod)
   local Saves = require(src .. "Saves")
   local Roll = require(src .. "Roll")
   local Breed = require(src .. "Breed")
+  local Link = require(src .. "Link")
   local Mon = require("src.battle.gen2.Mon")
 
   local game
@@ -62,7 +66,15 @@ return function(mod)
     Roll.install({ Natures = Natures, Mon = Mon, Patch = Patch, Gift = require("src.core.gen2.Gift"),
       Unown = require("src.core.gen2.Unown"), Breed = Breed, partyOf = partyOf, abilityOf = abilityOf,
       natureOf = natureOf, dataOf = dataOf })
+    Link.install({ Natures = Natures, Mon = Mon, Patch = Patch, Saves = Saves,
+      Protocol = require("src.link.Protocol"), NpcTrade = require("src.core.gen2.NpcTrade"),
+      events = mod.events, dataOf = dataOf })
   end
+  -- A Pokemon that kept a link record in a game without the mod gets the
+  -- record's nature, not the sum's.
+  Saves.restore = function(mon) return Link.restore(Natures, mon) end
+
+  local debugged = false
 
   -- Late (low priority): after the mods that build the Egg's table again
   -- (Gleaming IVs, priority 500), so the nature lands on the table it keeps.
@@ -72,6 +84,26 @@ return function(mod)
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     install()
+    -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+    -- development tool, is installed.  No manifest entry names it, so a
+    -- player's launcher never lists it.
+    local debug = mod.find and mod.find("gleaming_debug")
+    if not debugged and debug and debug.exports and debug.exports.addPage then
+      debugged = true
+      local Runtime = require("src.mods.Runtime")
+      local trip = { Natures = Natures, Protocol = require("src.link.Protocol"), Json = require("src.link.Json"),
+        emit = function(name, p) Runtime.emit(name, p) end }
+      require(src .. "Debug").register(debug.exports, {
+        Natures = Natures, exports = mod.exports,
+        refresh = function(mon, data)
+          if not (data and mon.stats ~= nil) then return end
+          local hp = mon.hp
+          Mon.refreshStats(mon, data)
+          if mon.isEgg then mon.hp = hp end
+        end,
+        trade = function(mon, data, keep) return Link.roundTrip(trip, mon, data, keep) end,
+      })
+    end
   end)
   mod.events:on("save.loaded", function(payload)
     install()

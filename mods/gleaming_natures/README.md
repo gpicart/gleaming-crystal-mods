@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Natures for the original Pokemon Crystal: every Pokemon has one of the 25 natures of the modern games, which raises one stat by a tenth and lowers another by a tenth.
 
-The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull requests). Done so far: the natures themselves, and the Everstone and Synchronize. The summary screens, Goldenrod's mint tea, trades and the trainers' natures come in the next ones.
+The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull requests). Done: the natures themselves, trades, and the Everstone and Synchronize. The summary screens, Goldenrod's mint tea and the trainers' natures come in the next ones.
 
 ## What changes, said plainly
 
@@ -16,6 +16,14 @@ The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull r
 - **Your Pokemon from before the mod get one** the first time the game is loaded or saved with it. It is not rolled: it comes from the Pokemon's DVs and its trainer's ID, so loading the same save twice gives every Pokemon the same nature. It is kept from then on. A Pokemon that joins later without one (a trade) gets one the same way when you save. An Egg already waiting at the Day-Care when the mod is installed takes the nature of a parent holding an Everstone, or else its own sum.
 - **Enemy trainers, the Battle Tower and link opponents have none**: their Pokemon fight with Crystal's stats, as before.
 - **The nature travels with the Pokemon**: through the PC boxes, the Day-Care, evolution, hatching and the save.
+
+## Trading
+
+- **With a game that has the mod**, a traded Pokemon keeps its nature.
+- **With a game without the mod**, the Pokemon fights and is shown there with Crystal's stats, but the nature goes along hidden on it (gen1recomp keeps it with the Pokemon and in the save) and comes back with it. If that game installs the mod later, the Pokemon gets that same nature.
+- **A Pokemon from a game that never had the mod** gets its nature from its DVs and its trainer ID, the same way your Pokemon from before the mod did. If it had a nature in a game with the mod long ago and the hidden record was lost on the way, this nature may not be the one it had.
+- **NPC trades**: the Pokemon an NPC hands over gets its nature the same way, so the same trade always gives the same nature.
+- **Link battles** use Crystal's stats for both sides, natures off, so both games work out the same numbers whether the other one has the mod or not.
 
 Installing the mod is the switch: there is no option. Removing it leaves every Pokemon neutral again, and nothing else changes.
 
@@ -37,12 +45,20 @@ Installing the mod is the switch: there is no option. Removing it leaves every P
 
 The nature is two keys of the mod's own inside the Pokemon's `dvs` table, `natUp` and `natDown`, each from 0 to 4 (the stat raised and the stat lowered). Every engine routine that copies a Pokemon carries that table, and the save keeps every key of it.
 
-Engine functions wrapped (permission `engine_internals`), each with its reason in its file: `Mon.stats` (src/Stats.lua), `Mon.randomDVs`, `Mon.new` (wild Pokemon only, for Synchronize), `Unown.wildDVs` (to tell its fresh roll from fixed DVs) and `Gift.giveEgg` (src/Roll.lua). They are put on when every mod has loaded, outside Gleaming IVs' and Gleaming EVs' own.
+Engine functions wrapped (permission `engine_internals`), each with its reason in its file: `Mon.stats` (src/Stats.lua), `Mon.randomDVs`, `Mon.new` (wild Pokemon only, for Synchronize), `Unown.wildDVs` (to tell its fresh roll from fixed DVs) and `Gift.giveEgg` (src/Roll.lua), `Protocol.packMon2` and `NpcTrade.perform` (src/Link.lua). They are put on when every mod has loaded, outside Gleaming IVs' and Gleaming EVs' own.
+
+In a trade the nature travels as a record in the packet's `extra` (key `gleaming_natures`: `v`, `up`, `down`), which gen1recomp carries and keeps on the Pokemon. A Pokemon announced by `pokemon.received` gets no nature until `trade.completed` makes it the player's; that handler runs last (priority -100), after mods that build the Pokemon's table again on the same event.
 
 Public events: `breeding.egg_created` gives a Day-Care Egg its nature (the Everstone's or a roll), late, after Gleaming IVs builds the Egg's table again; `egg.hatched` makes sure the hatchling has it. The rules themselves are in src/Breed.lua.
 
+## Debug menu
+
+With `gleaming_debug` (a development tool, never in a release) installed: a **Nature** row after Held item in the party editor (A opens the 25, one tab per stat raised, SELECT goes round them; None takes it off), and a **Natures** tab on the Mods page: Party natures, Clear the party (back to no nature, as before the mod: the next save gives the sum's), Trade the lead (the lead through the real link packet and back, with every mod's record) and Trade, no mod (the same without this mod's record).
+
 ## Tests
 
-    scripts/test.sh mods/gleaming_natures/tests/natures_test.lua mods/gleaming_natures/tests/breed_test.lua
+    scripts/test.sh mods/gleaming_natures/tests/*_test.lua
     CRYSTAL_ROM=<your Crystal 1.1 ROM> tools/driver.sh mods/gleaming_natures/tests/drivers/natures.lua
     CRYSTAL_ROM=<your Crystal 1.1 ROM> tools/driver.sh mods/gleaming_natures/tests/drivers/breed.lua
+    CRYSTAL_ROM=<your Crystal 1.1 ROM> DRIVER_MODS="gleaming_debug gleaming_natures gleaming_ivs gleaming_evs" \
+      tools/driver.sh mods/gleaming_natures/tests/drivers/link_debug.lua

@@ -11,14 +11,29 @@
 -- without saving gives every Pokemon the same nature.  It is written down
 -- and kept from then on.  Enemy and Battle Tower Pokemon are never the
 -- player's and never get one.
+--
+-- A Pokemon that carries a link record (it left a game with the mod and was
+-- kept in one without it, src/Link.lua) gets the record's nature instead.
 local Saves = {}
+
+-- Pokemon a link announced that no trade has made the player's (src/Link.lua):
+-- they get no nature.  Weak, so a finished battle's copies go.
+Saves.borrowed = setmetatable({}, { __mode = "k" })
+
+-- Set by main.lua: takes a link record off a Pokemon and writes its nature
+-- (src/Link.lua); true when it did.
+Saves.restore = nil
 
 -- Gives one Pokemon its nature if its table has none.  Returns true when it
 -- changed.  `data` (the game's) lets its stats be worked out again; without
 -- it they are left for the next recalculation.
 function Saves.stamp(Natures, Mon, mon, data)
-  if type(mon) ~= "table" or type(mon.dvs) ~= "table" or Natures.has(mon.dvs) then return false end
-  Natures.write(mon.dvs, Natures.fromSum(mon.dvs, mon.otId))
+  if type(mon) ~= "table" or type(mon.dvs) ~= "table" or Natures.has(mon.dvs) or Saves.borrowed[mon] then
+    return false
+  end
+  if not (Saves.restore and Saves.restore(mon)) then
+    Natures.write(mon.dvs, Natures.fromSum(mon.dvs, mon.otId))
+  end
   -- A Pokemon in a box may carry no stats; it is worked out when read.  An
   -- Egg stays at zero HP.
   if data and mon.stats ~= nil then
