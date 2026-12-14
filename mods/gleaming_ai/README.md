@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-A trainer AI for the original Pokemon Crystal that plays better, from Gleaming Crystal.
+A trainer AI for the original Pokemon Gold, Silver and Crystal that plays better, from Gleaming Crystal.
 
 IMPROVED, for every trainer: no turn wasted on a move that cannot work as the battle stands, a knock-out taken when it is there, no healing, switching or sacrifice moves when the battle does not call for them, and after a faint the Pokemon that suits the battle comes in, not just the next one. SHARP weighs every choice by how it changes the battle, also when you set up, switch or heal, and picks the Pokemon it sends in the same way. The AI reads the damage its moves and the moves you have shown would do, what your Pokemon's types suggest it carries, the HP, status and stat changes of both Pokemon, who moves first, the Pokemon each side has left, and what happened earlier in the battle. It never reads the move you chose this turn. With Gleaming Abilities installed it also reads abilities: its own Pokemon's always, yours on SHARP from the start and on IMPROVED once your Pokemon's ability has shown itself in the battle. It counts the moves an ability stops or absorbs, Intimidate as a Pokemon comes in, the weather as Cloud Nine leaves it, and Shadow Tag, Arena Trap and Magnet Pull. What Crystal's AI does, and what each step changes, is measured in [docs/dev/ai-baseline.md](../../docs/dev/ai-baseline.md); the plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md).
 
@@ -10,11 +10,15 @@ IMPROVED, for every trainer: no turn wasted on a move that cannot work as the ba
 
 TRAINER AI, in the mod's options:
 
-- **CRYSTAL**: the game's own AI.
+- **CRYSTAL** (**ORIGINAL** on Gold and Silver): the game's own AI.
 - **IMPROVED** (default): Crystal's AI without its plain mistakes, for every trainer.
 - **SHARP**: IMPROVED, and trainers that weigh every choice by how it changes the battle: a harder fight, for every trainer.
 
-Wild Pokemon, the Battle Tower and link battles always keep Crystal's AI.
+Wild Pokemon, the Battle Tower and link battles always keep the game's own AI.
+
+## Gold and Silver
+
+The mod works on Pokemon Gold and Silver as on Crystal: gen1recomp plays the three games with the same Gen 2 battle code and the same trainer AI, and the trainers' teams are read from the ROM being played. Measured with the simulator on Gold, IMPROVED takes about 98 knock-outs of 100 where the game's own AI takes 75. Gleaming Abilities is read there when it is installed, as on Crystal; Gleaming Split only where it runs.
 
 ## For other mods
 

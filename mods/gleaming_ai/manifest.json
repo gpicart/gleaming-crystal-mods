@@ -8,11 +8,11 @@
   "entry": "main.lua",
   "profile": "content",
   "category": "GAMEPLAY",
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "priority": 100,
   "dependencies": [],
   "optional_dependencies": ["gleaming_split", "gleaming_moveset", "gleaming_abilities", "gleaming_debug"],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "A trainer AI for Pokemon Crystal that plays better. The TRAINER AI option picks CRYSTAL, IMPROVED or SHARP. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "A trainer AI for Pokemon Gold, Silver and Crystal that plays better. The TRAINER AI option picks the game's own (CRYSTAL, or ORIGINAL on Gold and Silver), IMPROVED or SHARP. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

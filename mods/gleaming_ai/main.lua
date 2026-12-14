@@ -1,5 +1,6 @@
--- Gleaming AI: a trainer AI for Pokemon Crystal that plays better
--- (docs/dev/ai-scaling-difficulty-plan.md).
+-- Gleaming AI: a trainer AI for Pokemon Gold, Silver and Crystal that plays
+-- better (docs/dev/ai-scaling-difficulty-plan.md; Gold and Silver:
+-- docs/dev/gold-silver-ai-plan.md).
 --
 -- The TRAINER AI option and the level a battle is played at (src/Level.lua),
 -- then the layers, each measured with tools/ai_report.sh:
@@ -26,10 +27,15 @@ return function(mod)
   Category.find = mod.find
   Ability.find = mod.find
 
-  -- TRAINER AI: read when a battle asks, so a change applies at once.
+  -- TRAINER AI: read when a battle asks, so a change applies at once.  The
+  -- game's own AI reads CRYSTAL on Crystal and ORIGINAL on Gold and Silver
+  -- (its value stays "crystal").
+  local okVersion, GameVersion = pcall(require, "src.core.GameVersion")
+  local version = okVersion and GameVersion.get and GameVersion.get() or "crystal"
   mod.options:define({
     { key = "trainerAi", type = "choice", label = "TRAINER AI", default = Level.DEFAULT,
-      choices = { { "CRYSTAL", Level.CRYSTAL }, { "IMPROVED", Level.IMPROVED }, { "SHARP", Level.SHARP } } },
+      choices = { { Level.originalLabel(version), Level.CRYSTAL }, { "IMPROVED", Level.IMPROVED },
+        { "SHARP", Level.SHARP } } },
   })
   local function chosen() return Level.normalize(mod.options:get("trainerAi")) end
 

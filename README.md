@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Small standalone mods for the original Pokemon Crystal on gen1recomp, each one installable on its own. They bring features of [Gleaming Crystal](https://github.com/gpicart/gleaming-crystal) to the original game, one feature per mod.
 
-Four of them also run on the original Pokemon Gold and Silver: Gleaming Natures, Gleaming EVs, Gleaming IVs and Gleaming Abilities (see [Gold and Silver](#gold-and-silver)).
+Five of them also run on the original Pokemon Gold and Silver: Gleaming Natures, Gleaming EVs, Gleaming IVs, Gleaming Abilities and Gleaming AI (see [Gold and Silver](#gold-and-silver)).
 
 > **About AI.** I make these mods with the help of AI (Claude, by Anthropic), which writes most of the code under my direction. The design and every decision are mine. More in [Use of AI](#use-of-ai).
 
@@ -17,7 +17,7 @@ This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Ninten
 | [Gleaming Split](mods/gleaming_split/README.md) (`gleaming_split`) | Every move is physical or special by itself, not by its type, as in the later games. | 1.0.0 ([plan](docs/dev/split-plan.md)) |
 | [Gleaming Moveset](mods/gleaming_moveset/README.md) (`gleaming_moveset`) | Gleaming Crystal's movesets, 94 newer moves, the Fairy type, 55 new TMs and five tutors. Needs Gleaming Split. | 1.0.0 ([plan](docs/dev/moveset-plan.md)) |
 | [Gleaming Scaling](mods/gleaming_scaling/README.md) (`gleaming_scaling`) | Trainers' and, if you want, wild Pokemon rise to your team's level, evolving on the way; a raised boss's potions go up with it. | 1.0.0 ([plan](docs/dev/ai-scaling-difficulty-plan.md)) |
-| [Gleaming AI](mods/gleaming_ai/README.md) (`gleaming_ai`) | A trainer AI that plays better. The TRAINER AI option picks CRYSTAL, IMPROVED or SHARP. | 1.0.0 ([plan](docs/dev/ai-scaling-difficulty-plan.md)) |
+| [Gleaming AI](mods/gleaming_ai/README.md) (`gleaming_ai`) | A trainer AI that plays better. The TRAINER AI option picks the game's own (CRYSTAL, or ORIGINAL on Gold and Silver), IMPROVED or SHARP. | 1.0.0 ([plan](docs/dev/ai-scaling-difficulty-plan.md), [Gold and Silver](docs/dev/gold-silver-ai-plan.md)) |
 | [Gleaming EVs](mods/gleaming_evs/README.md) (`gleaming_evs`) | Modern EVs: 252 a stat and 510 in all, Special Attack and Special Defense apart. On its own it makes your team weaker than Crystal's: it is meant for a harder game. | 1.0.0 ([plan](docs/dev/evs-plan.md)) |
 | [Gleaming IVs](mods/gleaming_ivs/README.md) (`gleaming_ivs`) | Modern IVs: six individual values from 0 to 31 in place of the four DVs, HP and Special Defense with their own; shininess, gender and Unown's letter decided apart from them. | 1.0.0 ([plan](docs/dev/ivs-plan.md)) |
 | [Gleaming Natures](mods/gleaming_natures/README.md) (`gleaming_natures`) | The modern games' 25 natures: each Pokemon raises one stat by a tenth and lowers another; Goldenrod's mint tea, the Everstone, Synchronize, and natures for the trainers on HARD and ULTRA and for Cap, Laser and Kris. | 1.0.0 ([plan](docs/dev/natures-plan.md)) |
@@ -51,11 +51,11 @@ Each mod is its own entry in the mod index and its own zip in a Release (`<id>-<
 
 ## Installing
 
-From gen1recomp's mod manager, or by hand: download `<id>-<version>.zip` from the [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder, so that `mods/<id>/manifest.json` exists. Each mod needs your own Pokemon Crystal ROM, imported by gen1recomp as usual; the four that also run on Gold and Silver take your own Gold or Silver ROM just the same.
+From gen1recomp's mod manager, or by hand: download `<id>-<version>.zip` from the [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder, so that `mods/<id>/manifest.json` exists. Each mod needs your own Pokemon Crystal ROM, imported by gen1recomp as usual; the ones that also run on Gold and Silver take your own Gold or Silver ROM just the same.
 
 ## Gold and Silver
 
-[Gleaming Natures](mods/gleaming_natures/README.md), [Gleaming EVs](mods/gleaming_evs/README.md), [Gleaming IVs](mods/gleaming_ivs/README.md) and [Gleaming Abilities](mods/gleaming_abilities/README.md) run on Pokemon Gold and Silver as well as Crystal ([plan](docs/dev/gold-silver-plan.md)). gen1recomp runs the three games on the same Gen 2 code, so they work there as in Crystal: the same stats, summary pages, items in the same department stores, the mint tea lady and the Hyper Trainer in the same places. What they do with a Crystal-only mod (Gleaming Difficulty, Gleaming Rivals, Gleaming House, Gleaming Frontier...) is Crystal's only. Without Gleaming Frontier, which is always so in Gold and Silver, Goldenrod Game Corner offers a BOTTLE CAP for 2500 coins.
+[Gleaming Natures](mods/gleaming_natures/README.md), [Gleaming EVs](mods/gleaming_evs/README.md), [Gleaming IVs](mods/gleaming_ivs/README.md) and [Gleaming Abilities](mods/gleaming_abilities/README.md) run on Pokemon Gold and Silver as well as Crystal ([plan](docs/dev/gold-silver-plan.md)), and so does [Gleaming AI](mods/gleaming_ai/README.md) ([plan](docs/dev/gold-silver-ai-plan.md)), whose TRAINER AI calls the game's own AI ORIGINAL there. gen1recomp runs the three games on the same Gen 2 code, so they work there as in Crystal: the same stats, summary pages, items in the same department stores, the mint tea lady and the Hyper Trainer in the same places. What they do with a Crystal-only mod (Gleaming Difficulty, Gleaming Rivals, Gleaming House, Gleaming Frontier...) is Crystal's only. Without Gleaming Frontier, which is always so in Gold and Silver, Goldenrod Game Corner offers a BOTTLE CAP for 2500 coins.
 
 Every other mod here is for Crystal only: gen1recomp's loader leaves it out on Gold and Silver.
 
