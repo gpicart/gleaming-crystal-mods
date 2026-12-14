@@ -303,9 +303,12 @@ local function textWidth(str)
   return require("src.render.Font").width(str)
 end
 
-function BagView.drawTile(id, x, y, w, open)
+-- `colour` and `label`, when given, stand in for the tile's own (the PC's
+-- screens, src/PcView.lua).
+function BagView.drawTile(id, x, y, w, open, colour, label)
   local icon = BagIcons.lookup(id)
-  local c = open and icon.colour or BagView.dim(icon.colour)
+  local base = colour or icon.colour
+  local c = open and base or BagView.dim(base)
   local dark = { math.floor(c[1] * 0.6), math.floor(c[2] * 0.6), math.floor(c[3] * 0.6) }
   fill(dark, x, y, w, BagView.TILE_H, 3)
   fill(c, x, y, w, BagView.TILE_H - 1, 3)
@@ -314,7 +317,7 @@ function BagView.drawTile(id, x, y, w, open)
     setColour(open and COL.white or COL.dimGlyph)
     love.graphics.draw(img, x + 2, y + 1)
   end
-  if open then SmallFont.print(icon.name, x + BagView.NAME_DX, y + 3, COL.white) end
+  if open then SmallFont.print(label or icon.name, x + BagView.NAME_DX, y + 3, COL.white) end
 end
 
 function BagView.drawBar(menu)
