@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Celebi's event for the original Pokemon Crystal, with the trip to the past that HeartGold and SoulSilver added: the GS Ball, Kurt, the Ilex Forest shrine, Celebi, and then a journey three years back to see Giovanni leave Team Rocket and to fight him.
 
-**In progress.** The plan is [docs/dev/celebi-plan.md](../../docs/dev/celebi-plan.md) (5 pull requests). The mod and the GS Ball, Celebi's descent and the hints are in; the trip to the past and Giovanni follow.
+**In progress.** The plan is [docs/dev/celebi-plan.md](../../docs/dev/celebi-plan.md) (5 pull requests). The mod and the GS Ball, Celebi's descent, Route 22 three years ago and the hints are in; the cave and Giovanni's battle follow.
 
 Part of [Gleaming Pack: Living Johto](../gleaming_pack_world/README.md).
 
@@ -13,6 +13,8 @@ Part of [Gleaming Pack: Living Johto](../gleaming_pack_world/README.md).
 - **The GS Ball comes back.** Crystal carries a whole GS Ball event, but outside Japan it was never switched on: only the Mobile System GB, and later the 3DS Virtual Console, told the game to start it. With this mod, once you have entered the Hall of Fame, the receptionist in Goldenrod's Pokemon Center calls you back as you step onto the door mat to leave, and gives you the GS Ball, with Crystal's own lines.
 - **From there it is Crystal's own event**, untouched: Kurt in Azalea Town takes the ball and studies it for a day; the next time you come, he waits outside his house, gives it back and says the forest is restless; placed in the Ilex Forest shrine, it wakes Celebi, level 30. Catch it or not, the ball is used once.
 - **Celebi comes down.** When the ball is placed, Celebi flies in from above the screen and circles down around you in a narrowing spiral, flapping, until it hovers beside you; then the battle. This is Crystal's own animation (320 frames), which gen1recomp skipped. It is drawn over the map in 2D and over the 3D view alike. Celebi's drawing is Crystal's own: import your Crystal ROM once on this mod's page (see [Celebi's drawing](#celebis-drawing)); without it the shrine goes straight to the battle, as before.
+- **The shrine again: Route 22, three years ago.** Once the ball has been placed in the shrine, come back with a Celebi leading your party (yours from the shrine, or any other) and read the shrine: Celebi glows and asks to take you somewhere. Say yes and the screen goes white: you are on Route 22, in front of the League gate, three years ago. Giovanni is telling a red-haired boy that Team Rocket is finished after his loss to a child, and that he will grow strong again alone. He walks off towards Viridian, stopping by you for a moment; the boy runs into you on his way after him. Then Celebi glows again and brings you back to the shrine. The trip can be made again. (The cave and Giovanni's battle come next.)
+- **With Gleaming Rivals, Kris (or Chris) comes along** and wonders who that boy was. Without it, you go alone.
 - **Before the Hall of Fame, nothing changes.** The receptionist stays silent as in Crystal.
 - **Hints, with the other Gleaming mods.** With Gleaming Agenda, the AGENDA's GUIDE gets a *Celebi* entry from the Hall of Fame on (the receptionist, Kurt, the shrine) and *The shrine again* once you have a Celebi; with Gleaming Rivals too, Kris calls twice: once after the Hall of Fame, while the receptionist still has the ball, and once when you have a Celebi and have not tried the trip yet. With Gleaming Records, RECORDS 2 gets a CELEBI mark (Giovanni beaten in the past), and while CELEBI EVENT is on the POKéDEX mark and COMPLETION's POKéDEX row ask for Celebi too (Mew stays out). Without those mods, nothing of this shows.
 - **A save converted from the 3DS Virtual Console**, which already had the event switched on, plays as it did.
@@ -23,7 +25,7 @@ This mod's page under START > MODS (or OPTIONS with Gleaming Menus):
 
 | Row | Values | What it does |
 | --- | --- | --- |
-| CELEBI EVENT | ON (default), OFF | Off, the receptionist never offers the ball, as in Crystal, and Celebi does not come down at the shrine. A ball already given stays yours, and Kurt and the shrine keep working: they are Crystal's own. |
+| CELEBI EVENT | ON (default), OFF | Off, the receptionist never offers the ball, as in Crystal, Celebi does not come down at the shrine, and the shrine never sends anyone to the past. A ball already given stays yours, and Kurt and the shrine keep working: they are Crystal's own. |
 
 ## Celebi's drawing
 
@@ -48,6 +50,10 @@ Pokemon Crystal only. Gold and Silver have no GS Ball event in the game to switc
 - `enabled()`: whether CELEBI EVENT is on.
 - `gsBallOpen([save])`: whether the receptionist offers the ball now (the option on and the Hall of Fame entered). Whether the ball was already given is Crystal's own event flag, `EVENT_GOT_GS_BALL_FROM_GOLDENROD_POKEMON_CENTER`.
 - `GsBall`: the decision itself (`src/GsBall.lua`).
+- `tripOpen([save])`: whether the shrine sends the player to the past now (the option on, the shrine's ball placed or Crystal's own record of Celebi caught, a Celebi first in the party, Giovanni not yet beaten).
+- `past`: `{ id, group, map }` of the past's Route 22 (`CELEBI_ROUTE_22_PAST`, group 23, map 120), or nil when it could not be registered.
+- `Trip`, `PastRoute`: the gate and the map (`src/Trip.lua`, `src/PastRoute.lua`).
+- `store()`: the mod's save. `placed` is true once the mod heard the shrine's ball placed; `trip` is nil, `"lost"` or `"won"` (written by the cave's battle).
 - `descent()`: the descent on screen (`src/Show.lua`): `active()`, and `stats` (`started`, `finished`, `drawn`).
 - `stage([save])`: where the player stands in the event (`src/Progress.lua`): `off`, `wait` (before the Hall of Fame), `ball` (the receptionist has it), `kurt`, `shrine`, `gone` (Celebi met, not caught), `again` (a Celebi caught) or `done` (the trip won). `facts([save])` gives what it is read from.
 - `trip()` / `setTrip(value)`: the trip's outcome, kept in the mod's own save: `nil`, `"lost"` or `"won"`.
@@ -59,11 +65,15 @@ Crystal's Goldenrod Pokemon Center asks `special BattleTowerAction` with `BATTLE
 
 Celebi's descent: gen1recomp's `special CelebiShrineEvent` only sets the battle type. The mod wraps it (`engine_internals`): the engine's part runs first, then the script waits 320 frames while `src/Descent.lua` moves Celebi exactly as `UpdateCelebiPosition` in Crystal's `engine/events/celebi.asm` does (8-bit coordinates, the cosine table, the amplitude shrinking from $80 to $3a, the far side of the circle rising), and `src/Show.lua` draws it on `render.hud` in the overworld palette `PAL_OW_GREEN` for the hour. The clock is the map-name sign's 60 Hz frame, which runs while the script holds the world. The drawing (`SpecialCelebiGFX`, 16 tiles of 2bpp at $499a2 in Crystal 1.1) is decoded by `src/Art.lua` from the optional import.
 
+The past's Route 22 is a map of the mod's own (`mod.content.maps:register`), filled once the game is up with the player's own Route 22: its blocks, tiles, colours, song and sign. The gate's door is walled up (a copy of its block, the door's cell made a wall), and there are no warps and no connections: Celebi brings the player and takes them back. Crystal has no sprite of Giovanni, so he wears the ROM's Rocket (the executives' sprite) in a black suit, painted over a palette slot no Rocket of Crystal's wears (one wrapped function, `Palettes.spritePalette`). The shrine's bg event in Ilex Forest runs the mod's script first, which jumps to Crystal's own unless the trip opens; one row after Crystal's `takeitem GS_BALL` tells the mod the ball was placed. The scene's object flags are 4950 to 4952.
+
 ## Tests
 
 - `tests/gsball_test.lua` (no ROM): the decision, the numbers against gen1recomp's, the wrapped special in gen1recomp's own loader, the option, the manifest's conflict and the pack tag.
+- `tests/past_test.lua` (no ROM): the trip's gate, the map copied with its door walled up, the objects, scripts, walks and lines (each fits Crystal's text box), Giovanni's palette slot and colours, the shrine's hook.
 - `tests/descent_test.lua` (no ROM): the movement against Crystal's (start, spiral, where it hovers, facing, drawings), the 2bpp layout, the special waiting only with a drawing and the option on, the optional import.
 - `tests/drivers/descent.lua` (your own Crystal ROM, copied to `mods/gleaming_celebi/baseroms/crystal.gbc` as the import leaves it, and `CELEBI_IMPORT=1`): the ball placed, Celebi drawn for 320 frames before the battle with Celebi 30; without the import or with the option off, straight to the battle.
 - `tests/hints_test.lua` (no ROM): the stages, the GUIDE entries and calls on a stand-in of Gleaming Agenda's registry, the RECORDS mark and Celebi counted, the debug jumps and rows, the exports in gen1recomp's loader.
 - `tests/drivers/hints.lua` (your own Crystal ROM, with Gleaming Agenda, Rivals and Records): the GUIDE entry in the Pokegear, both of Kris's calls in the game, the receptionist moving the stage on, the CELEBI mark and COMPLETION's count.
 - `tests/drivers/gsball.lua` (your own Crystal ROM): `CRYSTAL_ROM=<rom> tools/driver.sh mods/gleaming_celebi/tests/drivers/gsball.lua` walks the whole event in the real game.
+- `tests/drivers/past.lua` (your own Crystal ROM): the shrine with and without Celebi first, the option off, NO and YES, the whole scene, the way back and a second trip. With `DRIVER_MODS="gleaming_celebi gleaming_rivals"`, Kris comes along.

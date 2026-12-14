@@ -245,5 +245,7 @@ return function(game)
   ok(tostring(species):upper():find("CELEBI") ~= nil, "against Celebi (%s)", tostring(species))
   ok(tonumber(level) == 30, "level 30 (%s)", tostring(level))
   ok(not save.inventory.GS_BALL or save.inventory.GS_BALL == 0, "the ball was placed in the shrine")
+  local store = exports.store and exports.store()
+  ok(store ~= nil and store:get("placed") == true, "the mod heard the ball placed (the trip's gate, PR 3)")
   return finish()
 end
