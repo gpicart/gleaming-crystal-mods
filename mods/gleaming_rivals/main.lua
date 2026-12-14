@@ -47,6 +47,7 @@ return function(mod)
   local CapLaserTrainer = require(src .. "CapLaserTrainer")
   local CrystalSong = require(src .. "CrystalSong")
   local CapSongs = require(src .. "CapSongs")
+  local LaserSongs = require(src .. "LaserSongs")
   local Lab = require(src .. "Lab")
   local Meetings = require(src .. "Meetings")
   local Encounters = require(src .. "Encounters")
@@ -156,19 +157,19 @@ return function(mod)
   end
   exports.CapLaserTeams, exports.CapLaserTrainer = CapLaserTeams, CapLaserTrainer
 
-  -- Cap's own songs (src/CapSongs.lua), assembled at load; a song that does
-  -- not assemble leaves Crystal's in its place (CapLaserTrainer.ready).
+  -- Cap's and Laser's own songs (src/CapSongs.lua, src/LaserSongs.lua),
+  -- assembled at load; a song that does not assemble leaves Crystal's in its
+  -- place (CapLaserTrainer.ready).
   local function registerSongs(content)
     local music = content and content.music
     if not music then return end
-    local okSongs, songs = pcall(CapSongs.defs, CrystalSong)
-    if not okSongs then
-      warn("Cap's songs did not assemble: " .. tostring(songs))
-      return
-    end
-    for id, def in pairs(songs) do
-      local okReg, errReg = pcall(music.register, music, id, def)
-      if not okReg then warn("Cap's song " .. id .. " is not in the game: " .. tostring(errReg)) end
+    for who, module in pairs({ Cap = CapSongs, Laser = LaserSongs }) do
+      local okSongs, songs = pcall(module.defs, CrystalSong)
+      if not okSongs then warn(who .. "'s songs did not assemble: " .. tostring(songs)) end
+      for id, def in pairs(okSongs and songs or {}) do
+        local okReg, errReg = pcall(music.register, music, id, def)
+        if not okReg then warn(who .. "'s song " .. id .. " is not in the game: " .. tostring(errReg)) end
+      end
     end
   end
   registerSongs(mod.content)
@@ -419,11 +420,12 @@ return function(mod)
     end
     local song = songId(CapLaserTrainer.ENCOUNTER_MUSIC)
     local capSong = songId(CapLaserTrainer.encounterSong("cap")) or song
+    local laserSong = songId(CapLaserTrainer.encounterSong("laser")) or song
     local ui = mod.find and mod.find("gleaming_ui")
     local tabOn = ui and ui.exports and ui.exports.tabOn
     local okTab, tab = pcall(function() return tabOn and tabOn() end)
     return {
-      kris = Kris.who(gender()).name, music = { cap = capSong, laser = song },
+      kris = Kris.who(gender()).name, music = { cap = capSong, laser = laserSong },
       heal = specialId("HealParty"), sprites = sprites, song = song, tab = okTab and tab or false,
       number = CapLaserPhone.giveRow,
     }
