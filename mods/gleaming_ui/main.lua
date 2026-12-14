@@ -60,6 +60,21 @@ return function(mod)
   local game = nil
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game or game
+    -- With Gmarc's Gen 2 Voxel Mod, the engine's screen overlays (the
+    -- pokepic window, the map's name sign, the poison flash, a fade) over
+    -- its 3D frame (src/Voxel3d.lua).  Here, after every mod has run, so
+    -- the wrap is outside the voxel mod's.
+    local okWorld, World = pcall(require, "src.world.gen2.World")
+    if okWorld then
+      local okIn, put = pcall(require(src .. "Voxel3d").install, Patch, {
+        World = World,
+        MapNameSign = require("src.world.gen2.MapNameSign"),
+        Font = require("src.render.Font"),
+        GbcPalette = require("src.render.GbcPalette"),
+        Playfield = require("src.render.Playfield"),
+      }, SmallFont.log)
+      if okIn and put then mod.log:info("3D overlays over the voxel mod's frame") end
+    end
     -- The debug menu's rows, only when gleaming_debug, a development tool,
     -- is installed.  Asked when the game is ready, when every mod has run.
     local debug = mod.find and mod.find("gleaming_debug")

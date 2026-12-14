@@ -57,6 +57,7 @@ From gen1recomp's mod manager, or download `gleaming_ui-<version>.zip` from the 
 
 - Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - It changes how the engine's `Font.drawBox`, `Chrome.paletteBox`, the dialogue box (`TextBox.new` and its drawing) and the YES/NO box's drawing work (permission `engine_internals`: no hook reaches them); the trainers' tab rides the public `script.command` hook. Another mod that redraws the boxes the same way: use one or the other.
+- [Gmarc's Gen 2 Voxel Mod](https://github.com/gmarcmods/gmarcs_gen2_voxel_mod): in 3D that mod draws its own frame and skips the end of the engine's world draw, so a Pokemon's picture window (the starters on Elm's table), the map's name sign, the poison step's flash and a script's fade did not show. With this mod installed they are drawn over the 3D frame, as in 2D. In 2D, or without the voxel mod, nothing changes.
 - Every other mod of this repository works beside it. Gleaming Comforts' marks are drawn in Crystal's font, as before.
 
 ## License
