@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's run rules for the original Pokemon Gold, Silver and Crystal: a Nuzlocke, a challenge, a randomizer and ANY STARTER, picked once at NEW GAME and kept with that save.
 
-In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). The screen and the challenges Monotype, Solo, No Items and Inverse work; the Nuzlocke, Hardcore, the randomizer and ANY STARTER come in the next pull requests.
+In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). The screen keeps the rules; the challenges Monotype, Solo, No Items and Inverse and RANDOMIZER work; the Nuzlocke, Hardcore and ANY STARTER come in the next pull requests.
 
 ## What changes, said plainly
 
@@ -24,6 +24,14 @@ In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). T
 - **INVERSE**. Every battle but a link battle is fought on the inverse type chart: what was super effective is not very effective, and what was not very effective or had no effect is super effective (Normal hits Ghost, Ground hits Flying).
 - **The Hall of Fame** marks the run complete ("Your INVERSE run is complete!"); `completed()` lists it.
 
+## RANDOMIZER
+
+- **WILD** swaps the Pokemon of the wild tables: grass, water, the swarms, the three rods, Headbutt trees and Rock Smash. The Bug-Catching Contest and the roaming beasts keep theirs.
+- **ALL** swaps those, Elm's three balls (their picture, cry and gift, and Elm names the new Pokemon and its type) and every trainer's Pokemon: the same level, held item and stats' training, with the new Pokemon's own moves by level. The swap comes after any other mod has raised, evolved or trained a team, so it always lands on a Pokemon of the same strength. The Battle Tower and Gleaming Frontier's teams are left alone.
+- **Each Pokemon is swapped for one of about the same strength**: the 251 species sorted by base stat total and cut into bands (each within 20 % of the band's first), shuffled inside each band. The legendaries and Unown are never swapped; gifts, eggs, trades and the Pokemon met in a script keep theirs.
+- **The SEED decides it**: the same seed gives the same swaps on every machine, and on Gold, Silver and Crystal alike. The Pokedex's area pages and the mods that read the wild tables show the swapped ones.
+- **Removing the mod** gives the save the game's own Pokemon back.
+
 ## The rows
 
 | Row | Values |
@@ -37,4 +45,4 @@ In progress. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md). T
 
 ## For other mods
 
-`mod.find("gleaming_runs").exports`: `rules()` (a copy of this save's rules, nil when it has none), `on(kind)` ("nuzlocke", "monotype", "solo", "noItems", "hardcore", "inverse", "randomizer", "anyStarter"), `seed()`, `completed()`, `fallen()`, `locks()`.
+`mod.find("gleaming_runs").exports`: `rules()` (a copy of this save's rules, nil when it has none), `on(kind)` ("nuzlocke", "monotype", "solo", "noItems", "hardcore", "inverse", "randomizer", "anyStarter"), `seed()`, `completed()`, `fallen()`, `randomized(species)` (what this save's randomizer puts in place of a species; the species itself when it is off), `mapping()` (the whole swap table, nil when off), `locks()`.
