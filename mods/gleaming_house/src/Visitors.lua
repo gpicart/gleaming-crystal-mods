@@ -254,12 +254,14 @@ Visitors.GIFTS = {
 }
 -- Cap's and Laser's, Gleaming Crystal's by their own badge tiers (the
 -- first whose `below` the badge count is under; one row a visit).  Crystal
--- has no Exp. Candy (3 small ones: a Rare Candy), no X Sp. Def nor Zinc.
+-- has no Exp. Candy: with Gleaming Exp installed the row gives Gleaming's
+-- candies (`candy`, `candies`: 3 S, then 2 M) through its jar, else a Rare
+-- Candy stands in.  No X Sp. Def nor Zinc.
 Visitors.RIVAL_GIFTS = {
   cap = {
     { below = 3, rows = { { "REVIVE", 2 }, { "SUPER_POTION", 3 } } },
-    { below = 6, rows = { { "PP_UP", 1 }, { "RARE_CANDY", 1 }, { "REVIVE", 3 } } },
-    { rows = { { "PP_UP", 2 }, { "RARE_CANDY", 2 }, { "MAX_REVIVE", 1 } } },
+    { below = 6, rows = { { "PP_UP", 1 }, { "RARE_CANDY", 1, candy = "EXP_CANDY_S", candies = 3 }, { "REVIVE", 3 } } },
+    { rows = { { "PP_UP", 2 }, { "RARE_CANDY", 2, candy = "EXP_CANDY_M", candies = 2 }, { "MAX_REVIVE", 1 } } },
   },
   laser = {
     { below = 4, rows = { { "X_ATTACK", 2 }, { "X_SPECIAL", 2 }, { "X_SPEED", 2 }, { "X_DEFEND", 2 } } },
@@ -300,7 +302,7 @@ function Visitors.gift(key, day, trainerId, ctx)
     for _, t in ipairs(rival) do
       if not t.below or badges < t.below then
         local row = t.rows[roll(#t.rows, "row") + 1]
-        return { { row[1], row[2] } }
+        return { { row[1], row[2], candy = row.candy, candies = row.candies } }
       end
     end
   end

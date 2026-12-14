@@ -875,6 +875,13 @@ return function(mod)
     return ok and flag == true
   end
 
+  -- Gleaming Exp's exports when it can give candies, else nil.
+  local function expCandies()
+    local exp = mod.find and mod.find("gleaming_exp")
+    exp = exp and exp.exports
+    return (exp and exp.giveCandy and exp.hasJar) and exp or nil
+  end
+
   -- The draw's context: a rod in the bag, an Egg in the party, the walked
   -- routes' types, Crystal's berries, Gleaming Abilities' cap.
   local function missionContext()
@@ -905,6 +912,9 @@ return function(mod)
     end
     ctx.cap = mod.find ~= nil and mod.find("gleaming_abilities") ~= nil and data.items ~= nil
       and data.items[Missions.CAP] ~= nil
+    local exp = expCandies()
+    ctx.candy = exp ~= nil and exp.hasJar(save) == true
+    ctx.badges = (badgesAndAces())
     return ctx
   end
 
@@ -989,7 +999,13 @@ return function(mod)
     end
     local item = data.items and data.items[row.item]
     local name = (save.player and save.player.name) or "YOU"
-    return text:format(Missions.line(row), name, (item and item.name) or row.item, amount)
+    local label = (item and item.name) or row.item
+    local exp = row.candy and expCandies()
+    if exp and exp.Candy then
+      local size = exp.Candy.size(row.item)
+      label = size and size.name or label
+    end
+    return text:format(Missions.line(row), name, label, amount)
   end
   local function payMissions()
     local world = game and game.world
@@ -1004,8 +1020,16 @@ return function(mod)
     local okB, Bag = pcall(require, "src.inventory.Bag")
     local lines = {}
     for _, row in ipairs(rows) do
-      local inBag = okB and Bag.add(save, row.item, 1, data) and true or false
-      if not inBag and okB then Bag.pcAdd(save, row.item, 1, data) end
+      local exp = row.candy and expCandies()
+      local inBag
+      if exp then
+        -- Gleaming Exp's candy, into its jar (a size at 99 keeps it out).
+        exp.giveCandy(row.item, 1, save)
+        inBag = true
+      else
+        inBag = okB and Bag.add(save, row.item, 1, data) and true or false
+        if not inBag and okB then Bag.pcAdd(save, row.item, 1, data) end
+      end
       lines[#lines + 1] = payMission(world, row, inBag)
     end
     paying = true

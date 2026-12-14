@@ -16,5 +16,5 @@
   "optional_dependencies": ["gleaming_ui"],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "How fast your team grows in Pokemon Crystal: an experience rate of 100%, 75%, 50% or 25%, an Exp. Share for the whole party (the rest get half, or a quarter), and a level cap at the next leader's strongest Pokemon. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "How fast your team grows in Pokemon Crystal: an experience rate of 100%, 75%, 50% or 25%, an Exp. Share for the whole party (the rest get half, or a quarter), a level cap at the next leader's strongest Pokemon, and Gleaming Crystal's Exp. Candies in a Candy Jar, sold by the candy man in Goldenrod's Underground. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

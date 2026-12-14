@@ -345,4 +345,20 @@ do
   T.eq(Debug.counterText(5), "5", "no tier left: the count alone")
 end
 
+-- COMPLETION's prize at 8 badges (Gleaming Exp's candies).
+do
+  local BP = require("mods.gleaming_records.src.BadgePrize")
+  local C = require("mods.gleaming_records.src.Completion")
+  local save8 = { player = { badges = { ZEPHYR = true, HIVE = true, PLAIN = true, FOG = true, STORM = true,
+    MINERAL = true, GLACIER = true }, kantoBadges = { BOULDER = true } } }
+  T.eq(C.badges(save8), 8, "8 badges counted across Johto and Kanto")
+  T.check(BP.due(false, 8, {}), "due at 8 with Gleaming Exp")
+  T.check(not BP.due(false, 7, {}), "not at 7")
+  T.check(not BP.due(true, 12, {}), "once a save")
+  T.check(not BP.due(false, 16, nil), "not without Gleaming Exp")
+  local boxes = BP.boxes(8, 16, { "KRIS received\n3 EXP.CANDY L." })
+  T.eq(boxes[1], "COMPLETION!\nBadges: 8/16", "the heading box")
+  T.eq(#boxes, 2, "then the candy line")
+end
+
 T.finish("gleaming_records")
