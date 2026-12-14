@@ -98,14 +98,42 @@ return function(game)
   ok(#phone.items >= 8, "every row is an icon: %s", table.concat(ids, " "))
   shot("phone")
 
+  -- Every icon's title is plain text the font draws: Crystal's POKeGEAR row
+  -- is "<PO><KE>GEAR" in the ROM, which once read "<Po><Ke>Gear" and drew
+  -- the tokens' letters spaced out over the frame.
+  local Text = require("mods.gleaming_menus.src.Text")
+  local titles, clean = {}, true
+  for i, item in ipairs(phone.items) do
+    local t = item.mixedLabel or Text.mixedCase(item.label or "")
+    titles[i] = t
+    if t:find("[<>]") then clean = false end
+  end
+  ok(clean, "every title is plain text: %s", table.concat(titles, " | "))
+  for i, item in ipairs(phone.items) do
+    if item.value == "pokegear" then
+      phone.list.index = i
+      U.wait(8)
+      ok(titles[i] == "Pok\195\169gear", "the Pokegear's title reads Pokegear (%s)", titles[i])
+      shot("pokegear-title")
+    end
+  end
+  phone.list.index = 1
+  U.wait(8)
+
   U.tap(game, "right") U.wait(8)
   ok(phone.list.index == 2, "right: the next icon")
   U.tap(game, "down") U.wait(8)
   ok(phone.list.index == 5, "down: the icon under it")
   shot("cursor")
-  U.tap(game, "up") U.wait(8)
-  U.tap(game, "right") U.wait(8)
-  ok(phone.items[phone.list.index].value == "pack", "the PACK is the third icon")
+  -- The PACK's place: third in Crystal's order, later when another mod
+  -- adds a row before it (gleaming_dexnav's DexNav).
+  local packAt
+  for i, item in ipairs(phone.items) do
+    if item.value == "pack" then packAt = i end
+  end
+  phone.list.index = packAt or 3
+  U.wait(8)
+  ok(phone.items[phone.list.index].value == "pack", "the PACK is icon %s", tostring(packAt))
   U.tap(game, "a")
   U.wait(60)
   local pack = game.stack:top()
@@ -115,11 +143,12 @@ return function(game)
   -- Moving an icon: the PACK to the first place.
   phone = openStart()
   local first = phone.items[1].value
-  phone.list.index = 3
+  phone.list.index = packAt or 3
   U.tap(game, "select") U.wait(8)
   ok(phone.moving ~= nil, "SELECT picks the icon up")
-  U.tap(game, "left") U.wait(8)
-  U.tap(game, "left") U.wait(8)
+  for _ = 2, packAt or 3 do
+    U.tap(game, "left") U.wait(8)
+  end
   shot("moving")
   U.tap(game, "select") U.wait(8)
   ok(phone.moving == nil and phone.items[1].value == "pack" and phone.items[2].value == first,

@@ -207,7 +207,8 @@ do
   local Text = require("mods.gleaming_menus.src.Text")
   for _, c in ipairs({ { "SUPER POTION", "Super Potion" }, { "KING'S ROCK", "King's Rock" }, { "HP UP", "HP Up" },
     { "POK\195\169 BALL", "Pok\195\169 Ball" }, { "EXP.SHARE", "EXP.Share" }, { "TM01", "TM01" },
-    { "Chris", "Chris" }, { "S.S.TICKET", "S.S.Ticket" }, { "GS BALL", "GS Ball" } }) do
+    { "Chris", "Chris" }, { "S.S.TICKET", "S.S.Ticket" }, { "GS BALL", "GS Ball" },
+    { "<PO><KE>GEAR", "Pok\195\169gear" } }) do
     T.eq(Text.mixedCase(c[1]), c[2], c[1] .. " in mixed case")
   end
 
