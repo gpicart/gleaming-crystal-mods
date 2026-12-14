@@ -209,6 +209,9 @@ function Summary.view(menu, opts)
   trainer(view, menu, mon, opts)
   numbers(view, mon, opts)
   held(view, menu, mon)
+  -- Gleaming Natures' { name, up, down } (up and down nil for a neutral
+  -- one), when it is installed and the Pokemon has one.
+  view.nature = opts.nature and opts.nature(mon) or nil
   -- Gleaming Abilities' { name, text, hidden, works }, when it is ON.
   view.ability = opts.ability and opts.ability(mon) or nil
   view.moves = Summary.moves(menu, opts.maxPp, opts.split)

@@ -9,10 +9,15 @@
 --     keeps its own (src/Roll.lua);
 --   * the player's Pokemon from before the mod get one from their DVs and
 --     trainer ID when a save is loaded or written (src/Saves.lua);
+--   * the Everstone passes a parent's nature to a Day-Care Egg, and
+--     Synchronize (with Gleaming Abilities) a lead's to a wild Pokemon
+--     (src/Breed.lua, put on in src/Roll.lua);
 --   * the nature travels in the link packet, and a Pokemon from a trade,
 --     a link's or an NPC's, gets one when it joins (src/Link.lua);
 --   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua);
 --   * the mint tea lady in Goldenrod's Flower Shop (src/Tea.lua);
+--   * Crystal's own summary shows it on the stats page (src/Summary.lua;
+--     gleaming_party's Gleaming look reads the exports instead);
 --   * the exports other mods use: NAMES, STATS, get, set, effect, pick,
 --     hasNature, tea.
 --
@@ -25,27 +30,61 @@ return function(mod)
   local Patch = require(src .. "Patch")
   local Saves = require(src .. "Saves")
   local Roll = require(src .. "Roll")
+  local Breed = require(src .. "Breed")
   local Link = require(src .. "Link")
   local Mon = require("src.battle.gen2.Mon")
 
   local game
   local function dataOf() return game and game.data end
+  local function partyOf()
+    local save = game and game.save
+    return type(save) == "table" and save.party or nil
+  end
+
+  -- A Pokemon's nature as two indexes, written first (the sum) for one of
+  -- the player's without one; nil for one nobody owns that has none.
+  local function natureOf(mon)
+    if type(mon) ~= "table" or type(mon.dvs) ~= "table" then return nil end
+    if not Natures.has(mon.dvs) and mon.otId ~= nil then Saves.stamp(Natures, Mon, mon, dataOf()) end
+    return Natures.read(mon.dvs)
+  end
+
+  -- The lead's ability, through Gleaming Abilities when it is installed and
+  -- ABILITIES is on; nil otherwise (Synchronize then does nothing).
+  local function abilityOf(mon)
+    local found = mod.find and mod.find("gleaming_abilities")
+    local x = found and found.exports
+    if type(x) ~= "table" or type(x.of) ~= "function" then return nil end
+    if type(x.on) == "function" and not x.on() then return nil end
+    return (x.of(mon))
+  end
+
+  local roll = { Natures = Natures, Mon = Mon, Breed = Breed, natureOf = natureOf, dataOf = dataOf }
 
   local installed = false
   local function install()
     if installed then return end
     installed = true
     require(src .. "Stats").install(Patch, Mon, Natures)
-    Roll.install({ Natures = Natures, Mon = Mon, Patch = Patch, Gift = require("src.core.gen2.Gift") })
+    Roll.install({ Natures = Natures, Mon = Mon, Patch = Patch, Gift = require("src.core.gen2.Gift"),
+      Unown = require("src.core.gen2.Unown"), Breed = Breed, partyOf = partyOf, abilityOf = abilityOf,
+      natureOf = natureOf, dataOf = dataOf })
     Link.install({ Natures = Natures, Mon = Mon, Patch = Patch, Saves = Saves,
       Protocol = require("src.link.Protocol"), NpcTrade = require("src.core.gen2.NpcTrade"),
       events = mod.events, dataOf = dataOf })
+    require(src .. "Summary").install(Patch, require("src.ui.gen2.SummaryMenu"),
+      function(mon, data) return mod.exports.get(mon, data) end, Natures.effect)
   end
   -- A Pokemon that kept a link record in a game without the mod gets the
   -- record's nature, not the sum's.
   Saves.restore = function(mon) return Link.restore(Natures, mon) end
 
   local debugged = false
+
+  -- Late (low priority): after the mods that build the Egg's table again
+  -- (Gleaming IVs, priority 500), so the nature lands on the table it keeps.
+  mod.events:on("breeding.egg_created", function(p) Roll.eggCreated(roll, p) end, -200)
+  mod.events:on("egg.hatched", function(p) Roll.hatched(roll, p) end, -200)
 
   local Tea = require(src .. "Tea")
 
@@ -76,10 +115,12 @@ return function(mod)
   end)
   mod.events:on("save.loaded", function(payload)
     install()
+    Saves.stampDayCareEgg(Natures, Mon, Breed, payload and payload.save, dataOf())
     Saves.stampAll(Natures, Mon, payload and payload.save, dataOf())
   end)
   mod.events:on("save.writing", function(payload)
     install()
+    Saves.stampDayCareEgg(Natures, Mon, Breed, payload and payload.save, dataOf())
     Saves.stampAll(Natures, Mon, payload and payload.save, dataOf())
   end)
 

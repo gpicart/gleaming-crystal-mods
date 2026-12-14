@@ -8,10 +8,14 @@ local B = require(ROOT .. "BossTeams")
 
 local Bosses = { B = B }
 
+-- Gleaming Rivals' bosses on floor 10.
+Bosses.RIVALS = { KRIS = true, CAP = true, LASER = true }
+
 -- The floor's bosses: the sixteen leaders on 5; on 10 the Elite Four,
--- Lance, Red, Silver, and Kris when `hasKris` (gleaming_rivals installed).
--- Each { key, class, member, sprite, leader }.
-function Bosses.list(floor, hasKris)
+-- Lance, Red, Silver, and with gleaming_rivals installed Kris (`hasKris`)
+-- and Cap and Laser (`looks`: { CAP = { sprite, palette, who }, ... }).
+-- Each { key, class, member, sprite, leader, palette, who }.
+function Bosses.list(floor, hasKris, looks)
   local out = {}
   if floor < 10 then
     for _, row in ipairs(B.LEADERS) do
@@ -20,8 +24,15 @@ function Bosses.list(floor, hasKris)
     return out
   end
   for _, row in ipairs(B.FINALS) do
-    if row[1] ~= "KRIS" or hasKris then
-      out[#out + 1] = { key = row[1], class = row[2], member = row[3], sprite = row[4] }
+    local key = row[1]
+    local look = (looks or {})[key]
+    if key == "KRIS" and hasKris then
+      out[#out + 1] = { key = key, class = row[2], sprite = row[4] }
+    elseif look then
+      out[#out + 1] = { key = key, class = row[2], sprite = look.sprite or row[4], palette = look.palette,
+        who = look.who }
+    elseif not Bosses.RIVALS[key] then
+      out[#out + 1] = { key = key, class = row[2], member = row[3], sprite = row[4] }
     end
   end
   return out
@@ -33,10 +44,10 @@ function Bosses.lines(key)
   return l[1], l[2]
 end
 
--- The abilities' table for `boss` (Kris's come from gleaming_rivals).
+-- The abilities' table for `boss` (the rivals' come from gleaming_rivals).
 function Bosses.abilities(boss)
   if boss.leader then return B.ABILITIES.leaders end
-  if boss.key == "KRIS" then return nil end
+  if Bosses.RIVALS[boss.key] then return nil end
   return B.ABILITIES.league
 end
 
@@ -59,7 +70,9 @@ end
 -- The rows of `boss`'s team: { species, level, moves?, item?, evs? }.
 -- `ctx`: hard (HARD teams), rom(classId, member) (the game's party rows
 -- of a member, by id or number), playerStarter, kris() ({ classId,
--- member } of gleaming_rivals' meeting 8).  Nil when the game has no team.
+-- member } of gleaming_rivals' meeting 8), rival(key) (the same for Cap's
+-- or Laser's last story battle).  Nil when the game has no team.  Answers
+-- the rows, the class and the member.
 function Bosses.rows(boss, ctx)
   ctx = ctx or {}
   if boss.leader then
@@ -80,6 +93,10 @@ function Bosses.rows(boss, ctx)
     local k = ctx.kris and ctx.kris()
     if not k then return nil end
     classId, member = k.classId, k.member
+  elseif Bosses.RIVALS[boss.key] then
+    local k = ctx.rival and ctx.rival(boss.key:lower())
+    if not k then return nil end
+    classId, member = k.classId, k.member
   else
     hardRows = B.LEAGUE_HARD[member]
   end
@@ -90,7 +107,7 @@ function Bosses.rows(boss, ctx)
     local hard = ctx.hard and hardRows and hardRows[i]
     out[i] = hard and copyRow(hard, r.level) or copyRow(r)
   end
-  return out, classId
+  return out, classId, member
 end
 
 return Bosses

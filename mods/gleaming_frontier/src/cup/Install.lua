@@ -25,6 +25,20 @@ Install.KRIS = {
   win = "Aww... You're\nreally good!",
   loss = "Yes! This week's\nCUP is mine!",
 }
+-- Cap's and Laser's, Gleaming Crystal's cup lines.
+Install.LINES = {
+  kris = Install.KRIS,
+  cap = {
+    before = "Ha! Didn't see me\ncoming, huh?\fSame rule for me.\nNo excuses!",
+    win = "Aw, man!\nDon't tell LASER!",
+    loss = "Ha! The CUP's\nmine this week!",
+  },
+  laser = {
+    before = "You again.\fThe steward let me\nin. Same rule as\vyou. Let's go.",
+    win = "Tch. Fine. Keep\nyour little CUP.",
+    loss = "Told you. Smell\nya later!",
+  },
+}
 
 -- The chart turned around: super effective is not very effective, not very
 -- effective and no effect are super effective.
@@ -92,14 +106,21 @@ function Install.install(mod, deps)
     end
   end)
 
-  -- Kris (Chris) with Gleaming Rivals: the finals' line in RESULTS.
-  local function rivalName()
+  -- The rivals' names for the finals' lines in RESULTS (Gleaming Rivals).
+  local function rivalNames()
     local r = deps.exportsOf("gleaming_rivals")
     local g = game()
     local save = g and g.save
     if not (r and r.Kris and r.Kris.who and save) then return nil end
     local ok, who = pcall(r.Kris.who, save.player and save.player.gender)
-    return ok and type(who) == "table" and who.name or nil
+    local out = { kris = ok and type(who) == "table" and who.name or nil }
+    if type(r.rivalBoss) == "function" then
+      for _, key in ipairs({ "cap", "laser" }) do
+        local okB, b = pcall(r.rivalBoss, key)
+        if okB and type(b) == "table" then out[key] = b.name end
+      end
+    end
+    return out
   end
 
   local function trainerId()
@@ -130,6 +151,14 @@ function Install.install(mod, deps)
     if debugRival ~= nil then return debugRival and rivals() ~= nil end
     return rivals() ~= nil and Cup.rivalWeek(day())
   end
+  -- Cap's and Laser's last story battles won: they join the turn.
+  local function retired()
+    local r = rivals()
+    if not (r and type(r.retired) == "function" and type(r.rivalBoss) == "function") then return false end
+    local ok, yes = pcall(r.retired)
+    return ok and yes == true
+  end
+  local function rivalKey() return Cup.rivalOf(Cup.record(deps.store()), retired()) end
 
   local function copyEnv()
     local g = game()
@@ -174,12 +203,26 @@ function Install.install(mod, deps)
     }, lineOf(BattleTowerText.INTRO)
   end
 
-  -- Kris (Chris): their trainer record and their last team's species.
-  local function krisTrainer()
+  -- The rival's member: Kris (Chris) by their last meeting, Cap or Laser
+  -- by their last story battle.
+  local function rivalMember(r, key)
+    if key == "kris" then return r.member(Install.KRIS_MEETING) end
+    local ok, b = pcall(r.rivalBoss, key)
+    return ok and b and { classId = b.classId, member = b.id } or nil
+  end
+  local function rivalNameOf(r, g, key, rec)
+    if key == "kris" then
+      return r.Kris and r.Kris.who and r.Kris.who(g.save.player and g.save.player.gender).name or "KRIS"
+    end
+    local first = rec.trainers and rec.trainers[1]
+    return first and first.name or key:upper()
+  end
+  -- The rival's trainer record and their last team's species.
+  local function rivalTrainer(key)
     local r = rivals()
     local g = game()
     if not (r and g) then return nil end
-    local m = r.member(Install.KRIS_MEETING)
+    local m = rivalMember(r, key)
     local classes = g.data.trainers and g.data.trainers.classes or {}
     local rec = m and classes[m.classId]
     if not rec then return nil end
@@ -189,23 +232,41 @@ function Install.install(mod, deps)
         for _, row in ipairs(t.party or {}) do own[#own + 1] = row.species end
       end
     end
-    local name = r.Kris and r.Kris.who and r.Kris.who(g.save.player and g.save.player.gender).name or "KRIS"
+    local name = rivalNameOf(r, g, key, rec)
+    local lines = Install.LINES[key] or Install.KRIS
     return {
       class = rec.index, classId = m.classId, className = rec.name, memberId = Install.MEMBER,
       name = rec.name and (rec.name .. " " .. name) or name, trainerName = name,
       baseMoney = 0, attributes = rec.attributes, items = {},
-      winText = Install.KRIS.win, lossText = Install.KRIS.loss,
+      winText = lines.win, lossText = lines.loss,
     }, own
   end
 
-  local function fight(vm, w, n, ruleNow, mons, shared, final)
+  -- The final's rival dressed: Kris's nicknames and abilities; Cap's and
+  -- Laser's nicknames on the species they share.
+  local function dressFinal(foes, key)
+    local r = rivals()
+    if not r then return end
+    if key == "kris" then
+      if r.KrisTrainer and r.KrisTrainer.dress then
+        pcall(r.KrisTrainer.dress, foes, deps.exportsOf("gleaming_abilities"))
+      end
+      return
+    end
+    if type(r.rivalBoss) ~= "function" then return end
+    local ok, b = pcall(r.rivalBoss, key)
+    local names = ok and b and b.nicknames or {}
+    for _, mon in ipairs(foes) do mon.nickname = names[mon.species] or mon.nickname end
+  end
+
+  local function fight(vm, w, n, ruleNow, mons, shared, final, key)
     local g = game()
     local rand = deps.R.rng(Cup.week(day()) + 1, trainerId() % 65536, n, 2804)
     local pokemon = g.data.pokemon or {}
     local trainer, intro, picks
     if final then
       local own
-      trainer, own = krisTrainer()
+      trainer, own = rivalTrainer(key or "kris")
       if trainer then
         picks = Teams.rival(ruleNow, own, deps.sets(), pokemon, rand, shared)
       end
@@ -219,12 +280,7 @@ function Install.install(mod, deps)
       local mon = build(p, Teams.SHARE[n] or 1)
       if mon then foes[#foes + 1] = mon end
     end
-    if final then
-      local r = rivals()
-      if r and r.KrisTrainer and r.KrisTrainer.dress then
-        pcall(r.KrisTrainer.dress, foes, deps.exportsOf("gleaming_abilities"))
-      end
-    end
+    if final then dressFinal(foes, key or "kris") end
     local mine = {}
     for _, mon in ipairs(mons) do
       local copy = deps.Copy.entrant(mon, Cup.LEVEL, copyEnv())
@@ -282,6 +338,8 @@ function Install.install(mod, deps)
     local Breeding = require("src.core.gen2.Breeding")
     local h = S.hooks and S.hooks(vm) or {}
     local inFinal = rivalIn()
+    local who = inFinal and rivalKey() or nil
+    local isRetired = retired()
     Steward.scene({
       say = function(text) say(vm, text) end,
       -- B on the menu is CANCEL.
@@ -322,13 +380,15 @@ function Install.install(mod, deps)
       store = deps.store(),
       day = day(),
       rule = rule(),
-      rivalName = rivalName(),
+      rivalNames = rivalNames(),
       rivalIn = inFinal,
-      rivalBefore = inFinal and Install.KRIS.before or nil,
+      rivalKey = who,
+      rivalBefore = who and (Install.LINES[who] or Install.KRIS).before or nil,
+      fought = function() Cup.fought(deps.store(), who, isRetired) end,
       rentals = rentals,
       fight = function(n, ruleNow, mons, shared, final)
         if n == 1 and h.writeSave then pcall(h.writeSave) end
-        return fight(vm, w, n, ruleNow, mons, shared, final)
+        return fight(vm, w, n, ruleNow, mons, shared, final, who)
       end,
       give = function(bp) return deps.Points.give(deps.store(), bp) end,
       goldCap = goldCap,
@@ -343,6 +403,7 @@ function Install.install(mod, deps)
     setRule = function(r) debugRule = r end,
     debugRule = function() return debugRule end,
     rivalIn = rivalIn,
+    rivalKey = rivalKey,
     setRival = function(v) debugRival = v end,
     debugRival = function() return debugRival end,
     clearEntry = function()

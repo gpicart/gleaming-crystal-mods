@@ -8,7 +8,11 @@
 --     and RENTAL;
 --   * one entry a week, won or lost; a refused entry is not spent;
 --   * the record: { week = the week entered, wins, byRule = { RULE = n },
---     rivalWins } under the save's "cup".
+--     rivalWins = { kris = n, cap = n, laser = n } (finals won against
+--     each), rivalNext } under the save's "cup";
+--   * the rival (Gleaming Rivals): Kris (Chris) in the final every other
+--     week; once Cap's and Laser's last story battles are won, Cap, Laser
+--     and Kris in turn, the turn moving on once one has been fought.
 local Cup = {}
 
 Cup.KEY = "cup"
@@ -70,6 +74,27 @@ end
 -- The rival waits in the final every other week.
 function Cup.rivalWeek(day) return Cup.week(day) % 2 == 1 end
 
+-- The rivals' turn once Cap and Laser are retired.
+Cup.RIVALS = { "cap", "laser", "kris" }
+local RIVAL = { cap = true, laser = true, kris = true }
+
+-- Who waits in a rival week's final: Kris until Cap's and Laser's last
+-- story battles are won (`retired`), then the turn.
+function Cup.rivalOf(r, retired)
+  if not retired then return "kris" end
+  return RIVAL[r and r.rivalNext] and r.rivalNext or Cup.RIVALS[1]
+end
+
+-- The final against `key` fought: the turn moves on (once retired).
+function Cup.fought(store, key, retired)
+  if not retired then return end
+  local r = Cup.record(store)
+  for i, k in ipairs(Cup.RIVALS) do
+    if k == key then r.rivalNext = Cup.RIVALS[i % #Cup.RIVALS + 1] end
+  end
+  Cup.save(store, r)
+end
+
 Cup.MENU = { "ENTER", "RESULTS", "CANCEL" }
 Cup.MENU_DONE = { "RESULTS", "CANCEL" }
 
@@ -122,7 +147,10 @@ function Cup.record(store)
   r.wins = whole(r.wins)
   if type(r.byRule) ~= "table" then r.byRule = {} end
   for _, rule in ipairs(Cup.RULES) do r.byRule[rule] = whole(r.byRule[rule]) end
-  r.rivalWins = whole(r.rivalWins)
+  local rw = r.rivalWins
+  if type(rw) ~= "table" then rw = { kris = rw } end
+  r.rivalWins = { kris = whole(rw.kris), cap = whole(rw.cap), laser = whole(rw.laser) }
+  if not RIVAL[r.rivalNext] then r.rivalNext = nil end
   if r.week ~= nil then r.week = tonumber(r.week) end
   return r
 end
@@ -143,12 +171,14 @@ function Cup.enter(store, day)
   return r
 end
 
--- A cup won under `rule` (and against the rival, `rival` true).
+-- A cup won under `rule` (and against the rival `rival`: "kris", "cap",
+-- "laser"; true is Kris).
 function Cup.won(store, rule, rival)
   local r = Cup.record(store)
   r.wins = r.wins + 1
   if r.byRule[rule] ~= nil then r.byRule[rule] = r.byRule[rule] + 1 end
-  if rival then r.rivalWins = r.rivalWins + 1 end
+  if rival == true then rival = "kris" end
+  if RIVAL[rival] then r.rivalWins[rival] = r.rivalWins[rival] + 1 end
   Cup.save(store, r)
   return r
 end
@@ -253,16 +283,19 @@ end
 
 -- ------------------------------------------------------------ RESULTS
 
--- One line per rule, and the finals won against the rival (`rivalName`,
--- with Gleaming Rivals).
-function Cup.resultLines(r, rivalName)
+-- One line per rule, and the finals won against each rival (`names`:
+-- { kris = name, cap = name, laser = name } with Gleaming Rivals; a
+-- string is Kris's).
+function Cup.resultLines(r, names)
+  if type(names) == "string" then names = { kris = names } end
   if r.wins == 0 then return { Cup.TEXT.noResults } end
   local lines = {}
   for _, rule in ipairs(Cup.RULES) do
     lines[#lines + 1] = Cup.TEXT.resultRow:format(Cup.NAMES[rule], r.byRule[rule] or 0)
   end
-  if rivalName and r.rivalWins > 0 then
-    lines[#lines + 1] = Cup.TEXT.rivalRow:format(rivalName, r.rivalWins)
+  for _, key in ipairs({ "kris", "cap", "laser" }) do
+    local n = r.rivalWins[key] or 0
+    if names and names[key] and n > 0 then lines[#lines + 1] = Cup.TEXT.rivalRow:format(names[key], n) end
   end
   return lines
 end

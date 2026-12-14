@@ -12,6 +12,8 @@
 --   ... then RUN_PHASE=2 (a new boot: continues in the hallway, quits, loses)
 --   RUN_HARD=1 with gleaming_difficulty installed: its DIFFICULTY reads HARD
 --   for the tower, whose bosses then bring their HARD sets.
+--   RUN_BOSS=CAP (LASER, KRIS...) in phase 2: floor 10's boss, with
+--   gleaming_rivals installed for the rivals.
 --
 -- The battles are won (or lost) by setting the foe's (or the player's) HP to
 -- 1 and pressing A: the driver checks the run, not the battle.  Winning, the
@@ -80,8 +82,10 @@ return function(game)
         local t = battle.trainer
         seen.classId = t and t.classId
         seen.size = #(battle.enemyParty or {})
-        seen.levels, seen.items = {}, {}
-        for i, m in ipairs(battle.enemyParty or {}) do seen.levels[i], seen.items[i] = m.level, m.item or "-" end
+        seen.levels, seen.items, seen.nicks = {}, {}, {}
+        for i, m in ipairs(battle.enemyParty or {}) do
+          seen.levels[i], seen.items[i], seen.nicks[i] = m.level, m.item or "-", m.nickname or "-"
+        end
         -- Winning, the foes only splash: no Explosion, Destiny Bond or
         -- Perish Song ends the battle some other way.
         if win then
@@ -357,7 +361,11 @@ return function(game)
     Specials.askNickname = function() named = named + 1 end
     local s10 = state()
     s10.floor, s10.doors = 10, { "boss" }
+    s10.debugBoss = os.getenv("RUN_BOSS")
     local final = Run.bossOf(env, s10)
+    if s10.debugBoss then
+      ok(final and final.key == s10.debugBoss, "floor 10's boss: %s", tostring(final and final.key))
+    end
     local partyBefore = #game.save.party
     answers = { true }
     door(9)
@@ -365,6 +373,11 @@ return function(game)
     Specials.askNickname = askNickname
     ok(seen.classId == final.class, "floor 10: %s as their own class (%s)", final.key, tostring(seen.classId))
     ok((seen.size or 0) >= 5, "with their whole team (%s)", tostring(seen.size))
+    if final.key == "CAP" or final.key == "LASER" then
+      local nicks = table.concat(seen.nicks or {}, ",")
+      local nick = final.key == "CAP" and "CANNON" or "HEAT"
+      ok(nicks:find(nick, 1, true) ~= nil, "%s's nicknames (%s)", final.key, nicks)
+    end
     ok(world.map.id == Run.LOBBY and not state().active and state().wins >= 1, "won: the lobby, a win")
     ok(#game.save.party == partyBefore + 1, "the prize joins the party (%d)", #game.save.party)
     local prize = game.save.party[#game.save.party]

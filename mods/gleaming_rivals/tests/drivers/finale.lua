@@ -137,36 +137,50 @@ return function(game)
     U.wait(80)
     shot("summit")
     local redTop = ex.redTop()
-    local fights, foes = 0, {}
-    local asked = false
-    for _ = 1, 6000 do
-      local top = game.stack:top()
-      local b = top and top.battle
-      if b then
-        if not foes[b] then
-          foes[b] = true
-          fights = fights + 1
-          local high = 0
-          for _, mon in ipairs(b.enemyParty or {}) do high = math.max(high, mon.level or 0) end
-          ok(high == math.max(redTop, 70), "fight %d: raised to %d (RED %d)", fights, high, redTop)
-          U.wait(100)
-          shot("fight" .. fights)
+    -- Both fights, won; answers how many, whether the heal question came
+    -- and the first foe's class.
+    local function fightBoth(tag)
+      local fights, foes, asked, firstClass = 0, {}, false, nil
+      for _ = 1, 6000 do
+        local top = game.stack:top()
+        local b = top and top.battle
+        if b then
+          if not foes[b] then
+            foes[b] = true
+            fights = fights + 1
+            local t = b.trainer or {}
+            if fights == 1 then firstClass = t.classId or t.class end
+            local high = 0
+            for _, mon in ipairs(b.enemyParty or {}) do high = math.max(high, mon.level or 0) end
+            if all.gleaming_shiny then
+              local shiny = "-"
+              for _, mon in ipairs(b.enemyParty or {}) do if mon.shiny then shiny = mon.species end end
+              ok(shiny == "BLASTOISE" or shiny == "CHARIZARD", "%s fight %d: the shiny starter (%s)",
+                tag, fights, shiny)
+            end
+            ok(high == math.max(redTop, 70), "%s fight %d: raised to %d (RED %d)", tag, fights, high, redTop)
+            U.wait(100)
+            shot(tag .. "-fight" .. fights)
+          end
+          for _, mon in ipairs(b.enemyParty or {}) do if (mon.hp or 0) > 1 then mon.hp = 1 end end
+          if b.enemy and (b.enemy.hp or 0) > 1 then b.enemy.hp = 1 end
+          for _, mon in ipairs(b.party or save.party) do if mon.maxHp then mon.hp = mon.maxHp end end
+          if b.player and b.player.maxHp then b.player.hp = b.player.maxHp end
+          if top.phase == "menu" and top.submit then
+            pcall(top.submit, top, { kind = "move", move = "ICE_BEAM", index = 1 })
+          end
+        elseif top and getmetatable(top) == ChoiceBox and not asked then
+          asked = true
+          shot(tag .. "-heal")
         end
-        for _, mon in ipairs(b.enemyParty or {}) do if (mon.hp or 0) > 1 then mon.hp = 1 end end
-        if b.enemy and (b.enemy.hp or 0) > 1 then b.enemy.hp = 1 end
-        for _, mon in ipairs(b.party or save.party) do if mon.maxHp then mon.hp = mon.maxHp end end
-        if b.player and b.player.maxHp then b.player.hp = b.player.maxHp end
-        if top.phase == "menu" and top.submit then
-          pcall(top.submit, top, { kind = "move", move = "ICE_BEAM", index = 1 })
-        end
-      elseif top and getmetatable(top) == ChoiceBox and not asked then
-        asked = true
-        shot("heal")
+        U.tap(game, "a")
+        U.wait(3)
+        if fights >= 2 and idle() then break end
       end
-      U.tap(game, "a")
-      U.wait(3)
-      if fights >= 2 and idle() then break end
+      return fights, asked, firstClass
     end
+    local fights, asked, firstClass = fightBoth("first")
+    ok(firstClass == "CAP", "Cap first, Laser second the first time (%s)", tostring(firstClass))
     ok(fights == 2, "two fights (%d)", fights)
     ok(asked, "the heal question came")
     local rec = ms.finale or {}
@@ -180,6 +194,51 @@ return function(game)
     U.wait(60)
     local c2 = npcOf("cap")
     ok(c2 == nil or c2.hidden, "the summit is empty after")
+
+    if all.gleaming_records then
+      local marks = {}
+      for _, m in ipairs(all.gleaming_records.marks()) do marks[m.key] = m.done end
+      ok(marks.rivals == true and marks.summit == true, "RECORDS 2: Rivals and Summit (%s, %s)",
+        tostring(marks.rivals), tostring(marks.summit))
+    end
+    -- The Lavender scene stands now; the house's ask line is the new one.
+    ok(Scenes.active(Scenes.byKey("lavender"), ex.rivalEnv()), "Lavender's scene stands")
+    ok(ex.houseGuest("cap").ask == F.ASK_AFTER.cap, "the house: Cap's new ask line")
+
+    -- A week on: the rematch, Laser first, 5 BP.
+    local agenda = all.gleaming_agenda
+    if agenda then
+      local function summitRow()
+        for _, row in ipairs(agenda.rows("you")) do if row.title == "Mt. Silver" then return row end end
+      end
+      ok(summitRow() == nil, "the AGENDA: no summit row the week after")
+      ms.finale.beat = today
+      local news = table.concat(agenda.news() or {}, " | ")
+      ok(news:find("Cap and Laser", 1, true) ~= nil, "GLEAMING NEWS: %s", news)
+      ms.finale.beat = today - 9
+      ms.finale.lastWin = today - 7
+      ok(summitRow() ~= nil, "the AGENDA: Mt. Silver, Cap & Laser wait")
+    end
+    ms.finale.lastWin = today - 7
+    local bp = all.gleaming_frontier and all.gleaming_frontier.count() or 0
+    world:warpToMapId(F.MAP, 9, 15, "up")
+    U.wait(60)
+    cap, laser = npcOf("cap"), npcOf("laser")
+    ok(cap and laser and not cap.hidden and not laser.hidden, "a week on: both wait again")
+    U.hold(game, "up", 12)
+    U.wait(10)
+    U.hold(game, "up", 12)
+    U.wait(10)
+    ok(world:scriptRunning(), "the rematch starts")
+    local f2, _, first2 = fightBoth("week")
+    ok(f2 == 2, "two fights again (%d)", f2)
+    ok(first2 == "LASER", "Laser first this time (%s)", tostring(first2))
+    ok((ms.finale or {}).wins == 2, "won again")
+    if all.gleaming_frontier then
+      ok(all.gleaming_frontier.count() - bp == F.BP_WEEK, "5 BP (%d)", all.gleaming_frontier.count() - bp)
+    end
+    U.wait(30)
+    shot("week-after")
     finish()
   end
   local okRun, err = xpcall(run, debug.traceback)

@@ -4,7 +4,8 @@
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> DRIVER_MODS="gleaming_rivals" \
 --     tools/driver.sh mods/gleaming_rivals/tests/drivers/scene.lua
 --
--- SCENE=azalea|ecruteak|saffron (default azalea).  The save is put where
+-- SCENE=azalea|ecruteak|saffron|lavender (default azalea); Lavender's save
+-- has the summit won (src/Finale.lua's record).  The save is put where
 -- the scene stands (its `when` holding; for Saffron both last battles won),
 -- the player warps beside its first trigger cell, or for Saffron to the
 -- city's west gate, and steps on.  Both talk (both seen in the shots), and
@@ -18,6 +19,7 @@ local START = {
   azalea = { 32, 11, "left" },
   ecruteak = { 9, 5, "left" },
   saffron = { 0, 24, "right" },
+  lavender = { 9, 14, "right" },
 }
 
 return function(game)
@@ -62,6 +64,16 @@ return function(game)
         for m in ipairs(rival.battles) do events:set(E.wonFlag(rival.key, m), true) end
       end
       for _, c in ipairs(cond.all or {}) do apply(c) end
+      if cond.finale == "won" then
+        local ms = game.mods.modSave.gleaming_rivals
+        local today = ex.Finale.today(game.mods.exports.gleaming_clock)
+        ms.redBeaten = true
+        ms.finale = { start = today - 3, beat = today - 2, phoned = today - 2, runs = 1, wins = 1, lastWin = today }
+        for _, k in ipairs({ "cap", "laser" }) do
+          local rival = E.byKey(k)
+          for m in ipairs(rival.battles) do events:set(E.wonFlag(k, m), true) end
+        end
+      end
     end
     apply(scene.when)
     if scene.lapse and scene.lapse.event then

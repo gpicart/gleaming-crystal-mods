@@ -25,7 +25,7 @@ end
 
 -- The data.
 do
-  T.eq(#Scenes.list(), 4, "four scenes: Azalea, Ecruteak's gate, Saffron, the invitation")
+  T.eq(#Scenes.list(), 5, "five scenes: Azalea, Ecruteak's gate, Saffron, the invitation, Lavender")
   for _, scene in ipairs(Scenes.list()) do
     T.eq(#scene.actors, 2, scene.key .. ": both of them")
     T.check(#Scenes.lines(scene) > 0 and scene.notice <= #Scenes.lines(scene), scene.key .. ": its lines")

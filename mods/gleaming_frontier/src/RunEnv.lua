@@ -71,6 +71,22 @@ function RunEnv.install(env, deps)
     local s = save()
     return s and s.player and s.player.gender
   end
+  -- Cap and Laser as floor 10's bosses: { CAP = { sprite, palette, who } }.
+  local function capLaser()
+    local r = exportsOf("gleaming_rivals")
+    if r and type(r.rivalBoss) == "function" then return r end
+    return nil
+  end
+  function env.rivalLooks()
+    local r = capLaser()
+    if not r then return nil end
+    local out = {}
+    for _, key in ipairs({ "cap", "laser" }) do
+      local ok, b = pcall(r.rivalBoss, key)
+      if ok and type(b) == "table" then out[key:upper()] = { sprite = b.sprite, palette = b.palette, who = b.who } end
+    end
+    return out
+  end
   function env.hasKris()
     local r = rivals()
     local classes = data().trainers and data().trainers.classes or {}
@@ -114,7 +130,7 @@ function RunEnv.install(env, deps)
   function env.bossParty(boss, level)
     local d = data()
     local classes = d.trainers and d.trainers.classes or {}
-    local rows, classId = Bosses.rows(boss, {
+    local rows, classId, memberId = Bosses.rows(boss, {
       hard = RunEnv.hard(exportsOf),
       playerStarter = playerStarter(),
       rom = function(cid, id)
@@ -125,6 +141,11 @@ function RunEnv.install(env, deps)
         local r = rivals()
         local m = r and r.member(RunEnv.KRIS_MEETING)
         return m and { classId = r.KrisTrainer.classFor(gender()), member = m.member } or nil
+      end,
+      rival = function(key)
+        local r = capLaser()
+        local ok, b = pcall(function() return r and r.rivalBoss(key) end)
+        return ok and b and { classId = b.classId, member = b.id } or nil
       end,
     })
     classId = classId or boss.class
@@ -139,6 +160,9 @@ function RunEnv.install(env, deps)
       if mon then party[#party + 1] = mon end
     end
     RunEnv.giveAbilities(party, exportsOf("gleaming_abilities"), Bosses.abilities(boss))
+    -- Cap's and Laser's moves, nicknames and EVs from their story battle.
+    local r = (boss.key == "CAP" or boss.key == "LASER") and capLaser()
+    if r and type(r.dressRival) == "function" then pcall(r.dressRival, classId, memberId, party) end
     local name
     if boss.key == "SILVER" then
       local s = save()

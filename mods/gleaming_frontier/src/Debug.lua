@@ -35,6 +35,7 @@ Debug.MYSTERY = { "vendor", "hard", "strong", "trainee", "empty" }
 --   saveHall(s), saveArcade(s)
 --   types()                  the Hall's types
 --   hasKris()                Gleaming Rivals installed
+--   rivalLooks()             Cap's and Laser's looks (Gleaming Rivals)
 --   warp(map, x, y)          into a map of the mod's own
 --   LOBBY, HALL, AT          the run's maps and cells
 function Debug.register(api, d)
@@ -146,7 +147,7 @@ function Debug.register(api, d)
           if not needRun(ctx) then return end
           local rows = { { label = "ROLLED" } }
           for _, floor in ipairs({ 5, 10 }) do
-            for _, b in ipairs(d.Bosses.list(floor, d.hasKris())) do
+            for _, b in ipairs(d.Bosses.list(floor, d.hasKris(), d.rivalLooks and d.rivalLooks())) do
               rows[#rows + 1] = { label = upper(b.key):gsub("_", " ") .. "  F" .. floor, key = b.key, floor = floor }
             end
           end
