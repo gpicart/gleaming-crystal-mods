@@ -155,6 +155,32 @@ return function(game)
       tapWait("b", 20)
       ok(top() == page, "B: back to the tab")
     end
+    -- Fly's map and the wall's (FLY MAP): a Pokemon and two visited places.
+    local Mon = require("src.battle.gen2.Mon")
+    local pidgeot = Mon.new(game.data, "PIDGEOT", 40, {})
+    Mon.stampOT(game.save, pidgeot)
+    game.save.party = game.save.party or {}
+    table.insert(game.save.party, 1, pidgeot)
+    game.save.visitedSpawns = game.save.visitedSpawns or {}
+    game.save.visitedSpawns.SPAWN_GOLDENROD = true
+    game.save.visitedSpawns.SPAWN_VIOLET = true
+    before = exports.flyDrawn()
+    if press("Fly map") then
+      U.wait(20)
+      ok(top() ~= page and top().fly ~= nil and exports.flyDrawn() > before, "Fly's map, this mod's")
+      shot("pokegear-debug-3-fly.png")
+      local spawn = top().fly and top():flyRow() and top():flyRow().spawn
+      tapWait("a", 20)
+      ok(top() == page and page.note and tostring(page.note):find(tostring(spawn), 1, true) ~= nil,
+        "A: back to the tab, it names the place (%s)", tostring(page.note))
+    end
+    before = exports.flyDrawn()
+    if press("Town map") then
+      U.wait(20)
+      ok(top() ~= page and top().townMap and exports.flyDrawn() > before, "the wall's town map, this mod's")
+      tapWait("b", 20)
+      ok(top() == page, "B: back to the tab")
+    end
     finish()
   end
   local okRun, err = xpcall(run, debug.traceback)
