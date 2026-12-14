@@ -76,6 +76,11 @@ return function(game)
 
   U.tap(game, "select")
   U.wait(10)
+  -- With Gleaming IVs SELECT goes stats, EVs, IVs: one more to come back.
+  if game.mods.exports.gleaming_ivs then
+    U.tap(game, "select")
+    U.wait(10)
+  end
   ok(at(11, 9) == nil and at(11, 8) ~= nil, "SELECT again: the stats are back")
   U.shot(game, out .. "/summary-blue-again.png")
 

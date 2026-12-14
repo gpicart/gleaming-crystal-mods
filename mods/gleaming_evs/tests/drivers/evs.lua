@@ -58,6 +58,10 @@ return function(game)
     local mon = Mon.new(data, species, level, { dvs = dvs })
     Mon.stampOT(save, mon)
     mon.statExp = statExp
+    -- With Gleaming Natures a neutral nature, so the stats are Crystal's
+    -- formula alone (saving would otherwise stamp one from the DVs).
+    local natures = loader.exports.gleaming_natures
+    if natures then natures.set(mon, "Hardy", data) end
     Mon.refreshStats(mon, data)
     mon.hp = mon.maxHp
     return mon
@@ -71,7 +75,20 @@ return function(game)
   local written = game:writeSave()
   ok(written ~= false, "the game saved (%s)", tostring(written))
   ok(Evs.isEvs(light.statExp) and Evs.isEvs(heavy.statExp), "saving converted the party to EVs")
-  ok(line(light.stats) == lightBefore, "light training keeps exactly its stats (%s)", line(light.stats))
+  -- With Gleaming IVs the DVs turn into IVs on the same save, and the IV
+  -- formula rounds its own way: a point either side is allowed then.
+  local function near(a, b)
+    if a == b then return true end
+    if not loader.exports.gleaming_ivs then return false end
+    local sa, sb = {}, {}
+    for n in a:gmatch("%d+") do sa[#sa + 1] = tonumber(n) end
+    for n in b:gmatch("%d+") do sb[#sb + 1] = tonumber(n) end
+    for i = 1, #sa do if math.abs(sa[i] - sb[i]) > 1 then return false end end
+    return #sa == #sb
+  end
+  ok(near(line(light.stats), lightBefore), "light training keeps its stats (%s, was %s)", line(light.stats),
+    lightBefore)
+  lightBefore = line(light.stats)
   ok(line(light.statExp) == "60/20/0/90/110/110", "its EVs are ceil(sqrt(exp)) (%s)", line(light.statExp))
   ok(Evs.total(heavy.statExp) == 510, "a maxed Feraligatr is cut to 510 (%s)", line(heavy.statExp))
   ok(heavy.stats.attack < Mon.stats(data.pokemon.FERALIGATR.baseStats, dvs, 100, maxedExp).attack,

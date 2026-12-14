@@ -51,6 +51,10 @@ return function(game)
   local function crystal(species, level, dvs)
     local mon = Mon.new(data, species, level, { dvs = dvs })
     Mon.stampOT(save, mon)
+    -- With Gleaming Natures a neutral nature, so the stats compared are the
+    -- DV and IV formulas alone (saving would otherwise stamp one).
+    local natures = game.mods.exports.gleaming_natures
+    if natures then natures.set(mon, "Hardy", data) end
     mon.hp = mon.maxHp
     return mon
   end
