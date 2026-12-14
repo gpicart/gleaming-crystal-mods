@@ -176,6 +176,10 @@ end
 --                      written move is there (Gleaming Moveset), the
 --                      Gleaming set replaces the Crystal one
 --   ctx.setEvs(mon, evs)   Gleaming EVs' `set`, when installed
+--   ctx.setNature(mon, name)   Gleaming Natures' `set`, when installed:
+--                      the nature Gleaming writes on that row (the others
+--                      are left without one: neutral, or Gleaming
+--                      Difficulty's on HARD and ULTRA)
 -- Each Pokemon also carries mon.gleamingTeamRow = { species, evs } for
 -- Gleaming Difficulty's own-spread rule.  Matched by slot, so Gleaming
 -- Scaling's evolutions keep their set.
@@ -206,6 +210,7 @@ function CapLaserTrainer.dress(classId, memberId, party, ctx)
         mon.gleamingTeamRow = { species = mon.species, evs = row.evs }
         if ctx.setEvs then pcall(ctx.setEvs, mon, row.evs) end
       end
+      if row.nature and ctx.setNature then pcall(ctx.setNature, mon, row.nature) end
     end
   end
   return party

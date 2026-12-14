@@ -126,7 +126,8 @@ As in the later games, the first Pokemon of the party (fainted or not, never an 
 - **Suction Cups, Sticky Hold**: a rod that would not bite gets a second try.
 - **Flame Body, Magma Armor**, anywhere in the party: Eggs hatch in half the steps.
 - **Pickup**: after every battle not lost, each Pokemon with Pickup and no held item has one chance in ten to be holding an item it found, silently, as in the games: Potions and Poke Balls at first, up to Rare Candy, PP Up, Max Elixer and Nuggets late (never a Master Ball or a key item).
-- **Honey Gather** and **Synchronize** do nothing: Crystal has no Honey and no natures.
+- **Honey Gather** does nothing: Crystal has no Honey.
+- **Synchronize** needs [Gleaming Natures](../gleaming_natures/README.md): with it, when the first Pokemon of your party has Synchronize, a wild Pokemon takes its nature one time in two (the rule lives in that mod). Without it, Crystal has no natures and it does nothing outside battle.
 
 Sweet Scent and scripted encounters ignore the rate and Intimidate; the Bug-Catching Contest keeps its own list.
 

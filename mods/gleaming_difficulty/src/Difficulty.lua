@@ -188,6 +188,68 @@ function Difficulty.atShare(spread, share)
   return out
 end
 
+-- ------------------------------------------------------------ the nature
+
+-- With Gleaming Natures installed, on HARD and ULTRA, a nature that fits
+-- its spread: a boss's Pokemon from the first battle (gpicart, 2026-12-14),
+-- an ordinary trainer's from this many badges (Gleaming Crystal's rule).
+-- Before, they stay neutral, as Crystal's.
+Difficulty.NATURE_BADGES = 3
+
+-- The other attacking stat.
+local OTHER = { attack = "specialAttack", specialAttack = "attack" }
+
+-- The stat a Pokemon's nature raises and the one it lowers, from the side
+-- it attacks with and its spread (the full one or a written one):
+--   * fast (252 in Speed): Speed up, the other attack down (Jolly, Timid);
+--   * a wall (252 in HP and a defence, less in its attack): that defence
+--     up, the other attack down (Bold, Impish, Calm, Careful);
+--   * else its attack up, the other down (Adamant, Modest).
+-- Answers two of Gleaming Natures' STATS keys.
+function Difficulty.natureFor(side, spread)
+  side = OTHER[side] and side or "attack"
+  local down = OTHER[side]
+  spread = spread or {}
+  local function full(key) return (spread[key] or 0) >= Difficulty.MAX_EV end
+  if full("speed") then return "speed", down end
+  if full("hp") and not full(side) then
+    local bulk = (spread.defense or 0) >= (spread.specialDefense or 0) and "defense" or "specialDefense"
+    if full(bulk) then return bulk, down end
+  end
+  return side, down
+end
+
+-- Does a team's Pokemon get natures now?  `boss`: a boss's team.
+function Difficulty.naturesOn(difficulty, badges, memberId, boss)
+  if not Difficulty.raised(difficulty) or Difficulty.untouched(memberId) then return false end
+  if boss then return true end
+  return (tonumber(badges) or 0) >= Difficulty.NATURE_BADGES
+end
+
+-- Gives every Pokemon of a team without a nature one (Difficulty.natureFor).
+-- A Pokemon that already has one (a rival's written nature) keeps it.
+--   env.natures         Gleaming Natures' exports (hasNature, pick, set)
+--   env.base(species), env.categoryOf, env.moves   as trainTeam's
+--   env.data            the game's data (for `set`'s stats)
+-- Returns how many got one.
+function Difficulty.giveNatures(party, env)
+  local x = env and env.natures
+  if type(party) ~= "table" or not (x and x.hasNature and x.pick and x.set) then return 0 end
+  local n = 0
+  for _, mon in ipairs(party) do
+    if type(mon) == "table" and not mon.isEgg and not x.hasNature(mon.dvs) then
+      local base = env.base(mon.species) or {}
+      local side = Difficulty.side(mon.moves, base, env.categoryOf, env.moves)
+      local spread = Difficulty.fullSpread(base, side)
+      local row = mon.gleamingTeamRow
+      if type(row) == "table" and type(row.evs) == "table" then spread = Difficulty.ownSpread(row.evs) end
+      local name = x.pick(Difficulty.natureFor(side, spread))
+      if name and x.set(mon, name, env.data) then n = n + 1 end
+    end
+  end
+  return n
+end
+
 -- ------------------------------------------------------------ the DVs
 
 Difficulty.CRYSTAL_DVS = { attack = 9, defense = 8, speed = 8, special = 8 }

@@ -63,6 +63,35 @@ KrisTeams.ABILITIES = {
   TOGETIC = "SERENE_GRACE", TOGEPI = "SERENE_GRACE",
 }
 
+-- With Gleaming Natures: the natures of the last two meetings (all
+-- difficulties), chosen as Gleaming Crystal writes Cap's and Laser's last
+-- teams (Adamant for a physical attacker, Timid for a fast special one,
+-- Bold or Impish for the bulky ones): on Route 25 the starter and the two
+-- strongest, at Mt. Silver all six.  The rest have none: neutral, or
+-- Gleaming Difficulty's on HARD and ULTRA.
+KrisTeams.NATURES = {
+  [7] = {
+    JOLTEON = "TIMID", AZUMARILL = "ADAMANT",
+    MEGANIUM = "BOLD", TYPHLOSION = "TIMID", FERALIGATR = "ADAMANT",
+  },
+  [8] = {
+    TOGETIC = "IMPISH", JOLTEON = "TIMID", HERACROSS = "ADAMANT", AZUMARILL = "ADAMANT",
+    DRAGONITE = "ADAMANT",
+    MEGANIUM = "BOLD", TYPHLOSION = "TIMID", FERALIGATR = "ADAMANT",
+  },
+}
+
+-- The nature Kris's `species` has in meeting `n`, or nil.
+function KrisTeams.nature(n, species)
+  local list = KrisTeams.NATURES[tonumber(n) or 0]
+  return list and list[species] or nil
+end
+
+-- The meeting a member id is from (KRIS7_TOTODILE_HARD: 7), or nil.
+function KrisTeams.meetingOf(memberId)
+  return tonumber(tostring(memberId or ""):match("^%u+(%d+)_"))
+end
+
 local function m(species, level, moves, item)
   return { species = species, level = level, moves = moves, item = item }
 end

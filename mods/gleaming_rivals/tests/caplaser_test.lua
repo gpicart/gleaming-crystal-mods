@@ -153,6 +153,31 @@ do
   T.eq(laser[3].nickname, "HURRICANE", "Larvitar is HURRICANE")
   T.eq(laser[3].moves[4].id, "BULLDOZE", "by member number too")
   T.eq(Trainer.dress("KRIS", "KRIS1_CYNDAQUIL", { 1 }, {})[1], 1, "not theirs: untouched")
+  -- Gleaming's natures, with Gleaming Natures.
+  local named = {}
+  local function setNature(mon, name) named[#named + 1] = mon.species .. "=" .. name end
+  Trainer.dress("CAP", "CAP3", party("cap", 3), { moves = all, setNature = setNature })
+  T.eq(#named, 0, "Cap's third battle: none written")
+  Trainer.dress("CAP", "CAP5", party("cap", 5), { moves = all, setNature = setNature })
+  T.eq(table.concat(named, ","), "VAPOREON=BOLD,ALAKAZAM=TIMID,AMPHAROS=MODEST,BLASTOISE=MODEST",
+    "Cap's fifth: Gleaming's four")
+  named = {}
+  Trainer.dress("LASER", "LASER5", party("laser", 5), { moves = all, setNature = setNature })
+  T.eq(table.concat(named, ","),
+    "UMBREON=CALM,FERALIGATR=ADAMANT,TYRANITAR=ADAMANT,DRAGONITE=ADAMANT,CHARIZARD=TIMID,GENGAR=TIMID",
+    "Laser's last: all six")
+  named = {}
+  Trainer.dress("CAP", "CAP6", party("cap", 6), { moves = all })
+  T.eq(#named, 0, "no Gleaming Natures: nothing written")
+  for _, key in ipairs(Teams.KEYS) do
+    for n in ipairs(Teams.battles(key)) do
+      for _, row in ipairs(Teams.party(key, n)) do
+        if row.nature then
+          T.check(row.nature:match("^%u+$") ~= nil, key .. n .. ": a nature name " .. row.nature)
+        end
+      end
+    end
+  end
   for _, key in ipairs(Teams.KEYS) do
     for _, name in pairs(Teams.NICKNAMES[key]) do
       T.check(#name <= 10, key .. ": nickname fits " .. name)
