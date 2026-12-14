@@ -12,6 +12,8 @@
 --   Page by page   a line where the player speaks on some pages only
 --   Trainer        a line with a trainer's tab, the longest Crystal has
 --   YES/NO         a question: the card and the highlight
+--   Map sign       closes the menu and puts up the map's name sign for the
+--                  place the player is in (Crystal only)
 --   Names found    how many paragraphs of the ROM's texts start with a name
 --   Kit            the kit's version the other UI mods read
 local Debug = {}
@@ -41,7 +43,7 @@ function Debug.countNames(texts, split)
 end
 
 -- Adds the UI tab.  `api` is gleaming_debug's exports; `deps` comes from
--- main.lua: { TextBox, Speaker, KIT }.
+-- main.lua: { TextBox, Speaker, KIT, MapNameSign }.
 function Debug.register(api, deps)
   local TextBox, Speaker = deps.TextBox, deps.Speaker
   local counted = nil
@@ -77,6 +79,15 @@ function Debug.register(api, deps)
             show(ctx, Debug.QUESTION, {
               choice = function(yes) ctx.say(yes and "YES" or "NO") end,
             })
+          end },
+        { label = "Map sign", value = "Show", action = function(ctx)
+            if not deps.MapNameSign then return ctx.say("Crystal only") end
+            local world = ctx.game and ctx.game.world
+            local name = world and world.landmarkName and world:landmarkName()
+            if not name then return ctx.say("No place here") end
+            ctx.close()
+            world.mapSign = { timer = deps.MapNameSign.DURATION or 60, frames = 0, shown = false,
+              name = (name:gsub("\n", " ")) }
           end },
         { label = "Names found", dim = true, value = function(ctx)
             if counted == nil then
