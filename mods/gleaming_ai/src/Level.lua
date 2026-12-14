@@ -11,6 +11,13 @@ local Level = {}
 
 Level.CRYSTAL, Level.IMPROVED, Level.SHARP = "crystal", "improved", "sharp"
 Level.ORDER = { Level.CRYSTAL, Level.IMPROVED, Level.SHARP }
+
+-- The option's label for the game's own AI: CRYSTAL on Crystal, ORIGINAL on
+-- Gold and Silver (gen1recomp's GameVersion id).
+function Level.originalLabel(version)
+  if version == "gold" or version == "silver" then return "ORIGINAL" end
+  return "CRYSTAL"
+end
 Level.DEFAULT = Level.IMPROVED
 
 local RANK = {}

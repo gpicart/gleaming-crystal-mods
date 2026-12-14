@@ -2,12 +2,12 @@
   "id": "gleaming_ai",
   "title": "Gleaming AI",
   "author": "gpicart",
-  "summary": "A trainer AI for Pokemon Crystal that plays better: CRYSTAL, IMPROVED or SHARP in the options.",
+  "summary": "A trainer AI for Pokemon Gold, Silver and Crystal that plays better: the game's own, IMPROVED or SHARP in the options.",
   "categories": ["GAMEPLAY"],
-  "tags": ["crystal", "battle", "ai", "trainers"],
+  "tags": ["gold", "silver", "crystal", "battle", "ai", "trainers"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",
   "github": "gpicart/gleaming-crystal-mods",
   "automatic_version_check": true,
-  "games": ["crystal"],
+  "games": ["gold", "silver", "crystal"],
   "license": "GPL-3.0-only with Section 7 terms"
 }
