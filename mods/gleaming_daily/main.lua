@@ -269,7 +269,7 @@ return function(mod)
             if not okD then print("[gleaming_daily] weather: " .. tostring(err)) end
           end
         end
-        return (table.unpack or unpack)(results)
+        return unpack(results)
       end)
     end)
   end

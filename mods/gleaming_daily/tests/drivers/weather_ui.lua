@@ -3,7 +3,7 @@
 -- cut the weather at the box's top, or took it away).
 --
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> DRIVER_MODS=gleaming_daily \
---     tools/driver.sh mods/gleaming_daily/tests/drivers/weather_ui.lua [<Gmarc's voxel mod folder>]
+--     tools/driver.sh mods/gleaming_daily/tests/drivers/weather_ui.lua [<voxel mod folder>]
 --
 -- With Gmarc's voxel mod given and WEATHER_UI_3D=1 the map is in 3D.
 -- WEATHER_UI_KIND picks the kind (default mist).  Checks, on ROUTE_31 with
@@ -25,7 +25,8 @@ return function(game)
     return cond
   end
   local function finish()
-    print("[weather_ui] " .. (fails == 0 and "PASS all claims" or (fails .. " claims failed")) .. " -- shots in " .. out)
+    print("[weather_ui] " ..
+      (fails == 0 and "PASS all claims" or (fails .. " claims failed")) .. " -- shots in " .. out)
     love.event.quit(fails == 0 and 0 or 1)
   end
 
