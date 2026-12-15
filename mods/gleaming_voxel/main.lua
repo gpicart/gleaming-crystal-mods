@@ -4,10 +4,13 @@
 --   * the 3 key steps the 3D view's angles, as the voxel mod means it
 --     (src/Hotkey.lua);
 --   * the labs' bookcases stand two cells deep, as deep as the game blocks
---     them (src/Bookcases.lua).
+--     them (src/Bookcases.lua);
+--   * a move's effects in a 3D battle are drawn in front of the Pokemon's
+--     cards, without their shadows (src/FxCard.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Bookcases = require(src .. "Bookcases")
+  local FxCard = require(src .. "FxCard")
   local Hotkey = require(src .. "Hotkey")
   local Patch = require(src .. "Patch")
   local VOXEL_ID = "gmarcs_gen2_voxel_mod"
@@ -30,6 +33,16 @@ return function(mod)
   if okState and type(VoxelState) == "table" and Hotkey.install(require("src.core.Game2"), Patch,
       require("src.core.Input"), require("src.render.Pipelines"), VoxelState.nextHotkeyLevel) then
     say("the 3 key steps the 3D view")
+  end
+
+  -- Move effects in front of the battle cards.
+  local okFx, whyFx = FxCard.install(lib, Patch)
+  mod.exports = mod.exports or {}
+  mod.exports.FxCard = FxCard   -- read by tests/drivers/fx3d.lua
+  if okFx then
+    say("move effects are drawn in front of the battle cards")
+  else
+    say("move effects stay where the voxel mod draws them (%s)", tostring(whyFx))
   end
 
   -- The bookcases, once the game's data is loaded and before a map is built.
