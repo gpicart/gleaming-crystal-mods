@@ -26,7 +26,8 @@ Agenda.GUIDE = {
   { "Daily weather", {
     "Every day three\nroutes have rain\vor harsh sunlight.",
     "Cold routes can\nget snow, rocky\vones sandstorms,\vgreen ones MIST.",
-    "Battles there\nstart in that\vweather.",
+    "Battles there\nstart in that\vweather. Snow\vbrings hail.",
+    "In MIST no one's\nstats can be\vlowered by a foe.",
   } },
   { "The alpha", {
     "Every day one wild\nPOKéMON, far\vstronger than the\vothers, waits in\vthe grass of a\vroute you walked.",
