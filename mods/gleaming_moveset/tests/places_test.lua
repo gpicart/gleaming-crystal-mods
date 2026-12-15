@@ -53,7 +53,7 @@ for _, g in ipairs(Places.GIFTS) do
   T.check(where[g.move] == nil, g.move .. " placed once (gift)")
   where[g.move] = g.map
 end
-T.eq(#Places.BALLS + #Places.GIFTS, 8, "five balls and three gifts")
+T.eq(#Places.BALLS + #Places.GIFTS, 9, "six balls and three gifts")
 local shelves = Places.shelves()
 for _, move in ipairs(Places.found()) do
   T.check(has(shelves[Places.ALSO_SOLD], move), move .. " also sold at Celadon's TM floor")
@@ -121,6 +121,7 @@ for _, t in ipairs(Places.TUTORS) do
   T.check(content.texts[Places.key("tutor", t.move, "ask")]:find(moveName(t.move), 1, true) ~= nil,
     t.move .. ": the tutor names the move")
 end
+
 local producer = content.scripts[Places.key("producer")]
 T.eq(producer[3].op, "checkevent", "the producer first checks Team Rocket")
 T.eq(producer[3].event, Places.EVENT_CLEARED_RADIO_TOWER, "with the director's flag")
@@ -136,7 +137,7 @@ local function fakeData()
   map("ROUTE_99", { { index = 1, type = Places.ITEMBALL, sprite = "SPRITE_POKE_BALL", spriteId = 84,
     movement = 1, itemball = { item = 36, quantity = 1 }, eventFlag = 1980, x = 1, y = 1,
     radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0, script = 7 } })
-  table.insert(maps.AZALEA_TOWN.objects, { index = 7, x = 1, y = 1 })
+  table.insert(maps.LAKE_OF_RAGE.objects, { index = 7, x = 1, y = 1 })
   local data = {
     gen2Maps = maps,
     gen2Marts = { lists = {} },
@@ -148,8 +149,8 @@ local function fakeData()
 end
 local data = fakeData()
 T.check(Places.apply(data, TutorSprite.NAME, moveName), "apply runs on stand-in data")
-local azalea = data.gen2Maps.AZALEA_TOWN.objects
-T.eq(#azalea, 2, "Azalea: its own person and the tutor")
+local azalea = data.gen2Maps.LAKE_OF_RAGE.objects
+T.eq(#azalea, 2, "Lake of Rage: its own person and the tutor")
 T.eq(azalea[2].index, 8, "the tutor's index follows the map's")
 T.eq(azalea[2].sprite, TutorSprite.NAME, "in the tutors' sprite")
 T.eq(azalea[2].scriptKey, Places.key("tutor", "SIGNAL_BEAM"), "with its script")
@@ -218,8 +219,40 @@ T.check(has(lists[31], "TM_PSYCHO_CUT"), "and Saffron sells it then")
 local inRuins = false
 for _, b in ipairs(Places.BALLS) do inRuins = inRuins or b.move == "PSYCHO_CUT" end
 T.check(not inRuins, "no PSYCHO CUT ball in the Ruins of Alph")
-T.eq(Places.ballFlag(3), Places.FIRST_EVENT + 3, "the Ruins' flag stays unused: LIQUIDATION keeps its own")
-T.eq(Places.giftFlag(1), Places.FIRST_EVENT + 6, "and the gifts keep theirs")
+T.eq(Places.giftFlag(1), Places.FIRST_EVENT + 6, "the gifts' flags after the six ball slots")
+
+-- The power rule (Gleaming Crystal's): every place gives its move only
+-- where the player already has the badges for it, in Crystal's order.
+local Moves2 = require("mods.gleaming_moveset.src.Moves")
+local Modern = require("mods.gleaming_moveset.src.ModernNumbers")
+-- Crystal's own moves among the new TMs, at their Crystal power.
+local CRYSTAL_POWER = { ROCK_SLIDE = 75, EXPLOSION = 250, ICE_BEAM = 95, THUNDERBOLT = 95,
+  FLAMETHROWER = 95, FALSE_SWIPE = 40 }
+local function power(move)
+  if Places.POWER[move] then return Places.POWER[move] end
+  local d = Moves2.LIST[move]
+  if d then return d.power or 0 end
+  local m = Modern.MOVES[move]
+  if m and m.power then return m.power end
+  return CRYSTAL_POWER[move] or 0
+end
+T.eq(Places.powerCap(4), 60, "four badges: 60 at most")
+T.eq(Places.powerCap(5), 80, "five: 80")
+T.eq(Places.powerCap(8), math.huge, "eight: anything")
+local function fits(where, move, badges)
+  if Places.KEPT[move] then return end
+  local p = power(move)
+  T.check(p <= Places.powerCap(badges), ("%s: %s (%d power) with %d badges"):format(where, move, p, badges))
+end
+for _, shop in ipairs(Places.SHOPS) do
+  for _, move in ipairs(shop.moves) do fits(shop.town, move, Places.shopBadges(shop)) end
+end
+for _, b in ipairs(Places.BALLS) do fits(b.map, b.move, b.badges) end
+for _, g in ipairs(Places.GIFTS) do fits(g.map, g.move, g.badges) end
+for _, t in ipairs(Places.TUTORS) do fits(t.map, t.move, t.badges) end
+T.check(has(Places.shelves()[4], "SHADOW_CLAW") and not has(Places.shelves()[14], "SHADOW_CLAW"),
+  "SHADOW CLAW is Cianwood's now")
+T.check(not has(Places.shelves()[3], "X_SCISSOR"), "X-SCISSOR is no longer Azalea's")
 
 -- ------------------------------------------------------------ the sprite
 

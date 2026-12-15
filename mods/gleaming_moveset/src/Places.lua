@@ -15,7 +15,7 @@
 --     of times; reaching the town is the only condition.  They wear the
 --     tutors' sprite (src/TutorSprite.lua).
 --
--- A TM is used up when it is taught (Crystal's rule), so the eight TMs of
+-- A TM is used up when it is taught (Crystal's rule), so the TMs of
 -- the balls and the gifts are also sold at Celadon's TM floor (ALSO_SOLD),
 -- later in the story: none of them is a one-time TM.
 --
@@ -48,8 +48,7 @@ local function johto(name, position) return { "johto", name, position } end
 local function kanto(name, position) return { "kanto", name, position } end
 Places.SHOPS = {
   { mart = 2, town = "VIOLET", badge = johto("ZEPHYR", 1), moves = { "AERIAL_ACE", "ACROBATICS" } },
-  { mart = 3, town = "AZALEA", badge = johto("HIVE", 2),
-    moves = { "LEECH_LIFE", "X_SCISSOR", "FALSE_SWIPE", "VENOSHOCK" } },
+  { mart = 3, town = "AZALEA", badge = johto("HIVE", 2), moves = { "FALSE_SWIPE" } },
   -- Goldenrod Dept. Store 5F: one row per shelf the floor shows.
   { mart = { 9, 10, 11, 12 }, town = "GOLDENROD", badge = johto("PLAIN", 3), moves = {
     "FIRE_FANG", "ICE_FANG", "THUNDER_FANG", "HONE_CLAWS", "CALM_MIND", "SWORDS_DANCE",
@@ -59,10 +58,13 @@ Places.SHOPS = {
   { mart = { 9, 10, 11, 12 }, town = "GOLDENROD", johto = 8,
     moves = { "ICE_BEAM", "THUNDERBOLT", "FLAMETHROWER" } },
   { mart = 14, town = "ECRUTEAK", badge = johto("FOG", 4),
-    moves = { "SHADOW_CLAW", "WILL_O_WISP", "FLAME_CHARGE" } },
+    moves = { "WILL_O_WISP", "FLAME_CHARGE" } },
   { mart = 13, town = "OLIVINE", badge = johto("MINERAL", 5),
     moves = { "WATER_PULSE", "FLASH_CANNON", "GYRO_BALL" } },
-  { mart = 4, town = "CIANWOOD", badge = johto("STORM", 6), moves = { "DRAIN_PUNCH", "BULK_UP" } },
+  -- Cianwood also takes Shadow Claw, too strong for Ecruteak (Gleaming
+  -- Crystal's power rule, Places.POWER_CAP): from Chuck's badge the player
+  -- has five.
+  { mart = 4, town = "CIANWOOD", badge = johto("STORM", 6), moves = { "DRAIN_PUNCH", "BULK_UP", "SHADOW_CLAW" } },
   -- Mahogany's mart once Team Rocket's shop is gone (Crystal's second
   -- shelf there).
   { mart = 16, town = "MAHOGANY", badge = johto("GLACIER", 7), moves = { "HAIL" } },
@@ -70,7 +72,7 @@ Places.SHOPS = {
     moves = { "DRAGON_CLAW", "DRAGON_PULSE", "ROOST" } },
   { mart = 18, town = "VIRIDIAN", badge = kanto("EARTH", 8), moves = { "U_TURN", "EXPLOSION" } },
   { mart = 19, town = "PEWTER", badge = kanto("BOULDER", 1), moves = { "ROCK_SLIDE", "STONE_EDGE" } },
-  { mart = 20, town = "CERULEAN", badge = kanto("CASCADE", 2), moves = { "SCALD" } },
+  { mart = 20, town = "CERULEAN", badge = kanto("CASCADE", 2), moves = { "SCALD", "LIQUIDATION" } },
   { mart = 22, town = "VERMILION", badge = kanto("THUNDER", 3), moves = { "WILD_CHARGE", "VOLT_SWITCH" } },
   -- No gym: from Kanto (the eight Johto badges).
   { mart = 21, town = "LAVENDER", johto = 8, moves = { "DARK_PULSE" } },
@@ -79,8 +81,39 @@ Places.SHOPS = {
   -- Psycho Cut was a ball in the Ruins of Alph, too strong that early
   -- (gpicart, 2026-12-15).
   { mart = 30, town = "SAFFRON", badge = kanto("MARSH", 6),
-    moves = { "DAZZLINGLEAM", "FOCUS_BLAST", "PSYCHO_CUT" } },
+    moves = { "DAZZLINGLEAM", "FOCUS_BLAST", "PSYCHO_CUT", "PLAY_ROUGH" } },
 }
+-- Gleaming Crystal's power rule (its Sets.powerCap, gpicart 2026-12-15):
+-- below five Johto badges a TM or tutor move hits for 60 at most, below
+-- eight for 80, from eight anything.  Each place gives its move only where
+-- the player already has the badges for it (in Crystal's order), so nothing
+-- has to be fetched later.  { below, most }.
+Places.POWER_CAP = { { 5, 60 }, { 8, 80 } }
+-- Moves gpicart kept where they are, a little over the rule (2026-12-15):
+-- the fangs at Goldenrod, Triple Axel in the Ice Path, Foul Play at the
+-- Radio Tower, Discharge at the lighthouse.
+Places.KEPT = { FIRE_FANG = true, ICE_FANG = true, THUNDER_FANG = true, TRIPLE_AXEL = true,
+  FOUL_PLAY = true, DISCHARGE = true }
+-- A move whose listed power is not what it hits for.
+Places.POWER = { GYRO_BALL = 80, DUAL_CHOP = 80, TRIPLE_AXEL = 100 }
+-- The Johto badges the player has once a leader is beaten, in Crystal's
+-- order (Chuck and Jasmine either way round: five or more).
+Places.ORDER = { ZEPHYR = 1, HIVE = 2, PLAIN = 3, FOG = 4, STORM = 5, MINERAL = 5, GLACIER = 7, RISING = 8 }
+
+function Places.powerCap(count)
+  for _, cap in ipairs(Places.POWER_CAP) do
+    if (count or 0) < cap[1] then return cap[2] end
+  end
+  return math.huge
+end
+
+-- The Johto badges the player has when `shop` first sells.
+function Places.shopBadges(shop)
+  if shop.johto then return shop.johto end
+  if shop.badge and shop.badge[1] == "kanto" then return 8 end
+  return shop.badge and Places.ORDER[shop.badge[2]] or 0
+end
+
 Places.JOHTO_BADGES = {
   johto("ZEPHYR", 1), johto("HIVE", 2), johto("PLAIN", 3), johto("FOG", 4),
   johto("MINERAL", 5), johto("STORM", 6), johto("GLACIER", 7), johto("RISING", 8),
@@ -88,36 +121,41 @@ Places.JOHTO_BADGES = {
 -- Where the TMs of the balls and the gifts are sold too, always.
 Places.ALSO_SOLD = 25
 
--- `slot`: the ball's own event flag (Places.ballFlag), kept when a ball
--- is taken out so the saved flags of the others do not move.  Slot 3 was
--- Psycho Cut's in the Ruins of Alph (now sold at Saffron).
+-- `slot`: the ball's own event flag (Places.ballFlag).  `badges`: the
+-- Johto badges the player has on reaching the place in Crystal's order
+-- (the power rule's test reads it).
 Places.BALL_SLOTS = 6
 Places.BALLS = {
-  { slot = 1, move = "MUD_SHOT", map = "UNION_CAVE_1F", x = 9, y = 22 },
-  { slot = 2, move = "SNARL", map = "ILEX_FOREST", x = 3, y = 15 },
-  { slot = 4, move = "LIQUIDATION", map = "WHIRL_ISLAND_SW", x = 7, y = 4 },
-  { slot = 5, move = "TRIPLE_AXEL", map = "ICE_PATH_1F", x = 34, y = 12 },
-  { slot = 6, move = "PLAY_ROUGH", map = "ROUTE_38", x = 29, y = 12 },
+  { slot = 1, move = "MUD_SHOT", map = "UNION_CAVE_1F", x = 9, y = 22, badges = 0 },
+  { slot = 2, move = "SNARL", map = "ILEX_FOREST", x = 3, y = 15, badges = 1 },
+  { slot = 5, move = "TRIPLE_AXEL", map = "ICE_PATH_1F", x = 34, y = 12, badges = 7 },
+  -- Too strong for Azalea's mart (gpicart, 2026-12-15): on the way to the
+  -- Lake of Rage, on Route 44 and in the Rocket Hideout.
+  { slot = 3, move = "X_SCISSOR", map = "ROUTE_43", x = 12, y = 20, badges = 6 },
+  { slot = 4, move = "LEECH_LIFE", map = "ROUTE_44", x = 24, y = 15, badges = 6 },
+  { slot = 6, move = "VENOSHOCK", map = "TEAM_ROCKET_BASE_B1F", x = 2, y = 12, badges = 6 },
 }
 
 -- `needs`: a Crystal event flag the gift waits for; `hiddenBy`: the
 -- person's own event flag (hidden while it is set).
 Places.GIFTS = {
   { move = "DISCHARGE", who = "keeper", map = "OLIVINE_LIGHTHOUSE_6F", x = 10, y = 9,
-    sprite = "SPRITE_SAILOR" },
+    sprite = "SPRITE_SAILOR", badges = 4 },
   { move = "FOUL_PLAY", who = "producer", map = "RADIO_TOWER_1F", x = 2, y = 3,
     sprite = "SPRITE_GENTLEMAN", needs = Places.EVENT_CLEARED_RADIO_TOWER,
-    hiddenBy = Places.EVENT_GOLDENROD_CIVILIANS },
+    hiddenBy = Places.EVENT_GOLDENROD_CIVILIANS, badges = 7 },
   { move = "PHANTOM_FORCE", who = "medium", map = "LAVENDER_TOWN", x = 2, y = 10,
-    sprite = "SPRITE_GRANNY" },
+    sprite = "SPRITE_GRANNY", badges = 8 },
 }
 
+-- Signal Beam and Draco Meteor stood in Azalea and Blackthorn, too early
+-- for their power (gpicart, 2026-12-15).
 Places.TUTORS = {
-  { move = "SIGNAL_BEAM", map = "AZALEA_TOWN", x = 18, y = 16 },
-  { move = "VACUUM_WAVE", map = "CIANWOOD_CITY", x = 13, y = 43 },
-  { move = "DRACO_METEOR", map = "BLACKTHORN_CITY", x = 24, y = 12 },
-  { move = "DUAL_CHOP", map = "BLACKTHORN_CITY", x = 25, y = 12 },
-  { move = "LAVA_PLUME", map = "CINNABAR_ISLAND", x = 8, y = 12 },
+  { move = "SIGNAL_BEAM", map = "LAKE_OF_RAGE", x = 22, y = 31, badges = 6 },
+  { move = "VACUUM_WAVE", map = "CIANWOOD_CITY", x = 13, y = 43, badges = 4 },
+  { move = "DRACO_METEOR", map = "DRAGONS_DEN_B1F", x = 24, y = 5, badges = 8 },
+  { move = "DUAL_CHOP", map = "BLACKTHORN_CITY", x = 25, y = 12, badges = 7 },
+  { move = "LAVA_PLUME", map = "CINNABAR_ISLAND", x = 8, y = 12, badges = 8 },
 }
 
 -- The lines, in the game's text format: \n the second line, \v a scroll,

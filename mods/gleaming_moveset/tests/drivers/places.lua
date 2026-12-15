@@ -12,6 +12,7 @@
 -- wears the tutors' sprite.  Screenshots in SHOT_DIR.
 local U = require("tests.drivers.util")
 local Map = require("src.world.gen2.Map")
+local Permissions = require("src.world.gen2.Permissions")
 local Mon = require("src.battle.gen2.Mon")
 
 local D = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
@@ -85,14 +86,34 @@ return function(game)
       if not seen[k] and map:inBounds(x, y) then seen[k] = true q[#q + 1] = { x, y } end
     end
     for _, w in ipairs(def.warps or {}) do push(w.x, w.y) end
+    -- Routes are walked into from the next map: seed the open edge cells.
+    local w, h = (def.width or 0) * 2, (def.height or 0) * 2
+    for key in pairs(def.connections or {}) do
+      local dir = tostring(key):lower()
+      for n = 0, math.max(w, h) - 1 do
+        local x, y
+        if dir == "north" then x, y = n, 0
+        elseif dir == "south" then x, y = n, h - 1
+        elseif dir == "west" then x, y = 0, n
+        elseif dir == "east" then x, y = w - 1, n end
+        if x and map:inBounds(x, y) and WALK[map:cellCollision(x, y)] then push(x, y) end
+      end
+    end
     local i = 1
     while i <= #q do
       local c = q[i]
       i = i + 1
       for dir, d in pairs(D) do
         local tx, ty = c[1] + d[1], c[2] + d[2]
-        if map:stepPermitted(c[1], c[2], dir) and map:inBounds(tx, ty) and WALK[map:cellCollision(tx, ty)] then
-          push(tx, ty)
+        if map:stepPermitted(c[1], c[2], dir) and map:inBounds(tx, ty) then
+          local coll = map:cellCollision(tx, ty)
+          local hop = Permissions.ledgeFacings(coll)
+          if WALK[coll] then
+            push(tx, ty)
+          elseif hop and hop[dir] then
+            -- A ledge jumped the way it faces lands one cell past it.
+            push(tx + d[1], ty + d[2])
+          end
         end
       end
     end
@@ -187,7 +208,7 @@ return function(game)
   end
   local tutor = Places.TUTORS[1]
   local o = objectOf(tutor.map, "tutor:" .. tutor.move)
-  ok(o and o.sprite == TutorSprite.NAME, "the Azalea tutor wears the tutors' sprite (%s)", tostring(o and o.sprite))
+  ok(o and o.sprite == TutorSprite.NAME, "the Lake of Rage tutor wears the tutors' sprite (%s)", tostring(o and o.sprite))
   local x, y, facing = talkFrom(tutor.map, o)
   world:warpToMapId(tutor.map, x, y, facing)
   U.wait(220)
