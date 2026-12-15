@@ -136,8 +136,13 @@ do
   local n = 0
   for _ in pairs(kinds) do n = n + 1 end
   T.eq(n, #Squad.PRIZES + 1, "every prize comes up")
-  T.eq(Squad.member(10, 1, 4).class, "EXECUTIVEM", "even periods: the male executive")
-  T.eq(Squad.member(11, 1, 4).class, "EXECUTIVEF", "odd periods: the female executive")
+  -- The executives in turn: Proton, Petrel, Ariana, Archer.
+  local turn = {}
+  for p = 8, 11 do turn[#turn + 1] = Squad.member(p, 1, 4).person end
+  T.eq(table.concat(turn, " "), "PROTON PETREL ARIANA ARCHER", "the four executives in turn")
+  T.eq(Squad.member(10, 1, 4).class, "EXECUTIVEF", "Ariana: the female executive")
+  T.eq(Squad.member(10, 1, 4).sprite, "SPRITE_ROCKET_GIRL", "Ariana: a Rocket girl")
+  T.eq(Squad.member(11, 1, 4).class, "EXECUTIVEM", "Archer: the male executive")
   local classes = {}
   for p = 0, 50 do classes[Squad.member(p, 7, 1).class] = true end
   T.check(classes.GRUNTM and classes.GRUNTF, "grunts of both kinds")
@@ -206,7 +211,8 @@ do
 
   -- No heist: everything hidden, the songs Crystal's.
   local events = Events.new()
-  local env = { data = data, events = events, member = Install.member, top = 40, badges = 8, trainerId = 1, songs = {} }
+  local env = { data = data, events = events, member = Install.member, top = 40, badges = 8, trainerId = 1, songs = {},
+    named = true }
   Install.sync(nil, env)
   for _, place in ipairs(Places.LIST) do
     local id = place.id
@@ -227,10 +233,11 @@ do
   for i, n in ipairs(C.musicOrder) do if n == "Music_RocketTheme" then rocket = i - 1 end end
   T.eq(data.gen2Maps.SLOWPOKE_WELL_B1F.music, rocket, "Team Rocket's song on the well")
   local e = Install.object(data.gen2Maps, "slowpoke_well", 4)
-  T.eq(e.trainer.class, data.trainers.classes.EXECUTIVEF.index, "period 21: the female executive")
-  T.eq(e.sprite, "SPRITE_ROCKET_GIRL", "dressed as one")
-  local row = data.trainers.classes.EXECUTIVEF.trainers[e.trainer.member]
-  T.eq(#row.party, 4, "her rows written: four Pokemon")
+  T.eq(e.trainer.class, data.trainers.classes.EXECUTIVEM.index, "period 21: Petrel, the male executive")
+  T.eq(e.sprite, "SPRITE_ROCKET", "dressed as one")
+  local row = data.trainers.classes.EXECUTIVEM.trainers[e.trainer.member]
+  T.eq(row.name, "PETREL", "EXECUTIVES on NAMES: the row carries his name")
+  T.eq(#row.party, 4, "his rows written: four Pokemon")
   T.eq(row.party[4].level, 41, "the ace at the party's highest plus one")
   local g = Install.object(data.gen2Maps, "slowpoke_well", 2)
   local grow = data.trainers.classes[g.sprite == "SPRITE_ROCKET" and "GRUNTM" or "GRUNTF"].trainers[g.trainer.member]

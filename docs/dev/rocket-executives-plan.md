@@ -9,13 +9,14 @@ in `gleaming_rockets`, the mod that already owns the story's Rocket teams
 
 This changes decision 11 of [events-plan.md](events-plan.md) ("the
 executives keep Crystal's class names"): changed on 2026-12-15. The
-class stays EXECUTIVE; what changes is the trainer's name, the picture's
-colours and the map sprite's palette.
+classes stay Crystal's EXECUTIVEM and EXECUTIVEF; what changes is the
+words the battle shows (the class reads EXECUTIVE, Crystal's ROCKET, and
+the row the executive's name) and the picture's colours.
 
 | What | Goes into | Pull requests |
 | --- | --- | --- |
 | Names, portraits, speaker tab, the option | `gleaming_rockets` | 1 |
-| Map palettes, the heists' four executives, docs | `gleaming_rockets` | 1 |
+| The heists' four executives, docs | `gleaming_rockets` | 1 |
 
 ## What was checked
 
@@ -81,16 +82,18 @@ dark shade becomes a skin shadow.
 - Unit test of the table and the colouring; driver: the six story battles'
   intros (name and picture), pictures for review.
 
-## 2. Map palettes, the heists, docs (`gleaming_rockets`)
+## 2. The heists, docs (`gleaming_rockets`)
 
-- On the map the six objects keep the grunt's sprite with the executive's
-  palette (a mock of the six places before coding).
-- The heists: the executive of each period is one of the four in turn
-  (Proton, Petrel, Ariana, Archer), with that name and portrait, and the
-  team's ace from the executive's own line: Archer houndour, Ariana ekans,
-  Proton zubat, Petrel koffing.
+- On the map they keep the grunt's sprite as it is. The executive's palette
+  on it was tried and dropped (2026-12-15): Crystal's Rocket sprite is black
+  but for the face and hands, so an OBJ palette only tints the skin.
+- The heists: the team's ace from the executive's own line (Archer
+  houndour, Ariana ekans, Proton zubat, Petrel koffing). The four in turn
+  (Proton, Petrel, Ariana, Archer) with their names and portraits came
+  with pull request 1, so a heist never read "EXECUTIVE EXECUTIVE".
 - The agenda's and the debug tab's lines name the executive.
-- README, CHANGELOG, the mod's version 1.1.0.
+- README, CHANGELOG, the index listing (the repository's mods share one
+  version, 1.0.0, not released yet).
 
 ## Left out
 

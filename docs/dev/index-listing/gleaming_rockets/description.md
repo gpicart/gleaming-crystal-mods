@@ -4,7 +4,8 @@ Team Rocket comes back to the original Pokemon Crystal.
 - Which place comes from the day and your trainer ID: a reload never changes it. With Gleaming Clock installed the days are its days, else your computer's date.
 - Three grunts stand watch where you cannot slip past, then an executive waits at the back: beat them all for a prize (one squad in ten carries a Master Ball). Team Rocket's theme plays while they are there.
 - The Radio Tower is taken whole, floor by floor, and the people of a taken place are too frightened to run the Lucky Number, the quiz, Buena's show or the Game Corner's counters until you drive the squad out (the Game Corner's executive gives back 3000 coins).
-- Their teams are written with Crystal's own Pokemon, each holding an item, and follow your level. The executive is Crystal's own EXECUTIVE class, so Gleaming Difficulty and Gleaming Abilities treat them like the story's.
+- Their teams are written with Crystal's own Pokemon, each holding an item, and follow your level. The executive is in Crystal's own EXECUTIVE class, so Gleaming Difficulty and Gleaming Abilities treat them like the story's.
+- Crystal's four executives get their names and faces: Archer, Ariana, Proton and Petrel (EXECUTIVES NAMES, or CRYSTAL for Crystal's nameless ones), and they lead the heists in turn.
 - The story's Rocket battles get new teams with the 251 (ROCKET TEAMS GLEAMING, or CRYSTAL for Crystal's own): same size, same levels, each place with its own kind of team.
 - With Gleaming Agenda, the AGENDA says where Team Rocket is, marks it on the map and the neighbour calls when they come back.
 - ROCKET HEISTS (ON by default) turns the heists off.
