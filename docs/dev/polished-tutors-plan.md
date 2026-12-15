@@ -1,7 +1,7 @@
 # Plan: Polished Crystal's tutor moves in Crystal
 
-The owner's ask (2026-12-15): "agregá los tutores de Polished y agregáselos
-al Tutor Master", without Skill Swap. Gleaming Crystal teaches Polished
+The owner's ask (2026-12-15): add Polished's tutors, and add them to the
+Tutor Master, without Skill Swap. Gleaming Crystal teaches Polished
 Crystal 3.2.3's 31 tutor moves plus its own five; the mods teach only the
 five. This plan brings the rest to the original Crystal: people in the
 world who teach them, and the house's Tutor Master teaching all of them,
