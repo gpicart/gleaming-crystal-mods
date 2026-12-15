@@ -151,5 +151,70 @@ do
   Own.kit = saved
 end
 
+-- The candy man's own sprite (src/CandySprite.lua): Crystal's Super Nerd's
+-- black inside the outline turned to the colour, on a palette of his own.
+do
+  local CandySprite = require("mods.gleaming_exp.src.CandySprite")
+  local rows = {}
+  for y = 1, 16 do rows[y] = ("."):rep(16) end
+  rows[3] = "....########...."
+  rows[4] = "....#d####l#...."
+  rows[5] = "....########...."
+  local out = CandySprite.recolour(rows)
+  T.eq(out[3], "....########....", "the outline stays black")
+  T.eq(out[4], "....#dddd#l#....", "inside it the colour (its old colour too); beside the skin, black")
+  T.eq(out[1], ("."):rep(16), "white stays white")
+  local game = {
+    gen2Sprites = {
+      SPRITE_SUPER_NERD = { id = "SPRITE_SUPER_NERD", image = "super_nerd.png", paletteId = 1, walker = true },
+    },
+    gen2Palettes = { objects = { DAY = { { { 1, 1, 1 }, { 2, 2, 2 }, { 3, 3, 3 }, { 0, 0, 0 } } } } },
+  }
+  T.eq(CandySprite.apply(game), CandySprite.NAME, "his sprite's name")
+  local def = game.gen2Sprites[CandySprite.NAME]
+  T.check(def and def.walker and def.image == CandySprite.IMAGE and def.paletteId == 13,
+    "a Super Nerd on his sheet and palette")
+  local slot = game.gen2Palettes.objects.DAY[14]
+  T.eq(slot and table.concat(slot[3], ","), table.concat(CandySprite.COLOUR, ","),
+    "the palette's colour is the ice blue")
+  T.eq(slot and slot[2][1], 2, "the skin is the first palette's")
+  CandySprite.apply(game)
+  local slots = 0
+  for _ in pairs(game.gen2Palettes.objects.DAY) do slots = slots + 1 end
+  T.eq(slots, 2, "twice changes nothing more")
+  T.eq(CandySprite.apply({ gen2Sprites = {} }), "SPRITE_SUPER_NERD", "no Super Nerd: Crystal's own name")
+end
+
+-- The candies' drawings in Gleaming Menus' marts (src/ItemArt.lua there):
+-- one each, 16x16 like every bag drawing.
+do
+  local ItemArt = require("mods.gleaming_menus.src.ItemArt")
+  for _, s in ipairs(Candy.SIZES) do
+    local art = ItemArt[s.id]
+    local good = art and #art.rows == 16
+    for _, row in ipairs(art and art.rows or {}) do
+      good = good and #row == 16
+      for ch in row:gmatch("[^.]") do good = good and art.palette[ch] ~= nil end
+    end
+    T.check(good, s.id .. " has a 16x16 drawing in the marts")
+  end
+  local JarScreen = require("mods.gleaming_exp.src.JarScreen")
+  for i, s in ipairs(Candy.SIZES) do
+    local rows, inks, good = JarScreen.ICONS[i], JarScreen.ICON_INKS[i], true
+    for _, row in ipairs(rows or {}) do
+      for ch in row:gmatch("[^ #]") do good = good and inks[ch] ~= nil end
+    end
+    local mart = 0
+    for _, row in ipairs(ItemArt[s.id].rows) do
+      for _ in row:gmatch("[^.]") do mart = mart + 1 end
+    end
+    local jar = 0
+    for _, row in ipairs(rows or {}) do
+      for _ in row:gmatch("[^ ]") do jar = jar + 1 end
+    end
+    T.check(good and #rows <= JarScreen.CARD_H - 1 and jar == mart, s.id .. ": the jar draws the mart's icon")
+  end
+end
+
 run.release()
 T.finish("gleaming_exp candies")

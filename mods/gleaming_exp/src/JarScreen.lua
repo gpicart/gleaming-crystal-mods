@@ -4,7 +4,7 @@
 --
 --   the bar      "Candy Jar" on a pink chip, the Pokemon's name and level
 --                and its party icon on the right
---   five cards   each size: its icon (drawn for the mod: ice-blue
+--   five cards   each size: its icon (the official one, traced: ice-blue
 --                crystals that grow with the size), "Candy S", "+800 Exp." and the count
 --                (grey at zero); the picked card is highlighted
 --   the footer   the level, the experience bar and what is left to the next
@@ -46,95 +46,118 @@ JarScreen.last = nil
 
 -- ------------------------------------------------------------ the icons
 
--- The candies' icons, drawn for the mod: ice-blue crystals that grow with
--- the size, solids seen a little from above, every edge a clean pixel-art
--- line (1:1, 2:1...), each face shaded by a light from the upper left,
--- white creases between faces.  Rows of letters for
--- Draw's glyphs: '#' the outline, 't' the lit face (palest), 'l' light,
--- 'd' dark, 'x' darkest, 'w' white creases.
-JarScreen.ICONS = {
-  -- XS: a small pyramid
-  {
-    "    #",
-    "    ##",
-    "   #w#",
-    "   #wd#",
-    "  #twd#",
-    "  #twdd#",
-    " #ttwdd#",
-    " #ttwddd#",
-    "###twddd#",
-    "   #####",
-  },
-  -- S: a pyramid
-  {
-    "      #",
-    "      ##",
-    "     #w#",
-    "     #wd#",
-    "    #twd#",
-    "    #twdd#",
-    "   #ttwdd#",
-    "   #ttwddd#",
-    "  #tttwddd#",
-    "  #tttwdddd#",
-    " ##tttwdddd#",
-    "   ##twd###",
-    "     ###",
-  },
-  -- M: a cube
-  {
-    "     ##",
-    "   ##tt##",
-    " ##tttttt##",
-    "#wttttttttt##",
-    "#lwwttttttww#",
-    "#lllwwttwwxx#",
-    "#lllllwwxxxx#",
-    "#lllllwxxxxx#",
-    "#lllllwxxxxx#",
-    "#lllllwxxxxx#",
-    "##llllwxxxxx#",
-    "  ##llwxxx##",
-    "    ##wx##",
-    "      ##",
-  },
-  -- L: an octahedron
-  {
-    "      #",
-    "     #w#",
-    "    #twl#",
-    "   #ttwll#",
-    "  #ttwllll#",
-    " #tttwlllll#",
-    "#wtttwllllll#",
-    " #wwtwllwww#",
-    "  #dwwwwxx#",
-    "   #wxxxx#",
-    "    #wxx#",
-    "     #x#",
-    "      #",
-  },
-  -- XL: a bigger octahedron
-  {
-    "        #",
-    "       #w#",
-    "      #twl#",
-    "     #ttwll#",
-    "    #tttwlll#",
-    "   #tttwlllll#",
-    "  #ttttwllllll#",
-    " #tttttwlllllll#",
-    "#wwttttwllllllll#",
-    " # wwwtwlllwwww#",
-    "  #dddwwwwwxxx#",
-    "   #ddwxxxxxx#",
-    "    #dwxxxxx#",
-    "     # wxxx#",
-    "      #wxx#",
-    "       #x#",
-    "        #",
-  },
+-- The candies' icons: the official Exp. Candy icons traced pixel by pixel
+-- (PokeAPI's exp-candy-xs..xl), the same drawings as Gleaming Menus' mart
+-- cards (src/ItemArt.lua there, EXP_CANDY_*), trimmed (gpicart,
+-- 2026-12-15: the jar and the mart show the same candies).  Rows for
+-- Draw's glyphs: '#' the outline (OUTLINE), any other letter a colour of
+-- the icon's own ICON_INKS.
+JarScreen.ICONS, JarScreen.ICON_INKS = {}, {}
+-- XS
+JarScreen.ICONS[1] = {
+  "     ##",
+  "   ##AA#",
+  "  #EBAAB#",
+  " #DCAACB#",
+  "#CCBAAECB#",
+  "#CBBABCBC#",
+  "#BDABEBECB#",
+  " #BACECCBB#",
+  " #AABDDA##",
+  "  #AAB##",
+  "   ###",
+}
+JarScreen.ICON_INKS[1] = {
+  A = { 225, 248, 251 }, B = { 159, 237, 246 }, C = { 92, 201, 216 },
+  D = { 117, 164, 168 }, E = { 11, 174, 198 },
+}
+-- S
+JarScreen.ICONS[2] = {
+  "       ###",
+  "     ##AAA#",
+  "    #DBAABB#",
+  "   #DCBABCBB#",
+  "  #DBBBADBCB#",
+  " #DCBDABEECEA#",
+  "#DBBDAABEEBDBB#",
+  "#CBDEAADEEEDDB#",
+  " #BDDABEBEDDBBB#",
+  " #BDBABEEEBEDDB#",
+  "  #BABEEEEEECCD#",
+  "  #BAAEECCCCC##",
+  "   ##ACCCC###",
+  "     #####",
+}
+JarScreen.ICON_INKS[2] = {
+  A = { 232, 249, 252 }, B = { 162, 237, 245 }, C = { 104, 223, 242 },
+  D = { 88, 185, 198 }, E = { 7, 160, 183 },
+}
+-- M
+JarScreen.ICONS[3] = {
+  "     ####",
+  "   ##BBAB##",
+  " ##ABCDEBBA#",
+  "#AAACCADABAA#",
+  "#AAAAEEDEBBAA#",
+  "#BAAACECCAAAB#",
+  "#BBAAAAAAAACC#",
+  "#BABCAAAACCCC#",
+  "#BDBCAAACCACC#",
+  "#BAAEBABEEEAC#",
+  "#ECCEBABEAECC#",
+  " #EDEBABECCC#",
+  "  #ECBABCC##",
+  "   #EBAA##",
+  "    ####",
+}
+JarScreen.ICON_INKS[3] = {
+  A = { 220, 246, 250 }, B = { 148, 235, 245 }, C = { 99, 189, 203 },
+  D = { 77, 188, 203 }, E = { 12, 140, 157 },
+}
+-- L
+JarScreen.ICONS[4] = {
+  "      ###",
+  "     #AAA#",
+  "    #DAAAA#",
+  "   #DAAABBB#",
+  "  #DBAAABBAA#",
+  " #DAAAAAEBEBB#",
+  " #BAAABCEABAB#",
+  "#AAAAABAEEBECA#",
+  "#AAAAABAEEAAAA#",
+  "#BDCAAAAAAAABC#",
+  " #BBBBAAABEEB#",
+  "  #BBBBAEEEC#",
+  "   #BBBBEEB#",
+  "    #BBBEC#",
+  "     #DBE#",
+  "      ###",
+}
+JarScreen.ICON_INKS[4] = {
+  A = { 224, 247, 251 }, B = { 116, 218, 231 }, C = { 150, 196, 201 },
+  D = { 74, 150, 157 }, E = { 8, 159, 180 },
+}
+-- XL
+JarScreen.ICONS[5] = {
+  "       ##",
+  "     ##DD##",
+  "    #AFBBFD#",
+  "   #ACBBFFBD#",
+  "  #ACFCBCCFBD#",
+  " #ACFCCBCCCFBD#",
+  " #CFCCCBCECCFF#",
+  "#DBFCCEBCECCCBD#",
+  " #FBFCCBCEEFBF#",
+  " #DFBBBBBCBFFD#",
+  "  #DFFBBBFCCA#",
+  "   #DFCFCEEA#",
+  "    #DCFCEA#",
+  "     ##DA##",
+  "       ##",
+}
+JarScreen.ICON_INKS[5] = {
+  A = { 35, 77, 83 }, B = { 220, 249, 252 }, C = { 91, 187, 200 },
+  D = { 95, 109, 115 }, E = { 14, 138, 158 }, F = { 164, 226, 234 },
 }
 -- An icon's width: its longest row.
 function JarScreen.width(icon)
@@ -142,11 +165,7 @@ function JarScreen.width(icon)
   for _, row in ipairs(icon) do w = math.max(w, #row) end
   return w
 end
-JarScreen.INKS = {
-  t = { 216, 250, 255 }, l = { 144, 232, 248 }, d = { 64, 184, 216 }, x = { 32, 136, 176 },
-  w = { 255, 255, 255 },
-}
-JarScreen.OUTLINE = { 16, 64, 96 }
+JarScreen.OUTLINE = { 40, 40, 48 }
 -- The jar on the title chip: 9 rows, white.
 JarScreen.JAR = {
   " ##### ",
@@ -337,7 +356,8 @@ function JarScreen.layout(kit, Candy, view)
     end
     local icon = JarScreen.ICONS[i]
     out[#out + 1] = { glyph = icon, x = JarScreen.ICON_X + math.floor((17 - JarScreen.width(icon)) / 2),
-      y = y + math.floor((JarScreen.CARD_H - 1 - #icon) / 2), colour = JarScreen.OUTLINE, inks = JarScreen.INKS }
+      y = y + math.floor((JarScreen.CARD_H - 1 - #icon) / 2), colour = JarScreen.OUTLINE,
+      inks = JarScreen.ICON_INKS[i] }
     local ink = count > 0 and C.ink or C.grey
     out[#out + 1] = { small = nameOf(Candy, i), x = JarScreen.TEXT_X, y = y + 2, colour = ink }
     out[#out + 1] = { small = JarScreen.TEXT.gives:format(Candy.SIZES[i].points), x = JarScreen.TEXT_X,
