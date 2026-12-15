@@ -146,7 +146,8 @@ eq(Teams.fill("FALKNER1", party, env, true), 1, "HARD: Falkner gets one")
 eq(#party, 3, "HARD: Falkner brings three")
 eq(party[2].species, "HOOTHOOT", "HARD: Polished's Hoothoot")
 eq(party[3].species, "PIDGEOTTO", "HARD: the ace stays last")
-check(party[2].gleamingHardExtra == true and not party[2].gleamingUltraExtra, "HARD: the extra is HARD's")
+check(party[2].gleamingHardExtra == true and not party[2].gleamingUltraExtra,
+  "HARD: the extra is HARD's")
 party = { { species = "GOLBAT", level = 36 } }
 eq(Teams.fill("EXECUTIVEM_2", party, env, true), 3, "HARD: the lone Golbat gets three")
 eq(party[4].species, "GOLBAT", "HARD: the Golbat last")
