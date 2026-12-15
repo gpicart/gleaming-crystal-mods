@@ -1,76 +1,77 @@
--- Gleaming Comforts: the STONE SHOP (the six evolution stones on Goldenrod
--- Dept. Store 4F's shelf at ¥3,000).  The rows, then the engine's own
--- MartMenu:buildEntries with the mod's wrap on it.  The real floor is the
--- driver's (tests/drivers/stone_shop.lua).
+-- Gleaming Comforts: the STONE SHOP (Gleaming Crystal's stone clerk on
+-- Goldenrod Dept. Store 4F: the six evolution stones at ¥3,000).  His
+-- object and script, then the engine's own MartMenu on his list with his
+-- prices.  The real floor is the driver's (tests/drivers/stone_shop.lua).
 package.path = "./?.lua;" .. package.path
 local ENGINE = os.getenv("ENGINE") or ".upstream"
 package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
 
 local T = require("tests.modkit")
 local StoneShop = require("mods.gleaming_comforts.src.StoneShop")
-local Patch = require("mods.gleaming_comforts.src.Patch")
 
 -- Crystal's prices (data/items/attributes.asm): MOON_STONE has none.
 local function items()
-  local t = {
-    PROTEIN = { name = "PROTEIN", price = 9800 }, IRON = { name = "IRON", price = 9800 },
+  return {
+    PROTEIN = { name = "PROTEIN", price = 9800 },
     FIRE_STONE = { name = "FIRE STONE", price = 2100 }, WATER_STONE = { name = "WATER STONE", price = 2100 },
     THUNDERSTONE = { name = "THUNDERSTONE", price = 2100 }, LEAF_STONE = { name = "LEAF STONE", price = 2100 },
     SUN_STONE = { name = "SUN STONE", price = 2100 }, MOON_STONE = { name = "MOON STONE", price = 0 },
   }
-  return t
 end
 
 -- ------------------------------------------------------------------ pure
 
 do
-  local rows = StoneShop.rows(8, items())
-  T.eq(#rows, 6, "4F: the six stones Crystal has")
-  T.eq(rows[1][1] .. " " .. rows[1][2], "FIRE_STONE 3000", "FIRE STONE first, at ¥3,000")
-  T.eq(rows[6][1] .. " " .. rows[6][2], "MOON_STONE 3000", "MOON STONE (no price in Crystal) at ¥3,000")
-  T.eq(#StoneShop.rows(7, items()), 0, "3F: nothing")
-  T.eq(#StoneShop.rows(9, items()), 0, "5F: nothing")
-  local dear = items()
-  dear.FIRE_STONE.price = 5000
-  T.eq(StoneShop.rows(8, dear)[1][2], 5000, "never under the game's own price")
+  local list = StoneShop.stock(items())
+  T.eq(table.concat(list, " "), "FIRE_STONE WATER_STONE THUNDERSTONE LEAF_STONE SUN_STONE MOON_STONE",
+    "the six stones Crystal has, in order")
   local some = items()
   some.SUN_STONE = nil
-  T.eq(#StoneShop.rows(8, some), 5, "an item the game lacks is left out")
+  T.eq(#StoneShop.stock(some), 5, "an item the game lacks is left out")
+  T.eq(StoneShop.price(items(), "FIRE_STONE"), 3000, "FIRE STONE at ¥3,000")
+  T.eq(StoneShop.price(items(), "MOON_STONE"), 3000, "MOON STONE (no price in Crystal) at ¥3,000")
+  local dear = items()
+  dear.FIRE_STONE.price = 5000
+  T.eq(StoneShop.price(dear, "FIRE_STONE"), 5000, "never under the game's own price")
+  T.eq(StoneShop.marts(items()).lists[1][1], "FIRE_STONE", "his mart is list 1 (mart 0)")
+end
 
-  local bargain = { martType = "BARGAIN", martId = 8, entries = {}, items = items() }
-  T.eq(StoneShop.extend(bargain), 0, "not the bargain shop")
-  T.eq(StoneShop.extend(nil), 0, "no menu: nothing")
+-- ------------------------------------------------------------- the floor
+
+do
+  local data = {
+    gen2Sprites = { SPRITE_CLERK = {} },
+    gen2Maps = { GOLDENROD_DEPT_STORE_4F = { objects = {
+      { index = 1, x = 13, y = 5, sprite = "SPRITE_CLERK" }, { index = 4, x = 5, y = 1 } } } },
+  }
+  T.check(StoneShop.apply(data), "he is put on 4F")
+  local objs = data.gen2Maps.GOLDENROD_DEPT_STORE_4F.objects
+  T.eq(#objs, 3, "one more object")
+  local o = objs[3]
+  T.eq(("%d,%d %s %d"):format(o.x, o.y, o.sprite, o.movement), "15,5 SPRITE_CLERK 7",
+    "Gleaming's cell, a clerk facing up")
+  T.eq(o.index, 5, "after the floor's last index")
+  T.eq(o.scriptKey, StoneShop.SCRIPT, "his script")
+  T.eq(data.gen2Scripts[StoneShop.SCRIPT][3].verb, StoneShop.TALK, "the mart is the mod's command")
+  StoneShop.apply(data)
+  T.eq(#objs, 3, "a second run adds nothing")
+  T.check(not StoneShop.apply({ gen2Maps = {} }), "no 4F: nothing")
 end
 
 -- ------------------------------------------------------ the engine's mart
 
 do
   local MartMenu = require("src.ui.gen2.MartMenu")
-  local lists = {}
-  for i = 1, 34 do lists[i] = { "PROTEIN" } end
-  lists[9] = { "PROTEIN", "IRON", "SUN_STONE" }
-  local marts = { lists = lists, default = { "PROTEIN" } }
-  Patch.wrap(MartMenu, "buildEntries", "stone_shop_test", function(original, self, ...)
-    local a, b, c = original(self, ...)
-    StoneShop.extend(self)
-    return a, b, c
-  end)
-  local function open(martId, martType)
-    local menu = setmetatable({ martType = martType or "STANDARD", martId = martId, marts = marts, items = items() },
-      { __index = MartMenu })
-    menu:buildEntries()
-    return menu.entries
-  end
-  local e = open(8)
-  local names = {}
-  for i, row in ipairs(e) do names[i] = row.id end
-  T.eq(table.concat(names, " "),
-    "PROTEIN IRON SUN_STONE FIRE_STONE WATER_STONE THUNDERSTONE LEAF_STONE MOON_STONE",
-    "4F: Crystal's shelf first, then the stones, none twice")
-  T.eq(e[3].price, 2100, "a stone already on the shelf keeps its row")
-  T.eq(e[4].price .. " " .. e[4].name, "3000 FIRE STONE", "the stones' rows carry ¥3,000 and the name")
-  T.eq(#open(7), 1, "3F: Crystal's shelf alone")
-  T.eq(#open(8), 8, "opened again: the same eight rows")
+  local menu = setmetatable({ martType = "STANDARD", martId = 0, marts = StoneShop.marts(items()), items = items() },
+    { __index = MartMenu })
+  menu:buildEntries()
+  T.eq(#menu.entries, 6, "the engine's shelf: his six rows")
+  T.eq(menu.entries[1].price, 2100, "before his prices: Crystal's")
+  StoneShop.priced(menu)
+  local all = true
+  for _, e in ipairs(menu.entries) do all = all and e.price == 3000 end
+  T.check(all, "with his prices: every row ¥3,000")
+  T.eq(menu.entries[6].name, "MOON STONE", "the rows carry the names")
 end
 
 T.finish("gleaming_comforts stone shop")
