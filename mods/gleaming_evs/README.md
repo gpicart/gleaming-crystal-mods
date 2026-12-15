@@ -42,8 +42,8 @@ The plan was [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests
 
 ## Mr. Efficient
 
-- **Gleaming Crystal's EV man** stands in Goldenrod's Pokemon Center, against the right wall, above the Hyper Trainer of [Gleaming IVs](../gleaming_ivs/README.md).
-- For **¥500** (CASUAL's price with [Gleaming Comforts](../gleaming_comforts/README.md)) he opens an EV editor on a Pokemon of your party: up and down pick the stat, left and right take or add 4 EVs, SELECT sets it to 0, never past 252 a stat nor 510 in all. The stat each spread gives shows beside it, in green with the gain.
+- **Gleaming Crystal's EV man** stands in Goldenrod's Pokemon Center, against the right wall, a Gentleman in red, above the Hyper Trainer of [Gleaming IVs](../gleaming_ivs/README.md). He is there **only with CASUAL on and Whitney's PLAINBADGE**, as in Gleaming Crystal he is there only with CASUAL. The first time both hold, Kris (or Prof. Elm) calls to say so; with Gleaming IVs, its call about the Hyper Trainer names him.
+- For **¥500** at CASUAL's price ([Gleaming Comforts](../gleaming_comforts/README.md)): ¥200 he opens an EV editor on a Pokemon of your party: up and down pick the stat, left and right take or add 4 EVs, SELECT sets it to 0, never past 252 a stat nor 510 in all. The stat each spread gives shows beside it, in green with the gain.
 - He asks again before setting them, and the money is taken only then: B in the editor, no change, or NO costs nothing. Not on an Egg.
 - With [Gleaming Unlocks](../gleaming_unlocks/README.md) he waits for the STAT SCOPE, as in Gleaming Crystal: before it you cannot read EVs.
 - The editor is drawn with [Gleaming UI](../gleaming_ui/README.md): without it he is not there.

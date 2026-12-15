@@ -73,6 +73,21 @@ do
   T.eq(casual.paid, 100, "CASUAL's price")
 end
 
+-- He is there with CASUAL and Whitney's badge only; his own call.
+do
+  local Call = require("mods.gleaming_evs.src.Call")
+  T.check(Efficient.open({ player = { badges = { PLAINBADGE = true } } }, true), "CASUAL and the PLAINBADGE")
+  T.check(not Efficient.open({ player = { badges = { PLAINBADGE = true } } }, false), "no CASUAL: not there")
+  T.check(not Efficient.open({ player = { badges = {} } }, true), "no PLAINBADGE: not there")
+  T.eq(Efficient.PALETTE, 12, "painted red (PAL_NPC_PINK)")
+  T.eq(Call.who(function(k) return k == "elm" end, { kris = 31 }).key, "elm", "Elm without Kris")
+  for _, key in ipairs({ "kris", "elm" }) do
+    for l in (Call.LINES[key]:gsub("[\f\v]", "\n") .. "\n"):gmatch("(.-)\n") do
+      T.check(#l:gsub("\195\169", "e"):gsub("{PLAYER}", "PLAYERNAME") <= 18, "the call's line fits: " .. l)
+    end
+  end
+end
+
 -- Every line fits Crystal's text box: 18 glyphs (the yen sign and an accented e are one).
 for key in pairs(Efficient.TEXT) do
   local filled = Efficient.line(key, { PRICE = "500", NAME = "TYPHLOSION" })

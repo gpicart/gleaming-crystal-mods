@@ -6,6 +6,9 @@
 --
 --   Goldenrod.install(mod, deps)
 --
+-- He stands there only with CASUAL and Whitney's PLAINBADGE
+-- (HyperTrainer.open); the map is checked each time it is entered.
+--
 -- deps: Patch, exports (this mod's: get, set, MAX), game() (the running
 -- game or nil), capsElsewhere() (true when a mod that gives caps is
 -- installed: Gleaming Frontier's BP shop), casual() (Gleaming Comforts'
@@ -15,6 +18,7 @@ local Caps = require(base .. "Caps")
 local HyperTrainer = require(base .. "HyperTrainer")
 local ListBox = require(base .. "ListBox")
 local Prize = require(base .. "Prize")
+local Call = require(base .. "Call")
 
 local Goldenrod = {}
 
@@ -52,9 +56,16 @@ function Goldenrod.install(mod, deps)
     local def = type(maps) == "table" and maps[at.map]
     if type(def) ~= "table" or mapId ~= at.map then return end
     def.objects = def.objects or {}
-    for _, o in ipairs(def.objects) do
-      if type(o) == "table" and o.gleamingIvs == "hyper_trainer" then return end
+    -- Only with CASUAL and the PLAINBADGE: taken off the map otherwise.
+    local open = HyperTrainer.open(g.save, deps.casual and deps.casual())
+    for i = #def.objects, 1, -1 do
+      local o = def.objects[i]
+      if type(o) == "table" and o.gleamingIvs == "hyper_trainer" then
+        if open then return end
+        table.remove(def.objects, i)
+      end
     end
+    if not open then return end
     local s = sprite(data)
     if not s then return end
     data.gen2Scripts = data.gen2Scripts or {}
@@ -70,7 +81,7 @@ function Goldenrod.install(mod, deps)
     table.insert(def.objects, {
       index = n + 1, type = 0, sprite = s, movement = at.npc.movement,
       x = at.npc.x, y = at.npc.y, radius = { x = 0, y = 0 }, hours = { -1, -1 },
-      palette = 0, sight = 0, eventFlag = 0xFFFF, scriptKey = Goldenrod.SCRIPT,
+      palette = HyperTrainer.PALETTE, sight = 0, eventFlag = 0xFFFF, scriptKey = Goldenrod.SCRIPT,
       gleamingIvs = "hyper_trainer",
     })
   end
@@ -173,6 +184,55 @@ function Goldenrod.install(mod, deps)
     }
     self.last = HyperTrainer.talk(env)
     return nil
+  end)
+
+  -- ------------------------------------------------------------ the call
+  -- Once in a save, on a step outside with nothing else going on, once he
+  -- is there (src/Call.lua): Kris, else Elm.
+  local sinceCall = Call.GAP
+  local function told()
+    return mod.save and mod.save:get("told_" .. Call.ID) == true
+  end
+  local function ring()
+    local g = game()
+    local world = g and g.world
+    local save = g and g.save
+    if not (world and world.map and world.vm and save) then return nil, "no world" end
+    if told() then return nil, "told" end
+    if not HyperTrainer.open(save, deps.casual and deps.casual()) then return nil, "not there" end
+    if world:busy() or world:scriptRunning() or world.queuedScript then return nil, "busy" end
+    if g.stack and g.overworld and g.stack:top() ~= g.overworld then return nil, "a screen is open" end
+    local okM, Map = pcall(require, "src.world.gen2.Map")
+    if not (okM and Map.isOutside(world.map.def or {})) then return nil, "inside" end
+    local rivals = mod.find and mod.find("gleaming_rivals")
+    local rx = rivals and rivals.exports or {}
+    local Phone = require("src.core.gen2.Phone")
+    local holds = {
+      elm = function() return Phone.hasContact(save, Call.ELM) end,
+      kris = function() return type(rx.hasNumber) == "function" and rx.hasNumber(save) == true end,
+    }
+    local who = Call.who(function(key) return holds[key] ~= nil and holds[key]() end,
+      { kris = rx.Kris and rx.Kris.PHONE_INDEX })
+    sinceCall = 0
+    if not who then return nil, "nobody to call" end
+    local efficient = mod.find ~= nil and mod.find("gleaming_evs") ~= nil
+    local rows, texts = Call.script(who.key, efficient)
+    local data = g.data
+    data.gen2Text = data.gen2Text or {}
+    data.gen2Scripts = data.gen2Scripts or {}
+    for k, v in pairs(texts) do data.gen2Text[k] = v end
+    local key = Call.KEY .. ":" .. Call.ID
+    data.gen2Scripts[key] = rows
+    if mod.save then mod.save:set("told_" .. Call.ID, true) end
+    self.called = who.key
+    return world:receivePhoneCall({ contact = who.contact, scriptKey = key }), who.key
+  end
+  self.ring = ring
+  mod.events:on("world.stepped", function()
+    sinceCall = sinceCall + 1
+    if sinceCall < Call.GAP then return end
+    local ok, err = pcall(ring)
+    if not ok and mod.log then mod.log:warn("call: %s", tostring(err)) end
   end)
 
   return self

@@ -7,6 +7,11 @@
 -- CASUAL's, and with Gleaming Unlocks he waits for the STAT SCOPE, as in
 -- Gleaming Crystal: before it the EVs cannot be read.
 --
+-- He is there only with CASUAL on and Whitney's PLAINBADGE, as in Gleaming
+-- Crystal he is there only with CASUAL (gpicart, 2026-12-15); the phone call
+-- that says so is Gleaming IVs' (it names him too), or src/Call.lua's when
+-- Gleaming IVs is not installed.  Painted red (PAL_NPC_PINK) to stand out.
+--
 -- The talk is `Efficient.talk(env)`, with every engine call in `env` so it
 -- runs in tests (tests/efficient_test.lua):
 --   env.say(text)            a text box
@@ -28,6 +33,22 @@ Efficient.MAP = "GOLDENROD_POKECENTER_1F"
 -- same blocks in Gold, Silver and Crystal.
 Efficient.NPC = { x = 9, y = 3, movement = 8 } -- SPRITEMOVEDATA_STANDING_LEFT
 Efficient.SPRITES = { "SPRITE_GENTLEMAN", "SPRITE_POKEFAN_M" }
+-- The Gentleman's own colour is blue: pink (red on him) tells him apart.
+Efficient.PALETTE = 12 -- PAL_NPC_PINK
+
+-- Whitney's badge (save.player.badges keys it by name or position).
+Efficient.BADGE = { "PLAIN", "PLAINBADGE", 3 }
+
+-- Whether he stands in the center: CASUAL on and the PLAINBADGE.
+function Efficient.open(save, casual)
+  if not casual then return false end
+  local badges = type(save) == "table" and type(save.player) == "table" and save.player.badges
+  if type(badges) ~= "table" then return false end
+  for _, k in ipairs(Efficient.BADGE) do
+    if badges[k] == true then return true end
+  end
+  return false
+end
 
 -- 18 glyphs a line.  {PRICE} is the price, {NAME} the Pokemon's.  The
 -- lines are Gleaming Crystal's.

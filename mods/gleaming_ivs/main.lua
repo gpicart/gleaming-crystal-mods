@@ -202,4 +202,7 @@ return function(mod)
       return c and c.exports and c.exports.casual and c.exports.casual() or false
     end })
   exports.hyperTrainer = function() return goldenrod.last end
+  -- The Goldenrod call (src/Call.lua): who rang, or nil; ring() tries now.
+  exports.hyperCall = function() return goldenrod.called end
+  exports.ringHyperCall = function() return goldenrod.ring() end
 end

@@ -1,17 +1,20 @@
 -- Puts Mr. Efficient (src/Efficient.lua) in Goldenrod's Pokemon Center and
 -- runs his talk with the game: the party menu, the editor (src/Effort.lua),
 -- the money.  The editor is drawn with Gleaming UI's kit, so without
--- Gleaming UI he is not there.
+-- Gleaming UI he is not there; nor without CASUAL and the PLAINBADGE
+-- (Efficient.open).  Without Gleaming IVs (whose call names him) the call
+-- that says he is there is this file's (src/Call.lua).
 --
 --   Goldenrod.install(mod, deps)
 --
 -- deps: Patch, exports (this mod's: get, set), game() (the running game or
 -- nil), kit() (Gleaming UI's exports or nil), price(n) (CASUAL's price,
--- Gleaming Comforts), scope() (false while Gleaming Unlocks' STAT SCOPE is
+-- Gleaming Comforts), casual() (CASUAL is on), scope() (false while Gleaming Unlocks' STAT SCOPE is
 -- missing).
 local base = (...):gsub("Goldenrod$", "")
 local Efficient = require(base .. "Efficient")
 local Effort = require(base .. "Effort")
+local Call = require(base .. "Call")
 
 local Goldenrod = {}
 
@@ -37,11 +40,17 @@ function Goldenrod.install(mod, deps)
     local maps = data and data.gen2Maps
     local def = type(maps) == "table" and maps[Efficient.MAP]
     if type(def) ~= "table" or mapId ~= Efficient.MAP then return end
-    if not (deps.kit and deps.kit()) then return end
     def.objects = def.objects or {}
-    for _, o in ipairs(def.objects) do
-      if type(o) == "table" and o.gleamingEvs == Goldenrod.TAG then return end
+    -- Only with Gleaming UI, CASUAL and the PLAINBADGE: off the map otherwise.
+    local open = deps.kit and deps.kit() and Efficient.open(g.save, deps.casual and deps.casual())
+    for i = #def.objects, 1, -1 do
+      local o = def.objects[i]
+      if type(o) == "table" and o.gleamingEvs == Goldenrod.TAG then
+        if open then return end
+        table.remove(def.objects, i)
+      end
     end
+    if not open then return end
     local s = sprite(data)
     if not s then return end
     data.gen2Scripts = data.gen2Scripts or {}
@@ -57,7 +66,7 @@ function Goldenrod.install(mod, deps)
     table.insert(def.objects, {
       index = n + 1, type = 0, sprite = s, movement = Efficient.NPC.movement,
       x = Efficient.NPC.x, y = Efficient.NPC.y, radius = { x = 0, y = 0 }, hours = { -1, -1 },
-      palette = 0, sight = 0, eventFlag = 0xFFFF, scriptKey = Goldenrod.SCRIPT,
+      palette = Efficient.PALETTE, sight = 0, eventFlag = 0xFFFF, scriptKey = Goldenrod.SCRIPT,
       gleamingEvs = Goldenrod.TAG,
     })
   end
@@ -135,6 +144,53 @@ function Goldenrod.install(mod, deps)
     end
     self.last = Efficient.talk(env)
     return nil
+  end)
+
+  -- Once in a save, on a step outside, once he is there, when Gleaming IVs
+  -- (whose call names him) is not installed: Kris, else Elm.
+  local sinceCall = Call.GAP
+  local function ring()
+    local g = game()
+    local world = g and g.world
+    local save = g and g.save
+    if not (world and world.map and world.vm and save) then return nil, "no world" end
+    if deps.ivs and deps.ivs() then return nil, "gleaming_ivs calls" end
+    if mod.save and mod.save:get("told_" .. Call.ID) == true then return nil, "told" end
+    if not (deps.kit and deps.kit() and Efficient.open(save, deps.casual and deps.casual())) then
+      return nil, "not there"
+    end
+    if world:busy() or world:scriptRunning() or world.queuedScript then return nil, "busy" end
+    if g.stack and g.overworld and g.stack:top() ~= g.overworld then return nil, "a screen is open" end
+    local okM, Map = pcall(require, "src.world.gen2.Map")
+    if not (okM and Map.isOutside(world.map.def or {})) then return nil, "inside" end
+    local rivals = mod.find and mod.find("gleaming_rivals")
+    local rx = rivals and rivals.exports or {}
+    local Phone = require("src.core.gen2.Phone")
+    local holds = {
+      elm = function() return Phone.hasContact(save, Call.ELM) end,
+      kris = function() return type(rx.hasNumber) == "function" and rx.hasNumber(save) == true end,
+    }
+    local who = Call.who(function(key) return holds[key] ~= nil and holds[key]() end,
+      { kris = rx.Kris and rx.Kris.PHONE_INDEX })
+    sinceCall = 0
+    if not who then return nil, "nobody to call" end
+    local rows, texts = Call.script(who.key)
+    local data = g.data
+    data.gen2Text = data.gen2Text or {}
+    data.gen2Scripts = data.gen2Scripts or {}
+    for k, v in pairs(texts) do data.gen2Text[k] = v end
+    local key = Call.KEY .. ":" .. Call.ID
+    data.gen2Scripts[key] = rows
+    if mod.save then mod.save:set("told_" .. Call.ID, true) end
+    self.called = who.key
+    return world:receivePhoneCall({ contact = who.contact, scriptKey = key }), who.key
+  end
+  self.ring = ring
+  mod.events:on("world.stepped", function()
+    sinceCall = sinceCall + 1
+    if sinceCall < Call.GAP then return end
+    local ok, err = pcall(ring)
+    if not ok and mod.log then mod.log:warn("call: %s", tostring(err)) end
   end)
 
   return self

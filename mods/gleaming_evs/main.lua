@@ -139,6 +139,12 @@ return function(mod)
       local c = find("gleaming_comforts")
       return c and c.price and c.price(n) or n
     end,
+    casual = function()
+      local c = find("gleaming_comforts")
+      return c and c.casual and c.casual() or false
+    end,
+    -- Gleaming IVs rings the call that names him.
+    ivs = function() return find("gleaming_ivs") ~= nil end,
     -- Gleaming Unlocks' STAT SCOPE: without the mod, nothing to wait for.
     scope = function()
       local u = find("gleaming_unlocks")
@@ -146,4 +152,6 @@ return function(mod)
       return u.has("STAT_SCOPE") and true or false
     end })
   exports.mrEfficient = function() return goldenrod.last end
+  exports.efficientCall = function() return goldenrod.called end
+  exports.ringEfficientCall = function() return goldenrod.ring() end
 end

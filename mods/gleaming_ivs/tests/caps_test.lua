@@ -160,6 +160,30 @@ do
   T.eq(HyperTrainer.PRICES.BOTTLE_CAP .. "/" .. HyperTrainer.PRICES.GOLD_CAP, "100/600", "his prices")
 end
 
+-- He is there with CASUAL and Whitney's badge only; the call that says so.
+do
+  local Call = require("mods.gleaming_ivs.src.Call")
+  local plain = { player = { badges = { PLAIN = true } } }
+  T.check(HyperTrainer.open(plain, true), "CASUAL and the PLAINBADGE: he is there")
+  T.check(HyperTrainer.open({ player = { badges = { [3] = true } } }, true), "the badge by position")
+  T.check(not HyperTrainer.open(plain, false), "no CASUAL: not there")
+  T.check(not HyperTrainer.open({ player = { badges = { HIVE = true } } }, true), "no PLAINBADGE: not there")
+  T.eq(HyperTrainer.PALETTE, 10, "painted green")
+  local function holds(set) return function(k) return set[k] == true end end
+  T.eq(Call.who(holds({ kris = true, elm = true }), { kris = 31 }).key, "kris", "Kris calls when held")
+  T.eq(Call.who(holds({ elm = true }), { kris = 31 }).contact, 4, "else Elm")
+  T.eq(Call.who(holds({}), {}), nil, "nobody")
+  T.check(Call.lines("kris", true):find("MR.EFFICIENT", 1, true) ~= nil, "with Gleaming EVs: Mr. Efficient too")
+  T.check(Call.lines("elm", false):find("MR.EFFICIENT", 1, true) == nil, "without: only the caps")
+  for _, key in ipairs({ "kris", "elm" }) do
+    for _, eff in ipairs({ true, false }) do
+      for l in (Call.lines(key, eff):gsub("[\f\v]", "\n") .. "\n"):gmatch("(.-)\n") do
+        T.check(#l:gsub("\195\169", "e"):gsub("{PLAYER}", "PLAYERNAME") <= 18, "the call's line fits: " .. l)
+      end
+    end
+  end
+end
+
 -- Every line fits Crystal's text box: 18 glyphs (an accented e is one).
 for key in pairs(HyperTrainer.TEXT) do
   local filled = HyperTrainer.line(key, { NAME = "TYPHLOSION", ITEM = "BOTTLE CAP" })
@@ -181,7 +205,7 @@ data.moves.TACKLE = data.moves.TACKLE or { id = "TACKLE", name = "TACKLE", type 
 data.gen2Maps = data.gen2Maps or {}
 data.gen2Maps.GOLDENROD_POKECENTER_1F = { id = "GOLDENROD_POKECENTER_1F", objects = {} }
 data.gen2Sprites = data.gen2Sprites or {}
-data.gen2Sprites.SPRITE_POKEFAN_M = {}
+data.gen2Sprites.SPRITE_COOLTRAINER_M = {}
 
 local run = T.sdk.loadMods({ MOD }, { data = data, generation = 2 })
 local entry = run.mods.gleaming_ivs

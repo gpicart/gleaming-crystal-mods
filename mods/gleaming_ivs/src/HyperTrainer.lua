@@ -4,8 +4,13 @@
 -- has the plain center).  He takes a BOTTLE CAP for one IV of the
 -- player's pick, or a GOLD CAP for all six, and sets them to 31.  Any
 -- level: no rule makes the player grind for it.  Nothing is taken when
--- nothing would change.  With CASUAL on (Gleaming Comforts) he sells the
--- caps too, as Gleaming Crystal's brother does: BUY / TRAIN / QUIT.
+-- nothing would change.  He sells the caps too, as Gleaming Crystal's
+-- brother does: BUY / TRAIN / QUIT.
+--
+-- He is there only with CASUAL on (Gleaming Comforts) and Whitney's
+-- PLAINBADGE, as Gleaming Crystal's brother is there only with CASUAL
+-- (gpicart, 2026-12-15); Kris (or Elm) calls once to say so (src/Call.lua).
+-- A Cool Trainer painted green (PAL_NPC_GREEN) to stand out.
 --
 -- The talk is `HyperTrainer.talk(env)`, with every engine call in `env`
 -- so it runs in tests (tests/hyper_trainer_test.lua):
@@ -42,8 +47,24 @@ HyperTrainer.PLACES = {
 function HyperTrainer.placeFor(version)
   return HyperTrainer.PLACES[version] or HyperTrainer.PLACES.crystal
 end
--- Gleaming Crystal's brother is a Pokefan.
-HyperTrainer.SPRITES = { "SPRITE_POKEFAN_M", "SPRITE_BLACK_BELT" }
+-- Gleaming Crystal's brother is a Pokefan, but a Pokefan takes almost no
+-- colour (bald, skin-toned): a Cool Trainer in green stands out.
+HyperTrainer.SPRITES = { "SPRITE_COOLTRAINER_M", "SPRITE_BLACK_BELT" }
+HyperTrainer.PALETTE = 10 -- PAL_NPC_GREEN
+
+-- Whitney's badge (save.player.badges keys it by name or position).
+HyperTrainer.BADGE = { "PLAIN", "PLAINBADGE", 3 }
+
+-- Whether he stands in the center: CASUAL on and the PLAINBADGE.
+function HyperTrainer.open(save, casual)
+  if not casual then return false end
+  local badges = type(save) == "table" and type(save.player) == "table" and save.player.badges
+  if type(badges) ~= "table" then return false end
+  for _, k in ipairs(HyperTrainer.BADGE) do
+    if badges[k] == true then return true end
+  end
+  return false
+end
 
 -- What his mart sells with CASUAL: Gleaming Crystal's ¥100 BOTTLE CAP, and
 -- the GOLD CAP at six of them.  The items themselves have no price, so
