@@ -6,13 +6,17 @@
 --   * the labs' bookcases stand two cells deep, as deep as the game blocks
 --     them (src/Bookcases.lua);
 --   * a move's effects in a 3D battle are drawn in front of the Pokemon's
---     cards, without their shadows (src/FxCard.lua).
+--     cards, without their shadows (src/FxCard.lua);
+--   * a move that shakes, flashes, fades or waves the screen does it to the
+--     whole 3D picture, not inside the Pokemon's cards (src/ScreenFx.lua),
+--     with the BATTLE FX option (FULL / CARDS ONLY).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Bookcases = require(src .. "Bookcases")
   local FxCard = require(src .. "FxCard")
   local Hotkey = require(src .. "Hotkey")
   local Patch = require(src .. "Patch")
+  local ScreenFx = require(src .. "ScreenFx")
   local VOXEL_ID = "gmarcs_gen2_voxel_mod"
 
   local function say(fmt, ...) mod.log:info(fmt, ...) end
@@ -43,6 +47,26 @@ return function(mod)
     say("move effects are drawn in front of the battle cards")
   else
     say("move effects stay where the voxel mod draws them (%s)", tostring(whyFx))
+  end
+
+  -- BATTLE FX: FULL puts a move's whole-screen effects on the 3D picture;
+  -- CARDS ONLY leaves them inside the Pokemon's cards, the voxel mod's own
+  -- look (docs/dev/voxel-anims-plan.md, decision 3).
+  mod.options:define({
+    { key = "battleFx", type = "choice", label = "BATTLE FX", default = "full",
+      choices = { { "FULL", "full" }, { "CARDS ONLY", "cards" } } },
+  })
+  local function fullFx() return mod.options:get("battleFx") ~= "cards" end
+  local fxOk, fxWhy = ScreenFx.install(lib, fullFx, say, Patch)
+  if fxOk then
+    say("moves shake, flash and wave the whole 3D picture (BATTLE FX)")
+  else
+    say("whole-screen move effects stay in the cards (%s)", tostring(fxWhy))
+  end
+  -- The driver's counts (a mod's tables are its own copy).
+  mod.exports.screenFx = function()
+    local st = ScreenFx.state
+    return { installed = fxOk == true, frames = st.frames, cardFrames = st.cardFrames, last = st.last }
   end
 
   -- The bookcases, once the game's data is loaded and before a map is built.

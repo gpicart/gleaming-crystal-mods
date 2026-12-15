@@ -59,7 +59,8 @@ ModOptions.PAGES = {
     { header = "Screens", sub = { id = "gleaming.look.dex", title = "Pokedex",
       desc = "The Pokedex, and the DexNav's call and chain.", items = { mod("gleaming_dex"),
         mod("gleaming_dexnav") } } },
-    mod("gleaming_ui"), mod("gleaming_battle"), mod("gleaming_card"), mod("gleaming_moments") } },
+    mod("gleaming_ui"), mod("gleaming_battle"), mod("gleaming_voxel"), mod("gleaming_card"),
+    mod("gleaming_moments") } },
 }
 
 -- Each top-level page's description, for the footer.
@@ -165,6 +166,7 @@ ModOptions.DESC = {
   ["gleaming_ui.speaker"] = "Who speaks on a tab over the dialogue box.",
   ["gleaming_ui.sign"] = "The place's name as a card. Crystal: the board.",
   ["gleaming_battle.hud"] = "The battle's HP boxes and move box as cards.",
+  ["gleaming_voxel.battleFx"] = "3D battles: moves shake and flash the whole field.",
   ["gleaming_menus.startMenu"] = "START as a phone with icons, or Crystal's list.",
   ["gleaming_menus.bag"] = "The bag as cards or a grid with drawings.",
   ["gleaming_menus.mart"] = "The marts as cards, with a how-many panel.",
