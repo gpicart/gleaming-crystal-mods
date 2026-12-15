@@ -1,7 +1,7 @@
 -- Gleaming IVs, Bottle Caps and Hyper Training
 -- (docs/dev/casual-cup-shiny-plan.md, section 3, pull request 1): the rule,
 -- the two items, the Hyper Trainer's talk on a stand-in for the engine, his
--- place in Celadon Mansion 2F, and the export, with the mod loaded by
+-- place in Goldenrod's Pokemon Center, and the export, with the mod loaded by
 -- gen1recomp's own loader.  The talk in the real game is
 -- tests/drivers/hyper_trainer.lua's.
 --
@@ -84,6 +84,9 @@ local function env(opts)
   e.get = function(m) return m.ivs end
   e.set = function(m, new) m.ivs = new end
   e.name = function() return "TYPHLOSION" end
+  e.shops = 0
+  e.casual = function() return opts.casual or false end
+  e.shop = function() e.shops = e.shops + 1 e.bag.BOTTLE_CAP = (e.bag.BOTTLE_CAP or 0) + 1 end
   return e
 end
 local function typhlosion() return { ivs = ivs(25, 31, 10, 31, 30, 18) } end
@@ -136,6 +139,51 @@ do
   T.eq(egg.bag.BOTTLE_CAP, 1, "and keeps the cap")
 end
 
+-- CASUAL: BUY / TRAIN / QUIT, the mart, then a training with what he sold.
+do
+  local plain = env({ bag = {} })
+  HyperTrainer.talk(plain)
+  T.eq(#plain.asked, 0, "without CASUAL: no BUY / TRAIN / QUIT menu")
+  T.eq(plain.shops, 0, "and no mart")
+  local m = typhlosion()
+  local e = env({ bag = {}, casual = true, mon = m, answers = { 1, 2, 1, 3 } })
+  T.eq(HyperTrainer.talk(e), "one:hp", "CASUAL: BUY, then TRAIN with the cap bought, then QUIT")
+  T.eq(e.shops, 1, "the mart opened once")
+  T.eq(e.asked[1], HyperTrainer.TEXT.ask .. "=BUY|TRAIN|QUIT", "his menu")
+  T.eq(e.asked[4]:match("^[^=]+"), HyperTrainer.TEXT.more, "back to his menu after the training")
+  T.eq(m.ivs.hp, 31, "the cap trained HP")
+  T.eq(e.bag.BOTTLE_CAP, 0, "and was taken")
+  T.check(e.said[1]:find(HyperTrainer.TEXT.sells, 1, true) ~= nil, "he says he sells caps")
+  T.eq(e.said[#e.said], HyperTrainer.TEXT.hyped, "and the brothers' goodbye")
+  local q = env({ bag = {}, casual = true, answers = { 0 } })
+  T.eq(HyperTrainer.talk(q), "quit", "CASUAL: B on his menu")
+  T.eq(HyperTrainer.PRICES.BOTTLE_CAP .. "/" .. HyperTrainer.PRICES.GOLD_CAP, "100/600", "his prices")
+end
+
+-- He is there with CASUAL and Whitney's badge only; the call that says so.
+do
+  local Call = require("mods.gleaming_ivs.src.Call")
+  local plain = { player = { badges = { PLAIN = true } } }
+  T.check(HyperTrainer.open(plain, true), "CASUAL and the PLAINBADGE: he is there")
+  T.check(HyperTrainer.open({ player = { badges = { [3] = true } } }, true), "the badge by position")
+  T.check(not HyperTrainer.open(plain, false), "no CASUAL: not there")
+  T.check(not HyperTrainer.open({ player = { badges = { HIVE = true } } }, true), "no PLAINBADGE: not there")
+  T.eq(HyperTrainer.PALETTE, 10, "painted green")
+  local function holds(set) return function(k) return set[k] == true end end
+  T.eq(Call.who(holds({ kris = true, elm = true }), { kris = 31 }).key, "kris", "Kris calls when held")
+  T.eq(Call.who(holds({ elm = true }), { kris = 31 }).contact, 4, "else Elm")
+  T.eq(Call.who(holds({}), {}), nil, "nobody")
+  T.check(Call.lines("kris", true):find("MR.EFFICIENT", 1, true) ~= nil, "with Gleaming EVs: Mr. Efficient too")
+  T.check(Call.lines("elm", false):find("MR.EFFICIENT", 1, true) == nil, "without: only the caps")
+  for _, key in ipairs({ "kris", "elm" }) do
+    for _, eff in ipairs({ true, false }) do
+      for l in (Call.lines(key, eff):gsub("[\f\v]", "\n") .. "\n"):gmatch("(.-)\n") do
+        T.check(#l:gsub("\195\169", "e"):gsub("{PLAYER}", "PLAYERNAME") <= 18, "the call's line fits: " .. l)
+      end
+    end
+  end
+end
+
 -- Every line fits Crystal's text box: 18 glyphs (an accented e is one).
 for key in pairs(HyperTrainer.TEXT) do
   local filled = HyperTrainer.line(key, { NAME = "TYPHLOSION", ITEM = "BOTTLE CAP" })
@@ -155,9 +203,9 @@ data.pokemon.TESTMON = { id = "TESTMON", name = "TESTMON", types = { "NORMAL", "
 data.moves.TACKLE = data.moves.TACKLE or { id = "TACKLE", name = "TACKLE", type = "NORMAL", power = 35,
   accuracy = 95, pp = 35, effect = "EFFECT_NORMAL_HIT" }
 data.gen2Maps = data.gen2Maps or {}
-data.gen2Maps.CELADON_MANSION_2F = { id = "CELADON_MANSION_2F", objects = {} }
+data.gen2Maps.GOLDENROD_POKECENTER_1F = { id = "GOLDENROD_POKECENTER_1F", objects = {} }
 data.gen2Sprites = data.gen2Sprites or {}
-data.gen2Sprites.SPRITE_BLACK_BELT = {}
+data.gen2Sprites.SPRITE_COOLTRAINER_M = {}
 
 local run = T.sdk.loadMods({ MOD }, { data = data, generation = 2 })
 local entry = run.mods.gleaming_ivs

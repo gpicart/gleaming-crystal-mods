@@ -40,6 +40,14 @@ The plan was [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests
 - The stats are worked out again at once; the current HP only drops if it is over the new maximum.
 - A Pokemon with no EVs refuses it ("It won't have any effect.") and it stays in the pack. Not on an Egg.
 
+## Mr. Efficient
+
+- **Gleaming Crystal's EV man** stands in Goldenrod's Pokemon Center, against the right wall, a Gentleman in red, above the Hyper Trainer of [Gleaming IVs](../gleaming_ivs/README.md). He is there **only with CASUAL on and Whitney's PLAINBADGE**, as in Gleaming Crystal he is there only with CASUAL. The first time both hold, Kris (or Prof. Elm) calls to say so; with Gleaming IVs, its call about the Hyper Trainer names him.
+- For **¥500** at CASUAL's price ([Gleaming Comforts](../gleaming_comforts/README.md)): ¥200 he opens an EV editor on a Pokemon of your party: up and down pick the stat, left and right take or add 4 EVs, SELECT sets it to 0, never past 252 a stat nor 510 in all. The stat each spread gives shows beside it, in green with the gain.
+- He asks again before setting them, and the money is taken only then: B in the editor, no change, or NO costs nothing. Not on an Egg.
+- With [Gleaming Unlocks](../gleaming_unlocks/README.md) he waits for the STAT SCOPE, as in Gleaming Crystal: before it you cannot read EVs.
+- The editor is drawn with [Gleaming UI](../gleaming_ui/README.md): without it he is not there.
+
 ## The stats screen
 
 The blue page (ID and OT) shows the total under OT: `EVs 310/510`. Press SELECT on the blue page and the five stats on the right give way to the six EVs under the title `EVs`, one a row: HP, ATK, DEF, SPATK, SPDEF, SPEED. SELECT again brings the stats back (with [Gleaming IVs](../gleaming_ivs/README.md) installed, it goes on to the six IVs first). The view stays while you walk your party with up and down, until you close the screen. Eggs show none. SELECT on the green page still opens the move detail, as before.

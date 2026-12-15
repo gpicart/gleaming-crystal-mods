@@ -2,7 +2,7 @@
 -- (docs/dev/gold-silver-plan.md, pull request 3), for a game where no other
 -- mod gives caps: Gold and Silver, where the Battle Tower and the mods that
 -- give caps in Crystal do not run, and Crystal without Gleaming Frontier.
--- src/Celadon.lua decides when; this file only changes the script.
+-- src/Goldenrod.lua decides when; this file only changes the script.
 --
 -- The TM counter is map script, not an engine screen: `loadmenu` (the
 -- menu's rows), `verticalmenu`, `ifequal 1..3` to the three TM branches,

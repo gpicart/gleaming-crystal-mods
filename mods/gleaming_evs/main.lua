@@ -15,6 +15,9 @@
 --     (src/Clear.lua);
 --   * the stats screen shows them: the total on the blue page, SELECT for
 --     the six (src/Summary.lua);
+--   * Mr. Efficient, Gleaming Crystal's EV editor for ¥500, in Goldenrod's
+--     Pokemon Center when Gleaming UI is installed (src/Efficient.lua,
+--     src/Goldenrod.lua);
 --   * the exports other mods use: MAX, TOTAL, get, set, legal, yield;
 --   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua).
 return function(mod)
@@ -122,4 +125,33 @@ return function(mod)
   -- What a species gives when defeated (src/Yields.lua), as a new table
   -- with six keys.
   exports.yield = function(species) return Evs.copy(Yields.of(species)) end
+
+  -- Mr. Efficient (src/Efficient.lua), Gleaming Crystal's EV man.
+  local function find(id)
+    local m = mod.find and mod.find(id)
+    return m and m.exports or nil
+  end
+  local goldenrod = require(src .. "Goldenrod").install(mod, { Patch = Patch, exports = exports,
+    game = function() return game end,
+    kit = function() return find("gleaming_ui") end,
+    -- CASUAL's price (Gleaming Comforts).
+    price = function(n)
+      local c = find("gleaming_comforts")
+      return c and c.price and c.price(n) or n
+    end,
+    casual = function()
+      local c = find("gleaming_comforts")
+      return c and c.casual and c.casual() or false
+    end,
+    -- Gleaming IVs rings the call that names him.
+    ivs = function() return find("gleaming_ivs") ~= nil end,
+    -- Gleaming Unlocks' STAT SCOPE: without the mod, nothing to wait for.
+    scope = function()
+      local u = find("gleaming_unlocks")
+      if not (u and u.has) then return true end
+      return u.has("STAT_SCOPE") and true or false
+    end })
+  exports.mrEfficient = function() return goldenrod.last end
+  exports.efficientCall = function() return goldenrod.called end
+  exports.ringEfficientCall = function() return goldenrod.ring() end
 end

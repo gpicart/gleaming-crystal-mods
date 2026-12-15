@@ -16,8 +16,9 @@
 --   * the stats screen shows them, SELECT on the blue page (src/Summary.lua);
 --   * links and trades: what leaves, what comes back, NPC trades
 --     (src/Link.lua);
---   * BOTTLE CAP and GOLD CAP, and the Hyper Trainer in Celadon Mansion 2F
---     who takes them (src/Caps.lua, src/HyperTrainer.lua, src/Celadon.lua);
+--   * BOTTLE CAP and GOLD CAP, and the Hyper Trainer in Goldenrod's Pokemon
+--     Center who takes them (src/Caps.lua, src/HyperTrainer.lua,
+--     src/Goldenrod.lua), and sells them with CASUAL;
 --   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua);
 --   * the exports other mods use: MAX, ORDER, get, set, perfect, isIvs,
 --     isShiny, setShiny, gender, setGender, hiddenPower, hyperTrain,
@@ -190,10 +191,18 @@ return function(mod)
     return exports.set(mon, new, data)
   end
 
-  local celadon = require(src .. "Celadon").install(mod, { Patch = Patch, exports = exports,
+  local goldenrod = require(src .. "Goldenrod").install(mod, { Patch = Patch, exports = exports,
     game = function() return game end,
     -- Gleaming Frontier's BP shop sells caps; without it the Game Corner
     -- does (src/Prize.lua).  Gold and Silver never load Gleaming Frontier.
-    capsElsewhere = function() return mod.find ~= nil and mod.find("gleaming_frontier") ~= nil end })
-  exports.hyperTrainer = function() return celadon.last end
+    capsElsewhere = function() return mod.find ~= nil and mod.find("gleaming_frontier") ~= nil end,
+    -- Gleaming Comforts' CASUAL: he sells the caps too.
+    casual = function()
+      local c = mod.find and mod.find("gleaming_comforts")
+      return c and c.exports and c.exports.casual and c.exports.casual() or false
+    end })
+  exports.hyperTrainer = function() return goldenrod.last end
+  -- The Goldenrod call (src/Call.lua): who rang, or nil; ring() tries now.
+  exports.hyperCall = function() return goldenrod.called end
+  exports.ringHyperCall = function() return goldenrod.ring() end
 end
