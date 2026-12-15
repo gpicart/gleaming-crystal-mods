@@ -12,15 +12,20 @@
 -- So the mod keeps its own bytes in its save store when the game is saved
 -- (save.writing) and puts them back into the save's flags while it is
 -- loaded (save.loading, after the scrub and before the world is built).
+-- The same file is in every mod with flags past 2047 (Gleaming Moveset's
+-- 4096 on, Gleaming Rockets' 4200 on), each with its own range.
 --
---   SavedFlags.capture(events)        the mod's bytes of a serialized
+--   SavedFlags.capture(events, range) the range's bytes of a serialized
 --                                     bitfield, as { {byte, value}... }
---   SavedFlags.restore(events, list)  them back into a serialized bitfield
+--   SavedFlags.restore(events, list, range)
+--                                     them back into a serialized bitfield
+--   SavedFlags.install(mod, range)    both, on the mod's save events
 --   SavedFlags.repair(env)            a save written before the fix: the
 --                                     first battles of rivals whose number
---                                     is held
+--                                     is held (Gleaming Rivals)
 --
--- Pure Lua.
+-- range = { first, last } (flag numbers); default Gleaming Rivals'.
+-- Pure Lua but for `install`.
 local SavedFlags = {}
 
 SavedFlags.KEY = "flagBytes"
@@ -30,12 +35,20 @@ SavedFlags.FIRST, SavedFlags.LAST = 4600, 4799
 SavedFlags.FIRST_BYTE = math.floor(SavedFlags.FIRST / 8)
 SavedFlags.LAST_BYTE = math.floor(SavedFlags.LAST / 8)
 
-local function mine(byte)
-  return byte and byte == math.floor(byte)
-    and byte >= SavedFlags.FIRST_BYTE and byte <= SavedFlags.LAST_BYTE
+local function bytesOf(range)
+  if type(range) ~= "table" then return SavedFlags.FIRST_BYTE, SavedFlags.LAST_BYTE end
+  return math.floor(range[1] / 8), math.floor(range[2] / 8)
 end
 
-function SavedFlags.capture(events)
+local function inside(range)
+  local lo, hi = bytesOf(range)
+  return function(byte)
+    return byte and byte == math.floor(byte) and byte >= lo and byte <= hi
+  end
+end
+
+function SavedFlags.capture(events, range)
+  local mine = inside(range)
   local out = {}
   if type(events) ~= "table" then return out end
   for key, value in pairs(events) do
@@ -48,7 +61,8 @@ end
 
 -- Answers how many bytes were put back.  Bytes in the mod's range that the
 -- list does not name are cleared (the list is the whole range as saved).
-function SavedFlags.restore(events, list)
+function SavedFlags.restore(events, list, range)
+  local mine = inside(range)
   if type(events) ~= "table" or type(list) ~= "table" then return 0 end
   for key in pairs(events) do
     if mine(tonumber(key)) then events[key] = nil end
@@ -62,6 +76,29 @@ function SavedFlags.restore(events, list)
     end
   end
   return n
+end
+
+-- On save the range's bytes go to the mod's store; on load they come back
+-- into the save's flags before the world reads them.
+function SavedFlags.install(mod, range)
+  if not (mod and mod.events and mod.events.on) then return false end
+  local id = mod.id
+  mod.events:on("save.writing", function(payload)
+    local save = type(payload) == "table" and payload.save
+    if type(save) == "table" and mod.save then
+      mod.save:set(SavedFlags.KEY, SavedFlags.capture(save.events, range))
+    end
+  end)
+  mod.events:on("save.loading", function(payload)
+    local raw = type(payload) == "table" and payload.raw
+    local bucket = id and type(raw) == "table" and type(raw.modData) == "table" and raw.modData[id]
+    local list = type(bucket) == "table" and bucket[SavedFlags.KEY]
+    if type(list) == "table" then
+      if type(raw.events) ~= "table" then raw.events = {} end
+      SavedFlags.restore(raw.events, list, range)
+    end
+  end)
+  return true
 end
 
 -- A save from before the fix lost the flags already; what the save still
