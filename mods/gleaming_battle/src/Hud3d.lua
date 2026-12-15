@@ -346,7 +346,13 @@ function Hud3d.draw(kit, modDraw, state, e, shot, w, h, capture, others)
   local hide = open or info or menu
   if hide then state.bottomUIVisible = hidden end
   Hud3d.inVoxel = true
-  local ok, r = pcall(modDraw, state, e, shot, w, h, capture)
+  local ok, r
+  if YesNo.asking(state) then
+    -- Crystal's YES/NO would be under the player card: this mod draws it.
+    ok, r = pcall(YesNo.withoutCrystalBox, require("src.ui.gen2.Chrome"), modDraw, state, e, shot, w, h, capture)
+  else
+    ok, r = pcall(modDraw, state, e, shot, w, h, capture)
+  end
   Hud3d.inVoxel = false
   state.statusHUDVisible = own
   if hide then state.bottomUIVisible = ownBottom end

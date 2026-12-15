@@ -3,12 +3,12 @@
 --
 -- Crystal draws that box inside the battle's bottom (YesNoBox at tile 14,7)
 -- and the voxel mod lays the bottom under the HP boxes: in 3D this mod's
--- player card sits right over it and hid it.  OfferSwitch's box ("Will you
--- switch?", "Use next Pokemon?") is at the left (1,7), clear of the cards:
--- Crystal's own stays there.  So
--- while a question stands, this card is drawn after the others, at the
--- right above the player card, with the battle screen's own answer
--- (YES on top, the cursor where the screen has it).
+-- player card sits right over it and hid it.  So while a question stands,
+-- Crystal's box is left out of that bottom and this card is drawn after
+-- the others, at the right above the player card, with the battle screen's
+-- own answer (YES on top, the cursor where the screen has it).
+-- OfferSwitch's box ("Will you switch?", "Use next Pokemon?") is at the
+-- left (1,7), clear of the cards: Crystal's own stays there.
 local Names = require((...):gsub("YesNo$", "Names"))
 
 local YesNo = {}
@@ -61,6 +61,39 @@ function YesNo.card(kit, labels, index, x, y)
       ink = C.ink, label = i }
   end
   return out
+end
+
+-- Whether a Chrome call at tile (tx, ty) belongs to Crystal's YesNoBox at
+-- (14,7) (14 + the extra columns of a wide frame): its 6x5 box, YES and NO
+-- at rows 8 and 10 from column 16, the cursor at column 15.
+function YesNo.isCrystalBox(tx, ty, tw, th)
+  return tx >= 14 and ty == 7 and tw == 6 and th == 5
+end
+function YesNo.isCrystalRow(tx, ty)
+  return tx >= 15 and (ty == 8 or ty == 10)
+end
+
+-- Runs `fn` (the voxel mod's draw) with Crystal's YesNoBox left out of the
+-- battle's bottom: under the player card its edge still showed, glass and
+-- all.  Answers `fn`'s first result; Chrome is always put back.
+function YesNo.withoutCrystalBox(Chrome, fn, ...)
+  local box, print, cursor = Chrome.box, Chrome.printThrough, Chrome.cursorThrough
+  Chrome.box = function(tx, ty, tw, th, ...)
+    if YesNo.isCrystalBox(tx, ty, tw, th) then return end
+    return box(tx, ty, tw, th, ...)
+  end
+  Chrome.printThrough = function(text, tx, ty, ...)
+    if YesNo.isCrystalRow(tx, ty) then return 0 end
+    return print(text, tx, ty, ...)
+  end
+  Chrome.cursorThrough = function(tx, ty, ...)
+    if YesNo.isCrystalRow(tx, ty) then return end
+    return cursor(tx, ty, ...)
+  end
+  local ok, result = pcall(fn, ...)
+  Chrome.box, Chrome.printThrough, Chrome.cursorThrough = box, print, cursor
+  if not ok then error(result, 0) end
+  return result
 end
 
 -- Where the card goes in a frame `L` (Cards.layout): right-aligned with the

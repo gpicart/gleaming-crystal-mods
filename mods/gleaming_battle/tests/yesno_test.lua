@@ -58,4 +58,29 @@ do
   T.check(at.y >= 0, "inside the frame")
 end
 
+do
+  -- Crystal's box left out of the bottom while the voxel mod draws it.
+  local calls = {}
+  local Chrome = {
+    box = function(tx, ty, tw, th) calls[#calls + 1] = ("box %d,%d %dx%d"):format(tx, ty, tw, th) end,
+    printThrough = function(text, tx, ty) calls[#calls + 1] = ("print %s %d,%d"):format(text, tx, ty) return 8 end,
+    cursorThrough = function(tx, ty) calls[#calls + 1] = ("cursor %d,%d"):format(tx, ty) end,
+  }
+  local box, print = Chrome.box, Chrome.printThrough
+  local r = YesNo.withoutCrystalBox(Chrome, function(a)
+    Chrome.box(0, 12, 20, 6)
+    Chrome.printThrough("Stop learning", 1, 14)
+    Chrome.box(16, 7, 6, 5)
+    Chrome.printThrough("YES", 18, 8)
+    Chrome.printThrough("NO", 18, 10)
+    Chrome.cursorThrough(17, 10)
+    return a
+  end, "frame")
+  T.eq(r, "frame", "the draw's answer")
+  T.eq(table.concat(calls, "|"), "box 0,12 20x6|print Stop learning 1,14", "the message stays, YES/NO is left out")
+  T.check(Chrome.box == box and Chrome.printThrough == print, "Chrome put back")
+  local okErr = pcall(YesNo.withoutCrystalBox, Chrome, function() error("boom") end)
+  T.check(not okErr and Chrome.box == box, "put back after an error too")
+end
+
 T.finish("gleaming_battle yesno")
