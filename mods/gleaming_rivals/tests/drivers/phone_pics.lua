@@ -4,10 +4,11 @@
 --     DRIVER_MODS="gleaming_ui gleaming_pokegear gleaming_rivals" \
 --     tools/driver.sh mods/gleaming_rivals/tests/drivers/phone_pics.lua
 --
--- Gives Elm, Kris, Cap and Laser's numbers, opens the phone and checks that
+-- Gives Elm, Joey, Kris, Cap and Laser's numbers, opens the phone and checks that
 -- the three rivals' contacts name the sprite they walk with (Kris's follows
 -- the player: CHRIS for a girl); shots of the list and of each one's card in
--- SHOT_DIR (pics-<n>-<what>.png).
+-- SHOT_DIR (pics-<n>-<what>.png).  Each card shows the battle pic of the
+-- class they battle as, as Joey's does.
 local U = require("tests.drivers.util")
 local EngineFlags = require("src.core.gen2.EngineFlags")
 local Phone = require("src.core.gen2.Phone")
@@ -39,7 +40,9 @@ return function(game)
     end
     local kris = rivals.Kris.PHONE_INDEX
     local cap, laser = rivals.CapLaserPhone.INDEX.cap, rivals.CapLaserPhone.INDEX.laser
-    for _, id in ipairs({ Phone.PHONECONTACT_ELM, kris, cap, laser }) do Phone.addContact(save, id) end
+    local joey
+    for id, c in pairs(Phone.CONTACTS) do if c.member == "JOEY1" then joey = id end end
+    for _, id in ipairs({ Phone.PHONECONTACT_ELM, joey, kris, cap, laser }) do Phone.addContact(save, id) end
     local want = save.player and save.player.gender == "female" and "SPRITE_CHRIS" or "SPRITE_KRIS"
     ok(Phone.CONTACTS[kris] and Phone.CONTACTS[kris].sprite == want, "Kris's contact walks as %s (%s)",
       want, tostring(Phone.CONTACTS[kris] and Phone.CONTACTS[kris].sprite))
@@ -47,6 +50,10 @@ return function(game)
     ok(Phone.CONTACTS[cap] and Phone.CONTACTS[cap].spritePalette == 9, "Cap's: PAL_NPC_BLUE")
     ok(Phone.CONTACTS[laser] and Phone.CONTACTS[laser].sprite == "SPRITE_ROCKER", "Laser's: Rocker")
     ok(Phone.CONTACTS[laser] and type(Phone.CONTACTS[laser].spriteColors) == "function", "Laser's: purple")
+    local Pics = gearMod.phonePic
+    for _, id in ipairs({ kris, cap, laser }) do
+      ok(Pics and Pics(game, id) ~= nil, "a battle pic for the card of %d", id)
+    end
 
     for _ = 1, 600 do
       if not game.stack:top() and world:acceptsMenuInput() then break end
@@ -87,6 +94,8 @@ return function(game)
     shot("list")
     press("down")
     press("select", 12)
+    shot("card-joey")
+    press("down", 12)
     shot("card-kris")
     press("down", 12)
     shot("card-cap")

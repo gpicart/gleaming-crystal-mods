@@ -80,6 +80,10 @@ return function(mod)
   -- What the driver reads (a mod's love.graphics is its own copy).
   exports.drawn = function() return Gear.drawn end
   exports.phoneDrawn = function() return Gear.Phone.drawn or 0 end
+  -- The battle pic a number's card shows ({ image, colors, trueColor }), or nil.
+  exports.phonePic = function(game, id)
+    return Gear.Phone.trainerPic and Gear.Phone.trainerPic({ game = game }, id) or nil
+  end
   exports.mapDrawn = function() return Gear.Map.drawn or 0 end
   exports.Map = function() return Gear.Map end
   exports.radioDrawn = function() return Gear.Radio.drawn or 0 end
@@ -163,6 +167,8 @@ return function(mod)
       Palettes = require("src.world.gen2.Palettes"),
       EngineFlags = require("src.core.gen2.EngineFlags"),
       Assets = require("src.render.Assets"),
+      GbcPalette = require("src.render.GbcPalette"),
+      BattleState = require("src.ui.gen2.BattleState"),
       FieldMoves = require("src.world.gen2.FieldMoves"),
     }, kit, on, log, artOn, flyOn)
     log("the Pokegear as an app: the bar and the clock home with its dock")

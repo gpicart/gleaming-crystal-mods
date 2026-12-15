@@ -158,6 +158,30 @@ function Phone.install(Patch, engine, kit, active, fail)
     return icon
   end
 
+  -- The battle pic of a number's trainer class: Crystal's trainers by their
+  -- class, a mod's number by `trainerClass` (its own class's pic and
+  -- colours, a registry `pic` and `trueColor` included).  { image, colors,
+  -- trueColor } or nil.
+  local pics = {}
+  local function trainerPic(gear, id)
+    local contact = EnginePhone.CONTACTS[id] or {}
+    local classId = contact.trainerClass or contact.class
+    if not (classId and engine.BattleState and engine.Assets) then return nil end
+    local d = data(gear)
+    local okArt, path, trueColor = pcall(engine.BattleState.trainerArt, d, classId)
+    if not (okArt and path) then return nil end
+    local key = tostring(classId) .. ":" .. tostring(path)
+    if pics[key] ~= nil then return pics[key] or nil end
+    pics[key] = false
+    local okImage, image = pcall(engine.Assets.image, path)
+    if not (okImage and image) then return nil end
+    local colors = Palettes.trainerColors(d.gen2Palettes, classId)
+    if colors then colors[1] = PhoneView.COLOURS.panel end
+    pics[key] = { image = image, colors = colors, trueColor = trueColor }
+    return pics[key]
+  end
+  Phone.trainerPic = trainerPic
+
   -- What the list and the card know about a number.
   local function about(gear, id)
     local contact = EnginePhone.CONTACTS[id] or {}
@@ -198,6 +222,22 @@ function Phone.install(Patch, engine, kit, active, fail)
       if d.scale and d.scale ~= 1 then G.scale(d.scale, d.scale) end
       Chrome.printThrough(d.text, 0, 0, { d.paper, d.paper, d.paper, d.ink }, false, true)
       G.pop()
+    end,
+    pic = function(d, gear, sprite)
+      local pic = trainerPic(gear, d.id)
+      if not pic then
+        if d.sprite then sprite(d.sprite, gear) end
+        return
+      end
+      local G = love.graphics
+      G.setColor(1, 1, 1, 1)
+      local function body() G.draw(pic.image, d.x, d.y) end
+      local GbcPalette = engine.GbcPalette
+      if pic.colors and not (pic.trueColor and GbcPalette.mode == "gbc") and GbcPalette.available() then
+        GbcPalette.with(pic.colors, body)
+      else
+        body()
+      end
     end,
     sprite = function(d, gear)
       local icon = renderer(gear, d.id)
@@ -321,6 +361,7 @@ function Phone.install(Patch, engine, kit, active, fail)
       kit.Draw.list(list, {
         text = ctx.text,
         sprite = function(d) ctx.sprite(d, self) end,
+        pic = function(d) ctx.pic(d, self, ctx.sprite) end,
       })
       Phone.drawn = (Phone.drawn or 0) + 1
     end)

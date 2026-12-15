@@ -127,7 +127,8 @@ return function(mod)
     local ok, err = pcall(Kris.apply, data, gender())
     if not ok then warn("Kris is not at home: " .. tostring(err)) end
     local c = Phone.CONTACTS[Kris.PHONE_INDEX]
-    if c then c.name, c.sprite = Kris.who(gender()).name, Kris.who(gender()).sprite end
+    local who = Kris.who(gender())
+    if c then c.name, c.sprite, c.trainerClass = who.name, who.sprite, who.class end
     local okLab, lab = pcall(Lab.apply, data, Kris.who(gender()), {
       music = musicId(), phone = Kris.PHONE_INDEX, heal = specialId("HealParty"), state = labState(),
     })
@@ -146,6 +147,7 @@ return function(mod)
     return {
       sprite = look.sprite, palette = PAL_NPC_ROWS[look.palette],
       colors = look.dark and function(colors) return CapLaserTrainer.objectColors(key, colors) end or nil,
+      class = CapLaserTrainer.CLASS_OF[key],
     }
   end
 
