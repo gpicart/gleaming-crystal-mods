@@ -188,6 +188,25 @@ function Switches.item(b, sharp)
   return false
 end
 
+-- SHARP's own reasons to switch, in order: losing the race to a set-up
+-- (src/Sharp.lua raceSwitch), the player's shown knock-out landing first,
+-- no attack that touches (Gleaming Crystal's AiSharp.wantsSwitch).  The
+-- threat lifts the boost guard (`held`) but not the count.  The index to
+-- switch to, or nil.
+local function sharpReason(b, c, r, held, isBarred)
+  local function try(fn, ...)
+    local ok, pick = pcall(fn, ...)
+    return ok and pick or nil
+  end
+  local index
+  if not held then index = try(Sharp.raceSwitch, b, isBarred) end
+  if not index and not (held or Switches.counted(b, r)) then
+    index = try(Sharp.threatSwitch, b, c, isBarred)
+  end
+  if not index and not held then index = try(Sharp.noTouchSwitch, b, isBarred) end
+  return index
+end
+
 -- Answers what battle.enemy_switch_or_item expects: false, or a
 -- { kind = "switch", index } or { kind = "item", item } table.  `sharp`:
 -- SHARP plays this battle.
@@ -212,28 +231,8 @@ function Switches.decide(b, sharp)
   local held = Switches.held(b, c)
 
   local function isBarred(index) return barred(b, r, index) end
-  if sharp and not trapped and not held then
-    local ok, index = pcall(Sharp.raceSwitch, b, isBarred)
-    if ok and index then
-      Record.noteSwitch(b, r, index)
-      return { kind = "switch", index = index }
-    end
-  end
-
-  -- SHARP's reasons of its own (Gleaming Crystal's AiSharp.wantsSwitch):
-  -- the player's shown knock-out lands first, or no attack touches.  The
-  -- threat lifts the boost guard (Switches.held) but not the count.
   if sharp and not trapped then
-    local counted = held or Switches.counted(b, r)
-    local index
-    if not counted then
-      local ok, pick = pcall(Sharp.threatSwitch, b, c, isBarred)
-      index = ok and pick or nil
-    end
-    if not index and not held then
-      local ok, pick = pcall(Sharp.noTouchSwitch, b, isBarred)
-      index = ok and pick or nil
-    end
+    local index = sharpReason(b, c, r, held, isBarred)
     if index then
       Record.noteSwitch(b, r, index)
       return { kind = "switch", index = index }
