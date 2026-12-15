@@ -57,7 +57,11 @@ Log.WORDS = {
   ["sharp.reasonSwitch"] = "switch: takes hits",
   ["sharp.stay"] = "stays: no good switch",
   ["items.last"] = "heals: last one",
-  ["items.wasted"] = "no heal: KO from full",
+  ["items.calm"] = "no heal: no danger",
+  ["items.wasted"] = "no heal: KO through it",
+  ["sharp.follow_heal"] = "poison: heals",
+  ["sharp.follow_protect"] = "poison: protects",
+  ["sharp.follow_substitute"] = "poison: Substitute",
   ["replaced.improved"] = "type pick",
   ["replaced.sharp"] = "race pick",
 }

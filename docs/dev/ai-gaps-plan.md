@@ -9,6 +9,8 @@ the small rules too).
 
 Status: proposed. Merging this pull request is gpicart's OK to start coding.
 
+PR 3 (heals in danger, the poison follow-up): coded, see its pull request.
+
 | What | Level | Pull request |
 | --- | --- | --- |
 | Three switch rules | SHARP | 1 |

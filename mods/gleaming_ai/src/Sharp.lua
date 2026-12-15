@@ -14,6 +14,9 @@
 --     attacks, the ones worth the most this turn.  Crystal's own scoring
 --     then picks among what is left, which is only moves of equal worth and
 --     moves this does not judge (Protect, Substitute, Spikes...).
+--   * The poison follow-up (docs/dev/ai-gaps-plan.md, PR 3): while the
+--     player's Pokemon is poisoned or seeded, Protect, a healing move and
+--     Substitute are "yes" by Value.follow's rules.
 --
 -- The hook runs inside PR 3's (src/Choices.lua): the knock-out in hand and
 -- the clauses have had their say, and the list it reads is the one they
@@ -33,7 +36,7 @@ Sharp.EQUAL = 0.9
 
 Sharp.stats = Moves.stats
 Sharp.stats.sharp = { answer = 0, yes = 0, no = 0, attack = 0, sucker = 0, raceSwitch = 0,
-  reasonSwitch = 0, stay = 0 }
+  reasonSwitch = 0, stay = 0, follow_heal = 0, follow_protect = 0, follow_substitute = 0 }
 local S = Sharp.stats.sharp
 
 -- Narrows battle:usableMoves(enemy) to `list` for one call of `next`.
@@ -131,6 +134,8 @@ function Sharp.decide(b, moves)
   if #yes > 0 then
     table.sort(yes, function(a, c) return Value.yesRank(b, a) < Value.yesRank(b, c) end)
     S.yes = S.yes + 1
+    local kind = Value.followKind(b, yes[1].id)
+    if kind then S["follow_" .. kind] = S["follow_" .. kind] + 1 end
     return yes[1].id
   end
 
