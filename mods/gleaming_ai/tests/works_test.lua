@@ -69,6 +69,7 @@ local function gameData()
   move("LEECH_SEED", "GRASS", 0, "EFFECT_LEECH_SEED")
   move("SANDSTORM", "ROCK", 0, "EFFECT_SANDSTORM")
   move("DREAM_EATER", "PSYCHIC_TYPE", 100, "EFFECT_DREAM_EATER")
+  move("FLASH", "NORMAL", 0, "EFFECT_ACCURACY_DOWN", 70)
   for _, m in pairs(data.moves) do
     if type(m) == "table" then m.accuracyRaw = math.floor(m.accuracy * 255 / 100) end
   end
@@ -325,6 +326,26 @@ do
     { { "BIRD", { "TACKLE" } } })
   locked:volatile(locked.player).trapsTarget = true
   T.eq(locked:enemyTrySwitchOrItem(), false, "Mean Look holds it in")
+end
+
+-- All that works is a spent stat-down move (a scaled Kadabra left with
+-- Teleport and Flash, the player's accuracy at -2): out, to one that hits.
+do
+  setLevel("improved")
+  local b = battle({ { "PLAIN", { "TELEPORT", "FLASH" } }, { "PLAIN", { "TACKLE" } } },
+    { { "PLAIN", { "TACKLE" } } })
+  b.stages.player.accuracy = -1
+  T.eq(Works.onlySpentDrops(b, b.enemy), false, "Flash at -1 still has a use")
+  T.eq(b:enemyTrySwitchOrItem(), false, "and the Pokemon stays")
+  b.stages.player.accuracy = -2
+  T.eq(Works.onlySpentDrops(b, b.enemy), true, "Flash at -2 is spent")
+  T.eq(b:enemyTrySwitchOrItem(), true, "the turn goes to a switch")
+  T.eq(b.enemyIndex, 2, "to the one with Tackle")
+
+  local alone = battle({ { "PLAIN", { "TELEPORT", "FLASH" } } }, { { "PLAIN", { "TACKLE" } } })
+  alone.stages.player.accuracy = -2
+  T.eq(alone:enemyTrySwitchOrItem(), false, "with no bench it keeps flashing")
+  T.eq(alone:enemyMove(), "FLASH", "the only move that works")
 end
 
 -- A wild Pokemon keeps Crystal's AI whatever the option says.

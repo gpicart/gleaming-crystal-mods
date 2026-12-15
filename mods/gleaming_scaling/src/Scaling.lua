@@ -15,7 +15,8 @@
 --   BOSSES  a boss's team goes up by max(0, reference + 2 - its highest).
 --   ALL     and an ordinary trainer's by max(0, reference - 5 - its highest).
 -- Every Pokemon of a team goes up by the same amount, at most to 100,
--- never down.  A row the trainer was given moves for keeps them; any other
+-- never down.  A row the trainer was given moves for keeps them, with up
+-- to two new ones (Scaling.addMoves, Gleaming Crystal's rule); any other
 -- row takes the moves of its new level, as Crystal builds it.
 --
 -- Evolving on the way (PR 2), Gleaming Crystal's trainer rules:
@@ -336,6 +337,90 @@ function Scaling.roster(data, classId, memberId)
   return nil
 end
 
+-- ------------------------------------------------------------ new moves
+--
+-- A row the trainer was given moves for keeps them when it goes up, but
+-- learns on the way (Gleaming Crystal's rule, gpicart's playtest
+-- 2026-11-16; for the original game 2026-12-15, a Psychic's Abra raised
+-- into a Kadabra kept Teleport and Flash and had no attack): the new
+-- species' level moves learned past its old level, newest first, at most
+-- NEW_MOVES_MAX of them.  A free slot first; then an attack replaces the
+-- row's weakest attack if it has more power.  A status move of the row is
+-- never replaced, a status move learned only takes a free slot.
+Scaling.NEW_MOVES_MAX = 2
+
+-- Attacks whose damage does not come from their power (the move data gives
+-- them 1): counted as status moves here.
+Scaling.FIXED_DAMAGE = {
+  EFFECT_STATIC_DAMAGE = true, EFFECT_LEVEL_DAMAGE = true, EFFECT_SUPER_FANG = true,
+  EFFECT_PSYWAVE = true, EFFECT_COUNTER = true, EFFECT_MIRROR_COAT = true,
+}
+
+local function moveId(m)
+  if type(m) == "table" then return m.id end
+  return m
+end
+
+local function powerOf(moveDef, id)
+  local m = moveDef and moveDef(id)
+  if m and Scaling.FIXED_DAMAGE[m.effect] then return 0 end
+  return tonumber(m and m.power) or 0
+end
+
+-- The level moves of `species` learned in (from, to], newest first.
+function Scaling.levelCandidates(pokemon, species, from, to)
+  local def = pokemon and pokemon[species]
+  local rows = {}
+  for _, row in ipairs(def and def.levelMoves or {}) do
+    local l = tonumber(row.level)
+    if l and l > from and l <= to and row.move then rows[#rows + 1] = row end
+  end
+  table.sort(rows, function(a, b) return a.level > b.level end)
+  local out, seen = {}, {}
+  for _, row in ipairs(rows) do
+    if not seen[row.move] then seen[row.move] = true out[#out + 1] = row.move end
+  end
+  return out
+end
+
+-- At most `max` of `candidates` into `moves` (in place), by the rule
+-- above.  `makeMove(id)` builds a slot ({ id, pp, maxPp }).  Returns the
+-- number added.
+function Scaling.addMoves(moves, candidates, moveDef, makeMove, max)
+  max = max or Scaling.NEW_MOVES_MAX
+  local known = {}
+  for _, m in ipairs(moves) do known[moveId(m)] = true end
+  local replaced = {}
+  local added = 0
+  for _, id in ipairs(candidates or {}) do
+    if added >= max then break end
+    if id and not known[id] then
+      local power = powerOf(moveDef, id)
+      local slot
+      if #moves < 4 then
+        slot = #moves + 1
+      elseif power > 0 then
+        local weakest, weakestPower
+        for i, m in ipairs(moves) do
+          local p = powerOf(moveDef, moveId(m))
+          if p > 0 and not replaced[i] and (not weakestPower or p < weakestPower) then
+            weakest, weakestPower = i, p
+          end
+        end
+        if weakest and power > weakestPower then slot = weakest end
+      end
+      if slot then
+        known[id] = true
+        if moves[slot] then known[moveId(moves[slot])] = nil end
+        moves[slot] = makeMove(id)
+        replaced[slot] = true
+        added = added + 1
+      end
+    end
+  end
+  return added
+end
+
 -- The whole pass on a team as Crystal built it (a list of Pokemon).
 --   env.mode, env.scaleFrom   the options
 --   env.save                  the player's save
@@ -344,6 +429,8 @@ end
 --   env.statsAt(mon, species, level)   stats a species would have (Tyrogue)
 --   env.rebuild(mon, species, level, keepMoves)   the Pokemon at its new
 --                                          species and level
+--   env.moveDef(id), env.makeMove(id)  a move's data and a new move slot
+--                                     (new moves for a row with its own)
 -- Returns the raise.
 function Scaling.trainerParty(classId, memberId, party, env)
   if type(party) ~= "table" or #party == 0 then return 0 end
@@ -365,6 +452,12 @@ function Scaling.trainerParty(classId, memberId, party, env)
         stats = env.statsAt and function(s) return env.statsAt(mon, s, to) end,
       })
       env.rebuild(mon, species, to, keepMoves)
+      if keepMoves and type(mon.moves) == "table" and env.moveDef and env.makeMove then
+        local learned = Scaling.levelCandidates(env.pokemon, species, from, to)
+        if Scaling.addMoves(mon.moves, learned, env.moveDef, env.makeMove) > 0 and env.restat then
+          env.restat(mon)
+        end
+      end
       mon.item = Scaling.heldItem(mon.item, to)
       mon.gleamingRaisedFrom = from
       if species ~= before then mon.gleamingEvolvedFrom = before end
