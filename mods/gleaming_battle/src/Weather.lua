@@ -1,7 +1,8 @@
 -- The weather chip (docs/dev/ui-plan.md, gleaming_battle PR 2): a small
 -- square card under the foe's card with a drawing of the weather, while
--- the battle menu is up, in 3D and (gpicart 2026-12-15) on the flat screen.  Crystal shows the weather only in its messages, and
--- the drawings are this mod's own (no picture file, nothing from a ROM).
+-- the battle menu is up, in 3D and (gpicart 2026-12-15) on the flat
+-- screen.  Crystal shows the weather only in its messages, and the
+-- drawings are this mod's own (no picture file, nothing from a ROM).
 --
 -- Rain, sun and sandstorm are Crystal's; hail is Gleaming Moveset's
 -- (battle.weather "hail").  Any other weather draws no chip.
