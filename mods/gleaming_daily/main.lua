@@ -167,9 +167,13 @@ return function(mod)
 
   -- ------------------------------------------------------- DAILY WEATHER
 
+  -- The debug tab's forced weather: { map, kind } for today, not saved.
+  local forcedWeather = nil
   local function weatherToday()
     if not on("weather") or not (game and game.save) then return {} end
-    return Weather.pick(outbreakPools(), today(), trainerId(), hofEntered())
+    local out = Weather.pick(outbreakPools(), today(), trainerId(), hofEntered())
+    if forcedWeather and forcedWeather.day == today() then out[forcedWeather.map] = forcedWeather.kind or nil end
+    return out
   end
   -- Today's weather where the player stands, or nil.
   local function weatherHere()
@@ -197,7 +201,7 @@ return function(mod)
     b.gleamingDailyWeather = true
     if b.link or b.battleTower then return end
     local kind = weatherHere()
-    if not kind then return end
+    if not (kind and Weather.BATTLE[kind]) then return end
     local okE, Effects = pcall(require, "src.battle.gen2.Effects")
     local okT, text = false, nil
     if okE and Effects.weatherText then okT, text = pcall(Effects.weatherText, game.data, "start", kind) end
@@ -1314,6 +1318,20 @@ return function(mod)
       return cells and cells[1]
     end,
     -- the debug tab's
+    weatherHere = function() return weatherHere() end,
+    -- The next kind on the map the player stands on (none after the last).
+    cycleWeather = function()
+      local map = game and game.world and game.world.map
+      if not (map and map.id) then return nil end
+      local kinds = Weather.KINDS
+      local now = weatherHere()
+      local nextKind = kinds[1]
+      for i, k in ipairs(kinds) do
+        if k == now then nextKind = kinds[i + 1] end
+      end
+      forcedWeather = { day = today(), map = map.id, kind = nextKind or false }
+      return nextKind
+    end,
     alphaAgain = function() mod.save:set("alphaGone", nil) end,
     wandererAgain = function()
       local kept = mod.save:get("wanderer")
