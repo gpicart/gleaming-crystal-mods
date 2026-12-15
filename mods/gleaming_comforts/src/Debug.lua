@@ -28,6 +28,10 @@
 --                       Master Ball) is a critical capture; the value is
 --                       the species caught and the factor they give
 --   Tree Mallet         puts the TREE MALLET in the bag, or takes it out
+--   Trade items         one of each TRADE EVOS item and a Rare Candy in the
+--                       bag; the value says whether TRADE EVOS is on
+--   Kadabra a level short  a Kadabra one level short of TRADE EVOS' level
+--                       joins the party (the Rare Candy then evolves it)
 --   Last item           what SELECT repeats in a battle (LAST ITEM)
 --   Nurse list          whether QUICK HEAL's short list is in place
 local Debug = {}
@@ -286,6 +290,37 @@ function Debug.register(api, deps)
     ctx.say("No room for it")
   end
 
+  -- TRADE EVOS: one of each trade item, and a KADABRA a level short of the
+  -- rule (a Rare Candy then evolves it).
+  local function tradeItems(ctx)
+    local game = ctx.game
+    local save = game and game.save
+    local TE = deps.TradeEvos
+    if not (save and TE and deps.Bag) then return ctx.say("No game") end
+    ctx.touch()
+    local added = 0
+    for _, id in ipairs(TE.ITEMS) do
+      if deps.Bag.add(save, id, 1, game.data) then added = added + 1 end
+    end
+    if deps.Bag.add(save, "RARE_CANDY", 1, game.data) then added = added + 1 end
+    ctx.say(("%d items added"):format(added))
+  end
+
+  local function shortKadabra(ctx)
+    local game = ctx.game
+    local save = game and game.save
+    local TE = deps.TradeEvos
+    if not (save and game.data and deps.Mon and TE) then return ctx.say("No game") end
+    save.party = save.party or {}
+    if #save.party >= Debug.PARTY_SIZE then return ctx.say("Party full") end
+    local mon = deps.Mon.new(game.data, "KADABRA", TE.LEVEL - 1)
+    if not mon then return ctx.say("No KADABRA") end
+    if deps.Mon.stampOT then deps.Mon.stampOT(save, mon) end
+    ctx.touch()
+    save.party[#save.party + 1] = mon
+    ctx.say(("Kadabra Lv %d joined the party"):format(TE.LEVEL - 1))
+  end
+
   return api.addPage({
     id = Debug.ID,
     title = Debug.TITLE,
@@ -309,6 +344,11 @@ function Debug.register(api, deps)
         { label = "Tree Mallet", value = function()
           return deps.TreeMallet and deps.TreeMallet.held(game and game.save) and "in bag" or "none"
         end, action = mallet },
+        { label = "Trade items", value = function()
+          return deps.tradeEvos and deps.tradeEvos() and "ON" or "off"
+        end, action = tradeItems },
+        { label = "Kadabra a level short", value = deps.TradeEvos and ("Lv " .. (deps.TradeEvos.LEVEL - 1)) or "-",
+          action = shortKadabra },
         { label = "Last item", value = function()
           return Debug.itemText(game and game.data, deps.lastBattleItem())
         end, dim = true },

@@ -101,12 +101,20 @@ Facts.TIME = { MORNDAY = "day", NITE = "night" }
 -- The small font has no < or >: the stat evolutions in words.
 Facts.COMPARE = { ATK_GT_DEF = "more Atk", ATK_LT_DEF = "more Def", ATK_EQ_DEF = "even" }
 
+-- Gleaming Comforts' TRADE EVOS (set on game.ready when it is installed): a
+-- function answering the level the trade rows with no item evolve at, or
+-- nil while the row is off.  With it on, a trade row reads like the rule:
+-- "Lv37", or its item alone like a stone ("Metal Coat").
+Facts.tradeLevel = nil
+
 -- One evolution's condition, short.  `itemName(id)` names an item.
 function Facts.how(evo, itemName)
   local method = evo and evo.method
   local function item(id) return id and (itemName and itemName(id) or tostring(id)) or nil end
   if method == "EVOLVE_LEVEL" then return "Lv" .. tostring(evo.level or "?") end
   if method == "EVOLVE_ITEM" then return item(evo.item) or "Item" end
+  local level = method == "EVOLVE_TRADE" and Facts.tradeLevel and Facts.tradeLevel() or nil
+  if level then return item(evo.item) or ("Lv" .. tostring(level)) end
   if method == "EVOLVE_TRADE" then
     local it = item(evo.item)
     return it and ("Trade, " .. it) or "Trade"

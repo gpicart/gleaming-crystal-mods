@@ -766,6 +766,7 @@ return function(mod)
         FreeHms = exports.FreeHms,
         CriticalCatch = CriticalCatch,
         TreeMallet = TreeMallet,
+        TradeEvos = TradeEvos, tradeEvos = tradeOn,
       })
     end
   end)

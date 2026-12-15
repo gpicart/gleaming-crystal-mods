@@ -76,11 +76,12 @@ With TRADE EVOS OFF, nothing changes from Crystal.
 
 ## 2. The Pokedex and closing
 
-- `gleaming_dex`'s evolution line reads "Lv37" and "Use Metal Coat" for the
+- `gleaming_dex`'s evolution line reads "Lv37" and "Metal Coat" (the item
+  alone, as a stone reads) for the
   trade rows when `gleaming_comforts`' TRADE EVOS is on (an export
   `tradeEvos()` the dex asks for), and "Trade" as now otherwise.
-- `gleaming_debug`: on the Comforts tab, "Give trade items" (one of each)
-  and "Lead to Lv36".
+- `gleaming_debug`: on the Comforts tab, "Trade items" (one of each and a
+  Rare Candy) and "Kadabra a level short" (a Kadabra at 36 joins).
 - Docs: `gleaming_comforts` README, `gleaming_dex` README, CHANGELOG; this
   plan's Status line.
 
@@ -97,4 +98,4 @@ puts them.
   Crystal has none of their evolutions.
 - In-game trades with NPCs: unchanged.
 
-Status: PR 1 coded.
+Status: PR 1 #330 merged, PR 2 coded; gleaming_comforts TRADE EVOS done.
