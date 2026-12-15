@@ -5,8 +5,9 @@
 -- Each level contains the one before it, so a level is a number and "at
 -- least IMPROVED" is a comparison.
 --
--- Wild Pokemon, the Battle Tower and link battles always get Crystal's AI,
--- whatever the option says.
+-- Wild Pokemon, the Battle Tower and link battles get Crystal's AI,
+-- whatever the option says, except the wild battles src/Wild.lua marks
+-- (the day's alpha; the one-off legendaries on SHARP).
 local Level = {}
 
 Level.CRYSTAL, Level.IMPROVED, Level.SHARP = "crystal", "improved", "sharp"
@@ -46,14 +47,18 @@ end
 -- The level that plays `battle`: the player's choice, raised by what other
 -- mods ask for (each `requests[i](battle)` answers a level or nil; the
 -- difficulty mod asks for SHARP on Hard and Ultra).  Crystal's for the
--- battles in Level.exempt.
-function Level.of(battle, chosen, requests)
-  if Level.exempt(battle) then return Level.CRYSTAL end
+-- battles in Level.exempt, unless `wild` (src/Wild.lua) is given and marks
+-- a wild battle: `wild.kind(battle)` names it and `wild.level` says which
+-- levels play it.
+function Level.of(battle, chosen, requests, wild)
+  local kind = wild and type(battle) == "table" and battle.wild and wild.kind(battle) or nil
+  if not kind and Level.exempt(battle) then return Level.CRYSTAL end
   local best = Level.normalize(chosen)
   for _, ask in ipairs(requests or {}) do
     local ok, wanted = pcall(ask, battle)
     if ok and RANK[wanted] and RANK[wanted] > RANK[best] then best = wanted end
   end
+  if kind then return wild.level(kind, best, Level) or Level.CRYSTAL end
   return best
 end
 

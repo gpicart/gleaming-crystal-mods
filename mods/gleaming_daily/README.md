@@ -34,6 +34,7 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
 - It is one of that route's grass Pokemon (any time of day), grown to the stage its level allows by level-up. Its level is the route's highest wild level + 8, all its DVs are 15 (with Gleaming IVs all its IVs are 31, and it can be shiny or female like any wild Pokemon) and it holds LEFTOVERS, its type's item, a MIRACLEBERRY or a GOLD_BERRY. With Gleaming Abilities it has its hidden ability when it has one.
 - It never walks where it blocks a path or where you cannot reach it.
 - Talk to it: "The wild ... looks far stronger than the others!", its cry, and a wild battle. Win, catch it or run, and it is gone until tomorrow's. Lose, and it waits for you.
+- With Gleaming AI on IMPROVED or SHARP it fights like a trainer's boss instead of picking its moves at random, and never uses Explosion, Self-Destruct, Roar, Whirlwind or Teleport while it has another move.
 - ALPHA OFF: no alpha.
 
 ## The wandering trainer

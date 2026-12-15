@@ -18,7 +18,12 @@ Items from the trainer's bag: CRYSTAL keeps Crystal's rule, where only the train
 
 Switching: CRYSTAL keeps Crystal's switch, a roll by the trainer class when your Pokemon has the better types. IMPROVED adds a switch when nothing the Pokemon knows can work, and holds a switch back when it has a knock-out in hand, has built up its stats or just came in. On SHARP the trainer also switches out when a move you have shown would knock its Pokemon out first, and when none of its attacks does more than a quarter, and Crystal's type switch is no longer a roll. Every switch on SHARP needs a Pokemon on the bench that takes your hits well ([plan](../../docs/dev/ai-gaps-plan.md)).
 
-Wild Pokemon, the Battle Tower and link battles always keep the game's own AI.
+Wild Pokemon, the Battle Tower and link battles keep the game's own AI, with two exceptions that fight like a boss and never use Explosion, Self-Destruct, Roar, Whirlwind or Teleport while they have another move (those would take the catch away or end the battle):
+
+- the day's alpha of Gleaming Daily, on IMPROVED and SHARP;
+- on SHARP (and so on Gleaming Difficulty's HARD and ULTRA), the one-off Pokemon a place's script puts in front of you: Lugia, Ho-Oh, Suicune, the red Gyarados, Sudowoodo, Snorlax and Celebi. Met in the grass or on the water, the same species keep the game's AI.
+
+They never switch or use items.
 
 ## Gold and Silver
 
@@ -29,6 +34,7 @@ The mod works on Pokemon Gold and Silver as on Crystal: gen1recomp plays the thr
     local ai = mod.find("gleaming_ai")
     if ai then
       local level = ai.exports.level(battle)   -- "crystal", "improved" or "sharp"
+      local kind = ai.exports.wildKind(battle) -- "alpha", "static" or nil
       ai.exports.request(function(battle)      -- raise the level for some battles
         return "sharp"                         -- or nil to leave it
       end)

@@ -1416,6 +1416,9 @@ return function(mod)
     return a ~= nil and mod.save:get("alphaGone") == a.day
   end
   exports.Alpha = Alpha
+  -- Is `mon` the wild Pokemon the alpha's battle built?  Gleaming AI plays
+  -- it like a boss.
+  exports.isAlpha = function(mon) return type(mon) == "table" and mon.gleamingDailyAlpha == true end
   -- The day's wandering trainer: { map, x, y, classRow, name, ... } or nil
   -- (WANDERER OFF, under two badges, no route walked), and whether it was
   -- fought today.
