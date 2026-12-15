@@ -11,7 +11,8 @@ local T = require("tests.modkit")
 local Weather = require("mods.gleaming_daily.src.Weather")
 
 local MOD = "mods/gleaming_daily"
-local pools = { johto = { "ROUTE_29", "ROUTE_30", "ROUTE_31", "ROUTE_32", "ROUTE_33" }, kanto = { "ROUTE_1" } }
+-- Routes with no kind of their own: rain or sun only.
+local pools = { johto = { "ROUTE_33", "ROUTE_35", "ROUTE_36", "ROUTE_37", "ROUTE_42" }, kanto = { "ROUTE_1" } }
 
 -- ---------------------------------------------------------- the rule
 
@@ -40,6 +41,30 @@ do
   T.check(same, "the same day, the same weather")
 end
 T.eq(count(Weather.pick({ johto = { "ROUTE_29" } }, 1, 1)), 1, "one route: one weather")
+
+-- Snow, sandstorm and MIST by place (docs/dev/weather-plan.md PR 1).
+do
+  local places = { johto = { "ROUTE_44", "ROUTE_45", "ROUTE_46", "ROUTE_31", "ROUTE_43", "ROUTE_33" } }
+  local seen, wrong = {}, {}
+  for day = 1, 365 do
+    for map, kind in pairs(Weather.pick(places, day, 77, false)) do
+      seen[kind] = (seen[kind] or 0) + 1
+      local fits = false
+      for _, k in ipairs(Weather.kindsAt(map)) do if k == kind then fits = true end end
+      if not fits then wrong[#wrong + 1] = map .. "=" .. kind end
+    end
+  end
+  T.eq(#wrong, 0, "every route gets only a kind its place allows ("
+    .. table.concat(wrong, " ", 1, math.min(3, #wrong)) .. ")")
+  for _, k in ipairs({ "rain", "sun", "snow", "sandstorm", "mist" }) do
+    T.check((seen[k] or 0) > 20, ("%s comes up (%d route-days)"):format(k, seen[k] or 0))
+  end
+  T.eq(table.concat(Weather.kindsAt("ROUTE_33"), ","), "rain,sun", "Route 33: rain or sun")
+  T.eq(table.concat(Weather.kindsAt("ROUTE_45"), ","), "rain,sun,snow,sandstorm", "Route 45: snow or sandstorm too")
+  T.eq(table.concat(Weather.kindsAt("ROUTE_31"), ","), "rain,sun,mist", "Route 31: MIST too")
+  T.check(Weather.BATTLE.rain and Weather.BATTLE.sun and not Weather.BATTLE.mist,
+    "battles start in rain and sun only for now")
+end
 T.eq(count(Weather.pick(nil, 1, 1)), 0, "no routes: none")
 
 -- The battle.
@@ -135,6 +160,25 @@ do
   Weather.draw(G, wide, "sun", 1.5, 96)
   T.eq(table.concat({ G.calls[2][3], G.calls[2][4], G.calls[2][5], G.calls[2][6] }, ","),
     "0,0,1600," .. (18 + 96 * 5.6), "a text box: the shade stops at it, across the window")
+  -- Snow, sandstorm and MIST: a shade over the window and their parts on it.
+  for _, kind in ipairs({ "snow", "sandstorm", "mist" }) do
+    G = recorder()
+    T.check(Weather.draw(G, wide, kind, 2.25), kind .. " draws")
+    T.eq(table.concat({ G.calls[2][3], G.calls[2][4], G.calls[2][5], G.calls[2][6] }, ","), "0,0,1600,900",
+      kind .. ": the shade covers the window")
+    local parts, outside, lo, hi = 0, false, math.huge, -math.huge
+    for i = 3, #G.calls do
+      local c = G.calls[i]
+      if c[1] == "rect" then
+        parts = parts + 1
+        lo, hi = math.min(lo, c[3]), math.max(hi, c[3])
+        if c[3] < 0 or c[4] < 0 or c[3] + c[5] > 1600.001 or c[4] + c[6] > 900.001 then outside = true end
+      end
+    end
+    T.check(parts > 20, ("%s: %d parts"):format(kind, parts))
+    T.check(not outside, kind .. ": every part inside the window")
+    T.check(lo < 352 and hi > 352 + 896, ("%s: parts left and right of the picture (%d..%d)"):format(kind, lo, hi))
+  end
 end
 
 -- ---------------------------------------------------------- the mod
