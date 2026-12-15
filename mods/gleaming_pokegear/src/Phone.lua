@@ -89,9 +89,13 @@ function Phone.install(Patch, engine, kit, active, fail)
     return nil
   end
 
-  -- The contact's overworld sprite: the trainer's object on its map.
+  -- The contact's overworld sprite: the one a mod's contact names
+  -- (`sprite`, read each time: it can follow the save), else the trainer's
+  -- object on its map.
   local spriteOf = {}
   local function spriteName(gear, id)
+    local own = EnginePhone.CONTACTS[id]
+    if own and type(own.sprite) == "string" then return own.sprite end
     if spriteOf[id] ~= nil then return spriteOf[id] or nil end
     local contact = EnginePhone.CONTACTS[id]
     local name = false
@@ -114,22 +118,69 @@ function Phone.install(Patch, engine, kit, active, fail)
     spriteOf[id] = name
     return name or nil
   end
+  -- A mod's contact can also name the object palette row (`spritePalette`,
+  -- as an object_event's) and retouch the colours (`spriteColors(colors)`
+  -- answers the four to use, `spriteTag` names that look for the cache).
+  -- { row, tint, tag } of a contact that names its own sprite.
+  local function ownLook(id)
+    local contact = EnginePhone.CONTACTS[id] or {}
+    if type(contact.sprite) ~= "string" then return {} end
+    local tint = type(contact.spriteColors) == "function" and contact.spriteColors or nil
+    return { row = tonumber(contact.spritePalette), tint = tint, tag = tint and tostring(contact.spriteTag or id) }
+  end
+  local function paint(icon, d, def, look)
+    local objDef = look.row and { palette = look.row } or nil
+    local colors = d.gen2Palettes and Palettes.spritePalette(d.gen2Palettes, "DAY", def, objDef)
+    if not colors then return end
+    local group = ("gen2:DAY:%d"):format(look.row and look.row % 8 or def.paletteId or 0)
+    if look.tint then
+      local okTint, tinted = pcall(look.tint, colors)
+      if okTint and type(tinted) == "table" then colors = tinted end
+      group = group .. ":" .. look.tag
+    end
+    icon:setObjPalette(colors, group)
+  end
   local renderers = {}
   local function renderer(gear, id)
     local name = spriteName(gear, id)
     if not name then return nil end
-    if renderers[name] ~= nil then return renderers[name] or nil end
-    renderers[name] = false
+    local look = ownLook(id)
+    local key = name .. ":" .. tostring(look.row or "") .. ":" .. tostring(look.tag or "")
+    if renderers[key] ~= nil then return renderers[key] or nil end
+    renderers[key] = false
     local d = data(gear)
     local def = d.gen2Sprites and d.gen2Sprites[name]
     if not (def and def.image) then return nil end
     local ok, icon = pcall(SpriteRenderer.new, def, "phone:" .. name)
     if not (ok and icon) then return nil end
-    local colors = d.gen2Palettes and Palettes.spritePalette(d.gen2Palettes, "DAY", def)
-    if colors then icon:setObjPalette(colors, ("gen2:DAY:%d"):format(def.paletteId or 0)) end
-    renderers[name] = icon
+    paint(icon, d, def, look)
+    renderers[key] = icon
     return icon
   end
+
+  -- The battle pic of a number's trainer class: Crystal's trainers by their
+  -- class, a mod's number by `trainerClass` (its own class's pic and
+  -- colours, a registry `pic` and `trueColor` included).  { image, colors,
+  -- trueColor } or nil.
+  local pics = {}
+  local function trainerPic(gear, id)
+    local contact = EnginePhone.CONTACTS[id] or {}
+    local classId = contact.trainerClass or contact.class
+    if not (classId and engine.BattleState and engine.Assets) then return nil end
+    local d = data(gear)
+    local okArt, path, trueColor = pcall(engine.BattleState.trainerArt, d, classId)
+    if not (okArt and path) then return nil end
+    local key = tostring(classId) .. ":" .. tostring(path)
+    if pics[key] ~= nil then return pics[key] or nil end
+    pics[key] = false
+    local okImage, image = pcall(engine.Assets.image, path)
+    if not (okImage and image) then return nil end
+    local colors = Palettes.trainerColors(d.gen2Palettes, classId)
+    if colors then colors[1] = PhoneView.COLOURS.panel end
+    pics[key] = { image = image, colors = colors, trueColor = trueColor }
+    return pics[key]
+  end
+  Phone.trainerPic = trainerPic
 
   -- What the list and the card know about a number.
   local function about(gear, id)
@@ -171,6 +222,22 @@ function Phone.install(Patch, engine, kit, active, fail)
       if d.scale and d.scale ~= 1 then G.scale(d.scale, d.scale) end
       Chrome.printThrough(d.text, 0, 0, { d.paper, d.paper, d.paper, d.ink }, false, true)
       G.pop()
+    end,
+    pic = function(d, gear, sprite)
+      local pic = trainerPic(gear, d.id)
+      if not pic then
+        if d.sprite then sprite(d.sprite, gear) end
+        return
+      end
+      local G = love.graphics
+      G.setColor(1, 1, 1, 1)
+      local function body() G.draw(pic.image, d.x, d.y) end
+      local GbcPalette = engine.GbcPalette
+      if pic.colors and not (pic.trueColor and GbcPalette.mode == "gbc") and GbcPalette.available() then
+        GbcPalette.with(pic.colors, body)
+      else
+        body()
+      end
     end,
     sprite = function(d, gear)
       local icon = renderer(gear, d.id)
@@ -294,6 +361,7 @@ function Phone.install(Patch, engine, kit, active, fail)
       kit.Draw.list(list, {
         text = ctx.text,
         sprite = function(d) ctx.sprite(d, self) end,
+        pic = function(d) ctx.pic(d, self, ctx.sprite) end,
       })
       Phone.drawn = (Phone.drawn or 0) + 1
     end)

@@ -235,7 +235,11 @@ function PhoneView.info(c, kit)
   kit.Draw.card(out, K.x, K.y, K.w, K.h)
   rect(out, C.rule, F.x, F.y, F.w, F.h, 2)
   rect(out, C.panel, F.x + 1, F.y + 1, F.w - 2, F.h - 2, 1)
-  out[#out + 1] = { call = "sprite", id = c.id, x = F.x + 13, y = F.y + 13, scale = 2 }
+  -- The trainer class's battle pic (56x56) in the frame, as Gleaming
+  -- Crystal's card; the overworld sprite at twice its size for the ones who
+  -- are not trainers (or a class without a pic).
+  out[#out + 1] = { call = "pic", id = c.id, x = F.x + 1, y = F.y + 1,
+    sprite = { call = "sprite", id = c.id, x = F.x + 13, y = F.y + 13, scale = 2 } }
   local x = PhoneView.INFO_X
   out[#out + 1] = { call = "text", text = c.name or "", x = x, y = F.y + 1, ink = C.ink, paper = C.paper }
   local y = F.y + 12

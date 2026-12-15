@@ -103,7 +103,8 @@ do
 
   local info = PhoneView.info({ id = 7, name = "Joey", className = "Youngster", place = "Route 30",
     day = { weekday = 1, period = "day" }, marks = { { kind = "rematch", text = "Wants a rematch!" } } }, kit)
-  T.check(find(info, function(d) return d.call == "sprite" and d.scale == 2 end) ~= nil, "the sprite, twice its size")
+  T.check(find(info, function(d) return d.call == "pic" and d.sprite and d.sprite.scale == 2 end) ~= nil,
+    "the class's pic, else the sprite twice its size")
   T.check(find(info, function(d) return d.small == "Calls: Mon day" end) ~= nil, "when Joey calls")
   local line = find(info, function(d) return d.small == "Wants a rematch!" end)
   T.eq(line and line.colour, PhoneView.TEXT_COLOURS.rematch, "the rematch line in red")

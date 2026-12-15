@@ -44,8 +44,8 @@ Kris.SFX_REGISTER = 147
 Kris.CONTACTS_FULL, Kris.REFUSED = 1, 2
 
 Kris.WHO = {
-  male = { name = "KRIS", sprite = "SPRITE_KRIS" },
-  female = { name = "CHRIS", sprite = "SPRITE_CHRIS" },
+  male = { name = "KRIS", sprite = "SPRITE_KRIS", class = "KRIS" },
+  female = { name = "CHRIS", sprite = "SPRITE_CHRIS", class = "CHRIS" },
 }
 
 function Kris.who(gender)
@@ -87,6 +87,8 @@ Kris.TEXT = {
 function Kris.contact(gender)
   return {
     index = Kris.PHONE_INDEX, name = Kris.who(gender).name, map = Kris.MAP,
+    -- The picture in the Pokégear's list and card (gleaming_pokegear).
+    sprite = Kris.who(gender).sprite, trainerClass = Kris.who(gender).class,
     calleeTime = 7, calleeKey = Kris.KEY .. ":callee", callerTime = 0,
   }
 end

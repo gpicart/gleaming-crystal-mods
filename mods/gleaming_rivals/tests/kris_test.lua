@@ -41,6 +41,9 @@ do
   T.eq(c.calleeKey, Kris.KEY .. ":callee", "calling runs the callee script")
   T.eq(c.callerTime, 0, "no calls of its own yet")
   T.eq(c.map, "PLAYERS_NEIGHBORS_HOUSE", "at home")
+  T.eq(c.sprite, "SPRITE_CHRIS", "the Pokégear shows the sprite Kris walks with")
+  T.eq(Kris.contact("male").sprite, "SPRITE_KRIS", "and it follows the player too")
+  T.eq(c.trainerClass, "CHRIS", "the card's battle pic: the class Kris battles as")
 end
 
 -- The scripts: every jump has a target, every text exists after apply.
