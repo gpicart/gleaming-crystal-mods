@@ -7,7 +7,8 @@ the cart's AI against the mod also found a few smaller rules that never
 came over. This plan brings all of them over (the owner's pick: everything,
 the small rules too).
 
-Status: approved. PR 1 coded.
+Status: approved. PRs 1 and 3 coded.
+
 
 | What | Level | Pull request |
 | --- | --- | --- |
