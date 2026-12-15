@@ -143,4 +143,43 @@ local reads = Decor.reads(layout, reg)
 T.eq(#reads, 1, "a new house's case is read")
 T.eq(reads[1].x .. "," .. reads[1].y, "4,1", "at its lower left cell")
 
+-- ------------------------------------------------------------ the Champion Photo
+local PhotoArt = require("mods.gleaming_house.src.PhotoArt")
+T.eq(#PhotoArt.ART, 16, "the photo is 16 pixels tall")
+T.eq(#PhotoArt.ART[1], 32, "and 32 wide")
+T.eq(PhotoArt.tile(0, 0)[1][1], false, "its top row shows the wall")
+T.eq(PhotoArt.tile(0, 0)[2][1], 2, "then the frame")
+local photo = Tiles.photoTiles(base, 3 + #drawn, 6)
+T.eq(#photo, 8, "eight drawn tiles, four by two")
+T.check(photo[1].slot ~= drawn[#drawn].slot and photo[1].palette == 6, "after the case's, in the wall's palette")
+local wallTiles = {}
+for t = 1, 16 do wallTiles[t] = 100 + t end
+local pblk, pcoll = Tiles.photoBlock(photo, wallTiles, { 7, 7, 0, 0 })
+T.eq(pblk[1], photo[1].slot, "its top left: the photo")
+T.eq(pblk[8], photo[8].slot, "its second row's end: the photo")
+T.eq(pblk[9], 109, "its bottom half: the wall block's own")
+T.eq(table.concat(pcoll, ","), "7,7,0,0", "the wall block's collision")
+-- The sheet: "." copies the wall tile's pixel.
+local px = {}
+local img = {
+  getPixel = function(_, x, y) return (px[x .. "," .. y] or { 0.5, 0.25, 0, 1 })[1], 0.25, 0, 1 end,
+  setPixel = function(_, x, y, r, g, b, a) px[x .. "," .. y] = { r, g, b, a } end,
+}
+Tiles.paint(img, { photo[1] })
+local x0, y0 = (photo[1].slot % 16) * 8, math.floor(photo[1].slot / 16) * 8
+T.eq(px[x0 .. "," .. y0][1], 0.5, "the wall's pixel where the photo has none")
+T.eq(px[x0 .. "," .. (y0 + 1)][1], Tiles.grey(2), "the frame's shade below it")
+local preg = DecorPieces.registry({ case = 0x8b, photo = 0x8c, coll = function() return { 7, 7, 0, 0 } end })
+T.eq(preg.pieces["house:photo"].opens, "photo", "the photo opens the Hall of Fame")
+local none = DecorPieces.keys(preg, "furniture", function(k) return k ~= "house:photo" end)
+T.eq(none[#none], "house:case", "not offered before the Hall of Fame")
+local some = DecorPieces.keys(preg, "furniture", function() return true end)
+T.eq(some[#some], "house:photo", "offered after it")
+local playout = Decor.layout(nil, preg)
+table.insert(playout.pieces, { key = "house:photo", x = 0, y = 0 })
+local preads = Decor.reads(playout, preg)
+T.eq(#preads, 3, "the case's cell and the photo's two")
+T.eq(preads[2].x .. "," .. preads[2].y .. " " .. preads[3].x .. "," .. preads[3].y, "0,0 1,0",
+  "the photo's wall cells, read from the floor below")
+
 T.finish("gleaming_house trophies")

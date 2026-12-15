@@ -31,7 +31,8 @@ local function fake()
   local maps = {
     [Basement.ID] = Basement.record(),
     [Room.ID] = Room.record(),
-    PLAYERS_HOUSE_1F = { tileset = Basement.TILESET, tilesetId = Basement.TILESET_ID },
+    PLAYERS_HOUSE_1F = { tileset = Basement.TILESET, tilesetId = Basement.TILESET_ID,
+      bgEvents = { { x = 0, y = 1, kind = 0, scriptKey = "stove" }, { x = 4, y = 1, kind = 0, scriptKey = "tv" } } },
     PLAYERS_HOUSE_2F = { tileset = Room.TILESET, tilesetId = Room.TILESET_ID, bgEvents = {} },
     CHERRYGROVE_GYM_SPEECH_HOUSE = { music = 38, palette = "PALETTE_DAY", environment = "INDOOR",
       environmentId = 4, landmark = 3 },
@@ -63,35 +64,31 @@ do
   T.check(Basement.apply(data, { roomWarp = 3 }), "set")
   T.eq(def.music, 38, "Cherrygrove's houses' song")
   T.eq(at(def, 5, 0), Basement.B.STAIRS, "the stairs up, north-east")
-  local left, right = at(def, 3, 1), at(def, 4, 1)
-  T.check(left >= 128 and right >= 128 and left ~= right, "the counter is two blocks of its own")
-  local src = ts.blocks[Basement.B.COUNTER + 1]
-  T.eq(ts.blocks[left + 1][9], src[9], "its left end is the kitchen counter's")
-  T.eq(ts.blocks[left + 1][12], src[10], "and it runs on to the right")
-  T.eq(ts.blocks[right + 1][9], src[10], "the right half runs on from the left")
-  T.eq(ts.blocks[right + 1][12], src[12], "and ends as Crystal's")
-  T.eq(ts.collision[left + 1][3], 0x90, "its counter cells are talked across")
+  T.eq(at(def, 2, 0), Basement.B.TV, "Crystal's TV on the north wall")
+  T.eq(at(def, 3, 1), Basement.B.FLOOR, "no counter in the middle")
+  T.eq(at(def, 4, 1), Basement.B.FLOOR, "on either block")
   T.eq(#def.warps, 1, "one warp")
   T.eq(def.warps[1].x .. "," .. def.warps[1].y, "11,0", "on the stairs")
   T.check(def.warps[1].destMap == Room.ID and def.warps[1].destWarp == 3, "up to the room's stairs")
-  T.eq(#def.bgEvents, 0, "nothing to read")
+  T.eq(#def.bgEvents, 1, "the TV to read")
+  T.eq(def.bgEvents[1].scriptKey .. "@" .. def.bgEvents[1].x .. "," .. def.bgEvents[1].y, "tv@4,1",
+    "Crystal's home TV's line, under the TV")
   T.eq(#def.objects, 0, "no one")
-  -- Again: the same blocks, no new ones.
+  -- Again: no new blocks made.
   local n = #ts.blocks
   Basement.apply(data, { roomWarp = 3 })
-  T.eq(#ts.blocks, n, "the counter's blocks are made once")
-  T.eq(at(def, 3, 1), left, "the same counter")
+  T.eq(#ts.blocks, n, "no blocks of its own")
 end
 
 -- Bought.
 do
   local data, def = fake()
   Basement.apply(data, { has = hasOf({ "record", "shop", "dummy" }), scripts = { x = { { op = "end" } } } })
-  T.eq(#def.bgEvents, 0, "the record player is the room's")
+  T.eq(#def.bgEvents, 1, "the TV only: the record player is the room's")
   T.eq(#def.objects, 2, "the clerk and the dummy")
   local clerk = def.objects[1]
   T.eq(clerk.sprite, "SPRITE_CLERK", "the clerk")
-  T.eq(clerk.x .. "," .. clerk.y, "7,2", "behind the counter")
+  T.eq(clerk.x .. "," .. clerk.y, "7,2", "by the bookcase")
   T.eq(def.objects[2].sprite, "SPRITE_SUDOWOODO", "the dummy")
   T.check(data.gen2Scripts.x ~= nil, "the scripts written")
   -- Sold back (the debug tab): gone again.
@@ -226,6 +223,7 @@ do
   T.eq(Dummy.level({}), nil, "no Pokemon")
   T.eq(Dummy.line(123, 273), "123 damage,\n45/100 of its HP", "the line")
   T.eq(Dummy.line(500, 100), "500 damage,\n500/100 of its HP", "uncapped")
+  T.eq(Dummy.line(90, 300, true), "In all: 90,\n30/100 of its HP", "a multi-hit move's total")
   local d = Dummy.dvs()
   T.check(d.attack == 15 and d.defense == 15 and d.speed == 15 and d.special == 15, "DVs 15")
   T.check(Dummy.is({ enemy = { gleamingHouseDummy = true } }), "a battle is the dummy's")
@@ -245,6 +243,22 @@ do
   T.eq(save.player.money, 300, "the money back")
   T.eq(save.playTime, 7, "the clock keeps running")
   T.eq(save.newKey, nil, "nothing new left")
+end
+
+-- The basements' dolls, Gleaming's.
+do
+  local Dolls = require("mods.gleaming_house.src.BasementDolls")
+  local data = { gen2Maps = { GLEAMING_HOUSE_B1F = { objects = { { index = 3 } } }, GLEAMING_HOUSE_B2F = {} } }
+  local n = Dolls.apply(data, function(species) return species ~= "MACHOP" and ("ICON_" .. species) or nil end)
+  T.eq(n, 7, "seven dolls stand (one without a sprite is left out)")
+  local b1 = data.gen2Maps.GLEAMING_HOUSE_B1F.objects
+  T.eq(#b1, 4, "three dolls in the corner beside the map's own")
+  T.eq(b1[2].index, 4, "after the map's own objects")
+  T.eq(b1[2].sprite, "ICON_VOLTORB", "its icon")
+  T.eq(b1[2].x .. "," .. b1[2].y, "0,6", "in the south west corner")
+  T.eq(Dolls.apply(data, function(s) return s end), 8, "again: the same dolls, not twice")
+  T.eq(#data.gen2Maps.GLEAMING_HOUSE_B2F.objects, 4, "four on the Day-Care's table")
+  T.eq(data.gen2Text[Dolls.script("GLEAMING_HOUSE_B2F", 1)], "It's an adorable\nPICHU DOLL.", "its line")
 end
 
 T.finish("gleaming_house basement")

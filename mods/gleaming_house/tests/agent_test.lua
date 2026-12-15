@@ -281,4 +281,27 @@ do
   Own.kit = saved
 end
 
+-- ------------------------------------------------------------ CASUAL
+do
+  local Catalogue = require("mods.gleaming_house.src.Catalogue")
+  local half = function(n) return math.floor(n / 2) end
+  local st = store()
+  T.eq(Upgrades.offer(st, 4, 0, true), "gift", "CASUAL: the house is given")
+  T.eq(Upgrades.offer(st, 3, 0, true), "early", "still from four badges")
+  T.eq(Upgrades.offer(st, 4, 0, false), "poor", "without it, money")
+  T.eq(Upgrades.price("garden", false, half), 2500, "CASUAL halves an upgrade")
+  T.eq(Upgrades.price("garden", true, half), 100, "CHEAP IMPROVEMENTS still wins")
+  local first = Catalogue.PIECES and Catalogue.PIECES[1]
+  if first then
+    T.eq(Catalogue.price(first.id, half), half(first.price), "and the furniture")
+  end
+  T.check(not Upgrades.casualTrainer(st, mods({ "gleaming_evs" })), "no trainer without the house")
+  st:set("owned", true)
+  T.check(not Upgrades.casualTrainer(st, mods({})), "no trainer without his mods")
+  T.check(Upgrades.casualTrainer(st, mods({ "gleaming_ivs" })), "the trainer comes free")
+  T.check(Upgrades.has(st, "trainer"), "and is the house's")
+  T.check(not Upgrades.casualTrainer(st, mods({ "gleaming_ivs" })), "once")
+  for _, k in ipairs({ "gift", "casualTrainer" }) do T.check(Agent.TEXT[k] ~= nil, k .. " line") end
+end
+
 T.finish("gleaming_house nora")

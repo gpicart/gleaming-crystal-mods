@@ -9,22 +9,20 @@
 -- (TILESET_PLAYERS_HOUSE, PLAYERS_HOUSE_1F's), so its stairs go up where
 -- the room's go down:
 --
---   DN 05 05 1b 05 0a    the Day-Care's way down (DN: Crystal's stairs-
---   03 03 03 CT CT 03    down block 24 once DAY CARE is bought, a wall
---   03 03 03 03 03 03    before; pull request 9), the bookcase, the stairs
---   03 03 03 03 03 03    up; a shop counter (CT) with the clerk and the TM
---                        man behind it; plain floor, where the dummy, the
---                        Tutor Master and the trainer stand.
+--   DN 05 02 1b 05 0a    the Day-Care's way down (DN: Crystal's stairs-
+--   03 03 03 03 03 03    down block 24 once DAY CARE is bought, a wall
+--   03 03 03 03 03 03    before; pull request 9), Crystal's TV, the
+--   03 03 03 03 03 03    bookcase, the stairs up; plain floor, where the
+--                        clerk, the TM man, the dummy, the Tutor Master and
+--                        the trainer stand.
 --
--- The counter is Crystal's kitchen counter (block 25, the floor above, the
--- counter below) made a block of its own whose counter cells are talked
--- across (COLL_COUNTER), as a mart's.
+-- No counter: the owner had it taken out (2026-12-15); the clerk and the
+-- TM man are talked to face to face.
 --
 -- The RECORD PLAYER is the room's radio (src/Room.lua).  The map is in
 -- Cherrygrove's group (26), number 112.
 --
 -- Pure but for the game's data tables `apply` writes.
-local Room = require((...):gsub("Basement$", "") .. "Room")
 local Basement = {}
 
 Basement.ID = "GLEAMING_HOUSE_B1F"
@@ -37,20 +35,22 @@ Basement.TAG = "gleaming_house:basement"
 Basement.KEY = "gleaming_house:basement"
 
 Basement.B = {
-  WALL = 0x05, FLOOR = 0x03, SHELF = 0x1b, STAIRS = 0x0a,
+  WALL = 0x05, FLOOR = 0x03, SHELF = 0x1b, STAIRS = 0x0a, TV = 0x02,
 }
 local B = Basement.B
-Basement.CT = "counter"
 Basement.DN = "down"
 B.DOWN = 0x24
-B.COUNTER = 0x25
-Basement.COLL_COUNTER = 0x90
 Basement.BLOCKS = {
-  Basement.DN, B.WALL, B.WALL, B.SHELF, B.WALL, B.STAIRS,
-  B.FLOOR, B.FLOOR, B.FLOOR, Basement.CT, Basement.CT, B.FLOOR,
+  Basement.DN, B.WALL, B.TV, B.SHELF, B.WALL, B.STAIRS,
+  B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR,
   B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR,
   B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR, B.FLOOR,
 }
+
+-- The TV (block (2,0)): read from below on its left cell, with Crystal's
+-- own line of the player's home TV (PLAYERS_HOUSE_1F's sign at (4,1)).
+Basement.TV = { x = 4, y = 1 }
+Basement.TV_FROM = { x = 4, y = 1 }
 
 -- The stairs up: the block's top right, as the room's stairs down.
 Basement.STAIRS = { x = 11, y = 0 }
@@ -60,7 +60,7 @@ Basement.DOWN = { x = 0, y = 0 }
 Basement.DOWN_WARP = 2
 
 -- The services' people: where they stand, Crystal's sprites.  The TM man
--- behind the counter beside the clerk; the Tutor Master wears the move
+-- beside the clerk; the Tutor Master wears the move
 -- tutors' sprite of gleaming_moveset (o.sprites.tutor), the only mod he
 -- comes with.
 Basement.PEOPLE = {
@@ -115,38 +115,13 @@ local function look(def, maps)
   end
 end
 
--- The counter's two blocks in the tileset `ts` (made once): the kitchen
--- counter cut in a left and a right half, so the two read as one counter
--- (the middle tiles repeated where Crystal's block has its other end),
--- their bottom cells talked across.
-function Basement.counter(ts)
-  local coll = {}
-  for i, v in ipairs(ts.collision[B.COUNTER + 1]) do coll[i] = v end
-  coll[3], coll[4] = Basement.COLL_COUNTER, Basement.COLL_COUNTER
-  local src = ts.blocks[B.COUNTER + 1]
-  local left, right = {}, {}
-  for i, v in ipairs(src) do left[i], right[i] = v, v end
-  -- Rows 3 and 4 of the block (tiles 9-12, 13-16): 2 and 3 are the
-  -- counter's middle; 1 its left end, 4 its right end.
-  for _, row in ipairs({ 8, 12 }) do
-    left[row + 4] = src[row + 2]
-    right[row + 1] = src[row + 2]
-  end
-  return Room.block(ts, left, coll), Room.block(ts, right, coll)
-end
-
--- The blocks; `counter` the counter's two block ids, `down` the stairs to
--- the Day-Care open.  Answers how many blocks changed (a map already drawn
--- must be redrawn then).
-function Basement.paint(def, counter, down)
+-- The blocks; `down` the stairs to the Day-Care open.  Answers how many
+-- blocks changed (a map already drawn must be redrawn then).
+function Basement.paint(def, down)
   local changed = 0
-  local seen = 0
   for i, b in ipairs(Basement.BLOCKS) do
     local want = b
-    if b == Basement.CT then
-      seen = seen + 1
-      want = counter and counter[seen] or B.COUNTER
-    elseif b == Basement.DN then
+    if b == Basement.DN then
       want = down and B.DOWN or B.WALL
     end
     if def.blocks[i] ~= want then
@@ -182,6 +157,20 @@ function Basement.people(def, has, sprites)
   end
 end
 
+-- The TV's sign: a copy of Crystal's home TV's, moved to Basement.TV;
+-- nil when that map has none.
+function Basement.tvEvent(home)
+  for _, b in ipairs(type(home) == "table" and home.bgEvents or {}) do
+    if b.x == Basement.TV_FROM.x and b.y == Basement.TV_FROM.y then
+      local out = {}
+      for k, v in pairs(b) do out[k] = v end
+      out.x, out.y, out.gleamingHouse = Basement.TV.x, Basement.TV.y, Basement.TAG
+      return out
+    end
+  end
+  return nil
+end
+
 -- o = { roomWarp = the room's stairs' warp index, has = fn(key),
 --       daycare = the Day-Care's map id (its stairs open with DAY CARE),
 --       sprites = { [who] = sprite }, scripts = { [key] = rows },
@@ -194,9 +183,9 @@ function Basement.apply(data, o)
   look(def, maps)
   local has = o.has or function() return false end
   local ts = data.gen2Tilesets and data.gen2Tilesets[def.tileset]
-  if not (ts and ts.blocks and ts.collision and ts.blocks[B.COUNTER + 1]) then return false end
+  if not (ts and ts.blocks and ts.collision) then return false end
   local down = o.daycare ~= nil and has("daycare")
-  Basement.paint(def, { Basement.counter(ts) }, down)
+  Basement.paint(def, down)
   def.warps = { { x = Basement.STAIRS.x, y = Basement.STAIRS.y, destMap = "GLEAMING_HOUSE_1F",
     destWarp = o.roomWarp or 3, gleamingHouse = Basement.TAG } }
   if down then
@@ -204,6 +193,8 @@ function Basement.apply(data, o)
       destWarp = 1, gleamingHouse = Basement.TAG }
   end
   def.bgEvents = {}
+  local tv = Basement.tvEvent(maps[Basement.TILES_FROM])
+  if tv then def.bgEvents[1] = tv end
   Basement.people(def, has, o.sprites)
   data.gen2Text = data.gen2Text or {}
   data.gen2Scripts = data.gen2Scripts or {}

@@ -18,6 +18,7 @@ local DecorPieces = require(base .. "DecorPieces")
 local DecorMode = require(base .. "DecorMode")
 local Catalogue = require(base .. "Catalogue")
 local Tiles = require(base .. "Tiles")
+local Nora = require(base .. "Nora")
 
 local DecorRoom = {}
 
@@ -91,6 +92,7 @@ function DecorRoom.install(mod, deps)
       spriteOrder = constants.spriteOrder,
       furniture = built.blocks,
       case = built.blocks and built.blocks.case,
+      photo = built.blocks and built.blocks.photo,
       catalogue = Catalogue,
       coll = function(b) return ts and ts.collision and ts.collision[(b or 0) + 1] end,
     })
@@ -149,6 +151,10 @@ function DecorRoom.install(mod, deps)
     end
     local f = DecorPieces.furnId(key)
     if f then return Catalogue.owns(mod.save, f) end
+    if key == DecorPieces.PHOTO.key then
+      local g = game()
+      return Nora.hof(g and g.save)
+    end
     return true
   end
   d.owns = owns

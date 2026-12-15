@@ -9,8 +9,8 @@
 -- lady takes a Pokemon through Crystal's own Day-Care talk, the two left
 -- there walk her floor, they grow and breed on the player's steps (Route
 -- 34's pair untouched), and the egg is handed over.  The TM man's mart
--- with the badges' TMs.  The Tutor Master's moves of the towns visited,
--- Crystal's tutor screen, and EGG MOVE (gleaming_moveset's egg-move tutor,
+-- with the badges' TMs.  The Tutor Master's moves by the badges held,
+-- on Gleaming's menu, and EGG MOVE (gleaming_moveset's egg-move tutor,
 -- free) teaches a Cyndaquil an egg move.  The trainer's EFFORT (the editor,
 -- ¥500), HYPER TRAIN (free) and NICKNAME rows.
 --
@@ -108,7 +108,12 @@ return function(game)
   U.wait(150)
   ok(world.map.id == DayCareMap.ID, "they lead down (%s)", tostring(world.map.id))
   local B2 = data.gen2Maps[DayCareMap.ID]
-  ok(#B2.objects == 1 and B2.objects[1].sprite == "SPRITE_GRANNY", "the lady alone")
+  local people, dolls = {}, 0
+  for _, o in ipairs(B2.objects) do
+    if o.doll then dolls = dolls + 1 else people[#people + 1] = o end
+  end
+  ok(#people == 1 and people[1].sprite == "SPRITE_GRANNY", "the lady alone")
+  ok(dolls == 4, "four dolls on her table (%d)", dolls)
   shot("daycare-empty")
   at(DayCareMap.ID, 0, 1, "up")
   U.hold(game, "up", 30)
@@ -187,7 +192,7 @@ return function(game)
   -- The TM man.
   ex.markUpgrade("tms", true)
   local T = Basement.PEOPLE.tms
-  talk(Basement.ID, T.x, T.y + 2, "up")
+  talk(Basement.ID, T.x, T.y + 1, "up")
   ok(tapUntil(function() return topId() == "Gen2MartMenu" end, 40), "the TM man's mart (%s)", tostring(topId()))
   local mart = top()
   local ids, prices = {}, {}
@@ -205,33 +210,47 @@ return function(game)
   shot("tms-mart")
   tapUntil(idle, 120, "b")
 
-  -- The Tutor Master: Azalea visited, Signal Beam.
+  -- The Tutor Master (Gleaming's TUTOR MOVE / EGG MOVE / QUIT): a
+  -- Hitmontop with three badges hears "more with more badges"; with eight
+  -- it gets its open tutor moves and learns the first.
   ex.markUpgrade("tutor", true)
-  game.save.visitedSpawns = game.save.visitedSpawns or {}
-  game.save.visitedSpawns.SPAWN_AZALEA = true
-  local FieldMoves = require("src.world.gen2.FieldMoves")
-  for _, row in ipairs(FieldMoves.FLYPOINTS) do
-    if row.spawn == "SPAWN_AZALEA" and row.flag then game.save.engineFlags[row.flag] = true end
-  end
   at(Basement.ID, 5, 3, "down")
   local tutor
   for _, o in ipairs(B1.objects) do if o.gleamingHouse == "tutor" then tutor = o end end
   ok(tutor and tutor.sprite == "SPRITE_GLEAMING_MOVE_TUTOR", "the Tutor Master in the tutors' sprite (%s)",
     tostring(tutor and tutor.sprite))
   local TU = Basement.PEOPLE.tutor
+  local partyBefore = game.save.party
+  local top8 = mon("HITMONTOP", 30)
+  game.save.party = { top8 }
+  local badges8 = game.save.player.badges
+  game.save.player.badges = { true, true, true }
+  local _, why3 = ex.counters.tutorFor(top8)
+  ok(why3 == "later", "three badges: more with more badges (%s)", tostring(why3))
+  game.save.player.badges = badges8
+  local want = ex.counters.tutorFor(top8)
+  ok(#want > 0 and want[1] == "VACUUM_WAVE", "eight badges: Vacuum Wave first (%s)", table.concat(want, ","))
   talk(Basement.ID, TU.x, TU.y + 1, "up")
-  ok(tapUntil(listed, 120), "he lists moves (%s)",
-    tostring(ex.counters.state.tutor and ex.counters.state.tutor.offered))
+  ok(tapUntil(listed, 120), "his menu")
   labels = top() and top().labels or {}
-  ok(#labels == 2 and labels[1] == data.moves.SIGNAL_BEAM.name and labels[2] == "EGG MOVE",
-    "Azalea's move, then gleaming_moveset's EGG MOVE (%s)", table.concat(labels, ","))
+  ok(table.concat(labels, ",") == "TUTOR MOVE,EGG MOVE,QUIT", "Gleaming's menu (%s)", table.concat(labels, ","))
+  shot("tutor-menu")
+  U.tap(game, "a") U.wait(30)
+  ok(pickFirst(listed, 80), "TUTOR MOVE: the party, then its moves")
+  labels = top() and top().labels or {}
+  ok(#labels == #want and labels[1] == data.moves.VACUUM_WAVE.name, "its open tutor moves (%s)",
+    table.concat(labels, ","))
   shot("tutor-moves")
-  U.tap(game, "a") U.wait(60)
-  ok(tapUntil(function() return topId() ~= nil and topId():find("Tutor") ~= nil or (top() and top().move ~= nil) end,
-    20), "Crystal's tutor screen (%s)", tostring(topId()))
-  shot("tutor-screen")
+  U.tap(game, "a") U.wait(30)
+  local function knowsMove(m, move)
+    for _, mv in ipairs(m.moves or {}) do if mv.id == move then return true end end
+    return false
+  end
+  tapUntil(function() return knowsMove(top8, "VACUUM_WAVE") and idle() end, 200)
+  ok(knowsMove(top8, "VACUUM_WAVE"), "Hitmontop learns Vacuum Wave")
   tapUntil(idle, 200, "b")
   ok(idle(), "and back")
+  game.save.party = partyBefore
   -- EGG MOVE: free, a Cyndaquil alone in the party learns its line's first
   -- egg move.
   local EggTutor = game.mods.exports.gleaming_moveset.EggTutor

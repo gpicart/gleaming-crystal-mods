@@ -106,7 +106,9 @@ function Services.install(mod, deps)
 
   -- ---------------------------------------------------------- the songs
 
-  local function houseMaps() return { Room.ID, Basement.ID } end
+  -- The house's three floors play it (Gleaming's), the Day-Care's too.
+  local DayCareMap = require(base .. "DayCareMap")
+  local function houseMaps() return { Room.ID, Basement.ID, DayCareMap.ID } end
   local function songList(data)
     local audio = data and data.audio or {}
     local songs = audio.songs
@@ -130,7 +132,8 @@ function Services.install(mod, deps)
     self.applySong(g and g.data)
     local w = g and g.world
     local here = w and w.map and w.map.id
-    if w and w.playMapMusic and (here == Room.ID or here == Basement.ID) then pcall(w.playMapMusic, w) end
+    local inHouse = here == Room.ID or here == Basement.ID or here == DayCareMap.ID
+    if w and w.playMapMusic and inHouse then pcall(w.playMapMusic, w) end
   end
 
   -- The room's radio once the RECORD PLAYER is bought: RADIO answers 1
@@ -172,8 +175,11 @@ function Services.install(mod, deps)
       local inst = original(g, opts, ...)
       local prices = type(opts) == "table" and opts.gleamingHousePrices
       if prices and inst and type(inst.entries) == "table" then
+        -- CASUAL halves the house's own prices (Gleaming Crystal's
+        -- "the rows the cart priced are half"); Crystal's stay.
+        local pay = deps.pay and deps.pay() or nil
         for _, e in ipairs(inst.entries) do
-          if prices[e.id] then e.price = prices[e.id] end
+          if prices[e.id] then e.price = pay and pay(prices[e.id]) or prices[e.id] end
         end
       end
       return inst

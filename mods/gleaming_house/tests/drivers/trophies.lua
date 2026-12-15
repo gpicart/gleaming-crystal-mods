@@ -135,5 +135,42 @@ return function(game)
     ok(top and top.screenId == "GleamingHouseTrophies", "the table's TROPHIES opens the case")
     U.tap(game, "a") U.wait(40)
   end
+
+  -- The Champion Photo: offered after the Hall of Fame, on the wall; A on
+  -- it shows the Hall of Fame's teams, B back to the room.
+  for _ = 1, 20 do
+    if game.stack:top() == game.overworld then break end
+    U.tap(game, "b") U.wait(10)
+  end
+  local okH, HallOfFame = pcall(require, "src.core.gen2.HallOfFame")
+  local hadHof = okH and HallOfFame.hasEntered(game.save)
+  ok(ex.decor.owns("house:photo") == (hadHof and true or false), "the photo is yours only after the Hall of Fame")
+  if okH and not hadHof then
+    local Mon = require("src.battle.gen2.Mon")
+    local champ = Mon.new(game.data, "TYPHLOSION", 50, {})
+    Mon.stampOT(game.save, champ)
+    HallOfFame.induct(game.save, { champ }, {})
+  end
+  ok(ex.decor.owns("house:photo"), "after it, it is")
+  local photoBlock = reg and reg.pieces["house:photo"] and reg.pieces["house:photo"].block
+  ok(photoBlock ~= nil, "the photo's block is made (%s)", tostring(photoBlock))
+  local layout = ex.decor.load()
+  table.insert(layout.pieces, { key = "house:photo", x = 0, y = 0 })
+  ex.decor.save(layout)
+  ex.refresh()
+  world:warpToMapId(Room.ID, 1, 1, "up") U.wait(90)
+  ok(world.map.def.blocks[1] == photoBlock, "it hangs on the wall at block (0, 0) (%s)",
+    tostring(world.map.def.blocks[1]))
+  shot("6-photo")
+  U.tap(game, "a") U.wait(90)
+  top = game.stack:top()
+  ok(top and top.screenId == "Gen2HallOfFame", "A on the photo shows the Hall of Fame (%s)",
+    tostring(top and top.screenId))
+  shot("7-photo-hof")
+  for _ = 1, 30 do
+    if game.stack:top() == game.overworld and not world:scriptRunning() then break end
+    U.tap(game, "b") U.wait(20)
+  end
+  ok(game.stack:top() == game.overworld and not world:scriptRunning(), "B back to the room")
   finish()
 end

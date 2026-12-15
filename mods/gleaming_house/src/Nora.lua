@@ -71,6 +71,22 @@ function Nora.placePeople(def, here)
   end
 end
 
+-- Gleaming Comforts' CASUAL, when installed: whether it is on, and what
+-- the player pays for n (half with it on).
+local function comforts(mod)
+  local m = mod.find and mod.find("gleaming_comforts")
+  return m and m.exports or nil
+end
+function Nora.casual(mod)
+  local c = comforts(mod)
+  return c and c.casual and c.casual() == true or false
+end
+function Nora.pay(mod)
+  local c = comforts(mod)
+  if not (c and c.price) then return nil end
+  return function(n) return c.price(n) end
+end
+
 function Nora.install(mod, deps)
   local Patch = deps.Patch
   local function game() return deps.game() end
@@ -153,6 +169,9 @@ function Nora.install(mod, deps)
         if w then w:setMoney(0, math.max(0, w:money(0) - n)) end
       end,
       cheap = mod.options:get("cheap") == true,
+      -- Gleaming Comforts' CASUAL: the house given, prices halved.
+      casual = Nora.casual(mod),
+      pay = Nora.pay(mod),
       furniture = true,
       yesNo = function(text) return yesNo(vm, text) end,
       menu = function(text, labels) return menu(vm, text, labels, true) end,

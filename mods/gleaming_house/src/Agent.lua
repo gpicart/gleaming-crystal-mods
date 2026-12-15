@@ -41,6 +41,11 @@ Agent.SOURCE = {
   poor = "Come back with / ¥{PRICE}.",
   no = "Come back any / time!",
   sold = "Here's the key! / The house is / yours. Enjoy it!",
+  -- CASUAL (Gleaming Comforts): the house given, its trainer with it, as
+  -- Gleaming Crystal's agent did.
+  gift = "I'm NORA, and I / sell houses! // There's a lovely / one in CHERRYGROVE / with a garden. // "
+    .. "It's on the house!",
+  casualTrainer = "Oh, and with / CASUAL on, the / TRAINER comes with / the house. Free!",
   -- The upgrades.
   upgrades = "What shall we add / to your house?",
   confirm = "{WHAT}: / ¥{PRICE}. Shall I?",
@@ -166,11 +171,20 @@ end
 -- "sold", or the upgrades' answer (Agent.upgrades).
 function Agent.nora(vm, env)
   local T = Agent.TEXT
-  local offer = Upgrades.offer(env.store, env.badges(), env.money())
+  local offer = Upgrades.offer(env.store, env.badges(), env.money(), env.casual)
   if offer == "owned" then return Agent.upgrades(vm, env) end
   if offer == "early" then
     vm:showRaw(T.early)
     return "early"
+  end
+  if offer == "gift" then
+    vm:showRaw(T.gift)
+    env.setOwned()
+    if env.sfx then env.sfx("Sfx_Transaction") end
+    vm:showRaw(T.sold)
+    if Upgrades.casualTrainer(env.store, env.installed) then vm:showRaw(T.casualTrainer) end
+    if env.number then env.number(false) end
+    return "gift"
   end
   local price = Agent.thousands(Upgrades.HOUSE_PRICE)
   if not env.yesNo(Agent.fill(T.ask, { PRICE = price })) then
@@ -205,6 +219,12 @@ function Agent.upgrades(vm, env)
   local T = Agent.TEXT
   -- Her number, when the phone was full the day the house was bought.
   if env.number then env.number(true) end
+  -- CASUAL turned on after the house was bought: the trainer comes now.
+  if env.casual and Upgrades.casualTrainer(env.store, env.installed) then
+    vm:showRaw(T.casualTrainer)
+    vm:showRaw(T.done)
+    return "casual"
+  end
   local progress = env.progress()
   local open, later = Upgrades.offers(env.store, progress)
   -- FURNITURE: a row before CANCEL while she has pieces to sell.
@@ -228,7 +248,7 @@ function Agent.upgrades(vm, env)
     vm:showRaw(T.notYet)
     return "cancel"
   end
-  local price = Upgrades.price(key, env.cheap)
+  local price = Upgrades.price(key, env.cheap, env.pay)
   if not env.yesNo(Agent.confirmText(key, price)) then
     vm:showRaw(T.notYet)
     return "no"
@@ -266,7 +286,8 @@ function Agent.furniture(vm, env)
     vm:showRaw(T.notYet)
     return "cancel"
   end
-  local ask = Agent.lines(Agent.fill(Agent.SOURCE.furnitureAsk, { WHAT = p.label, PRICE = Agent.thousands(p.price) }))
+  local price = Catalogue.price(p.id, env.pay)
+  local ask = Agent.lines(Agent.fill(Agent.SOURCE.furnitureAsk, { WHAT = p.label, PRICE = Agent.thousands(price) }))
   if not env.yesNo(ask) then
     vm:showRaw(T.notYet)
     return "no"
@@ -274,7 +295,7 @@ function Agent.furniture(vm, env)
   local ok, why = Catalogue.buy(env.store, p.id, env)
   if not ok then
     if why == "poor" then
-      vm:showRaw(Agent.fill(T.poor, { PRICE = Agent.thousands(p.price) }))
+      vm:showRaw(Agent.fill(T.poor, { PRICE = Agent.thousands(price) }))
       return "poor"
     end
     vm:showRaw(T.notYet)

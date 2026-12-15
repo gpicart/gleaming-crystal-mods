@@ -72,56 +72,92 @@ function Counters.install(mod, deps)
 
   -- ---------------------------------------------------------- TUTOR MASTER
 
-  function self.tutorMoves()
+  -- gleaming_moveset's tutors ({ move, badges }) and the Johto badges held
+  -- (its own count, as its power rule reads them).
+  local function tutors()
     local ms = find("gleaming_moveset")
-    local tutors = ms and ms.Places and ms.Places.TUTORS
+    return ms and ms.Places and ms.Places.TUTORS or {}
+  end
+  function self.johto()
+    local ms = find("gleaming_moveset")
+    local P = ms and ms.Places
     local g = game()
-    local okF, FieldMoves = pcall(require, "src.world.gen2.FieldMoves")
-    return Trainer.tutorMoves(tutors, function(spawn)
-      return okF and g and g.save and FieldMoves.hasVisitedSpawn(g.save, spawn) or false
+    if not (P and P.johtoCount and P.badges and g and g.save) then return 0 end
+    return P.johtoCount(P.badges(g.save))
+  end
+  -- What he offers `mon` now (Trainer.tutorFor).
+  function self.tutorFor(mon)
+    local okT, MoveTutor = pcall(require, "src.ui.gen2.MoveTutor")
+    local def = mon and data().pokemon and data().pokemon[mon.species]
+    return Trainer.tutorFor(tutors(), self.johto(), mon, function(move)
+      return okT and MoveTutor.canLearn(def, move) or false
     end)
   end
 
-  local function teach(vm, move)
-    local g = game()
+  local function moveName(move)
     local def = data().moves and data().moves[move]
-    local okT, MoveTutor = pcall(require, "src.ui.gen2.MoveTutor")
-    if not (g and g.stack and def and okT) then return false end
-    return S().block(vm, function(done)
-      g.stack:push(MoveTutor.new(g, { move = move, moveName = def.name or move,
-        onDone = function(ok) done(ok and true or false) end }))
-    end) and true or false
+    return def and def.name or move
+  end
+
+  -- TUTOR MOVE (Gleaming Crystal's TutorMaster.tutorMove): a Pokemon, then
+  -- the moves it can learn now.  B on the moves, or a Pokemon he can't
+  -- help, is back to the party; B on the party ends it.
+  local function tutorMove(vm)
+    local T = Trainer.TEXT
+    local last = "cancel"
+    while true do
+      local mon = pick(vm, T.tutorWhich)
+      if not mon then return last end
+      local moves, why = self.tutorFor(mon)
+      self.state.tutor.why = why
+      if why then
+        local key = ({ egg = "tutorEgg", none = "tutorNone", later = "tutorLater", all = "tutorAll" })[why]
+        vm:showRaw(Trainer.line(key, { NAME = name(mon) }))
+        last = why
+      else
+        local labels = {}
+        for i, move in ipairs(moves) do labels[i] = moveName(move) end
+        local move = moves[ask(vm, T.tutorMove, labels)]
+        local g = game()
+        if move and g and S().block(vm, function(done)
+          g:learnMoveOn(mon, move, function(ok) done(ok and true or false) end)
+        end) then
+          self.state.tutor.move = move
+          self.state.tutor.taught = true
+          vm:showRaw(Trainer.line("tutorDone", { NAME = name(mon) }))
+          return "taught"
+        end
+        last = "declined"
+      end
+    end
   end
 
   mod.commands:register(Services.TUTOR_TALK, function(ctx)
     local vm = ctx and ctx.vm
     local g = game()
     if not (vm and g) then return nil end
-    vm:showRaw(Trainer.TEXT.tutorHello)
-    local moves = self.tutorMoves()
+    local T = Trainer.TEXT
     -- gleaming_moveset's egg-move tutor, free here: the EGG MOVE row.
     local ms = find("gleaming_moveset")
     local eggTutor = ms and ms.eggTutor
-    self.state.tutor = { offered = #moves, egg = eggTutor ~= nil }
-    if #moves == 0 and not eggTutor then
-      vm:showRaw(Trainer.TEXT.tutorNone)
-      return nil
+    self.state.tutor = { johto = self.johto(), egg = eggTutor ~= nil, open = 0 }
+    for _ in pairs(Trainer.openTutors(tutors(), self.state.tutor.johto)) do
+      self.state.tutor.open = self.state.tutor.open + 1
     end
-    local labels = {}
-    for i, m in ipairs(moves) do
-      local def = data().moves and data().moves[m.move]
-      labels[i] = def and def.name or m.move
+    local prompt = T.tutorHello
+    while true do
+      local row = ask(vm, prompt, Trainer.TUTOR_MENU)
+      prompt = T.tutorMore
+      if row == 1 then
+        self.state.tutor.last = "tutor:" .. tostring(tutorMove(vm))
+      elseif row == 2 and eggTutor then
+        self.state.tutor.eggMove = eggTutor(vm, { price = 0 })
+        self.state.tutor.last = "egg"
+      else
+        break
+      end
     end
-    if eggTutor then labels[#labels + 1] = Trainer.EGG_ROW end
-    local row = ask(vm, Trainer.TEXT.tutorWhich, labels)
-    if row >= 1 and moves[row] then
-      self.state.tutor.move = moves[row].move
-      self.state.tutor.taught = teach(vm, moves[row].move)
-    elseif eggTutor and row == #labels then
-      self.state.tutor.eggMove = eggTutor(vm, { price = 0 })
-      return nil
-    end
-    vm:showRaw(Trainer.TEXT.tutorBye)
+    vm:showRaw(T.tutorBye)
     return nil
   end)
 
@@ -133,7 +169,8 @@ function Counters.install(mod, deps)
     local kit = deps.kit and deps.kit()
     local g = game()
     if not (evs and kit and g and g.stack) then return "off" end
-    local price = Trainer.EFFORT_PRICE
+    local pay = deps.pay and deps.pay() or nil
+    local price = pay and pay(Trainer.EFFORT_PRICE) or Trainer.EFFORT_PRICE
     if not yesNo(vm, Trainer.line("effort", { PRICE = Trainer.thousands(price) })) then return "no" end
     if money() < price then vm:showRaw(Trainer.TEXT.poor) return "poor" end
     local mon = pick(vm, Trainer.TEXT.effortWhich)

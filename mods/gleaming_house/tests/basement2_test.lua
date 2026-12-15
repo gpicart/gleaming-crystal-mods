@@ -57,7 +57,7 @@ do
   T.eq(at(def, 0, 0), Basement.B.WALL, "no Day-Care map: a wall")
 end
 
--- The people: TM man behind the counter, the tutor in his sprite.
+-- The people: TM man beside the clerk, the tutor in his sprite.
 do
   local data = fake()
   local def = data.gen2Maps[Basement.ID]
@@ -66,7 +66,7 @@ do
   T.eq(#def.objects, 5, "five people")
   local by = {}
   for _, o in ipairs(def.objects) do by[o.gleamingHouse] = o end
-  T.eq(by.tms.x .. "," .. by.tms.y, "9,2", "the TM man behind the counter")
+  T.eq(by.tms.x .. "," .. by.tms.y, "9,2", "the TM man beside the clerk")
   T.eq(by.tutor.sprite, "SPRITE_GLEAMING_MOVE_TUTOR", "the tutor in the tutors' sprite")
   T.eq(by.trainer.x .. "," .. by.trainer.y, "9,5", "the trainer")
   T.eq(by.tms.scriptKey, Basement.SCRIPT_TMS, "his script")
@@ -153,12 +153,36 @@ end
 
 -- The Tutor Master and the trainer.
 do
-  T.eq(Trainer.spawnOf("BLACKTHORN_CITY"), "SPAWN_BLACKTHORN", "a town's spawn")
-  local tutors = { { move = "M1", map = "AZALEA_TOWN" }, { move = "M2", map = "BLACKTHORN_CITY" },
-    { move = "M1", map = "AZALEA_TOWN" } }
-  local moves = Trainer.tutorMoves(tutors, function(s) return s == "SPAWN_AZALEA" end)
-  T.eq(#moves, 1, "only the visited towns'")
-  T.eq(moves[1].move, "M1", "Azalea's")
+  -- The Tutor Master opens a move with its tutor's Johto badges.
+  local tutors = { { move = "M1", badges = 4 }, { move = "M2", badges = 6 }, { move = "M1", badges = 4 },
+    { move = "M3", badges = 8 } }
+  local open = Trainer.openTutors(tutors, 6)
+  T.check(open.M1 and open.M2 and not open.M3, "open by badges")
+  T.check(next(Trainer.openTutors(tutors, 3)) == nil, "none below 4")
+  local learns = { M1 = true, M2 = true, M3 = true }
+  local function can(m) return learns[m] == true end
+  local mon = { species = "X", moves = { { id = "M1" } } }
+  local moves, why = Trainer.tutorFor(tutors, 6, mon, can)
+  T.eq(#moves, 1, "the open one it doesn't know")
+  T.eq(moves[1], "M2", "M2")
+  T.eq(why, nil, "a list")
+  why = select(2, Trainer.tutorFor(tutors, 4, mon, can))
+  T.eq(why, "later", "more with more badges")
+  why = select(2, Trainer.tutorFor(tutors, 8, { moves = { { id = "M1" }, { id = "M2" }, { id = "M3" } } }, can))
+  T.eq(why, "all", "knows every open one")
+  why = select(2, Trainer.tutorFor(tutors, 8, { moves = {} }, function() return false end))
+  T.eq(why, "none", "learns none")
+  why = select(2, Trainer.tutorFor(tutors, 8, { isEgg = true }, can))
+  T.eq(why, "egg", "an egg")
+  T.eq(table.concat(Trainer.TUTOR_MENU, ","), "TUTOR MOVE,EGG MOVE,QUIT", "Gleaming's menu")
+  for k, v in pairs(Trainer.TEXT) do
+    if k:find("^tutor") then
+      for line in (v .. "\n"):gmatch("([^\n\v\f]*)[\n\v\f]") do
+        local filled = line:gsub("{NAME}", "NNNNNNNNNN")
+        T.check(#(filled:gsub("\195\169", "e")) <= 18, k .. " fits: " .. line)
+      end
+    end
+  end
   local has = hasOf({ "gleaming_evs", "gleaming_ui", "gleaming_ivs" })
   T.eq(table.concat(Trainer.rows(has), ","), "EFFORT,HYPER TRAIN,NICKNAME", "every row")
   T.eq(table.concat(Trainer.rows(hasOf({ "gleaming_evs" })), ","), "NICKNAME", "EFFORT needs the UI")

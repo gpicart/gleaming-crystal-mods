@@ -426,14 +426,20 @@ function Decor.placed(layout, key)
   return nil
 end
 
--- The cells read for a piece that opens a screen (the trophy case): a
--- wall piece's lower left cell, faced from the floor below.  Answers
+-- The cells read for a piece that opens a screen: the trophy case's lower
+-- left cell, faced from the floor below; a picture's (`onWall`) two wall
+-- cells.  Answers
 -- { { x, y, opens } }.
 function Decor.reads(layout, reg)
   local out = {}
   for _, p in ipairs(layout.pieces) do
     local def = reg.pieces[p.key]
-    if def and def.opens and def.kind == "wall" then
+    if def and def.opens and def.kind == "wall" and def.onWall then
+      -- A picture on the wall (the photo): its two wall cells, read from
+      -- the floor below them.
+      out[#out + 1] = { x = p.x * 2, y = p.y * 2, opens = def.opens }
+      out[#out + 1] = { x = p.x * 2 + 1, y = p.y * 2, opens = def.opens }
+    elseif def and def.opens and def.kind == "wall" then
       out[#out + 1] = { x = p.x * 2, y = p.y * 2 + 1, opens = def.opens }
     end
   end

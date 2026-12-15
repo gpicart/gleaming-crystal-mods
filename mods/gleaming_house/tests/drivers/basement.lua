@@ -5,7 +5,7 @@
 --     tools/driver.sh mods/gleaming_house/tests/drivers/basement.lua
 --
 -- Owned, nothing bought: the room's stairs lead down and back up; the
--- basement is bare (the empty counter, no one).
+-- basement is bare (the TV, the dolls, no one).
 -- Then RECORD PLAYER, CATALOGUE, BOUTIQUE and DUMMY bought with eight
 -- badges: the room's radio asks RADIO or RECORD PLAYER, a song chosen plays
 -- in the house; the
@@ -51,7 +51,9 @@ return function(game)
   end
   local function objectsOf(def)
     local n = 0
-    for _, o in ipairs(def.objects or {}) do if o.gleamingHouse then n = n + 1 end end
+    for _, o in ipairs(def.objects or {}) do
+      if o.gleamingHouse and o.gleamingHouse ~= "gleaming_house:doll" then n = n + 1 end
+    end
     return n
   end
 
@@ -80,6 +82,9 @@ return function(game)
   ok(world.map.id == Basement.ID, "the room's stairs lead down (%s)", world.map.id)
   local def = data.gen2Maps[Basement.ID]
   ok(objectsOf(def) == 0, "no one in the basement yet")
+  local dolls = {}
+  for _, o in ipairs(def.objects or {}) do if o.doll then dolls[#dolls + 1] = o.doll end end
+  ok(table.concat(dolls, ",") == "MACHOP,VOLTORB,GEODUDE,ODDISH", "Gleaming's dolls (%s)", table.concat(dolls, ","))
   shot("bare")
   -- And up again.
   at(Basement.ID, Basement.STAIRS.x, Basement.STAIRS.y + 1, "up")
@@ -131,10 +136,10 @@ return function(game)
   local label = data.audio.mapSongs[Basement.ID]
   ok(label ~= nil and label == data.audio.mapSongs[Room.ID], "the room and the basement play it (%s)", tostring(label))
 
-  -- The clerk: across the counter.
-  at(Basement.ID, Basement.PEOPLE.shop.x, Basement.PEOPLE.shop.y + 2, "up")
+  -- The clerk: face to face.
+  at(Basement.ID, Basement.PEOPLE.shop.x, Basement.PEOPLE.shop.y + 1, "up")
   U.tap(game, "a") U.wait(40)
-  ok(tapUntil(function() return top() and top().labels ~= nil end, 30), "the clerk talks across the counter")
+  ok(tapUntil(function() return top() and top().labels ~= nil end, 30), "the clerk talks")
   labels = top() and top().labels or {}
   ok(labels[1] == "RECOVERY" and labels[#labels] == "HELD ITEMS", "his rows (%s)", table.concat(labels, ", "))
   shot("clerk-rows")
