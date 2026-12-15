@@ -1010,7 +1010,12 @@ return function(mod)
   end
   exports.inviteCall = inviteCall
   if mod.events and mod.events.on then
+    -- 64 steps after any call (another mod's, Crystal's): src/CallGap.lua.
+    local CallGap = require(src .. "CallGap")
+    CallGap.install()
+    local callGap = CallGap.new()
     mod.events:on("world.stepped", function()
+      if not callGap.ready(game and game.world) then return end
       local ok, err = pcall(inviteCall)
       if not ok then warn("Cap's invitation call: " .. tostring(err)) end
     end)

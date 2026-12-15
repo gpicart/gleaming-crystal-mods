@@ -190,6 +190,10 @@ function Goldenrod.install(mod, deps)
   -- Once in a save, on a step outside with nothing else going on, once he
   -- is there (src/Call.lua): Kris, else Elm.
   local sinceCall = Call.GAP
+  -- Any call (another mod's, Crystal's) restarts the count (src/CallGap.lua).
+  local CallGap = require(base .. "CallGap")
+  CallGap.install()
+  local callGap = CallGap.new()
   local function told()
     return mod.save and mod.save:get("told_" .. Call.ID) == true
   end
@@ -244,6 +248,7 @@ function Goldenrod.install(mod, deps)
   end
   self.ring = ring
   mod.events:on("world.stepped", function()
+    if callGap.rang(game() and game().world) then sinceCall = 0 return end
     sinceCall = sinceCall + 1
     if sinceCall < Call.GAP then return end
     local ok, err = pcall(ring)
