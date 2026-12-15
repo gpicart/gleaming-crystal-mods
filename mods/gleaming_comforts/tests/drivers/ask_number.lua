@@ -35,7 +35,8 @@ return function(game)
   end
   local function finish()
     TextBox.new = newBox
-    print("[ask_number] " .. (fails == 0 and "PASS all claims" or (fails .. " claims failed")) .. " -- shots in " .. out)
+    print("[ask_number] " .. (fails == 0 and "PASS all claims" or (fails .. " claims failed"))
+      .. " -- shots in " .. out)
     love.event.quit(fails == 0 and 0 or 1)
   end
   local function since(n)
