@@ -272,6 +272,10 @@ return function(mod)
   -- with nothing else going on, a due call rings once in a save (the told
   -- ones in the mod's save, "told").
   local sinceCall = MartCalls.GAP
+  -- Any call (another mod's, Crystal's) restarts the count (src/CallGap.lua).
+  local CallGap = require(src .. "CallGap")
+  CallGap.install()
+  local callGap = CallGap.new()
   local function told()
     local t = mod.save and mod.save:get("told")
     return type(t) == "table" and t or {}
@@ -318,6 +322,7 @@ return function(mod)
     return world:receivePhoneCall({ contact = who.contact, scriptKey = key }), who.key
   end
   mod.events:on("world.stepped", function()
+    if callGap.rang(game and game.world) then sinceCall = 0 return end
     sinceCall = sinceCall + 1
     if sinceCall < MartCalls.GAP then return end
     local ok, err = pcall(ringMartCall)

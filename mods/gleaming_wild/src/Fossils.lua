@@ -28,6 +28,7 @@
 --   fossil i: writetext found_i / promptbutton / writetext revived /
 --             playsound / waitsfx / promptbutton / modcommand GIVE i /
 --             writetext care / waitbutton / closetext / end
+local MODULE = ...
 local Fossils = {}
 
 Fossils.MAP = "RUINS_OF_ALPH_RESEARCH_CENTER"
@@ -339,7 +340,13 @@ function Fossils.attach(mod, game)
     g.data.gen2Text[Fossils.CALL_KEY] = Fossils.CALL[who]
     world:receivePhoneCall({ contact = contact, scriptKey = Fossils.CALL_KEY })
   end
+  -- 64 steps after any call (another mod's, Crystal's): src/CallGap.lua.
+  local CallGap = require((MODULE or "src.Fossils"):gsub("Fossils$", "") .. "CallGap")
+  CallGap.install()
+  local callGap = CallGap.new()
   mod.events:on("world.stepped", function()
+    local g = game()
+    if not callGap.ready(g and g.world) then return end
     local ok, err = pcall(call)
     if not ok then print("[gleaming_wild] the fossil call failed: " .. tostring(err)) end
   end)
