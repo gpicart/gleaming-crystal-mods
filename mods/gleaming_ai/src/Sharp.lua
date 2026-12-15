@@ -61,11 +61,20 @@ local function isAttack(b, m)
   return def ~= nil and Value.damaging(def)
 end
 
--- `moves` less Sucker Punch when the player's Pokemon made it fail before
--- and another attack does damage.
+-- Did the player's Pokemon use a status move last (Sucker Punch fails
+-- into one)?  Gleaming Crystal's AiClause holds it back from then on,
+-- before it ever failed too (docs/dev/ai-gaps-plan.md, PR 4).
+function Sharp.statusLast(b)
+  local last = b:volatile(b.player).lastMove
+  local def = last and b:moveDef(last)
+  return def ~= nil and not Value.damaging(def)
+end
+
+-- `moves` less Sucker Punch when the player's Pokemon made it fail before,
+-- or used a status move last, and another attack does damage.
 local function withoutSucker(b, moves)
   local r = Record.of(b)
-  if not Record.baited(b, r) then return moves end
+  if not (Record.baited(b, r) or Sharp.statusLast(b)) then return moves end
   local attacks = 0
   for _, m in ipairs(moves) do if isAttack(b, m) then attacks = attacks + 1 end end
   local kept = {}

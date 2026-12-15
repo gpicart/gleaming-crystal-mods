@@ -5,12 +5,15 @@
 --     (src/Hotkey.lua);
 --   * the labs' bookcases stand two cells deep, as deep as the game blocks
 --     them (src/Bookcases.lua);
+--   * a move's effects in a 3D battle are drawn in front of the Pokemon's
+--     cards, without their shadows (src/FxCard.lua);
 --   * a move that shakes, flashes, fades or waves the screen does it to the
 --     whole 3D picture, not inside the Pokemon's cards (src/ScreenFx.lua),
 --     with the BATTLE FX option (FULL / CARDS ONLY).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Bookcases = require(src .. "Bookcases")
+  local FxCard = require(src .. "FxCard")
   local Hotkey = require(src .. "Hotkey")
   local Patch = require(src .. "Patch")
   local ScreenFx = require(src .. "ScreenFx")
@@ -36,6 +39,16 @@ return function(mod)
     say("the 3 key steps the 3D view")
   end
 
+  -- Move effects in front of the battle cards.
+  local okFx, whyFx = FxCard.install(lib, Patch)
+  mod.exports = mod.exports or {}
+  mod.exports.FxCard = FxCard   -- read by tests/drivers/fx3d.lua
+  if okFx then
+    say("move effects are drawn in front of the battle cards")
+  else
+    say("move effects stay where the voxel mod draws them (%s)", tostring(whyFx))
+  end
+
   -- BATTLE FX: FULL puts a move's whole-screen effects on the 3D picture;
   -- CARDS ONLY leaves them inside the Pokemon's cards, the voxel mod's own
   -- look (docs/dev/voxel-anims-plan.md, decision 3).
@@ -50,7 +63,6 @@ return function(mod)
   else
     say("whole-screen move effects stay in the cards (%s)", tostring(fxWhy))
   end
-  mod.exports = mod.exports or {}
   -- The driver's counts (a mod's tables are its own copy).
   mod.exports.screenFx = function()
     local st = ScreenFx.state
