@@ -227,16 +227,35 @@ do
   shown(b)
   faint(b)
   T.eq(b.enemyIndex, 3, "SHARP: the one that wins the race")
-  -- None wins: the one the player's threat hurts least.
+  -- None wins and none gets to act (each falls to one hit, moving
+  -- second): the least of them, the stronger one is kept for later.
   b = battle({ { "PLAIN", { "TACKLE" } }, { "PLAIN", { "TACKLE" }, 20 }, { "TANK", { "TACKLE" }, 30 } },
     { { "PLAIN", { "EARTHQUAKE", "GROWL", "SING", "SPLASH" }, 80 } })
   Record.of(b).shown[b.player] = { EARTHQUAKE = true, GROWL = true, SING = true, SPLASH = true }
   local before = b.enemyParty[2].hp
   b.enemyParty[2].hp = math.max(1, math.floor(before / 4))
   faint(b)
-  T.eq(b.enemyIndex, 3, "SHARP: losing anyway, the one hurt least")
+  T.eq(b.enemyIndex, 2, "SHARP: losing anyway and none gets to act, the least of them")
   -- Nothing on the trainer's side changed while it read the bench.
-  T.eq(b.enemyParty[2].volatile, nil, "no volatile on a bench Pokemon it read")
+  T.eq(b.enemyParty[3].volatile, nil, "no volatile on a bench Pokemon it read")
+  -- None gets to act (each falls to one hit, moving second): not the ace
+  -- (the bulky one weak to the player's type, a Meganium into an
+  -- Arcanine), but the least of them.
+  b = battle({ { "PLAIN", { "TACKLE" } }, { "PLAIN", { "TACKLE" }, 20 }, { "WEED", { "TACKLE" }, 30 } },
+    { { "FLAME", { "EMBER", "GROWL", "SING", "SPLASH" }, 90 } })
+  Record.of(b).shown[b.player] = { EMBER = true, GROWL = true, SING = true, SPLASH = true }
+  b.player.stats.speed = 999
+  faint(b)
+  T.eq(b.enemyIndex, 2, "SHARP: none gets to act, the ace is kept for last")
+  -- Both live through a hit: the one closest to winning the race, not the
+  -- one with the most HP to lose.
+  b = battle({ { "PLAIN", { "TACKLE" } }, { "TANK", { "TACKLE" }, 50 }, { "PLAIN", { "EARTHQUAKE" }, 50 } },
+    { { "PLAIN", { "TACKLE", "GROWL", "SING", "SPLASH" }, 50 } })
+  Record.of(b).shown[b.player] = { TACKLE = true, GROWL = true, SING = true, SPLASH = true }
+  b.enemyParty[3].hp = math.max(1, math.floor(b.enemyParty[3].hp * 0.6))
+  b.player.hp = b.player.stats.hp
+  faint(b)
+  T.eq(b.enemyIndex, 3, "SHARP: losing anyway, the one closest to winning")
 end
 
 -- ------------------------------------------------------------ the log
