@@ -8,7 +8,11 @@
 -- TMs of gleaming_moveset) are touched.  A row already on the shelf is not
 -- repeated, an item the game does not have is never shown, and no price is
 -- ever under Crystal's own (selling pays half of it: no money from buying
--- and selling back).
+-- and selling back) -- except the type boosters: all of them cost
+-- Marts.BOOSTER_PRICE, Charcoal (9800) and Dragon Scale (2100) too, and on
+-- HARD and ULTRA they sell for half of that (Marts.sellPrice, main.lua
+-- wraps MartMenu:offerToSell), so buying and selling back still pays
+-- nothing.
 local Marts = {}
 
 -- Crystal's mart numbers (data/items/marts.asm, 0-based).
@@ -45,9 +49,21 @@ Marts.TIERS = {
     { "CHOICE_BAND", 4000 }, { "CHOICE_SPECS", 4000 }, { "CHOICE_SCARF", 4000 }, { "LIFE_ORB", 4000 },
     { "FOCUS_SASH", 4000 }, { "ROCKY_HELMET", 4000 }, { "EXPERT_BELT", 4000 }, { "ASSAULT_VEST", 4000 } } },
 }
+Marts.BOOSTER_PRICE = 1000
+Marts.IS_BOOSTER = {}
 for _, id in ipairs(Marts.BOOSTERS) do
   local rows = Marts.TIERS[1].rows
-  rows[#rows + 1] = { id, 1000 }
+  rows[#rows + 1] = { id, Marts.BOOSTER_PRICE }
+  Marts.IS_BOOSTER[id] = true
+end
+
+-- The price a sale on HARD and ULTRA halves for item `id` (`def` its items
+-- record): a type booster's shelf price when Crystal's is higher, its own
+-- price otherwise.
+function Marts.sellPrice(id, def)
+  local own = tonumber(type(def) == "table" and def.price) or 0
+  if Marts.IS_BOOSTER[id] then return math.min(own, Marts.BOOSTER_PRICE) end
+  return own
 end
 
 local function inMarts(kind, martId)
@@ -59,7 +75,7 @@ end
 
 -- The rows mart `martId` adds with `badges` badges: { { id, price }, ... }
 -- in shelf order.  `items` is the game's items table (an item it lacks is
--- left out; the price is never under its own), `has(modId)` says whether a
+-- left out; the price is never under its own but for the boosters'), `has(modId)` says whether a
 -- mod is installed.
 function Marts.rows(martId, badges, items, has)
   local out = {}
@@ -69,7 +85,9 @@ function Marts.rows(martId, badges, items, has)
       for _, row in ipairs(tier.rows) do
         local def = items and items[row[1]]
         if type(def) == "table" then
-          out[#out + 1] = { row[1], math.max(row[2], tonumber(def.price) or 0) }
+          local price = row[2]
+          if not Marts.IS_BOOSTER[row[1]] then price = math.max(price, tonumber(def.price) or 0) end
+          out[#out + 1] = { row[1], price }
         end
       end
     end
