@@ -290,8 +290,13 @@ return function(mod)
         end,
       }
       Teams.apply(memberId, party, env)
-      -- ULTRA: six Pokemon (src/teams/ultra.lua, PR 5).
-      if difficulty() == Difficulty.ULTRA then Teams.fill(memberId, party, env) end
+      -- ULTRA: six Pokemon (src/teams/ultra.lua, PR 5); HARD: Polished's
+      -- team size, the extra rows marked `hard`.
+      if difficulty() == Difficulty.ULTRA then
+        Teams.fill(memberId, party, env)
+      else
+        Teams.fill(memberId, party, env, true)
+      end
       -- Their abilities (src/teams/abilities.lua), with Gleaming Abilities.
       Teams.giveAbilities(party, exportsOf("gleaming_abilities"))
     end

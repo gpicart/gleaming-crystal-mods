@@ -117,6 +117,44 @@ party = { { species = "PIDGEY", level = 7 }, { species = "RATTATA", level = 7 },
 eq(Teams.fill("FALKNER1", party, env), 3, "only what six needs")
 eq(#party, 6, "never more than six")
 
+-- ------------------------------------------------------------ HARD's rows
+-- gpicart (2026-12-15): HARD brings Polished's team size, the rows marked
+-- `hard`, which come first so ULTRA has them too.
+local HARD_SIZE = {
+  FALKNER1 = 3, BUGSY1 = 5, WHITNEY1 = 6, MORTY1 = 6, CHUCK1 = 6, JASMINE1 = 6, PRYCE1 = 6, CLAIR1 = 6,
+  RIVAL1_2_ = 4, RIVAL1_3_ = 6, RIVAL1_4_ = 6,
+  EXECUTIVEM_4 = 4, EXECUTIVEF_2 = 3, EXECUTIVEM_2 = 4, EXECUTIVEF_1 = 3, EXECUTIVEM_1 = 5,
+  BROCK1 = 6, MISTY1 = 6, LT_SURGE1 = 6, ERIKA1 = 6, JANINE1 = 6, SABRINA1 = 6, BLAINE1 = 6,
+  WILL1 = 6, KOGA1 = 6, BRUNO1 = 6, KAREN1 = 6,
+}
+for key, rows in pairs(Ultra) do
+  local team = written(key) or {}
+  local n, gap = 0, false
+  for _, row in ipairs(rows) do
+    if row.hard then
+      check(not gap, "%s: the hard rows come first", key)
+      n = n + 1
+    else
+      gap = true
+    end
+  end
+  eq(#team + n, HARD_SIZE[key], key .. " on HARD")
+end
+
+party = { { species = "PIDGEY", level = 7 }, { species = "PIDGEOTTO", level = 9 } }
+eq(Teams.fill("FALKNER1", party, env, true), 1, "HARD: Falkner gets one")
+eq(#party, 3, "HARD: Falkner brings three")
+eq(party[2].species, "HOOTHOOT", "HARD: Polished's Hoothoot")
+eq(party[3].species, "PIDGEOTTO", "HARD: the ace stays last")
+check(party[2].gleamingHardExtra == true and not party[2].gleamingUltraExtra,
+  "HARD: the extra is HARD's")
+party = { { species = "GOLBAT", level = 36 } }
+eq(Teams.fill("EXECUTIVEM_2", party, env, true), 3, "HARD: the lone Golbat gets three")
+eq(party[4].species, "GOLBAT", "HARD: the Golbat last")
+party = { { species = "ARBOK", level = 32 }, { species = "VILEPLUME", level = 32 },
+  { species = "MURKROW", level = 32 } }
+eq(Teams.fill("EXECUTIVEF_1", party, env, true), 0, "HARD: no hard rows, nothing added")
+
 if failures > 0 then
   io.stderr:write(("teams_ultra_test: %d of %d checks failed\n"):format(failures, checks))
   os.exit(1)
