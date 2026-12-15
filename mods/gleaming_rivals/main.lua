@@ -768,21 +768,7 @@ return function(mod)
     end)
     -- The mod's flags past Crystal's 2048 are dropped by a save load
     -- (src/SavedFlags.lua): kept in the mod's store on save, put back on load.
-    mod.events:on("save.writing", function(payload)
-      local save = type(payload) == "table" and payload.save
-      if type(save) == "table" and mod.save then
-        mod.save:set(SavedFlags.KEY, SavedFlags.capture(save.events))
-      end
-    end)
-    mod.events:on("save.loading", function(payload)
-      local raw = type(payload) == "table" and payload.raw
-      local bucket = type(raw) == "table" and type(raw.modData) == "table" and raw.modData[MOD_ID]
-      local list = type(bucket) == "table" and bucket[SavedFlags.KEY]
-      if type(list) == "table" then
-        if type(raw.events) ~= "table" then raw.events = {} end
-        SavedFlags.restore(raw.events, list)
-      end
-    end)
+    SavedFlags.install({ id = MOD_ID, events = mod.events, save = mod.save })
     mod.events:on("save.loaded", function()
       local events = game and game.world and game.world.events
       if not events then return end

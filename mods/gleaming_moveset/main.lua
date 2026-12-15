@@ -165,6 +165,11 @@ return function(mod)
     Anims.install(game and game.data)
   end)
 
+  -- The TM balls' and gifts' flags (4096 on) are past Crystal's 2048, which a
+  -- save load drops: kept in the mod's store (src/SavedFlags.lua).
+  require(src .. "SavedFlags").install({ id = mod.id or "gleaming_moveset", events = mod.events, save = mod.save },
+    { Places.FIRST_EVENT, Places.FIRST_EVENT + 103 })
+
   -- The lists.  Evolution moves are taught on evolving (src/Movesets.lua).
   Movesets.installEvolution(Patch, require("src.core.gen2.Evolution"), Lists, mode)
   local switcher
