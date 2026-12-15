@@ -9,14 +9,20 @@
 --     cards, without their shadows (src/FxCard.lua);
 --   * a move that shakes, flashes, fades or waves the screen does it to the
 --     whole 3D picture, not inside the Pokemon's cards (src/ScreenFx.lua),
---     with the BATTLE FX option (FULL / CARDS ONLY).
+--     with the BATTLE FX option (FULL / CARDS ONLY);
+--   * in 3D battles: Surf's water under its crest (src/SurfWater.lua),
+--     Black/White sprites sharp and at their true size (src/Frames.lua),
+--     the arena on level ground at the player's height (src/Arena.lua).
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  local Arena = require(src .. "Arena")
   local Bookcases = require(src .. "Bookcases")
+  local Frames = require(src .. "Frames")
   local FxCard = require(src .. "FxCard")
   local Hotkey = require(src .. "Hotkey")
   local Patch = require(src .. "Patch")
   local ScreenFx = require(src .. "ScreenFx")
+  local SurfWater = require(src .. "SurfWater")
   local VOXEL_ID = "gmarcs_gen2_voxel_mod"
 
   local function say(fmt, ...) mod.log:info(fmt, ...) end
@@ -67,6 +73,23 @@ return function(mod)
   mod.exports.screenFx = function()
     local st = ScreenFx.state
     return { installed = fxOk == true, frames = st.frames, cardFrames = st.cardFrames, last = st.last }
+  end
+
+  -- Surf's water, the Black/White frames and the level arena: each wraps
+  -- one table of the voxel mod's library and leaves the battle as it was
+  -- when that table is not the expected shape.
+  mod.exports.Arena, mod.exports.Frames, mod.exports.SurfWater = Arena, Frames, SurfWater  -- tests/drivers/battle3d.lua
+  if type(lib) == "table" and type(lib.require) == "function" then
+    local function fix(ok, done, kept)
+      if ok then say(done) else say(kept) end
+    end
+    fix(SurfWater.install(lib, Patch, say), "Surf draws its water in 3D",
+      "Surf keeps the voxel mod's crest (its GoldBattle changed)")
+    fix(Frames.install(lib, Patch), Frames.TRUE_SIZE and "Black/White sprites drawn sharp, at their true size"
+      or "Black/White sprites drawn sharp (the voxel mod's BattleScene changed: at its size)",
+      "Black/White sprites keep the voxel mod's size (its BattleSprites changed)")
+    fix(Arena.install(lib, Patch), "the 3D battle arena stays on level ground",
+      "the 3D battle arena keeps the voxel mod's choice (its BattleArena changed)")
   end
 
   -- The bookcases, once the game's data is loaded and before a map is built.
