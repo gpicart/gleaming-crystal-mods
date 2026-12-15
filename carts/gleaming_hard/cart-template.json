@@ -29,9 +29,6 @@
       "id": "gleaming_dex"
     },
     {
-      "id": "gleaming_dexnav"
-    },
-    {
       "id": "gleaming_difficulty",
       "options": {
         "difficulty": "hard"

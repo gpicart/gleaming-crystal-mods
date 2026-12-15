@@ -20,6 +20,7 @@ cartridges, and the README grouped by pack). PR 1 (the packs) and PR 3
 | Gleaming Pack: Comforts (`gleaming_pack_comforts`) | comforts, exp, shiny | Gold, Silver, Crystal |
 | Gleaming Pack: Living Johto (`gleaming_pack_world`) | clock, agenda, daily, rockets, rivals, house, celebi (+ ui, which agenda needs) | Crystal |
 | Gleaming Pack: Postgame (`gleaming_pack_postgame`) | frontier, rematch, records | Crystal |
+| Gleaming Pack: Collector (`gleaming_pack_collector`) | dexnav, shiny, wild, celebi (+ ui, which dexnav needs); added 2026-12-15, taking dexnav from Look, shiny from Comforts, wild and celebi from Living Johto | Crystal |
 
 Left out of every pack, on purpose:
 

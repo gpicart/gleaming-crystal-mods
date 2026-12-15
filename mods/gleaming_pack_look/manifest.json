@@ -16,7 +16,6 @@
     "gleaming_party@>=1.0.0#gpicart/gleaming-crystal-mods",
     "gleaming_box@>=1.0.0#gpicart/gleaming-crystal-mods",
     "gleaming_dex@>=1.0.0#gpicart/gleaming-crystal-mods",
-    "gleaming_dexnav@>=1.0.0#gpicart/gleaming-crystal-mods",
     "gleaming_pokegear@>=1.0.0#gpicart/gleaming-crystal-mods",
     "gleaming_battle@>=1.0.0#gpicart/gleaming-crystal-mods",
     "gleaming_card@>=1.0.0#gpicart/gleaming-crystal-mods",
@@ -26,5 +25,5 @@
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": [],
-  "description": "A pack for Pokemon Gold, Silver and Crystal, for Gleaming Crystal's look: the text boxes, menus, party, PC boxes, Pokedex, DexNav, Pokegear, battle HUD, trainer card, the evolution and the hatching, and fixes for Gmarc's Gen 2 Voxel Mod. It has no code of its own: it needs Gleaming UI, Gleaming Menus, Gleaming Party, Gleaming Box, Gleaming Dex, Gleaming DexNav, Gleaming Pokegear, Gleaming Battle, Gleaming Card, Gleaming Moments and Gleaming Voxel, and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "A pack for Pokemon Gold, Silver and Crystal, for Gleaming Crystal's look: the text boxes, menus, party, PC boxes, Pokedex, Pokegear, battle HUD, trainer card, the evolution and the hatching, and fixes for Gmarc's Gen 2 Voxel Mod. It has no code of its own: it needs Gleaming UI, Gleaming Menus, Gleaming Party, Gleaming Box, Gleaming Dex, Gleaming Pokegear, Gleaming Battle, Gleaming Card, Gleaming Moments and Gleaming Voxel, and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

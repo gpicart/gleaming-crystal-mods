@@ -6,7 +6,7 @@ Gold's and Silver's wild Pokemon on the original Pokemon Crystal's maps, so the 
 
 Version 1.0.0. The plan is [docs/dev/wild-plan.md](../../docs/dev/wild-plan.md).
 
-Part of [Gleaming Pack: Living Johto](../gleaming_pack_world/README.md).
+Part of [Gleaming Pack: Collector](../gleaming_pack_collector/README.md).
 
 ## What changes, said plainly
 

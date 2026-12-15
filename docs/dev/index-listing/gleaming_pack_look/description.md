@@ -5,7 +5,6 @@ A pack for the original Pokemon Gold, Silver and Crystal, for Gleaming Crystal's
 - Gleaming Party: Gleaming Crystal's party menu for Pokemon Gold, Silver and Crystal: rows with icon, HP bar and status badge, a card for the picked Pokemon, and a summary with Info, Stats and Moves tabs.
 - Gleaming Box: Gleaming Crystal's PC boxes for Pokemon Gold, Silver and Crystal: the box as a grid with your party under it and a card for the picked Pokemon; pick a Pokemon up and put it down anywhere. Crystal's fourteen boxes stay.
 - Gleaming Dex: Gleaming Crystal's Pokedex for Pokemon Gold, Silver and Crystal: the list as rows with Crystal's icon, the number, the name and a ball once caught, and a card for the picked species.
-- Gleaming DexNav: Gleaming Crystal's DexNav for Pokemon Gold, Silver and Crystal: what lives where you stand, by way of meeting it, with each species' share and levels, a card per species, a call into a battle and a chain.
 - Gleaming Pokegear: Gleaming Crystal's Pokegear for Pokemon Gold, Silver and Crystal, as an app: a clock home with the sky of the time of day and a dock for the map, the phone and the radio.
 - Gleaming Battle: Gleaming Crystal's battle HUD for Pokemon Gold, Silver and Crystal, in the 3D battle of Gmarc's Gen 2 Voxel Mod: a card for each Pokemon.
 - Gleaming Card: Gleaming Crystal's trainer card for Pokemon Gold, Silver and Crystal: a licence with your picture, four rank stars and a band in the rank's colour, and the Badges card with Kanto's badges drawn; Records and Stats with Gleaming Records.

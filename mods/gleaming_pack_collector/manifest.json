@@ -1,0 +1,24 @@
+{
+  "id": "gleaming_pack_collector",
+  "name": "Gleaming Pack: Collector",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal-mods",
+  "api": 2,
+  "game_version": ">=0.4.7",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": [
+    "gleaming_dexnav@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_shiny@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_wild@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_celebi@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_ui@>=1.0.0#gpicart/gleaming-crystal-mods"
+  ],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": [],
+  "description": "A pack for Pokemon Crystal, for filling the Pokedex: the DexNav, the shiny odds, Gold's and Silver's wild Pokemon and Celebi's event. It has no code of its own: it needs Gleaming DexNav, Gleaming Shiny, Gleaming Wild and Gleaming Celebi (plus Gleaming UI, which Gleaming DexNav needs), and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
