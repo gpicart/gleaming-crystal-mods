@@ -67,6 +67,13 @@ T.eq(ids(Shop.shelf("TRAINING", items, marts, all)),
   "TRAINING with Gleaming EVs and Gleaming Abilities")
 T.eq(ids(Shop.shelf("TRAINING", items, marts, function(id) return id == "gleaming_abilities" end)),
   "RARE_CANDY:16 PP_UP:24 ABILITY_CAP:32", "a row waits for its own mod")
+items.LIFE_ORB = { id = "LIFE_ORB", name = "LIFE ORB" }
+items.SHELL_BELL = { id = "SHELL_BELL", name = "SHELL BELL" }
+T.eq(ids(Shop.shelf("TRAINING", items, marts, function(id) return id == "gleaming_items" end)),
+  "RARE_CANDY:16 PP_UP:24 LIFE_ORB:24 SHELL_BELL:24", "Gleaming Items' battle items at 24 BP")
+T.eq(ids(Shop.shelf("TRAINING", items, marts, none)), "RARE_CANDY:16 PP_UP:24",
+  "...only with Gleaming Items")
+items.LIFE_ORB, items.SHELL_BELL = nil, nil
 T.eq(ids(Shop.shelf("EVOLUTION", items, marts, none)), "FIRE_STONE:16 KINGS_ROCK:24", "EVOLUTION")
 T.eq(ids(Shop.shelf("TMS", items, marts, none)), "TM_DYNAMICPUNCH:32 TM_CURSE:32 TM_EARTHQUAKE:32",
   "TMs: one-copy TM01-50 in order, no mart's, no prize, no TM51+, no HM")

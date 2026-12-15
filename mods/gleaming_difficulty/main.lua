@@ -20,6 +20,8 @@
 --     Pokemon gets a nature that fits its spread (bosses from the first
 --     battle, ordinary trainers from three badges)
 --     (src/Difficulty.lua);
+--   * on Hard and Ultra the marts sell battle items by badges
+--     (src/Marts.lua; the newer ones with gleaming_items installed);
 --   * the debug menu's Difficulty tab when gleaming_debug is installed.
 --
 -- Needs gleaming_ai and gleaming_evs (their `exports`, looked up when they
@@ -68,6 +70,22 @@ return function(mod)
   end
   askSharp()
   mod.events:on("game.ready", askSharp)
+
+  -- HARD and ULTRA: battle items on the marts' shelves by badges
+  -- (src/Marts.lua), added each time a mart opens.
+  local Marts = require(src .. "Marts")
+  local Patch = require(src .. "Patch")
+  local okMart, MartMenu = pcall(require, "src.ui.gen2.MartMenu")
+  if okMart and type(MartMenu) == "table" then
+    local function has(id) return mod.find ~= nil and mod.find(id) ~= nil end
+    Patch.wrap(MartMenu, "buildEntries", "gleaming_difficulty.marts", function(original, self, ...)
+      local a, b, c = original(self, ...)
+      if Difficulty.raised(difficulty()) then
+        Marts.extend(self, Difficulty.badges(self.save or (game and game.save)), has)
+      end
+      return a, b, c
+    end)
+  end
 
   -- ULTRA with gleaming_scaling installed: the bosses always at its
   -- reference + 2, whatever LEVEL SCALING says (PR 5).  Asked once, from

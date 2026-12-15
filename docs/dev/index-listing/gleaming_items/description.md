@@ -6,7 +6,10 @@ The modern battle items for the original Pokemon Gold, Silver and Crystal, with 
 - CHOICE BAND and CHOICE SPECS: physical or special moves deal 50% more; CHOICE SCARF: Speed x1.5.
 - EVIOLITE: Defense and Special Defense x1.5 while the holder can still evolve.
 - ASSAULT VEST: special moves deal a third less to the holder.
-- FOCUS SASH, ROCKY HELMET and SHELL BELL.
+- CHOICE items lock the holder on one move until it switches out; the ASSAULT VEST bans status moves.
+- FOCUS SASH: at full HP, holds one knock-out hit at 1 HP (back after the battle).
+- ROCKY HELMET: a contact move's attacker loses a sixth of its max HP. SHELL BELL: an eighth of the damage dealt back.
+- On HARD and ULTRA, Gleaming Difficulty's marts sell them by badges; Gleaming Frontier's BP shop for 24 BP each.
 - Physical or special follows the move's category with Gleaming Split.
 - Part of Gleaming Pack: Modern Battles.
 
