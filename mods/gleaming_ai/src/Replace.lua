@@ -13,7 +13,12 @@
 --             more, a Pokemon that takes the race over; otherwise one that
 --             wins the race (knocks the player's out in fewer hits than it
 --             takes, or as many and moving first), the quickest knock-out
---             first; with none, the one the player's threat hurts least.
+--             first; with none, among those that get to act (live through
+--             one of the player's hits, or move first) the one that comes
+--             closest to winning it (fewest hits short), then the one hurt
+--             least; when none gets to act, the least of them (lowest
+--             level, then the party's order), so the ace is kept for later
+--             and not thrown in for nothing (a Meganium into an Arcanine).
 --
 -- CRYSTAL, wild battles, the Battle Tower and link battles keep the
 -- engine's pick, and so does the replacement after both Pokemon fainted
@@ -76,6 +81,34 @@ local function winner(list)
   return pick
 end
 
+-- How far a row is from winning the race: the hits it is short, half a
+-- hit more when it moves second (wins() takes a tie moving first).
+local function short(c) return c.eHits - c.pHits + (c.first and 0 or 0.5) end
+
+-- Losing anyway, among the rows that get to act (live through one hit or
+-- move first): the one closest to winning, then the one hurt least.
+local function closest(list)
+  local pick
+  for _, c in ipairs(list) do
+    if c.best > 0 and (c.pHits >= 2 or c.first) then
+      if not pick or short(c) < short(pick) or (short(c) == short(pick) and c.share < pick.share) then
+        pick = c
+      end
+    end
+  end
+  return pick
+end
+
+-- None gets to act: the least of them, lowest level first, then the
+-- party's order (a trainer's ace is last and highest).
+local function least(list)
+  local pick
+  for _, c in ipairs(list) do
+    if not pick or (c.mon.level or 0) < (pick.mon.level or 0) then pick = c end
+  end
+  return pick
+end
+
 -- The bench Pokemon by the race, or nil for none that can be read.
 function Replace.sharp(b)
   if not alive(b.player) then return nil end
@@ -89,9 +122,9 @@ function Replace.sharp(b)
     end)
     if pick then return pick.index end
   end
-  -- One that wins the race; with none, the one hurt least among those
-  -- whose attacks touch the player's Pokemon.
-  local pick = winner(list) or leastHurt(list, function(c) return c.best > 0 end)
+  -- One that wins the race; with none, the one closest to it among those
+  -- that get to act; with none of those either, the least of them.
+  local pick = winner(list) or closest(list) or least(list)
   return pick and pick.index or nil
 end
 
