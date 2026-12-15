@@ -1,10 +1,16 @@
 -- Gleaming Voxel: fixes for Gmarc's Gen 2 Voxel Mod on Gold, Silver and
--- Crystal.  Without that mod it does nothing.
+-- Crystal, and CUT's animation, which the game is missing in 2D too.
+-- Without the voxel mod only CUT's animation is on.
 --
+--   * CUT splits the tree or blows the grass away as Crystal does, in 2D
+--     and in 3D (src/Cut.lua);
 --   * the 3 key steps the 3D view's angles, as the voxel mod means it
 --     (src/Hotkey.lua);
 --   * the labs' bookcases stand two cells deep, as deep as the game blocks
 --     them (src/Bookcases.lua);
+--   * in the overworld, Fly's bird and leaves are drawn, hidden people stay
+--     hidden, sitters sit on their seat and the gates' doors are at floor
+--     level (src/Overworld.lua);
 --   * a move's effects in a 3D battle are drawn in front of the Pokemon's
 --     cards, without their shadows (src/FxCard.lua);
 --   * a move that shakes, flashes, fades or waves the screen does it to the
@@ -17,9 +23,11 @@ return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Arena = require(src .. "Arena")
   local Bookcases = require(src .. "Bookcases")
+  local Cut = require(src .. "Cut")
   local Frames = require(src .. "Frames")
   local FxCard = require(src .. "FxCard")
   local Hotkey = require(src .. "Hotkey")
+  local Overworld = require(src .. "Overworld")
   local Patch = require(src .. "Patch")
   local ScreenFx = require(src .. "ScreenFx")
   local SurfWater = require(src .. "SurfWater")
@@ -27,10 +35,18 @@ return function(mod)
 
   local function say(fmt, ...) mod.log:info(fmt, ...) end
 
+  -- CUT's animation, with or without the voxel mod.
+  local okWorld, World = pcall(require, "src.world.gen2.World")
+  if okWorld and Cut.install(World, Patch) then
+    say("CUT splits the tree or blows the grass away")
+  else
+    say("CUT keeps the game's look (no gen 2 world here)")
+  end
+
   local voxel = mod.find and mod.find(VOXEL_ID)
   local exports = voxel and voxel.exports
   if type(exports) ~= "table" then
-    say("Gmarc's Gen 2 Voxel Mod is not on: nothing to do")
+    say("Gmarc's Gen 2 Voxel Mod is not on: only CUT's animation")
     return
   end
 
@@ -43,6 +59,13 @@ return function(mod)
   if okState and type(VoxelState) == "table" and Hotkey.install(require("src.core.Game2"), Patch,
       require("src.core.Input"), require("src.render.Pipelines"), VoxelState.nextHotkeyLevel) then
     say("the 3 key steps the 3D view")
+  end
+
+  -- The overworld: Fly's bird, hidden people, seats, the gates' doors.
+  if type(lib) == "table" and type(lib.require) == "function" then
+    for _, fix in ipairs(Overworld.install(lib, Patch)) do
+      say("%s: %s", fix.name, fix.ok and "on" or ("left as the voxel mod has it (" .. tostring(fix.why) .. ")"))
+    end
   end
 
   -- Move effects in front of the battle cards.
