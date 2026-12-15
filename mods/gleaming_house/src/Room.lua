@@ -279,9 +279,39 @@ function Room.placeObjects(def, objects)
       index = n, type = 0, sprite = o.sprite, movement = o.big and Room.MOVE_BIGDOLL or Room.MOVE_STILL,
       x = o.x, y = o.y, radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0,
       eventFlag = 0xFFFF, scriptKey = Room.SCRIPT_PIECE .. ":" .. o.key, gleamingHouse = Room.TAG, decor = o.key,
+      gleamingOnTop = o.onTop or nil,
     })
   end
 end
+-- The book on the table (playtest 2026-12-15: an empty table did not say
+-- it was the house's menu): Crystal's open Pokedex (Oak's lab's), still,
+-- on the table's left top cell, read for the table's menu.  On the top
+-- (`gleamingOnTop`): in 3D, Gleaming Voxel stands it on the table.  The
+-- visitor's cell, (5, 3), stays clear in front of the right half.  As the
+-- Gleaming cartridge's guest book (House.BOOK).
+Room.BOOK = { x = 4, y = 4, sprite = "SPRITE_POKEDEX" }
+Room.BOOK_TAG = "gleaming_house:book"
+function Room.placeBook(def)
+  def.objects = def.objects or {}
+  local found = false
+  for _, obj in ipairs(def.objects) do
+    if type(obj) == "table" and obj.gleamingHouse == Room.BOOK_TAG then found = true end
+  end
+  if not found then
+    table.insert(def.objects, {
+      type = 0, sprite = Room.BOOK.sprite, movement = Room.MOVE_STILL, x = Room.BOOK.x, y = Room.BOOK.y,
+      radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0, eventFlag = 0xFFFF,
+      scriptKey = Room.SCRIPT_TABLE, gleamingHouse = Room.BOOK_TAG, gleamingOnTop = true,
+    })
+  end
+  -- The engine finds an object by its place in the list (World's
+  -- disappearObject reads def.objects[index]): the indices follow the
+  -- places again after the pieces were taken out and put back.
+  for i, obj in ipairs(def.objects) do
+    if type(obj) == "table" then obj.index = i end
+  end
+end
+
 -- SPRITEMOVEDATA_STILL and SPRITEMOVEDATA_BIGDOLL, as the bedroom's objects.
 Room.MOVE_STILL, Room.MOVE_BIGDOLL = 1, 33
 
@@ -389,6 +419,7 @@ function Room.apply(data, o)
   local blocks = Room.blocks(ts, open, o.yard ~= nil)
   local bed, reads
   if o.decor then blocks, bed, reads = Room.decorate(data, def, blocks, o.decor) end
+  Room.placeBook(def)
   for i, b in ipairs(blocks) do def.blocks[i] = b end
   Room.doors(def, o.townWarp)
   Room.innerWarps(def, o.basement, o.yard)
