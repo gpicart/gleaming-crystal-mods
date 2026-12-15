@@ -16,8 +16,14 @@
 -- same on every map but Route 39's night, Tohjo Falls, the Slowpoke Well's
 -- water and the Lake of Rage's water).
 --
+-- Articuno, Zapdos and Moltres after the sixteen badges, Mewtwo and Mew after
+-- RED (src/Legends.lua): one-time encounters on Kanto's maps, gone only once
+-- caught.
+--
 -- exports: on() (MIXED in play), tables() (Gold's and Silver's, built for
--- the game's data), last() (the version the last encounter rolled), Mix.
+-- the game's data), last() (the version the last encounter rolled), Mix,
+-- Legends, legends ({ env, caught, open, setCaught, setRedBeaten, refresh,
+-- redBeaten }), redBeaten().
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Mix = require(src .. "Mix")
@@ -70,8 +76,14 @@ return function(mod)
     return nextFn(view, ctx)
   end, 100)
 
+  local Legends = require(src .. "Legends")
+  local legends = Legends.install(mod, { game = function() return game end })
+
   local exports = mod.exports or {}
   mod.exports = exports
+  exports.Legends = Legends
+  exports.legends = legends
+  exports.redBeaten = legends.redBeaten
   exports.Mix = Mix
   exports.on = on
   exports.tables = function() return tables() end
