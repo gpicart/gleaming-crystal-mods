@@ -176,6 +176,30 @@ function Flat.hudWanted(state)
   return not (ok and mode == "voxel")
 end
 
+-- The weather square on the flat screen (gpicart 2026-12-15: as in 3D),
+-- hanging under the foe's card at its right end, at the battle menu only
+-- (Hud3d.weather).  Between the two Pokemon's pictures: the foe's starts
+-- at x 96, the player's ends at x 64.  Drawn before the card, which covers
+-- its top edge.
+function Flat.weatherAt(ox)
+  local Cards = require(here .. "Cards")
+  local Weather = require(here .. "Weather")
+  local L = Flat.hudLayout(ox)
+  return L.enemy.x + Flat.W2D - Weather.CHIP - 2, L.enemy.y + Cards.ENEMY_H - 1
+end
+
+function Flat.drawWeather(kit, state, context)
+  local Hud3d = require(here .. "Hud3d")
+  local weather = Hud3d.weather(state)
+  if not weather then return false end
+  local x, y = Flat.weatherAt(state.hudOx or 0)
+  local list = require(here .. "Weather").chip(kit, weather, x, y)
+  if not list then return false end
+  kit.Draw.list(list, context(kit, state))
+  Flat.weatherDrawn = (Flat.weatherDrawn or 0) + 1
+  return true
+end
+
 -- Wraps drawEnemyHud and drawPlayerHud.  Nothing of Crystal's box is drawn
 -- while a card is; when there is no card (the HUD hidden, cleared) Crystal's
 -- own draw runs, as it would.
@@ -190,6 +214,13 @@ function Flat.installHud(kit, on, log, others, context)
     local name = side == "enemy" and "drawEnemyHud" or "drawPlayerHud"
     Patch.wrap(BattleState, name, "gleaming_battle.flatHud", function(original, self, ...)
       if Flat.hudFailed or not on() or not Flat.hudWanted(self) then return original(self, ...) end
+      if side == "enemy" and not Flat.weatherFailed then
+        local okW, err = pcall(Flat.drawWeather, kit, self, context)
+        if not okW then
+          Flat.weatherFailed = true
+          if log then log("flat screen weather square off: %s", tostring(err)) end
+        end
+      end
       local ok, drawn = pcall(Flat.drawHud, kit, self, side, others, context)
       if ok then
         love.graphics.setColor(1, 1, 1, 1)
