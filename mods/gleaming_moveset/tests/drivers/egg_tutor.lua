@@ -70,8 +70,13 @@ return function(game)
   quilava.moves = { { id = "TACKLE", pp = 35, maxPp = 35 } }
   game.save.party = { quilava }
   game.save.player.money = 10000
-  local moves = EggTutor.movesFor(data, quilava)
-  ok(#moves > 0, "Quilava's egg moves: %s", table.concat(moves, " "))
+  -- No badge: the power rule (Places.powerCap) leaves the strong ones out.
+  local Places = require("mods.gleaming_moveset.src.Places")
+  local cap = Places.powerCap(Places.johtoCount(Places.badges(game.save)))
+  local all = EggTutor.movesFor(data, quilava)
+  local moves = EggTutor.movesFor(data, quilava, cap)
+  ok(#moves > 0 and #moves < #all, "Quilava's egg moves under %s power: %s (of %s)", tostring(cap),
+    table.concat(moves, " "), table.concat(all, " "))
 
   world:warpToMapId(EggTutor.MAP, tutor.x, tutor.y + 1, "up")
   U.wait(200)

@@ -5,7 +5,10 @@
 --
 -- The moves are the `eggMoves` of the line's first stage in the game's data
 -- (what MOVESETS put there: Gleaming's egg lists, or Crystal's), minus the
--- ones the Pokemon knows.  B on the move list goes back to the party; the
+-- ones the Pokemon knows, and the ones too strong for the player's Johto
+-- badges (Gleaming Crystal's power rule, Places.powerCap, as the mod's TMs
+-- and tutors: 60 at most below five, 80 below eight; gpicart 2026-12-15):
+-- they show up as the badges come.  B on the move list goes back to the party; the
 -- money is taken only when a move is learned.
 --
 -- The same flow is exported (`eggTutor`): Gleaming House's Tutor Master
@@ -13,6 +16,7 @@
 local here = (...):gsub("EggTutor$", "")
 local EggLists = require(here .. "EggLists")
 local ListBox = require(here .. "ListBox")
+local Places = require(here .. "Places")
 
 local EggTutor = {}
 
@@ -29,6 +33,8 @@ EggTutor.TEXT = {
   which = "Which POKéMON?",
   egg = "An EGG can't\nlearn moves yet!",
   none = "{NAME} has no\nEGG moves left\vto learn.",
+  strong = "{NAME}'s other\nEGG moves are too\vstrong for now.\fWin more BADGES\nand I'll teach\vthem!",
+  more = "Stronger moves\nneed more BADGES.",
   move = "Which move?",
   confirm = "Teach {MOVE}\nfor ¥{PRICE}?",
   poor = "You don't have\nenough money.",
@@ -51,11 +57,12 @@ end
 
 -- The egg moves `mon` can be taught: its line's first stage's `eggMoves`,
 -- in that list's order, each once, without the ones it knows or the game
--- lacks.  An Egg gets none.
-function EggTutor.movesFor(data, mon)
-  if type(mon) ~= "table" or mon.isEgg or mon.egg then return {} end
+-- lacks.  An Egg gets none.  `cap`: the most power a move may have (nil:
+-- any); second value, how many were left out for it.
+function EggTutor.movesFor(data, mon, cap)
+  if type(mon) ~= "table" or mon.isEgg or mon.egg then return {}, 0 end
   local pokemon = data and data.pokemon
-  if type(pokemon) ~= "table" then return {} end
+  if type(pokemon) ~= "table" then return {}, 0 end
   local first = EggLists.firstStage(pokemon, mon.species)
   local def = pokemon[first]
   local known = {}
@@ -63,14 +70,18 @@ function EggTutor.movesFor(data, mon)
     local id = type(m) == "table" and m.id or m
     if id then known[id] = true end
   end
-  local out = {}
+  local out, held = {}, 0
   for _, move in ipairs((type(def) == "table" and def.eggMoves) or {}) do
     if not known[move] and data.moves and data.moves[move] then
       known[move] = true
-      out[#out + 1] = move
+      if cap and Places.power(data, move) > cap then
+        held = held + 1
+      else
+        out[#out + 1] = move
+      end
     end
   end
-  return out
+  return out, held
 end
 
 -- ------------------------------------------------------------ the map
@@ -111,9 +122,17 @@ end
 
 -- ------------------------------------------------------------ the talk
 
+-- The power cap `deps.cap()` answers now, nil for none.
+function EggTutor.capOf(deps)
+  local cap = deps.cap and deps.cap() or nil
+  if cap == math.huge then return nil end
+  return cap
+end
+
 -- The flow from a script's mod command, inside an open text box.
 --   deps: game, S (the engine's Specials.shared), price(n) (n as the player
---         pays it now)
+--         pays it now), cap() (the most power a move may have now; nil or
+--         no cap(): any)
 --   opts: price (0: free, no hello and no question), hello (false: skip it)
 -- Answers the move taught, or nil.
 function EggTutor.run(deps, vm, opts)
@@ -121,6 +140,7 @@ function EggTutor.run(deps, vm, opts)
   local g, S = deps.game, deps.S
   if not (vm and g and S) then return nil end
   local data = g.data or {}
+  local cap = EggTutor.capOf(deps)
   local base = opts.price == nil and EggTutor.PRICE or opts.price
   local price = base > 0 and deps.price and deps.price(base) or base
   local player = g.save and g.save.player
@@ -132,10 +152,11 @@ function EggTutor.run(deps, vm, opts)
 
   -- The move chosen for `mon`: nil on B (back to the party), false to stop.
   local function choose(mon)
-    local moves = EggTutor.movesFor(data, mon)
+    local moves, held = EggTutor.movesFor(data, mon, cap)
     if #moves == 0 then
       local def = data.pokemon and data.pokemon[mon.species]
-      vm:showRaw(EggTutor.line("none", { NAME = mon.nickname or (def and def.name) or mon.species }))
+      vm:showRaw(EggTutor.line(held > 0 and "strong" or "none",
+        { NAME = mon.nickname or (def and def.name) or mon.species }))
       return nil
     end
     local labels = {}
@@ -153,6 +174,7 @@ function EggTutor.run(deps, vm, opts)
 
   if opts.hello ~= false and price > 0 then
     vm:showRaw(EggTutor.line("hello", { PRICE = EggTutor.thousands(price) }))
+    if cap then vm:showRaw(EggTutor.TEXT.more) end
   end
   while true do
     vm:showRaw(EggTutor.TEXT.which)

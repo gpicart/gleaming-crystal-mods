@@ -202,13 +202,7 @@ end
 function Places.open(shop, has)
   if not has then return true end
   if shop.badge and not has(shop.badge[1], shop.badge[2], shop.badge[3]) then return false end
-  if shop.johto then
-    local n = 0
-    for _, b in ipairs(Places.JOHTO_BADGES) do
-      if has(b[1], b[2], b[3]) then n = n + 1 end
-    end
-    if n < shop.johto then return false end
-  end
+  if shop.johto and Places.johtoCount(has) < shop.johto then return false end
   return true
 end
 
@@ -242,6 +236,22 @@ function Places.badges(save)
     if type(set) ~= "table" then return false end
     return set[name] == true or set[name .. "BADGE"] == true or set[position] == true
   end
+end
+
+-- The Johto badges `has` answers (Places.badges), for Places.powerCap.
+function Places.johtoCount(has)
+  local n = 0
+  for _, b in ipairs(Places.JOHTO_BADGES) do
+    if has and has(b[1], b[2], b[3]) then n = n + 1 end
+  end
+  return n
+end
+
+-- What `move` hits for: Places.POWER's, else the game's data.
+function Places.power(data, move)
+  if Places.POWER[move] then return Places.POWER[move] end
+  local def = data and data.moves and data.moves[move]
+  return def and tonumber(def.power) or 0
 end
 
 -- Puts on Crystal's marts (`lists`, by mart number + 1) the mod's rows open

@@ -3,10 +3,15 @@
 --   * "marts": once Falkner is beaten, the POKé MARTs sell TMs and each
 --     leader beaten opens the TMs of that town's mart (src/Places.lua);
 --   * "goldenrod": with the eight Johto badges, ICE BEAM, THUNDERBOLT and
---     FLAMETHROWER are on Goldenrod's TM floor.
+--     FLAMETHROWER are on Goldenrod's TM floor;
+--   * "egg5" and "egg8": the egg-move tutor on Route 34 (src/EggTutor.lua)
+--     teaches moves of up to 80 power from five Johto badges, any from
+--     eight (the power rule, Places.powerCap; "egg5" is skipped once the
+--     player already has eight).
 --
 -- Each call is said once in a save, by the first caller whose number is
--- held: Cap, then Elm for the first; Kris, then Elm for the second.  Cap
+-- held: Cap, then Elm for "marts" and "egg5"; Kris, then Elm for
+-- "goldenrod"; Elm for "egg8".  Cap
 -- and Kris are Gleaming Rivals' (only with that mod); Elm's number is the
 -- player's from the start.
 --
@@ -37,6 +42,18 @@ MartCalls.CALLS = {
     },
   },
   {
+    id = "egg5",
+    johto = 5,
+    below = 8,
+    callers = { "cap", "elm" },
+    lines = {
+      cap = "Hey, it's CAP!\fFive BADGES, huh?\f"
+        .. "The tutor in the\nROUTE 34 DAY-CARE\vhouse can teach\vstronger EGG\vmoves now!\fLater!",
+      elm = "Hello, {PLAYER}?\nIt's PROF.ELM.\fFive BADGES! The\nEGG-move tutor in\vROUTE 34's DAY-\vCARE house can\f"
+        .. "teach stronger\nmoves now.",
+    },
+  },
+  {
     id = "goldenrod",
     johto = 8,
     callers = { "kris", "elm" },
@@ -46,6 +63,15 @@ MartCalls.CALLS = {
       elm = "Hello, {PLAYER}?\nIt's PROF.ELM.\fEight BADGES! I'm\nso proud of you.\f"
         .. "GOLDENROD DEPT.\nSTORE has new TMs\von the 5th floor:\f"
         .. "ICE BEAM,\nTHUNDERBOLT and\vFLAMETHROWER!",
+    },
+  },
+  {
+    id = "egg8",
+    johto = 8,
+    callers = { "elm" },
+    lines = {
+      elm = "Hello, {PLAYER}?\nIt's PROF.ELM.\f"
+        .. "One more thing!\nThe EGG-move tutor\von ROUTE 34 can\vteach any EGG move\fnow. Have fun!",
     },
   },
 }
@@ -59,10 +85,11 @@ function MartCalls.isDue(call, has)
   for _, b in ipairs(call.badges or {}) do
     if not has(b[1], b[2], b[3]) then return false end
   end
-  if call.johto then
+  if call.johto or call.below then
     local n = 0
     for _, b in ipairs(JOHTO) do if has(b[1], b[2], b[3]) then n = n + 1 end end
-    if n < call.johto then return false end
+    if call.johto and n < call.johto then return false end
+    if call.below and n >= call.below then return false end
   end
   return true
 end
