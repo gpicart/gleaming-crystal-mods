@@ -328,11 +328,58 @@ do
   check(same, "the same trainer gets the same team every time")
 end
 
+-- ------------------------------------------------------------ EVs
+
+do
+  local Difficulty = require("mods.gleaming_difficulty.src.Difficulty")
+  local function share(d, b) return Difficulty.ordinaryShare(d, b) end
+  eq(share("normal", 8), 0, "Normal: no EVs")
+  eq(share("hard", 0), 0, "Hard, no badge: none")
+  eq(share("hard", 1), 1, "Hard, 1 badge: a third")
+  eq(share("hard", 3), 1, "Hard, 3 badges: a third")
+  eq(share("hard", 4), 2, "Hard, 4 badges: two thirds")
+  eq(share("hard", 5), 2, "Hard, 5 badges: two thirds")
+  eq(share("hard", 6), 3, "Hard, 6 badges: all of it")
+  eq(share("hard", 16), 3, "Hard, 16 badges: all of it")
+  eq(share("ultra", 1), 3, "Ultra, 1 badge: all of it")
+  eq(share("ultra", 0), 0, "Ultra, no badge: Crystal's")
+
+  local function spreadAt(badges, difficulty)
+    local got = {}
+    local party = { mon("RATTATA", 16, { "TACKLE" }), mon("GEODUDE", 18, { "TACKLE" }) }
+    local done = Trainers.team("YOUNGSTER", "MIKEY", party, env({ badges = badges, difficulty = difficulty,
+      setEvs = function(m, evs) got[#got + 1] = evs; m.statExp = evs end }))
+    return got, done, party
+  end
+  local function total(evs)
+    local n = 0
+    for _, v in pairs(evs) do n = n + v end
+    return n
+  end
+  local got, done, party = spreadAt(2, "hard")
+  eq(done.trained, #party, "Hard: every Pokemon of the team (company too) trained")
+  eq(#got, #party, "setEvs once each")
+  eq(total(got[1]), 84 + 84 + 2, "2 badges: a third of 510")
+  got = spreadAt(4, "hard")
+  eq(total(got[1]), 168 + 168 + 4, "4 badges: two thirds")
+  got = spreadAt(6, "hard")
+  eq(total(got[1]), 510, "6 badges: 510")
+  for _, evs in ipairs(got) do
+    for k, v in pairs(evs) do check(v <= 252, "%s %d <= 252", k, v) end
+  end
+  got = spreadAt(1, "ultra")
+  eq(total(got[1]), 510, "Ultra: 510 from the first badge")
+  local party = { mon("RATTATA", 16, { "TACKLE" }) }
+  done = Trainers.team("YOUNGSTER", "MIKEY", party, env({ badges = 8 }))
+  eq(done.trained, 0, "without Gleaming EVs: no EVs, nothing breaks")
+end
+
 -- ------------------------------------------------------------ main.lua
 
 do
   local fakeAi = { LEVELS = { SHARP = "sharp" }, request = function() end }
-  local fakeEvs = { set = function() end }
+  local evsSet = 0
+  local fakeEvs = { set = function() evsSet = evsSet + 1 end }
   local mod = FakeMod.new({ gleaming_ai = fakeAi, gleaming_evs = fakeEvs })
   dofile("mods/gleaming_difficulty/main.lua")(mod)
   local save = { player = { badges = { ZEPHYR = true, HIVE = true, PLAIN = true } } }
@@ -348,6 +395,7 @@ do
   t = battle("YOUNGSTER", "MIKEY", team())
   check(t[1].item ~= nil and t[1].gleamingDifficulty == "hard", "Hard: the hook gives it the ordinary rules")
   check(t[1].stats ~= nil or t[1].maxHp ~= nil, "and its stats are worked out again")
+  check(evsSet >= #t, "Hard: the hook gives the ordinary team EVs through Gleaming EVs (%d)", evsSet)
   check(mod.exports.Trainers == Trainers, "exports.Trainers")
 end
 

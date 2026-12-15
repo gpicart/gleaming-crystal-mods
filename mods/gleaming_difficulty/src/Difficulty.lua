@@ -97,6 +97,20 @@ function Difficulty.share(difficulty, badges)
   return 0
 end
 
+-- An ordinary trainer's share (src/Trainers.lua), from the first badge:
+-- on Hard a third up to three badges, two thirds with four and five, all
+-- of it from the sixth (gpicart, 2026-12-15); on Ultra all of it.
+Difficulty.ORDINARY_HARD_SHARES = { [0] = 0, [1] = 1, [2] = 1, [3] = 1, [4] = 2, [5] = 2 }
+
+function Difficulty.ordinaryShare(difficulty, badges)
+  difficulty = Difficulty.normalize(difficulty)
+  local n = math.max(0, tonumber(badges) or 0)
+  if n < 1 then return 0 end
+  if difficulty == Difficulty.ULTRA then return 3 end
+  if difficulty == Difficulty.HARD then return Difficulty.ORDINARY_HARD_SHARES[n] or 3 end
+  return 0
+end
+
 -- The player's badges, Johto's and Kanto's (save.player.badges and
 -- kantoBadges, a flag a badge).
 function Difficulty.badges(save)

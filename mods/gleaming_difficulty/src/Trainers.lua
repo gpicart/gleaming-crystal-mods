@@ -11,7 +11,11 @@
 --   2. a short team gets company (src/Company.lua);
 --   3. a Pokemon built from the level-up list gets a better set
 --      (src/Sets.lua); a row given moves keeps them;
---   4. a Pokemon with no item gets one (src/Items.lua).
+--   4. a Pokemon with no item gets one (src/Items.lua);
+--   5. with Gleaming EVs, every Pokemon gets EVs as a boss's are spread
+--      (src/Difficulty.lua fullSpread, 510 in all), at
+--      Difficulty.ordinaryShare: on Hard a third up to three badges, two
+--      thirds with four and five, all from the sixth; on Ultra all.
 -- Nothing is stored: the same trainer gets the same team every time.
 local MODULE = ...
 local BASE = MODULE and MODULE:match("^(.-)[^%.]+$") or "mods.gleaming_difficulty.src."
@@ -133,19 +137,41 @@ local function dress(mon, slot, classId, memberId, given, state, env, done)
   if env.restat then env.restat(mon) end
 end
 
+-- 5. EVs at the ordinary share, once moves and species are final.
+local function train(party, env)
+  if not env.setEvs then return 0 end
+  local share = Difficulty.ordinaryShare(env.difficulty, env.badges)
+  if share <= 0 then return 0 end
+  local pokemon = env.data.pokemon or {}
+  local n = 0
+  for _, mon in ipairs(party) do
+    if type(mon) == "table" and not mon.isEgg then
+      local def = pokemon[mon.species] or {}
+      local base = def.baseStats or {}
+      local side = Difficulty.side(mon.moves, base, env.categoryOf, env.data.moves)
+      local full, first = Difficulty.fullSpread(base, side)
+      mon.hp = nil
+      env.setEvs(mon, Difficulty.atShare(full, share), first)
+      n = n + 1
+    end
+  end
+  return n
+end
+
 -- The pass.  `env`:
 --   difficulty, badges, data (the game's: pokemon, moves, items,
 --   trainers, gen2Encounters), mapId, categoryOf(id, def),
 --   statsAt(mon, species, level), newMon(species, level),
---   rebuild(mon, species, level, keepMoves), restat(mon)
--- Answers a summary { evolved, added, sets, items } or nil.
+--   rebuild(mon, species, level, keepMoves), restat(mon),
+--   setEvs(mon, spread, first) (Gleaming EVs' `set`; optional)
+-- Answers a summary { evolved, added, sets, items, trained } or nil.
 function Trainers.team(classId, memberId, party, env)
   if type(party) ~= "table" or #party == 0 then return nil end
   if not Trainers.applies(classId, memberId, env.difficulty, env.badges) then return nil end
   local data = env.data or {}
   local rows = Trainers.roster(data, classId, memberId)
   if not rows then return nil end
-  local done = { evolved = 0, added = 0, sets = 0, items = 0 }
+  local done = { evolved = 0, added = 0, sets = 0, items = 0, trained = 0 }
   local given = {}
   done.evolved = evolveAll(classId, memberId, party, rows, given, env)
   -- 2. Company.
@@ -161,6 +187,7 @@ function Trainers.team(classId, memberId, party, env)
   for slot, mon in ipairs(party) do
     if not mon.isEgg then dress(mon, slot, classId, memberId, given[mon], state, env, done) end
   end
+  done.trained = train(party, env)
   return done
 end
 
