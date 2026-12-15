@@ -16,9 +16,10 @@ local Pen = {}
 Pen.KEY = "pen"            -- the store's key: { last, count, visitors, honey }
 Pen.SALT = "pen"
 Pen.MAX = 3
--- The visitors' home cells in the pen (Yard.PEN), the gate's inner cell
--- (18, 10) left free.
-Pen.CELLS = { { x = 17, y = 8 }, { x = 20, y = 8 }, { x = 20, y = 10 } }
+-- The visitors' home cells in the pen (Yard.PEN), Gleaming's: one by the
+-- south fence, two in the east half, the gate's inner cell (15, 9) and the
+-- honey tree's front (17, 8) left free.
+Pen.CELLS = { { x = 16, y = 10 }, { x = 18, y = 9 }, { x = 20, y = 9 } }
 
 -- The clock's parts of the day (Crystal's MORN_HOUR, DAY_HOUR, NITE_HOUR).
 Pen.PERIODS = { "MORN", "DAY", "NITE" }
@@ -69,13 +70,20 @@ Pen.JOHTO_STARTERS = { "CHIKORITA", "CYNDAQUIL", "TOTODILE" }
 -- first group is open).  Each lasts Pen.HONEY_ARRIVALS arrivals.
 Pen.HONEY_ARRIVALS = 3
 Pen.HONEYS = {
-  { key = "honey", label = "HONEY", price = 300 },
-  { key = "baby", label = "BABY HONEY", groups = { "babies" }, price = 500 },
-  { key = "meadow", label = "MEADOW HONEY", groups = { "johto4" }, price = 1000 },
-  { key = "wild", label = "WILD HONEY", groups = { "johto8" }, price = 1500 },
-  { key = "starter", label = "STARTER HONEY", groups = { "starters", "kanto4" }, price = 2500 },
-  { key = "amber", label = "AMBER HONEY", groups = { "kanto8" }, price = 2000 },
-  { key = "exotic", label = "EXOTIC HONEY", groups = { "red" }, price = 3000 },
+  { key = "honey", label = "HONEY", price = 300,
+    colour = { 232, 176, 40 } },
+  { key = "baby", label = "BABY HONEY", groups = { "babies" }, price = 500,
+    colour = { 240, 152, 176 } },
+  { key = "meadow", label = "MEADOW HONEY", groups = { "johto4" }, price = 1000,
+    colour = { 96, 184, 72 } },
+  { key = "wild", label = "WILD HONEY", groups = { "johto8" }, price = 1500,
+    colour = { 64, 120, 216 } },
+  { key = "starter", label = "STARTER HONEY", groups = { "starters", "kanto4" }, price = 2500,
+    colour = { 216, 72, 56 } },
+  { key = "amber", label = "AMBER HONEY", groups = { "kanto8" }, price = 2000,
+    colour = { 184, 112, 40 } },
+  { key = "exotic", label = "EXOTIC HONEY", groups = { "red" }, price = 3000,
+    colour = { 152, 88, 200 } },
 }
 Pen.HONEY_BY_KEY = {}
 for _, h in ipairs(Pen.HONEYS) do Pen.HONEY_BY_KEY[h.key] = h end

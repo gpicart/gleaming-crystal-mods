@@ -94,34 +94,73 @@ return function(game)
     local obj = npc.obj or npc.def
     if type(npc.sprite) == "table" or (obj and obj.penCell) then sprites = sprites + 1 end
   end
-  at(Yard.ID, 18, 11, "up")
+  at(Yard.ID, 16, 12, "up")
   shot("visitors")
 
-  -- The sign: the chances, then the groups.
-  at(Yard.ID, Yard.PEN_SIGN.x - 1, Yard.PEN_SIGN.y, "right")
-  U.tap(game, "a") U.wait(30)
-  ok(world:scriptRunning(), "the sign reads")
-  ok(tapUntil(function() return top() and top().labels ~= nil end, 40), "the sign lists the groups")
-  local labels = top() and top().labels or {}
-  ok(labels[1] == "MORN/DAY" and labels[3] == "BABIES", "the commons first, then the babies (%s)",
-    table.concat(labels, ", "))
-  shot("sign-list")
-  U.tap(game, "down") U.wait(8) U.tap(game, "down") U.wait(8)
-  U.tap(game, "a") U.wait(90)
-  local said = tostring(world.lastText or "")
-  shot("sign-babies")
-  ok(tapUntil(idle, 80, "b"), "B leaves the sign (%s)", said:gsub("\n", " "):sub(1, 40))
+  -- The sign: with Gleaming UI Gleaming's list over the yard, else the
+  -- text box's list of groups.
+  local ui = game.mods.exports.gleaming_ui ~= nil
+  local function screenUp(id, n)
+    for _ = 1, n or 40 do
+      if topId() == id then return top() end
+      U.tap(game, "a") U.wait(12)
+    end
+    return topId() == id and top() or nil
+  end
+  local labels
+  if ui then
+    at(Yard.ID, Yard.PEN_SIGN.x, Yard.PEN_SIGN.y + 1, "up")
+    U.tap(game, "a") U.wait(30)
+    local list = screenUp("GleamingHousePenList")
+    ok(list ~= nil, "the sign opens Gleaming's list (%s)", tostring(topId()))
+    local rows = list and list.opts.rows or {}
+    ok(rows[1] and rows[1].label == "Morning and day" and rows[3] and rows[3].label == "From the start",
+      "the commons first, then the babies (%s)", tostring(rows[3] and rows[3].label))
+    ok(rows[4] and rows[4].locked, "4 badges not open yet")
+    U.tap(game, "down") U.wait(8) U.tap(game, "down") U.wait(8)
+    shot("sign-list")
+    U.tap(game, "b") U.wait(20)
+    ok(tapUntil(idle, 80, "b"), "B leaves the sign")
+  else
+    at(Yard.ID, Yard.PEN_SIGN.x - 1, Yard.PEN_SIGN.y, "right")
+    U.tap(game, "a") U.wait(30)
+    ok(world:scriptRunning(), "the sign reads")
+    ok(tapUntil(function() return top() and top().labels ~= nil end, 40), "the sign lists the groups")
+    labels = top() and top().labels or {}
+    ok(labels[1] == "MORN/DAY" and labels[3] == "BABIES", "the commons first, then the babies (%s)",
+      table.concat(labels, ", "))
+    shot("sign-list")
+    U.tap(game, "down") U.wait(8) U.tap(game, "down") U.wait(8)
+    U.tap(game, "a") U.wait(90)
+    local said = tostring(world.lastText or "")
+    shot("sign-babies")
+    ok(tapUntil(idle, 80, "b"), "B leaves the sign (%s)", said:gsub("\n", " "):sub(1, 40))
+  end
 
-  -- The honey tree.
+  -- The honey tree, inside the pen.
   game.save.money = 5000
   at(Yard.ID, Yard.HONEY_TREE.x, Yard.HONEY_TREE.y + 1, "up")
   U.tap(game, "a") U.wait(30)
-  ok(tapUntil(function() return top() and top().labels ~= nil end, 20), "the tree offers its honeys")
-  labels = top() and top().labels or {}
-  ok(labels[1] == "HONEY" and labels[2] == "BABY HONEY" and labels[3] == "CANCEL",
-    "no badge: HONEY and BABY HONEY (%s)", table.concat(labels, ", "))
-  shot("honey-menu")
-  U.tap(game, "a") U.wait(60)
+  if ui then
+    local menu
+    for _ = 1, 40 do
+      if topId() == "GleamingHouseHoneyMenu" then menu = top() break end
+      U.wait(6)
+    end
+    ok(menu ~= nil, "the tree opens Gleaming's honey menu (%s)", tostring(topId()))
+    local rows = menu and menu.opts.rows or {}
+    ok(rows[1] and rows[1].key == "honey" and not rows[1].locked and rows[2] and not rows[2].locked
+      and rows[3] and rows[3].locked, "no badge: HONEY and BABY HONEY open, the rest ???")
+    shot("honey-menu")
+    U.wait(12) U.tap(game, "a") U.wait(60)
+  else
+    ok(tapUntil(function() return top() and top().labels ~= nil end, 20), "the tree offers its honeys")
+    labels = top() and top().labels or {}
+    ok(labels[1] == "HONEY" and labels[2] == "BABY HONEY" and labels[3] == "CANCEL",
+      "no badge: HONEY and BABY HONEY (%s)", table.concat(labels, ", "))
+    shot("honey-menu")
+    U.tap(game, "a") U.wait(60)
+  end
   shot("honey-ask")
   tapUntil(idle, 60)
   ok(game.save.money == 4700, "HONEY paid (%s)", tostring(game.save.money))
@@ -130,7 +169,7 @@ return function(game)
 
   -- A visitor: RUN, it stays.
   local cell = Pen.CELLS[1]
-  at(Yard.ID, cell.x, cell.y + 1, "up")
+  at(Yard.ID, cell.x - 1, cell.y, "right")
   U.tap(game, "a") U.wait(30)
   local st = battleUp()
   ok(st ~= nil, "talking starts a battle (%s)", tostring(topId()))
@@ -152,6 +191,9 @@ return function(game)
   ok(penObjects() == 3, "still three")
 
   -- Beaten: it leaves.
+  local played = 0
+  local playMapMusic = world.playMapMusic
+  world.playMapMusic = function(...) played = played + 1 return playMapMusic(...) end
   U.tap(game, "a") U.wait(30)
   st = battleUp()
   ok(st ~= nil, "the battle again")
@@ -171,5 +213,8 @@ return function(game)
     if npc.cellX == cell.x and npc.cellY == cell.y and not npc.hidden and not npc.masked then npcs = npcs + 1 end
   end
   ok(world.map.id == Yard.ID, "back in the yard")
+  -- The yard's song plays again after the battle (it stayed silent).
+  -- (the driver has no sound: the map's song is asked for, counted here)
+  ok(played > 0, "the yard's song plays again after the battle (%d)", played)
   finish()
 end

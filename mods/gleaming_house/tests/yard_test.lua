@@ -124,7 +124,7 @@ do
   T.check(w.x == Yard.DOOR.x and w.y == Yard.DOOR.y and w.destMap == Room.ID and w.destWarp == Room.BACK_WARP,
     "the door back into the room")
   T.eq(coll(def, ts, Yard.DOOR.x, Yard.DOOR.y), D, "on the house's door cell")
-  T.eq(#def.objects, 0, "no gardener until hired")
+  T.eq(#def.objects, 1, "the honey tree alone: no gardener until hired")
   local plots = 0
   for _, e in ipairs(def.bgEvents) do if e.scriptKey:find(":plot", 1, true) then plots = plots + 1 end end
   T.eq(plots, 8, "eight plots read")
@@ -150,8 +150,8 @@ do
   Yard.apply(data, { looks = twelve, gardener = true })
   local bx, by = Yard.plotBlock(12)
   T.check(blockAt(def, bx, by) ~= Yard.B.GRASS, "GARDEN: plot 12 is soil")
-  T.eq(#def.objects, 1, "the gardener, hired")
-  T.eq(def.objects[1].x .. "," .. def.objects[1].y, Yard.GARDENER.x .. "," .. Yard.GARDENER.y, "at his place")
+  T.eq(#def.objects, 2, "the honey tree and the gardener, hired")
+  T.eq(def.objects[2].x .. "," .. def.objects[2].y, Yard.GARDENER.x .. "," .. Yard.GARDENER.y, "at his place")
 end
 
 -- The layout's rules, walked on Crystal's collisions.
@@ -176,22 +176,34 @@ do
     T.check(seen[front], "plot " .. i .. " is picked from the walkway (" .. front .. ")")
   end
   local t = Yard.HONEY_TREE
-  T.eq(coll(def, ts, t.x, t.y), H, "the honey tree is a tree")
+  local tree = def.objects[1]
+  T.eq(tree and tree.sprite, Yard.TREE_SPRITE, "the honey tree is Crystal's fruit tree")
+  T.eq(tree and (tree.x .. "," .. tree.y), t.x .. "," .. t.y, "standing in the pen")
+  T.eq(tree and tree.scriptKey, Yard.SCRIPT_TREE, "with the tree's script")
+  local pp = Yard.PEN
+  T.check(t.x >= pp.x1 and t.x <= pp.x2 and t.y >= pp.y1 and t.y <= pp.y2, "inside the pen, as Gleaming's")
   T.check(seen[t.x .. "," .. (t.y + 1)], "the honey tree's front is reached")
   local g = Yard.PEN_GATE
   T.check(seen[g.x .. "," .. g.y], "the pen's gate is open")
   local p = Yard.PEN
+  -- (15,7) is the house's back wall's corner, as in Gleaming.
+  local HOUSE_CORNER = p.x1 .. "," .. p.y1
   for x = p.x1, p.x2 do
-    for y = p.y1, p.y2 do T.check(seen[x .. "," .. y], ("the pen's cell %d,%d is reached"):format(x, y)) end
+    for y = p.y1, p.y2 do
+      local k = x .. "," .. y
+      if k ~= HOUSE_CORNER then T.check(seen[k], ("the pen's cell %d,%d is reached"):format(x, y)) end
+    end
   end
+  T.check(not seen[HOUSE_CORNER], "the house's back corner stands")
   -- The pen is shut but for its gate: from inside, without the gate, its
   -- cells only.
   local saved = ts.collision[blockAt(def, math.floor(g.x / 2), math.floor(g.y / 2)) + 1][3]
   ts.collision[blockAt(def, math.floor(g.x / 2), math.floor(g.y / 2)) + 1][3] = W
-  local pen = walk(def, ts, { x = p.x1, y = p.y1 })
+  local pen = walk(def, ts, { x = p.x1, y = p.y1 + 1 })
   local n = 0
   for _ in pairs(pen) do n = n + 1 end
-  T.eq(n, (p.x2 - p.x1 + 1) * (p.y2 - p.y1 + 1), "the pen is fenced all round but for its gate")
+  local all = (p.x2 - p.x1 + 1) * (p.y2 - p.y1 + 1) - 1
+  T.eq(n, all, "the pen is fenced all round but for its gate")
   ts.collision[blockAt(def, math.floor(g.x / 2), math.floor(g.y / 2)) + 1][3] = saved
   local s = Yard.PEN_SIGN
   T.eq(coll(def, ts, s.x, s.y), W, "the pen's sign stands")
