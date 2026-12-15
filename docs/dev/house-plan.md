@@ -284,8 +284,10 @@ Pull request 9 (the basement, part two):
   the first mart that sells it (Gleaming Moveset's TMs in the towns' marts
   included); every other one goes by the move's power (Gleaming's tiers).
 - **The Tutor Master teaches Gleaming Moveset's five tutor moves**, each
-  once its tutor's town is visited (the tutors' own condition); Crystal's
-  three tutor moves are TMs with that mod.
+  once the player holds its tutor's Johto badges (Gleaming opened each
+  tutor move with a badge; the owner's ask, 2026-12-15), on Gleaming's
+  menu (TUTOR MOVE, EGG MOVE, QUIT; a Pokemon, then what it can learn);
+  Crystal's three tutor moves are TMs with that mod.
 - **HYPER TRAIN is free** (the owner's pick): ONE STAT or ALL SIX to 31.
   Crystal has no Bottle Caps to spend.
 - **EFFORT needs Gleaming UI** for its screen (the editor in the house's

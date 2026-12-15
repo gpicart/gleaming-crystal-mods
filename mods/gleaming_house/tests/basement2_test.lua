@@ -153,12 +153,36 @@ end
 
 -- The Tutor Master and the trainer.
 do
-  T.eq(Trainer.spawnOf("BLACKTHORN_CITY"), "SPAWN_BLACKTHORN", "a town's spawn")
-  local tutors = { { move = "M1", map = "AZALEA_TOWN" }, { move = "M2", map = "BLACKTHORN_CITY" },
-    { move = "M1", map = "AZALEA_TOWN" } }
-  local moves = Trainer.tutorMoves(tutors, function(s) return s == "SPAWN_AZALEA" end)
-  T.eq(#moves, 1, "only the visited towns'")
-  T.eq(moves[1].move, "M1", "Azalea's")
+  -- The Tutor Master opens a move with its tutor's Johto badges.
+  local tutors = { { move = "M1", badges = 4 }, { move = "M2", badges = 6 }, { move = "M1", badges = 4 },
+    { move = "M3", badges = 8 } }
+  local open = Trainer.openTutors(tutors, 6)
+  T.check(open.M1 and open.M2 and not open.M3, "open by badges")
+  T.check(next(Trainer.openTutors(tutors, 3)) == nil, "none below 4")
+  local learns = { M1 = true, M2 = true, M3 = true }
+  local function can(m) return learns[m] == true end
+  local mon = { species = "X", moves = { { id = "M1" } } }
+  local moves, why = Trainer.tutorFor(tutors, 6, mon, can)
+  T.eq(#moves, 1, "the open one it doesn't know")
+  T.eq(moves[1], "M2", "M2")
+  T.eq(why, nil, "a list")
+  moves, why = Trainer.tutorFor(tutors, 4, mon, can)
+  T.eq(why, "later", "more with more badges")
+  moves, why = Trainer.tutorFor(tutors, 8, { moves = { { id = "M1" }, { id = "M2" }, { id = "M3" } } }, can)
+  T.eq(why, "all", "knows every open one")
+  moves, why = Trainer.tutorFor(tutors, 8, { moves = {} }, function() return false end)
+  T.eq(why, "none", "learns none")
+  moves, why = Trainer.tutorFor(tutors, 8, { isEgg = true }, can)
+  T.eq(why, "egg", "an egg")
+  T.eq(table.concat(Trainer.TUTOR_MENU, ","), "TUTOR MOVE,EGG MOVE,QUIT", "Gleaming's menu")
+  for k, v in pairs(Trainer.TEXT) do
+    if k:find("^tutor") then
+      for line in (v .. "\n"):gmatch("([^\n\v\f]*)[\n\v\f]") do
+        local filled = line:gsub("{NAME}", "NNNNNNNNNN")
+        T.check(#(filled:gsub("\195\169", "e")) <= 18, k .. " fits: " .. line)
+      end
+    end
+  end
   local has = hasOf({ "gleaming_evs", "gleaming_ui", "gleaming_ivs" })
   T.eq(table.concat(Trainer.rows(has), ","), "EFFORT,HYPER TRAIN,NICKNAME", "every row")
   T.eq(table.concat(Trainer.rows(hasOf({ "gleaming_evs" })), ","), "NICKNAME", "EFFORT needs the UI")

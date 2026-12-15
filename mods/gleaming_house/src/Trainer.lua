@@ -2,10 +2,13 @@
 -- decision 3; pull request 9): what each offers.  Pure; tested without
 -- LOVE (tests/basement2_test.lua).  The talks are src/Counters.lua's.
 --
---   * TUTOR MASTER (only with gleaming_moveset): the moves of that mod's
---     five tutors, free, each once its tutor's town has been visited (the
---     tutors' own rule: reaching the town is the only condition), and an
---     EGG MOVE row: that mod's egg-move tutor, free;
+--   * TUTOR MASTER (only with gleaming_moveset), as Gleaming Crystal's:
+--     TUTOR MOVE, EGG MOVE, QUIT.  TUTOR MOVE asks for a Pokemon, then lists
+--     the moves of that mod's five tutors it can learn and does not know,
+--     each open once the player has its tutor's Johto badges (that mod's
+--     Places.TUTORS `badges`, the count its power rule uses: Gleaming opened
+--     each tutor move with a badge); free, as often as asked.  EGG MOVE is
+--     that mod's egg-move tutor, free;
 --   * the TRAINER: his rows follow the mods installed: EFFORT (the EV
 --     editor, ¥500 a use) with gleaming_evs, HYPER TRAIN (IVs to 31, one
 --     stat or all six, free: the owner's pick, 2026-12-13; Crystal has no
@@ -20,12 +23,18 @@ Trainer.EGG_ROW = "EGG MOVE"
 
 Trainer.TEXT = {
   tmsHello = "TMs, fresh off the\nshelf! More show\vup with every\nbadge you earn.",
-  tutorHello = "I'm the TUTOR\nMASTER. I know\vevery move the\ntutors teach.\f"
-    .. "Once you've met a\ntutor's town, I\vteach its move\nfor free!",
-  tutorWhich = "Which move?",
-  tutorNone = "Visit the towns\nwhere tutors live,\vthen come back!",
-  tutorNot = "That POKéMON\ncan't learn it.",
-  tutorBye = "Keep on learning!",
+  -- The Tutor Master's, Gleaming Crystal's lines (TutorMaster.TEXT).
+  tutorHello = "I'm the TUTOR\nMASTER! Every move\vthe tutors know,\nI know too.\f"
+    .. "And it's all\nfree! What'll\vit be?",
+  tutorMore = "Anything else?",
+  tutorWhich = "Which POKéMON?",
+  tutorMove = "Which move?",
+  tutorEgg = "An EGG can't\nlearn anything\vyet!",
+  tutorNone = "{NAME} can't\nlearn any tutor\vmove, sorry.",
+  tutorLater = "{NAME} can\nlearn more once\vyou have more\nBADGES!",
+  tutorAll = "{NAME} already\nknows every move\vI can teach it!",
+  tutorDone = "There! {NAME}\nlearned it.",
+  tutorBye = "Go show them what\nyou've learned!",
   trainerHello = "Hey! Your POKéMON\nlook like they\vcould use a\nworkout.\fWhat'll it be?",
   trainerMore = "Anything else? I\ngot all day!",
   trainerBye = "Keep it up! Come\nback after your\vnext battle!",
@@ -95,25 +104,53 @@ function Trainer.rows(has)
   return out
 end
 
--- The Tutor Master's moves: { { move, town } } of `tutors` (gleaming_
--- moveset's Places.TUTORS: { move, map }) whose town is visited
--- (`visited(spawn)`), once each, in the tutors' order.
-function Trainer.spawnOf(map)
-  local town = tostring(map or ""):match("^([%u]+)_")
-  return town and ("SPAWN_" .. town) or nil
-end
-function Trainer.tutorMoves(tutors, visited)
-  local out, seen = {}, {}
+-- The Tutor Master's menu (Gleaming Crystal's TutorMaster.MENU).
+Trainer.TUTOR_MENU = { "TUTOR MOVE", Trainer.EGG_ROW, "QUIT" }
+
+-- The tutor moves open with `johto` Johto badges: { [move] = true } of
+-- `tutors` (gleaming_moveset's Places.TUTORS: { move, badges }); a row
+-- without `badges` is open from the start.
+function Trainer.openTutors(tutors, johto)
+  local out = {}
   for _, t in ipairs(tutors or {}) do
-    if type(t) == "table" and t.move and not seen[t.move] then
-      local spawn = Trainer.spawnOf(t.map)
-      if spawn and visited(spawn) then
-        seen[t.move] = true
-        out[#out + 1] = { move = t.move, town = t.map }
-      end
+    if type(t) == "table" and t.move and (tonumber(t.badges) or 0) <= (tonumber(johto) or 0) then
+      out[t.move] = true
     end
   end
   return out
+end
+
+-- What the Tutor Master offers `mon` (Gleaming Crystal's
+-- TutorMaster.movesFor): the tutors' moves it can learn (`canLearn(move)`)
+-- and does not know, open with `johto` badges, in the tutors' order.
+-- Second value when the list is empty: "egg", "none" (it can learn none of
+-- them), "later" (some it can learn are still closed) or "all" (it knows
+-- every open one).
+function Trainer.tutorFor(tutors, johto, mon, canLearn)
+  if type(mon) ~= "table" then return {}, "none" end
+  if mon.isEgg or mon.egg then return {}, "egg" end
+  local open = Trainer.openTutors(tutors, johto)
+  local known = {}
+  for _, m in ipairs(mon.moves or {}) do
+    local id = type(m) == "table" and m.id or m
+    if id then known[id] = true end
+  end
+  local out, seen, any, closed = {}, {}, false, false
+  for _, t in ipairs(tutors or {}) do
+    local move = type(t) == "table" and t.move
+    if move and not seen[move] then
+      seen[move] = true
+      if canLearn(move) then
+        any = true
+        if not known[move] then
+          if open[move] then out[#out + 1] = move else closed = true end
+        end
+      end
+    end
+  end
+  if #out > 0 then return out, nil end
+  if not any then return out, "none" end
+  return out, closed and "later" or "all"
 end
 
 -- A traded Pokemon keeps its name (the Name Rater's rule: OT name and ID
