@@ -98,4 +98,4 @@ puts them.
   Crystal has none of their evolutions.
 - In-game trades with NPCs: unchanged.
 
-Status: PR 1 #330 and PR 2 coded; gleaming_comforts TRADE EVOS done.
+Status: PR 1 #330 merged, PR 2 coded; gleaming_comforts TRADE EVOS done.
