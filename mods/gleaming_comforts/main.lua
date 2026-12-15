@@ -546,6 +546,43 @@ return function(mod)
     return original(self, input, ...)
   end)
 
+  -- ------------------------------------------------------------ STONE SHOP
+
+  -- No row: Gleaming Crystal's stone clerk on Goldenrod 4F (src/StoneShop.lua),
+  -- the engine's own STANDARD mart on his list, at his prices.
+  local StoneShop = require(src .. "StoneShop")
+  mod.events:on("game.ready", function(payload)
+    local g = payload and payload.game
+    if g and g.data then StoneShop.apply(g.data) end
+  end)
+  Patch.wrap(MartMenu, "new", "gleaming_comforts.stones", function(original, g, opts, ...)
+    local self = original(g, opts, ...)
+    if type(opts) == "table" and opts.gleamingStones and self then StoneShop.priced(self) end
+    return self
+  end)
+  mod.commands:register(StoneShop.TALK, function(ctx)
+    local vm = ctx and ctx.vm
+    local g = game
+    if not (vm and g and g.stack and g.data) then return nil end
+    local S = require("src.script.gen2.Specials").shared
+    S.block(vm, function(done)
+      require("src.ui.Screens").push(g, "Gen2MartMenu", {
+        save = g.save,
+        items = g.data.items,
+        marts = StoneShop.marts(g.data.items),
+        martType = 0,
+        martId = 0,
+        text = g.world and g.world.text,
+        gleamingStones = true,
+        onClose = function()
+          g.stack:pop()
+          done()
+        end,
+      })
+    end)
+    return nil
+  end)
+
   -- The item PC's WITHDRAW and TOSS lists, while moving an item too.  Not
   -- over a line, the quantity box, a YES/NO or the PC's double sound.
   local ItemPcMenu = require("src.ui.gen2.ItemPcMenu")
