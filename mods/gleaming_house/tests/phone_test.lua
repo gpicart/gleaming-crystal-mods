@@ -90,4 +90,28 @@ T.eq(asked[1], false, "her number after the sale")
 Agent.nora(vm, env)
 T.eq(asked[2], true, "and again at the next talk (a phone that was full)")
 
+-- ------------------------------------------------------------ the house for sale
+local SaleCall = require("mods.gleaming_house.src.SaleCall")
+T.check(not SaleCall.due(false, false, false), "Nora not at her desk: no call")
+T.check(SaleCall.due(true, false, false), "Nora at her desk, the house not owned: the call")
+T.check(not SaleCall.due(true, false, true), "once in a save")
+T.check(not SaleCall.due(true, true, false), "the house owned: no call")
+T.check(SaleCall.moot(true, false), "owned before it rang: told silently")
+local function holds(set) return function(k) return set[k] == true end end
+local who = SaleCall.who(holds({ kris = true, elm = true }), { kris = 38 })
+T.eq(who.key, "kris", "Kris first, with their number")
+T.eq(who.contact, 38, "Kris's contact")
+who = SaleCall.who(holds({ kris = true, elm = true }), {})
+T.eq(who.key, "elm", "without Gleaming Rivals: Elm")
+T.eq(who.contact, 4, "Elm's contact")
+T.eq(SaleCall.who(holds({}), { kris = 38 }), nil, "nobody to call")
+local rows, texts = SaleCall.script(who)
+T.eq(rows[1].op, "writetext", "the call writes its text")
+T.check(texts[rows[1].text]:find("CHERRYGROVE"), "it names Cherrygrove")
+for key, text in pairs(SaleCall.LINES) do
+  for line in (text:gsub("{PLAYER}", "PLAYERX")):gmatch("[^\n\v\f]+") do
+    T.check(#line <= 18, key .. ": a line fits the box: " .. line)
+  end
+end
+
 T.finish("gleaming_house phone")
