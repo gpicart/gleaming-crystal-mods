@@ -17,6 +17,7 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
 - After you enter the Hall of Fame, Kanto's routes can have it too.
 - Oak's Pokemon Talk tells it: the first time you listen on a day, Oak names the outbreak and its route ("OAK: SENTRET / may be seen around / ROUTE 30."). The rest of the show is Crystal's.
 - Crystal's phone swarms (Dunsparce, Yanma, Snubbull, Marill...) stay as they are.
+- With Gleaming Wild's WILD on MIXED, a route's Gold and Silver Pokemon count as living there too, for the outbreak and the alpha.
 - With Gleaming Scaling's WILD SCALING the outbreak's Pokemon is raised and evolves like any other of the route.
 - OUTBREAK OFF: no outbreak, the radio is Crystal's.
 

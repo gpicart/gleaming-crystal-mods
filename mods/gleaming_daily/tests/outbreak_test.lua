@@ -192,6 +192,31 @@ T.eq(exports.outbreak(), nil, "OUTBREAK OFF: no outbreak")
 T.eq(roll(3).species, "RATTATA", "OUTBREAK OFF: Crystal's slot")
 loader.modOptions.gleaming_daily = nil
 
+-- Gleaming Wild's WILD on MIXED: the pools read its union, so today's
+-- outbreak is never a species Gold or Silver already have on that route.
+do
+  local before = exports.outbreak()
+  local function union(enc)
+    local view = {}
+    for k, v in pairs(enc) do view[k] = v end
+    view.grass = {}
+    for m, row in pairs(enc.grass) do view.grass[m] = row end
+    view.grass[before.map] = grassRow(before.map, { before.species }, 3)
+    return view
+  end
+  local wildOn = true
+  loader.mods.gleaming_wild = { enabled = true, manifest = { version = "1.0.0" } }
+  loader.exports.gleaming_wild = { on = function() return wildOn end, union = union }
+  local after = exports.outbreak()
+  T.check(after and not (after.map == before.map and after.species == before.species),
+    "MIXED: not a species the route already has in Gold or Silver")
+  wildOn = false
+  local back = exports.outbreak()
+  T.eq(back and (back.map .. ":" .. back.species), before.map .. ":" .. before.species,
+    "CRYSTAL: Crystal's pools again")
+  loader.exports.gleaming_wild, loader.mods.gleaming_wild = nil, nil
+end
+
 -- Oak's Pokemon Talk, through the radio's real printLine.
 local Pokegear = require("src.ui.gen2.Pokegear")
 local Radio = Pokegear.Radio

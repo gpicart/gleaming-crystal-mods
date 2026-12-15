@@ -111,14 +111,27 @@ return function(mod)
 
   -- ------------------------------------------------------------ OUTBREAK
 
-  -- The pools, built once per game data (the player's own Crystal import).
-  local pools, poolsOf
+  -- The wild tables the pools read: with Gleaming Wild's WILD on MIXED,
+  -- Gold's and Silver's rows too (its `union`), so an outbreak or an alpha
+  -- never picks a species Gold or Silver already has on the route.  The key
+  -- says which, so switching WILD rebuilds the pools.
+  local function wildTables(data)
+    local found = mod.find and mod.find("gleaming_wild")
+    local ex = found and found.exports
+    if ex and ex.on and ex.union and ex.on() then return ex.union(data.gen2Encounters, data), "mixed" end
+    return data.gen2Encounters, "crystal"
+  end
+
+  -- The pools, built once per game data (the player's own Crystal import)
+  -- and wild tables.
+  local pools, poolsOf, poolsKey
   local function outbreakPools()
     local data = game and game.data
     if not data then return nil end
-    if poolsOf ~= data then
-      pools = Outbreak.build(data.gen2Encounters, data.pokemon)
-      poolsOf = data
+    local enc, key = wildTables(data)
+    if poolsOf ~= data or poolsKey ~= key then
+      pools = Outbreak.build(enc, data.pokemon)
+      poolsOf, poolsKey = data, key
     end
     return pools
   end
@@ -253,17 +266,18 @@ return function(mod)
     mod.save:set("visited", copy)
   end
 
-  local alphaTables, alphaOf
+  local alphaTables, alphaOf, alphaKey
   local function alphaPools()
     local data = game and game.data
     local p = outbreakPools()
     if not (data and p) then return nil end
-    if alphaOf ~= data then
+    local enc, key = wildTables(data)
+    if alphaOf ~= data or alphaKey ~= key then
       local routes = {}
       for _, m in ipairs(p.johto) do routes[#routes + 1] = m end
       for _, m in ipairs(p.kanto) do routes[#routes + 1] = m end
-      alphaTables = Alpha.build(data.gen2Encounters, routes)
-      alphaOf = data
+      alphaTables = Alpha.build(enc, routes)
+      alphaOf, alphaKey = data, key
     end
     return alphaTables
   end

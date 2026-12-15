@@ -120,4 +120,89 @@ function Mix.species(built, version)
   return out
 end
 
+-- ------------------------------------------------------------ the readers
+--
+-- What the Pokedex's Area, the DexNav, Gleaming Daily and Gleaming Runs'
+-- randomizer read (docs/dev/wild-plan.md, PR 2).
+
+Mix.GRASS_CHANCES = { 30, 30, 20, 10, 5, 4, 1 }
+Mix.WATER_CHANCES = { 60, 30, 10 }
+
+-- The three versions' rows of one map, one after the other, in one table
+-- shaped like Crystal's: grass[map].slots[TIME] holds Crystal's seven slots
+-- first, then Gold's, then Silver's (a version without a row for the map
+-- adds nothing); water[map].slots likewise.  The rates are Crystal's (the
+-- roll's gate).  Every other key is the encounters' own.  The slot tables
+-- are the very ones the rolls read, so a mod that rewrites a slot in place
+-- (Gleaming Runs' randomizer) rewrites what is rolled.  For readers that
+-- ask "who lives here" and "how high": never rolled from.
+function Mix.union(encounters, built)
+  if type(encounters) ~= "table" then return encounters end
+  local view = {}
+  for key, value in pairs(encounters) do view[key] = value end
+  local order = { encounters }
+  for _, v in ipairs({ Mix.GOLD, Mix.SILVER }) do
+    if built and built[v] then order[#order + 1] = built[v] end
+  end
+  for _, terrain in ipairs({ "grass", "water" }) do
+    local rows = {}
+    for _, source in ipairs(order) do
+      for map, entry in pairs(source[terrain] or {}) do
+        local row = rows[map]
+        if not row then
+          row = { map = map, rates = entry.rates, rate = entry.rate, slots = {} }
+          rows[map] = row
+        end
+        if terrain == "grass" then
+          for _, time in ipairs(Mix.TIMES) do
+            local list = row.slots[time] or {}
+            row.slots[time] = list
+            for _, slot in ipairs(entry.slots and entry.slots[time] or {}) do list[#list + 1] = slot end
+          end
+        else
+          for _, slot in ipairs(entry.slots or {}) do row.slots[#row.slots + 1] = slot end
+        end
+      end
+    end
+    view[terrain] = rows
+  end
+  return view
+end
+
+-- The mixed table of a map as the DexNav lists it: { species, level, share,
+-- slot, list, version } per slot of each version's row (the one the roll
+-- would read: a swarm or a missing row reads Crystal's), each slot's share
+-- a third of its own; the chance of an encounter a step (Crystal's rate,
+-- out of 1); Crystal's row's list.  nil when the map has no such table.
+local function timeKey(daytime)
+  if daytime == "DARK" or daytime == "NITE" then return "NITE" end
+  return daytime == "MORN" and "MORN" or "DAY"
+end
+
+-- A row's slot list (grass: at `key`) and the chances its slots have.
+local function rowList(row, terrain, key)
+  if terrain == "grass" then return row.slots and (row.slots[key] or row.slots.DAY), Mix.GRASS_CHANCES end
+  return row.slots, Mix.WATER_CHANCES
+end
+
+function Mix.entries(tables, crystal, built, mapId, terrain, daytime)
+  local key = timeKey(daytime)
+  local own = tables and tables[terrain] and tables[terrain][mapId]
+  if not own then return nil end
+  local out = {}
+  local share = 1 / #Mix.VERSIONS
+  for _, version in ipairs(Mix.VERSIONS) do
+    local view = Mix.view(tables, crystal, built, version, mapId, terrain)
+    local list, chances = rowList(view[terrain][mapId], terrain, key)
+    for i, slot in ipairs(type(list) == "table" and list or {}) do
+      if slot.species and chances[i] then
+        out[#out + 1] = { species = slot.species, level = slot.level, share = share * chances[i] / 100, slot = i,
+          list = list, version = version }
+      end
+    end
+  end
+  local rate = terrain == "grass" and own.rates and (own.rates[key] or own.rates.DAY) or own.rate
+  return out, (tonumber(rate) or 0) / 256, (rowList(own, terrain, key))
+end
+
 return Mix

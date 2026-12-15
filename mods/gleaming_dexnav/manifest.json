@@ -11,7 +11,7 @@
   "games": ["gold", "silver", "crystal"],
   "priority": 100,
   "dependencies": ["gleaming_ui@>=1.0.0#gpicart/gleaming-crystal-mods"],
-  "optional_dependencies": ["gleaming_ivs", "gleaming_comforts"],
+  "optional_dependencies": ["gleaming_ivs", "gleaming_comforts", "gleaming_wild"],
   "conflicts": [],
   "permissions": ["engine_internals"],
   "description": "Gleaming Crystal's DexNav for Pokemon Gold, Silver and Crystal: what lives where you stand, by way of meeting it (the grass or the cave by time of day, the water, each rod, Headbutt, Rock Smash), with each species' share and levels, a card per species, a call into a battle with it (DEXNAV CALL) and a chain that makes the next one better (DEXNAV CHAIN). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."

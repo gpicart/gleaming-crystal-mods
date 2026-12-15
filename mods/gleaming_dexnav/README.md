@@ -70,6 +70,7 @@ Each way has one row per species: its share of that way's Pokemon (Crystal's own
 
 - An active swarm shows: Route 35's Yanma, Dark Cave's Dunsparce, Route 32's Qwilfish and Route 44's Remoraid on the rods.
 - The grass and the water are checked against the engine's own preview, so another mod that changes those tables (`encounter.table`) shows too.
+- With Gleaming Wild's WILD on MIXED (Crystal), the grass and the water are its mixed table: Crystal's, Gold's and Silver's slots, each version a third of the share, at their own levels (Route 43 by day: Flaaffy, Girafarig, Mareep beside Crystal's own).
 - With Gleaming Scaling's WILD SCALING on, the rows show the raised levels and the evolved species the battles will have (a Pidgey row becomes Pidgeotto at 39 to 40), with the table's species kept as the row's base.
 - The roaming beasts, the Bug-Catching Contest and scripted battles are not on the DexNav.
 

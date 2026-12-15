@@ -9,7 +9,9 @@
 --     an active swarm in place (Roamers.Swarm, as a real roll draws from),
 --     and the grass and water checked against the engine's preview
 --     (`mod.world:effectiveEncounters`), which carries any other mod's
---     `encounter.table` change;
+--     `encounter.table` change; with Gleaming Wild's WILD on MIXED the
+--     grass and water are its mixed table (Crystal's, Gold's and Silver's
+--     rows, a third each);
 --   * src/Scaled.lua: with Gleaming Scaling's WILD SCALING on, the rows show
 --     the raised levels and the evolved species the battles will have;
 --   * src/Area.lua (drawn by src/AreaView.lua with gleaming_ui's kit): the
@@ -111,6 +113,16 @@ return function(mod)
     return Scaled.new(ex.Scaling, ex.reference(), game and game.data and game.data.pokemon)
   end
 
+  -- Gleaming Wild's mixed table (Crystal's, Gold's and Silver's rows, a
+  -- third each), when installed and WILD is MIXED: fn(tables, terrain,
+  -- daytime) -> entries, chance, list (Rows.forMap's `mixed`).
+  local function mixer(data)
+    local found = mod.find and mod.find("gleaming_wild")
+    local ex = found and found.exports
+    if not (ex and ex.entries and ex.on and ex.on()) then return nil end
+    return function(tables, mapId, terrain, daytime) return ex.entries(tables, mapId, terrain, daytime, data) end
+  end
+
   local function rodsInBag(save)
     local inventory = save and save.inventory or {}
     local rods = {}
@@ -148,6 +160,7 @@ return function(mod)
         return ok and type(info) == "table" and info.dist or nil
       end,
       scale = scaler(),
+      mixed = mixer(data),
     }
   end
 

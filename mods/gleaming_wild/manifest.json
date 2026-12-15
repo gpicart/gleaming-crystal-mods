@@ -14,7 +14,6 @@
   "priority": 100,
   "dependencies": [],
   "optional_dependencies": [
-    "gleaming_runs",
     "gleaming_rivals"
   ],
   "conflicts": [],

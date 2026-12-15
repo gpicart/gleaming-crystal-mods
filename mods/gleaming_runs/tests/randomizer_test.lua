@@ -102,6 +102,22 @@ T.eq(encounters.grass.ROUTE_29.slots.MORN[1].species, c.MON01, "another seed map
 Randomizer.applyWild(slots, nil)
 T.eq(encounters.grass.ROUTE_29.slots.MORN[1].species, "MON01", "off: the import's species again")
 
+-- Gleaming Wild's Gold and Silver tables: collected once, mapped as Crystal's.
+do
+  local wild = { GOLD = { grass = { ROUTE_29 = { slots = { MORN = { { level = 2, species = "MON03" } } } } } } }
+  local state = { map = a }
+  Randomizer.applyWildTables(state, wild, pokemon)
+  T.eq(wild.GOLD.grass.ROUTE_29.slots.MORN[1].species, a.MON03, "Gold's slot is mapped")
+  state.map = c
+  Randomizer.applyWildTables(state, wild, pokemon)
+  T.eq(wild.GOLD.grass.ROUTE_29.slots.MORN[1].species, c.MON03, "another seed, from Gold's own species")
+  state.map = nil
+  Randomizer.applyWildTables(state, wild, pokemon)
+  T.eq(wild.GOLD.grass.ROUTE_29.slots.MORN[1].species, "MON03", "off: Gold's species again")
+  Randomizer.applyWildTables(state, nil, pokemon)
+  T.eq(state.wildSlots, nil, "no Gleaming Wild, nothing")
+end
+
 -- ------------------------------------------------------------ the trainers
 local party = { { species = "MON05", level = 12 }, { species = "MEWTWO", level = 70 } }
 local rebuilt = {}

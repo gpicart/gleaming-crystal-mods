@@ -12,6 +12,11 @@
 --     Daily and Gleaming Abilities' links: they and Crystal's own roll read
 --     the picked version's table (ctx.tables), so WILD SCALING, outbreaks
 --     and Magnet Pull work on it as on Crystal's.
+--   * the readers (PR 2): the Pokedex's AREA page and the Pokegear map's
+--     nests (Nests.find, the engine's, wrapped: Crystal's own Pokedex and
+--     Gleaming Dex alike) list the maps of all three versions; the DexNav,
+--     Gleaming Daily's outbreaks and alphas and Gleaming Runs' randomizer
+--     read the exports below.
 -- The step's encounter rate stays Crystal's (Gold and Silver's are the
 -- same on every map but Route 39's night, Tohjo Falls, the Slowpoke Well's
 -- water and the Lake of Rage's water).
@@ -20,9 +25,13 @@
 -- RED (src/Legends.lua): one-time encounters on Kanto's maps, gone only once
 -- caught.
 --
--- exports: on() (MIXED in play), tables() (Gold's and Silver's, built for
--- the game's data), last() (the version the last encounter rolled), Mix,
--- Legends, legends ({ env, caught, open, setCaught, setRedBeaten, refresh,
+-- exports: on() (MIXED in play), tables([data]) (Gold's and Silver's, built
+-- for the game's data, the same tables every call), last() (the version the last encounter rolled), Mix,
+-- union(encounters[, data]) (the three versions' rows of each map in one
+-- table, Crystal's first, for readers; the encounters themselves with
+-- CRYSTAL), entries(tables, mapId, terrain, daytime[, data]) (the mixed
+-- table as the DexNav lists it, Mix.entries; nil with CRYSTAL), Legends,
+-- legends ({ env, caught, open, setCaught, setRedBeaten, refresh,
 -- redBeaten }), redBeaten().
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
@@ -48,17 +57,8 @@ return function(mod)
     return built
   end
 
-  -- Gleaming Runs' randomizer rewrites Crystal's tables only, so with it on
-  -- the mix stays off and the run's wild Pokemon are all randomized.
-  local function randomized()
-    local runs = mod.find and mod.find("gleaming_runs")
-    local rules = runs and runs.exports and runs.exports.rules
-    local ok, r = pcall(function() return rules and rules() end)
-    return ok and type(r) == "table" and (r.randomizer == "wild" or r.randomizer == "all") and r.seed ~= nil
-  end
-
   local function on()
-    return mod.options:get("wild") ~= "crystal" and not randomized()
+    return mod.options:get("wild") ~= "crystal"
   end
 
   local lastVersion
@@ -75,6 +75,16 @@ return function(mod)
     ctx.version = version
     return nextFn(view, ctx)
   end, 100)
+
+  -- The Pokedex's AREA page and the map's nests: all three versions' maps.
+  local Patch = require(src .. "Patch")
+  local Nests = require("src.core.gen2.Nests")
+  Patch.wrap(Nests, "find", "gleaming_wild.nests", function(original, data, species, region, save)
+    local enc = type(data) == "table" and data.gen2Encounters
+    if not (enc and on()) then return original(data, species, region, save) end
+    local view = setmetatable({ gen2Encounters = Mix.union(enc, tables(data)) }, { __index = data })
+    return original(view, species, region, save)
+  end)
 
   local Legends = require(src .. "Legends")
   local legends = Legends.install(mod, { game = function() return game end })
@@ -116,6 +126,17 @@ return function(mod)
   exports.redBeaten = legends.redBeaten
   exports.Mix = Mix
   exports.on = on
-  exports.tables = function() return tables() end
+  exports.tables = function(data) return tables(data) end
   exports.last = function() return lastVersion end
+  exports.union = function(encounters, data)
+    if not on() then return encounters end
+    return Mix.union(encounters, tables(data))
+  end
+  exports.entries = function(t, mapId, terrain, daytime, data)
+    if not on() then return nil end
+    data = data or (game and game.data)
+    local own = tables(data)
+    if not own then return nil end
+    return Mix.entries(t, data.gen2Encounters, own, mapId, terrain, daytime)
+  end
 end
