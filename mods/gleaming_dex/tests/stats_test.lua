@@ -89,6 +89,14 @@ do
   T.eq(Facts.how({ method = "EVOLVE_LEVEL", level = 16 }), "Lv16", "by level")
   T.eq(Facts.how({ method = "EVOLVE_ITEM", item = "FIRE_STONE" }, itemName), "Fire Stone", "by item")
   T.eq(Facts.how({ method = "EVOLVE_TRADE" }), "Trade", "by trade")
+  local on = true
+  Facts.tradeLevel = function() return on and 37 or nil end
+  T.eq(Facts.how({ method = "EVOLVE_TRADE" }), "Lv37", "TRADE EVOS on: the level")
+  T.eq(Facts.how({ method = "EVOLVE_TRADE", item = "METAL_COAT" }, itemName), "Metal Coat",
+    "TRADE EVOS on: the item, like a stone")
+  on = false
+  T.eq(Facts.how({ method = "EVOLVE_TRADE" }), "Trade", "TRADE EVOS off: by trade")
+  Facts.tradeLevel = nil
   T.eq(Facts.how({ method = "EVOLVE_TRADE", item = "METAL_COAT" }, itemName), "Trade, Metal Coat",
     "by trade with an item")
   T.eq(Facts.how({ method = "EVOLVE_HAPPINESS", time = "ANYTIME" }), "Happiness", "by happiness")

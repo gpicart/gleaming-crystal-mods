@@ -77,6 +77,12 @@ return function(mod)
   exports.afterEvolution = function() return Helpers.afterEvolution end
 
   mod.events:on("game.ready", function()
+    -- Gleaming Comforts' TRADE EVOS: the evolution line reads its rule.
+    local comforts = mod.find and mod.find("gleaming_comforts")
+    local ce = comforts and comforts.exports
+    if ce and type(ce.tradeEvos) == "function" and ce.TradeEvos then
+      require(src .. "Facts").tradeLevel = function() return ce.tradeEvos() and ce.TradeEvos.LEVEL or nil end
+    end
     if installed then return end
     for _, id in ipairs(OTHERS) do
       if mod.find and mod.find(id) then other = id end
