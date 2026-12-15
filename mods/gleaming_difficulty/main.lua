@@ -12,7 +12,9 @@
 --     gleaming_scaling installed, its bosses are always raised;
 --   * on Hard and Ultra an ordinary trainer's team (src/Trainers.lua, PR 2)
 --     evolves by level, a short one gets company, and its Pokemon get
---     better moves and held items.
+--     better moves and held items, and with Gleaming EVs their EVs (a
+--     third up to three badges, two thirds to five, all from the sixth;
+--     all on Ultra).
 --
 --   * with gleaming_moveset installed (MOVESETS on GLEAMING) the written
 --     boss teams take its moves (src/teams/moveset.lua, PR 6);
@@ -205,6 +207,7 @@ return function(mod)
   -- An ordinary trainer's team on Hard and Ultra (src/Trainers.lua).
   function ordinary(data, classId, memberId, party)
     local world = game and game.world
+    local evs = exportsOf("gleaming_evs")
     Trainers.team(classId, memberId, party, {
       difficulty = difficulty(),
       badges = Difficulty.badges(game.save),
@@ -221,6 +224,7 @@ return function(mod)
       end,
       rebuild = function(mon, species, level, keepMoves) rebuild(data, mon, species, level, keepMoves) end,
       restat = function(mon) mon.hp = nil Mon.refreshStats(mon, data) end,
+      setEvs = evs and evs.set and function(mon, spread, first) evs.set(mon, spread, first, data) end,
     })
   end
 
