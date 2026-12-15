@@ -110,9 +110,9 @@ do
     end
     T.check(whole, id .. "'s drawing is 16x16 with a colour for every pixel")
   end
-  T.eq(drawn, 188, "188 items have a drawing of their own")
+  T.eq(drawn, 200, "200 items have a drawing of their own")
   for _, id in ipairs({ "FLOWER_MAIL", "X_ATTACK", "ZINC", "BOTTLE_CAP", "POWER_WEIGHT", "TREE_MALLET",
-    "TM_RADAR", "CANDY_JAR", "ABILITYPATCH" }) do
+    "TM_RADAR", "CANDY_JAR", "ABILITYPATCH", "LIFE_ORB", "CHOICE_SCARF", "ROCKY_HELMET" }) do
     T.eq(ItemIcons.lookup(id, { pocket = "ITEM" }).key, id, id .. " is no longer a shared drawing")
   end
   for _, c in ipairs({ { "LEFTOVERS", { pocket = "ITEM", heldEffect = "HELD_LEFTOVERS" } },

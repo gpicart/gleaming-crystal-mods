@@ -24,6 +24,13 @@ Shop.ROWS = {
     { "POWER_BELT", 24, "gleaming_evs" }, { "POWER_LENS", 24, "gleaming_evs" },
     { "POWER_BAND", 24, "gleaming_evs" }, { "POWER_ANKLET", 24, "gleaming_evs" },
     { "ABILITY_CAP", 32, "gleaming_abilities" },
+    -- Gleaming Items' twelve battle items (docs/dev/items-plan.md).
+    { "MUSCLE_BAND", 24, "gleaming_items" }, { "WISE_GLASSES", 24, "gleaming_items" },
+    { "EXPERT_BELT", 24, "gleaming_items" }, { "LIFE_ORB", 24, "gleaming_items" },
+    { "CHOICE_BAND", 24, "gleaming_items" }, { "CHOICE_SPECS", 24, "gleaming_items" },
+    { "CHOICE_SCARF", 24, "gleaming_items" }, { "EVIOLITE", 24, "gleaming_items" },
+    { "ASSAULT_VEST", 24, "gleaming_items" }, { "FOCUS_SASH", 24, "gleaming_items" },
+    { "ROCKY_HELMET", 24, "gleaming_items" }, { "SHELL_BELL", 24, "gleaming_items" },
   },
   EVOLUTION = {
     { "FIRE_STONE", 16 }, { "WATER_STONE", 16 }, { "THUNDERSTONE", 16 },

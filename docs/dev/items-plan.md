@@ -4,7 +4,7 @@ Gleaming Crystal's battle items for the ORIGINAL Pokemon Crystal on
 gen1recomp, as their own mod, and the marts that sell them on HARD and
 ULTRA, as Gleaming Crystal does to make those difficulties bearable.
 
-Status: pull requests 1 (the items and their numbers) and 2 (locks and reactive items) coded.
+Status: done; all four pull requests coded.
 
 ## What changes for the player, said plainly
 
@@ -173,8 +173,9 @@ Gleaming's third store, Goldenrod Harbor, does not exist in Crystal.
 
 ## 3. The icons and the bag
 
-- Twelve icons drawn for the mod in `gleaming_menus`' item art (no Polished
-  art); a picture to the owner before they are coded.
+- Twelve icons for the mod in `gleaming_menus`' item art (no Polished
+  art), traced pixel by pixel from the modern games' icons like the rest of
+  the bag; a picture to the owner before they are coded.
 - Without `gleaming_menus`, Crystal's plain item icon.
 
 ## 4. The marts, the Battle Tower shop, closing
@@ -186,8 +187,8 @@ Gleaming's third store, Goldenrod Harbor, does not exist in Crystal.
   each (`Shop.addRow`, needs `gleaming_items`), any difficulty.
 - A driver: a mart at 0, 1, 3 and 6 badges on NORMAL and HARD; a buy and a
   sell (no money made by selling back).
-- Closing: `gleaming_items` 1.0.0 in the packs it belongs to (Modern and
-  Challenge), READMEs, CHANGELOG, this plan's status.
+- Closing: `gleaming_items` 1.0.0 in Gleaming Pack: Modern Battles (a mod
+  is in exactly one pack), READMEs, CHANGELOG, this plan's status.
 
 ## Not in this plan
 
