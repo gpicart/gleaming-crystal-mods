@@ -35,6 +35,7 @@ return function(mod)
   local Info = require(src .. "Info")
   local LevelUp = require(src .. "LevelUp")
   local Patch = require(src .. "Patch")
+  local WeatherAnim = require(src .. "WeatherAnim")
 
   mod.options:define({
     { key = "hud", type = "choice", label = "BATTLE HUD", default = "gleaming",
@@ -50,7 +51,11 @@ return function(mod)
   -- love.graphics is its own copy).
   exports.drawn = function() return Hud3d.drawn or 0 end
   exports.movesDrawn = function() return (Hud3d.movesDrawn or 0) + (Flat.drawn or 0) end
-  exports.weatherDrawn = function() return Hud3d.weatherDrawn or 0 end
+  exports.weatherDrawn = function() return (Hud3d.weatherDrawn or 0) + (Flat.weatherDrawn or 0) end
+  -- The weather's animation: lines tagged, animations started, cut.
+  exports.weatherAnims = function()
+    return { tagged = WeatherAnim.tagged or 0, played = WeatherAnim.played or 0, cut = WeatherAnim.cut or 0 }
+  end
   exports.installed = false
   exports.flatInstalled = false
   -- Whether this mod draws the battle screen `state`'s move box now (BATTLE
@@ -100,6 +105,9 @@ return function(mod)
     end
     exports.flatInstalled = Flat.install(kit, on, log, others, Hud3d.context)
     Info.install(mod.hooks, Patch, on, log)
+    -- The weather's animation on its lines, cut to a second (gpicart
+    -- 2026-12-15), in 3D and on the flat screen alike.
+    exports.weatherAnimInstalled = WeatherAnim.install(Patch, on, log)
     Flat.installHud(kit, on, log, others, Hud3d.context)
     -- PR 4: the level-up box as a card, where Crystal's box was.
     exports.levelUpInstalled = LevelUp.install(Patch, on, function(state, box, ox)
