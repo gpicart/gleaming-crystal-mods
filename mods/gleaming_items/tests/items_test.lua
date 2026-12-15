@@ -109,6 +109,7 @@ for _, e in ipairs(Items.LIST) do
   if item then
     T.eq(item.name .. "/" .. item.price, e.name .. "/" .. e.price, e.id .. ": its name and price")
     T.eq(item.pocket .. "/" .. item.fieldMenu, "ITEM/ITEMMENU_NOUSE", e.id .. ": held, not used from the pack")
+    T.eq(item.bagPocket, "HELD", e.id .. ": in the bag's Held items pocket (Gleaming Menus)")
     T.check(item.index ~= nil and item.index ~= data.items.EXP_SHARE.index, e.id .. ": an index of its own")
   end
 end

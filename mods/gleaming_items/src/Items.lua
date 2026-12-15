@@ -83,6 +83,9 @@ function Items.item(template, entry)
   end
   out.id, out.name, out.description, out.price = entry.id, entry.name, entry.description, entry.price
   out.heldEffect, out.heldParameter = "HELD_NONE", 0
+  -- Only held: Gleaming Menus shows it in the bag's Held items pocket
+  -- (no held effect of Crystal's would put it in Items).
+  out.bagPocket = "HELD"
   out.pocket = out.pocket or "ITEM"
   out.fieldMenu = out.fieldMenu or "ITEMMENU_NOUSE"
   out.battleMenu = out.battleMenu or "ITEMMENU_NOUSE"

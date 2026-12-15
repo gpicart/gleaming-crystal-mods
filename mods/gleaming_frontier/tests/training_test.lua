@@ -107,6 +107,7 @@ for _, e in ipairs(Training.LIST) do
     T.eq(item.name, e.name, e.id .. ": its name")
     T.eq(item.heldEffect, "HELD_NONE", e.id .. ": no held effect of Crystal's")
     T.eq(item.pocket .. "/" .. item.fieldMenu, "ITEM/ITEMMENU_NOUSE", e.id .. ": held, not used from the pack")
+    T.eq(item.bagPocket, "HELD", e.id .. ": in the bag's Held items pocket (Gleaming Menus)")
     T.check(item.index ~= nil and item.index ~= data.items.EXP_SHARE.index, e.id .. ": an index of its own")
   end
 end
