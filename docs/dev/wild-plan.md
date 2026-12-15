@@ -115,4 +115,4 @@ maps (mixed, see 1) and gives the remaining legends and fossils a place.
 
 ## Status
 
-Plan only.
+PR 1 (the mixed tables) in progress.

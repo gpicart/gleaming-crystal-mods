@@ -7,6 +7,7 @@ A pack for the original Pokemon Crystal, for a world that goes on without you. I
 - Gleaming Rivals: Rivals for Pokemon Crystal beside Silver. The first is Kris, the protagonist you did not choose: an optimistic rival who walks into Elm's lab, battles you at the door and catches up with you seven times on the way, and lives next door in New Bark Town.
 - Gleaming House: A house of your own for Pokemon Crystal, in Cherrygrove City: bought from Nora in Goldenrod, decorated by you, with visitors, a basement of services and a Day-Care, and a yard with a garden, a pen and your boxed Pokemon.
 - Gleaming Celebi: Celebi's event for Pokemon Crystal: after the Hall of Fame, the receptionist in Goldenrod's Pokemon Center gives the GS Ball, and Crystal's own event runs, Kurt and the Ilex Forest shrine.
+- Gleaming Wild: Gold's and Silver's wild Pokemon on Pokemon Crystal's maps, mixed with Crystal's at every encounter, so Mareep, Vulpix, Mankey and Girafarig can be caught.
 - Also Gleaming UI, which another member needs; not counted as a member.
 - Each member stays its own mod: switch it on and off, update it or remove it on its own. Removing the pack leaves them installed.
 - Installed from the index, open the pack's actions and press Check dependencies, then Pull All Available.
