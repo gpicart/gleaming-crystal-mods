@@ -5,10 +5,11 @@
 --   BOTTLE CAP   one IV to 31, the stat the player picks.
 --   GOLD CAP     all six IVs to 31.
 --
--- Neither is used from the bag: the Hyper Trainer in Celadon
+-- Neither is used from the bag: the Hyper Trainer in Goldenrod
 -- (src/HyperTrainer.lua) takes them.  Both copy NUGGET's attributes (the
--- ITEM pocket, no use from the bag), with no price: no mart sells them and
--- a mart pays nothing for them, as for Crystal's other priceless items.
+-- ITEM pocket, no use from the bag), with no price: a mart pays nothing
+-- for them, as for Crystal's other priceless items.  Only the Hyper
+-- Trainer sells them, with CASUAL, at his own prices on his rows.
 local Caps = {}
 
 Caps.BOTTLE, Caps.GOLD = "BOTTLE_CAP", "GOLD_CAP"

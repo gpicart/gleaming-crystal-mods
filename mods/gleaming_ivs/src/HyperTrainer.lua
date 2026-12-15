@@ -1,9 +1,11 @@
 -- The Hyper Trainer (docs/dev/casual-cup-shiny-plan.md, section 3, pull
--- request 1): a Black Belt in Celadon Mansion 2F's meeting room, which no
--- one uses in Crystal.  He takes a BOTTLE CAP for one IV of the player's
--- pick, or a GOLD CAP for all six, and sets them to 31.  Any level: no
--- rule makes the player grind for it.  Nothing is taken when nothing
--- would change.
+-- request 1): Gleaming Crystal's Mr. Hyper's brother, in Goldenrod's
+-- Pokemon Center as in Gleaming Crystal (its PokeCom Center there; Crystal
+-- has the plain center).  He takes a BOTTLE CAP for one IV of the
+-- player's pick, or a GOLD CAP for all six, and sets them to 31.  Any
+-- level: no rule makes the player grind for it.  Nothing is taken when
+-- nothing would change.  With CASUAL on (Gleaming Comforts) he sells the
+-- caps too, as Gleaming Crystal's brother does: BUY / TRAIN / QUIT.
 --
 -- The talk is `HyperTrainer.talk(env)`, with every engine call in `env`
 -- so it runs in tests (tests/hyper_trainer_test.lua):
@@ -14,17 +16,22 @@
 --   env.pickMon()              the party menu: the Pokemon, or nil on B
 --   env.get(mon), env.set(mon, ivs)   the six IVs
 --   env.name(mon)              its nickname or species name
+--   env.casual()               CASUAL on (nil or false without the row)
+--   env.shop()                 his cap mart (BUY / SELL / QUIT)
 local Caps = require((...):gsub("HyperTrainer$", "Caps"))
 
 local HyperTrainer = {}
 
-HyperTrainer.MAP = "CELADON_MANSION_2F"
--- The meeting room: floor x 1-4, y 4-7; the doorway at (5, 7).  He stands
--- at (4, 5) facing down, talked to from (4, 6).
-HyperTrainer.NPC = { x = 4, y = 5, movement = 6 } -- SPRITEMOVEDATA_STANDING_DOWN
--- His place in each game (docs/dev/gold-silver-plan.md): Celadon Mansion 2F
--- is the same map in Gold, Silver and Crystal (same blocks, same people),
--- so all three are Crystal's.  A game not listed gets Crystal's.
+HyperTrainer.MAP = "GOLDENROD_POKECENTER_1F"
+-- Gleaming Crystal puts him and Mr. Efficient (Gleaming EVs) side by side
+-- against the PokeCom Center's right wall, facing left.  Crystal's center
+-- is 10 x 8 cells: the same wall, under Mr. Efficient (9, 3), off the PC
+-- (9, 1, used from 9, 2), talked to from (8, 4).
+HyperTrainer.NPC = { x = 9, y = 4, movement = 8 } -- SPRITEMOVEDATA_STANDING_LEFT
+-- His place in each game (docs/dev/gold-silver-plan.md): Goldenrod's center
+-- has the same blocks in Gold, Silver and Crystal (Gold's Fisher at 8, 6 is
+-- clear of him), so all three are Crystal's.  A game not listed gets
+-- Crystal's.
 HyperTrainer.PLACES = {
   crystal = { map = HyperTrainer.MAP, npc = HyperTrainer.NPC },
   gold = { map = HyperTrainer.MAP, npc = HyperTrainer.NPC },
@@ -35,7 +42,14 @@ HyperTrainer.PLACES = {
 function HyperTrainer.placeFor(version)
   return HyperTrainer.PLACES[version] or HyperTrainer.PLACES.crystal
 end
-HyperTrainer.SPRITES = { "SPRITE_BLACK_BELT", "SPRITE_COOLTRAINER_M" }
+-- Gleaming Crystal's brother is a Pokefan.
+HyperTrainer.SPRITES = { "SPRITE_POKEFAN_M", "SPRITE_BLACK_BELT" }
+
+-- What his mart sells with CASUAL: Gleaming Crystal's ¥100 BOTTLE CAP, and
+-- the GOLD CAP at six of them.  The items themselves have no price, so
+-- selling one back pays nothing.
+HyperTrainer.PRICES = { BOTTLE_CAP = 100, GOLD_CAP = 600 }
+HyperTrainer.MENU = { "BUY", "TRAIN", "QUIT" }
 
 -- 18 glyphs a line.  {NAME} is the Pokemon's, {ITEM} the cap's.
 HyperTrainer.TEXT = {
@@ -49,6 +63,11 @@ HyperTrainer.TEXT = {
   maxed = "{NAME} is\nalready at its\vbest there!",
   done = "You handed over\na {ITEM}.\f{NAME} got\nstronger from\vHYPER TRAINING!",
   bye = "Come back with\nmore CAPS!",
+  -- With CASUAL: Gleaming Crystal's brother's lines.
+  sells = "I sell CAPS right\nhere, too!",
+  ask = "So, what'll it be?",
+  more = "Anything else?",
+  hyped = "Come back anytime!\nThe HYPER brothers\vwill always be\vhyped up to see\vyou!",
 }
 
 local function line(key, fill)
@@ -67,10 +86,10 @@ function HyperTrainer.held(env)
   return out
 end
 
--- The talk.  Answers what happened, for tests and drivers: "none" (no cap),
--- "no" (B), "egg", "maxed", or "one:<stat>" / "all" with the cap taken.
-function HyperTrainer.talk(env)
-  env.say(HyperTrainer.TEXT.hello)
+-- One training: a cap, a Pokemon, a stat.  Answers what happened: "none"
+-- (no cap), "no" (B), "egg", "maxed", or "one:<stat>" / "all" with the cap
+-- taken.
+function HyperTrainer.train(env)
   local held = HyperTrainer.held(env)
   if #held == 0 then env.say(HyperTrainer.TEXT.none) return "none" end
   local cap = held[1]
@@ -96,6 +115,31 @@ function HyperTrainer.talk(env)
   env.set(mon, new)
   env.say(line("done", { ITEM = cap.name, NAME = env.name(mon) }))
   return stat and ("one:" .. stat) or "all"
+end
+
+-- The talk.  Answers what happened, for tests and drivers: train's answer;
+-- with CASUAL the last thing done ("bought" after the mart, "quit").
+function HyperTrainer.talk(env)
+  if not (env.casual and env.casual()) then
+    env.say(HyperTrainer.TEXT.hello)
+    return HyperTrainer.train(env)
+  end
+  env.say(HyperTrainer.TEXT.hello .. "\f" .. HyperTrainer.TEXT.sells)
+  local text, last = HyperTrainer.TEXT.ask, "quit"
+  for _ = 1, 50 do
+    local row = env.ask(text, HyperTrainer.MENU)
+    text = HyperTrainer.TEXT.more
+    if row == 1 then
+      env.shop()
+      last = "bought"
+    elseif row == 2 then
+      last = HyperTrainer.train(env)
+    else
+      break
+    end
+  end
+  env.say(HyperTrainer.TEXT.hyped)
+  return last
 end
 
 return HyperTrainer

@@ -7,6 +7,6 @@ Modern individual values for the original Pokemon Gold, Silver and Crystal.
 - Hidden Power takes the modern type from the six IVs, always 60 power.
 - The stats screen shows the six IVs (SELECT on the blue page), and trades with a game without the mod send Crystal's DVs and bring the IVs back.
 - Enemy trainers, the Battle Tower and link opponents keep Crystal's DVs.
-- BOTTLE CAP and GOLD CAP, and a Hyper Trainer in Celadon Mansion 2F who takes them; without Gleaming Frontier (always in Gold and Silver) Goldenrod Game Corner sells BOTTLE CAPs for coins.
+- BOTTLE CAP and GOLD CAP, and a Hyper Trainer in Goldenrod's Pokemon Center who takes them (and sells them with CASUAL); without Gleaming Frontier (always in Gold and Silver) Goldenrod Game Corner sells BOTTLE CAPs for coins.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).

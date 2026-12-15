@@ -115,9 +115,9 @@ T.check(not Prize.isTmMenu({ items = { "ABRA       100", "CANCEL" } }), "the Pok
 
 for _, v in ipairs({ "gold", "silver", "crystal" }) do
   local at = HyperTrainer.placeFor(v)
-  T.eq(at.map .. " " .. at.npc.x .. "," .. at.npc.y, "CELADON_MANSION_2F 4,5", v .. ": the meeting room")
+  T.eq(at.map .. " " .. at.npc.x .. "," .. at.npc.y, "GOLDENROD_POKECENTER_1F 9,4", v .. ": Goldenrod's center")
 end
-T.eq(HyperTrainer.placeFor("ruby").map, "CELADON_MANSION_2F", "another game: Crystal's place")
+T.eq(HyperTrainer.placeFor("ruby").map, "GOLDENROD_POKECENTER_1F", "another game: Crystal's place")
 
 -- ------------------------------------------------------------ in the mod
 

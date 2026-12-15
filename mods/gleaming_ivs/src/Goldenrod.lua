@@ -1,25 +1,27 @@
 -- Puts the caps and the Hyper Trainer in the game (src/Caps.lua,
--- src/HyperTrainer.lua): the two items, the man in Celadon Mansion 2F and
--- his talk; and, when no installed mod gives caps, a BOTTLE CAP among
--- Goldenrod Game Corner's prizes (src/Prize.lua).
+-- src/HyperTrainer.lua): the two items, the man in Goldenrod's Pokemon
+-- Center and his talk (his cap mart with CASUAL); and, when no installed
+-- mod gives caps, a BOTTLE CAP among Goldenrod Game Corner's prizes
+-- (src/Prize.lua).
 --
---   Celadon.install(mod, deps)
+--   Goldenrod.install(mod, deps)
 --
 -- deps: Patch, exports (this mod's: get, set, MAX), game() (the running
 -- game or nil), capsElsewhere() (true when a mod that gives caps is
--- installed: Gleaming Frontier's BP shop).
-local base = (...):gsub("Celadon$", "")
+-- installed: Gleaming Frontier's BP shop), casual() (Gleaming Comforts'
+-- CASUAL row is on).
+local base = (...):gsub("Goldenrod$", "")
 local Caps = require(base .. "Caps")
 local HyperTrainer = require(base .. "HyperTrainer")
 local ListBox = require(base .. "ListBox")
 local Prize = require(base .. "Prize")
 
-local Celadon = {}
+local Goldenrod = {}
 
-Celadon.SCRIPT = "gleaming_ivs:hyper_trainer"
-Celadon.TALK = "gleaming_ivs:hyper_trainer_talk"
+Goldenrod.SCRIPT = "gleaming_ivs:hyper_trainer"
+Goldenrod.TALK = "gleaming_ivs:hyper_trainer_talk"
 
-function Celadon.install(mod, deps)
+function Goldenrod.install(mod, deps)
   local game = deps.game
   local self = { last = nil }
 
@@ -56,10 +58,10 @@ function Celadon.install(mod, deps)
     local s = sprite(data)
     if not s then return end
     data.gen2Scripts = data.gen2Scripts or {}
-    data.gen2Scripts[Celadon.SCRIPT] = {
+    data.gen2Scripts[Goldenrod.SCRIPT] = {
       { op = "faceplayer" },
       { op = "opentext" },
-      { op = "modcommand", verb = Celadon.TALK, args = {} },
+      { op = "modcommand", verb = Goldenrod.TALK, args = {} },
       { op = "closetext" },
       { op = "end" },
     }
@@ -68,7 +70,7 @@ function Celadon.install(mod, deps)
     table.insert(def.objects, {
       index = n + 1, type = 0, sprite = s, movement = at.npc.movement,
       x = at.npc.x, y = at.npc.y, radius = { x = 0, y = 0 }, hours = { -1, -1 },
-      palette = 0, sight = 0, eventFlag = 0xFFFF, scriptKey = Celadon.SCRIPT,
+      palette = 0, sight = 0, eventFlag = 0xFFFF, scriptKey = Goldenrod.SCRIPT,
       gleamingIvs = "hyper_trainer",
     })
   end
@@ -110,8 +112,40 @@ function Celadon.install(mod, deps)
     if map then pcall(prize, map.id) end
   end)
 
+  -- ------------------------------------------------------------ his mart
+  -- The engine's own STANDARD mart on the caps, at his prices (the rows'
+  -- price only: the items keep theirs, 0).
+  local okM, MartMenu = pcall(require, "src.ui.gen2.MartMenu")
+  if okM and type(MartMenu) == "table" then
+    deps.Patch.wrap(MartMenu, "new", "gleaming_ivs.caps_mart", function(original, g, opts, ...)
+      local menu = original(g, opts, ...)
+      if type(opts) == "table" and opts.gleamingCaps and type(menu) == "table" and type(menu.entries) == "table" then
+        for _, e in ipairs(menu.entries) do e.price = HyperTrainer.PRICES[e.id] or e.price end
+      end
+      return menu
+    end)
+  end
+  local function shop(vm, S)
+    local g = game()
+    if not (g and g.stack and g.data) then return end
+    local list = {}
+    for _, entry in ipairs(Caps.LIST) do
+      if g.data.items and g.data.items[entry.id] then list[#list + 1] = entry.id end
+    end
+    S.block(vm, function(done)
+      require("src.ui.Screens").push(g, "Gen2MartMenu", {
+        save = g.save, items = g.data.items, marts = { lists = { list }, default = list },
+        martType = 0, martId = 0, text = g.world and g.world.text, gleamingCaps = true,
+        onClose = function()
+          g.stack:pop()
+          done()
+        end,
+      })
+    end)
+  end
+
   -- ------------------------------------------------------------ the talk
-  mod.commands:register(Celadon.TALK, function(ctx)
+  mod.commands:register(Goldenrod.TALK, function(ctx)
     local vm = ctx and ctx.vm
     local g = game()
     if not (vm and g and g.save) then return nil end
@@ -120,6 +154,8 @@ function Celadon.install(mod, deps)
     local ex = deps.exports
     local env = {
       max = ex.MAX,
+      casual = function() return deps.casual and deps.casual() or false end,
+      shop = function() shop(vm, S) end,
       say = function(text) vm:showRaw(text) end,
       ask = function(text, labels) return ListBox.ask(g, S, vm, text, labels) end,
       count = function(item) return (g.save.inventory and g.save.inventory[item]) or 0 end,
@@ -142,4 +178,4 @@ function Celadon.install(mod, deps)
   return self
 end
 
-return Celadon
+return Goldenrod
