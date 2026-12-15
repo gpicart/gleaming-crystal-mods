@@ -61,7 +61,10 @@ local function fixture()
       MOLTRES = { index = 146, name = "MOLTRES" }, MEWTWO = { index = 150, name = "MEWTWO" },
       MEW = { index = 151, name = "MEW" },
     },
-    gen2Icons = { species = { ZAPDOS = 7, ARTICUNO = 7, MOLTRES = 7, MEWTWO = 8, MEW = 8 }, icons = { [7] = icon, [8] = icon } },
+    gen2Icons = {
+      species = { ZAPDOS = 7, ARTICUNO = 7, MOLTRES = 7, MEWTWO = 8, MEW = 8 },
+      icons = { [7] = icon, [8] = icon },
+    },
     gen2Sprites = {},
     gen2Palettes = { objects = { DAY = { { { 255, 255, 255 }, { 1, 1, 1 }, { 2, 2, 2 }, { 0, 0, 0 } } } } },
     gen2Maps = {
@@ -79,11 +82,13 @@ T.eq(#placed, 1, "one legend placed on Route 10")
 T.eq(#objs, 3, "after the map's own two objects")
 local z = objs[3]
 T.check(z[Legends.TAG] == "zapdos" and z.index == 3 and z.x == 6 and z.y == 11, "Zapdos last, index 3, at (6, 11)")
-T.check(z.eventFlag == 0xFFFF and z.scriptKey == Legends.scriptKey(zapdos), "no event flag; its own script")
+T.check(z.eventFlag == 0xFFFF and z.scriptKey == Legends.scriptKey(zapdos),
+  "no event flag; its own script")
 local sprite = data.gen2Sprites[Legends.spriteId(zapdos)]
 T.check(z.palette == 0 and sprite.paletteId == 14 and data.gen2Palettes.objects.DAY[15][3][1] == 248,
   "Zapdos in the mod's own yellow, object palette 14")
-T.check(sprite ~= nil and sprite.image == "icon.png" and sprite.species == "ZAPDOS", "Crystal's party icon as its sprite")
+T.check(sprite ~= nil and sprite.image == "icon.png" and sprite.species == "ZAPDOS",
+  "Crystal's party icon as its sprite")
 T.check(data.gen2Text[Legends.textKey(zapdos)]:find("ZAPDOS", 1, true) ~= nil, "its line names it")
 
 local script = data.gen2Scripts[Legends.scriptKey(zapdos)]

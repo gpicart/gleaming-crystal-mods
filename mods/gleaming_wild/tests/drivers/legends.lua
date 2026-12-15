@@ -1,7 +1,8 @@
 -- Gleaming Wild, PRs 3 and 4: the five legends in the real game, from the
 -- player's own ROM.
 --
---   CRYSTAL_ROM=<Crystal 1.1 ROM> DRIVER_MODS=gleaming_wild tools/driver.sh mods/gleaming_wild/tests/drivers/legends.lua
+--   CRYSTAL_ROM=<Crystal 1.1 ROM> DRIVER_MODS=gleaming_wild \
+--     tools/driver.sh mods/gleaming_wild/tests/drivers/legends.lua
 --
 --   * each spot stands on its map's floor, and the player gets next to it
 --     from the map's warps or by Surf from its connected water (the same
@@ -49,7 +50,8 @@ return function(game)
     local text = f:read("*a")
     f:close()
     -- Only water (Surf from the next map) and warps let the flood in.
-    for _, side in ipairs({ { "north", "x, 0" }, { "south", "x, h %- 1" }, { "west", "0, y" }, { "east", "w %- 1, y" } }) do
+    local sides = { { "north", "x, 0" }, { "south", "x, h %- 1" }, { "west", "0, y" }, { "east", "w %- 1, y" } }
+    for _, side in ipairs(sides) do
       text = text:gsub('edge%("' .. side[1] .. '"%) and open%(' .. side[2] .. '%)',
         'edge("' .. side[1] .. '") and water(' .. side[2]:gsub("%%", "") .. ')')
     end
@@ -84,7 +86,7 @@ return function(game)
   Mon.stampOT(save, lead)
   save.party = { lead }
 
-  local function legendOn(mapId)
+  local function legendOn()
     for i, obj in ipairs(world.map.def.objects or {}) do
       if obj[Legends.TAG] then return obj, i end
     end
