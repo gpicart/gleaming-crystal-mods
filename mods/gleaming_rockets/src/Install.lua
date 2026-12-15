@@ -30,6 +30,7 @@ local Squad = require(((...) or ""):gsub("Install$", "Squad"))
 local Teams = require(((...) or ""):gsub("Install$", "Teams"))
 local Rotation = require(((...) or ""):gsub("Install$", "Rotation"))
 local People = require(((...) or ""):gsub("Install$", "People"))
+local Executives = require(((...) or ""):gsub("Install$", "Executives"))
 
 local Install = {}
 
@@ -298,7 +299,10 @@ local function dress(maps, classes, placeId, heist, env)
       obj.trainer.class = entry and entry.index or obj.trainer.class
       obj.trainer.member = env.member and env.member(m.class, slot) or obj.trainer.member
       local row = entry and entry.trainers[obj.trainer.member]
-      if row then row.party = Teams.rows(Rotation.hash, m.seed, m.executive, env.top or 5, env.badges or 0) end
+      if row then
+        row.party = Teams.rows(Rotation.hash, m.seed, m.executive, env.top or 5, env.badges or 0)
+        if m.executive then row.name = Executives.heistName(m.person, env.named) end
+      end
     end
     if m.executive then
       local wait = Install.object(maps, placeId, "wait")
@@ -350,6 +354,7 @@ end
 -- Sets the flags, classes, sprites, rows and songs for `heist`.  `env` = {
 --   data, events (the live Events), member (Install.member),
 --   top (the party's highest level), badges, trainerId,
+--   named (EXECUTIVES on NAMES: the executive's row carries the name),
 --   songs (a table the original songs are kept in, by map),
 --   scripts (a table the people's own scripts are kept in) }.
 function Install.sync(heist, env)

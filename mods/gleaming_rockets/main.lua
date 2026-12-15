@@ -23,6 +23,10 @@
 --     `trainer.party` hook, and the executives' HARD sets handed to
 --     Gleaming Difficulty when it is installed.
 --
+--   * EXECUTIVES (NAMES / CRYSTAL, src/Executives.lua): Archer, Ariana,
+--     Proton and Petrel by name and portrait, in the story and the heists;
+--     their scenes' lines on Gleaming UI's speaker tab.
+--
 --   * with Gleaming Debug installed, its Rockets tab (src/Debug.lua); with
 --     Gleaming Agenda, the Today row, the map's mark, the news, a GUIDE
 --     entry and the neighbour's call (src/Agenda.lua).
@@ -34,17 +38,23 @@ return function(mod)
   local Install = require(src .. "Install")
   local Squad = require(src .. "Squad")
   local Story = require(src .. "Story")
+  local Executives = require(src .. "Executives")
   local Mon = require("src.battle.gen2.Mon")
 
   mod.options:define({
     { key = "heists", type = "toggle", label = "ROCKET HEISTS", default = true },
     { key = "teams", type = "choice", label = "ROCKET TEAMS", default = Story.GLEAMING,
       choices = { { "GLEAMING", Story.GLEAMING }, { "CRYSTAL", Story.CRYSTAL } } },
+    { key = "executives", type = "choice", label = "EXECUTIVES", default = Executives.NAMES,
+      choices = { { "NAMES", Executives.NAMES }, { "CRYSTAL", Executives.CRYSTAL } } },
   })
   local function on() return mod.options:get("heists") ~= false end
   -- ROCKET TEAMS as it counts now: read when each team is built, so a
   -- change counts from the next battle.
   local function gleamingTeams() return mod.options:get("teams") ~= Story.CRYSTAL end
+  -- EXECUTIVES as it counts now (true: NAMES), read on every map and
+  -- battle.
+  local function named() return mod.options:get("executives") ~= Executives.CRYSTAL end
 
   local game
 
@@ -146,15 +156,16 @@ return function(mod)
     return Install.sync(today(), {
       data = data, events = world.events, member = Install.member,
       top = topLevel(save), badges = badges(save), trainerId = save.player and save.player.id or 0,
-      songs = songs, scripts = scripts,
+      named = named(), songs = songs, scripts = scripts,
     })
   end
 
-  local lendTeams, addPages
+  local lendTeams, addPages, nameExecutives
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     local data = game and game.data
     if data then installed = Install.apply(data) end
+    pcall(nameExecutives)
     pcall(sync)
     pcall(lendTeams)
     pcall(addPages)
@@ -162,8 +173,8 @@ return function(mod)
   -- Before the next map loads its objects (and its song), and once it has
   -- loaded (a new period starts its heist; a squad kept past its days
   -- leaves once the player is out).
-  mod.events:on("map.exited", function() pcall(sync) end)
-  mod.events:on("map.entered", function() pcall(sync) end)
+  mod.events:on("map.exited", function() pcall(nameExecutives) pcall(sync) end)
+  mod.events:on("map.entered", function() pcall(nameExecutives) pcall(sync) end)
 
   -- After a battle won: the Rocket leaves (its script then hides it).  The
   -- third grunt down brings the executive out to fight; the executive down
@@ -255,6 +266,70 @@ return function(mod)
     registered = true
   end
 
+  -- ------------------------------------- EXECUTIVES (executives plan, PR 1)
+
+  local function classes()
+    local data = game and game.data
+    return data and data.trainers and data.trainers.classes or nil
+  end
+  -- The classes' and the story rows' names for EXECUTIVES now.
+  function nameExecutives() Executives.apply(classes(), named()) end
+
+  -- Names as EXECUTIVES says now for every battle and speaker tab: the
+  -- engine reads a trainer's names through Trainers.lookup, before the
+  -- team is built, so the names follow a change made on the same map.
+  local okT, Trainers = pcall(require, "src.world.gen2.Trainers")
+  if okT and type(Trainers) == "table" and type(Trainers.lookup) == "function"
+    and not Trainers.gleamingRocketsNames then
+    local lookup = Trainers.lookup
+    Trainers.lookup = function(...)
+      pcall(nameExecutives)
+      return lookup(...)
+    end
+    Trainers.gleamingRocketsNames = true
+  end
+
+  -- The four portraits, made from the player's own pictures the first time
+  -- a battle draws them.
+  local okAssets, Assets = pcall(require, "src.render.Assets")
+  if okAssets and type(Assets) == "table" and Assets.compose then
+    for _, person in ipairs(Executives.ORDER) do
+      Assets.compose(Executives.picPath(person), function()
+        local data = game and game.data
+        local pic = Executives.PEOPLE[person].pic
+        local hud = data and data.gen2MenuGfx and data.gen2MenuGfx.battleHud
+        local path = hud and hud.trainerPics and hud.trainerPics[pic]
+        local pal = data and data.gen2Palettes and data.gen2Palettes.trainers
+        local skin = pal and pal[pic] and pal[pic][1] or { 208, 120, 64 }
+        if not path then return love.image.newImageData(56, 56) end
+        return Executives.portrait(person, Assets.imageData(path), skin, love.image.newImageData)
+      end)
+    end
+  end
+
+  -- Each executive battle's portrait: the class's picture is the
+  -- executive's for this battle (Crystal's with CRYSTAL).  The team is
+  -- built before the battle screen opens, so this runs first.
+  mod.hooks:wrap("trainer.party", function(nextFn, classId, memberId, party)
+    local cs = classes()
+    local class = cs and cs[classId]
+    if class and (classId == "EXECUTIVEM" or classId == "EXECUTIVEF") then
+      pcall(nameExecutives)
+      Executives.dress(class, named() and Executives.of(Executives.row(class, memberId)) or nil)
+    end
+    return nextFn(classId, memberId, party)
+  end, Story.PRIORITY - 1)
+
+  -- The scripted scenes' lines on Gleaming UI's speaker tab.
+  mod.hooks:wrap("script.command", function(nextFn, ctx, op, args, cmd)
+    local person = op == "writetext" and type(cmd) == "table" and Executives.SPEAKERS[cmd.text]
+    if not (person and named()) then return nextFn(ctx, op, args, cmd) end
+    local ui = mod.find and mod.find("gleaming_ui")
+    local Speaker = ui and ui.exports and ui.exports.Speaker
+    if not (Speaker and Speaker.as and Speaker.tabOn and Speaker.tabOn()) then return nextFn(ctx, op, args, cmd) end
+    return Speaker.as(Executives.label(person), nextFn, ctx, op, args, cmd)
+  end)
+
   -- ------------------------------------------------ debug and AGENDA (PR 5)
 
   -- The debug menu's tab (src/Debug.lua), only when gleaming_debug, a
@@ -296,6 +371,9 @@ return function(mod)
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Story = Story
+  exports.Executives = Executives
+  -- EXECUTIVES as it counts now (true: NAMES).
+  exports.named = named
   -- ROCKET TEAMS as it counts now (true: GLEAMING).
   exports.gleamingTeams = gleamingTeams
   exports.Day = Day
