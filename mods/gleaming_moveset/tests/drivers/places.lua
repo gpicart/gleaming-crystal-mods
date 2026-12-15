@@ -55,7 +55,8 @@ return function(game)
     for _, s in ipairs(sources[move] or {}) do taught = taught or s.kind == "tutor" end
     if not taught then missing[#missing + 1] = move end
   end
-  ok(#missing == 0, "all 55 TMs and 5 tutor moves have a place (missing: %s)", table.concat(missing, " "))
+  ok(#missing == 0, "all 55 TMs and %d tutor moves have a place (missing: %s)", #Machines.TUTORS,
+    table.concat(missing, " "))
 
   -- The marts: none of the mod's rows on a new game (no badge); with every
   -- badge, Crystal's rows first, then the mod's.

@@ -156,6 +156,28 @@ Places.TUTORS = {
   { move = "DRACO_METEOR", map = "DRAGONS_DEN_B1F", x = 24, y = 5, badges = 8 },
   { move = "DUAL_CHOP", map = "BLACKTHORN_CITY", x = 25, y = 12, badges = 7 },
   { move = "LAVA_PLUME", map = "CINNABAR_ISLAND", x = 8, y = 12, badges = 8 },
+  -- Polished Crystal's tutors (docs/dev/polished-tutors-plan.md, PR 2): at
+  -- Polished's places where Crystal has them, else the owner's picks
+  -- (2026-12-15).  Hyper Voice, Earth Power, Knock Off and Seed Bomb went
+  -- later than Polished has them, for the power rule.
+  { move = "PAY_DAY", map = "GOLDENROD_GAME_CORNER", x = 18, y = 13, badges = 3 },
+  { move = "BATON_PASS", map = "GOLDENROD_PP_SPEECH_HOUSE", x = 6, y = 5, badges = 3 },
+  { move = "CHARM", map = "ROUTE_35_NATIONAL_PARK_GATE", x = 6, y = 3, badges = 3 },
+  { move = "TRICK", map = "BATTLE_TOWER_1F", x = 14, y = 7, badges = 4 },
+  { move = "AGILITY", map = "MAHOGANY_MART_1F", x = 1, y = 1, badges = 4 },
+  { move = "KNOCK_OFF", map = "ROUTE_44", x = 20, y = 14, badges = 7 },
+  { move = "SEED_BOMB", map = "ROUTE_45", x = 5, y = 7, badges = 7 },
+  { move = "HYPER_VOICE", map = "LAV_RADIO_TOWER_1F", x = 17, y = 6, badges = 8 },
+  { move = "EARTH_POWER", map = "ROUTE_27", x = 28, y = 11, badges = 8 },
+  { move = "SEISMIC_TOSS", map = "PEWTER_SNOOZE_SPEECH_HOUSE", x = 6, y = 5, badges = 8 },
+  { move = "IRON_HEAD", map = "ROUTE_4", x = 8, y = 6, badges = 8 },
+  { move = "AQUA_TAIL", map = "ROUTE_4", x = 11, y = 6, badges = 8 },
+  { move = "COUNTER", map = "CELADON_DEPT_STORE_1F", x = 14, y = 5, badges = 8 },
+  { move = "TRICK_ROOM", map = "ROUTE_16_GATE", x = 8, y = 2, badges = 8 },
+  { move = "ZEN_HEADBUTT", map = "MR_PSYCHICS_HOUSE", x = 6, y = 5, badges = 8 },
+  { move = "DOUBLE_EDGE", map = "SAFARI_ZONE_WARDENS_HOME", x = 8, y = 2, badges = 8 },
+  { move = "SUCKER_PUNCH", map = "ROUTE_15", x = 14, y = 11, badges = 8 },
+  { move = "BODY_SLAM", map = "ROUTE_1", x = 12, y = 17, badges = 8 },
 }
 
 -- The lines, in the game's text format: \n the second line, \v a scroll,
