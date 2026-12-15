@@ -68,6 +68,20 @@ end
 DecorPieces.CASE = { key = "house:case", kind = "wall", label = "TROPHY CASE", category = "furniture",
   house = true, opens = "trophies" }
 
+-- The Champion Photo (Gleaming's, free after the Hall of Fame): drawn
+-- (src/PhotoArt.lua), on the wall; A on it shows the Hall of Fame's teams.
+DecorPieces.PHOTO = { key = "house:photo", kind = "wall", label = "CHAMPION PHOTO", category = "furniture",
+  house = true, opens = "photo", onWall = true }
+
+-- A drawn piece (the case, the photo) into the registry when its block was
+-- made.
+local function drawnPiece(reg, def, block)
+  if not block then return end
+  local p = { block = block }
+  for k, v in pairs(def) do p[k] = v end
+  reg.pieces[p.key] = p
+end
+
 function DecorPieces.registry(o)
   local reg = { pieces = {}, coll = o.coll, fixed = o.fixed or {}, covers = {} }
   for _, h in ipairs(DecorPieces.HOUSE) do
@@ -75,11 +89,8 @@ function DecorPieces.registry(o)
     for k, v in pairs(h) do p[k] = v end
     reg.pieces[h.key] = p
   end
-  if o.case then
-    local p = { block = o.case }
-    for k, v in pairs(DecorPieces.CASE) do p[k] = v end
-    reg.pieces[p.key] = p
-  end
+  drawnPiece(reg, DecorPieces.CASE, o.case)
+  drawnPiece(reg, DecorPieces.PHOTO, o.photo)
   local attrs = o.attributes or {}
   for id = 2, 52 do
     local a = attrs[id]
@@ -139,6 +150,7 @@ function DecorPieces.keys(reg, category, owns)
       if h.category == "furniture" then out[#out + 1] = h.key end
     end
     if reg.pieces[DecorPieces.CASE.key] then out[#out + 1] = DecorPieces.CASE.key end
+    if reg.pieces[DecorPieces.PHOTO.key] and owns(DecorPieces.PHOTO.key) then out[#out + 1] = DecorPieces.PHOTO.key end
     local furn = {}
     for key, p in pairs(reg.pieces) do
       if p.furniture and owns(key) then furn[#furn + 1] = key end

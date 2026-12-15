@@ -88,6 +88,9 @@ Room.SCRIPT_PIECE = key("piece")
 Room.SCRIPT_TROPHIES = key("trophies")
 -- The mod command the case and the table's TROPHIES run (src/TrophyRoom.lua).
 Room.TROPHIES = "gleaming_house:trophies"
+-- The Champion Photo: A on it shows the Hall of Fame (src/TrophyRoom.lua).
+Room.SCRIPT_PHOTO = key("photo")
+Room.PHOTO = "gleaming_house:photo"
 -- The mod commands the table runs: its menu (DECORATE, GUEST BOOK), the
 -- decorating mode.
 Room.DECORATE = "gleaming_house:decorate"
@@ -137,6 +140,7 @@ function Room.scripts(special)
     { op = "end" } }
   s[Room.SCRIPT_TROPHIES] = { { op = "opentext" }, { op = "modcommand", verb = Room.TROPHIES }, { op = "closetext" },
     { op = "end" } }
+  s[Room.SCRIPT_PHOTO] = { { op = "modcommand", verb = Room.PHOTO }, { op = "end" } }
   s[Room.SCRIPT_STAIRS] = close({ { op = "opentext" }, { op = "writetext", text = key("stairs") } })
   local bed = { { op = "opentext" }, { op = "writetext", text = key("bed") }, { op = "yesorno" },
     { op = "iffalse", script = key("no") }, { op = "closetext" } }
@@ -399,6 +403,7 @@ function Room.apply(data, o)
   -- The trophy case (pull request 11): A on it opens the trophies.
   for _, r in ipairs(reads or {}) do
     if r.opens == "trophies" then table.insert(def.bgEvents, bg(BG_READ, r, Room.SCRIPT_TROPHIES)) end
+    if r.opens == "photo" then table.insert(def.bgEvents, bg(BG_READ, r, Room.SCRIPT_PHOTO)) end
   end
   write(data, o.special, radio)
   return true
