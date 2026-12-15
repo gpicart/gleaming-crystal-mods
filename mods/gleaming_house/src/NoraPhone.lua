@@ -140,6 +140,10 @@ function NoraPhone.install(mod, deps)
   api.due = due
 
   local sinceCall = 0
+  -- Any call (another mod's, Crystal's) restarts the count (src/CallGap.lua).
+  local CallGap = require(base .. "CallGap")
+  CallGap.install()
+  local callGap = CallGap.new()
   -- `force`: wherever the player is (the debug tab's, the drivers').
   function api.ring(force)
     local g = game()
@@ -208,6 +212,7 @@ function NoraPhone.install(mod, deps)
 
   if mod.events then
     mod.events:on("world.stepped", function()
+      if callGap.rang(game() and game().world) then sinceCall = 0 return end
       sinceCall = sinceCall + 1
       if sinceCall < NoraPhone.GAP then return end
       local ok, err = pcall(api.ring)

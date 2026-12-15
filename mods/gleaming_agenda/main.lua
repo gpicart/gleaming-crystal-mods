@@ -160,6 +160,10 @@ return function(mod)
   -- are kept in the mod's save ("told").
   local Calls = require(src .. "Calls")
   local sinceCall = Calls.GAP
+  -- Any call (another mod's, Crystal's) restarts the count (src/CallGap.lua).
+  local CallGap = require(src .. "CallGap")
+  CallGap.install()
+  local callGap = CallGap.new()
   local function toldSet()
     local t = mod.save and mod.save:get("told")
     if type(t) ~= "table" then
@@ -231,6 +235,7 @@ return function(mod)
   exports.callsAgain = function() if mod.save then mod.save:set("told", {}) end end
 
   mod.events:on("world.stepped", function()
+    if callGap.rang(game and game.world) then sinceCall = 0 return end
     sinceCall = sinceCall + 1
     if sinceCall < Calls.GAP then return end
     local ok, err = pcall(ring)
