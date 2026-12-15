@@ -11,6 +11,8 @@ local T = require("tests.modkit")
 local Json = dofile(ENGINE .. "/src/link/Json.lua")
 local Executives = require("mods.gleaming_rockets.src.Executives")
 local Squad = require("mods.gleaming_rockets.src.Squad")
+local Teams = require("mods.gleaming_rockets.src.Teams")
+local Rotation = require("mods.gleaming_rockets.src.Rotation")
 
 local f = assert(io.open(ENGINE .. "/tools/rom_manifest_crystal.json", "rb"))
 local manifest = Json.decode(f:read("*a"), 64 * 1024 * 1024)
@@ -78,6 +80,15 @@ for p = 0, 3 do
   T.eq(Executives.PEOPLE[m.person].pic, m.class, m.person .. " in the heists keeps his or her class")
 end
 for _, person in ipairs(Executives.ORDER) do T.check(people[person], person .. " leads a heist") end
+
+-- ---------------------------------------------------------- heist aces
+
+for person, line in pairs(Executives.SIGNATURE) do
+  T.check(Teams.BY_ID[line] ~= nil, person .. "'s signature is one of the lines")
+  local rows = Teams.rows(Rotation.hash, 77, true, 40, 8, line)
+  local ace = rows[#rows]
+  T.eq(ace.species, Teams.stage(Teams.BY_ID[line], ace.level).species, person .. "'s ace is the signature line")
+end
 
 -- ---------------------------------------------------------- portraits
 

@@ -300,7 +300,8 @@ local function dress(maps, classes, placeId, heist, env)
       obj.trainer.member = env.member and env.member(m.class, slot) or obj.trainer.member
       local row = entry and entry.trainers[obj.trainer.member]
       if row then
-        row.party = Teams.rows(Rotation.hash, m.seed, m.executive, env.top or 5, env.badges or 0)
+        local signature = m.executive and env.named and Executives.SIGNATURE[m.person] or nil
+        row.party = Teams.rows(Rotation.hash, m.seed, m.executive, env.top or 5, env.badges or 0, signature)
         if m.executive then row.name = Executives.heistName(m.person, env.named) end
       end
     end

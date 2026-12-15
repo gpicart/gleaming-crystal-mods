@@ -36,6 +36,9 @@ Executives.PEOPLE = {
 }
 Executives.ORDER = { "ARCHER", "PROTON", "PETREL", "ARIANA" }
 
+-- In the heists (pull request 2): the ace's line (src/Teams.lua).
+Executives.SIGNATURE = { ARCHER = "houndour", PROTON = "zubat", PETREL = "koffing", ARIANA = "ekans" }
+
 -- Crystal's six executive rows (pret/pokecrystal maps/*.asm), and who each
 -- one is (Gleaming Crystal's naming, after the later games).
 Executives.STORY = {

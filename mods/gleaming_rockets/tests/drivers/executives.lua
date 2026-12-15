@@ -70,6 +70,8 @@ return function(game)
     U.wait(150)
     if shot then U.shot(game, out .. "/executives-" .. shot .. ".png") end
     local name, path = b.trainer and b.trainer.name, screen.enemyTrainerPath
+    local last = b.enemyParty and b.enemyParty[#b.enemyParty]
+    local ace = last and last.species
     for _ = 1, 2000 do
       if top() ~= screen then break end
       if screen.phase == "menu" then
@@ -80,7 +82,7 @@ return function(game)
       U.wait(2)
     end
     U.wait(20)
-    return name, path
+    return name, path, ace
   end
 
   -- NAMES: the six story rows.
@@ -109,7 +111,12 @@ return function(game)
       local Squad = exports.Squad
       local m = Squad.member(heist.period, save.player and save.player.id or 0, 4)
       local number = exports.Install.member(m.class, 4)
-      local name, path = fight(m.class, number, "heist")
+      local name, path, ace = fight(m.class, number, "heist")
+      local line = exports.Executives.SIGNATURE[m.person]
+      local Teams = require("mods.gleaming_rockets.src.Teams")
+      local kin = {}
+      for _, st in ipairs(Teams.BY_ID[line].stages) do kin[st.species] = true end
+      ok(ace and kin[ace], "the heist's ace is %s's own line, %s (%s)", m.person, line, tostring(ace))
       ok(name == "EXECUTIVE " .. m.person, "the heist's executive is %s (%s)", m.person, tostring(name))
       ok(path == "gleaming_rockets/executives/" .. m.person:lower() .. ".png", "and his or her portrait (%s)",
         tostring(path))

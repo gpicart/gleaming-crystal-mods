@@ -160,7 +160,7 @@ return function(mod)
     })
   end
 
-  local lendTeams, addPages, nameExecutives
+  local lendTeams, addPages, nameExecutives, heistPerson
   mod.events:on("game.ready", function(payload)
     game = payload and payload.game
     local data = game and game.data
@@ -332,6 +332,14 @@ return function(mod)
 
   -- ------------------------------------------------ debug and AGENDA (PR 5)
 
+  -- The heist's executive by name now (EXECUTIVES on NAMES), or nil.
+  function heistPerson()
+    local heist = today()
+    if not (heist and named()) then return nil end
+    local save = game and game.save
+    return Squad.member(heist.period, save and save.player and save.player.id or 0, Rotation.SQUAD).person
+  end
+
   -- The debug menu's tab (src/Debug.lua), only when gleaming_debug, a
   -- development tool, is installed; the AGENDA's row, map mark, news,
   -- GUIDE entry and call (src/Agenda.lua) when gleaming_agenda is.  Asked
@@ -362,10 +370,14 @@ return function(mod)
           return number and { class = m.class, member = number } or nil
         end,
         gleamingTeams = gleamingTeams,
+        named = named,
+        person = heistPerson,
       })
     end
     local agenda = mod.find and mod.find("gleaming_agenda")
-    if agenda and agenda.exports then require(src .. "Agenda").register(agenda.exports, { today = today }) end
+    if agenda and agenda.exports then
+      require(src .. "Agenda").register(agenda.exports, { today = today, person = heistPerson })
+    end
   end
 
   local exports = mod.exports or {}
