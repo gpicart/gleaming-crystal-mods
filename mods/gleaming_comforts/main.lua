@@ -56,6 +56,9 @@
 --     what they charge (src/Casual.lua);
 --   * LOW HP BEEP: the low-HP alarm for three seconds, always or never,
 --     through the public battle.low_health_alarm hook (src/LowHpBeep.lua);
+--   * ASK NUMBER: the phone trainers ask for your number right after the
+--     battle: the public script.command hook skips the endifjustbattled of
+--     a script that asks for a number (src/AskNumber.lua);
 --   * the locks: with another mod that runs (gen2run, Run Forrest, Running
 --     Shoes), frees the field moves (Modern Field Moves) or keeps the TMs
 --     (Infinite TMs) installed, our row shows OFF, cannot be changed and does
@@ -88,6 +91,7 @@ return function(mod)
   local TreeMallet = require(src .. "TreeMallet")
   local LowHpBeep = require(src .. "LowHpBeep")
   local TradeEvos = require(src .. "TradeEvos")
+  local AskNumber = require(src .. "AskNumber")
 
   local schema = mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
@@ -109,6 +113,7 @@ return function(mod)
     { key = "unlimitedTms", type = "toggle", label = "UNLIMITED TMS", default = false },
     { key = "retryBosses", type = "toggle", label = "RETRY BOSSES", default = false },
     { key = "giftsToPc", type = "toggle", label = "GIFTS TO PC", default = true },
+    { key = "askNumber", type = "toggle", label = "ASK NUMBER", default = true },
     { key = "lowHpBeep", type = "choice", label = "LOW HP BEEP", default = LowHpBeep.SHORT,
       choices = LowHpBeep.CHOICES },
     { key = "casual", type = "toggle", label = "CASUAL", default = false },
@@ -629,6 +634,10 @@ return function(mod)
 
   LowHpBeep.install(mod.hooks, function() return mod.options:get("lowHpBeep") end)
 
+  -- ------------------------------------------------------------- ASK NUMBER
+
+  AskNumber.install(mod.hooks, function() return on("askNumber") end)
+
   -- ------------------------------------------------------------ TREE MALLET
 
   mod.content.items:register(TreeMallet.ID, TreeMallet.item(mod.content.items:get(TreeMallet.TEMPLATE)))
@@ -737,6 +746,9 @@ return function(mod)
   exports.CriticalCatch = CriticalCatch
   exports.TreeMallet = TreeMallet
   exports.LowHpBeep = LowHpBeep
+  exports.AskNumber = AskNumber
+  -- Whether ASK NUMBER is on.
+  exports.askNumberOn = function() return on("askNumber") end
   -- LOW HP BEEP's value: "short", "always" or "off".
   exports.lowHpBeep = function() return mod.options:get("lowHpBeep") end
   -- Whether the bag holds the TREE MALLET (Gleaming DexNav's tree call asks).

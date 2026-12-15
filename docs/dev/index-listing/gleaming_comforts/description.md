@@ -5,6 +5,7 @@ Small comforts for the original Pokemon Gold, Silver and Crystal, each with its 
 - RIDE MUSIC (on): off keeps the map's own music on the bike and on the water.
 - RETRY BOSSES (off): a loss to a leader, the Elite Four, the Champion, the rival or Red asks "Try again?" and puts you back right before it, nothing paid.
 - GIFTS TO PC (on): a gift Pokemon or Egg received with a full party goes to the box, with Crystal's line.
+- ASK NUMBER (on): the trainers who trade phone numbers ask for yours right after you beat them, not the next time you talk to them.
 - AUTOSAVE (on): two autosaves of the mod's own after map changes and battles, never over your save; the title offers the newer one under CONTINUE.
 - RUN (HOLD B): on foot, a step in half the time while B is held, or always with B to walk (ALWAYS).
 - FREE HMS (off): a field move works with its machine in the bag and its badge even if nobody in the party knows it.
