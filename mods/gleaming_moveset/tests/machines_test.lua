@@ -82,11 +82,16 @@ for move, list in pairs(Machines.WHO) do
 end
 for _, move in ipairs(Machines.CRYSTAL) do T.check(Machines.WHO[move] ~= nil, "a list for " .. move) end
 for _, move in ipairs(Machines.NEW) do T.check(Machines.WHO[move] ~= nil, "a list for " .. move) end
--- The five new tutor moves (PR 13): moves of the mod, never a TM.
-T.eq(#Machines.TUTORS, 5, "five new tutor moves")
+-- The new tutor moves: Gleaming's five (PR 13) and Polished's 18
+-- (docs/dev/polished-tutors-plan.md), moves of the mod or Crystal's own
+-- that Crystal never teaches, never a TM.
+local CRYSTAL_ONLY = { PAY_DAY = true, BATON_PASS = true, CHARM = true, AGILITY = true, SEISMIC_TOSS = true,
+  COUNTER = true, DOUBLE_EDGE = true, BODY_SLAM = true }
+T.eq(#Machines.TUTORS, 23, "23 new tutor moves")
+T.check(not has(Machines.TUTORS, "SKILL_SWAP"), "no Skill Swap (the owner's pick)")
 for _, move in ipairs(Machines.TUTORS) do
   T.check(Machines.WHO[move] ~= nil, "a list for tutor move " .. move)
-  T.check(Moves.LIST[move] ~= nil, move .. " is a move of the mod")
+  T.check(Moves.LIST[move] ~= nil or CRYSTAL_ONLY[move], move .. " is a move of the mod or of Crystal")
   T.check(not has(Machines.NEW, move) and not has(Machines.CRYSTAL, move), move .. " is not a TM")
 end
 -- Facts the lists must keep.
@@ -97,6 +102,8 @@ T.check(learns("PIKACHU", "THUNDERBOLT") and learns("AMPHAROS", "DISCHARGE"), "E
 T.check(not learns("SMEARGLE", "TOXIC") and not learns("DITTO", "TOXIC"), "Smeargle and Ditto learn no TM")
 T.check(learns("DRAGONITE", "DRACO_METEOR") and not learns("EXEGGUTOR", "DRACO_METEOR"),
   "Draco Meteor: the Dragons, not Exeggutor (its Alolan form is not in Crystal)")
+T.check(learns("PERSIAN", "PAY_DAY") and learns("SNORLAX", "BODY_SLAM") and learns("ALAKAZAM", "TRICK")
+  and learns("HERACROSS", "COUNTER") and not learns("MAGIKARP", "BODY_SLAM"), "Polished's tutor lists")
 T.check(learns("TYPHLOSION", "LAVA_PLUME") and learns("MACHAMP", "DUAL_CHOP")
   and learns("HITMONCHAN", "VACUUM_WAVE") and learns("AMPHAROS", "SIGNAL_BEAM"), "the tutors' lists")
 T.check(learns("UNOWN", "HIDDEN_POWER") and #words(Machines.WHO.HIDDEN_POWER) > 200, "Hidden Power")
