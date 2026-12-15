@@ -6,13 +6,16 @@
 --   * or a level, happiness or Tyrogue row already holds, so the next level
 --     up evolves it (an evolution cancelled with B, a happy Pichu by day...).
 --
--- Trade evolutions get no mark: nothing the player does alone evolves them.
--- An Egg gets none.
+-- Trade evolutions get a mark only with TRADE EVOS on (src/TradeEvos.lua,
+-- through the evolution.check hook): at level 37 or more, or with their item
+-- in the bag.  An Egg gets none.
 local Evolution = require("src.core.gen2.Evolution")
 
 local CanEvolve = {}
 
-CanEvolve.STONES = { "SUN_STONE", "MOON_STONE", "FIRE_STONE", "THUNDERSTONE", "WATER_STONE", "LEAF_STONE" }
+CanEvolve.STONES = { "SUN_STONE", "MOON_STONE", "FIRE_STONE", "THUNDERSTONE", "WATER_STONE", "LEAF_STONE",
+  -- TRADE EVOS' items: Crystal's check refuses them, the row's hook answers.
+  "KINGS_ROCK", "METAL_COAT", "DRAGON_SCALE", "UP_GRADE" }
 
 -- The way it can evolve now ("stone" or "level"), or nil.  `inventory` is
 -- the save's bag (id -> count); `timeOfDay` is Crystal's wTimeOfDay.

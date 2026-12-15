@@ -151,6 +151,7 @@ ModOptions.DESC = {
   ["gleaming_comforts.statTags"] = "Shows stat changes in battle.",
   ["gleaming_comforts.catchRate"] = "The chance a ball catches the foe.",
   ["gleaming_comforts.canEvolve"] = "Marks Pokemon that can evolve now.",
+  ["gleaming_comforts.tradeEvos"] = "Trade evolutions happen without a trade.",
   ["gleaming_comforts.relearn"] = "Relearn moves from the party menu.",
   ["gleaming_comforts.run"] = "Run on foot: holding B, or always.",
   ["gleaming_comforts.freeHms"] = "Field moves without a Pokemon that knows them.",
