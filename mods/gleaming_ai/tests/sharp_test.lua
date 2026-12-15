@@ -89,6 +89,7 @@ local function gameData()
   move("SCREECH", "NORMAL", 0, "EFFECT_DEFENSE_DOWN_2", 85)
   move("PROTECT", "NORMAL", 0, "EFFECT_PROTECT")
   move("SUCKER_PUNCH", "DARK", 80, "EFFECT_SUCKER_PUNCH")
+  move("SPIKES", "GROUND", 0, "EFFECT_SPIKES")
   move("SUBSTITUTE", "NORMAL", 0, "EFFECT_SUBSTITUTE")
   for _, m in pairs(data.moves) do
     if type(m) == "table" then m.accuracyRaw = math.floor(m.accuracy * 255 / 100) end
@@ -636,6 +637,65 @@ do
   T.eq(Sharp.matchupSwitch(sometimes, 0x30), true, "$30: switches")
   T.eq(Sharp.matchupSwitch({ 0, 0, 0, 0, 0, 0, 0, 0 }, 0x20), false, "no switch style: stays")
   T.eq(Sharp.matchupSwitch(sometimes, 0), false, "no score: stays")
+end
+
+-- docs/dev/ai-gaps-plan.md, PR 4: the small rules.
+do
+  -- Spikes: three of the player's Pokemon to come, the user's first turn.
+  local function spikes(players)
+    local b = battle({ { "PLAIN", { "SPIKES", "TACKLE" } } }, players)
+    Record.of(b).shown[b.player] = { TACKLE = true, GROWL = true, SING = true, SPLASH = true }
+    return b, Value.race(b, usable(b))
+  end
+  local three = { { "PLAIN", { "TACKLE" } }, { "PLAIN", { "TACKLE" } }, { "PLAIN", { "TACKLE" } } }
+  local b, v = spikes(three)
+  T.eq(Value.verdict(b, v, { id = "SPIKES" }, usable(b)), "yes", "Spikes with three to come")
+  b:volatile(b.enemy).turnsTaken = 1
+  T.eq(Value.verdict(b, v, { id = "SPIKES" }, usable(b)), nil, "after the first turn: left to Crystal")
+  local b2, v2 = spikes({ { "PLAIN", { "TACKLE" } }, { "PLAIN", { "TACKLE" } } })
+  T.eq(Value.verdict(b2, v2, { id = "SPIKES" }, usable(b2)), "no", "no Spikes with two left")
+end
+
+do
+  -- Low HP: the player's next Earthquake knocks the user out.
+  local function low(kind, moves)
+    local b = battle({ { kind, moves } }, { { "PLAIN", { "EARTHQUAKE", "GROWL", "SING", "SPLASH" } } })
+    Record.of(b).shown[b.player] = { EARTHQUAKE = true, GROWL = true, SING = true, SPLASH = true }
+    frac(b.enemy, 0.25)
+    return b, Value.race(b, usable(b))
+  end
+  local b, v = low("SLOW", { "GROWL", "PROTECT", "SING", "TACKLE" })
+  T.eq(v.pHits, 1, "the next hit knocks it out")
+  T.eq(Value.verdict(b, v, { id = "GROWL" }, usable(b)), "no", "Growl wastes the last turn")
+  T.eq(Value.verdict(b, v, { id = "PROTECT" }, usable(b)), "yes", "Protect stops the hit")
+  T.eq(Value.verdict(b, v, { id = "SING" }, usable(b)), "no", "Sing from behind does not")
+  local f, fv = low("FAST", { "SING", "TACKLE" })
+  T.eq(Value.verdict(f, fv, { id = "SING" }, usable(f)), "yes", "Sing moving first does")
+  f.player.status = "paralysis"
+  T.eq(Value.verdict(f, fv, { id = "SING" }, usable(f)), "no", "not on a Pokemon with a status")
+  local p, pv = low("SLOW", { "PROTECT", "TACKLE" })
+  p:volatile(p.enemy).protectCount = 1
+  T.eq(Value.verdict(p, pv, { id = "PROTECT" }, usable(p)), "no", "not Protect twice running")
+  local d, dv = low("SLOW", { "DESTINY_BOND", "TACKLE" })
+  T.check(Value.verdict(d, dv, { id = "DESTINY_BOND" }, usable(d)) ~= "no", "Destiny Bond keeps its own rule")
+  local h = low("SLOW", { "GROWL", "TACKLE" })
+  h.enemy.hp = h.enemy.maxHp
+  T.eq(Value.lowHp(h, Value.race(h, usable(h)), h:moveDef("GROWL")), nil, "at full HP the rule is quiet")
+end
+
+do
+  -- Sucker Punch after the player's status move, before it ever failed.
+  local b = battle({ { "PLAIN", { "SUCKER_PUNCH", "TACKLE" } } }, { { "PLAIN", { "TACKLE", "GROWL" } } })
+  b:volatile(b.player).lastMove = "GROWL"
+  T.eq(Sharp.statusLast(b), true, "the player's last move was a status move")
+  local before = Sharp.stats.sharp.sucker
+  local choice = Sharp.decide(b, usable(b))
+  T.check(choice == "TACKLE" or (type(choice) == "table" and #choice == 1 and choice[1].id == "TACKLE"),
+    "Tackle, not Sucker Punch, after Growl")
+  T.eq(Sharp.stats.sharp.sucker, before + 1, "counted")
+  local a = battle({ { "PLAIN", { "SUCKER_PUNCH", "TACKLE" } } }, { { "PLAIN", { "TACKLE" } } })
+  a:volatile(a.player).lastMove = "TACKLE"
+  T.eq(Sharp.statusLast(a), false, "after an attack Sucker Punch stays in")
 end
 
 run.release()

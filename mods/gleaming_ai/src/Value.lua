@@ -37,6 +37,7 @@ local Record = require(BASE .. ".Record")
 local Works = require(BASE .. ".Works")
 local Category = require(BASE .. ".Category")
 local Ability = require(BASE .. ".Ability")
+local Moves = require(BASE .. ".Moves")
 
 local Value = {}
 
@@ -643,10 +644,74 @@ function Value.followKind(b, id)
   return nil
 end
 
+-- What the small rules said (docs/dev/ai-gaps-plan.md, PR 4), in
+-- Moves.stats.sharp beside SHARP's own counters.
+local function count(key)
+  local S = Moves.stats.sharp
+  if S then S[key] = (S[key] or 0) + 1 end
+end
+
+-- Spikes (Gleaming Crystal's AiValue): on the user's first turn, worth it
+-- when the player has three Pokemon or more to send in over them and the
+-- user lives through two hits; not when the player has two or fewer.
+function Value.playerLeft(b)
+  local n = 0
+  for _, mon in ipairs(b.party or {}) do
+    if (mon.hp or 0) > 0 and not mon.isEgg then n = n + 1 end
+  end
+  return n
+end
+VERDICT.EFFECT_SPIKES = function(b, v)
+  local left = Value.playerLeft(b)
+  if left <= 2 then count("spikesNo") return "no" end
+  if (b:volatile(b.enemy).turnsTaken or 0) == 0 and v.pHits >= 2 then
+    count("spikesYes")
+    return "yes"
+  end
+  return nil
+end
+
+-- Low HP (Gleaming Crystal's AiValue): at a third of the HP or less, with
+-- the player's next hit knocking the user out, a move that does not stop
+-- that hit wastes the last turn: only one that stops it is worth it.
+Value.STOPS = {
+  -- From a faster user, on a Pokemon with no status.
+  EFFECT_SLEEP = "first", EFFECT_PARALYZE = "first",
+  -- A heal from a faster user.
+  EFFECT_HEAL = "first", EFFECT_MORNING_SUN = "first", EFFECT_SYNTHESIS = "first",
+  EFFECT_MOONLIGHT = "first",
+  -- Always (Protect and Detect not twice running: their own rule).
+  EFFECT_PROTECT = "always", EFFECT_ENDURE = "always", EFFECT_SUBSTITUTE = "always",
+}
+-- Moves the low HP rule leaves to their own rules: they are made for the
+-- last turn.
+Value.LAST_TURN = { EFFECT_DESTINY_BOND = true, EFFECT_PERISH_SONG = true }
+
+-- "yes", "no" or nil (not at low HP) for a non-damaging move.
+function Value.lowHp(b, v, def)
+  local e = b.enemy
+  if (e.hp or 0) * 3 > maxHp(e) or v.pHits > 1 then return nil end
+  if Value.LAST_TURN[def.effect] then return nil end
+  local stop = Value.STOPS[def.effect]
+  if stop == "always" or (stop == "first" and v.first) then
+    if (def.effect == "EFFECT_SLEEP" or def.effect == "EFFECT_PARALYZE") and b.player.status then
+      count("lowNo")
+      return "no"
+    end
+    if def.effect == "EFFECT_PROTECT" and (b:volatile(e).protectCount or 0) > 0 then return "no" end
+    count("lowStop")
+    return "yes"
+  end
+  count("lowNo")
+  return "no"
+end
+
 -- "yes", "no" or nil for move `m` (a { id } of the trainer's list).
 function Value.verdict(b, v, m, moves)
   local def = b:moveDef(m.id)
   if not def or damaging(def) then return nil end
+  local okLow, low = pcall(Value.lowHp, b, v, def)
+  if okLow and low then return low end
   local rule = VERDICT[def.effect]
   if not rule then return nil end
   local ok, why = pcall(rule, b, v, def, moves, m.id)

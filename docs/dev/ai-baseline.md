@@ -309,3 +309,14 @@ gpicart's pick (2026-12-08): every defect above, and the lessons of Gleaming Cry
 - Switching with a reason: the incoming Pokemon must take the player's shown moves well and keep more than half its HP.
 
 The README says that the AI is better and what it takes into account, never these tactics.
+
+## The gaps plan (docs/dev/ai-gaps-plan.md), measured
+
+gpicart's pick (2026-12-15): port what Gleaming Crystal's HARD AI did and the mods did not. Simulator, SHARP, HARD, human policy, mods gleaming_ai + gleaming_evs + gleaming_difficulty, seeds 1 to 3, before and after each PR.
+
+- PR 1 switches (#346): voluntary switches 32 -> 97, 87, 102 (about 70 per seed from "KO coming", "no attack touches" at most 1); "switched in and fell before acting" 0; no switch loops; player knock-outs per battle flat. AI wins 66 -> 57, 59 -> 56, 63 -> 53, within the noise of a change in random draws (the matchup rule alone, one more switch, moved wins by 5 to 7).
+- PR 2 wild AI (#348): the trainer simulator does not play wild battles; its TSVs are byte-identical. Driver: a real Lugia from its script plays as a static on SHARP; an alpha Golem used Explosion or Self-Destruct 0 times in 32 turns against 4 of 5 for a plain one.
+- PR 3 heals in danger (#347): HARD heal items 34/41/43 -> 34/41/36, heals with a KO in hand 2/10/15 -> 2/11/7; NORMAL (IMPROVED) 8/8/12 -> 6/7/8. Poison follow-ups fire 0 to 1 times per seed: Crystal's sets rarely pair Toxic with Protect, a healing move or Substitute (Laser's Umbreon and two HARD league Pokemon do).
+- PR 4 small rules: "low HP: attack instead" 251/227/224, "low HP: stops the hit" 24/25/18 per seed; status moves at a quarter of HP or less 16/14/14 -> 20/24/12 (the stoppers). Spikes and Sucker Punch rules do not fire: no Crystal trainer in the run carries them. AI wins 57 -> 59, 56 -> 56, 53 -> 55; bosses 30 -> 29, 29 -> 26, 30 -> 32; player knock-outs per battle 1.47/1.51/1.47 -> 1.50/1.44/1.52. All within noise.
+
+The AI plays smarter on SHARP, but the simulator cannot show it as measurably harder: win counts move within noise.
