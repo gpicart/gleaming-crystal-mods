@@ -6,7 +6,8 @@
 --   CRYSTAL_ROM=<Crystal 1.1 ROM> tools/driver.sh mods/gleaming_difficulty/tests/drivers/difficulty.lua
 --
 -- Checks, Whitney's battle (two badges) on each DIFFICULTY: NORMAL is
--- Crystal's team, untrained; HARD her written team, trained to two thirds,
+-- Crystal's team, untrained; HARD her written team and Polished's size
+-- (six, Tauros among them), trained to two thirds,
 -- on Gleaming Moveset's moves (Miltank with Play Rough); ULTRA six Pokemon,
 -- full spreads; MOVESETS on CRYSTAL gives back the written Crystal moves.
 -- The debug rows, driven with the pad: the Mods page's Difficulty tab (the
@@ -166,7 +167,9 @@ return function(game)
   local hard = fight()
   show("HARD", hard)
   m = find(hard, "MILTANK")
-  ok(hard and #hard == 2, "HARD: her two")
+  ok(hard and #hard == 6 and hard[6].species == "MILTANK", "HARD: Polished's six, Miltank last (%d)", hard and #hard or 0)
+  local tauros = find(hard, "TAUROS")
+  ok(tauros and has(tauros, "HORN_ATTACK"), "a HARD extra on Moveset's moves too")
   ok(m and has(m, "PLAY_ROUGH") and has(m, "DEFENSE_CURL"), "HARD with Moveset: Miltank's Gleaming moves")
   ok(m and m.item == "MINT_BERRY", "the written item (%s)", tostring(m and m.item))
   ok(m and m.ev > 0 and m.ev < 510, "two badges: a share of the spread (%d)", m and m.ev or -1)
