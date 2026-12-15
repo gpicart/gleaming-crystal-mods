@@ -23,6 +23,7 @@ local Info = require(here .. "Info")
 local LevelUp = require(here .. "LevelUp")
 local Buttons = require(here .. "Buttons")
 local Ability = require(here .. "Ability")
+local YesNo = require(here .. "YesNo")
 
 local Hud3d = {}
 
@@ -345,7 +346,13 @@ function Hud3d.draw(kit, modDraw, state, e, shot, w, h, capture, others)
   local hide = open or info or menu
   if hide then state.bottomUIVisible = hidden end
   Hud3d.inVoxel = true
-  local ok, r = pcall(modDraw, state, e, shot, w, h, capture)
+  local ok, r
+  if YesNo.asking(state) then
+    -- Crystal's YES/NO would be under the player card: this mod draws it.
+    ok, r = pcall(YesNo.withoutCrystalBox, require("src.ui.gen2.Chrome"), modDraw, state, e, shot, w, h, capture)
+  else
+    ok, r = pcall(modDraw, state, e, shot, w, h, capture)
+  end
   Hud3d.inVoxel = false
   state.statusHUDVisible = own
   if hide then state.bottomUIVisible = ownBottom end
@@ -357,6 +364,7 @@ function Hud3d.draw(kit, modDraw, state, e, shot, w, h, capture, others)
       Hud3d.drawCards(kit, state, e, r, capture, open, others, chip, menu)
     end
     Hud3d.drawLevelUp(kit, state, e, r, capture)
+    Hud3d.drawYesNo(kit, state, e, r, capture)
   end
   return r
 end
@@ -429,6 +437,29 @@ function Hud3d.drawLevelUp(kit, state, e, r, capture)
   end)
   paste(r, canvas, W - 4 - LevelUp.W, 4)
   Hud3d.levelUpDrawn = (Hud3d.levelUpDrawn or 0) + 1
+end
+
+-- A YES/NO question (src/YesNo.lua) over the 3D battle: Crystal's box is
+-- in the bottom the voxel mod drew under the cards, so the card is drawn
+-- last, right above the player card.
+function Hud3d.drawYesNo(kit, state, e, r, capture)
+  local asking = YesNo.asking(state)
+  if not asking then return end
+  local s = r.scale
+  if not (s and s > 0) then return end
+  local L = Cards.layout(math.floor(r.w / s), math.floor(r.h / s))
+  local list = YesNo.card(kit, YesNo.labels(state), asking.index, Cards.CAPTURE_X, Cards.CAPTURE_Y)
+  local Font = require("src.render.Font")
+  local ctx = Hud3d.context(kit, state)
+  local canvas = capture(e, "gleamingBattle.yesNo", function()
+    local wasBattle = Font.useBattleExtra(true)
+    local ok, err = pcall(kit.Draw.list, list, ctx)
+    Font.useBattleExtra(wasBattle)
+    if not ok then error(err, 0) end
+  end)
+  local at = YesNo.at(L, Cards.W, Cards.GAP)
+  paste(r, canvas, at.x, at.y)
+  Hud3d.yesNoDrawn = (Hud3d.yesNoDrawn or 0) + 1
 end
 
 -- Whether this mod draws `state`'s HP boxes as cards now: BATTLE HUD
