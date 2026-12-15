@@ -122,6 +122,13 @@ end
 
 -- ------------------------------------------------------------ the talk
 
+-- The power cap `deps.cap()` answers now, nil for none.
+function EggTutor.capOf(deps)
+  local cap = deps.cap and deps.cap() or nil
+  if cap == math.huge then return nil end
+  return cap
+end
+
 -- The flow from a script's mod command, inside an open text box.
 --   deps: game, S (the engine's Specials.shared), price(n) (n as the player
 --         pays it now), cap() (the most power a move may have now; nil or
@@ -133,8 +140,7 @@ function EggTutor.run(deps, vm, opts)
   local g, S = deps.game, deps.S
   if not (vm and g and S) then return nil end
   local data = g.data or {}
-  local cap = deps.cap and deps.cap() or nil
-  if cap == math.huge then cap = nil end
+  local cap = EggTutor.capOf(deps)
   local base = opts.price == nil and EggTutor.PRICE or opts.price
   local price = base > 0 and deps.price and deps.price(base) or base
   local player = g.save and g.save.player

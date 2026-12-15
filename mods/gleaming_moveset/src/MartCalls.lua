@@ -47,8 +47,8 @@ MartCalls.CALLS = {
     below = 8,
     callers = { "cap", "elm" },
     lines = {
-      cap = "Hey, it's CAP!\fFive BADGES, huh?\fThe tutor in the\nROUTE 34 DAY-CARE\vhouse can teach\vstronger EGG\vmoves now!\f"
-        .. "Later!",
+      cap = "Hey, it's CAP!\fFive BADGES, huh?\f"
+        .. "The tutor in the\nROUTE 34 DAY-CARE\vhouse can teach\vstronger EGG\vmoves now!\fLater!",
       elm = "Hello, {PLAYER}?\nIt's PROF.ELM.\fFive BADGES! The\nEGG-move tutor in\vROUTE 34's DAY-\vCARE house can\f"
         .. "teach stronger\nmoves now.",
     },
@@ -70,8 +70,8 @@ MartCalls.CALLS = {
     johto = 8,
     callers = { "elm" },
     lines = {
-      elm = "Hello, {PLAYER}?\nIt's PROF.ELM.\fOne more thing!\nThe EGG-move tutor\von ROUTE 34 can\vteach any EGG move\f"
-        .. "now. Have fun!",
+      elm = "Hello, {PLAYER}?\nIt's PROF.ELM.\f"
+        .. "One more thing!\nThe EGG-move tutor\von ROUTE 34 can\vteach any EGG move\fnow. Have fun!",
     },
   },
 }
