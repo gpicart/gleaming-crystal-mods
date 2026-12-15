@@ -320,10 +320,11 @@ return function(mod)
   end)
   -- The egg-move tutor (src/EggTutor.lua), in the Day-Care's house on
   -- Route 34; the price is Gleaming Comforts' when installed (half with
-  -- CASUAL).
+  -- CASUAL); its moves follow the power rule by the Johto badges.
   local function eggTutor(vm, opts)
     return EggTutor.run({
       game = game, S = require("src.script.gen2.Specials").shared,
+      cap = function() return Places.powerCap(Places.johtoCount(Places.badges(game and game.save))) end,
       price = function(n)
         local comforts = mod.find and mod.find("gleaming_comforts")
         local x = comforts and comforts.exports

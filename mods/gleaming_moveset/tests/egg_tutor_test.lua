@@ -21,7 +21,9 @@ local function data()
       RAICHU = { name = "RAICHU", eggMoves = {}, evolutions = {} },
       DITTO = { name = "DITTO", eggMoves = {}, evolutions = {} },
     },
-    moves = { SING = { name = "SING" }, BIDE = { name = "BIDE" }, NASTY_PLOT = { name = "NASTY PLOT" } },
+    moves = { SING = { name = "SING" }, BIDE = { name = "BIDE", power = 0 }, NASTY_PLOT = { name = "NASTY PLOT" },
+      EXTREMESPEED = { name = "EXTREMESPEED", power = 80 }, OUTRAGE = { name = "OUTRAGE", power = 120 },
+      DUAL_CHOP = { name = "DUAL CHOP", power = 40 } },
     gen2Maps = { DAY_CARE = { objects = { { index = 1, x = 2, y = 3 }, { index = 2, x = 5, y = 3 } } } },
   }
 end
@@ -37,6 +39,23 @@ do
   T.eq(join(EggTutor.movesFor(d, { species = "PICHU", moves = {} })), "SING BIDE NASTY_PLOT", "Pichu: its own")
   T.eq(#EggTutor.movesFor(d, { species = "PIKACHU", isEgg = true, moves = {} }), 0, "an Egg: none")
   T.eq(#EggTutor.movesFor(d, { species = "DITTO", moves = {} }), 0, "a line with no egg moves: none")
+end
+
+-- The power rule by Johto badges (Places.powerCap): 60 at most below five,
+-- 80 below eight, anything from eight; Places.POWER's numbers count.
+do
+  local d = data()
+  d.pokemon.PICHU.eggMoves = { "SING", "EXTREMESPEED", "OUTRAGE", "DUAL_CHOP" }
+  local mon = { species = "PICHU", moves = {} }
+  local moves, held = EggTutor.movesFor(d, mon, 60)
+  T.eq(join(moves), "SING", "60: status moves only here (Dual Chop hits for 80)")
+  T.eq(held, 3, "three left out")
+  moves, held = EggTutor.movesFor(d, mon, 80)
+  T.eq(join(moves), "SING EXTREMESPEED DUAL_CHOP", "80: ExtremeSpeed and Dual Chop too")
+  T.eq(held, 1, "Outrage left out")
+  moves, held = EggTutor.movesFor(d, mon)
+  T.eq(join(moves), "SING EXTREMESPEED OUTRAGE DUAL_CHOP", "no cap: all")
+  T.eq(held, 0, "none left out")
 end
 
 -- ------------------------------------------------------------ the map
@@ -88,7 +107,7 @@ local function session(answers)
     return table.remove(answers.rows, 1) or 0
   end
   local co = coroutine.create(function()
-    return EggTutor.run({ game = game, S = S, price = answers.price }, vm, answers.opts)
+    return EggTutor.run({ game = game, S = S, price = answers.price, cap = answers.cap }, vm, answers.opts)
   end)
   local ok, res = coroutine.resume(co)
   while ok and coroutine.status(co) == "suspended" do
@@ -135,6 +154,28 @@ do
   T.eq(free.result, "SING", "free (the Tutor Master's row): taught with no question")
   T.eq(free.money, 5000, "and nothing paid")
   T.eq(free.shown[1], EggTutor.TEXT.which, "no hello")
+end
+
+-- With few badges: the hello says stronger moves need more; a Pokemon
+-- whose moves are all too strong is told so.
+do
+  local strong = session({ mons = { { species = "RAICHU", moves = {} } }, rows = { 1 }, yes = { true },
+    cap = function() return 60 end })
+  T.eq(strong.shown[2], EggTutor.TEXT.more, "the hello's second box: more badges, stronger moves")
+  T.eq(strong.result, "SING", "a move under the cap is taught")
+  local saved = data
+  data = function()
+    local d = saved()
+    d.pokemon.PICHU.eggMoves = { "OUTRAGE" }
+    return d
+  end
+  local none = session({ mons = { { species = "RAICHU", moves = {} } }, rows = {}, yes = {},
+    cap = function() return 60 end })
+  data = saved
+  T.check(join(none.shown):find("strong for now", 1, true) ~= nil, "only strong moves: come back with badges")
+  local all = session({ mons = { { species = "RAICHU", moves = {} } }, rows = { 1 }, yes = { true },
+    cap = function() return math.huge end })
+  T.check(all.shown[2] ~= EggTutor.TEXT.more, "eight badges: no word about badges")
 end
 
 -- Not enough money: the line, nothing taught.
