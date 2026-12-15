@@ -21,7 +21,9 @@
 --     battle, ordinary trainers from three badges)
 --     (src/Difficulty.lua);
 --   * on Hard and Ultra the marts sell battle items by badges
---     (src/Marts.lua; the newer ones with gleaming_items installed);
+--     (src/Marts.lua; the newer ones with gleaming_items installed), and
+--     at six badges Laser (Gleaming Rivals) or Elm phones about them
+--     (src/MartCall.lua);
 --   * the debug menu's Difficulty tab when gleaming_debug is installed.
 --
 -- Needs gleaming_ai and gleaming_evs (their `exports`, looked up when they
@@ -86,6 +88,58 @@ return function(mod)
       return a, b, c
     end)
   end
+
+  -- The call about the strongest items (src/MartCall.lua): on a step
+  -- outside, with nothing else going on, once in a save.
+  local MartCall = require(src .. "MartCall")
+  local sinceCall = MartCall.GAP
+  local function told()
+    local t = mod.save and mod.save:get("told")
+    return type(t) == "table" and t or {}
+  end
+  -- Laser (Gleaming Rivals, with his number), else Elm.
+  local function caller(save)
+    local rx = exportsOf("gleaming_rivals") or {}
+    local Phone = require("src.core.gen2.Phone")
+    local index = rx.CapLaserPhone and rx.CapLaserPhone.INDEX and rx.CapLaserPhone.INDEX.laser
+    return MartCall.who(function(key)
+      if key == "laser" then return type(rx.hasNumberOf) == "function" and rx.hasNumberOf("laser") == true end
+      return Phone.hasContact(save, MartCall.ELM) == true
+    end, index)
+  end
+  local function ringMartCall()
+    local world = game and game.world
+    local save = game and game.save
+    if not (world and world.map and world.vm and save) then return nil, "no world" end
+    if not MartCall.due(Difficulty.raised(difficulty()), Difficulty.badges(save),
+        mod.find ~= nil and mod.find("gleaming_items") ~= nil, told()) then
+      return nil, "no call due"
+    end
+    if world:busy() or world:scriptRunning() or world.queuedScript then return nil, "busy" end
+    if game.stack and game.overworld and game.stack:top() ~= game.overworld then return nil, "a screen is open" end
+    local okM, Map = pcall(require, "src.world.gen2.Map")
+    if not (okM and Map.isOutside(world.map.def or {})) then return nil, "inside" end
+    local who = caller(save)
+    sinceCall = 0
+    if not who then return nil, "nobody to call" end
+    local rows, texts = MartCall.script(who)
+    local data = game.data
+    data.gen2Text = data.gen2Text or {}
+    data.gen2Scripts = data.gen2Scripts or {}
+    for k, v in pairs(texts) do data.gen2Text[k] = v end
+    local key = MartCall.KEY .. ":" .. MartCall.ID
+    data.gen2Scripts[key] = rows
+    local t = told()
+    t[MartCall.ID] = true
+    if mod.save then mod.save:set("told", t) end
+    return world:receivePhoneCall({ contact = who.contact, scriptKey = key }), who.key
+  end
+  mod.events:on("world.stepped", function()
+    sinceCall = sinceCall + 1
+    if sinceCall < MartCall.GAP then return end
+    local ok, err = pcall(ringMartCall)
+    if not ok then print("[gleaming_difficulty] a call failed: " .. tostring(err)) end
+  end)
 
   -- ULTRA with gleaming_scaling installed: the bosses always at its
   -- reference + 2, whatever LEVEL SCALING says (PR 5).  Asked once, from
@@ -251,6 +305,8 @@ return function(mod)
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Difficulty = Difficulty
+  -- Rings the battle items call now when the map allows it (the driver's).
+  exports.ringMartCall = function() return ringMartCall() end
   exports.LEVELS = { NORMAL = Difficulty.NORMAL, HARD = Difficulty.HARD, ULTRA = Difficulty.ULTRA }
   -- The option as it stands now.
   exports.difficulty = difficulty

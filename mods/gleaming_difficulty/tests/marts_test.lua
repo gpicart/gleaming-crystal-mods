@@ -115,6 +115,28 @@ eq(#open(13), 27, "ULTRA too")
 mod.options:set("difficulty", "normal")
 eq(#open(13), 2, "back to NORMAL: Crystal's shelf")
 
+-- ------------------------------------------------------------ the call
+
+local MartCall = require("mods.gleaming_difficulty.src.MartCall")
+check(MartCall.due(true, 6, true, {}), "the call is due on HARD with six badges and Gleaming Items")
+check(not MartCall.due(false, 16, true, {}), "...never on NORMAL")
+check(not MartCall.due(true, 5, true, {}), "...not before six badges")
+check(not MartCall.due(true, 6, false, {}), "...not without Gleaming Items")
+check(not MartCall.due(true, 6, true, { battle_items = true }), "...said once")
+local function holding(keys) return function(k) return keys[k] == true end end
+eq(MartCall.who(holding({ laser = true, elm = true }), 41).key, "laser", "Laser calls when he can")
+eq(MartCall.who(holding({ laser = true, elm = true }), nil).key, "elm", "without Gleaming Rivals: Elm")
+eq(MartCall.who(holding({ elm = true }), 41).contact, 4, "without Laser's number: Elm, contact 4")
+eq(MartCall.who(holding({}), 41), nil, "nobody to call")
+for key, text in pairs(MartCall.LINES) do
+  for line in (text .. "\n"):gmatch("([^\n\v\f]*)[\n\v\f]") do
+    local plain = line:gsub("{PLAYER}", "XXXXXXX")
+    check(#plain <= 18, "%s's line fits 18 glyphs: %q", key, line)
+  end
+end
+local rows, texts = MartCall.script(MartCall.who(holding({ laser = true }), 41))
+eq(rows[1].op .. " " .. tostring(texts[rows[1].text] ~= nil), "writetext true", "the script writes its text")
+
 if failures > 0 then
   io.stderr:write(("%d of %d checks failed\n"):format(failures, checks))
   os.exit(1)

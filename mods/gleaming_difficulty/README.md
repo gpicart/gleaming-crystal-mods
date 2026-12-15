@@ -29,6 +29,7 @@ Hard and Ultra for the original Pokemon Gold, Silver and Crystal: trained bosses
   - from 3 badges, all but Violet and Azalea: LEFTOVERS, FOCUS BAND, BRIGHTPOWDER ¥4,000, and with Gleaming Items MUSCLE BAND, WISE GLASSES, SHELL BELL ¥4,000 and EVIOLITE ¥2,000;
   - from 4 badges GOLD BERRY ¥600, from 6 MIRACLEBERRY ¥800.
   - From 6 badges, with Gleaming Items, Goldenrod 3F, Celadon 5F and the Indigo Plateau sell the CHOICE BAND, SPECS and SCARF, LIFE ORB, FOCUS SASH, ROCKY HELMET, EXPERT BELT and ASSAULT VEST at ¥4,000.
+  - At 6 badges, with Gleaming Items, Laser phones once to tell you about Goldenrod 3F (Elm when Gleaming Rivals is not installed or you don't have Laser's number), on a step outside.
   - An item already on the shelf is not repeated, and no price is under Crystal's, so selling back never makes money. NORMAL keeps Crystal's shelves.
 - Your rival's first battle, in Cherrygrove, the Battle Tower and link battles stay as Crystal has them.
 - Nothing is stored: each team is worked out when the battle starts, so a changed option counts from the next battle, with no restart.

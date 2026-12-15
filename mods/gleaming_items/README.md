@@ -28,7 +28,7 @@ The Choice items lock the holder on the first move it uses until it leaves the f
 Physical or special is the move's category with Gleaming Split, its type's without. Part of Gleaming Pack: Modern Battles. With Gleaming Menus, each has its own drawing in the bag, after its icon in the modern games; without it, Crystal's plain item icon. 
 ## Where to buy them
 
-- **HARD and ULTRA** (Gleaming Difficulty): the marts, by badges. From 3 badges MUSCLE BAND, WISE GLASSES, SHELL BELL (¥4,000) and EVIOLITE (¥2,000) at every general mart but Violet's and Azalea's; from 6 badges the other eight (¥4,000) at Goldenrod 3F, Celadon 5F and the Indigo Plateau.
+- **HARD and ULTRA** (Gleaming Difficulty): the marts, by badges. From 3 badges MUSCLE BAND, WISE GLASSES, SHELL BELL (¥4,000) and EVIOLITE (¥2,000) at every general mart but Violet's and Azalea's; from 6 badges the other eight (¥4,000) at Goldenrod 3F, Celadon 5F and the Indigo Plateau; Laser phones to tell you (Elm without Gleaming Rivals).
 - **Any difficulty** (Gleaming Frontier): the Battle Tower clerk's TRAINING shelf, 24 BP each.
 
 With Gleaming Debug installed (a development tool), an Items tab on the debug menu's Mods page: All battle items (one of each in the bag) and No battle items.

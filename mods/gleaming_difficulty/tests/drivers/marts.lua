@@ -7,7 +7,8 @@
 -- on NORMAL (Crystal's shelves) and HARD (the tiers); a LIFE ORB bought
 -- through the real menu at its own price; selling pays less than buying for
 -- every new row; the Battle Tower clerk's TRAINING shelf has the twelve new
--- items at 24 BP.  Shots in SHOT_DIR (marts-*.png).
+-- items at 24 BP; at six badges Laser phones about Goldenrod 3F, once.
+-- Shots in SHOT_DIR (marts-*.png).
 local U = require("tests.drivers.util")
 local Mon = require("src.battle.gen2.Mon")
 
@@ -130,5 +131,32 @@ return function(game)
     for _, id in ipairs(loader.exports.gleaming_items.ITEMS) do if r.id == id and r.bp == 24 then n = n + 1 end end
   end
   ok(n == 12, "the BP shop's TRAINING shelf: the twelve at 24 BP (%d)", n)
+
+  -- Laser's call (HARD, six badges, his number held), outside.
+  local Phone = require("src.core.gen2.Phone")
+  local rivals = loader.exports.gleaming_rivals
+  local ex = loader.exports.gleaming_difficulty
+  Phone.addContact(save, 4)
+  if rivals and rivals.CapLaserPhone then Phone.addContact(save, rivals.CapLaserPhone.INDEX.laser) end
+  for i = 1, 900 do
+    if not game.stack:top() and world:acceptsMenuInput() and not world:scriptRunning()
+      and not world:busy() then break end
+    if i % 60 == 0 then U.tap(game, "a") end
+    U.wait(1)
+  end
+  local rang, why = ex.ringMartCall()
+  U.wait(5)
+  ok(world:scriptRunning() and why == "laser", "the phone rings: Laser (%s, %s)", tostring(rang), tostring(why))
+  U.wait(200)
+  for i = 1, 6 do
+    U.tap(game, "a") U.wait(30)
+    if i == 3 then U.still(game, out .. "/marts-laser-call.png") end
+  end
+  for _ = 1, 400 do
+    if not world:scriptRunning() then break end
+    U.tap(game, "a") U.wait(10)
+  end
+  local again = select(2, ex.ringMartCall())
+  ok(again == "no call due", "said once (%s)", tostring(again))
   finish()
 end
