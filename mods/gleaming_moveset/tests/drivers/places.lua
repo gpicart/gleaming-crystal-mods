@@ -56,8 +56,13 @@ return function(game)
   end
   ok(#missing == 0, "all 55 TMs and 5 tutor moves have a place (missing: %s)", table.concat(missing, " "))
 
-  -- The marts: Crystal's rows first, then the mod's.
+  -- The marts: none of the mod's rows on a new game (no badge); with every
+  -- badge, Crystal's rows first, then the mod's.
   local lists = data.gen2Marts.lists
+  Places.stock(lists, Places.badges(save))
+  ok(#lists[3] > 0 and lists[3][#lists[3]] ~= "TM_AERIAL_ACE",
+    "no badge: Violet sells none of the mod's TMs (last row %s)", tostring(lists[3][#lists[3]]))
+  Places.stock(lists, function() return true end)
   local badMart = 0
   for mart, moves in pairs(Places.shelves()) do
     local list = lists[mart + 1]

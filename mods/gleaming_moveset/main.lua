@@ -50,6 +50,7 @@ return function(mod)
   local TutorSprite = require(src .. "TutorSprite")
   local LineMoves = require(src .. "LineMoves")
   local EggTutor = require(src .. "EggTutor")
+  local MartCalls = require(src .. "MartCalls")
 
   -- A hard dependency (manifest): the loader runs the split first, or does
   -- not run this mod at all.
@@ -248,8 +249,74 @@ return function(mod)
     Places.apply(data, TutorSprite.NAME, function(move)
       local def = data.moves and data.moves[move]
       return def and def.name or move
-    end)
+    end, Places.badges(game.save))
     EggTutor.apply(data, TutorSprite.NAME)
+  end)
+  -- The marts' TMs follow the badges (Places.stock): again on loading a
+  -- save and on every map, so a badge won in a gym opens its town's mart.
+  local function restock()
+    local data = game and game.data
+    local marts = data and data.gen2Marts
+    if marts then Places.stock(marts.lists, Places.badges(game.save)) end
+  end
+  mod.events:on("save.loaded", function() pcall(restock) end)
+  mod.events:on("save.created", function() pcall(restock) end)
+  mod.events:on("map.entered", function() pcall(restock) end)
+
+  -- The calls about the TMs on sale (src/MartCalls.lua): on a step outside,
+  -- with nothing else going on, a due call rings once in a save (the told
+  -- ones in the mod's save, "told").
+  local sinceCall = MartCalls.GAP
+  local function told()
+    local t = mod.save and mod.save:get("told")
+    return type(t) == "table" and t or {}
+  end
+  -- Who says `call`: Cap or Kris (Gleaming Rivals', with their number),
+  -- else Elm.
+  local function martCaller(call, save)
+    local rivals = mod.find and mod.find("gleaming_rivals")
+    local rx = rivals and rivals.exports or {}
+    local Phone = require("src.core.gen2.Phone")
+    local holds = {
+      elm = function() return Phone.hasContact(save, MartCalls.ELM) end,
+      cap = function() return type(rx.hasNumberOf) == "function" and rx.hasNumberOf("cap") == true end,
+      kris = function() return type(rx.hasNumber) == "function" and rx.hasNumber(save) == true end,
+    }
+    return MartCalls.who(call, function(key) return holds[key] ~= nil and holds[key]() end, {
+      cap = rx.CapLaserPhone and rx.CapLaserPhone.INDEX.cap,
+      kris = rx.Kris and rx.Kris.PHONE_INDEX,
+    })
+  end
+  local function ringMartCall()
+    local world = game and game.world
+    local save = game and game.save
+    if not (world and world.map and world.vm and save) then return nil, "no world" end
+    if world:busy() or world:scriptRunning() or world.queuedScript then return nil, "busy" end
+    if game.stack and game.overworld and game.stack:top() ~= game.overworld then return nil, "a screen is open" end
+    local okM, Map = pcall(require, "src.world.gen2.Map")
+    if not (okM and Map.isOutside(world.map.def or {})) then return nil, "inside" end
+    local call = MartCalls.due(Places.badges(save), told())
+    if not call then return nil, "no call due" end
+    local who = martCaller(call, save)
+    sinceCall = 0
+    if not who then return nil, "nobody to call" end
+    local rows, texts = MartCalls.script(call, who)
+    local data = game.data
+    data.gen2Text = data.gen2Text or {}
+    data.gen2Scripts = data.gen2Scripts or {}
+    for k, v in pairs(texts) do data.gen2Text[k] = v end
+    local key = MartCalls.KEY .. ":" .. call.id
+    data.gen2Scripts[key] = rows
+    local t = told()
+    t[call.id] = true
+    if mod.save then mod.save:set("told", t) end
+    return world:receivePhoneCall({ contact = who.contact, scriptKey = key }), who.key
+  end
+  mod.events:on("world.stepped", function()
+    sinceCall = sinceCall + 1
+    if sinceCall < MartCalls.GAP then return end
+    local ok, err = pcall(ringMartCall)
+    if not ok then print("[gleaming_moveset] a call failed: " .. tostring(err)) end
   end)
   -- The egg-move tutor (src/EggTutor.lua), in the Day-Care's house on
   -- Route 34; the price is Gleaming Comforts' when installed (half with
@@ -293,6 +360,10 @@ return function(mod)
   exports.Machines = Machines
   exports.Anims = Anims
   exports.Places = Places
+  exports.MartCalls = MartCalls
+  exports.restock = function() return restock() end
+  -- Rings the due call now when the map allows it (the driver's).
+  exports.ringMartCall = function() return ringMartCall() end
   -- The full level-up list of `species` ({ level, move } rows): its own
   -- rows and its pre-evolutions' in the lists in use (src/LineMoves.lua).  Gleaming Comforts' RELEARN and
   -- Gleaming Dex's Moves tab read it.
