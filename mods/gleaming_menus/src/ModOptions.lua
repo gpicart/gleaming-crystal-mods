@@ -59,7 +59,7 @@ ModOptions.PAGES = {
     { header = "Screens", sub = { id = "gleaming.look.dex", title = "Pokedex",
       desc = "The Pokedex, and the DexNav's call and chain.", items = { mod("gleaming_dex"),
         mod("gleaming_dexnav") } } },
-    mod("gleaming_ui"), mod("gleaming_battle"), mod("gleaming_card") } },
+    mod("gleaming_ui"), mod("gleaming_battle"), mod("gleaming_card"), mod("gleaming_moments") } },
 }
 
 -- Each top-level page's description, for the footer.
@@ -175,6 +175,7 @@ ModOptions.DESC = {
   ["gleaming_box.start"] = "A BOX row in START opens the boxes anywhere.",
   ["gleaming_box.full"] = "Next: a catch goes on to the next box with room.",
   ["gleaming_card.card"] = "The trainer card as Gleaming's licence.",
+  ["gleaming_moments.moments"] = "Evolving, hatching and the Hall of Fame on a stage.",
   ["gleaming_dex.dex"] = "The Pokedex as Gleaming's screens.",
   ["gleaming_dexnav.call"] = "The DexNav's card can call a wild Pokemon out.",
   ["gleaming_dexnav.chain"] = "Beating or catching one kind in a row builds a chain.",

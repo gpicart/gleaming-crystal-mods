@@ -58,6 +58,10 @@ do
   -- The tree: every mod once as a plain item (its home), sub-pages with a
   -- footer, ids unique, and no row key taken twice.
   local homes, ids, keys = {}, {}, {}
+  local function keys_of(placed, id)
+    for k in pairs(placed) do if k:sub(1, #id + 1) == id .. "." then return true end end
+    return false
+  end
   ModOptions.walk(nil, function(page, depth)
     T.check(not ids[page.id], page.id .. " is one page")
     ids[page.id] = true
@@ -79,9 +83,20 @@ do
     gleaming_rockets = "gleaming.world", gleaming_celebi = "gleaming.world", gleaming_rematch = "gleaming.world",
     gleaming_comforts = "gleaming.comfort.menus", gleaming_unlocks = "gleaming.comfort.menus",
     gleaming_box = "gleaming.look.box", gleaming_card = "gleaming.look", gleaming_dex = "gleaming.look.dex",
-    gleaming_dexnav = "gleaming.look.dex", gleaming_shiny = "gleaming.exp",
+    gleaming_dexnav = "gleaming.look.dex", gleaming_shiny = "gleaming.exp", gleaming_moments = "gleaming.look",
   }
   for id, page in pairs(want) do T.eq(homes[id], page, id .. "'s rows are on " .. page) end
+  -- Every mod of this repository that defines rows has a home in the tree
+  -- (or is skipped): a new mod left out lands under Other, after every
+  -- other author's mod.
+  for id in io.popen("ls mods"):lines() do
+    local f = io.open("mods/" .. id .. "/main.lua")
+    local src = f and f:read("*a") or ""
+    if f then f:close() end
+    if src:find("options:define", 1, true) and not ModOptions.SKIP[id] then
+      T.check(homes[id] or keys_of(keys, id), id .. " has rows in the Gleaming tree, not under Other")
+    end
+  end
   for _, key in ipairs({ "gleaming_comforts.lastItem", "gleaming_comforts.casual", "gleaming_comforts.repelAgain",
     "gleaming_comforts.autosave" }) do
     T.check(keys[key], key .. " is on a sub-page of its own")
