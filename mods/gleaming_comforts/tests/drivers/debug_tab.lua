@@ -163,7 +163,7 @@ return function(game)
   if not ok(page ~= nil, "the Comforts tab is open") then return finish() end
   ok(labels(page):find("REPEL AGAIN", 1, true) ~= nil, "the mod's rows first")
   ok(labels(page):find("Repel: 1 step left, Autosave now, Fight a boss, Fill the party, Gift a Pokemon, "
-    .. "Give the HMs, Last item, Nurse list", 1, true) ~= nil, "then its own (%s)", labels(page))
+    .. "Give the HMs, Next ball critical, Tree Mallet, Trade items, Kadabra a level short, Last item, Nurse list", 1, true) ~= nil, "then its own (%s)", labels(page))
   shot("comforts-debug-1-tab.png")
 
   -- Repel: 1 step left, then one step on the map.
