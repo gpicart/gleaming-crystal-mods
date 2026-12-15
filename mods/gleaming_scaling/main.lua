@@ -76,6 +76,12 @@ return function(mod)
         return def and def.baseStats and Mon.stats(def.baseStats, mon.dvs, level, mon.statExp)
       end,
       rebuild = function(mon, species, level, keepMoves) rebuild(data, mon, species, level, keepMoves) end,
+      moveDef = function(id) return data.moves and data.moves[id] end,
+      makeMove = function(id)
+        local m = data.moves and data.moves[id]
+        return { id = id, pp = m and m.pp or 0, maxPp = m and m.pp or 0 }
+      end,
+      restat = function(mon) Mon.refreshStats(mon, data) end,
     })
     return party
   end)

@@ -80,6 +80,39 @@ return function(mod)
     return original(view, species, region, save)
   end)
 
+  -- The fossils: a scientist in the Ruins of Alph's research center, one
+  -- per puzzle solved, and Kris's call about him (src/Fossils.lua).
+  local Fossils = require(src .. "Fossils")
+  local fossils = Fossils.attach(mod, function() return game end)
+
+  -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
+  -- development tool, is installed.
+  local debugAdded = false
+  mod.events:on("game.ready", function()
+    local debug = mod.find and mod.find("gleaming_debug")
+    if debugAdded or not (debug and debug.exports and debug.exports.addPage) then return end
+    debugAdded = true
+    require(src .. "Debug").register(debug.exports, {
+      Fossils = Fossils,
+      store = function() return mod.save end,
+      last = function() return lastVersion end,
+      solved = fossils.solved,
+      solve = function(name)
+        local ok, FlagIds = pcall(require, "src.core.gen2.FlagIds")
+        local world = game and game.world
+        if not (ok and world and world.events) then return end
+        local id = FlagIds.events(game.data.gen2Constants)[name]
+        if id then world.events:set(id, true) end
+      end,
+      legends = function()
+        local legends = mod.exports and mod.exports.legends
+        local list = mod.exports and mod.exports.Legends and mod.exports.Legends.LIST
+        if not (legends and list) then return nil end
+        return require(src .. "Debug").legendRows(legends, list)
+      end,
+    })
+  end)
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Mix = Mix

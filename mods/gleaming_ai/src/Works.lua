@@ -389,6 +389,32 @@ function Works.nothingWorks(b, mon)
   return #ok == 0 and #gone > 0
 end
 
+-- The player's stats are not lowered past this stage (its negative) while
+-- another move can do something (src/Clauses.lua).
+Works.DROP_CAP = 2
+
+-- A stat-down move whose stat is already at -DROP_CAP or lower on the
+-- player's Pokemon: it still works, but has done what it can.
+function Works.spentDrop(b, def)
+  engine()
+  if not def or damaging(def) then return false end
+  local change = Effects.STAT_CHANGES[def.effect]
+  if not change or change[3] == "self" or change[2] >= 0 then return false end
+  return ((b.stages.player or {})[change[1]] or 0) <= -Works.DROP_CAP
+end
+
+-- Every move of the active Pokemon that may work is a spent stat-down
+-- move: a Kadabra left with Teleport and Flash after Flash brought the
+-- player's accuracy to -2.
+function Works.onlySpentDrops(b, mon)
+  local ok = Works.split(b, mon)
+  if #ok == 0 then return false end
+  for _, m in ipairs(ok) do
+    if not Works.spentDrop(b, b:moveDef(m.id)) then return false end
+  end
+  return true
+end
+
 -- The enemy cannot choose its move this turn: a two-turn move, a lock, an
 -- Encore, Bide, a recharge.
 function Works.locked(b)
@@ -437,7 +463,8 @@ end
 -- hit and take alike, never against a type.
 Works.INTIMIDATE_BONUS = 5
 
--- The bench Pokemon to send in when nothing the active one knows can work:
+-- The bench Pokemon to send in when nothing the active one knows can work
+-- (or all it has left are spent stat-down moves, Works.onlySpentDrops):
 -- among those with an attack that works (one with only status moves would
 -- soon be stuck too: a Metapod for a Kakuna, both knowing only Harden),
 -- the one whose working attacks hit the player hardest by type, then the
@@ -447,7 +474,7 @@ Works.INTIMIDATE_BONUS = 5
 function Works.stuckSwitch(b, skip)
   engine()
   if Works.locked(b) or Works.trapped(b) then return nil end
-  if not Works.nothingWorks(b, b.enemy) then return nil end
+  if not Works.nothingWorks(b, b.enemy) and not Works.onlySpentDrops(b, b.enemy) then return nil end
   return Works.bestBench(b, skip)
 end
 
