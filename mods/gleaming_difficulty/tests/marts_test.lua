@@ -49,8 +49,11 @@ eq(#violet1, 19, "one badge at Violet: 17 boosters and two Berries")
 local price = {}
 for _, r in ipairs(violet1) do price[r[1]] = r[2] end
 eq(price.MAGNET, 1000, "a booster at 1000")
-eq(price.CHARCOAL, 9800, "Charcoal never under Crystal's 9800")
-eq(price.DRAGON_SCALE, 2100, "Dragon Scale never under Crystal's 2100")
+eq(price.CHARCOAL, 1000, "Charcoal at 1000 like every booster (Crystal's is 9800)")
+eq(price.DRAGON_SCALE, 1000, "Dragon Scale at 1000 too (Crystal's is 2100)")
+eq(Marts.sellPrice("CHARCOAL", items.CHARCOAL), 1000, "Charcoal sells on 1000's half")
+eq(Marts.sellPrice("MAGNET", items.MAGNET), 100, "a booster cheaper in Crystal keeps its own")
+eq(Marts.sellPrice("LEFTOVERS", items.LEFTOVERS), 200, "not a booster: its own price")
 eq(price.BERRY, 200, "Berry 200")
 eq(price.MINT_BERRY, 250, "Mint Berry 250")
 check(not ids(Marts.rows(2, 3, items, all)):find(" LEFTOVERS ", 1, true), "Violet: no second tier")
@@ -79,7 +82,8 @@ eq(#Marts.rows(15, 16, items, all), 0, "Mahogany's Rocket shop: nothing")
 local sparse = { MAGNET = { name = "MAGNET", price = 100 } }
 eq(#Marts.rows(13, 16, sparse, all), 1, "an item the game lacks is never shown")
 for _, r in ipairs(Marts.rows(32, 16, items, all)) do
-  check(r[2] >= (items[r[1]].price or 0), "%s at %d is not under Crystal's %d", r[1], r[2], items[r[1]].price)
+  local floor = Marts.sellPrice(r[1], items[r[1]])
+  check(r[2] >= floor, "%s at %d is not under what it sells on, %d", r[1], r[2], floor)
 end
 
 -- ------------------------------------------------------------ main.lua
@@ -110,10 +114,24 @@ check(e[1].id == "POTION" and e[2].id == "LEFTOVERS", "Crystal's rows stay first
 local last = e[#e]
 eq(last.id .. " " .. last.price, "EVIOLITE 2000", "the new rows carry their own price")
 eq(#open(13, "BARGAIN"), 0, "the bargain shop is left alone")
+-- Selling back: half the shelf price on HARD, half Crystal's on NORMAL.
+local function sellPay(id)
+  local m = setmetatable({ items = items, marts = marts, save = save, martId = 13,
+    martType = "STANDARD", text = {}, sellText = {} }, MartMenu)
+  m:offerToSell(id, 1)
+  return MartMenu.sellPrice(m.qtyItem.price, 1)
+end
+eq(sellPay("CHARCOAL"), 500, "HARD: Charcoal sells for 500, not 4900")
+eq(sellPay("DRAGON_SCALE"), 500, "HARD: Dragon Scale sells for 500")
+eq(sellPay("POTION"), 150, "HARD: anything else sells as in Crystal")
+for _, r in ipairs(open(13)) do
+  check(r.price >= 2 * sellPay(r.id), "HARD: %s bought at %d sells for no more", r.id, r.price)
+end
 mod.options:set("difficulty", "ultra")
 eq(#open(13), 27, "ULTRA too")
 mod.options:set("difficulty", "normal")
 eq(#open(13), 2, "back to NORMAL: Crystal's shelf")
+eq(sellPay("CHARCOAL"), 4900, "NORMAL: Charcoal sells as in Crystal")
 
 -- ------------------------------------------------------------ the call
 
