@@ -198,6 +198,22 @@ do
     end
     T.check(good, s.id .. " has a 16x16 drawing in the marts")
   end
+  local JarScreen = require("mods.gleaming_exp.src.JarScreen")
+  for i, s in ipairs(Candy.SIZES) do
+    local rows, inks, good = JarScreen.ICONS[i], JarScreen.ICON_INKS[i], true
+    for _, row in ipairs(rows or {}) do
+      for ch in row:gmatch("[^ #]") do good = good and inks[ch] ~= nil end
+    end
+    local mart = 0
+    for _, row in ipairs(ItemArt[s.id].rows) do
+      for _ in row:gmatch("[^.]") do mart = mart + 1 end
+    end
+    local jar = 0
+    for _, row in ipairs(rows or {}) do
+      for _ in row:gmatch("[^ ]") do jar = jar + 1 end
+    end
+    T.check(good and #rows <= JarScreen.CARD_H - 1 and jar == mart, s.id .. ": the jar draws the mart's icon")
+  end
 end
 
 run.release()
