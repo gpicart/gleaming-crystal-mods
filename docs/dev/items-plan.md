@@ -4,7 +4,7 @@ Gleaming Crystal's battle items for the ORIGINAL Pokemon Crystal on
 gen1recomp, as their own mod, and the marts that sell them on HARD and
 ULTRA, as Gleaming Crystal does to make those difficulties bearable.
 
-Status: plan, waiting for the owner's OK.
+Status: pull request 1 coded (the items and their numbers).
 
 ## What changes for the player, said plainly
 
@@ -146,8 +146,9 @@ Gleaming's third store, Goldenrod Harbor, does not exist in Crystal.
 
 ## 1. The items and their numbers
 
-- `gleaming_items`: the twelve records (names in mixed case as the
-  GleamingUI rule says), descriptions in Crystal's two lines, prices.
+- `gleaming_items`: the twelve records (names in Crystal's capitals, as
+  the other mods' items; the Gleaming look shows them in mixed case),
+  descriptions in Crystal's two lines, prices.
 - Damage and speed: Muscle Band, Wise Glasses, Expert Belt, Life Orb
   (damage and recoil), the Choice items' boosts, Eviolite, Assault Vest's
   Special Defense, through the `battle.damage` hook and
