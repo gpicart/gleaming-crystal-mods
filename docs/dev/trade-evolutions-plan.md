@@ -7,8 +7,8 @@ default.
 
 | What | Goes into | Pull requests |
 | --- | --- | --- |
-| The rule, the bag use, the party screen's ABLE | `gleaming_comforts` | 1 |
-| CAN EVOLVE, the Pokedex's line, debug rows, docs | `gleaming_comforts`, `gleaming_dex`, `gleaming_debug` | 1 |
+| The rule, the bag use, CAN EVOLVE | `gleaming_comforts` | 1 |
+| The Pokedex's line, debug rows, docs | `gleaming_dex`, `gleaming_comforts` | 1 |
 
 ## What was checked
 
@@ -30,9 +30,10 @@ default.
   (Up-Grade). Gold and Silver have the same rows and the same four items.
 - The four items are already found in all three games; none is added
   anywhere.
-- The party screen's ABLE / NOT ABLE for a stone (`src/ui/PartyMenu.lua`,
-  `evoStone`) only looks at `EVOLVE_ITEM` rows, so a trade item would read
-  NOT ABLE on every Pokemon unless it is taught.
+- Gen 2's party screen (`src/ui/gen2/PartyMenu.lua`) shows no ABLE / NOT
+  ABLE for a stone (only Gen 1's does), so a trade item used from the bag
+  looks exactly like a stone: the party list, then the evolution or "It
+  won't have any effect.".
 - `gleaming_comforts`' CAN EVOLVE (`src/CanEvolve.lua`) leaves trade rows
   unmarked on purpose; `gleaming_dex`'s `Facts.how` writes "Trade" and
   "Trade, Metal Coat". `gleaming_scaling` and `gleaming_difficulty` already
@@ -44,8 +45,8 @@ default.
   more**, like a level row: after a battle, with a Rare Candy, and again on
   the next level when the player cancels it with B. An Everstone stops it.
 - **King's Rock, Metal Coat, Dragon Scale and Up-Grade** are used from the
-  bag on a party Pokemon, like a stone: the party list reads ABLE on the
-  Pokemon it evolves and NOT ABLE on the rest; the item is used up. An
+  bag on a party Pokemon, like a stone: on one it evolves, the evolution
+  plays and the item is used up; on the rest, "It won't have any effect.". An
   Everstone stops it (Gleaming's rule; Crystal's stones ignore it). Holding
   the item does nothing by itself.
 - **A real trade** still evolves a Pokemon of the ten rows as Crystal does
@@ -64,24 +65,23 @@ With TRADE EVOS OFF, nothing changes from Crystal.
   the evolution did not come from a trade.
 - The four items get `fieldMenu = ITEMMENU_PARTY` and a stone `item_effects`
   record while the row is on (Crystal's own attributes when it is off).
-- ABLE / NOT ABLE for the four items on Crystal's party list and on
-  `gleaming_party`'s.
+- CAN EVOLVE marks the four at 37 or more and the six when their item is in
+  the bag (it asks Crystal's check, which the hook answers).
 - Unit tests for every row and the option off; a driver (`trade_evos`) on
   Crystal and Gold: Kadabra 36 -> Rare Candy -> Alakazam; Onix + Metal Coat
-  from the bag -> Steelix holding its item; Seadra with an Everstone, NOT
-  ABLE; option off, no change. Pictures of the party list with ABLE before
-  the merge.
+  from the bag -> Steelix holding its item; Seadra with an Everstone, refused;
+  option off, no change. Pictures of the party list and the
+  evolution before the merge.
 - README and CHANGELOG.
 
-## 2. The marks, the Pokedex and closing
+## 2. The Pokedex and closing
 
-- CAN EVOLVE marks the four at 37 or more and the six when their item is in
-  the bag (only with TRADE EVOS on).
-- `gleaming_dex`'s evolution line reads "Lv37" and "Use Metal Coat" for the
+- `gleaming_dex`'s evolution line reads "Lv37" and "Metal Coat" (the item
+  alone, as a stone reads) for the
   trade rows when `gleaming_comforts`' TRADE EVOS is on (an export
   `tradeEvos()` the dex asks for), and "Trade" as now otherwise.
-- `gleaming_debug`: on the Comforts tab, "Give trade items" (one of each)
-  and "Lead to Lv36".
+- `gleaming_debug`: on the Comforts tab, "Trade items" (one of each and a
+  Rare Candy) and "Kadabra a level short" (a Kadabra at 36 joins).
 - Docs: `gleaming_comforts` README, `gleaming_dex` README, CHANGELOG; this
   plan's Status line.
 
@@ -98,4 +98,4 @@ puts them.
   Crystal has none of their evolutions.
 - In-game trades with NPCs: unchanged.
 
-Status: plan.
+Status: PR 1 #330 merged, PR 2 coded; gleaming_comforts TRADE EVOS done.

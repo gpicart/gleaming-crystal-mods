@@ -31,6 +31,10 @@
 --     screen where Crystal leaves it empty (src/BattleMarks.lua);
 --   * CATCH RATE and CAN EVOLVE: a ball's chance in the battle pack, a mark
 --     in the party list (src/MenuMarks.lua);
+--   * TRADE EVOS: the evolution.check hook evolves the trade rows without a
+--     trade (level 37, or the item used from the bag like a stone), and
+--     Evolution.apply keeps the held item of one evolved from the bag
+--     (src/TradeEvos.lua);
 --   * CRITICAL CATCH: the later games' critical capture before Crystal's
 --     roll (Catching.vanillaAttempt), with its stars, its one shake and its
 --     line on the battle screen (src/CriticalCatch.lua);
@@ -83,6 +87,7 @@ return function(mod)
   local CriticalCatch = require(src .. "CriticalCatch")
   local TreeMallet = require(src .. "TreeMallet")
   local LowHpBeep = require(src .. "LowHpBeep")
+  local TradeEvos = require(src .. "TradeEvos")
 
   local schema = mod.options:define({
     { key = "repelAgain", type = "toggle", label = "REPEL AGAIN", default = true },
@@ -97,6 +102,7 @@ return function(mod)
     { key = "catchRate", type = "toggle", label = "CATCH RATE", default = false },
     { key = "criticalCatch", type = "toggle", label = "CRITICAL CATCH", default = true },
     { key = "canEvolve", type = "toggle", label = "CAN EVOLVE", default = true },
+    { key = "tradeEvos", type = "toggle", label = "TRADE EVOS", default = true },
     { key = "relearn", type = "toggle", label = "RELEARN", default = true },
     { key = "run", type = "choice", label = "RUN", default = Run.HOLD, choices = Run.CHOICES },
     { key = "freeHms", type = "toggle", label = "FREE HMS", default = false },
@@ -635,6 +641,33 @@ return function(mod)
     if game and game.data then pcall(TreeMallet.apply, game.data) end
   end)
 
+  -- ------------------------------------------------------------- TRADE EVOS
+
+  -- Every evolution check (after a battle, a Rare Candy, a stone, a trade)
+  -- goes through the public evolution.check hook; Evolution.apply, which
+  -- drops a trade row's held item, has none.
+  local Evolution = require("src.core.gen2.Evolution")
+  local function tradeOn() return on("tradeEvos") end
+  mod.hooks:wrap("evolution.check", TradeEvos.hook(tradeOn))
+  Patch.wrap(Evolution, "apply", "gleaming_comforts.trade", function(original, data, mon, entry, ...)
+    return TradeEvos.keepItem(mon, entry, original(data, mon, entry, ...))
+  end)
+  local ItemEffects = require("src.core.gen2.ItemEffects")
+  local tradeRecord = TradeEvos.record({ Evolution = Evolution, ItemEffects = ItemEffects, on = tradeOn })
+  TradeEvos.installRecords(ItemEffects, tradeRecord)
+  local tradeMenus = {}
+  local function applyTradeItems()
+    local data = game and game.data
+    if data then TradeEvos.applyItems(data.items, tradeOn(), tradeMenus) end
+  end
+  mod.events:on("game.ready", function()
+    TradeEvos.installRecords(ItemEffects, tradeRecord, game and game.data)
+    applyTradeItems()
+  end)
+  mod.events:on("mod.options_changed", function(payload)
+    if payload and payload.mod == "gleaming_comforts" and payload.key == "tradeEvos" then applyTradeItems() end
+  end)
+
   -- ---------------------------------------------------------- UNLIMITED TMS
 
   -- Game2:consumeItem is the one place a taught TM leaves the bag; no public
@@ -663,6 +696,9 @@ return function(mod)
   -- down to 100, never below 100), else `n` itself.
   exports.price = function(n) return Casual.price(n, on("casual")) end
   exports.RepelAgain = RepelAgain
+  exports.TradeEvos = TradeEvos
+  -- Whether TRADE EVOS is on (the Pokedex and CAN EVOLVE ask).
+  exports.tradeEvos = tradeOn
   exports.QuickHeal = QuickHeal
   exports.Run = Run
   exports.FreeHms = FreeHms
@@ -730,6 +766,7 @@ return function(mod)
         FreeHms = exports.FreeHms,
         CriticalCatch = CriticalCatch,
         TreeMallet = TreeMallet,
+        TradeEvos = TradeEvos, tradeEvos = tradeOn,
       })
     end
   end)
