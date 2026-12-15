@@ -513,7 +513,6 @@ end
 -- The poison follow-up (docs/dev/ai-gaps-plan.md, PR 3): with the player's
 -- Pokemon poisoned or seeded, a turn the trainer does not lose plays.
 do
-  local Sharp = require("mods.gleaming_ai.src.Sharp")
   local function drained(moves, how, part)
     local b = battle({ { "TANK", moves, 50 } }, { { "PLAIN", { "TACKLE", "GROWL", "SING", "SPLASH" }, 30 } })
     Record.of(b).shown[b.player] = { TACKLE = true, GROWL = true, SING = true, SPLASH = true }
