@@ -64,7 +64,7 @@ return function(game)
     return top and top.battle and top or nil
   end
   -- Plays `turns` turns with the player's first move, then runs.
-  local function play(screen, turns, shot)
+  local function play(turns, shot)
     local done = 0
     for _ = 1, 6000 do
       local top = game.stack:top()
@@ -134,7 +134,7 @@ return function(game)
     local known = {}
     for _, m in ipairs(b.enemy.moves or {}) do known[#known + 1] = m.id end
     picked = {}
-    local turns = play(screen, 6, out .. "/wild-lugia.png")
+    local turns = play(6, out .. "/wild-lugia.png")
     print(("[ai-wild] Lugia knows %s; picked over %d turns: %s"):format(table.concat(known, " "), turns,
       table.concat(picked, " ")))
     ok(#picked >= 3, "it chose %d moves", #picked)
@@ -149,7 +149,7 @@ return function(game)
   if ok(s2 ~= nil, "a Lugia from no script starts a battle") then
     ok(ai.wildKind(s2.battle) == nil and ai.level(s2.battle) == "crystal", "and stays Crystal's (%s, %s)",
       tostring(ai.wildKind(s2.battle)), tostring(ai.level(s2.battle)))
-    play(s2, 0)
+    play(0)
   end
 
   -- ------------------------------------------------------------ the alpha
@@ -182,15 +182,15 @@ return function(game)
             tostring(ai.level(s.battle)))
         end
         picked = {}
-        play(s, 8, (kind == "alpha" and round == 1) and (out .. "/wild-alpha.png") or nil)
+        play(8, (kind == "alpha" and round == 1) and (out .. "/wild-alpha.png") or nil)
         totals[kind].n = totals[kind].n + #picked
         totals[kind].loud = totals[kind].loud + count(picked, LOUD)
         print(("[ai-wild] %s Golem round %d: %s"):format(kind, round, table.concat(picked, " ")))
       end
     end
   end
-  ok(totals.alpha.n >= 8 and totals.alpha.loud == 0, "the alpha never used Explosion, Self-Destruct or Whirlwind (%d of %d)",
-    totals.alpha.loud, totals.alpha.n)
+  ok(totals.alpha.n >= 8 and totals.alpha.loud == 0,
+    "the alpha never used Explosion, Self-Destruct or Whirlwind (%d of %d)", totals.alpha.loud, totals.alpha.n)
   ok(totals.plain.loud > 0, "the plain Golem did (%d of %d)", totals.plain.loud, totals.plain.n)
   finish()
 end
