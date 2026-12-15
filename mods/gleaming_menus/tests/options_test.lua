@@ -49,7 +49,8 @@ do
   T.eq(ModOptions.defaultText({ type = "toggle", default = true }), "On", "a toggle's default: On")
   T.eq(ModOptions.defaultText({ type = "choice", default = "b", choices = { { "A", "a" }, { "GLEAMING", "b" } } }),
     "Gleaming", "a choice's default: its label in mixed case")
-  for _, k in ipairs({ "gleaming.rules", "gleaming.battles", "gleaming.exp", "gleaming.comfort", "gleaming.world", "gleaming.look" }) do
+  for _, k in ipairs({ "gleaming.rules", "gleaming.battles",
+    "gleaming.exp", "gleaming.comfort", "gleaming.world", "gleaming.look" }) do
     T.check(OptionIcons.ROWS[k] ~= nil, k .. " has its own tile")
     T.check(ModOptions.PAGE_DESC[k] ~= nil, k .. " has its footer")
   end
