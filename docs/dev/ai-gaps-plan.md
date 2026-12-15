@@ -7,7 +7,7 @@ the cart's AI against the mod also found a few smaller rules that never
 came over. This plan brings all of them over (the owner's pick: everything,
 the small rules too).
 
-Status: proposed. Merging this pull request is gpicart's OK to start coding.
+Status: approved. PR 1 coded.
 
 | What | Level | Pull request |
 | --- | --- | --- |
