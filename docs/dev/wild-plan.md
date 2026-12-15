@@ -106,9 +106,13 @@ maps (mixed, see 1) and gives the remaining legends and fossils a place.
 
 ## 5. Fossils, debug and closing
 
-- Proposed: a scientist in the Ruins of Alph research center gives Kabuto,
-  Omanyte and Aerodactyl, one each, after 16 badges (gift to the PC box if
-  the party is full). Independent of `gleaming_house`'s pen.
+- Done (owner's picks, 2026-12-15): a new scientist in the Ruins of Alph
+  research center, (1, 2) in front of the machines, gives each fossil for
+  its own puzzle (EVENT_SOLVED_KABUTO/OMANYTE/AERODACTYL_PUZZLE), one per
+  talk, at the badges' level (the house pen's table, Lv 5 to 57); a full
+  party sends it to the current box. The first steps outside the ruins
+  ring Kris (Gleaming Rivals; else Prof. Elm) with the rumour. Independent
+  of `gleaming_house`'s pen. `src/Fossils.lua`.
 - `gleaming_debug` tab: WILD option, version picked last, open the legends'
   flags.
 - README of the mod, root README, index listing

@@ -18,6 +18,16 @@ Part of [Gleaming Pack: Living Johto](../gleaming_pack_world/README.md).
 - **The legends.** No Gen 2 game has Articuno, Zapdos, Moltres, Mewtwo or Mew in the wild. With all sixteen badges, ZAPDOS (Lv 50) waits by the POWER PLANT's door on Route 10, ARTICUNO (Lv 50) on the SEAFOAM ISLANDS' islet on Route 20 and MOLTRES (Lv 50) deep in VICTORY ROAD. Once RED is beaten (kept by this mod, or read from Gleaming Rivals, Rematch, Daily or Exp for a save that beat him before), MEWTWO (Lv 70) stands in the grass west of the NUGGET BRIDGE on Route 24 and MEW (Lv 65) on a lone platform out at sea on Route 21; both need Surf. Each is drawn with Crystal's own party icon in a colour of its own (Zapdos in a yellow object palette of the mod's own, number 14). Talk to it: its cry, then the battle. Only a catch takes it away for good; fainted or fled from, it is back the next time the map is entered. These five are not affected by WILD.
 - **With Gleaming Runs' randomizer on** (WILD or ALL), the mix stays off for that run: the randomizer reshuffles Crystal's tables only.
 
+## The fossils
+
+Crystal has no fossil and no trade, so Kabuto, Omanyte and Aerodactyl could not be had. Now each stone panel puzzle in the Ruins of Alph has its own:
+
+- **A scientist in the research center**, in front of the machines on the north wall, revives them. Solve the Kabuto puzzle and he gives you a KABUTO from the DOME FOSSIL found in that chamber; the Omanyte puzzle gives an OMANYTE (HELIX FOSSIL), the Aerodactyl puzzle an AERODACTYL (OLD AMBER). The Ho-Oh puzzle has no fossil. One per talk; before any puzzle is solved he tells you where to look.
+- **Their level follows your badges**: Lv 5 with none, 12 with two, 30 with seven, 57 with all sixteen (the house pen's levels in Gleaming House).
+- **A gift like Crystal's**: your trainer ID, the nickname question, the Pokedex. With a full party it goes to the current box, as a catch does; with the box full too he keeps it until you make room.
+- **Kris tells you.** The first time you walk outside the ruins, Kris calls (Gleaming Rivals, once her number is in your Pokegear) to say that a scientist gives a fossil to whoever solves a puzzle. Without her number Prof. Elm calls instead.
+- What he has given is kept in this mod's part of the save.
+
 ## Options
 
 This mod's page under START > MODS (or OPTIONS with Gleaming Menus, World page):
@@ -29,6 +39,10 @@ This mod's page under START > MODS (or OPTIONS with Gleaming Menus, World page):
 ## Where the tables come from
 
 The player only has a Crystal ROM, so Gold's and Silver's tables come from the public disassembly ([pret/pokegold](https://github.com/pret/pokegold), `data/wild/*.asm`) and are kept as data in `src/Tables.lua`, written by `tools/wild_tables.py`. Only species, levels and rates: no graphics or code.
+
+## Debug
+
+With Gleaming Debug installed, START > DEBUG > Mods > Wild: the version the last encounter rolled, the puzzles solved (A solves the three), the fossils given (A forgets them and Kris's call) a warp in front of the scientist and, with the legends in, one row per legend (caught YES / NO) and Red beaten.
 
 ## For other mods
 
