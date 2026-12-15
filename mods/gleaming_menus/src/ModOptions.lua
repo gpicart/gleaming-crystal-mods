@@ -46,7 +46,8 @@ ModOptions.PAGES = {
     mod("gleaming_clock"),
     { header = "Daily", sub = { id = "gleaming.world.daily", title = "Daily events",
       desc = "Outbreaks, weather, alphas, trainers, missions, gifts.", items = { mod("gleaming_daily") } } },
-    mod("gleaming_house"), mod("gleaming_rockets"), mod("gleaming_celebi"), mod("gleaming_rematch") } },
+    mod("gleaming_wild"), mod("gleaming_house"), mod("gleaming_rockets"), mod("gleaming_celebi"),
+    mod("gleaming_rematch") } },
   { id = "gleaming.look", title = "Look", items = {
     { header = "Screens", sub = { id = "gleaming.look.menus", title = "Menus",
       desc = "START, the bag, the marts, OPTIONS, file card, naming and the PC.", items = { mod("gleaming_menus") } } },
@@ -68,7 +69,7 @@ ModOptions.PAGE_DESC = {
   ["gleaming.rules"] = "Difficulty, the trainers' AI, scaling and the moves.",
   ["gleaming.exp"] = "Experience, the Exp. Share, the level cap and shinies.",
   ["gleaming.comfort"] = "Small helps in battle, on the way and in the menus.",
-  ["gleaming.world"] = "The clock, daily events, your house, Rockets, rematches.",
+  ["gleaming.world"] = "The clock, daily events, wild Pokemon, house, Rockets.",
   ["gleaming.look"] = "Gleaming's look or Crystal's, screen by screen.",
 }
 
@@ -138,6 +139,7 @@ ModOptions.DESC = {
   ["gleaming_rockets.teams"] = "The story's Rocket battles with new teams.",
   ["gleaming_rockets.executives"] = "Archer, Ariana, Proton and Petrel by name.",
   ["gleaming_celebi.celebi"] = "The GS Ball, Celebi at the shrine and the trip back.",
+  ["gleaming_wild.wild"] = "Mixed: Gold's and Silver's wild Pokemon too.",
   ["gleaming_rematch.rematch"] = "Trainers you beat can battle you again.",
   ["gleaming_rematch.leaders"] = "After Red, the leaders battle you again.",
   ["gleaming_house.house"] = "Your house in Cherrygrove, and Nora who sells it.",

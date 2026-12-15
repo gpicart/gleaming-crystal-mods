@@ -1,0 +1,9 @@
+Gold's and Silver's wild Pokemon on the original Pokemon Crystal's maps, so the species Crystal left out can be caught without a trade.
+
+- WILD: MIXED (the default). Every wild encounter in the grass, a cave or the water rolls one of the three versions' tables for that map, Crystal's, Gold's or Silver's, one in three each, with that version's slot odds and levels.
+- What it brings: Mareep and Flaaffy (routes 32, 42 and 43), Girafarig (Route 43), Mankey and Primeape (Route 42 and Route 9, Gold's), Vulpix (routes 36, 37, 7 and 8, Silver's) and Beedrill (Route 2, Silver's), besides every species Crystal already has.
+- Fishing, Headbutt, Rock Smash, the swarms and the Bug-Catching Contest stay Crystal's. The step's encounter rate stays Crystal's.
+- CRYSTAL: Crystal's own tables only.
+- Works with WILD SCALING, outbreaks and abilities like Magnet Pull: they act on the table that was rolled.
+
+Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
