@@ -108,12 +108,36 @@ function PenView.step(row, col, offset, rows, key)
   return row, col, math.max(0, offset)
 end
 
+-- One group's card at `y` (the `k`th shown, row `i` of the list).
+function PenView.card(out, kit, r, i, y, k, v)
+  local C, P, Font = kit.Palette.COL, PenView.COLOURS, kit.SmallFont
+  if k > 1 then out[#out + 1] = { rect = C.rule, x = 8, y = y, w = PenView.W - 16, h = 1 } end
+  out[#out + 1] = { small = r.label, x = PenView.ICON_X, y = y + 2, colour = C.ink }
+  local tag = r.hidden and PenView.HIDDEN or (r.rare and PenView.RARE) or nil
+  if tag then right(out, kit, tag, PenView.RIGHT, y + 2, r.hidden and P.hidden or P.rare) end
+  if r.honey then
+    local x = PenView.RIGHT - (tag and (Font.width(tag) + 5) or 0)
+    right(out, kit, PenView.HONEY, x, y + 2, P.honey)
+  end
+  if r.locked then
+    out[#out + 1] = { small = PenView.LOCKED, x = PenView.ICON_X + 2, y = y + 13, colour = C.faint }
+    if i == v.row then out[#out + 1] = { glyph = PenView.CURSOR, x = 2, y = y + 13, colour = C.ink } end
+  end
+  for j, m in ipairs(r.mons or {}) do
+    local x = PenView.ICON_X + (j - 1) * PenView.ICON_W
+    if i == v.row and j == v.col then
+      out[#out + 1] = { rect = C.picked, x = x - 1, y = y + 8, w = PenView.ICON_W + 2, h = 16, r = 2 }
+    end
+    out[#out + 1] = { call = "icon", species = m.species, seen = m.seen, x = x, y = y + 8 }
+  end
+end
+
 -- v = { rows, row, col, offset, names (species -> name), odds (the
 -- chances' line) }.  A row: { label, locked, rare, hidden, honey, mons =
 -- { { species, seen } } }.
 function PenView.list(v, kit)
   local out = {}
-  local C, P, Font = kit.Palette.COL, PenView.COLOURS, kit.SmallFont
+  local C = kit.Palette.COL
   local rows = v.rows or {}
   local offset = v.offset or 0
   paper(out, C)
@@ -121,28 +145,7 @@ function PenView.list(v, kit)
     local i = offset + k
     local r = rows[i]
     if not r then break end
-    local y = PenView.CARD_Y + (k - 1) * PenView.CARD_H
-    if k > 1 then out[#out + 1] = { rect = C.rule, x = 8, y = y, w = PenView.W - 16, h = 1 } end
-    out[#out + 1] = { small = r.label, x = PenView.ICON_X, y = y + 2, colour = C.ink }
-    local tag = r.hidden and PenView.HIDDEN or (r.rare and PenView.RARE) or nil
-    if tag then right(out, kit, tag, PenView.RIGHT, y + 2, r.hidden and P.hidden or P.rare) end
-    if r.honey then
-      local x = PenView.RIGHT - (tag and (Font.width(tag) + 5) or 0)
-      right(out, kit, PenView.HONEY, x, y + 2, P.honey)
-    end
-    if r.locked then
-      out[#out + 1] = { small = PenView.LOCKED, x = PenView.ICON_X + 2, y = y + 13, colour = C.faint }
-      if i == v.row then
-        out[#out + 1] = { glyph = PenView.CURSOR, x = 2, y = y + 13, colour = C.ink }
-      end
-    end
-    for j, m in ipairs(r.mons or {}) do
-      local x = PenView.ICON_X + (j - 1) * PenView.ICON_W
-      if i == v.row and j == v.col then
-        out[#out + 1] = { rect = C.picked, x = x - 1, y = y + 8, w = PenView.ICON_W + 2, h = 16, r = 2 }
-      end
-      out[#out + 1] = { call = "icon", species = m.species, seen = m.seen, x = x, y = y + 8 }
-    end
+    PenView.card(out, kit, r, i, PenView.CARD_Y + (k - 1) * PenView.CARD_H, k, v)
   end
   if offset > 0 then out[#out + 1] = { glyph = PenView.UP, x = 76, y = 21, colour = C.ink } end
   if offset + PenView.ROWS < #rows then

@@ -173,12 +173,6 @@ local function same(a, b)
   return true
 end
 
-local function copy(t)
-  local out = {}
-  for i, v in ipairs(t) do out[i] = v end
-  return out
-end
-
 -- A block id for these tiles and collisions: an existing one that matches,
 -- else a new one at the end of the tileset.
 function Yard.block(ts, tiles, coll)
