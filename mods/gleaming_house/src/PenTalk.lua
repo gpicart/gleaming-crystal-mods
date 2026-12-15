@@ -11,6 +11,8 @@ local base = (...):gsub("PenTalk$", "")
 local Pen = require(base .. "Pen")
 local Yard = require(base .. "Yard")
 local ListBox = require(base .. "ListBox")
+local PenView = require(base .. "PenView")
+local PenScreens = require(base .. "PenScreens")
 
 local PenTalk = {}
 PenTalk.state = {}
@@ -29,6 +31,15 @@ PenTalk.TEXT = {
   spread = "%s spread\nthe %s!\fRare #MON may\ncome to the pen!",
   group_spread = "%s spread\nthe %s!\fRare ones of its\ngroup may come!",
   poor = "You don't have\nenough money.",
+  sign_short = "The garden pen:\nwho may visit.",
+}
+
+-- The list's names for the commons and the groups (Gleaming's, the
+-- groups by what opens them).
+PenTalk.COMMON_TITLES = { MORN = "Morning and day", NITE = "Night" }
+PenTalk.GROUP_TITLES = {
+  babies = "From the start", johto4 = "4 badges", johto8 = "8 badges", starters = "The Elite Four",
+  kanto4 = "12 badges", kanto8 = "16 badges", red = "Red",
 }
 
 -- Names in lines of at most `width` letters, as a text box shows them:
@@ -163,10 +174,60 @@ function PenTalk.install(mod, deps)
     return coroutine.yield({ kind = "yesorno" }) and true or false
   end
 
+  -- The screens' rows (src/PenView.lua): the commons, then each group.
+  local function listRows(abilities)
+    local honey = Pen.honey(store)
+    local honeyed = {}
+    local h = honey and Pen.HONEY_BY_KEY[honey.kind]
+    for _, k in ipairs(h and h.groups or {}) do honeyed[k] = true end
+    local function mons(list)
+      local out = {}
+      for _, id in ipairs(list) do out[#out + 1] = { species = id, seen = seen(id) } end
+      return out
+    end
+    local rows = {
+      { label = PenTalk.COMMON_TITLES.MORN, mons = mons(Pen.COMMON.MORN) },
+      { label = PenTalk.COMMON_TITLES.NITE, mons = mons(Pen.COMMON.NITE) },
+    }
+    local open = reached()
+    for _, grp in ipairs(Pen.GROUPS) do
+      local list = {}
+      for _, e in ipairs(Pen.groupList(grp, chosen())) do list[#list + 1] = e.species end
+      local locked = not open[grp.key]
+      rows[#rows + 1] = { label = PenTalk.GROUP_TITLES[grp.key] or grp.label, locked = locked, rare = true,
+        hidden = (grp.hidden and abilities) or nil, honey = (honeyed[grp.key] and not locked) or nil,
+        mons = locked and {} or mons(list) }
+    end
+    return rows
+  end
+  local function oddsLine()
+    local odds = Pen.odds(deps.has)
+    local line = ("Rare %d%%  Shiny 1/%d"):format(Pen.rareChance(odds, Pen.honey(store)), odds.shiny)
+    return odds.label and (odds.label .. "  " .. line) or line
+  end
+  local function kit()
+    local k = deps.kit and deps.kit()
+    return (k and k.Draw and k.Palette and k.SmallFont) and k or nil
+  end
+  function PenTalk.listRows() return listRows(deps.abilities and deps.abilities()) end
+  function PenTalk.oddsLine() return oddsLine() end
+
+  -- The sign with Gleaming UI: its line, then Gleaming's list over the
+  -- yard until A or B.
+  local function signScreen(vm, g, k)
+    vm:showRaw(PenTalk.TEXT.sign_short)
+    S().block(vm, function(done)
+      g.stack:push(PenScreens.list(g, k, { rows = PenTalk.listRows(), odds = oddsLine(), names = name,
+        onClose = function() done(0) end }))
+    end)
+  end
+
   -- The sign: the chances, then the groups to look at.
   mod.commands:register(Yard.SIGN_COMMAND, function(ctx)
     local vm = ctx and ctx.vm
     if not (vm and game()) then return nil end
+    local k = kit()
+    if k and game().stack then signScreen(vm, game(), k) return nil end
     local honey = Pen.honey(store)
     vm:showRaw(PenTalk.TEXT.sign:format(Pen.oddsText(Pen.odds(deps.has), honey)))
     local open = reached()
@@ -194,18 +255,59 @@ function PenTalk.install(mod, deps)
     return nil
   end)
 
+  -- The tree's menu's rows (src/PenView.lua): every honey in order, the
+  -- ones not open yet locked.
+  function PenTalk.menuRows()
+    local open = reached()
+    local on = Pen.honey(store)
+    local rows = {}
+    for _, h in ipairs(Pen.HONEYS) do
+      local r = { key = h.key, label = PenView.title(h.label), colour = h.colour, price = h.price,
+        locked = not Pen.honeyOpen(h, open) or nil }
+      if on and on.kind == h.key then r.left = on.left end
+      if not h.groups then
+        r.draws = PenView.FOOTER.any
+      elseif not r.locked then
+        local names = {}
+        for _, e in ipairs(Pen.rarePool(open, chosen(), h.groups)) do
+          names[#names + 1] = seen(e.species) and name(e.species) or "???"
+        end
+        r.draws = table.concat(names, ", ")
+      end
+      rows[#rows + 1] = r
+    end
+    return rows
+  end
+
+  -- The honey picked on the tree's menu (Gleaming's screen or the text
+  -- box's list): nil for none.
+  local function pickHoney(vm, g)
+    local T = PenTalk.TEXT
+    local k = kit()
+    if k and g.stack then
+      local key = S().block(vm, function(done)
+        g.stack:push(PenScreens.menu(g, k, { rows = PenTalk.menuRows(),
+          money = function() return tonumber(g.save.money) or 0 end,
+          rare = Pen.rareChance(Pen.odds(deps.has), true),
+          onClose = function(picked) done(picked or false) end }))
+      end)
+      return key and Pen.HONEY_BY_KEY[key] or nil
+    end
+    local list = Pen.honeysOpen(reached())
+    local labels = {}
+    for i, h in ipairs(list) do labels[i] = h.label end
+    labels[#labels + 1] = "CANCEL"
+    local pick = menu(vm, T.tree, labels, function() return tonumber(g.save.money) or 0 end)
+    return list[pick]
+  end
+
   -- The honey tree: a honey bought and spread.
   mod.commands:register(Yard.HONEY_COMMAND, function(ctx)
     local vm = ctx and ctx.vm
     local g = game()
     if not (vm and g and g.save) then return nil end
     local T = PenTalk.TEXT
-    local list = Pen.honeysOpen(reached())
-    local labels = {}
-    for i, h in ipairs(list) do labels[i] = h.label end
-    labels[#labels + 1] = "CANCEL"
-    local pick = menu(vm, T.tree, labels, function() return tonumber(g.save.money) or 0 end)
-    local honey = list[pick]
+    local honey = pickHoney(vm, g)
     if not honey then return nil end
     local q = T.buy:format(honey.label, PenTalk.yen(honey.price))
     local on = Pen.honey(store)
@@ -222,6 +324,7 @@ function PenTalk.install(mod, deps)
     local player = tostring((g.save.player or {}).name or "YOU")
     vm:showRaw((honey.groups and T.group_spread or T.spread):format(player, honey.label))
     PenTalk.state.last = honey.key
+    if PenTalk.onSpread then PenTalk.onSpread() end
     return nil
   end)
 
@@ -299,6 +402,9 @@ function PenTalk.mon(g, v, odds, ivs)
     mon.dvs = dvs
     mon.shiny = v.shiny and true or false
   end
+  -- Red's group comes with its hidden ability (read by Gleaming
+  -- Abilities; nothing without it).
+  if v.hidden then mon.abilitySlot = 3 end
   if Mon.refreshStats then pcall(Mon.refreshStats, mon, g.data) end
   mon.hp = mon.maxHp or mon.hp
   return mon

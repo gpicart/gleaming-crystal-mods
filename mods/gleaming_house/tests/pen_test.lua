@@ -174,4 +174,79 @@ do
   T.eq(PenTalk.yen(12345), "12,345", "money with a comma")
 end
 
+-- The screens' views (src/PenView.lua), Gleaming's list and honey menu.
+do
+  local PenView = require("mods.gleaming_house.src.PenView")
+  local width = function(t) return #tostring(t) * 4 end
+  local kit = {
+    Palette = { COL = setmetatable({}, { __index = function() return { 0, 0, 0 } end }) },
+    SmallFont = { width = width },
+    Draw = {
+      fit = function(t) return t end,
+      bar = function(out, label, _, _, note)
+        out[#out + 1] = { small = label, x = 0, y = 0 }
+        out[#out + 1] = { small = note, x = 100, y = 0 }
+      end,
+    },
+  }
+  local function has(list, what)
+    for _, d in ipairs(list) do if d.small == what then return d end end
+    return nil
+  end
+  local function count(list, call)
+    local n = 0
+    for _, d in ipairs(list) do if d.call == call then n = n + 1 end end
+    return n
+  end
+  local rows = {
+    { label = "Morning and day", mons = { { species = "SPEAROW", seen = true }, { species = "AIPOM" } } },
+    { label = "Night", mons = { { species = "HOOTHOOT", seen = true } } },
+    { label = "From the start", rare = true, honey = true, mons = { { species = "TOGEPI", seen = true } } },
+    { label = "4 badges", rare = true, locked = true, mons = {} },
+    { label = "Red", rare = true, hidden = true, locked = true, mons = {} },
+  }
+  local out = PenView.list({ rows = rows, row = 1, col = 1, offset = 0, odds = "Rare 10%  Shiny 1/512",
+    names = function(id) return id == "SPEAROW" and "Spearow" or id end }, kit)
+  T.check(has(out, "Garden pen") and has(out, "3/4 seen"), "the bar: the seen count")
+  T.eq(count(out, "icon"), 4, "four rows shown, their icons")
+  T.check(has(out, "Spearow") and has(out, "Rare 10%  Shiny 1/512"), "the footer: the picked one, the chances")
+  T.check(has(out, "Honey") and has(out, "Rare"), "the honeyed group's tags")
+  T.check(has(out, "???"), "a locked group: ???")
+  local r, c, off = PenView.step(1, 2, 0, rows, "down")
+  T.eq(r .. "," .. c, "2,1", "down a row, the column held to the row's length")
+  r, c, off = PenView.step(4, 1, 0, rows, "down")
+  T.eq(off, 1, "past the fourth row the list scrolls")
+  out = PenView.list({ rows = rows, row = 2, col = 1, offset = 0 }, kit)
+  local unseen = PenView.list({ rows = rows, row = 1, col = 2, offset = 0 }, kit)
+  T.check(has(unseen, PenView.UNSEEN), "an unseen one has no name")
+  T.check(out ~= nil, "the list")
+
+  local menu = {
+    { key = "honey", label = "Honey", colour = { 1, 2, 3 }, price = 300, draws = "Any rare visitor" },
+    { key = "baby", label = "Baby Honey", colour = { 1, 2, 3 }, price = 500, left = 2, draws = "TOGEPI" },
+    { key = "meadow", label = "Meadow Honey", locked = true, price = 1000 },
+  }
+  out = PenView.menu({ rows = menu, index = 1, money = 3000, rare = 20 }, kit)
+  T.check(has(out, "Honey tree") and has(out, "¥3,000"), "the bar: your money")
+  T.check(has(out, "¥300") and has(out, "On: 2 left"), "a price, the honey on the tree")
+  T.check(has(out, "Any rare visitor") and has(out, "Rare 20%"), "the footer: who it draws, the chance")
+  T.check(not has(out, "¥1,000") and has(out, "???"), "a locked honey: ??? and no price")
+  T.eq(PenView.menuStep(1, 3, "up"), 3, "up from the top wraps")
+  T.eq(PenView.menuStep(3, 3, "down"), 1, "down from the bottom wraps")
+  T.eq(PenView.title("STARTER HONEY"), "Starter Honey", "names in mixed case")
+end
+
+-- After a battle the map's song plays again (it stayed silent); not after
+-- a lost one (the player is warped away).
+do
+  local played = 0
+  local w = { playMapMusic = function() played = played + 1 end }
+  T.check(PenTalk.backToMap(w, "win") and played == 1, "won: the song again")
+  T.check(PenTalk.backToMap(w, "run") and played == 2, "ran: the song again")
+  T.check(not PenTalk.backToMap(w, "lose") and played == 2, "lost: nothing")
+end
+
+-- Red's group comes with its hidden ability.
+T.check(Pen.GROUP_BY_KEY.red.hidden, "Red's group is the hidden-ability one")
+
 T.finish("gleaming_house pen")

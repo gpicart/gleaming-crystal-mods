@@ -18,10 +18,9 @@
 --     Two rows of six plots, a free cell between two plots, two rows to walk
 --     between the rows.  Plots 9 to 12 (the GARDEN upgrade) are grass until
 --     bought;
---   * the honey tree's place (a lone tree at (8,8), pull request 6);
---   * the pen in the north-east corner, cells 17..20 by 7..10 (a fence
---     post, 40, starts its west side on the top fence), its gate (18,11)
---     and its sign (15,11), read from the north or the west (pull
+--   * the pen in the north-east corner as Gleaming's, cells 15..20 by
+--     7..10, its gate (14,9) on the west fence, its sign (13,10) outside
+--     the gate, the honey tree (17,7) inside against the north fence (pull
 --     request 6);
 --   * the lawn between the honey tree and the pen, where the four Pokemon
 --     will be (pull request 7);
@@ -48,14 +47,18 @@ Yard.KEY = "gleaming_house:yard"
 -- right or bottom right cell).
 Yard.GATE = "gate"
 local F = "field"
+-- Made at `apply` too, Gleaming's pen fence (its Tilesets.PEN_BLOCKS) from
+-- Crystal's fence blocks' quarters: the sign on grass, the south-west
+-- corner, the south side, the east side's corner.
+local SIGN, CORNER, SOUTH, EAST = "sign", "corner", "south", "east"
 
 Yard.BLOCKS = {
   0x35, 0x59, 0x05, 0x05, 0x05, 0x05, 0x05, 0x05, 0x5b, 0x5f, 0x05, 0x63, 0x67, 0x05,
   0x35, 0x59, 0x14, 0x15, 0x01, 0x60, 0x04, 0x01, 0x7c, 0x1b, 0x01, 0x7d, 0x17, 0x05,
   0x35, 0x59, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x45, 0x01, 0x05,
-  0x35, 0x59, 0x01, 0x40, 0x41, 0x41, 0x14, 0x15, 0x40, 0x41, 0x42, 0x02, 0x04, 0x05,
-  0x35, 0x59, 0x60, 0x44, 0x3c, 0x02, 0x01, 0x04, 0x44, 0x02, 0x46, 0x60, 0x60, 0x05,
-  0x35, 0x59, 0x04, 0x44, 0x02, 0x04, 0x02, 0x47, 0x48, Yard.GATE, 0x4a, 0x02, 0x04, 0x05,
+  0x35, 0x59, 0x01, 0x40, 0x41, 0x41, 0x14, 0x15, 0x41, 0x41, 0x42, 0x02, 0x04, 0x05,
+  0x35, 0x59, 0x60, 0x44, 0x02, 0x02, 0x01, Yard.GATE, 0x02, 0x02, 0x46, 0x60, 0x60, 0x05,
+  0x35, 0x59, 0x04, 0x44, 0x02, 0x04, SIGN, CORNER, SOUTH, SOUTH, EAST, 0x02, 0x04, 0x05,
   0x35, 0x59, 0x01, 0x44, F, F, F, F, F, F, 0x46, 0x14, 0x15, 0x05,
   0x35, 0x59, 0x01, 0x44, F, F, F, F, F, F, 0x46, 0x01, 0x01, 0x05,
   0x35, 0x59, 0x01, 0x48, 0x49, 0x49, 0x49, 0x49, 0x49, 0x49, 0x4a, 0x04, 0x02, 0x05,
@@ -74,10 +77,14 @@ Yard.PLOTS = {
   { x = 17, y = 12 }, { x = 19, y = 12 }, { x = 17, y = 15 }, { x = 19, y = 15 },
 }
 Yard.FIELD = { x1 = 8, y1 = 12, x2 = 19, y2 = 15 }
-Yard.HONEY_TREE = { x = 8, y = 8 }
-Yard.PEN = { x1 = 17, y1 = 7, x2 = 20, y2 = 10 }
-Yard.PEN_GATE = { x = 18, y = 11 }
-Yard.PEN_SIGN = { x = 15, y = 11 }
+-- The pen as Gleaming's: inside cells 15..20 by 7..10, its gate on the west
+-- fence, its sign outside the gate, the honey tree inside against the
+-- north fence (an object, Crystal's fruit tree).
+Yard.HONEY_TREE = { x = 17, y = 7 }
+Yard.PEN = { x1 = 15, y1 = 7, x2 = 20, y2 = 10 }
+Yard.PEN_GATE = { x = 14, y = 9 }
+Yard.PEN_SIGN = { x = 13, y = 10 }
+Yard.TREE_SPRITE = "SPRITE_FRUIT_TREE"
 Yard.GARDENER = { x = 8, y = 11 }
 -- The fenced part's walkable cells' box, for the tests and the drivers.
 Yard.INSIDE = { x1 = 7, y1 = 7, x2 = 20, y2 = 16 }
@@ -204,16 +211,37 @@ function Yard.fieldBlock(ts, top, look)
   return Yard.block(ts, tiles, coll)
 end
 
--- The pen's gate: the fence's bottom with its bottom left cell open sand.
-function Yard.gateBlock(ts)
-  local corner = Yard.B.FENCE_BOTTOM + 1
-  local tiles = copy(ts.blocks[corner])
-  local sand = Yard.B.SAND
-  setCell(tiles, 3, { sand, sand, sand, sand })
-  local coll = copy(ts.collision[corner])
-  coll[3] = FLOOR
+-- A block of four quarters of the tileset's blocks: `quads` is
+-- { { block, quarter } x 4 } (top left, top right, bottom left, bottom
+-- right; the quarters numbered the same way), each with its collision.
+function Yard.quadBlock(ts, quads)
+  local tiles, coll = {}, {}
+  for q = 1, 4 do
+    local b, from = quads[q][1], quads[q][2]
+    local src = ts.blocks[b + 1] or {}
+    local four = {}
+    for i, idx in ipairs(CELL[from]) do four[i] = src[idx] or 0 end
+    setCell(tiles, q, four)
+    coll[q] = (ts.collision[b + 1] or {})[from] or FLOOR
+  end
   return Yard.block(ts, tiles, coll)
 end
+
+-- Gleaming's pen fence: { [name] = quarters }.  West side 44, south side
+-- 49, south-west corner 48, east side 46 and corner 4a; the gate a cell
+-- of the path (01) in the west side; the sign the towns' wooden one (45).
+local V, G, D = { 0x44, 1 }, { 0x02, 1 }, { 0x01, 1 }
+local SW, S = { 0x48, 3 }, { 0x49, 3 }
+Yard.PEN_QUADS = {
+  [Yard.GATE] = { V, G, D, G },
+  [SIGN] = { G, { 0x45, 1 }, { 0x02, 3 }, { 0x02, 4 } },
+  [CORNER] = { V, G, SW, S },
+  [SOUTH] = { G, G, S, S },
+  [EAST] = { { 0x46, 1 }, { 0x46, 2 }, { 0x4a, 3 }, { 0x4a, 4 } },
+}
+
+-- The pen's gate (the west side with its bottom left cell open).
+function Yard.gateBlock(ts) return Yard.quadBlock(ts, Yard.PEN_QUADS[Yard.GATE]) end
 
 local function index(x, y) return y * Yard.W + x + 1 end
 
@@ -297,10 +325,11 @@ function Yard.apply(data, o)
   local ts = data.gen2Tilesets and data.gen2Tilesets[def.tileset]
   if not (ts and ts.blocks and ts.collision) then return false end
   Tiles.install(ts)
-  local gate = Yard.gateBlock(ts)
+  local made = {}
+  for name, quads in pairs(Yard.PEN_QUADS) do made[name] = Yard.quadBlock(ts, quads) end
   local field = Yard.fieldBlocks(ts, o.looks or {})
   for i, b in ipairs(Yard.BLOCKS) do
-    if b == Yard.GATE then def.blocks[i] = gate
+    if made[b] then def.blocks[i] = made[b]
     elseif b == F then def.blocks[i] = field[i] or Yard.B.GRASS
     else def.blocks[i] = b end
   end
@@ -316,10 +345,12 @@ function Yard.apply(data, o)
     if (o.looks or {})[i] then bg(c, Yard.plotScript(i)) end
   end
   bg(Yard.PEN_SIGN, Yard.SCRIPT_PEN_SIGN)
-  bg(Yard.HONEY_TREE, Yard.SCRIPT_TREE)
   def.objects = {}
+  local tree = person(#def.objects + 1, Yard.TREE_SPRITE, Yard.HONEY_TREE, Yard.SCRIPT_TREE)
+  tree.honeyTree = true
+  def.objects[#def.objects + 1] = tree
   if o.gardener then
-    def.objects[1] = person(1, "SPRITE_GRAMPS", Yard.GARDENER, Yard.SCRIPT_GARDENER)
+    def.objects[#def.objects + 1] = person(#def.objects + 1, "SPRITE_GRAMPS", Yard.GARDENER, Yard.SCRIPT_GARDENER)
   end
   visitors(def, o.visitors)
   visitors(def, o.lot, true)

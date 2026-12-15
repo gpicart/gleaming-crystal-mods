@@ -373,7 +373,12 @@ return function(mod)
     ivs = function()
       local m = mod.find and mod.find("gleaming_ivs")
       return m and m.exports or nil
-    end })
+    end,
+    kit = function()
+      local m = mod.find and mod.find("gleaming_ui")
+      return m and m.exports or nil
+    end,
+    abilities = function() return (mod.find and mod.find("gleaming_abilities")) ~= nil end })
 
   -- The visitors and the guest book (pull request 10).
   exports.Visitors = require(src .. "Visitors")
