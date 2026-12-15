@@ -4,7 +4,7 @@ Gleaming Crystal's battle items for the ORIGINAL Pokemon Crystal on
 gen1recomp, as their own mod, and the marts that sell them on HARD and
 ULTRA, as Gleaming Crystal does to make those difficulties bearable.
 
-Status: pull request 1 coded (the items and their numbers).
+Status: pull requests 1 (the items and their numbers) and 2 (locks and reactive items) coded.
 
 ## What changes for the player, said plainly
 

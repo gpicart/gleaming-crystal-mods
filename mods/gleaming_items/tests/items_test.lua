@@ -200,6 +200,114 @@ do
   T.eq(Rules.lifeOrb(b, mon, 10, function() return true end), 0, "Magic Guard spares it")
 end
 
+-- ---------------------------------------------------------- PR 2
+
+T.eq(Items.helmetCost(100), 16, "Rocky Helmet: a sixth of the attacker's max HP")
+T.eq(Items.bellHeal(80) .. "," .. Items.bellHeal(3) .. "," .. Items.bellHeal(0), "10,1,0",
+  "Shell Bell: an eighth of the damage, at least 1, nothing for nothing")
+T.check(Items.sashHolds(50, 50, 80) and Items.sashHolds(50, 50, 50), "Focus Sash: full HP, a knockout")
+T.check(not Items.sashHolds(49, 50, 80), "not below full HP")
+T.check(not Items.sashHolds(50, 50, 49), "not on a hit it survives anyway")
+T.check(not Items.sashHolds(1, 1, 5), "not on 1 HP (nothing to keep)")
+T.eq(Items.lockOf("CHOICE_BAND", "TACKLE", "KARATE_CHOP"), "choice", "Choice: another move is locked out")
+T.eq(Items.lockOf("CHOICE_BAND", "KARATE_CHOP", "KARATE_CHOP"), nil, "the locked move is free")
+T.eq(Items.lockOf("CHOICE_SCARF", "TACKLE", nil), nil, "nothing locked before the first move")
+T.eq(Items.lockOf("ASSAULT_VEST", "GROWL", nil, true), "vest", "Assault Vest: a status move")
+T.eq(Items.lockOf("ASSAULT_VEST", "TACKLE", nil, false), nil, "not an attack")
+
+local Contact = require("mods.gleaming_items.src.Contact")
+T.check(Contact.has("TACKLE") and Contact.has("CLOSE_COMBAT") and not Contact.has("EMBER"),
+  "contact: Tackle and Close Combat touch, Ember does not")
+
+data.moves.GROWL = { id = "GROWL", name = "GROWL", power = 0, type = "NORMAL", accuracy = 100, accuracyRaw = 255,
+  pp = 40, effect = "EFFECT_ATTACK_DOWN" }
+
+local function moves(mon, list)
+  mon.moves = {}
+  for i, id in ipairs(list) do mon.moves[i] = { id = id, pp = 20 } end
+end
+
+-- The Choice lock.
+do
+  local b, mon, foe = battle()
+  moves(mon, { "TACKLE", "KARATE_CHOP" })
+  mon.item = "CHOICE_BAND"
+  T.check(not b:moveDisabled(mon, "KARATE_CHOP"), "Choice: free before the first move")
+  b:useMove(mon, foe, "TACKLE")
+  b:takeEvents()
+  T.check(b:moveDisabled(mon, "KARATE_CHOP"), "Choice: Karate Chop locked out after a Tackle")
+  T.check(not b:moveDisabled(mon, "TACKLE"), "Tackle still free")
+  T.eq(#b:usableMoves(mon), 1, "usableMoves narrows to the locked move (what the AI reads)")
+  mon.moves[1].pp = 0
+  T.check(not b:hasUsableMoves(mon), "the locked move out of PP: nothing usable (Struggle)")
+  mon.moves[1].pp = 20
+  mon.item = "LEFTOVERS"
+  T.check(not b:moveDisabled(mon, "KARATE_CHOP"), "the lock goes with the item")
+  mon.item = "CHOICE_BAND"
+  b:clearVolatile(mon)
+  T.check(not b:moveDisabled(mon, "KARATE_CHOP"), "a switch clears the lock")
+end
+
+-- The Assault Vest.
+do
+  local b, mon = battle()
+  moves(mon, { "TACKLE", "GROWL" })
+  mon.item = "ASSAULT_VEST"
+  T.check(b:moveDisabled(mon, "GROWL") and not b:moveDisabled(mon, "TACKLE"), "Assault Vest: no Growl, Tackle ok")
+  mon.moves[1].pp = 0
+  T.check(not b:hasUsableMoves(mon), "only a status move left: Struggle")
+end
+
+-- Shell Bell.
+do
+  local b, mon, foe = battle()
+  mon.item = "SHELL_BELL"
+  mon.hp = 10
+  local foeHp = foe.hp
+  b:useMove(mon, foe, "TACKLE")
+  b:takeEvents()
+  local dealt = foeHp - foe.hp
+  T.eq(mon.hp, 10 + Items.bellHeal(dealt), ("Shell Bell healed an eighth of %d"):format(dealt))
+end
+
+-- Focus Sash.
+do
+  local b, mon, foe = battle()
+  foe.item = "FOCUS_SASH"
+  b:takeEvents()
+  b:dealDamage(mon, foe, 9999, {})
+  local said = false
+  for _, ev in ipairs(b:takeEvents()) do
+    if ev.kind == "message" and tostring(ev.text):find("FOCUS SASH") then said = true end
+  end
+  T.eq(foe.hp, 1, "Focus Sash: on 1 HP")
+  T.check(said, "with its line")
+  T.eq(foe.item, nil, "the sash is used up")
+  b:dealDamage(mon, foe, 9999, {})
+  T.eq(foe.hp, 0, "the next hit knocks it out")
+  T.eq(Rules.giveBackSashes(), 1, "given back after the battle")
+  T.eq(foe.item, "FOCUS_SASH", "the holder has it again")
+  foe.hp = 10
+  b:dealDamage(mon, foe, 9999, {})
+  T.eq(foe.hp, 0, "not below full HP")
+end
+
+-- Rocky Helmet.
+do
+  local b, mon, foe = battle()
+  foe.item = "ROCKY_HELMET"
+  local hp = mon.hp
+  b:useMove(mon, foe, "TACKLE")
+  b:takeEvents()
+  T.eq(hp - mon.hp, Items.helmetCost(mon.maxHp or mon.stats.hp), "Rocky Helmet: Tackle costs a sixth")
+  hp = mon.hp
+  b:useMove(mon, foe, "EMBER")
+  b:takeEvents()
+  T.eq(mon.hp, hp, "Ember makes no contact")
+  T.eq(Rules.rockyHelmet({ battle = b, user = mon, target = foe, moveId = "TACKLE", damage = 5 },
+    function() return true end, function() return true end), 0, "Magic Guard spares it")
+end
+
 -- The debug rows.
 do
   local inv = { LEFTOVERS = 1, LIFE_ORB = 2 }
