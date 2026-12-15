@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The modern battle items for the original Pokemon Gold, Silver and Crystal, with Gleaming Crystal's numbers. Installing the mod is the switch: there is no option.
 
-The plan is [docs/dev/items-plan.md](../../docs/dev/items-plan.md) (4 pull requests). In so far: 1, the items and their numbers in battle.
+The plan is [docs/dev/items-plan.md](../../docs/dev/items-plan.md) (4 pull requests). In so far: 1, the items and their numbers in battle; 2, the locks and the items that answer a hit.
 
 ## What it changes
 
@@ -19,8 +19,12 @@ Twelve new held items. Each has its own name, words in the bag and price, and wo
 - **CHOICE SCARF**: Speed x1.5 in battle.
 - **EVIOLITE**: Defense and Special Defense x1.5 while the holder can still evolve.
 - **ASSAULT VEST**: special moves deal a third less to the holder.
-- **FOCUS SASH**, **ROCKY HELMET**, **SHELL BELL**: in the bag already; what they do comes in pull request 2.
+- **FOCUS SASH**: at full HP, a hit that would knock the holder out leaves it 1 HP ("hung on using its FOCUS SASH!"). Used up, and back on the holder when the battle ends. Not through a substitute or Endure.
+- **ROCKY HELMET**: a contact move that hits the holder costs the attacker a sixth of its max HP. Magic Guard spares it.
+- **SHELL BELL**: after a move that dealt damage, the holder gets back an eighth of it.
 
-Physical or special is the move's category with Gleaming Split, its type's without. Part of Gleaming Pack: Modern Battles. Coming next: the Choice items' lock on one move and the Assault Vest's on status moves (pull request 2), their icons (3), and where to buy them (4).
+The Choice items lock the holder on the first move it uses until it leaves the field; the battle menu refuses the others ("The CHOICE BAND allows only one move!") and, with every other move locked or out of PP, it Struggles. The Assault Vest refuses status moves the same way. Trainers' Pokemon follow the same rules: the AI only sees the moves they can use.
+
+Physical or special is the move's category with Gleaming Split, its type's without. Part of Gleaming Pack: Modern Battles. Coming next: their icons (pull request 3) and where to buy them (4).
 
 With Gleaming Debug installed (a development tool), an Items tab on the debug menu's Mods page: All battle items (one of each in the bag) and No battle items.
