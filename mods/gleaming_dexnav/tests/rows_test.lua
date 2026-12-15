@@ -196,6 +196,22 @@ do
   T.check(w.headbutt ~= nil, "the trees still from the game's tables")
 end
 
+do
+  -- Gleaming Wild's mixed table in place of the grass and the water.
+  local list = { S("MAREEP", 15) }
+  local w = byWay(Rows.forMap({ mapId = "ROUTE_29", map = maps.ROUTE_29, encounters = enc, daytime = "DAY",
+    preview = function() return { PIDGEY = 1 } end,
+    mixed = function(_, _, terrain)
+      if terrain ~= "grass" then return nil end
+      return { { species = "PIDGEY", level = 3, share = 2 / 3, slot = 1 },
+        { species = "MAREEP", level = 15, share = 1 / 3, slot = 1, list = list } }, 0.1, {}
+    end }))
+  near(row(w.land, "MAREEP").share, 1 / 3, "the mixed table's Mareep, its share kept (no preview)")
+  T.eq(row(w.land, "MAREEP").min, 15, "at its level")
+  near(w.land.chance, 0.1, "the mixed table's chance")
+  T.check(w.headbutt ~= nil, "the trees are Crystal's")
+end
+
 -- ---------------------------------------------------------- WILD SCALING
 
 do

@@ -5,5 +5,6 @@ Gold's and Silver's wild Pokemon on the original Pokemon Crystal's maps, so the 
 - Fishing, Headbutt, Rock Smash, the swarms and the Bug-Catching Contest stay Crystal's. The step's encounter rate stays Crystal's.
 - CRYSTAL: Crystal's own tables only.
 - Works with WILD SCALING, outbreaks and abilities like Magnet Pull: they act on the table that was rolled.
+- The Pokedex's AREA page, the Pokegear map's nests, Gleaming DexNav, Gleaming Daily's outbreaks and alphas and Gleaming Runs' randomizer all see the mix.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).

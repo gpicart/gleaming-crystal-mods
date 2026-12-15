@@ -115,4 +115,4 @@ maps (mixed, see 1) and gives the remaining legends and fossils a place.
 
 ## Status
 
-PR 1 (the mixed tables) in progress.
+PR 1 (the mixed tables) merged (#364). PR 2 (the readers) in progress.

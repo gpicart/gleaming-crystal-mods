@@ -264,6 +264,10 @@ end
 --   preview     fn(terrain, daytime) -> the engine's distribution, or nil
 --   scale       fn(entry, ctx) -> { species, level } or nil, where ctx is
 --               { way, mapId, daytime, list } (WILD SCALING's preview)
+--   mixed       fn(tables, mapId, terrain, daytime) -> entries, chance, list
+--               or nil: the grass and water as Gleaming Wild mixes them
+--               (each entry may carry its own `list`); it replaces the
+--               table's own entries and the preview
 function Rows.forMap(input)
   local mapId, enc = input.mapId, input.encounters
   local tables = input.tables or enc
@@ -287,12 +291,19 @@ function Rows.forMap(input)
     return Rows.reweigh(entries, input.preview(terrain, daytime))
   end
 
-  local land, landChance, landList = Rows.grassEntries(tables, mapId, daytime)
+  local function entries(terrain, own)
+    local e, chance, list
+    if input.mixed then e, chance, list = input.mixed(tables, mapId, terrain, daytime) end
+    if e then return e, chance, list end
+    e, chance, list = own(tables, mapId, daytime)
+    return preview(terrain, e), chance, list
+  end
+  local land, landChance, landList = entries("grass", Rows.grassEntries)
   local kind = Rows.landKind(input.map)
-  add("land", preview("grass", land), landChance, landList,
+  add("land", land, landChance, landList,
     { daytime = Rows.timeKey(daytime), cave = kind == "cave", land = kind })
-  local surf, surfChance, surfList = Rows.waterEntries(tables, mapId)
-  add("surf", preview("water", surf), surfChance, surfList)
+  local surf, surfChance, surfList = entries("water", function(t, m) return Rows.waterEntries(t, m) end)
+  add("surf", surf, surfChance, surfList)
   -- The rods, where the map has water to surf on (Crystal gives a map with
   -- no water a fish group all the same).
   if surf then

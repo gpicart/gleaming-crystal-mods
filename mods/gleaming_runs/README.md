@@ -38,7 +38,7 @@ Version 1.0.0. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md).
 
 ## RANDOMIZER
 
-- **WILD** swaps the Pokemon of the wild tables: grass, water, the swarms, the three rods, Headbutt trees and Rock Smash. The Bug-Catching Contest and the roaming beasts keep theirs.
+- **WILD** swaps the Pokemon of the wild tables: grass, water, the swarms, the three rods, Headbutt trees and Rock Smash, and Gleaming Wild's Gold and Silver tables when it is installed. The Bug-Catching Contest and the roaming beasts keep theirs.
 - **ALL** swaps those, Elm's three balls (their picture, cry and gift, and Elm names the new Pokemon and its type) and every trainer's Pokemon: the same level, held item and stats' training, with the new Pokemon's own moves by level. The swap comes after any other mod has raised, evolved or trained a team, so it always lands on a Pokemon of the same strength. The Battle Tower and Gleaming Frontier's teams are left alone.
 - **Each Pokemon is swapped for one of about the same strength**: the 251 species sorted by base stat total and cut into bands (each within 20 % of the band's first), shuffled inside each band. The legendaries and Unown are never swapped; gifts, eggs, trades and the Pokemon met in a script keep theirs.
 - **The SEED decides it**: the same seed gives the same swaps on every machine, and on Gold, Silver and Crystal alike. The Pokedex's area pages and the mods that read the wild tables show the swapped ones.

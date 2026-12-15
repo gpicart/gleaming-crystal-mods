@@ -25,7 +25,7 @@ function Scaled.new(Scaling, reference, pokemon)
   if type(Scaling) ~= "table" or not tonumber(reference) or tonumber(reference) <= 0 then return nil end
   return function(entry, ctx)
     if not entry.level then return nil end
-    local way, list = ctx.way, ctx.list
+    local way, list = ctx.way, entry.list or ctx.list
     local night = ctx.daytime == "NITE" or ctx.daytime == "DARK"
     local top, common
     if way == "land" or way == "surf" then

@@ -124,6 +124,43 @@ T.check(not Mix.mixes(nil), "no ctx, no mix")
 -- Every species Gold or Silver adds over these few Crystal rows.
 T.check(Mix.species(built, "GOLD").MAREEP and Mix.species(built, "SILVER").GIRAFARIG, "the species sets")
 
+-- ---------------------------------------------------------- the readers (PR 2)
+
+do
+  local u = Mix.union(crystal, built)
+  local day = u.grass.ROUTE_43.slots.DAY
+  T.eq(#day, 21, "Route 43's day: Crystal's 7 slots, then Gold's and Silver's")
+  T.eq(day[1], crystal.grass.ROUTE_43.slots.DAY[1], "Crystal's first, the very slot")
+  T.eq(day[8], built.GOLD.grass.ROUTE_43.slots.DAY[1], "then Gold's, the very slot")
+  T.eq(u.grass.ROUTE_43.rates, crystal.grass.ROUTE_43.rates, "Crystal's rates")
+  T.eq(#u.grass.GLEAMING_ONLY.slots.DAY, 7, "a map only Crystal has: its own")
+  T.check(u.grass.ROUTE_32 ~= nil and #u.grass.ROUTE_32.slots.DAY == 14,
+    "a map Crystal's stand-in lacks: Gold's and Silver's")
+  T.eq(#u.water.ROUTE_43.slots, 9, "the water: 3 + 3 + 3")
+  T.eq(u.fishGroups, crystal.fishGroups, "the rest is Crystal's")
+  T.eq(crystal.grass.ROUTE_43.slots.DAY[8], nil, "Crystal's data is never written")
+end
+
+do
+  local e, chance, list = Mix.entries(crystal, crystal, built, "ROUTE_43", "grass", "DAY")
+  local total, by = 0, {}
+  for _, x in ipairs(e) do
+    total = total + x.share
+    by[x.version] = (by[x.version] or 0) + x.share
+  end
+  T.check(math.abs(total - 1) < 1e-9, "the shares add up to one")
+  T.check(math.abs(by.GOLD - 1 / 3) < 1e-9 and math.abs(by.CRYSTAL - 1 / 3) < 1e-9, "a third a version")
+  T.eq(chance, 25 / 256, "Crystal's rate a step")
+  T.eq(list, crystal.grass.ROUTE_43.slots.DAY, "Crystal's list")
+  T.eq(e[8].list, built.GOLD.grass.ROUTE_43.slots.DAY, "each entry carries its version's list")
+  local swarm = { grass = { ROUTE_43 = grassRow("ROUTE_43", "YANMA", 10) } }
+  e = Mix.entries(swarm, crystal, built, "ROUTE_43", "grass", "DAY")
+  for _, x in ipairs(e) do if x.species ~= "YANMA" then T.check(false, "a swarm: only the swarm") end end
+  T.eq(Mix.entries(crystal, crystal, built, "NOWHERE", "grass", "DAY"), nil, "no table, nothing")
+  e = Mix.entries(crystal, crystal, built, "ROUTE_43", "water")
+  T.eq(#e, 9, "the water: nine entries")
+end
+
 -- ---------------------------------------------------------- the mod
 
 local run = T.sdk.loadMods({ MOD }, { generation = 2 })
@@ -187,17 +224,25 @@ do
   T.check(versions.CRYSTAL and versions.GOLD and versions.SILVER, "all three versions rolled")
 end
 
+-- The Pokedex's AREA page: Crystal's own Nests.find, wrapped.
+do
+  local Nests = require("src.core.gen2.Nests")
+  data.gen2Maps = { ROUTE_43 = { landmark = 20 }, ROUTE_32 = { landmark = 12 }, ROUTE_29 = { landmark = 3 } }
+  T.eq(table.concat(Nests.find(data, "MAREEP", "johto"), ","), "12,20", "MIXED: Mareep on Route 32 and 43")
+  T.eq(table.concat(Nests.find(data, "SENTRET", "johto"), ","), "3,20",
+    "Sentret: Crystal's Route 43 and Gold's Route 29")
+  T.eq(exports.entries(crystal, "ROUTE_43", "grass", "DAY") ~= nil, true, "the DexNav's entries")
+  T.eq(#exports.union(crystal, data).grass.ROUTE_43.slots.DAY, 21, "the union")
+  loader.modOptions.gleaming_wild = { wild = "crystal" }
+  T.eq(#Nests.find(data, "MAREEP", "johto"), 0, "CRYSTAL: no Mareep nest")
+  T.eq(exports.entries(crystal, "ROUTE_43", "grass", "DAY"), nil, "CRYSTAL: no mixed entries")
+  T.eq(exports.union(crystal, data), crystal, "CRYSTAL: the union is Crystal's")
+  loader.modOptions.gleaming_wild = nil
+end
+
 loader.modOptions.gleaming_wild = { wild = "crystal" }
 T.check(not exports.on(), "CRYSTAL: off")
 T.eq(roll(2).species, "SENTRET", "CRYSTAL: Crystal's table every time")
 loader.modOptions.gleaming_wild = nil
-
--- Gleaming Runs' randomizer on: the mix stays off.
-loader.mods.gleaming_runs = { enabled = true, manifest = { version = "1.0.0" } }
-loader.exports.gleaming_runs = { rules = function() return { randomizer = "wild", seed = 5 } end }
-T.check(not exports.on(), "the randomizer on: no mix")
-T.eq(roll(2).species, "SENTRET", "the randomizer on: Crystal's (randomized) table")
-loader.exports.gleaming_runs = { rules = function() return { randomizer = "off" } end }
-T.check(exports.on(), "the randomizer off: the mix again")
 
 T.finish("gleaming_wild mix")

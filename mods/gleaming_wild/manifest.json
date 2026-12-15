@@ -17,6 +17,8 @@
     "gleaming_runs"
   ],
   "conflicts": [],
-  "permissions": [],
+  "permissions": [
+    "engine_internals"
+  ],
   "description": "Gold's and Silver's wild Pokemon on Pokemon Crystal's maps: every encounter in the grass, a cave or the water rolls Crystal's, Gold's or Silver's table, so Mareep, Vulpix, Mankey and Girafarig can be caught. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

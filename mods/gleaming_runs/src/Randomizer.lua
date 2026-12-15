@@ -155,6 +155,17 @@ function Randomizer.applyWild(slots, map)
   for _, s in ipairs(slots) do s.slot.species = Randomizer.mapped(map, s.species) end
 end
 
+-- Gleaming Wild's Gold and Silver tables (`wild`, its exports.tables()):
+-- their slots collected once, before any run touched them, and mapped as
+-- Crystal's.
+function Randomizer.applyWildTables(state, wild, pokemon)
+  if state.wildOf ~= wild then
+    state.wildSlots = wild and Randomizer.collectSlots(wild, pokemon) or nil
+    state.wildOf = wild
+  end
+  if state.wildSlots then Randomizer.applyWild(state.wildSlots, state.map) end
+end
+
 -- ------------------------------------------------------------ the trainers
 
 -- Whether a battle's team is a facility's own (left alone).
@@ -197,6 +208,15 @@ function Randomizer.install(mod, env)
 
   local function data() return game and game.data end
 
+  -- Gleaming Wild's Gold and Silver tables for this data, when installed:
+  -- randomized with Crystal's, so its mixed rolls are the run's too.
+  local function wildTables(d)
+    local found = mod.find and mod.find("gleaming_wild")
+    local tables = found and found.exports and found.exports.tables
+    local ok, t = pcall(function() return tables and tables(d) end)
+    return ok and type(t) == "table" and t or nil
+  end
+
   -- The tables for the save in play: rewritten when its mode or seed is not
   -- the one applied last, put back when it has none.
   local function refresh()
@@ -205,7 +225,8 @@ function Randomizer.install(mod, env)
     local r = env.rules()
     local on = r and (r.randomizer == "wild" or r.randomizer == "all") and r.seed ~= nil
     local key = on and (r.randomizer .. ":" .. r.seed) or "off"
-    if key == state.applied and state.data == d then return end
+    local wild = wildTables(d)
+    if key == state.applied and state.data == d and state.wildOf == wild then return end
     state.applied, state.data = key, d
     state.mode = on and r.randomizer or "off"
     state.map = on and Randomizer.mapping(r.seed, d.pokemon) or nil
@@ -214,6 +235,7 @@ function Randomizer.install(mod, env)
       state.slotsOf = d
     end
     Randomizer.applyWild(state.slots, state.map)
+    Randomizer.applyWildTables(state, wild, d.pokemon)
     if not state.lab or state.labOf ~= d then
       state.lab = Lab.collect(d)
       state.labOf = d
