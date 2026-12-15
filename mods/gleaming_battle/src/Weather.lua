@@ -5,7 +5,8 @@
 -- drawings are this mod's own (no picture file, nothing from a ROM).
 --
 -- Rain, sun and sandstorm are Crystal's; hail is Gleaming Moveset's
--- (battle.weather "hail").  Any other weather draws no chip.
+-- (battle.weather "hail"); MIST is Gleaming Daily's (battle.weather
+-- "mist", docs/dev/weather-plan.md).  Any other weather draws no chip.
 --
 -- Pure: Weather.chip answers a draw list in gleaming_ui's format.
 local Weather = {}
@@ -18,6 +19,7 @@ Weather.INKS = {
   b = { 64, 136, 232 }, l = { 160, 200, 248 },           -- rain
   s = { 208, 168, 96 }, d = { 152, 112, 56 },            -- sandstorm
   w = { 248, 252, 255 }, c = { 176, 216, 244 }, i = { 80, 144, 208 },  -- hail
+  g = { 184, 192, 204 }, m = { 120, 132, 152 },          -- MIST
 }
 
 Weather.ICONS = {
@@ -83,6 +85,22 @@ Weather.ICONS = {
     "iwci......iwci",
     "icci......icci",
     ".ii........ii.",
+    "..............",
+  },
+  mist = {
+    "..............",
+    "...gggggg.....",
+    "..gmmmmmmg....",
+    "..............",
+    ".gggggggggggg.",
+    "gmmmmmmmmmmmmg",
+    "..............",
+    "....gggggggg..",
+    "...gmmmmmmmmg.",
+    "..............",
+    ".ggggggggggg..",
+    "gmmmmmmmmmmmg.",
+    "..............",
     "..............",
   },
 }

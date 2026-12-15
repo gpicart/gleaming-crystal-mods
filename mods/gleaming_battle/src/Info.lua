@@ -51,7 +51,7 @@ Info.SPIKES = { text = "Spikes", colour = BROWN }
 
 -- The weather's name in the message (Effects.WEATHER's ids, and
 -- gleaming_moveset's hail).
-Info.WEATHER = { rain = "Rain", sun = "Sunlight", sandstorm = "Sandstorm", hail = "Hail" }
+Info.WEATHER = { rain = "Rain", sun = "Sunlight", sandstorm = "Sandstorm", hail = "Hail", mist = "MIST" }
 
 local function set(v)
   if v == nil or v == false then return false end
