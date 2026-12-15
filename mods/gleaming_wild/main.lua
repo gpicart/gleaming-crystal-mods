@@ -94,7 +94,12 @@ return function(mod)
         local id = FlagIds.events(game.data.gen2Constants)[name]
         if id then world.events:set(id, true) end
       end,
-      legends = function() return mod.exports and mod.exports.legendRows and mod.exports.legendRows() end,
+      legends = function()
+        local legends = mod.exports and mod.exports.legends
+        local list = mod.exports and mod.exports.Legends and mod.exports.Legends.LIST
+        if not (legends and list) then return nil end
+        return require(src .. "Debug").legendRows(legends, list)
+      end,
     })
   end)
 

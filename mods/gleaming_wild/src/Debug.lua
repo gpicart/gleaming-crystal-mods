@@ -11,8 +11,9 @@
 --                    the three
 --   Fossils given    how many the scientist has given; A forgets them
 --   Go to scientist  warps in front of him (research center)
---   Legends          the legends' own rows, when src/Legends.lua exports
---                    `debugRows()`
+--   <Legend> caught  one row per legend (src/Legends.lua): YES / NO, A
+--                    flips it (Mewtwo and Mew also need Red beaten: the
+--                    last row sets it)
 local Debug = {}
 
 Debug.ID = "gleaming_wild"
@@ -23,6 +24,31 @@ Debug.VERSIONS = { CRYSTAL = "Crystal", GOLD = "Gold", SILVER = "Silver" }
 function Debug.versionName(v)
   if v == nil then return "-" end
   return Debug.VERSIONS[tostring(v):upper()] or tostring(v)
+end
+
+-- The legends' rows from Legends' exports (`legends`: caught(key),
+-- setCaught(key, on), setRedBeaten(on)) and their LIST.
+function Debug.legendRows(legends, list)
+  local rows = {}
+  for _, l in ipairs(list) do
+    local key = l.key or tostring(l.species):lower()
+    local name = tostring(l.species):sub(1, 1) .. tostring(l.species):sub(2):lower()
+    rows[#rows + 1] = { label = name .. " caught",
+      value = function() return legends.caught(key) and "YES" or "NO" end,
+      action = function(c)
+        legends.setCaught(key, not legends.caught(key))
+        if c and c.touch then c.touch() end
+      end }
+  end
+  if legends.setRedBeaten then
+    rows[#rows + 1] = { label = "Red beaten", value = "set",
+      action = function(c)
+        legends.setRedBeaten(true)
+        if c and c.touch then c.touch() end
+        if c and c.say then c.say("Red counts as beaten") end
+      end }
+  end
+  return rows
 end
 
 -- `deps` = { Fossils, store() (the mod's save), last() (the last version),

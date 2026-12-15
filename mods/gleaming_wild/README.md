@@ -41,7 +41,7 @@ The player only has a Crystal ROM, so Gold's and Silver's tables come from the p
 
 ## Debug
 
-With Gleaming Debug installed, START > DEBUG > Mods > Wild: the version the last encounter rolled, the puzzles solved (A solves the three), the fossils given (A forgets them and Kris's call) and a warp in front of the scientist.
+With Gleaming Debug installed, START > DEBUG > Mods > Wild: the version the last encounter rolled, the puzzles solved (A solves the three), the fossils given (A forgets them and Kris's call) a warp in front of the scientist and, with the legends in, one row per legend (caught YES / NO) and Red beaten.
 
 ## For other mods
 

@@ -131,4 +131,13 @@ T.eq(rows[3].value(), "1/3", "one fossil given")
 rows[3].action({ touch = function() end, say = function() end })
 T.check(rows[3].value() == "0/3" and ds.t.fossils_told == nil, "A forgets the fossils and the call")
 
+local caught = {}
+local lrows = Debug.legendRows({ caught = function(k) return caught[k] == true end,
+  setCaught = function(k, on) caught[k] = on end, setRedBeaten = function() end },
+  { { species = "ZAPDOS" }, { species = "MEW", key = "mew" } })
+T.eq(#lrows, 3, "a row per legend and Red's")
+T.eq(lrows[1].label .. "=" .. lrows[1].value(), "Zapdos caught=NO", "Zapdos not caught")
+lrows[1].action({})
+T.eq(lrows[1].value(), "YES", "A flips it")
+
 T.finish("gleaming_wild fossils")
