@@ -5,7 +5,9 @@
 -- This file only puts the pieces in place:
 --   * the twelve items, records copied from Crystal's EXP.SHARE
 --     (src/Items.lua);
---   * their numbers in battle (src/Rules.lua);
+--   * their numbers in battle, the Choice and Assault Vest locks and the
+--     items that react to a hit (src/Rules.lua; contact moves in
+--     src/Contact.lua, or Gleaming Abilities' marks when installed);
 --   * the exports other mods use: ITEMS (the ids in order), BY_ID (id ->
 --     name, price, words);
 --   * rows in the debug menu when gleaming_debug is installed (src/Debug.lua).
@@ -22,12 +24,24 @@ return function(mod)
   for label, line in pairs(Rules.TEXT) do mod.content.rom_text:register(label, line) end
 
   mod.hooks:wrap("battle.damage", Rules.damageHook(require("src.battle.gen2.Damage")), Rules.DAMAGE_PRIORITY)
-  -- Gleaming Abilities' active ability, when installed (Magic Guard).
-  Rules.install(Patch, require("src.battle.gen2.Battle"), function(b, mon)
-    local abilities = mod.find and mod.find("gleaming_abilities")
-    local active = abilities and abilities.exports and abilities.exports.active
-    return active and active(b, mon) or nil
-  end)
+  -- Gleaming Abilities' active ability and contact marks, when installed.
+  local function abilities()
+    local found = mod.find and mod.find("gleaming_abilities")
+    return found and found.exports or nil
+  end
+  local function abilityOf(b, mon)
+    local e = abilities()
+    return e and e.active and e.active(b, mon) or nil
+  end
+  local Contact = require(src .. "Contact")
+  local function contact(moveId)
+    local e = abilities()
+    if e and e.hasFlag then return e.hasFlag(moveId, "contact") end
+    return Contact.has(moveId)
+  end
+  local okState, BattleState = pcall(require, "src.ui.gen2.BattleState")
+  Rules.install(Patch, require("src.battle.gen2.Battle"), abilityOf, okState and BattleState or nil)
+  Rules.listen(mod.events, contact, abilityOf)
 
   local exports = mod.exports or {}
   mod.exports = exports
