@@ -192,7 +192,7 @@ return function(game)
   -- The TM man.
   ex.markUpgrade("tms", true)
   local T = Basement.PEOPLE.tms
-  talk(Basement.ID, T.x, T.y + 2, "up")
+  talk(Basement.ID, T.x, T.y + 1, "up")
   ok(tapUntil(function() return topId() == "Gen2MartMenu" end, 40), "the TM man's mart (%s)", tostring(topId()))
   local mart = top()
   local ids, prices = {}, {}

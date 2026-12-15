@@ -4,8 +4,8 @@
 -- icon (World:breedmonSpriteDef, as the pen's and the Day-Care's Pokemon),
 -- off the people and the ways.
 --
---   * the first basement: a Voltorb on the counter's west end, beside the
---     clerk (a Poke Ball look-alike), and a Machop by the dummy;
+--   * the first basement: a corner of dolls by the dummy, south west
+--     (the owner's pick, 2026-12-15): Machop, Voltorb, Geodude, Oddish;
 --   * the Day-Care's: Pichu, Togepi, Cleffa and Igglybuff on the kitchen
 --     table, the babies' toys.
 --
@@ -21,8 +21,10 @@ BasementDolls.MOVE_STILL = 1
 -- { x, y, species } by map.
 BasementDolls.DOLLS = {
   GLEAMING_HOUSE_B1F = {
-    { 6, 3, "VOLTORB" },
     { 1, 5, "MACHOP" },
+    { 0, 6, "VOLTORB" },
+    { 1, 6, "GEODUDE" },
+    { 0, 7, "ODDISH" },
   },
   GLEAMING_HOUSE_B2F = {
     { 9, 5, "PICHU" },

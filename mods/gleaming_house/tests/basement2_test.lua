@@ -57,7 +57,7 @@ do
   T.eq(at(def, 0, 0), Basement.B.WALL, "no Day-Care map: a wall")
 end
 
--- The people: TM man behind the counter, the tutor in his sprite.
+-- The people: TM man beside the clerk, the tutor in his sprite.
 do
   local data = fake()
   local def = data.gen2Maps[Basement.ID]
@@ -66,7 +66,7 @@ do
   T.eq(#def.objects, 5, "five people")
   local by = {}
   for _, o in ipairs(def.objects) do by[o.gleamingHouse] = o end
-  T.eq(by.tms.x .. "," .. by.tms.y, "9,2", "the TM man behind the counter")
+  T.eq(by.tms.x .. "," .. by.tms.y, "9,2", "the TM man beside the clerk")
   T.eq(by.tutor.sprite, "SPRITE_GLEAMING_MOVE_TUTOR", "the tutor in the tutors' sprite")
   T.eq(by.trainer.x .. "," .. by.trainer.y, "9,5", "the trainer")
   T.eq(by.tms.scriptKey, Basement.SCRIPT_TMS, "his script")
