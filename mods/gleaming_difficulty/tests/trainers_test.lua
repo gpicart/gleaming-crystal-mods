@@ -369,8 +369,8 @@ do
   end
   got = spreadAt(1, "ultra")
   eq(total(got[1]), 510, "Ultra: 510 from the first badge")
-  local party = { mon("RATTATA", 16, { "TACKLE" }) }
-  done = Trainers.team("YOUNGSTER", "MIKEY", party, env({ badges = 8 }))
+  local lone = { mon("RATTATA", 16, { "TACKLE" }) }
+  done = Trainers.team("YOUNGSTER", "MIKEY", lone, env({ badges = 8 }))
   eq(done.trained, 0, "without Gleaming EVs: no EVs, nothing breaks")
 end
 
