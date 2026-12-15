@@ -219,7 +219,10 @@ Pull request 5 (the yard and the garden):
   left cell, beside the radio, as Gleaming's.
 - **The pen is placed, empty** (its fence, gate and sign, for pull request
   6): cells 17..20 by 7..10, the gate at (18,11); the honey tree's place
-  is a lone tree at (8,8).
+  is a lone tree at (8,8). Later made as Gleaming's (the owner's ask, after the
+  plan): cells 15..20 by 7..10, the gate at (14,9) on the west side, the
+  sign at (13,10), the honey tree inside at (17,7); the sign and the tree
+  open Gleaming's screens with Gleaming UI.
 
 Pull request 6 (the pen and the honey tree):
 

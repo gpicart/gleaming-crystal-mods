@@ -227,22 +227,52 @@ return function(mod)
   local okMist, BattleClass = pcall(require, "src.battle.gen2.Battle")
   if okMist and type(BattleClass) == "table" then Mist.install(Patch, BattleClass) end
 
-  mod.hooks:wrap("render.hud", function(nextFn, g, vp)
-    local r = nextFn(g, vp)
-    local world = g and g.world
-    -- Over the overworld alone, and above a text box the overworld shows
-    -- (a person talking, a sign), as Crystal's own box covers the map.
-    local top = g and g.stack and g.stack:top()
-    local bottom = top == nil and 144 or (type(top) == "table" and top.pages and tonumber(top.boxTy)
-      and tonumber(top.boxTy) * 8) or nil
-    if world and world.map and bottom then
-      local kind = weatherHere()
-      if kind and rawget(_G, "love") then
-        Weather.draw(love.graphics, vp, kind, love.timer and love.timer.getTime() or 0, bottom)
-      end
-    end
-    return r
-  end)
+  -- The weather is drawn on the map's own picture, before the text boxes
+  -- and menus are drawn over it, so it stays over the whole window behind
+  -- a person talking or the START menu (playtest 2026-12-15: drawn from
+  -- render.hud, over the finished frame, it had to stop at the box's top
+  -- and went away under a menu).  On the flat map it goes just before the
+  -- map's name sign (MapNameSign.draw, the end of World:draw's map pass),
+  -- so the sign stays clear; Gmarc's 3D World.draw returns before that
+  -- sign, so a wrap of World.draw put on at game.ready (outside his) draws
+  -- it over his frame when the sign pass did not run.
+  local function drawWeather(world, w, h)
+    if not (world and world.map and world.player and rawget(_G, "love")) then return end
+    local kind = weatherHere()
+    if not kind or game.world ~= world then return end
+    local okP, Playfield = pcall(require, "src.render.Playfield")
+    local d = okP and Playfield.ratio() or 1
+    local s = (world.pixelZoomScale and world:pixelZoomScale() or (h / 144)) / d
+    local vp = { width = w, height = h, scale = s, gameWidth = 160 * s, gameHeight = 144 * s,
+      gameX = math.floor((w - 160 * s) / 2), gameY = math.floor((h - 144 * s) / 2) }
+    Weather.draw(love.graphics, vp, kind, love.timer and love.timer.getTime() or 0, 144)
+  end
+  local okSign, MapNameSign = pcall(require, "src.world.gen2.MapNameSign")
+  local okWorld, WorldClass = pcall(require, "src.world.gen2.World")
+  if okSign and okWorld and type(MapNameSign) == "table" and type(WorldClass) == "table" then
+    local mapPass = false
+    Patch.wrap(MapNameSign, "draw", "gleaming_daily.weather", function(original, world, w, h, ...)
+      mapPass = true
+      local okD, err = pcall(drawWeather, world, w, h)
+      if not okD then print("[gleaming_daily] weather: " .. tostring(err)) end
+      return original(world, w, h, ...)
+    end)
+    mod.events:on("game.ready", function()
+      Patch.wrap(WorldClass, "draw", "gleaming_daily.weather3d", function(original, self, ...)
+        mapPass = false
+        local results = { original(self, ...) }
+        if not mapPass then
+          local okP, Playfield = pcall(require, "src.render.Playfield")
+          if okP then
+            local w, h = Playfield.dimensions()
+            local okD, err = pcall(drawWeather, self, w, h)
+            if not okD then print("[gleaming_daily] weather: " .. tostring(err)) end
+          end
+        end
+        return unpack(results)
+      end)
+    end)
+  end
 
   -- --------------------------------------------------------------- ALPHA
 

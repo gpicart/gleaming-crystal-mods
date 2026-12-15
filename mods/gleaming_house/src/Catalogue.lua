@@ -7,6 +7,7 @@
 --   wall   on the north wall's row (a block slot of row 0)
 --   block  on any free floor block
 --   wide   two floor blocks side by side (`block` and `right`)
+-- `surface`: a table, a doll may stand on its solid cells (src/Decor.lua).
 -- The save: decor.owned[id] = true (src/Decor.lua).
 local Catalogue = {}
 
@@ -22,8 +23,9 @@ Catalogue.PIECES = {
   { id = "bookcase", label = "BOOKCASE", kind = "wall", from = H, block = 0x04, price = 2000 },
   { id = "picture", label = "PICTURE", kind = "wall", from = H, block = 0x0e, price = 1000 },
   { id = "window", label = "WINDOW", kind = "wall", from = H, block = 0x05, price = 1000 },
-  { id = "dining", label = "DINING TABLE", kind = "wide", from = PH, block = 0x0c, right = 0x0d, price = 3000 },
-  { id = "bigtable", label = "BIG TABLE", kind = "block", from = H, block = 0x2d, price = 3000 },
+  { id = "dining", label = "DINING TABLE", kind = "wide", from = PH, block = 0x0c, right = 0x0d, price = 3000,
+    surface = true },
+  { id = "bigtable", label = "BIG TABLE", kind = "block", from = H, block = 0x2d, price = 3000, surface = true },
   { id = "flowers", label = "FLOWER BOX", kind = "block", from = H, block = 0x2c, price = 1500 },
 }
 Catalogue.BY_ID = {}

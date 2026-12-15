@@ -37,6 +37,17 @@ Decor.DOOR = { { 4, 7 }, { 5, 7 } }
 -- Cells that must be reached (a cell itself, walked on).
 Decor.REACH = { pc = { 2, 2 }, stairs = { 11, 1 }, backdoor = { 6, 1 }, visitor = { 5, 3 } }
 Decor.TABLE = { 4, 4, 2, 2 }
+-- Tops (the Gleaming cartridge's furniture plan, PR 3): a cell piece (a
+-- doll, a console, a trophy) may stand on a table as well as on the floor.
+-- The room's table is one: its top row (the bottom row is its legs, walked
+-- past), but for the book's cell (the table's own, read for its menu:
+-- Room.BOOK); so are the solid cells of a piece whose
+-- registry row says `surface` (Nora's DINING TABLE and BIG TABLE).  A piece
+-- on a top changes no solid cell, so the way is not affected.  Moving a
+-- table with something on it is refused; putting it away puts what stands
+-- on it away too.  A big doll stands on the floor only.
+Decor.BOOK = { 4, 4 }
+Decor.TABLE_TOP = { { 5, 4 } }
 
 Decor.BLOCK_KINDS = { wall = true, block = true, wide = true, rug = true }
 Decor.CELL_KINDS = { cell = true, big = true }
@@ -265,12 +276,63 @@ local function blocksFree(layout, reg, probe, skip)
   return nil
 end
 
--- A cell piece's cells: inside, walked on, not the way out.
+-- Whether a cell piece (not `skip`) stands on one of `cells`.
+local function cellPieceOn(layout, reg, cells, skip)
+  for _, c in ipairs(cells) do
+    for n, p in ipairs(layout.pieces) do
+      if n ~= skip then
+        for _, cc in ipairs(Decor.cellsOf(reg, p)) do
+          if cc[1] == c[1] and cc[2] == c[2] then return true end
+        end
+      end
+    end
+  end
+  return false
+end
+
+-- The tops a cell piece may stand on: { ["x,y"] = the index of the piece
+-- whose top it is, or 0 for the room's table }.  `skip`: a piece left out
+-- (being moved).
+function Decor.surfaces(layout, reg, skip)
+  local out = {}
+  for _, c in ipairs(Decor.TABLE_TOP) do out[k(c[1], c[2])] = 0 end
+  for i, p in ipairs(layout.pieces) do
+    local def = i ~= skip and reg.pieces[p.key]
+    if def and def.surface and Decor.BLOCK_KINDS[def.kind] then
+      for _, c in ipairs(Decor.solidCells(layout, reg, p)) do out[k(c[1], c[2])] = i end
+    end
+  end
+  return out
+end
+
+-- The cell pieces standing on piece `index`'s top (indices, ascending).
+function Decor.riders(layout, reg, index)
+  local out = {}
+  local p = layout.pieces[index]
+  local def = p and reg.pieces[p.key]
+  if not (def and def.surface) then return out end
+  local top = {}
+  for _, c in ipairs(Decor.solidCells(layout, reg, p)) do top[k(c[1], c[2])] = true end
+  for i, q in ipairs(layout.pieces) do
+    if i ~= index and Decor.CELL_KINDS[Decor.kind(reg, q.key)] then
+      for _, c in ipairs(Decor.cellsOf(reg, q)) do
+        if top[k(c[1], c[2])] then out[#out + 1] = i break end
+      end
+    end
+  end
+  return out
+end
+
+-- A cell piece's cells: inside, walked on (or a top, for a one-cell
+-- piece), not the way out.
 local function cellsFree(layout, reg, probe, skip)
   local solid = Decor.solid(layout, reg, skip)
+  local tops = Decor.kind(reg, probe.key) == "cell" and Decor.surfaces(layout, reg, skip) or {}
   for _, c in ipairs(Decor.cellsOf(reg, probe)) do
     if c[1] < 0 or c[1] >= Decor.W or c[2] < 0 or c[2] >= Decor.H then return "out" end
-    if solid[k(c[1], c[2])] then return "taken" end
+    if tops[k(c[1], c[2])] then
+      if cellPieceOn(layout, reg, { c }, skip) then return "taken" end
+    elseif solid[k(c[1], c[2])] then return "taken" end
     for _, d in ipairs(Decor.DOOR) do
       if d[1] == c[1] and d[2] == c[2] then return "taken" end
     end
@@ -294,20 +356,6 @@ function Decor.solidCells(layout, reg, probe)
     end
   end
   return out
-end
-
--- Whether a cell piece (not `skip`) stands on one of `cells`.
-local function cellPieceOn(layout, reg, cells, skip)
-  for _, c in ipairs(cells) do
-    for n, p in ipairs(layout.pieces) do
-      if n ~= skip then
-        for _, cc in ipairs(Decor.cellsOf(reg, p)) do
-          if cc[1] == c[1] and cc[2] == c[2] then return true end
-        end
-      end
-    end
-  end
-  return false
 end
 
 -- Whether piece `key` fits at its (x, y), the piece `skip` (being moved)
@@ -349,6 +397,20 @@ function Decor.remove(layout, index)
   return p.key
 end
 
+-- Puts a piece away with what stands on its top.  Answers its key (nil
+-- for the bed) and how many riders went with it.
+function Decor.putAway(layout, reg, index)
+  local p = layout.pieces[index]
+  if not p or p.key == "bed" then return nil, 0 end
+  local riders = Decor.riders(layout, reg, index)
+  local key = Decor.remove(layout, index)
+  for n = #riders, 1, -1 do
+    local r = riders[n]
+    Decor.remove(layout, r > index and r - 1 or r)
+  end
+  return key, #riders
+end
+
 -- Puts everything away but the bed.  Answers how many.
 function Decor.clear(layout)
   local n = 0
@@ -364,7 +426,6 @@ function Decor.placed(layout, key)
   return nil
 end
 
--- The cell pieces as the room's objects: { key, x, y, sprite, big }.
 -- The cells read for a piece that opens a screen: the trophy case's lower
 -- left cell, faced from the floor below; a picture's (`onWall`) two wall
 -- cells.  Answers
@@ -385,12 +446,16 @@ function Decor.reads(layout, reg)
   return out
 end
 
+-- The cell pieces as the room's objects: { key, x, y, sprite, big, onTop
+-- (on a table, not the floor) }.
 function Decor.objects(layout, reg)
   local out = {}
+  local tops = Decor.surfaces(layout, reg)
   for _, p in ipairs(layout.pieces) do
     local def = reg.pieces[p.key]
     if Decor.CELL_KINDS[def.kind] then
-      out[#out + 1] = { key = p.key, x = p.x, y = p.y, sprite = def.sprite, big = def.kind == "big" }
+      out[#out + 1] = { key = p.key, x = p.x, y = p.y, sprite = def.sprite, big = def.kind == "big",
+        onTop = def.kind == "cell" and tops[k(p.x, p.y)] ~= nil or nil }
     end
   end
   return out

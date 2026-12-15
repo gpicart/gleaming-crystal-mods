@@ -260,6 +260,10 @@ function Services.install(mod, deps)
       end
     end)
     Dummy.restore(g.save, snap)
+    -- The basement's song again (a mod command's battle has no
+    -- `reloadmapafterbattle` to play it); the dummy's battles can be lost
+    -- without leaving the house.
+    if outcome ~= "none" and w.playMapMusic then pcall(w.playMapMusic, w) end
     return outcome
   end
 

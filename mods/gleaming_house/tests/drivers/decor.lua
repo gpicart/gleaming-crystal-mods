@@ -6,7 +6,8 @@
 --
 -- The table's DECORATE opens the mode; Crystal's decorations (the bedroom's
 -- Town Map poster among them, which leaves the bedroom) and Nora's
--- furniture are set up, a piece moved, the bed's cover changed; the room
+-- furniture are set up (dolls on the tables too, the book beside them), a
+-- piece moved, the bed's cover changed; the room
 -- is entered again and holds it all; the PC's DECORATION row opens the
 -- same mode.  Shots in SHOT_DIR (decor-<k>-<what>.png).
 local U = require("tests.drivers.util")
@@ -39,7 +40,7 @@ return function(game)
   -- Crystal's: the Snorlax and Pikachu dolls, the blue carpet, the Jumbo
   -- plant, the N64, the Pikachu poster; the bedroom's Town Map poster is
   -- owned from the start.  Nora's: the TV, the dining table, the flowers.
-  for _, id in ipairs({ 26, 30, 8, 14, 23, 16, 3 }) do D.give(world.events, id) end
+  for _, id in ipairs({ 26, 30, 31, 32, 8, 14, 23, 16, 3 }) do D.give(world.events, id) end
   ex.setOwned(true)
   -- The room as pull request 4 left it: the trophy case (pull request 11)
   -- put away, so its wall slot is free for the TV.
@@ -60,6 +61,12 @@ return function(game)
   U.hold(game, "up", 20) U.wait(150)
   ok(world.map.id == Room.ID, "in the room")
   ok(world.map.def.tileset == "TILESET_GLEAMING_HOUSE", "on the house's own tiles (%s)", world.map.def.tileset)
+  local book
+  for _, o in ipairs(world.map.def.objects or {}) do
+    if o.gleamingHouse == Room.BOOK_TAG then book = o end
+  end
+  ok(book and book.x == 4 and book.y == 4 and book.scriptKey == Room.SCRIPT_TABLE,
+    "the book lies on the table, read for its menu")
   -- The table, from below: DECORATE.
   world:warpToMapId(Room.ID, 4, 6, "up") U.wait(60)
   U.tap(game, "a") U.wait(40)
@@ -117,6 +124,27 @@ return function(game)
   ok(setUp(6, 2, "FURNITURE", "DINING TABLE"), "the dining table")
   local _, said = setUp(10, 6, "FURNITURE", "FLOWER BOX")
   ok(said and said:find("Set up", 1, true), "the flower box (%s)", tostring(said))
+  -- Tops (as the Gleaming cartridge): a doll on the room's table beside
+  -- the book, one on the dining table; the table is not moved with it,
+  -- and goes away with it.
+  ok(setUp(5, 4, "DOLL", n(31)), "a doll on the room's table, beside the book")
+  -- On the dining table the cursor is on the table: its menu offers SET UP.
+  to(7, 2)
+  press("a")
+  ok(pick("SET UP") and pick("DOLL") and pick(n(32)), "the dining table's top offers SET UP")
+  ok(mode.message and mode.message:find("Set up", 1, true), "a doll on the dining table (%s)", tostring(mode.message))
+  shot("tops")
+  press("a")
+  mode.menu, mode.message = nil, nil
+  local Mode = require("mods.gleaming_house.src.DecorMode")
+  to(6, 2)
+  press("a")
+  pick("MOVE")
+  ok(mode.message == Mode.TEXT.riders and not mode.moving, "the dining table won't move with a doll on it (%s)",
+    tostring(mode.message))
+  press("a")
+  mode.menu, mode.message = nil, nil
+  ok(Decor.placed(layout, "furn:dining") ~= nil and Decor.placed(layout, "deco:32") ~= nil, "both stay")
   -- The way: nothing in front of the PC.
   to(2, 2)
   press("a")
@@ -153,10 +181,14 @@ return function(game)
   end
   -- Out and in again: everything stands.
   world:warpToMapId(Town.MAP, Town.OUTSIDE.x, Town.OUTSIDE.y, "up") U.wait(60)
-  world:warpToMapId(Room.ID, 5, 4, "down") U.wait(120)
-  local objs = 0
-  for _, o in ipairs(world.map.def.objects or {}) do if o.gleamingHouse == Room.TAG then objs = objs + 1 end end
-  ok(objs == 2, "the two dolls stand (%d)", objs)
+  world:warpToMapId(Room.ID, 6, 4, "down") U.wait(120)
+  local objs, tops = 0, 0
+  for _, o in ipairs(world.map.def.objects or {}) do
+    if o.gleamingHouse == Room.TAG then objs = objs + 1 end
+    if o.gleamingHouse == Room.TAG and o.gleamingOnTop then tops = tops + 1 end
+  end
+  ok(objs == 4, "the four dolls stand (%d)", objs)
+  ok(tops == 2, "two of them on tables (%d)", tops)
   shot("room")
   -- The bed still heals where it is: read it.
   local def = world.map.def
