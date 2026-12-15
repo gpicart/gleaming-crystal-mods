@@ -60,12 +60,13 @@ T.eq(Fossils.room({ party = { 1, 2, 3, 4, 5, 6 }, currentBox = 3 }, Boxes), nil,
 -- ---------------------------------------------------------- the rumour
 
 local yes, no = function() return true end, function() return false end
-T.eq(Fossils.caller("RUINS_OF_ALPH_OUTSIDE", false, store(), { kris = yes, elm = yes }), "kris", "KRIS rings outside the ruins")
-T.eq(Fossils.caller("RUINS_OF_ALPH_OUTSIDE", false, store(), { kris = no, elm = yes }), "elm", "PROF.ELM without her number")
-T.eq(Fossils.caller("RUINS_OF_ALPH_OUTSIDE", false, store(), { kris = no, elm = no }), nil, "nobody without numbers")
-T.eq(Fossils.caller("RUINS_OF_ALPH_OUTSIDE", true, store(), { kris = yes }), nil, "once")
+local OUT = "RUINS_OF_ALPH_OUTSIDE"
+T.eq(Fossils.caller(OUT, false, store(), { kris = yes, elm = yes }), "kris", "KRIS rings outside the ruins")
+T.eq(Fossils.caller(OUT, false, store(), { kris = no, elm = yes }), "elm", "PROF.ELM without her number")
+T.eq(Fossils.caller(OUT, false, store(), { kris = no, elm = no }), nil, "nobody without numbers")
+T.eq(Fossils.caller(OUT, true, store(), { kris = yes }), nil, "once")
 T.eq(Fossils.caller("ROUTE_32", false, store(), { kris = yes }), nil, "only outside the ruins")
-T.eq(Fossils.caller("RUINS_OF_ALPH_OUTSIDE", false, store({ fossil_KABUTO = true }), { kris = yes }), nil,
+T.eq(Fossils.caller(OUT, false, store({ fossil_KABUTO = true }), { kris = yes }), nil,
   "not once a fossil was given")
 
 -- ---------------------------------------------------------- lines
@@ -94,7 +95,8 @@ local o = objects[4]
 T.check(o.x == 1 and o.y == 2 and o.movement == 6 and o.index == 4 and o.eventFlag == 0xFFFF,
   "at (1, 2) facing down, the next index, no event flag")
 local main = data.gen2Scripts[Fossils.KEY]
-T.eq(main[1].op .. "," .. main[2].op .. "," .. main[3].verb, "faceplayer,opentext," .. Fossils.STATE, "his script asks first")
+T.eq(main[1].op .. "," .. main[2].op .. "," .. main[3].verb, "faceplayer,opentext," .. Fossils.STATE,
+  "his script asks first")
 T.eq(main[#main].op, "sjump", "anything else: the hint")
 for i = 1, 3 do
   local found = data.gen2Text[Fossils.key("found" .. i)]
@@ -119,7 +121,8 @@ Debug.register(api, { Fossils = Fossils, store = function() return ds end, last 
 local rows = page.rows()
 local labels = {}
 for i, r in ipairs(rows) do labels[i] = r.label end
-T.eq(table.concat(labels, ","), "Last encounter,Puzzles solved,Fossils given,Go to scientist,Legend row", "the Wild tab's rows")
+T.eq(table.concat(labels, ","), "Last encounter,Puzzles solved,Fossils given,Go to scientist,Legend row",
+  "the Wild tab's rows")
 T.eq(rows[1].value(), "Gold", "the last version")
 T.eq(rows[2].value(), "0/3", "no puzzle solved")
 rows[2].action({ touch = function() end, say = function() end })
