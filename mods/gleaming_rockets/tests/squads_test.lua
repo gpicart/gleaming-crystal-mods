@@ -239,6 +239,14 @@ do
   T.eq(row.name, "PETREL", "EXECUTIVES on NAMES: the row carries his name")
   T.eq(#row.party, 4, "his rows written: four Pokemon")
   T.eq(row.party[4].level, 41, "the ace at the party's highest plus one")
+  env.sprites = true
+  Install.sync(heist, env)
+  T.eq(e.sprite, "SPRITE_GLEAMING_PETREL", "with the executives' sprites in the game: his own")
+  T.eq(Install.object(data.gen2Maps, "slowpoke_well", "wait").sprite, "SPRITE_GLEAMING_PETREL", "waiting in it too")
+  env.named = false
+  Install.sync(heist, env)
+  T.eq(e.sprite, "SPRITE_ROCKET", "EXECUTIVES on CRYSTAL: Crystal's Rocket")
+  env.named, env.sprites = true, nil
   local g = Install.object(data.gen2Maps, "slowpoke_well", 2)
   local grow = data.trainers.classes[g.sprite == "SPRITE_ROCKET" and "GRUNTM" or "GRUNTF"].trainers[g.trainer.member]
   T.eq(grow.party[1].level, 38, "a grunt's rows at the highest minus 2")

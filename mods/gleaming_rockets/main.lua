@@ -39,6 +39,7 @@ return function(mod)
   local Squad = require(src .. "Squad")
   local Story = require(src .. "Story")
   local Executives = require(src .. "Executives")
+  local Sprites = require(src .. "Sprites")
   local Mon = require("src.battle.gen2.Mon")
 
   mod.options:define({
@@ -146,6 +147,17 @@ return function(mod)
     return top
   end
 
+  -- The executives' own sprites on the maps (src/Sprites.lua): the
+  -- records and palettes once, the story's executives dressed as
+  -- EXECUTIVES says, before each map loads its objects.  `kept` holds
+  -- Crystal's own sprite of each one, for CRYSTAL.
+  local spritesIn, kept = false, {}
+  local function dressExecutives()
+    local data = game and game.data
+    if not data then return end
+    spritesIn = Sprites.apply(data, Executives.PEOPLE, Executives.STORY, named(), kept) ~= nil
+  end
+
   -- The squads' objects, flags, rows and songs for now (src/Install.lua).
   -- Run before each map loads and when the game is ready.
   local songs, scripts = {}, {}
@@ -156,7 +168,7 @@ return function(mod)
     return Install.sync(today(), {
       data = data, events = world.events, member = Install.member,
       top = topLevel(save), badges = badges(save), trainerId = save.player and save.player.id or 0,
-      named = named(), songs = songs, scripts = scripts,
+      named = named(), sprites = spritesIn, songs = songs, scripts = scripts,
     })
   end
 
@@ -166,6 +178,7 @@ return function(mod)
     local data = game and game.data
     if data then installed = Install.apply(data) end
     pcall(nameExecutives)
+    pcall(dressExecutives)
     pcall(sync)
     pcall(lendTeams)
     pcall(addPages)
@@ -173,8 +186,8 @@ return function(mod)
   -- Before the next map loads its objects (and its song), and once it has
   -- loaded (a new period starts its heist; a squad kept past its days
   -- leaves once the player is out).
-  mod.events:on("map.exited", function() pcall(nameExecutives) pcall(sync) end)
-  mod.events:on("map.entered", function() pcall(nameExecutives) pcall(sync) end)
+  mod.events:on("map.exited", function() pcall(nameExecutives) pcall(dressExecutives) pcall(sync) end)
+  mod.events:on("map.entered", function() pcall(nameExecutives) pcall(dressExecutives) pcall(sync) end)
 
   -- After a battle won: the Rocket leaves (its script then hides it).  The
   -- third grunt down brings the executive out to fight; the executive down
@@ -290,9 +303,18 @@ return function(mod)
   end
 
   -- The four portraits, made from the player's own pictures the first time
-  -- a battle draws them.
+  -- a battle draws them, and the four map sprites from Crystal's Rocket
+  -- sprites the first time a map shows one.
   local okAssets, Assets = pcall(require, "src.render.Assets")
   if okAssets and type(Assets) == "table" and Assets.compose then
+    for _, person in ipairs(Executives.ORDER) do
+      Assets.compose(Sprites.image(person), function()
+        local data = game and game.data
+        local base = data and data.gen2Sprites and data.gen2Sprites[Sprites.BASE[Executives.PEOPLE[person].pic]]
+        if not (base and base.image) then return love.image.newImageData(16, 16 * Sprites.FRAMES) end
+        return Sprites.bake(Assets.imageData(base.image), love.image.newImageData)
+      end)
+    end
     for _, person in ipairs(Executives.ORDER) do
       Assets.compose(Executives.picPath(person), function()
         local data = game and game.data
@@ -384,6 +406,7 @@ return function(mod)
   mod.exports = exports
   exports.Story = Story
   exports.Executives = Executives
+  exports.Sprites = Sprites
   -- EXECUTIVES as it counts now (true: NAMES).
   exports.named = named
   -- ROCKET TEAMS as it counts now (true: GLEAMING).

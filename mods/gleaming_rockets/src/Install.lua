@@ -31,6 +31,7 @@ local Teams = require(((...) or ""):gsub("Install$", "Teams"))
 local Rotation = require(((...) or ""):gsub("Install$", "Rotation"))
 local People = require(((...) or ""):gsub("Install$", "People"))
 local Executives = require(((...) or ""):gsub("Install$", "Executives"))
+local Sprites = require(((...) or ""):gsub("Install$", "Sprites"))
 
 local Install = {}
 
@@ -294,8 +295,10 @@ local function dress(maps, classes, placeId, heist, env)
     local m = Squad.member(heist.period, env.trainerId, slot)
     local obj = Install.object(maps, placeId, slot)
     local entry = classes[m.class]
+    -- The executive in their own colour on NAMES (src/Sprites.lua).
+    local sprite = (m.executive and env.named and env.sprites) and Sprites.name(m.person) or m.sprite
     if obj then
-      obj.sprite = m.sprite
+      obj.sprite = sprite
       obj.trainer.class = entry and entry.index or obj.trainer.class
       obj.trainer.member = env.member and env.member(m.class, slot) or obj.trainer.member
       local row = entry and entry.trainers[obj.trainer.member]
@@ -307,7 +310,7 @@ local function dress(maps, classes, placeId, heist, env)
     end
     if m.executive then
       local wait = Install.object(maps, placeId, "wait")
-      if wait then wait.sprite = m.sprite end
+      if wait then wait.sprite = sprite end
     end
   end
 end
@@ -356,6 +359,7 @@ end
 --   data, events (the live Events), member (Install.member),
 --   top (the party's highest level), badges, trainerId,
 --   named (EXECUTIVES on NAMES: the executive's row carries the name),
+--   sprites (the executives' own sprites are in the game: src/Sprites.lua),
 --   songs (a table the original songs are kept in, by map),
 --   scripts (a table the people's own scripts are kept in) }.
 function Install.sync(heist, env)
