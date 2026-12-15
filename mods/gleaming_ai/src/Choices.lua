@@ -24,6 +24,7 @@ Choices.PRIORITY = 50
 -- Kept with PR 2's in one table, which the simulator prints and resets.
 Choices.stats = Moves.stats
 Choices.stats.finished, Choices.stats.notNow, Choices.stats.held = 0, {}, Switches.stats
+Choices.stats.items = Switches.itemStats
 
 local function count(reason)
   Choices.stats.notNow[reason] = (Choices.stats.notNow[reason] or 0) + 1

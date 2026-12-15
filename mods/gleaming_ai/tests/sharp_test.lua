@@ -383,5 +383,66 @@ do
   T.eq(bench.volatile, nil, "no volatile on the bench Pokemon")
 end
 
+-- SHARP's item (docs/dev/boss-bags-plan.md, PR 2): the last Pokemon
+-- standing may heal too; no heal when a shown move knocks it out from full.
+do
+  local Hits = require("mods.gleaming_ai.src.Hits")
+  -- The ace (level 50) is down; the level 40 left is the last one.
+  local function last(items)
+    local b = battle({ { "PLAIN", { "TACKLE" }, 40 }, { "PLAIN", { "TACKLE" }, 50 } },
+      { { "PLAIN", { "TACKLE" } } })
+    b.enemyParty[2].hp = 0
+    b.trainer.items = items or { "HYPER_POTION" }
+    Record.of(b).shown[b.player] = { TACKLE = true }
+    frac(b.enemy, 0.3)
+    return b
+  end
+  local before = Switches.itemStats.last
+  local d = Switches.item(last(), true)
+  T.check(type(d) == "table" and d.item == "HYPER_POTION", "SHARP: the last Pokemon heals")
+  T.eq(Switches.itemStats.last, before + 1, "counted as the last one's heal")
+  T.eq(Switches.item(last(), false), false, "IMPROVED: only the highest level heals")
+  local decided = Switches.decide(last(), true)
+  T.check(type(decided) == "table" and decided.item == "HYPER_POTION", "through the whole decision too")
+  -- Not the last while another can fight.
+  local two = last()
+  two.enemyParty[2].hp = 10
+  T.eq(Switches.item(two, true), false, "with the ace still up, no heal for the other")
+  -- Above half HP: Crystal's threshold holds for the last one too.
+  local high = last()
+  frac(high.enemy, 0.8)
+  T.eq(Switches.item(high, true), false, "the last one waits for half HP")
+
+  -- Wasted: Earthquake from a level 100 knocks a level 20 out from full.
+  local function frail(items, shown)
+    local b = battle({ { "PLAIN", { "TACKLE" }, 20 } }, { { "PLAIN", { "EARTHQUAKE", "TACKLE" }, 100 } })
+    b.trainer.items = items or { "HYPER_POTION" }
+    Record.of(b).shown[b.player] = shown or { EARTHQUAKE = true }
+    frac(b.enemy, 0.3)
+    return b
+  end
+  local w = frail()
+  T.check((Hits.threat(w, Record.shownBy(w, Record.of(w)))) >= w.enemy.maxHp,
+    "Earthquake knocks it out from full")
+  T.eq(Switches.wasted(w), true, "the heal is wasted")
+  local wastedBefore = Switches.itemStats.wasted
+  T.eq(Switches.item(w, true), false, "SHARP keeps the potion and attacks")
+  T.eq(Switches.itemStats.wasted, wastedBefore + 1, "counted as wasted")
+  local improved = Switches.item(frail(), false)
+  T.check(type(improved) == "table" and improved.item == "HYPER_POTION", "IMPROVED heals anyway")
+  local unseen = Switches.item(frail(nil, {}), true)
+  T.check(type(unseen) == "table" and unseen.item == "HYPER_POTION",
+    "nothing shown yet: it heals")
+  -- Full Heal is not a heal: it still cures the status.
+  local cured = frail({ "HYPER_POTION", "FULL_HEAL" })
+  cured.enemy.status = "paralysis"
+  local c = Switches.item(cured, true)
+  T.check(type(c) == "table" and c.item == "FULL_HEAL", "Full Heal still used: " .. tostring(c and c.item))
+  -- The bag itself is left as it was.
+  local bag = frail({ "MAX_POTION" })
+  Switches.item(bag, true)
+  T.eq(#bag.trainer.items, 1, "the potion stays in the bag")
+end
+
 run.release()
 T.finish("gleaming_ai sharp")

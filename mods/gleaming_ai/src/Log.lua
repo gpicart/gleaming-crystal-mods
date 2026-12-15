@@ -56,6 +56,8 @@ Log.WORDS = {
   ["sharp.raceSwitch"] = "switch: race",
   ["sharp.reasonSwitch"] = "switch: takes hits",
   ["sharp.stay"] = "stays: no good switch",
+  ["items.last"] = "heals: last one",
+  ["items.wasted"] = "no heal: KO from full",
   ["replaced.improved"] = "type pick",
   ["replaced.sharp"] = "race pick",
 }
