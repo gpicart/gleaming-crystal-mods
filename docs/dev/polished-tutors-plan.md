@@ -61,7 +61,7 @@ purple sprite, as the five. Polished's places where Crystal has them; a
 Crystal place in the same story step where it does not. Every spot is a
 picture to the owner before it is coded (checked reachable on the map).
 
-| Move | Leader | Polished's place | Crystal's place (proposal) |
+| Move | Leader | Polished's place | Crystal's place |
 | --- | --- | --- | --- |
 | Pay Day | Whitney | Goldenrod Game Corner | Goldenrod Game Corner |
 | Hyper Voice | Whitney | Goldenrod Harbor | Radio Tower 1F (no harbor) |
@@ -97,8 +97,7 @@ A world tutor asks only that you reach him, as now.
 - README, GUIDE (Gleaming Agenda) and the moveset's README list the new
   tutors.
 
-## Open question
+## Decided
 
-- The places with no Crystal twin (Harbor, Museum, Cherrygrove Bay, Yellow
-  Forest, Pewter Museum, Scary Cave, Warm Beach): the proposals above, or
-  others you prefer. Pictures come with pull request 2 either way.
+- The places with no Crystal twin take the proposals above (the owner,
+  2026-12-15). Pictures of every spot still come with pull request 2.
