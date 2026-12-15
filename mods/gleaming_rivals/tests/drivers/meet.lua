@@ -9,7 +9,7 @@
 -- story events) and a strong party; the player steps onto the trigger
 -- cell: Kris walks up, battles with meeting n's team (nicknames, size),
 -- gives the present and leaves; the meeting is done and does not start
--- again.  Shots in SHOT_DIR (meet<n>-<k>-<what>.png).
+-- again, not even after a save and a reload.  Shots in SHOT_DIR (meet<n>-<k>-<what>.png).
 local U = require("tests.drivers.util")
 
 return function(game)
@@ -156,6 +156,24 @@ return function(game)
     U.hold(game, walk, 12)
     U.wait(30)
     ok(not world:scriptRunning(), "the cells are quiet now")
+
+    -- Saved and loaded again (a load drops flags past Crystal's 2048; the
+    -- mod keeps its own): still done, and the cells stay quiet.
+    local Save = require("src.core.gen2.Save")
+    ok(game:writeSave() ~= false, "the game saved")
+    local back = Save.load(save.version, data)
+    if ok(back ~= nil, "the save is read back") then
+      game:continueGame(back)
+      U.wait(120)
+      world, events = game.world, game.world.events
+      ok(events:get(Meetings.doneFlag(meeting)), "after the reload the meeting is still done")
+      ok(ex.meetingDue(m.map) == nil, "and not due")
+      U.hold(game, from, 12)
+      U.wait(10)
+      U.hold(game, walk, 12)
+      U.wait(30)
+      ok(not world:scriptRunning(), "the cells are quiet after the reload")
+    end
     finish()
   end
   local okRun, err = xpcall(run, debug.traceback)

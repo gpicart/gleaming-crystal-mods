@@ -55,6 +55,8 @@ return function(mod)
   local Scenes = require(src .. "Scenes")
   local CapLaserPhone = require(src .. "CapLaserPhone")
   local Tips = require(src .. "Tips")
+  local SavedFlags = require(src .. "SavedFlags")
+  local MOD_ID = mod.id or "gleaming_rivals"
   local Phone = require("src.core.gen2.Phone")
   local exports = mod.exports or {}
   mod.exports = exports
@@ -762,6 +764,44 @@ return function(mod)
       local trainer = type(b) == "table" and b.trainer
       if trainer and payload.result == "win" and (trainer.classId or trainer.class) == "RED" then
         store("redBeaten", true)
+      end
+    end)
+    -- The mod's flags past Crystal's 2048 are dropped by a save load
+    -- (src/SavedFlags.lua): kept in the mod's store on save, put back on load.
+    mod.events:on("save.writing", function(payload)
+      local save = type(payload) == "table" and payload.save
+      if type(save) == "table" and mod.save then
+        mod.save:set(SavedFlags.KEY, SavedFlags.capture(save.events))
+      end
+    end)
+    mod.events:on("save.loading", function(payload)
+      local raw = type(payload) == "table" and payload.raw
+      local bucket = type(raw) == "table" and type(raw.modData) == "table" and raw.modData[MOD_ID]
+      local list = type(bucket) == "table" and bucket[SavedFlags.KEY]
+      if type(list) == "table" then
+        if type(raw.events) ~= "table" then raw.events = {} end
+        SavedFlags.restore(raw.events, list)
+      end
+    end)
+    mod.events:on("save.loaded", function()
+      local events = game and game.world and game.world.events
+      if not events then return end
+      local fixed = SavedFlags.repair({
+        keys = CapLaserPhone.KEYS,
+        hasNumber = hasNumberOf,
+        wonAny = function(key)
+          for n = 1, #(Encounters.byKey(key) or { battles = {} }).battles do
+            if events:get(Encounters.wonFlag(key, n)) then return true end
+          end
+          return false
+        end,
+        setWon = function(key, n) events:set(Encounters.wonFlag(key, n), true) end,
+        setGiven = function(key) events:set(CapLaserPhone.GIVEN_FLAG[key], true) end,
+      })
+      -- A catch-up already set up on this map for a battle now marked won.
+      local late = Encounters.state.late
+      for _, key in ipairs(fixed) do
+        if late and late.key == key then late.none = true end
       end
     end)
   end
