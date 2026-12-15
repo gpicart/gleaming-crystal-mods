@@ -234,6 +234,7 @@ do
   T.eq(seen["STAT TAGS"], true, "STAT TAGS starts ON")
   T.eq(seen["CATCH RATE"], false, "CATCH RATE starts OFF (it tells the player more)")
   T.eq(seen["CAN EVOLVE"], true, "CAN EVOLVE starts ON")
+  T.eq(seen["TRADE EVOS"], true, "TRADE EVOS starts ON (as in Gleaming Crystal)")
   T.eq(seen["RELEARN"], true, "RELEARN starts ON (free, as in Gleaming Crystal)")
   T.eq(seen["RUN"], "hold", "RUN starts on HOLD B (B does nothing on Crystal's map)")
   T.eq(seen["FREE HMS"], false, "FREE HMS starts OFF (it changes what the game asks of the party)")
