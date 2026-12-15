@@ -29,11 +29,18 @@
 --     half its HP against the player's threat and takes it better than the
 --     one out; when Crystal's pick does not, the bench Pokemon that does
 --     comes in instead, and with none the trainer stays.
+--
+-- SHARP's item (docs/dev/boss-bags-plan.md, PR 2): besides the highest-
+-- level Pokemon, the last one standing may use an item; a heal is left in
+-- the bag when a move the player has shown knocks the Pokemon out from
+-- full HP (the trainer attacks instead).  Full Heal and the X items keep
+-- Crystal's rule.
 local BASE = (...):gsub("%.Switches$", "")
 local Works = require(BASE .. ".Works")
 local Record = require(BASE .. ".Record")
 local Clauses = require(BASE .. ".Clauses")
 local Sharp = require(BASE .. ".Sharp")
+local Hits = require(BASE .. ".Hits")
 
 local Switches = {}
 
@@ -99,20 +106,71 @@ function Switches.bench(b, r)
   return bench
 end
 
+-- What SHARP's item rule did (Moves.stats.items): a heal the last
+-- Pokemon standing used, and heals left in the bag because a move the
+-- player has shown knocks the Pokemon out from full HP.
+Switches.itemStats = { last = 0, wasted = 0 }
+
+-- The trainer's other Pokemon that can still fight.
+local function benchLeft(b)
+  local n = 0
+  for i, mon in ipairs(b.enemyParty or {}) do
+    if i ~= b.enemyIndex and (mon.hp or 0) > 0 and not mon.isEgg then n = n + 1 end
+  end
+  return n
+end
+
+-- A heal is wasted when a move the player has shown knocks the enemy's
+-- Pokemon out from full HP (highest roll, no critical: src/Hits.lua).
+function Switches.wasted(b)
+  local e = b.enemy
+  local full = e.maxHp or (e.stats and e.stats.hp) or 1
+  local best = Hits.threat(b, Record.shownBy(b, Record.of(b)))
+  return (best or 0) >= full
+end
+
+local function withoutHeals(items)
+  local out = {}
+  for _, id in ipairs(items or {}) do
+    if not Ai.HEAL_ITEMS[id] then out[#out + 1] = id end
+  end
+  return out
+end
+
 -- AI_TryItem: only the trainer's highest-level Pokemon is worth an item.
-function Switches.item(b)
+-- SHARP (docs/dev/boss-bags-plan.md): its last Pokemon standing too, and
+-- no heal when a move the player has shown knocks it out from full HP.
+function Switches.item(b, sharp)
   local e = b.enemy
   local highest = 0
   for _, mon in ipairs(b.enemyParty) do highest = math.max(highest, mon.level or 0) end
-  local item = Ai.chooseItem({
+  local isHighest = (e.level or 0) >= highest
+  local state = {
     items = b.trainer.items,
-    isHighestLevel = (e.level or 0) >= highest,
+    isHighestLevel = isHighest,
     hp = e.hp,
     maxHp = e.maxHp or (e.stats or {}).hp,
     status = e.status,
     enemyTurns = b:volatile(e).turnsTaken or 0,
-  })
-  if item then return { kind = "item", item = item } end
+  }
+  local last = false
+  if sharp then
+    last = not isHighest and benchLeft(b) == 0
+    if last then state.isHighestLevel = true end
+    local wanted = Ai.chooseItem(state)
+    if wanted and Ai.HEAL_ITEMS[wanted] then
+      local ok, wasted = pcall(Switches.wasted, b)
+      if ok and wasted then
+        Switches.itemStats.wasted = Switches.itemStats.wasted + 1
+        state.items = withoutHeals(state.items)
+      end
+    end
+  end
+  local item = Ai.chooseItem(state)
+  if item then
+    if last then Switches.itemStats.last = Switches.itemStats.last + 1 end
+    return { kind = "item", item = item }
+  end
   return false
 end
 
@@ -169,7 +227,7 @@ function Switches.decide(b, sharp)
     end
   end
 
-  return Switches.item(b)
+  return Switches.item(b, sharp)
 end
 
 return Switches

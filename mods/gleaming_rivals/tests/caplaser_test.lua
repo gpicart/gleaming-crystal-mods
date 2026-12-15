@@ -195,7 +195,7 @@ do
     gen2Palettes = { trainers = {} },
   }
   local S = { BOSS_CLASSES = {}, NO_RAISE_PREFIXES = {} }
-  local D = { BOSS_CLASSES = {}, UNTOUCHED_PREFIXES = {} }
+  local D = { BOSS_CLASSES = {}, UNTOUCHED_PREFIXES = {}, OWN_BAG_CLASSES = {} }
   local mods = {
     gleaming_scaling = { exports = { Scaling = S } },
     gleaming_difficulty = { exports = { Difficulty = D } },
@@ -215,6 +215,7 @@ do
   T.eq(Trainer.battleMusic("cap", 5), "Music_ChampionBattle", "and the champion's")
   T.eq(data.gen2Palettes.trainers.LASER[2][3], 181, "Laser's jacket purple")
   T.check(S.BOSS_CLASSES.CAP and D.BOSS_CLASSES.LASER, "bosses")
+  T.check(D.OWN_BAG_CLASSES.CAP and D.OWN_BAG_CLASSES.LASER, "their own bag per battle")
   T.eq(#D.UNTOUCHED_PREFIXES, 2, "first battles never toughened (added once)")
   T.eq(#S.NO_RAISE_PREFIXES, 0, "but scaled, as in Gleaming")
   Trainer.ready(data, function() return nil end)

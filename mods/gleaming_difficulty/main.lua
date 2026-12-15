@@ -24,6 +24,9 @@
 --     (src/Marts.lua; the newer ones with gleaming_items installed), and
 --     at six badges Laser (Gleaming Rivals) or Elm phones about them
 --     (src/MartCall.lua);
+--   * on HARD and ULTRA every boss carries heals in its bag, by its team's
+--     top level and the player's badges (src/Bag.lua,
+--     docs/dev/boss-bags-plan.md);
 --   * the debug menu's Difficulty tab when gleaming_debug is installed.
 --
 -- Needs gleaming_ai and gleaming_evs (their `exports`, looked up when they
@@ -35,6 +38,10 @@ return function(mod)
   local Trainers = require(src .. "Trainers")
   local Mon = require("src.battle.gen2.Mon")
   local Teams = require(src .. "Teams")
+  local Bag = require(src .. "Bag")
+  -- Classes that bring their own bag per battle (gleaming_rivals adds Cap
+  -- and Laser in its `ready`): the same table as Bag's.
+  Difficulty.OWN_BAG_CLASSES = Bag.OWN_BAG_CLASSES
   Teams.register(require(src .. "teams.johto"))
   Teams.register(require(src .. "teams.league"))
   Teams.registerExtras(require(src .. "teams.ultra"))
@@ -284,6 +291,16 @@ return function(mod)
     return party
   end, Difficulty.PRIORITY)
 
+  -- The bosses' bags (src/Bag.lua): when the battle opens, once the team
+  -- is final, the battle's own `trainer.items` gets its heals.
+  local bagDeps = {
+    difficulty = difficulty,
+    badges = function() return Difficulty.badges(game and game.save) end,
+    isBoss = Difficulty.isBoss,
+    untouched = Difficulty.untouched,
+  }
+  mod.events:on("battle.started", function(payload) Bag.onBattle(payload, bagDeps) end)
+
   -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
   -- development tool, is installed.  Asked when the game is ready, when
   -- every mod has run: no manifest entry names it, so a player's launcher
@@ -298,6 +315,16 @@ return function(mod)
         badges = function() return Difficulty.badges(game and game.save) end,
         share = function() return Difficulty.share(difficulty(), Difficulty.badges(game and game.save)) end,
         movesetOn = movesetOn,
+        -- The bag the battle would bring with a built team.
+        bag = function(classId, memberId, party)
+          local classes = game and game.data and game.data.trainers and game.data.trainers.classes
+          local rec = classes and classes[classId]
+          local items = {}
+          for i, id in ipairs(rec and rec.items or {}) do items[i] = id end
+          Bag.onBattle({ kind = "trainer", battle = { enemyParty = party },
+            trainer = { classId = classId, memberId = memberId, items = items } }, bagDeps)
+          return items
+        end,
       })
     end
   end)
@@ -311,6 +338,10 @@ return function(mod)
   -- The option as it stands now.
   exports.difficulty = difficulty
   exports.isBoss = Difficulty.isBoss
+  -- The bosses' bag rules (src/Bag.lua); Bag.OWN_BAG_CLASSES is
+  -- Difficulty.OWN_BAG_CLASSES.
+  exports.Bag = Bag
+  exports.OWN_BAG_CLASSES = Bag.OWN_BAG_CLASSES
   exports.Trainers = Trainers
   -- Is a move legal for a species at a level (src/Legal.lua)?
   exports.Legal = require(src .. "Legal")

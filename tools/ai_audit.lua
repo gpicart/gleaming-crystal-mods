@@ -725,6 +725,12 @@ return function(game)
             rp.improved or 0, rp.sharp or 0, rp.changed or 0)
           rp.improved, rp.sharp, rp.changed = 0, 0, 0
         end
+        if stats.items then
+          local it = stats.items
+          say("stats %s: heals by the last Pokemon %d, heals skipped as wasted %d", level,
+            it.last or 0, it.wasted or 0)
+          it.last, it.wasted = 0, 0
+        end
       end
     end
   end

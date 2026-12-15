@@ -62,8 +62,7 @@ do
   T.eq(table.concat(Weather.kindsAt("ROUTE_33"), ","), "rain,sun", "Route 33: rain or sun")
   T.eq(table.concat(Weather.kindsAt("ROUTE_45"), ","), "rain,sun,snow,sandstorm", "Route 45: snow or sandstorm too")
   T.eq(table.concat(Weather.kindsAt("ROUTE_31"), ","), "rain,sun,mist", "Route 31: MIST too")
-  T.check(Weather.BATTLE.rain and Weather.BATTLE.sun and not Weather.BATTLE.mist,
-    "battles start in rain and sun only for now")
+  T.eq(Weather.BATTLE.snow, "hail", "snow is hail in battle")
 end
 T.eq(count(Weather.pick(nil, 1, 1)), 0, "no routes: none")
 
@@ -237,5 +236,63 @@ T.eq(count(exports.weather()), 0, "DAILY WEATHER OFF: no weather")
 ok, b = pcall(battle)
 if ok and b then T.eq(b.weather, nil, "DAILY WEATHER OFF: a clear battle") end
 loader.modOptions.gleaming_daily = nil
+
+-- Snow, sandstorm and MIST in battle (docs/dev/weather-plan.md PR 2).
+T.eq(Weather.battleKind("sandstorm", {}), "sandstorm", "sandstorm: Crystal's sandstorm")
+T.eq(Weather.battleKind("snow", {}), nil, "snow without Gleaming Moveset's HAIL: the picture only")
+T.eq(Weather.battleKind("snow", { HAIL = {} }), "hail", "snow with HAIL: hail")
+T.eq(Weather.battleKind("mist", {}), "mist", "MIST: its own weather")
+T.eq(Weather.battleKind(nil, {}), nil, "no weather: none")
+do
+  local pick = exports.Weather.pick
+  local function on(kind)
+    exports.Weather.pick = function() return { ROUTE_31 = kind } end
+    world.map.id = "ROUTE_31"
+    local okB, bb = pcall(battle)
+    exports.Weather.pick = pick
+    return okB and bb or nil, bb
+  end
+  local sand = on("sandstorm")
+  T.eq(sand and sand.weather, "sandstorm", "a battle on a sandstorm route starts in the sandstorm")
+  local snow = on("snow")
+  T.eq(snow and snow.weather, data.moves.HAIL and "hail" or nil, "a battle on a snow route: hail only with HAIL")
+  local mb, err = on("mist")
+  if T.check(mb ~= nil, "a battle in MIST (" .. tostring(mb == nil and err or "") .. ")") then
+    T.eq(mb.weather, "mist", "it starts in MIST")
+    T.eq(mb.weatherTurns, 255, "for the whole battle")
+    local me, foe = mb.player, mb.enemy
+    -- The fixtures carry no ROM text: every line reads as its label.
+    data.text = setmetatable(data.text or {}, { __index = function(_, label) return label end })
+    mb:takeEvents()
+    T.check(not mb:changeStageAgainstMist(foe, me, "attack", -1), "MIST: the foe cannot lower my Attack")
+    T.check(not mb:changeStageAgainstMist(me, foe, "defense", -1), "MIST: I cannot lower the foe's Defense")
+    local said = false
+    for _, e in ipairs(mb:takeEvents()) do
+      if e.kind == "message" and tostring(e.text):find("ProtectedByMist") then said = true end
+    end
+    T.check(said, "Crystal's \"protected by MIST\" line")
+    T.check(mb:changeStageAgainstMist(me, me, "specialAttack", -2), "MIST: my own drop still happens (Overheat)")
+    T.check(mb:changeStageAgainstMist(foe, me, "speed", 1), "MIST: a raise still happens")
+    mb.weatherTurns = 2
+    mb:tickWeather()
+    T.eq(mb.weather, "mist", "a turn in MIST")
+    local lines = 0
+    for _, e in ipairs(mb:takeEvents()) do if e.kind == "message" then lines = lines + 1 end end
+    T.eq(lines, 0, "no line each turn")
+    mb:tickWeather()
+    T.eq(mb.weather, nil, "MIST lifts when its turns run out")
+    T.check(mb:changeStageAgainstMist(foe, me, "attack", -1), "after MIST, drops work again")
+    mb.weather, mb.weatherTurns = "mist", 5
+    T.check(not mb:changeStageAgainstMist(foe, me, "defense", -1), "MIST again")
+    mb.weather, mb.weatherTurns = "rain", 5
+    T.check(mb:changeStageAgainstMist(foe, me, "defense", -1), "a weather move replaces MIST: drops work")
+    me.volatile.mist = true
+    mb.weather = "mist"
+    mb:volatile(me)
+    mb.weather = nil
+    T.eq(mb:volatile(me).mist, true, "the move Mist's own guard stays after the weather")
+  end
+  world.map.id = rainy
+end
 
 T.finish("gleaming_daily weather")

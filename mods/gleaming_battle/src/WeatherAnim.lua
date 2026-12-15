@@ -4,6 +4,8 @@
 --   * When the weather's end-of-turn line is read ("Rain continues to
 --     fall."), the animation of the move that makes that weather plays:
 --     RAIN_DANCE, SUNNY_DAY, SANDSTORM, and HAIL with Gleaming Moveset.
+--     Gleaming Daily's MIST has no end-of-turn line: Crystal's MIST plays
+--     only when it starts.
 --   * The same when a weather starts without a move: the map's weather
 --     at a battle's start (gleaming_daily), an ability's (Drizzle).  A
 --     weather move already played its own animation, so its line gets none.
@@ -19,7 +21,7 @@
 local WeatherAnim = {}
 
 WeatherAnim.FRAMES = 60
-WeatherAnim.MOVES = { rain = "RAIN_DANCE", sun = "SUNNY_DAY", sandstorm = "SANDSTORM", hail = "HAIL" }
+WeatherAnim.MOVES = { rain = "RAIN_DANCE", sun = "SUNNY_DAY", sandstorm = "SANDSTORM", hail = "HAIL", mist = "MIST" }
 -- The end-of-turn lines: Crystal's three, and Gleaming Moveset's hail.
 WeatherAnim.HAIL_LINE = "GleamingHailContinuesText"
 WeatherAnim.SAND_HIT = "ANIM_IN_SANDSTORM"

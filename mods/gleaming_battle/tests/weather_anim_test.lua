@@ -33,6 +33,8 @@ do
   T.eq(WeatherAnim.moveFor({ kind = "message", text = "Rain continues\nto fall.", moveAnim = "X" }, nil, lines), nil,
     "an event that already has an animation is left alone")
   T.eq(WeatherAnim.MOVES.sandstorm, "SANDSTORM", "the sand plays Sandstorm")
+  T.eq(WeatherAnim.moveFor({ kind = "weather", weather = "mist", text = "x" }, { kind = "send" }, lines), "MIST",
+    "Gleaming Daily's MIST starting plays Mist")
 end
 
 -- ------------------------------------------------------------ the screen

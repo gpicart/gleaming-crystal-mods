@@ -92,7 +92,7 @@ return function(game)
     out:write(table.concat(t, "\t"), "\n")
   end
   row({ "difficulty", "badges", "class", "member", "slot", "species", "level", "item", "moves", "evs", "evTotal",
-    "dvs", "stats", "illegal", "evProblem", "written", "overCap", "ability", "abilityProblem", "crystalMoves" })
+    "dvs", "stats", "illegal", "evProblem", "written", "overCap", "ability", "abilityProblem", "crystalMoves", "bag" })
   local ab = exports.gleaming_abilities
   local abilityProblems = 0
 
@@ -136,6 +136,15 @@ return function(game)
             local party = Trainers.party(data, record)
             party = Runtime.call("trainer.party", function(_, _, p) return p end, classId, record.id, party) or party
             teams = teams + 1
+            -- The bag the battle brings (src/Bag.lua, boss-bags plan PR 1).
+            local bag = {}
+            for i, id in ipairs(record.items or {}) do bag[i] = id end
+            local Bag = difficulty.Bag
+            if Bag and Difficulty.isBoss(classId) and not Difficulty.untouched(record.id) then
+              Bag.fill(bag, { difficulty = level, badges = badges, top = Bag.topLevel(party),
+                ownBag = Bag.OWN_BAG_CLASSES[classId] == true })
+            end
+            local bagText = table.concat(bag, ",")
             for slot, mon in ipairs(party) do
               mons = mons + 1
               local moves = {}
@@ -210,7 +219,7 @@ return function(game)
                 slash(dvs, { "attack", "defense", "speed", "special" }),
                 slash(stats, { "hp", "attack", "defense", "speed", "specialAttack", "specialDefense" }),
                 table.concat(bad, ","), problem or "", mon.gleamingTeamRow and 1 or 0,
-                table.concat(over, ","), abilityText, abilityProblem, table.concat(crystalMoves, ",") })
+                table.concat(over, ","), abilityText, abilityProblem, table.concat(crystalMoves, ","), bagText })
             end
           end
         end
