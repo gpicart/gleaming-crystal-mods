@@ -109,6 +109,32 @@ do
     if c[1] == "rect" and c[4] >= 50 + 96 * 4 then below = true end
   end
   T.check(not below, "no drop over the text box")
+  -- The window wider and taller than the game's picture (playtest
+  -- 2026-12-15): the weather covers the whole window, not the 160 x 144
+  -- picture in the middle.
+  G = recorder()
+  local wide = { width = 1600, height = 900, gameX = 352, gameY = 18, gameWidth = 896, gameHeight = 864, scale = 5.6 }
+  Weather.draw(G, wide, "rain", 1.5)
+  T.eq(table.concat({ G.calls[2][3], G.calls[2][4], G.calls[2][5], G.calls[2][6] }, ","), "0,0,1600,900",
+    "a wide window: the shade covers it all")
+  local minX, maxX, minY, maxY, n = math.huge, -math.huge, math.huge, -math.huge, 0
+  local out = false
+  for i = 4, #G.calls do
+    local c = G.calls[i]
+    if c[1] == "rect" then
+      n = n + 1
+      minX, maxX = math.min(minX, c[3]), math.max(maxX, c[3])
+      minY, maxY = math.min(minY, c[4]), math.max(maxY, c[4])
+      if c[3] < 0 or c[4] < 0 or c[3] + c[5] > 1600 or c[4] + c[6] > 900 then out = true end
+    end
+  end
+  T.check(minX < 352 and maxX > 352 + 896, ("drops left and right of the picture (%d..%d)"):format(minX, maxX))
+  T.check(not out, "every drop inside the window")
+  T.check(n > 400, ("more drops for the bigger window (%d pixels)"):format(n))
+  G = recorder()
+  Weather.draw(G, wide, "sun", 1.5, 96)
+  T.eq(table.concat({ G.calls[2][3], G.calls[2][4], G.calls[2][5], G.calls[2][6] }, ","),
+    "0,0,1600," .. (18 + 96 * 5.6), "a text box: the shade stops at it, across the window")
 end
 
 -- ---------------------------------------------------------- the mod
