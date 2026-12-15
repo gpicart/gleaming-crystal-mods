@@ -25,6 +25,7 @@ Agenda.GUIDE = {
   } },
   { "Daily weather", {
     "Every day three\nroutes have rain\vor harsh sunlight.",
+    "Cold routes can\nget snow, rocky\vones sandstorms,\vgreen ones MIST.",
     "Battles there\nstart in that\vweather.",
   } },
   { "The alpha", {
@@ -83,18 +84,27 @@ end
 
 -- The today rows, part by part.  `d` = main.lua's readers (see main.lua's
 -- AGENDA part).
+Agenda.WEATHER = {
+  { "rain", "Rain", "Rain" }, { "sun", "Sunlight", "Sunshine" }, { "snow", "Snow", "Snow" },
+  { "sandstorm", "Sandstorm", "Sandstorms" }, { "mist", "Mist", "Mist" },
+}
+local NEWS = {}
+for _, w in ipairs(Agenda.WEATHER) do NEWS[w[1]] = w[3] end
+
 local function weatherRows(rows, ctx, d)
-  local rain, sun = {}, {}
+  local by = {}
   local weather = d.weather() or {}
   local maps = {}
   for map in pairs(weather) do maps[#maps + 1] = map end
   table.sort(maps)
   for _, map in ipairs(maps) do
-    local list = weather[map] == "rain" and rain or sun
-    list[#list + 1] = placeOf(ctx, map)
+    local kind = weather[map]
+    by[kind] = by[kind] or {}
+    by[kind][#by[kind] + 1] = placeOf(ctx, map)
   end
-  if #rain > 0 then rows[#rows + 1] = { icon = "rain", title = "Rain", names = rain } end
-  if #sun > 0 then rows[#rows + 1] = { icon = "sun", title = "Sunlight", names = sun } end
+  for _, w in ipairs(Agenda.WEATHER) do
+    if by[w[1]] then rows[#rows + 1] = { icon = w[1], title = w[2], names = by[w[1]] } end
+  end
 end
 
 local function objectRows(rows, ctx, d)
@@ -175,7 +185,7 @@ function Agenda.news(ctx, d)
   for map in pairs(d.weather() or {}) do maps[#maps + 1] = map end
   table.sort(maps)
   for _, map in ipairs(maps) do
-    local kind = d.weather()[map] == "rain" and "Rain" or "Sunshine"
+    local kind = NEWS[d.weather()[map]] or "Sunshine"
     lines[#lines + 1] = ("%s today on\n%s."):format(kind, placeOf(ctx, map))
   end
   return lines

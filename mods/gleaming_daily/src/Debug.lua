@@ -7,6 +7,8 @@
 -- draws itself from the mod's options):
 --
 --   Day              today's number
+--   Weather here     today's weather on this map; A tries the next kind
+--                    (rain, sun, snow, sandstorm, mist, none), today only
 --   Outbreak         the species and the route; A goes there
 --   Alpha            the species, level and route; A goes next to it
 --   Alpha again      brings back today's alpha after a fight
@@ -53,6 +55,11 @@ function Debug.register(api, d)
     rows = function()
       return {
         { label = "Day", dim = true, value = function() return tostring(d.today()) end },
+        { label = "Weather here", value = function() return none(d.weatherHere()) end,
+          action = function(ctx)
+            ctx.touch()
+            ctx.say("Weather here: " .. none(d.cycleWeather()))
+          end },
         { label = "Outbreak", value = function()
           local o = d.outbreak()
           return none(o and (o.species .. " " .. o.map))
