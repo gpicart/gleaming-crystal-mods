@@ -64,6 +64,7 @@ local deps = {
   giftsToPc = function() return giftsOn end,
   Retry = { BOSSES = { FALKNER = true, WHITNEY = true } },
   CriticalCatch = CriticalCatch, TreeMallet = TreeMallet,
+  TradeEvos = require("mods.gleaming_comforts.src.TradeEvos"), tradeEvos = function() return true end,
   FreeHms = { ITEMS = { CUT = "HM_CUT", SURF = "HM_SURF" } },
 }
 Debug.register(api, deps)
@@ -87,9 +88,9 @@ local labels, by = {}, {}
 for i, r in ipairs(rows) do labels[i] = r.label by[r.label] = r end
 T.eq(table.concat(labels, ","),
   "Repel: 1 step left,Autosave now,Fight a boss,Fill the party,Gift a Pokemon,Give the HMs,"
-    .. "Next ball critical,Tree Mallet,"
+    .. "Next ball critical,Tree Mallet,Trade items,Kadabra a level short,"
     .. "Last item,Nurse list",
-  "the ten rows")
+  "the twelve rows")
 
 by["Repel: 1 step left"].action(ctx)
 T.eq(save.repelSteps, 1, "Repel: 1 step left")
@@ -149,6 +150,13 @@ T.eq(save.inventory.TREE_MALLET, 1, "Tree Mallet: in the bag")
 T.eq(by["Tree Mallet"].value(), "in bag", "the row says so")
 by["Tree Mallet"].action(ctx)
 T.eq(save.inventory.TREE_MALLET, nil, "again: taken out")
+
+T.eq(by["Trade items"].value(), "ON", "TRADE EVOS on")
+by["Trade items"].action(ctx)
+T.eq(save.inventory.METAL_COAT, 1, "Trade items: a METAL COAT")
+T.eq(save.inventory.UP_GRADE, 1, "an UP-GRADE")
+T.eq(save.inventory.RARE_CANDY, 1, "and a RARE CANDY")
+T.eq(by["Kadabra a level short"].value, "Lv 36", "a level short of 37")
 
 T.check(touched >= 4, "the save is marked as changed by debug")
 
