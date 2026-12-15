@@ -239,10 +239,10 @@ end
 T.eq(Places.powerCap(4), 60, "four badges: 60 at most")
 T.eq(Places.powerCap(5), 80, "five: 80")
 T.eq(Places.powerCap(8), math.huge, "eight: anything")
-local function fits(where, move, badges)
+local function fits(place, move, badges)
   if Places.KEPT[move] then return end
   local p = power(move)
-  T.check(p <= Places.powerCap(badges), ("%s: %s (%d power) with %d badges"):format(where, move, p, badges))
+  T.check(p <= Places.powerCap(badges), ("%s: %s (%d power) with %d badges"):format(place, move, p, badges))
 end
 for _, shop in ipairs(Places.SHOPS) do
   for _, move in ipairs(shop.moves) do fits(shop.town, move, Places.shopBadges(shop)) end

@@ -208,7 +208,8 @@ return function(game)
   end
   local tutor = Places.TUTORS[1]
   local o = objectOf(tutor.map, "tutor:" .. tutor.move)
-  ok(o and o.sprite == TutorSprite.NAME, "the Lake of Rage tutor wears the tutors' sprite (%s)", tostring(o and o.sprite))
+  ok(o and o.sprite == TutorSprite.NAME, "the Lake of Rage tutor wears the tutors' sprite (%s)",
+    tostring(o and o.sprite))
   local x, y, facing = talkFrom(tutor.map, o)
   world:warpToMapId(tutor.map, x, y, facing)
   U.wait(220)
