@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_items",
+  "title": "Gleaming Items",
+  "author": "gpicart",
+  "summary": "The modern battle items for Pokemon Gold, Silver and Crystal: Muscle Band, Wise Glasses, Expert Belt, Life Orb, the Choice items, Eviolite, Assault Vest, Focus Sash, Rocky Helmet and Shell Bell.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["gold", "silver", "crystal", "battle", "items", "held items"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["gold", "silver", "crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
