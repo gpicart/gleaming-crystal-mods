@@ -169,7 +169,8 @@ function Counters.install(mod, deps)
     local kit = deps.kit and deps.kit()
     local g = game()
     if not (evs and kit and g and g.stack) then return "off" end
-    local price = Trainer.EFFORT_PRICE
+    local pay = deps.pay and deps.pay() or nil
+    local price = pay and pay(Trainer.EFFORT_PRICE) or Trainer.EFFORT_PRICE
     if not yesNo(vm, Trainer.line("effort", { PRICE = Trainer.thousands(price) })) then return "no" end
     if money() < price then vm:showRaw(Trainer.TEXT.poor) return "poor" end
     local mon = pick(vm, Trainer.TEXT.effortWhich)

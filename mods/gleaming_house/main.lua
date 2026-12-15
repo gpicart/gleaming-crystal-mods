@@ -33,6 +33,7 @@ return function(mod)
   local Patch = require(src .. "Patch")
   local Town = require(src .. "Town")
   local Room = require(src .. "Room")
+  local BasementDolls = require(src .. "BasementDolls")
   local Yard = require(src .. "Yard")
   local Garden = require(src .. "Garden")
   local Tiles = require(src .. "GardenTiles")
@@ -139,6 +140,14 @@ return function(mod)
       local okD, errD = pcall(exports.daycare.apply, data, { basement = Basement.ID,
         basementWarp = Basement.DOWN_WARP })
       if not okD then warn("the Day-Care is not set: " .. tostring(errD)) end
+    end
+    -- Gleaming's dolls in both basements, the species' icons.
+    local world = game and game.world
+    if world and world.breedmonSpriteDef then
+      local okL, errL = pcall(BasementDolls.apply, data, function(species)
+        return world:breedmonSpriteDef(species)
+      end)
+      if not okL then warn("the basements' dolls are not set: " .. tostring(errL)) end
     end
   end
   local function place()
@@ -327,6 +336,7 @@ return function(mod)
     Patch = Patch, Basement = Basement, Upgrades = Upgrades, Room = Room, roomWarp = Room.STAIRS_WARP,
     game = function() return game end,
     daycare = function() return exports.daycareMap and DayCareMap.ID or nil end,
+    pay = function() return require(src .. "Nora").pay(mod) end,
     find = function(id)
       local m = mod.find and mod.find(id)
       return m and m.exports or nil
@@ -337,6 +347,7 @@ return function(mod)
   exports.Trainer = require(src .. "Trainer")
   exports.counters = require(src .. "Counters").install(mod, {
     game = function() return game end, services = exports.services,
+    pay = function() return require(src .. "Nora").pay(mod) end,
     find = function(id)
       local m = mod.find and mod.find(id)
       return m and m.exports or nil

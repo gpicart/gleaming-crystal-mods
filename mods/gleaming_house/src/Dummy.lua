@@ -36,6 +36,8 @@ Dummy.TEXT = {
   still = "The dummy stands\nstill.",
   -- Crystal's font has no % sign: the share is out of 100.
   hit = "%d damage,\n%d/100 of its HP",
+  -- A move of several hits: their sum at the turn's end (Gleaming's).
+  total = "In all: %d,\n%d/100 of its HP",
   ball = "It's only a\ndummy!",
   done = "The dummy is as\ngood as new.",
   noParty = "None of your\nPOKéMON can fight!",
@@ -72,10 +74,10 @@ end
 
 -- The line after a hit: the damage it would have done, uncapped, and its
 -- share of the target's full HP, rounded down.
-function Dummy.line(damage, maxHp)
+function Dummy.line(damage, maxHp, total)
   damage = math.max(0, math.floor(damage or 0))
   local share = (maxHp and maxHp > 0) and math.floor(damage * 100 / maxHp) or 0
-  return Dummy.TEXT.hit:format(damage, share)
+  return (total and Dummy.TEXT.total or Dummy.TEXT.hit):format(damage, share)
 end
 
 -- Whether a battle (the engine's Battle) is the dummy's.
@@ -141,9 +143,16 @@ function Dummy.install(Patch, Battle, BattleState)
   -- a move (enemyActed), then the line and the HP filled again.
   Patch.wrap(Battle, "takeTurn", TAG, function(original, self, action, ...)
     if not Dummy.is(self) then return original(self, action, ...) end
+    Dummy.state.turnHits, Dummy.state.turnDamage = 0, 0
     local events = self:takeLinkTurn(action, { kind = "wait" })
     if not self.over and type(events) == "table" then
       local enemy = self.enemy
+      if Dummy.state.turnHits > 1 then
+        local maxHp = enemy.maxHp or (enemy.stats and enemy.stats.hp) or enemy.hp
+        local text = Dummy.line(Dummy.state.turnDamage, maxHp, true)
+        events[#events + 1] = { kind = "message", text = text }
+        Dummy.state.lastTotal = Dummy.state.turnDamage
+      end
       events[#events + 1] = { kind = "message", text = Dummy.TEXT.still }
       Dummy.state.stills = Dummy.state.stills + 1
       local maxHp = enemy.maxHp or (enemy.stats and enemy.stats.hp) or enemy.hp
@@ -168,6 +177,8 @@ function Dummy.install(Patch, Battle, BattleState)
       self:emit({ kind = "message", text = Dummy.line(raw, maxHp) })
       Dummy.state.hits = Dummy.state.hits + 1
       Dummy.state.last = raw
+      Dummy.state.turnHits = (Dummy.state.turnHits or 0) + 1
+      Dummy.state.turnDamage = (Dummy.state.turnDamage or 0) + raw
     end
     return dealt
   end)

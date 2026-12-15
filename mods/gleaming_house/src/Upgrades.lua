@@ -148,12 +148,28 @@ function Upgrades.offers(store, progress)
   return open, later
 end
 
--- An upgrade's price: CHEAP IMPROVEMENTS (`cheap`) makes each ¥100.
-function Upgrades.price(key, cheap)
+-- An upgrade's price: CHEAP IMPROVEMENTS (`cheap`) makes each ¥100;
+-- otherwise `pay(n)`, when given, is what the player pays for n (Gleaming
+-- Comforts' CASUAL halves it, as Gleaming Crystal's CASUAL did).
+function Upgrades.price(key, cheap, pay)
   local u = Upgrades.LIST[key]
   if not u then return 0 end
   if cheap then return Upgrades.CHEAP_PRICE end
-  return u.price
+  return pay and pay(u.price) or u.price
+end
+
+-- CASUAL's trainer (Gleaming Crystal's casualTrainer): with CASUAL on and
+-- the house owned, the TRAINER is the house's, free, once one of his mods
+-- is installed (`installed(id)`).  Answers whether he was given now.
+function Upgrades.casualTrainer(store, installed)
+  if not Upgrades.owned(store) or Upgrades.has(store, "trainer") then return false end
+  local any = false
+  for _, id in ipairs(Upgrades.LIST.trainer.mods) do
+    if installed and installed(id) then any = true end
+  end
+  if not any then return false end
+  Upgrades.mark(store, "trainer", true)
+  return true
 end
 
 -- The purchase.  `env`: money(), spend(n), cheap.  Answers true, or false
@@ -164,7 +180,7 @@ function Upgrades.buy(store, key, progress, env)
   if Upgrades.has(store, key) then return false, "bought" end
   if Upgrades.waiting(store, key) then return false, "waiting" end
   if not Upgrades.qualifies(key, progress) then return false, "early" end
-  local price = Upgrades.price(key, env.cheap)
+  local price = Upgrades.price(key, env.cheap, env.pay)
   if (env.money() or 0) < price then return false, "poor" end
   env.spend(price)
   Upgrades.mark(store, key, true)
@@ -193,10 +209,12 @@ function Upgrades.noraHere(on, store, badges)
   return (badges or 0) >= Upgrades.HOUSE_BADGES or Upgrades.owned(store)
 end
 
--- What she says about the house: "owned", "early", "poor" or "ask".
-function Upgrades.offer(store, badges, money)
+-- What she says about the house: "owned", "early", "gift" (CASUAL: the
+-- house is given, as in Gleaming Crystal), "poor" or "ask".
+function Upgrades.offer(store, badges, money, casual)
   if Upgrades.owned(store) then return "owned" end
   if (badges or 0) < Upgrades.HOUSE_BADGES then return "early" end
+  if casual then return "gift" end
   if (money or 0) < Upgrades.HOUSE_PRICE then return "poor" end
   return "ask"
 end

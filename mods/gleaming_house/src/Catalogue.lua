@@ -64,12 +64,21 @@ end
 
 -- Buys one: env.money(), env.spend(n).  Answers true, or false and "poor"
 -- / "owned" / "unknown".
+-- A piece's price: `pay(n)`, when given, is what the player pays for n
+-- (CASUAL halves it, as Gleaming Crystal's furniture).
+function Catalogue.price(id, pay)
+  local p = Catalogue.BY_ID[id]
+  if not p then return 0 end
+  return pay and pay(p.price) or p.price
+end
+
 function Catalogue.buy(store, id, env)
   local p = Catalogue.BY_ID[id]
   if not p then return false, "unknown" end
   if Catalogue.owns(store, id) then return false, "owned" end
-  if env.money() < p.price then return false, "poor" end
-  env.spend(p.price)
+  local price = Catalogue.price(id, env.pay)
+  if env.money() < price then return false, "poor" end
+  env.spend(price)
   local decor = record(store) or {}
   decor.owned = type(decor.owned) == "table" and decor.owned or {}
   decor.owned[id] = true

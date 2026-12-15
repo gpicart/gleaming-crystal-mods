@@ -51,7 +51,9 @@ return function(game)
   end
   local function objectsOf(def)
     local n = 0
-    for _, o in ipairs(def.objects or {}) do if o.gleamingHouse then n = n + 1 end end
+    for _, o in ipairs(def.objects or {}) do
+      if o.gleamingHouse and o.gleamingHouse ~= "gleaming_house:doll" then n = n + 1 end
+    end
     return n
   end
 
@@ -80,6 +82,9 @@ return function(game)
   ok(world.map.id == Basement.ID, "the room's stairs lead down (%s)", world.map.id)
   local def = data.gen2Maps[Basement.ID]
   ok(objectsOf(def) == 0, "no one in the basement yet")
+  local dolls = {}
+  for _, o in ipairs(def.objects or {}) do if o.doll then dolls[#dolls + 1] = o.doll end end
+  ok(table.concat(dolls, ",") == "VOLTORB,MACHOP", "Gleaming's dolls (%s)", table.concat(dolls, ","))
   shot("bare")
   -- And up again.
   at(Basement.ID, Basement.STAIRS.x, Basement.STAIRS.y + 1, "up")

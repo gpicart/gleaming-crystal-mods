@@ -108,7 +108,12 @@ return function(game)
   U.wait(150)
   ok(world.map.id == DayCareMap.ID, "they lead down (%s)", tostring(world.map.id))
   local B2 = data.gen2Maps[DayCareMap.ID]
-  ok(#B2.objects == 1 and B2.objects[1].sprite == "SPRITE_GRANNY", "the lady alone")
+  local people, dolls = {}, 0
+  for _, o in ipairs(B2.objects) do
+    if o.doll then dolls = dolls + 1 else people[#people + 1] = o end
+  end
+  ok(#people == 1 and people[1].sprite == "SPRITE_GRANNY", "the lady alone")
+  ok(dolls == 4, "four dolls on her table (%d)", dolls)
   shot("daycare-empty")
   at(DayCareMap.ID, 0, 1, "up")
   U.hold(game, "up", 30)
@@ -215,7 +220,7 @@ return function(game)
   ok(tutor and tutor.sprite == "SPRITE_GLEAMING_MOVE_TUTOR", "the Tutor Master in the tutors' sprite (%s)",
     tostring(tutor and tutor.sprite))
   local TU = Basement.PEOPLE.tutor
-  local before = game.save.party
+  local partyBefore = game.save.party
   local top8 = mon("HITMONTOP", 30)
   game.save.party = { top8 }
   local badges8 = game.save.player.badges
@@ -245,7 +250,7 @@ return function(game)
   ok(knowsMove(top8, "VACUUM_WAVE"), "Hitmontop learns Vacuum Wave")
   tapUntil(idle, 200, "b")
   ok(idle(), "and back")
-  game.save.party = before
+  game.save.party = partyBefore
   -- EGG MOVE: free, a Cyndaquil alone in the party learns its line's first
   -- egg move.
   local EggTutor = game.mods.exports.gleaming_moveset.EggTutor

@@ -115,22 +115,34 @@ local function look(def, maps)
   end
 end
 
--- The counter's two blocks in the tileset `ts` (made once): the kitchen
--- counter cut in a left and a right half, so the two read as one counter
--- (the middle tiles repeated where Crystal's block has its other end),
--- their bottom cells talked across.
+-- The counter's two blocks in the tileset `ts` (made once): Crystal's
+-- kitchen counter whole, closed at the bottom (the owner saw the ROM's
+-- block 25 alone as a cut table, 2026-12-15): its top edge on the block's
+-- second row, its body on the third and its bottom edge (block 27's first
+-- row, under it in New Bark) on the fourth; cut in a left and a right
+-- half, so the two read as one counter (the middle tiles repeated where
+-- Crystal's block has its other end), their bottom cells talked across.
+Basement.BOTTOM = 0x27
 function Basement.counter(ts)
   local coll = {}
   for i, v in ipairs(ts.collision[B.COUNTER + 1]) do coll[i] = v end
   coll[3], coll[4] = Basement.COLL_COUNTER, Basement.COLL_COUNTER
   local src = ts.blocks[B.COUNTER + 1]
+  local under = ts.blocks[Basement.BOTTOM + 1] or {}
+  local whole = {}
+  for i = 1, 4 do
+    whole[i] = src[i]
+    whole[4 + i] = src[8 + i]
+    whole[8 + i] = src[12 + i]
+    whole[12 + i] = under[i] or src[12 + i]
+  end
   local left, right = {}, {}
-  for i, v in ipairs(src) do left[i], right[i] = v, v end
-  -- Rows 3 and 4 of the block (tiles 9-12, 13-16): 2 and 3 are the
-  -- counter's middle; 1 its left end, 4 its right end.
-  for _, row in ipairs({ 8, 12 }) do
-    left[row + 4] = src[row + 2]
-    right[row + 1] = src[row + 2]
+  for i, v in ipairs(whole) do left[i], right[i] = v, v end
+  -- Rows 2 to 4 (tiles 5-16): 2 and 3 are the counter's middle; 1 its
+  -- left end, 4 its right end.
+  for _, row in ipairs({ 4, 8, 12 }) do
+    left[row + 4] = whole[row + 2]
+    right[row + 1] = whole[row + 2]
   end
   return Room.block(ts, left, coll), Room.block(ts, right, coll)
 end

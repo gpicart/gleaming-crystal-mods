@@ -66,10 +66,14 @@ do
   local left, right = at(def, 3, 1), at(def, 4, 1)
   T.check(left >= 128 and right >= 128 and left ~= right, "the counter is two blocks of its own")
   local src = ts.blocks[Basement.B.COUNTER + 1]
-  T.eq(ts.blocks[left + 1][9], src[9], "its left end is the kitchen counter's")
-  T.eq(ts.blocks[left + 1][12], src[10], "and it runs on to the right")
-  T.eq(ts.blocks[right + 1][9], src[10], "the right half runs on from the left")
-  T.eq(ts.blocks[right + 1][12], src[12], "and ends as Crystal's")
+  local under = ts.blocks[Basement.BOTTOM + 1] or {}
+  T.eq(ts.blocks[left + 1][5], src[9], "its left end is the kitchen counter's")
+  T.eq(ts.blocks[left + 1][8], src[10], "and it runs on to the right")
+  T.eq(ts.blocks[right + 1][5], src[10], "the right half runs on from the left")
+  T.eq(ts.blocks[right + 1][8], src[12], "and ends as Crystal's")
+  T.eq(ts.blocks[left + 1][9], src[13], "its body under the top")
+  T.eq(ts.blocks[left + 1][13], under[1] or src[13], "closed at the bottom (block 27's edge)")
+  T.eq(ts.blocks[right + 1][16], under[4] or src[16], "on both halves")
   T.eq(ts.collision[left + 1][3], 0x90, "its counter cells are talked across")
   T.eq(#def.warps, 1, "one warp")
   T.eq(def.warps[1].x .. "," .. def.warps[1].y, "11,0", "on the stairs")
@@ -226,6 +230,7 @@ do
   T.eq(Dummy.level({}), nil, "no Pokemon")
   T.eq(Dummy.line(123, 273), "123 damage,\n45/100 of its HP", "the line")
   T.eq(Dummy.line(500, 100), "500 damage,\n500/100 of its HP", "uncapped")
+  T.eq(Dummy.line(90, 300, true), "In all: 90,\n30/100 of its HP", "a multi-hit move's total")
   local d = Dummy.dvs()
   T.check(d.attack == 15 and d.defense == 15 and d.speed == 15 and d.special == 15, "DVs 15")
   T.check(Dummy.is({ enemy = { gleamingHouseDummy = true } }), "a battle is the dummy's")
@@ -245,6 +250,21 @@ do
   T.eq(save.player.money, 300, "the money back")
   T.eq(save.playTime, 7, "the clock keeps running")
   T.eq(save.newKey, nil, "nothing new left")
+end
+
+-- The basements' dolls, Gleaming's.
+do
+  local Dolls = require("mods.gleaming_house.src.BasementDolls")
+  local data = { gen2Maps = { GLEAMING_HOUSE_B1F = { objects = { { index = 3 } } }, GLEAMING_HOUSE_B2F = {} } }
+  local n = Dolls.apply(data, function(species) return species ~= "MACHOP" and ("ICON_" .. species) or nil end)
+  T.eq(n, 5, "five dolls stand (one without a sprite is left out)")
+  local b1 = data.gen2Maps.GLEAMING_HOUSE_B1F.objects
+  T.eq(#b1, 2, "the clerk's Voltorb beside the others")
+  T.eq(b1[2].index, 4, "after the map's own objects")
+  T.eq(b1[2].sprite, "ICON_VOLTORB", "its icon")
+  T.eq(Dolls.apply(data, function(s) return s end), 6, "again: the same dolls, not twice")
+  T.eq(#data.gen2Maps.GLEAMING_HOUSE_B2F.objects, 4, "four on the Day-Care's table")
+  T.eq(data.gen2Text[Dolls.script("GLEAMING_HOUSE_B2F", 1)], "It's an adorable\nPICHU DOLL.", "its line")
 end
 
 T.finish("gleaming_house basement")
