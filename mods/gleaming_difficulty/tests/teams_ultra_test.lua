@@ -151,7 +151,8 @@ check(party[2].gleamingHardExtra == true and not party[2].gleamingUltraExtra,
 party = { { species = "GOLBAT", level = 36 } }
 eq(Teams.fill("EXECUTIVEM_2", party, env, true), 3, "HARD: the lone Golbat gets three")
 eq(party[4].species, "GOLBAT", "HARD: the Golbat last")
-party = { { species = "ARBOK", level = 32 }, { species = "VILEPLUME", level = 32 }, { species = "MURKROW", level = 32 } }
+party = { { species = "ARBOK", level = 32 }, { species = "VILEPLUME", level = 32 },
+  { species = "MURKROW", level = 32 } }
 eq(Teams.fill("EXECUTIVEF_1", party, env, true), 0, "HARD: no hard rows, nothing added")
 
 if failures > 0 then
