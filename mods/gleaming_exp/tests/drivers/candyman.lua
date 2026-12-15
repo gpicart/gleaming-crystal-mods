@@ -60,16 +60,18 @@ return function(game)
   end
   local function talk()
     local pl = world.player
-    pl.cellX, pl.cellY, pl.px, pl.py, pl.facing = M.NPC.x, M.NPC.y + 1, M.NPC.x * 16, (M.NPC.y + 1) * 16, "up"
+    -- Across the counter, as Crystal's sellers are talked to.
+    pl.cellX, pl.cellY, pl.px, pl.py, pl.facing = M.NPC.x - 2, M.NPC.y, (M.NPC.x - 2) * 16, M.NPC.y * 16, "right"
     U.wait(4)
     U.tap(game, "a")
   end
 
   save.inventory.CANDY_JAR = nil
-  world:warpToMapId(M.MAP, M.NPC.x, M.NPC.y + 1, "up")
+  world:warpToMapId(M.MAP, M.NPC.x - 2, M.NPC.y, "right")
   settle()
   local n = him()
   ok(n ~= nil and n.cellX == M.NPC.x and n.cellY == M.NPC.y, "the candy man stands at (%d,%d)", M.NPC.x, M.NPC.y)
+  ok(n ~= nil and n.def.sprite == x.CandySprite.NAME, "in his own sprite (%s)", tostring(n and n.def.sprite))
   U.still(game, out .. "/candyman-1-place.png")
 
   talk()

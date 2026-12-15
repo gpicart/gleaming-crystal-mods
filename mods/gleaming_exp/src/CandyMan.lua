@@ -1,5 +1,7 @@
--- The candy man: a Super Nerd in Goldenrod's Underground, on the open floor
--- between the two pairs of counters, every day.  The first talk gives the
+-- The candy man: a Super Nerd dressed in ice blue (src/CandySprite.lua) in
+-- Goldenrod's Underground, every day, behind the first counter from the
+-- north, below the Monday bargain man's place, where Crystal's sellers
+-- stand (gpicart, 2026-12-15).  The first talk gives the
 -- CANDY JAR with one S candy (the jar only when the bag has none); after
 -- that he sells the five candies through Crystal's own mart (the pharmacist's
 -- kind: an intro, then straight into the list with a quantity) at one yen an
@@ -8,8 +10,10 @@
 local CandyMan = {}
 
 CandyMan.MAP = "GOLDENROD_UNDERGROUND"
--- Facing down the corridor, two cells right of Gleaming Daily's market.
-CandyMan.NPC = { x = 4, y = 17, sprite = "SPRITE_SUPER_NERD", movement = 6 } -- SPRITEMOVEDATA_STANDING_DOWN
+-- Behind the counter facing the corridor, as the bargain man (7,11), the
+-- haircut brothers (7,14) (7,15) and the herb granny (7,21): talked to from
+-- (5,12), across the counter.  `sprite` is the base his own is made from.
+CandyMan.NPC = { x = 7, y = 12, sprite = "SPRITE_SUPER_NERD", movement = 8 } -- SPRITEMOVEDATA_STANDING_LEFT
 CandyMan.MET = "candyManMet"
 CandyMan.FIRST = "EXP_CANDY_S"
 -- The name on Gleaming Menus' pill.
