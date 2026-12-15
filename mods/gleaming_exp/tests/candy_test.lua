@@ -164,19 +164,23 @@ do
   T.eq(out[3], "....########....", "the outline stays black")
   T.eq(out[4], "....#dddd#l#....", "inside it the colour (its old colour too); beside the skin, black")
   T.eq(out[1], ("."):rep(16), "white stays white")
-  local data = {
-    gen2Sprites = { SPRITE_SUPER_NERD = { id = "SPRITE_SUPER_NERD", image = "super_nerd.png", paletteId = 1, walker = true } },
+  local game = {
+    gen2Sprites = {
+      SPRITE_SUPER_NERD = { id = "SPRITE_SUPER_NERD", image = "super_nerd.png", paletteId = 1, walker = true },
+    },
     gen2Palettes = { objects = { DAY = { { { 1, 1, 1 }, { 2, 2, 2 }, { 3, 3, 3 }, { 0, 0, 0 } } } } },
   }
-  T.eq(CandySprite.apply(data), CandySprite.NAME, "his sprite's name")
-  local def = data.gen2Sprites[CandySprite.NAME]
-  T.check(def and def.walker and def.image == CandySprite.IMAGE and def.paletteId == 13, "a Super Nerd on his sheet and palette")
-  local slot = data.gen2Palettes.objects.DAY[14]
-  T.eq(slot and table.concat(slot[3], ","), table.concat(CandySprite.COLOUR, ","), "the palette's colour is the ice blue")
+  T.eq(CandySprite.apply(game), CandySprite.NAME, "his sprite's name")
+  local def = game.gen2Sprites[CandySprite.NAME]
+  T.check(def and def.walker and def.image == CandySprite.IMAGE and def.paletteId == 13,
+    "a Super Nerd on his sheet and palette")
+  local slot = game.gen2Palettes.objects.DAY[14]
+  T.eq(slot and table.concat(slot[3], ","), table.concat(CandySprite.COLOUR, ","),
+    "the palette's colour is the ice blue")
   T.eq(slot and slot[2][1], 2, "the skin is the first palette's")
-  CandySprite.apply(data)
+  CandySprite.apply(game)
   local slots = 0
-  for _ in pairs(data.gen2Palettes.objects.DAY) do slots = slots + 1 end
+  for _ in pairs(game.gen2Palettes.objects.DAY) do slots = slots + 1 end
   T.eq(slots, 2, "twice changes nothing more")
   T.eq(CandySprite.apply({ gen2Sprites = {} }), "SPRITE_SUPER_NERD", "no Super Nerd: Crystal's own name")
 end
