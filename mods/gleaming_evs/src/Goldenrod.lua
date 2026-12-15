@@ -149,20 +149,16 @@ function Goldenrod.install(mod, deps)
   -- Once in a save, on a step outside, once he is there, when Gleaming IVs
   -- (whose call names him) is not installed: Kris, else Elm.
   local sinceCall = Call.GAP
-  local function ring()
-    local g = game()
-    local world = g and g.world
-    local save = g and g.save
-    if not (world and world.map and world.vm and save) then return nil, "no world" end
-    if deps.ivs and deps.ivs() then return nil, "gleaming_ivs calls" end
-    if mod.save and mod.save:get("told_" .. Call.ID) == true then return nil, "told" end
-    if not (deps.kit and deps.kit() and Efficient.open(save, deps.casual and deps.casual())) then
-      return nil, "not there"
-    end
-    if world:busy() or world:scriptRunning() or world.queuedScript then return nil, "busy" end
-    if g.stack and g.overworld and g.stack:top() ~= g.overworld then return nil, "a screen is open" end
-    local okM, Map = pcall(require, "src.world.gen2.Map")
-    if not (okM and Map.isOutside(world.map.def or {})) then return nil, "inside" end
+  -- Nothing on screen, outside: a call can ring now (nil, or why not).
+  local function busy(g, world)
+    if world:busy() or world:scriptRunning() or world.queuedScript then return "busy" end
+    if g.stack and g.overworld and g.stack:top() ~= g.overworld then return "a screen is open" end
+    local okMap, Map = pcall(require, "src.world.gen2.Map")
+    if not (okMap and Map.isOutside(world.map.def or {})) then return "inside" end
+    return nil
+  end
+  -- Kris (Gleaming Rivals', with the number held), else Elm.
+  local function caller(save)
     local rivals = mod.find and mod.find("gleaming_rivals")
     local rx = rivals and rivals.exports or {}
     local Phone = require("src.core.gen2.Phone")
@@ -170,8 +166,27 @@ function Goldenrod.install(mod, deps)
       elm = function() return Phone.hasContact(save, Call.ELM) end,
       kris = function() return type(rx.hasNumber) == "function" and rx.hasNumber(save) == true end,
     }
-    local who = Call.who(function(key) return holds[key] ~= nil and holds[key]() end,
+    return Call.who(function(key) return holds[key] ~= nil and holds[key]() end,
       { kris = rx.Kris and rx.Kris.PHONE_INDEX })
+  end
+  local function notYet(save)
+    if deps.ivs and deps.ivs() then return "gleaming_ivs calls" end
+    if mod.save and mod.save:get("told_" .. Call.ID) == true then return "told" end
+    if not (deps.kit and deps.kit() and Efficient.open(save, deps.casual and deps.casual())) then
+      return "not there"
+    end
+    return nil
+  end
+  local function ring()
+    local g = game()
+    local world = g and g.world
+    local save = g and g.save
+    if not (world and world.map and world.vm and save) then return nil, "no world" end
+    local why = notYet(save)
+    if why then return nil, why end
+    why = busy(g, world)
+    if why then return nil, why end
+    local who = caller(save)
     sinceCall = 0
     if not who then return nil, "nobody to call" end
     local rows, texts = Call.script(who.key)

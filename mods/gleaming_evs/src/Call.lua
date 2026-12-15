@@ -13,10 +13,10 @@ Call.CALLERS = { "kris", "elm" }
 
 -- \n the second line, \v a scroll, \f a new box; 18 glyphs a line.
 Call.LINES = {
-  kris = "Hi, it's KRIS!\fGuess what? A guy\nin GOLDENROD's\vPOKéMON CENTER\vsets EVs just\vthe way you like!\f"
-    .. "He's MR.EFFICIENT.\nSee you!",
-  elm = "Hello, {PLAYER}?\nIt's PROF.ELM.\fMR.EFFICIENT in\nthe GOLDENROD\vPOKéMON CENTER\vsets EVs just\vthe way you like!\f"
-    .. "Good luck!",
+  kris = "Hi, it's KRIS!\fGuess what? A guy\nin GOLDENROD's\vPOKéMON CENTER\v"
+    .. "sets EVs just\vthe way you like!\fHe's MR.EFFICIENT.\nSee you!",
+  elm = "Hello, {PLAYER}?\nIt's PROF.ELM.\fMR.EFFICIENT in\nthe GOLDENROD\vPOKéMON CENTER\v"
+    .. "sets EVs just\vthe way you like!\fGood luck!",
 }
 
 -- `holds(key)`: whether "kris" or "elm" can call; `contacts.kris` is
