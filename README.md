@@ -12,12 +12,12 @@ This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Ninten
 
 ## Packs
 
-Thirty-three mods are a lot to pick one by one, so they also come in six **packs**. A pack is a mod with no code of its own: it asks for its members, and gen1recomp's launcher downloads them from this repository's latest Release. Every member stays its own mod, switched on and off, updated and removed on its own. Packs stack: install as many as you want, since no mod is in two of them. Each mod's index entry is tagged with its pack (`pack-look`, `pack-modern`...), so searching the tag lists the pack and its members.
+Thirty-seven mods are a lot to pick one by one, so they also come in six **packs**. A pack is a mod with no code of its own: it asks for its members, and gen1recomp's launcher downloads them from this repository's latest Release. Every member stays its own mod, switched on and off, updated and removed on its own. Packs stack: install as many as you want, since no mod is in two of them. Each mod's index entry is tagged with its pack (`pack-look`, `pack-modern`...), so searching the tag lists the pack and its members.
 
 | Pack | Members | Games |
 | --- | --- | --- |
 | [Gleaming Pack: Look](mods/gleaming_pack_look/README.md) (`gleaming_pack_look`) | Gleaming UI, Menus, Party, Box, Dex, DexNav, Pokegear, Battle, Card, Moments and Voxel: Gleaming Crystal's look. | Gold, Silver, Crystal |
-| [Gleaming Pack: Modern Battles](mods/gleaming_pack_modern/README.md) (`gleaming_pack_modern`) | Gleaming Split, Moveset, Abilities, Natures, EVs and IVs: battles as in the later games. | Gold, Silver, Crystal |
+| [Gleaming Pack: Modern Battles](mods/gleaming_pack_modern/README.md) (`gleaming_pack_modern`) | Gleaming Split, Moveset, Abilities, Natures, EVs, IVs and Items: battles as in the later games. | Gold, Silver, Crystal |
 | [Gleaming Pack: Challenge](mods/gleaming_pack_challenge/README.md) (`gleaming_pack_challenge`) | Gleaming AI, Difficulty, Scaling and Runs (and EVs, which Difficulty needs): a harder game, and run rules picked at NEW GAME. | Gold, Silver, Crystal |
 | [Gleaming Pack: Comforts](mods/gleaming_pack_comforts/README.md) (`gleaming_pack_comforts`) | Gleaming Comforts, Exp and Shiny: a smoother game. | Gold, Silver, Crystal |
 | [Gleaming Pack: Living Johto](mods/gleaming_pack_world/README.md) (`gleaming_pack_world`) | Gleaming Clock, Agenda, Daily, Rockets, Rivals, House, Celebi and Wild (and UI, which Agenda needs): a world that goes on without you. | Crystal |
@@ -91,10 +91,12 @@ From gen1recomp's mod manager, or by hand: download `<id>-<version>.zip` from th
 
 ## Gold and Silver
 
-Twenty-four mods run on Pokemon Gold and Silver as well as Crystal:
+Twenty-six mods run on Pokemon Gold and Silver as well as Crystal:
 
 - [Gleaming Natures](mods/gleaming_natures/README.md), [Gleaming EVs](mods/gleaming_evs/README.md), [Gleaming IVs](mods/gleaming_ivs/README.md) and [Gleaming Abilities](mods/gleaming_abilities/README.md) ([plan](docs/dev/gold-silver-plan.md)): the same stats, summary pages, items in the same department stores, the mint tea lady and the Hyper Trainer in the same places. Without Gleaming Frontier, which is always so in Gold and Silver, Goldenrod Game Corner offers a BOTTLE CAP for 2500 coins.
 - [Gleaming AI](mods/gleaming_ai/README.md), [Gleaming Scaling](mods/gleaming_scaling/README.md), [Gleaming Difficulty](mods/gleaming_difficulty/README.md), [Gleaming Split](mods/gleaming_split/README.md) and [Gleaming Moveset](mods/gleaming_moveset/README.md) ([plan](docs/dev/gold-silver-ai-plan.md)): TRAINER AI calls the game's own AI ORIGINAL there; Gold's and Silver's bosses have Crystal's teams, so Gleaming Difficulty's written teams fit them, and keep their Crystal moves (Flamethrower, Thunderbolt and Ice Beam are Gleaming Moveset's TMs there).
+- [Gleaming Items](mods/gleaming_items/README.md): the same twelve held items, in the same marts on HARD and ULTRA.
+- [Gleaming Runs](mods/gleaming_runs/README.md): the same run rules at NEW GAME, and the same seed gives the same randomizer swaps in the three games.
 - The ten mods of Gleaming's look ([Gleaming UI](mods/gleaming_ui/README.md), [Menus](mods/gleaming_menus/README.md), [Party](mods/gleaming_party/README.md), [Box](mods/gleaming_box/README.md), [Dex](mods/gleaming_dex/README.md), [DexNav](mods/gleaming_dexnav/README.md), [Pokegear](mods/gleaming_pokegear/README.md), [Battle](mods/gleaming_battle/README.md), [Card](mods/gleaming_card/README.md) and [Moments](mods/gleaming_moments/README.md)): the same screens, reading the game's own texts, maps and Pokemon from its ROM; each choice that keeps the game's own screen reads ORIGINAL there instead of CRYSTAL.
 - [Gleaming Voxel](mods/gleaming_voxel/README.md): every fix for Gmarc's Gen 2 Voxel Mod and CUT's animation, the same in the three games.
 - [Gleaming Comforts](mods/gleaming_comforts/README.md), [Gleaming Exp](mods/gleaming_exp/README.md) and [Gleaming Shiny](mods/gleaming_shiny/README.md): every row the same, with the game's own nurse, Headbutt man, gifts and leaders, and the candy man in Goldenrod's Underground; SHINY ODDS' first value reads ORIGINAL there instead of CRYSTAL. Crystal's Odd Egg is not in Gold and Silver.
