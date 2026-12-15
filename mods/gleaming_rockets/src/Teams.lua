@@ -97,14 +97,16 @@ end
 local function clampLevel(level) return math.max(5, math.min(100, math.floor(level))) end
 
 -- A member's rows.  `hash(...)` is Rotation.hash; `seed` the member's;
--- `executive`; `top` the party's highest level; `badges`.
-function Teams.rows(hash, seed, executive, top, badges)
+-- `executive`; `top` the party's highest level; `badges`; `signature`
+-- (optional) the line of the executive's ace, the named executive's own
+-- (src/Executives.lua SIGNATURE), else one of ACES by the hash.
+function Teams.rows(hash, seed, executive, top, badges, signature)
   local size = executive and Teams.execSize(badges) or Teams.gruntSize(badges)
   local level = clampLevel(executive and top or (top - 2))
   local used, ids = {}, {}
   local ace
   if executive then
-    ace = Teams.ACES[hash(seed, 1) % #Teams.ACES + 1]
+    ace = (signature and Teams.BY_ID[signature] and signature) or Teams.ACES[hash(seed, 1) % #Teams.ACES + 1]
     used[ace] = true
   end
   local k = 2
