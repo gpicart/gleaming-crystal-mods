@@ -14,6 +14,8 @@ TRAINER AI, in the mod's options:
 - **IMPROVED** (default): Crystal's AI without its plain mistakes, for every trainer.
 - **SHARP**: IMPROVED, and trainers that weigh every choice by how it changes the battle: a harder fight, for every trainer.
 
+Items from the trainer's bag: CRYSTAL and IMPROVED keep Crystal's rule, where only the trainer's highest-level Pokemon uses one, a potion at half HP or less. On SHARP the trainer's last Pokemon standing may heal too, and a potion is kept in the bag when a move you have already used would knock the Pokemon out from full HP anyway: the trainer attacks instead. A Full Heal still cures a status. Gleaming Difficulty gives the bosses their bags on HARD and ULTRA ([plan](../../docs/dev/boss-bags-plan.md)).
+
 Wild Pokemon, the Battle Tower and link battles always keep the game's own AI.
 
 ## Gold and Silver
