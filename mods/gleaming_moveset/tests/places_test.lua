@@ -37,7 +37,7 @@ end
 for _, move in ipairs(Machines.TUTORS) do T.check(tutored[move], "a tutor for " .. move) end
 
 -- Each new TM in one shop, a ball or a gift (never two of those); the
--- nine found ones also at Celadon.
+-- eight found ones also at Celadon.
 local where = {}
 for _, shop in ipairs(Places.SHOPS) do
   for _, move in ipairs(shop.moves) do
@@ -53,7 +53,7 @@ for _, g in ipairs(Places.GIFTS) do
   T.check(where[g.move] == nil, g.move .. " placed once (gift)")
   where[g.move] = g.map
 end
-T.eq(#Places.BALLS + #Places.GIFTS, 9, "six balls and three gifts")
+T.eq(#Places.BALLS + #Places.GIFTS, 8, "five balls and three gifts")
 local shelves = Places.shelves()
 for _, move in ipairs(Places.found()) do
   T.check(has(shelves[Places.ALSO_SOLD], move), move .. " also sold at Celadon's TM floor")
@@ -163,7 +163,8 @@ T.eq(data.gen2Maps.ROUTE_99.objects[1].itemball.item, 36, "the template is left 
 local radio = data.gen2Maps.RADIO_TOWER_1F.objects[1]
 T.eq(radio.eventFlag, Places.EVENT_GOLDENROD_CIVILIANS, "the producer hides with the Goldenrod people")
 T.eq(data.gen2Marts.lists[10][1], "POTION", "a mart keeps its own rows first")
-T.eq(data.gen2Marts.lists[10][2], "TM_FIRE_FANG", "then the mod's")
+T.eq(#data.gen2Marts.lists[10], 1, "no badge: Goldenrod sells none of the mod's TMs")
+T.check(has(data.gen2Marts.lists[26], "TM_SNARL"), "the found TMs are at Celadon from the start")
 T.check(data.gen2Text[Places.key("keeper", "give")] ~= nil, "the lines are in the game's texts")
 T.check(data.gen2Scripts[Places.key("keeper")] ~= nil, "the scripts in its scripts")
 local sizes = {}
@@ -173,6 +174,52 @@ Places.apply(data, TutorSprite.NAME, moveName)
 local same = true
 for id, def in pairs(data.gen2Maps) do same = same and #def.objects == sizes[id] end
 T.check(same and #data.gen2Marts.lists[26] == martSize, "applying twice adds nothing")
+
+-- ------------------------------------------------------------ the badges
+
+-- Each shop opens with its town leader's badge (gpicart, 2026-12-15).
+local function badgeSet(johto, kanto)
+  local save = { player = { badges = {}, kantoBadges = {} } }
+  for _, n in ipairs(johto or {}) do save.player.badges[n] = true end
+  for _, n in ipairs(kanto or {}) do save.player.kantoBadges[n] = true end
+  return Places.badges(save)
+end
+for _, shop in ipairs(Places.SHOPS) do
+  T.check(shop.badge or shop.johto, shop.town .. ": waits for a badge")
+end
+local lists = data.gen2Marts.lists
+Places.stock(lists, badgeSet({ "ZEPHYR" }))
+T.eq(lists[3][2], "TM_AERIAL_ACE", "Falkner's badge: Violet sells AERIAL ACE")
+T.eq(#lists[4], 1, "but not Azalea yet")
+-- Position keys work too (the engine's other way of keeping badges).
+Places.stock(lists, badgeSet({ 1, 2, 3 }))
+T.eq(lists[10][2], "TM_FIRE_FANG", "Whitney's badge: Goldenrod's floor, the fangs first")
+T.check(not has(lists[10], "TM_ICE_BEAM"), "but no ICE BEAM before eight badges")
+T.check(not has(lists[17], "TM_FLAMETHROWER") and not has(lists[17], "TM_ICE_BEAM")
+  and not has(lists[17], "TM_THUNDERBOLT"), "Mahogany never sells the three")
+local eight = badgeSet({ "ZEPHYR", "HIVE", "PLAIN", "FOG", "MINERAL", "STORM", "GLACIER", "RISING" })
+Places.stock(lists, eight)
+for _, move in ipairs({ "ICE_BEAM", "THUNDERBOLT", "FLAMETHROWER" }) do
+  for _, mart in ipairs({ 9, 10, 11, 12 }) do
+    T.check(has(lists[mart + 1], "TM_" .. move), move .. " at Goldenrod 5F shelf " .. mart .. " with eight badges")
+  end
+end
+T.eq(#lists[17], 2, "Mahogany: HAIL alone")
+T.check(has(lists[22], "TM_DARK_PULSE"), "Lavender (no gym) from the eight Johto badges")
+local size = #lists[10]
+Places.stock(lists, eight)
+T.eq(#lists[10], size, "stocking twice adds nothing")
+Places.stock(lists, badgeSet({ "ZEPHYR" }))
+T.eq(#lists[10], 1, "badges gone (another save): the rows go too")
+T.eq(lists[10][1], "POTION", "and Crystal's own stay")
+T.check(not has(lists[31], "TM_PSYCHO_CUT"), "PSYCHO CUT waits for Sabrina")
+Places.stock(lists, badgeSet({}, { "MARSH" }))
+T.check(has(lists[31], "TM_PSYCHO_CUT"), "and Saffron sells it then")
+local inRuins = false
+for _, b in ipairs(Places.BALLS) do inRuins = inRuins or b.move == "PSYCHO_CUT" end
+T.check(not inRuins, "no PSYCHO CUT ball in the Ruins of Alph")
+T.eq(Places.ballFlag(3), Places.FIRST_EVENT + 3, "the Ruins' flag stays unused: LIQUIDATION keeps its own")
+T.eq(Places.giftFlag(1), Places.FIRST_EVENT + 6, "and the gifts keep theirs")
 
 -- ------------------------------------------------------------ the sprite
 
