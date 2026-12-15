@@ -73,7 +73,7 @@ do
   T.eq(casual.paid, 100, "CASUAL's price")
 end
 
--- Every line fits Crystal's text box: 18 glyphs (¥ and é are one).
+-- Every line fits Crystal's text box: 18 glyphs (the yen sign and an accented e are one).
 for key in pairs(Efficient.TEXT) do
   local filled = Efficient.line(key, { PRICE = "500", NAME = "TYPHLOSION" })
   for l in (filled:gsub("[\f\v]", "\n") .. "\n"):gmatch("(.-)\n") do
