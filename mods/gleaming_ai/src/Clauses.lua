@@ -150,6 +150,13 @@ local function evasion(c)
 end
 for effect in pairs(EVASION) do RULES[effect] = evasion end
 
+-- A stat-down move once the player's stat is already at -2 or lower
+-- (Works.DROP_CAP), while an attack does damage: Kinesis, Sand-Attack,
+-- Flash or Growl over and over instead of a resisted attack.
+local function lowered(c, def)
+  if c.best > 0 and Works.spentDrop(c.b, def) then return "lowered" end
+end
+
 -- Why `id` is not for now, or nil.
 function Clauses.reason(c, id)
   local b = c.b
@@ -162,7 +169,7 @@ function Clauses.reason(c, id)
     if run and run.id == id and run.n >= Clauses.FAILS then return "failing" end
   end
   local rule = RULES[effect]
-  local why = rule and rule(c, id)
+  local why = (rule and rule(c, id)) or lowered(c, def)
   if why then return why end
   -- At a quarter of the HP or less, an attack that does damage beats a
   -- status or a stat-down move.

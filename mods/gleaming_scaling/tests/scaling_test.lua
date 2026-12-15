@@ -126,6 +126,35 @@ T.eq(ev("TYROGUE", 20, stats(20, 30)), "HITMONCHAN", "Attack below")
 T.eq(ev("TYROGUE", 20, stats(25, 25)), "HITMONTOP", "equal")
 T.eq(ev("TYROGUE", 19, stats(30, 20)), "TYROGUE", "not before 20")
 
+-- New moves for a row with its own (Gleaming Crystal's rule).
+do
+  local defs = {
+    TELEPORT = { power = 0, effect = "EFFECT_TELEPORT" }, FLASH = { power = 0, effect = "EFFECT_ACCURACY_DOWN" },
+    CONFUSION = { power = 50 }, PSYBEAM = { power = 65 }, DISABLE = { power = 0 }, TACKLE = { power = 35 },
+    PSYCHIC_M = { power = 90 }, NIGHT_SHADE = { power = 1, effect = "EFFECT_LEVEL_DAMAGE" },
+  }
+  local function moveDef(id) return defs[id] end
+  local function make(id) return { id = id } end
+  local function ids(moves)
+    local out = {}
+    for i, m in ipairs(moves) do out[i] = m.id end
+    return table.concat(out, ",")
+  end
+  local kadabra = { levelMoves = { { level = 1, move = "TELEPORT" }, { level = 16, move = "CONFUSION" },
+    { level = 18, move = "DISABLE" }, { level = 21, move = "PSYBEAM" }, { level = 38, move = "PSYCHIC_M" } } }
+  local pokemon = { KADABRA = kadabra }
+  T.eq(table.concat(Scaling.levelCandidates(pokemon, "KADABRA", 13, 23), ","), "PSYBEAM,DISABLE,CONFUSION",
+    "the level moves past the old level, newest first")
+  local moves = { make("TELEPORT"), make("FLASH") }
+  T.eq(Scaling.addMoves(moves, Scaling.levelCandidates(pokemon, "KADABRA", 13, 23), moveDef, make), 2,
+    "two at most")
+  T.eq(ids(moves), "TELEPORT,FLASH,PSYBEAM,DISABLE", "an Abra raised into a Kadabra gets an attack")
+  local full = { make("TELEPORT"), make("FLASH"), make("TACKLE"), make("NIGHT_SHADE") }
+  Scaling.addMoves(full, { "DISABLE", "PSYCHIC_M", "CONFUSION" }, moveDef, make)
+  T.eq(ids(full), "TELEPORT,FLASH,PSYCHIC_M,NIGHT_SHADE",
+    "full: a status move never replaces, an attack replaces the weakest attack, fixed damage stays")
+end
+
 -- ---------------------------------------------------------- the mod
 
 -- Crystal's records the hook reads, in the import's shape.
@@ -217,8 +246,10 @@ T.eq(falkner[1].name, "PIDGEOTTO", "and goes by its new name")
 T.eq(falkner[1].gleamingEvolvedFrom, "PIDGEY", "the species it had is kept on the Pokemon")
 T.eq(falkner[2].species, "PIDGEOTTO", "his Pidgeotto 9 at 32 stays one (Pidgeot at 36)")
 T.eq(falkner[2].gleamingEvolvedFrom, nil, "and carries no gleamingEvolvedFrom")
-T.eq(moveIds(falkner[1]), "TACKLE,MUD_SLAP", "an evolved row with its own moves keeps them")
-T.eq(moveIds(falkner[2]), "TACKLE,MUD_SLAP,GUST", "a row with its own moves keeps them")
+T.eq(moveIds(falkner[1]), "TACKLE,MUD_SLAP,WHIRLWIND,QUICK_ATTACK",
+  "an evolved row with its own moves keeps them and learns two on the way, newest first")
+T.eq(moveIds(falkner[2]), "TACKLE,MUD_SLAP,GUST,WHIRLWIND",
+  "a row with its own moves keeps them; a learned attack only replaces a weaker one")
 T.eq(falkner[2].hp, falkner[2].maxHp, "at full health")
 local want = Mon.stats(data.pokemon.PIDGEOTTO.baseStats, falkner[2].dvs, 32, falkner[2].statExp)
 T.eq(falkner[2].stats.hp, want.hp,
