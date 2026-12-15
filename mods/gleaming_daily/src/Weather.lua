@@ -195,9 +195,9 @@ Weather.PARTS = { snow = Weather.flakes, sandstorm = Weather.grains, mist = Weat
 -- The part of the window the weather covers, in window units: the whole
 -- window (`vp.width` x `vp.height`), since the overworld fills it, in 2D
 -- as in Gmarc's 3D (playtest 2026-12-15: only the 160 x 144 game picture
--- in the middle had rain).  A text box from game row `bottom` down cuts
--- it there, across the window.  Without the window's size, the game
--- picture alone.
+-- in the middle had rain).  `bottom` below 144 cuts it at that game row
+-- (main.lua draws it on the map's own picture, under text boxes and menus,
+-- and passes 144).  Without the window's size, the game picture alone.
 function Weather.area(vp, bottom)
   local x0, y0 = vp.gameX or 0, vp.gameY or 0
   local s = vp.scale or ((vp.gameWidth or 160) / 160)
