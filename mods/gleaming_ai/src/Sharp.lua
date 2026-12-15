@@ -26,6 +26,7 @@ local Works = require(BASE .. ".Works")
 local Record = require(BASE .. ".Record")
 local Value = require(BASE .. ".Value")
 local Moves = require(BASE .. ".Moves")
+local Hits = require(BASE .. ".Hits")
 
 local Sharp = {}
 
@@ -36,7 +37,8 @@ Sharp.EQUAL = 0.9
 
 Sharp.stats = Moves.stats
 Sharp.stats.sharp = { answer = 0, yes = 0, no = 0, attack = 0, sucker = 0, raceSwitch = 0,
-  reasonSwitch = 0, stay = 0, follow_heal = 0, follow_protect = 0, follow_substitute = 0 }
+  reasonSwitch = 0, stay = 0, threatSwitch = 0, noTouchSwitch = 0, follow_heal = 0, follow_protect = 0,
+  follow_substitute = 0 }
 local S = Sharp.stats.sharp
 
 -- Narrows battle:usableMoves(enemy) to `list` for one call of `next`.
@@ -227,6 +229,107 @@ function Sharp.reasonedTarget(b, target, barred)
   end
   if best then S.reasonSwitch = S.reasonSwitch + 1 else S.stay = S.stay + 1 end
   return best
+end
+
+-- The bench Pokemon hurt least by the player's threat among those that
+-- keep more than half their HP against it and pass `only(mon)`; nil for
+-- none.
+local function safest(b, barred, only)
+  local best, bestShare
+  for index, mon in ipairs(b.enemyParty or {}) do
+    if index ~= b.enemyIndex and (mon.hp or 0) > 0 and not mon.isEgg
+        and not (barred and barred(index)) and (not only or only(mon)) then
+      local row = rowFor(b, mon)
+      if not row.heavy then
+        local share = row.threat / math.max(1, mon.hp or 1)
+        if not best or share < bestShare then best, bestShare = index, share end
+      end
+    end
+  end
+  return best
+end
+Sharp.safest = safest
+
+-- Does one of `moves` (the enemy's working moves) knock the player's
+-- Pokemon out at the lowest roll with a higher priority than the player's
+-- shown knock-out (`koPriority`)?
+local function priorityFirst(b, moves, koPriority)
+  for _, m in ipairs(moves or {}) do
+    local def = b:moveDef(m.id)
+    local pr = b.movePriority and b:movePriority(m.id) or 0
+    if def and Value.damaging(def) and pr > (koPriority or 0) then
+      local ok, d = pcall(Hits.damage, b, b.enemy, b.player, m.id, "min")
+      if ok and d and d >= (b.player.hp or 0) and (b.player.hp or 0) > 0 then return true end
+    end
+  end
+  return false
+end
+
+-- The threat (Gleaming Crystal's AiSharp.wantsSwitch): a move the player
+-- has shown knocks the Pokemon out before it moves (`c.fallsFirst`), it has
+-- no priority knock-out that goes first, and it is above a third of its HP
+-- (lower, it falls soon and its replacement comes in for free).  The bench
+-- Pokemon that keeps more than half its HP against the player's threat and
+-- is hurt least comes in; nil (stay) for none.  `c` is Clauses.context.
+function Sharp.threatSwitch(b, c, barred)
+  if not c.fallsFirst then return nil end
+  if c.hp * 3 <= c.max then return nil end
+  if priorityFirst(b, c.moves, c.koPriority) then return nil end
+  local index = safest(b, barred)
+  if index then S.threatSwitch = S.threatSwitch + 1 end
+  return index
+end
+
+-- How hard `def` (used by `mon`) hits the player's Pokemon by type, Crystal's
+-- tenths: 10 neutral, 5 half, 2 a quarter.  Fixed damage and typeless
+-- effects count as neutral.
+Sharp.FIXED = { EFFECT_STATIC_DAMAGE = true, EFFECT_LEVEL_DAMAGE = true, EFFECT_PSYWAVE = true,
+  EFFECT_SUPER_FANG = true, EFFECT_COUNTER = true, EFFECT_MIRROR_COAT = true }
+function Sharp.hitMultiplier(b, mon, def)
+  if Sharp.FIXED[def.effect] then return 10 end
+  return Works.multiplier(b, mon, def)
+end
+
+-- Does one of `mon`'s working attacks hit the player's Pokemon better than
+-- a quarter?  nil when it has no working attack at all.
+function Sharp.touches(b, mon)
+  local any = false
+  local ok = Works.split(b, mon)
+  for _, m in ipairs(ok) do
+    local def = b:moveDef(m.id)
+    if def and Value.damaging(def) then
+      any = true
+      if Sharp.hitMultiplier(b, mon, def) > Sharp.QUARTER then return true end
+    end
+  end
+  if not any then return nil end
+  return false
+end
+Sharp.QUARTER = 2
+
+-- No attack touches (Gleaming Crystal's AiSharp.touches): every working
+-- attack of the Pokemon out hits the player's at a quarter or less, and a
+-- bench Pokemon with one that hits better keeps more than half its HP
+-- against the player's threat: the one hurt least comes in.  An immunity
+-- alone is src/Moves.lua's stuck switch (IMPROVED too).
+function Sharp.noTouchSwitch(b, barred)
+  if Sharp.touches(b, b.enemy) ~= false then return nil end
+  local index = safest(b, barred, function(mon)
+    local ok, yes = pcall(Sharp.touches, b, mon)
+    return ok and yes == true
+  end)
+  if index then S.noTouchSwitch = S.noTouchSwitch + 1 end
+  return index
+end
+
+-- Crystal's matchup switch with no coin (Gleaming Crystal's SWITCH_1..3
+-- roll sites on HARD): a mild loss ($10) stays, $20 and $30 switch, for a
+-- class with a switch style.
+function Sharp.matchupSwitch(attributes, score)
+  if (score or 0) < 0x20 then return false end
+  local Ai = require("src.battle.gen2.Ai")
+  if (Ai.switchFlagsOf(attributes) or 0) == 0 then return false end
+  return true
 end
 
 return Sharp

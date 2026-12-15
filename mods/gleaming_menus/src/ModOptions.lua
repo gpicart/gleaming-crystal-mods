@@ -135,6 +135,7 @@ ModOptions.DESC = {
   ["gleaming_daily.gift"] = "Your PC's MYSTERY GIFT gives a gift once a day.",
   ["gleaming_rockets.heists"] = "Team Rocket comes back to take a place.",
   ["gleaming_rockets.teams"] = "The story's Rocket battles with new teams.",
+  ["gleaming_rockets.executives"] = "Archer, Ariana, Proton and Petrel by name.",
   ["gleaming_celebi.celebi"] = "The GS Ball, Celebi at the shrine and the trip back.",
   ["gleaming_rematch.rematch"] = "Trainers you beat can battle you again.",
   ["gleaming_rematch.leaders"] = "After Red, the leaders battle you again.",

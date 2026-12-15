@@ -104,6 +104,7 @@ local function gameData()
     SPOOK = species("SPOOK", { "GHOST", "GHOST" }),
     WEED = species("WEED", { "GRASS", "POISON" }),
     TANK = species("TANK", { "NORMAL", "NORMAL" }),
+    SHELL = species("SHELL", { "WATER", "ROCK" }),
   }
   data.items = {}
   data.text = require("tests.fixture_data.gen2_rom_text_s7_a").text(
@@ -116,6 +117,8 @@ local function gameData()
     { attacker = "FIGHTING", defender = "GHOST", multiplier = 0 },
     { attacker = "GROUND", defender = "GHOST", multiplier = 20 },
     { attacker = "FIRE", defender = "GRASS", multiplier = 20 },
+    { attacker = "FIRE", defender = "WATER", multiplier = 5 },
+    { attacker = "FIRE", defender = "ROCK", multiplier = 5 },
   }, battleRules = require("tests.gen2_battle_rules_fixture")() }
   for name, index in pairs(manifest.constants.types) do
     data.type_chart.types[name] = { index = index, name = name,
@@ -545,6 +548,94 @@ do
   local up = drained({ "SUBSTITUTE", "TACKLE" }, "seed", 0.8)
   up:volatile(up.enemy).substitute = 20
   T.check(pick(up) ~= "SUBSTITUTE", "one up already: no second Substitute")
+end
+
+-- docs/dev/ai-gaps-plan.md, PR 1: SHARP's three switch rules.
+do
+  -- The threat: a faster level 100 has shown Earthquake, which knocks the
+  -- level 50 out first at 60% HP; the Flying bench Pokemon takes nothing from it.
+  -- Four moves shown, so nothing is assumed.
+  local function make(enemyMoves)
+    local b = battle({ { "PLAIN", enemyMoves or { "TACKLE" } }, { "BIRD", { "TACKLE" } } },
+      { { "PLAIN", { "EARTHQUAKE", "GROWL", "SING", "SPLASH" }, 100 } })
+    Record.of(b).shown[b.player] = { EARTHQUAKE = true, GROWL = true, SING = true, SPLASH = true }
+    frac(b.enemy, 0.6)
+    return b
+  end
+  local before = Sharp.stats.sharp.threatSwitch
+  local d = Switches.decide(make(), true)
+  T.check(type(d) == "table" and d.kind == "switch" and d.index == 2, "a KO coming: the Flying one comes in")
+  T.eq(Sharp.stats.sharp.threatSwitch, before + 1, "counted as the threat's switch")
+  local i = Switches.decide(make(), false)
+  T.check(not (type(i) == "table" and i.kind == "switch"), "IMPROVED: no threat switch")
+  local low = make()
+  frac(low.enemy, 0.3)
+  local l = Switches.decide(low, true)
+  T.check(not (type(l) == "table" and l.kind == "switch"), "at a third: it stays")
+  -- A bench Pokemon the threat takes half from does not come in.
+  local heavy = make()
+  heavy.enemyParty[2] = newMon("PLAIN", { "TACKLE" })
+  local h = Switches.decide(heavy, true)
+  T.check(not (type(h) == "table" and h.kind == "switch"), "no bench Pokemon survives it: stays")
+  -- Its own priority knock-out goes first: it stays.
+  local quick = make({ "QUICK_ATTACK", "TACKLE" })
+  quick.player.hp = 1
+  local q = Switches.decide(quick, true)
+  T.check(not (type(q) == "table" and q.kind == "switch"), "a priority KO first: it stays")
+  -- The count holds it: two switches against this Pokemon already.
+  local counted = make()
+  Record.of(counted).switches = { foe = counted.player, n = Switches.PER_FOE }
+  local cd = Switches.decide(counted, true)
+  T.check(not (type(cd) == "table" and cd.kind == "switch"), "switched enough: stays")
+  -- The boost guard does not: +2 and a KO coming, it still goes.
+  local boosted = make()
+  boosted.stages.enemy.attack = 2
+  local bd = Switches.decide(boosted, true)
+  T.check(type(bd) == "table" and bd.kind == "switch", "boosted, a KO coming: it goes")
+end
+
+do
+  -- No attack touches: Ember into Water/Rock is a quarter; the bench
+  -- Pokemon's Tackle hits it.
+  local function make()
+    local b = battle({ { "PLAIN", { "EMBER" } }, { "PLAIN", { "TACKLE" } } },
+      { { "SHELL", { "TACKLE", "GROWL", "SING", "SPLASH" } } })
+    Record.of(b).shown[b.player] = { TACKLE = true, GROWL = true, SING = true, SPLASH = true }
+    return b
+  end
+  local b = make()
+  T.eq(Sharp.touches(b, b.enemy), false, "Ember into Water/Rock does not touch")
+  T.eq(Sharp.touches(b, b.enemyParty[2]), true, "Tackle does")
+  local before = Sharp.stats.sharp.noTouchSwitch
+  local d = Switches.decide(make(), true)
+  T.check(type(d) == "table" and d.kind == "switch" and d.index == 2, "the Tackle user comes in")
+  T.eq(Sharp.stats.sharp.noTouchSwitch, before + 1, "counted as no attack touches")
+  local i = Switches.decide(make(), false)
+  T.check(not (type(i) == "table" and i.kind == "switch"), "IMPROVED: no such switch")
+  -- Fixed damage touches whatever the type.
+  local fixed = battle({ { "PLAIN", { "DRAGON_RAGE" } }, { "PLAIN", { "TACKLE" } } }, { { "SHELL", { "TACKLE" } } })
+  T.eq(Sharp.touches(fixed, fixed.enemy), true, "Dragon Rage touches")
+  -- A bench with nothing better: it stays.
+  local none = make()
+  none.enemyParty[2] = newMon("PLAIN", { "EMBER" })
+  local n = Switches.decide(none, true)
+  T.check(not (type(n) == "table" and n.kind == "switch"), "no bench Pokemon touches: stays")
+  -- Just switched in: the guard holds.
+  local stay = make()
+  stay.turn = 5
+  Record.of(stay).lastSwitch = { turn = 4, from = 2, to = 1 }
+  local s = Switches.decide(stay, true)
+  T.check(not (type(s) == "table" and s.kind == "switch"), "switched in last turn: stays")
+end
+
+do
+  -- Crystal's matchup switch with no coin on SHARP.
+  local sometimes = { 0, 0, 0, 0, 0, 0x04, 0, 0 }
+  T.eq(Sharp.matchupSwitch(sometimes, 0x10), false, "$10: stays")
+  T.eq(Sharp.matchupSwitch(sometimes, 0x20), true, "$20: switches")
+  T.eq(Sharp.matchupSwitch(sometimes, 0x30), true, "$30: switches")
+  T.eq(Sharp.matchupSwitch({ 0, 0, 0, 0, 0, 0, 0, 0 }, 0x20), false, "no switch style: stays")
+  T.eq(Sharp.matchupSwitch(sometimes, 0), false, "no score: stays")
 end
 
 run.release()

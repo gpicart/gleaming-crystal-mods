@@ -34,6 +34,7 @@ T.eq(Agenda.marks(heist(3))[1].map, "RADIO_TOWER_1F", "the mark at the place")
 T.eq(Agenda.marks(heist(3, true)), nil, "no mark once driven out")
 T.check(Agenda.news(heist(3)):find("Radio Tower") ~= nil, "the news names the place")
 T.eq(Agenda.news(heist(3, true)), nil, "no news once driven out")
+T.check(Agenda.news(heist(3), "ARCHER"):find("^Team Rocket's Archer") ~= nil, "EXECUTIVES NAMES: the news names him")
 for i, page in ipairs(Agenda.GUIDE) do T.check(#page <= 160, "GUIDE page " .. i .. " is short") end
 
 do

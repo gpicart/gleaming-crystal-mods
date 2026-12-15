@@ -39,10 +39,17 @@ function Agenda.marks(heist)
   return { { map = heist.place.maps[1], icon = "rocket" } }
 end
 
--- The news station's line, or nil.
-function Agenda.news(heist)
+-- "ARCHER" -> "Archer".
+function Agenda.title(person)
+  return person and (person:sub(1, 1) .. person:sub(2):lower()) or nil
+end
+
+-- The news station's line, or nil.  `person` the executive leading the
+-- squad (EXECUTIVES on NAMES), or nil.
+function Agenda.news(heist, person)
   if not (heist and heist.place) or heist.done then return nil end
-  return "Team Rocket has been seen at the " .. heist.place.name .. "! Trainers, stay away!"
+  local who = person and ("Team Rocket's " .. Agenda.title(person)) or "Team Rocket"
+  return who .. " has been seen at the " .. heist.place.name .. "! Trainers, stay away!"
 end
 
 Agenda.GUIDE = {
@@ -52,6 +59,8 @@ Agenda.GUIDE = {
     .. "and get a prize.",
   "The AGENDA's Today page and the map say where they are. ROCKET HEISTS in the mod's options turns them off.",
   "ROCKET TEAMS GLEAMING gives the story's Rocket battles new teams; CRYSTAL keeps Crystal's own.",
+  "EXECUTIVES NAMES: Archer, Ariana, Proton and Petrel, each with a face and colour of their own, "
+    .. "leading the heists in turn. CRYSTAL: nameless.",
 }
 
 Agenda.CALL = {
@@ -60,7 +69,8 @@ Agenda.CALL = {
 }
 
 -- Adds the entries to the registry `a` (gleaming_agenda's exports, API 1).
--- `deps` = { today() } (the mod's today(): the heist now, or nil).
+-- `deps` = { today() (the mod's today(): the heist now, or nil),
+-- person() (optional: the heist's executive by name, or nil) }.
 -- Answers how many were added.
 function Agenda.register(a, deps)
   if not (a and a.API == 1 and type(a.add) == "function") then return 0 end
@@ -71,7 +81,8 @@ function Agenda.register(a, deps)
   add({ id = Agenda.ID .. ".heist", kind = "row", page = "today",
     rows = function() return Agenda.row(deps.today()) end })
   add({ id = Agenda.ID .. ".mark", kind = "mark", marks = function() return Agenda.marks(deps.today()) end })
-  add({ id = Agenda.ID .. ".news", kind = "news", lines = function() return Agenda.news(deps.today()) end })
+  local function person() return deps.person and deps.person() or nil end
+  add({ id = Agenda.ID .. ".news", kind = "news", lines = function() return Agenda.news(deps.today(), person()) end })
   add({ id = Agenda.ID .. ".guide", kind = "guide", title = "Team Rocket", pages = Agenda.GUIDE })
   add({ id = Agenda.ID .. ".call", kind = "call", when = function() return deps.today() ~= nil end,
     lines = Agenda.CALL })

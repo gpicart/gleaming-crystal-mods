@@ -153,6 +153,16 @@ def measure(rows, level):
                 b2b += 1
         prev = r
     m["switches the turn after a switch"] = b2b
+    # A Pokemon switched in that fell before it acted: the next decision of
+    # that battle is a replacement's first turn.
+    fell, nxt = 0, {}
+    for r in reversed(R):
+        key = (r["class"], r["member"])
+        if r["act"] == "switch" and nxt.get(key) is not None and nxt[key].get("fresh") == "1":
+            fell += 1
+        if r["act"] in ("move", "switch", "item"):
+            nxt[key] = r
+    m["  switched in and fell before acting"] = fell
     m["3+ switches against one player Pokemon"] = sum(1 for v in per.values() if v >= 3)
     runs, k, prev = 0, 0, None
     for r in D:

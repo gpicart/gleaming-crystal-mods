@@ -7,9 +7,8 @@ the cart's AI against the mod also found a few smaller rules that never
 came over. This plan brings all of them over (the owner's pick: everything,
 the small rules too).
 
-Status: proposed. Merging this pull request is gpicart's OK to start coding.
+Status: approved. PRs 1 and 3 coded.
 
-PR 3 (heals in danger, the poison follow-up): coded, see its pull request.
 
 | What | Level | Pull request |
 | --- | --- | --- |
