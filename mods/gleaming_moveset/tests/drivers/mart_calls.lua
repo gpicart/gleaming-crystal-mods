@@ -86,9 +86,10 @@ return function(game)
   U.wait(5)
   ok(not world:scriptRunning(), "said once: no second ring")
 
-  for _, b in ipairs({ "HIVE", "PLAIN", "FOG", "MINERAL", "STORM", "GLACIER", "RISING" }) do
-    save.player.badges[b] = true
-  end
+  -- Five badges: the egg-move tutor's stronger moves.
+  for _, b in ipairs({ "HIVE", "PLAIN", "FOG", "STORM" }) do save.player.badges[b] = true end
+  ring("egg5", capName)
+  for _, b in ipairs({ "MINERAL", "GLACIER", "RISING" }) do save.player.badges[b] = true end
   world:warpToMapId("ROUTE_29", 50, 8, "left")
   U.wait(60)
   ok(has(lists[10], "TM_ICE_BEAM") and not has(lists[17], "TM_ICE_BEAM"),
@@ -99,5 +100,6 @@ return function(game)
     krisName = "kris"
   end
   ring("goldenrod", krisName)
+  ring("egg8", "elm")
   finish()
 end
