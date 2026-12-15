@@ -2,7 +2,7 @@ A cartridge for the original Pokemon Crystal on HARD, each mod at the build of t
 
 - Modern Battles: Gleaming Split, Moveset, Abilities, Natures, EVs, IVs and Items.
 - Challenge: Gleaming AI, Difficulty, Scaling and Runs, with DIFFICULTY on HARD.
-- Look: Gleaming UI, Menus, Party, Box, Dex, DexNav, Pokegear, Battle, Card, Moments and Voxel.
+- Look: Gleaming UI, Menus, Party, Box, Dex, Pokegear, Battle, Card, Moments and Voxel.
 - It is an **open** cartridge: DIFFICULTY starts on HARD, the options you change are kept, and other mods you have installed run beside it.
 - The cartridge keeps its own saves, apart from plain Crystal's: a game started with the mods one by one does not carry over.
 

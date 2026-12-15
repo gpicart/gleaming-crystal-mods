@@ -17,12 +17,10 @@
     "gleaming_daily@>=1.0.0#gpicart/gleaming-crystal-mods",
     "gleaming_rockets@>=1.0.0#gpicart/gleaming-crystal-mods",
     "gleaming_rivals@>=1.0.0#gpicart/gleaming-crystal-mods",
-    "gleaming_house@>=1.0.0#gpicart/gleaming-crystal-mods",
-    "gleaming_celebi@>=1.0.0#gpicart/gleaming-crystal-mods",
-    "gleaming_wild@>=1.0.0#gpicart/gleaming-crystal-mods"
+    "gleaming_house@>=1.0.0#gpicart/gleaming-crystal-mods"
   ],
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": [],
-  "description": "A pack for Pokemon Crystal, for a world that goes on without you: the game's own clock, the AGENDA, daily events, Team Rocket's heists, new rivals, a house of your own, Celebi's event and Gold's and Silver's wild Pokemon. It has no code of its own: it needs Gleaming Clock, Gleaming Agenda, Gleaming Daily, Gleaming Rockets, Gleaming Rivals, Gleaming House, Gleaming Celebi and Gleaming Wild (plus Gleaming UI, which Gleaming Agenda needs), and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "A pack for Pokemon Crystal, for a world that goes on without you: the game's own clock, the AGENDA, daily events, Team Rocket's heists, new rivals, and a house of your own. It has no code of its own: it needs Gleaming Clock, Gleaming Agenda, Gleaming Daily, Gleaming Rockets, Gleaming Rivals and Gleaming House (plus Gleaming UI, which Gleaming Agenda needs), and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

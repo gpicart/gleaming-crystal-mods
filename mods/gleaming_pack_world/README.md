@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-One install for a world that goes on without you in Pokemon Crystal: the game's own clock, the AGENDA, daily events, Team Rocket's heists, new rivals, a house of your own, Celebi's event and Gold's and Silver's wild Pokemon. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
+One install for a world that goes on without you in Pokemon Crystal: the game's own clock, the AGENDA, daily events, Team Rocket's heists, new rivals, and a house of your own. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
 
 The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 
@@ -16,8 +16,6 @@ The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
 | [Gleaming Rockets](../gleaming_rockets/README.md) (`gleaming_rockets`) | Team Rocket comes back to Pokemon Crystal: once the Radio Tower is free, a squad holds one place for three days, then another, until you drive them out. |
 | [Gleaming Rivals](../gleaming_rivals/README.md) (`gleaming_rivals`) | Rivals for Pokemon Crystal beside Silver. The first is Kris, the protagonist you did not choose: an optimistic rival who walks into Elm's lab, battles you at the door and catches up with you seven times on the way, and lives next door in New Bark Town. |
 | [Gleaming House](../gleaming_house/README.md) (`gleaming_house`) | A house of your own for Pokemon Crystal, in Cherrygrove City: bought from Nora in Goldenrod, decorated by you, with visitors, a basement of services and a Day-Care, and a yard with a garden, a pen and your boxed Pokemon. |
-| [Gleaming Celebi](../gleaming_celebi/README.md) (`gleaming_celebi`) | Celebi's event for Pokemon Crystal: after the Hall of Fame, the receptionist in Goldenrod's Pokemon Center gives the GS Ball, and Crystal's own event runs, Kurt and the Ilex Forest shrine; then, with Celebi leading, a trip three years back to Route 22 and a battle with Giovanni. |
-| [Gleaming Wild](../gleaming_wild/README.md) (`gleaming_wild`) | Gold's and Silver's wild Pokemon on Pokemon Crystal's maps, mixed with Crystal's at every encounter, so Mareep, Vulpix, Mankey and Girafarig can be caught. |
 
 It also needs Gleaming UI ([`gleaming_ui`](../gleaming_ui/README.md)), which another member needs: the launcher can only offer the pack's own dependencies, one level, so the pack lists it too. It is not counted as a member.
 
