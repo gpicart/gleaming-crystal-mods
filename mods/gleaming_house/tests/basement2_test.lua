@@ -159,6 +159,10 @@ do
   local open = Trainer.openTutors(tutors, 6)
   T.check(open.M1 and open.M2 and not open.M3, "open by badges")
   T.check(next(Trainer.openTutors(tutors, 3)) == nil, "none below 4")
+  -- gleaming_moveset's masterMoves rows carry `open` themselves.
+  local rows = { { move = "M1", open = true }, { move = "M2", open = false }, { move = "M3", open = true, badges = 8 } }
+  local byRow = Trainer.openTutors(rows, 0)
+  T.check(byRow.M1 and not byRow.M2 and byRow.M3, "open as the rows say, badges aside")
   local learns = { M1 = true, M2 = true, M3 = true }
   local function can(m) return learns[m] == true end
   local mon = { species = "X", moves = { { id = "M1" } } }

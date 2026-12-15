@@ -211,8 +211,9 @@ return function(game)
   tapUntil(idle, 120, "b")
 
   -- The Tutor Master (Gleaming's TUTOR MOVE / EGG MOVE / QUIT): a
-  -- Hitmontop with three badges hears "more with more badges"; with eight
-  -- it gets its open tutor moves and learns the first.
+  -- Hitmontop with no badge hears "more with more badges"; with the eight
+  -- Johto badges it gets the moves their leaders open (Vacuum Wave among
+  -- them, no Kanto leader's) and learns the first.
   ex.markUpgrade("tutor", true)
   at(Basement.ID, 5, 3, "down")
   local tutor
@@ -222,14 +223,20 @@ return function(game)
   local TU = Basement.PEOPLE.tutor
   local partyBefore = game.save.party
   local top8 = mon("HITMONTOP", 30)
+  -- One move known, so the new one goes in without a forget prompt.
+  for i = #top8.moves, 2, -1 do table.remove(top8.moves, i) end
   game.save.party = { top8 }
   local badges8 = game.save.player.badges
-  game.save.player.badges = { true, true, true }
-  local _, why3 = ex.counters.tutorFor(top8)
-  ok(why3 == "later", "three badges: more with more badges (%s)", tostring(why3))
+  game.save.player.badges = {}
+  local _, why0 = ex.counters.tutorFor(top8)
+  ok(why0 == "later", "no badge: more with more badges (%s)", tostring(why0))
   game.save.player.badges = badges8
   local want = ex.counters.tutorFor(top8)
-  ok(#want > 0 and want[1] == "VACUUM_WAVE", "eight badges: Vacuum Wave first (%s)", table.concat(want, ","))
+  local wantSet = {}
+  for _, m in ipairs(want) do wantSet[m] = true end
+  ok(wantSet.VACUUM_WAVE and not wantSet.COUNTER and not wantSet.BODY_SLAM,
+    "eight Johto badges: Chuck's Vacuum Wave, not Erika's Counter nor the Hall of Fame's Body Slam (%s)",
+    table.concat(want, ","))
   talk(Basement.ID, TU.x, TU.y + 1, "up")
   ok(tapUntil(listed, 120), "his menu")
   labels = top() and top().labels or {}
@@ -238,7 +245,7 @@ return function(game)
   U.tap(game, "a") U.wait(30)
   ok(pickFirst(listed, 80), "TUTOR MOVE: the party, then its moves")
   labels = top() and top().labels or {}
-  ok(#labels == #want and labels[1] == data.moves.VACUUM_WAVE.name, "its open tutor moves (%s)",
+  ok(#labels == #want and labels[1] == data.moves[want[1]].name, "its open tutor moves (%s)",
     table.concat(labels, ","))
   shot("tutor-moves")
   U.tap(game, "a") U.wait(30)
@@ -246,8 +253,10 @@ return function(game)
     for _, mv in ipairs(m.moves or {}) do if mv.id == move then return true end end
     return false
   end
-  tapUntil(function() return knowsMove(top8, "VACUUM_WAVE") and idle() end, 200)
-  ok(knowsMove(top8, "VACUUM_WAVE"), "Hitmontop learns Vacuum Wave")
+  -- The tutor's list comes back after a lesson, so stop pressing A once
+  -- the move is in and leave with B.
+  tapUntil(function() return knowsMove(top8, want[1]) end, 200)
+  ok(knowsMove(top8, want[1]), "Hitmontop learns %s", tostring(want[1]))
   tapUntil(idle, 200, "b")
   ok(idle(), "and back")
   game.save.party = partyBefore
@@ -256,6 +265,7 @@ return function(game)
   local EggTutor = game.mods.exports.gleaming_moveset.EggTutor
   local saved = game.save.party
   local cynda = mon("CYNDAQUIL", 30)
+  for i = #cynda.moves, 2, -1 do table.remove(cynda.moves, i) end
   game.save.party = { cynda }
   local eggMoves = EggTutor.movesFor(data, cynda)
   local money1 = game.save.player.money
@@ -272,7 +282,7 @@ return function(game)
     for _, mv in ipairs(m.moves or {}) do if mv.id == move then return true end end
     return false
   end
-  tapUntil(function() return knows(cynda, eggMoves[1]) and idle() end, 200)
+  tapUntil(function() return knows(cynda, eggMoves[1]) end, 200)
   ok(knows(cynda, eggMoves[1]), "Cyndaquil learns %s", tostring(eggMoves[1]))
   ok(game.save.player.money == money1, "for free (%d)", money1 - game.save.player.money)
   tapUntil(idle, 200, "b")

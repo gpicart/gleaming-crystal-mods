@@ -47,6 +47,7 @@ return function(mod)
   local EggLists = require(src .. "EggLists")
   local Anims = require(src .. "Anims")
   local Places = require(src .. "Places")
+  local MasterList = require(src .. "MasterList")
   local TutorSprite = require(src .. "TutorSprite")
   local LineMoves = require(src .. "LineMoves")
   local EggTutor = require(src .. "EggTutor")
@@ -383,6 +384,17 @@ return function(mod)
   -- (Gleaming House's Tutor Master: `eggTutor(vm, { price = 0 })`, free).
   exports.eggTutor = eggTutor
   exports.EggTutor = EggTutor
+  -- Gleaming House's Tutor Master (docs/dev/polished-tutors-plan.md,
+  -- PR 3): his moves in order, each { move, leader, open } for `save`
+  -- (src/MasterList.lua: the leader's badge and the power rule).
+  exports.MasterList = MasterList
+  exports.masterMoves = function(save, data)
+    local has = Places.badges(save)
+    local record = type(save) == "table" and save.hallOfFame
+    local hof = type(record) == "table" and ((tonumber(record.count) or 0) > 0 or record.entered == true)
+    local cap = Places.powerCap(Places.johtoCount(has))
+    return MasterList.rows(has, hof, function(move) return Places.power(data, move) end, cap)
+  end
 
   -- The debug menu's rows (src/Debug.lua), only when gleaming_debug, a
   -- development tool, is installed.  Asked when the game is ready, when
