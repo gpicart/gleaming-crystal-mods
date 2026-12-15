@@ -16,10 +16,11 @@
     "gleaming_abilities@>=1.0.0#gpicart/gleaming-crystal-mods",
     "gleaming_natures@>=1.0.0#gpicart/gleaming-crystal-mods",
     "gleaming_evs@>=1.0.0#gpicart/gleaming-crystal-mods",
-    "gleaming_ivs@>=1.0.0#gpicart/gleaming-crystal-mods"
+    "gleaming_ivs@>=1.0.0#gpicart/gleaming-crystal-mods",
+    "gleaming_items@>=1.0.0#gpicart/gleaming-crystal-mods"
   ],
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": [],
-  "description": "A pack for Pokemon Gold, Silver and Crystal, for battles as in the later games: the physical/special split, newer moves and the Fairy type, abilities, natures, EVs and IVs. It has no code of its own: it needs Gleaming Split, Gleaming Moveset, Gleaming Abilities, Gleaming Natures, Gleaming EVs and Gleaming IVs, and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "A pack for Pokemon Gold, Silver and Crystal, for battles as in the later games: the physical/special split, newer moves and the Fairy type, abilities, natures, EVs, IVs and battle items. It has no code of its own: it needs Gleaming Split, Gleaming Moveset, Gleaming Abilities, Gleaming Natures, Gleaming EVs, Gleaming IVs and Gleaming Items, and the launcher offers to download them. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

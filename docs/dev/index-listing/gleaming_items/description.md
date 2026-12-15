@@ -8,5 +8,6 @@ The modern battle items for the original Pokemon Gold, Silver and Crystal, with 
 - ASSAULT VEST: special moves deal a third less to the holder.
 - FOCUS SASH, ROCKY HELMET and SHELL BELL.
 - Physical or special follows the move's category with Gleaming Split.
+- Part of Gleaming Pack: Modern Battles.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
