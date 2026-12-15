@@ -58,6 +58,7 @@ do
   T.eq(table.concat(lines, "|"), "Rain: 3 more|turns.", "rain, wrapped to Crystal's 18 columns")
   T.eq(table.concat(Info.weatherLines("sun", 1), "|"), "Sunlight: 1 more|turn.", "one turn: singular")
   T.eq(table.concat(Info.weatherLines("hail", 2, 20), "|"), "Hail: 2 more turns.", "on one line in a wider box")
+  T.eq(table.concat(Info.weatherLines("mist", 3, 20), "|"), "MIST: 3 more turns.", "Gleaming Daily's MIST by name")
   T.eq(table.concat(Info.weatherLines(nil, 0), "|"), "No weather.", "no weather")
   for _, l in ipairs(Info.weatherLines("sandstorm", 5)) do
     T.check(#l <= 18, "every line fits the box (" .. l .. ")")

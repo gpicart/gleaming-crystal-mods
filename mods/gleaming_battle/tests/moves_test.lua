@@ -86,7 +86,7 @@ end
 -- ---------------------------------------------------------- the weather chip
 
 do
-  for _, w in ipairs({ "rain", "sun", "sandstorm", "hail" }) do
+  for _, w in ipairs({ "rain", "sun", "sandstorm", "hail", "mist" }) do
     T.check(Weather.known(w), w .. " has a drawing")
     local icon = Weather.ICONS[w]
     T.eq(#icon, Weather.ICON, w .. "'s drawing is 14 rows")
