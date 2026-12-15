@@ -36,6 +36,7 @@ Mode.TEXT = {
   cleared = "Everything was\nput away.",
   empty = "There's nothing\nto put away.",
   bed = "The bed stays.\nMove it instead.",
+  riders = "Take off what's\non it first.",
 }
 -- Why a piece won't go on the cursor (Decor.fits' answers).
 Mode.WHY = {
@@ -46,7 +47,7 @@ Mode.WHY = {
   blocked = "That would block\nthe way.",
   player = "You're standing\nthere.",
 }
-Mode.ACTIONS = { move = "MOVE", away = "PUT AWAY", cover = "COVER", cancel = "CANCEL" }
+Mode.ACTIONS = { setup = "SET UP", move = "MOVE", away = "PUT AWAY", cover = "COVER", cancel = "CANCEL" }
 Mode.FREE, Mode.FIXED = "FREE", "THE HOUSE'S"
 Mode.TINTS = {
   free = { 0.25, 0.85, 0.35, 0.45 },
@@ -111,6 +112,8 @@ function Mode:under()
   local env = self.env
   local i = Decor.at(env.layout, env.reg, self.x, self.y)
   if i then return "piece", i end
+  -- A free cell of the room's table: a doll may go there.
+  if Decor.surfaces(env.layout, env.reg)[self.x .. "," .. self.y] then return "free" end
   local fixed = Decor.FIXED[math.floor(self.x / 2) .. "," .. math.floor(self.y / 2)]
   if fixed then return "fixed" end
   return "free"
@@ -202,12 +205,33 @@ function Mode:pieceMenu(index)
       elseif labels[i] == A.cover then self:coverMenu(covers) end
     end, function() self.menu = nil end)
   end
-  self:openMenu({ A.move, A.away, A.cancel }, function(i)
+  -- On a table's free top (or a rug), a doll may still go: SET UP first.
+  local env = self.env
+  local here = self.x .. "," .. self.y
+  local onTop = Decor.surfaces(env.layout, env.reg)[here] == index
+    or (Decor.kind(env.reg, p.key) == "rug" and not Decor.solid(env.layout, env.reg)[here])
+  local items = {}
+  if onTop and Decor.at(env.layout, env.reg, self.x, self.y) == index then items[#items + 1] = "setup" end
+  items[#items + 1] = "move"
+  items[#items + 1] = "away"
+  items[#items + 1] = "cancel"
+  local labels = {}
+  for n, a in ipairs(items) do labels[n] = A[a] end
+  self:openMenu(labels, function(i)
     self.menu = nil
-    if i == 1 then
+    local a = items[i]
+    if a == "setup" then
+      return self:setUpMenu()
+    elseif a == "move" then
+      -- A table with something on it is not carried along.
+      if #Decor.riders(env.layout, env.reg, index) > 0 then
+        self:sfx("Sfx_Wrong")
+        return self:say(Mode.TEXT.riders)
+      end
       self.moving = { index = index }
-    elseif i == 2 then
-      local key = Decor.remove(self.env.layout, index)
+    elseif a == "away" then
+      -- What stands on it goes away with it (still owned).
+      local key = Decor.putAway(env.layout, env.reg, index)
       if key then
         self:change("away", key)
         self:say(Mode.TEXT.putAway:format(self:name(key)))

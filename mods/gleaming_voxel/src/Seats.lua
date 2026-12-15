@@ -12,7 +12,9 @@
 -- the seat, when it is a seat's height (MAX_SEAT voxels at most: a table
 -- or a counter is not one).  Gen2.groundHeightAt, wrapped, answers that
 -- height for those cells.  Only cells a person starts on: the player never
--- walks onto a seat.  From the Gleaming cartridge's compat/VoxelSeats.lua.
+-- walks onto a seat.  An object marked `gleamingOnTop` (Gleaming House's
+-- book and dolls on a table) stands on any top, a table's too.  From the
+-- Gleaming cartridge's compat/VoxelSeats.lua.
 local Seats = {}
 
 Seats.MIN_SEAT = 2
@@ -57,7 +59,8 @@ function Seats.measure(def, S)
       local s = S.shapeAt[k]
       if S.skip[k] and type(s) == "table" and s.class == "building" and (s.h or 0) <= 0 then
         local top = Seats.topAt(S.assetStamps, x * 16 + 8, y * 16 + 8)
-        if top and top >= Seats.MIN_SEAT and top <= Seats.MAX_SEAT then
+        local max = obj.gleamingOnTop and math.huge or Seats.MAX_SEAT
+        if top and top >= Seats.MIN_SEAT and top <= max then
           cells = cells or {}
           cells[y * 4096 + x] = top
         end
