@@ -61,7 +61,6 @@ return function(game)
 
   local function isParty(top) return top and top.party and top.prompt ~= nil end
   local function isEditor(top) return top and top.screenId == "GleamingEvsEffort" end
-  local function yesNo() return world.yesNo or (game.stack:top() and game.stack:top().yesNo) end
   local function ended()
     for _ = 1, 600 do
       U.wait(3)

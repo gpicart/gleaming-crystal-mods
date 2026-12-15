@@ -33,7 +33,8 @@ Efficient.SPRITES = { "SPRITE_GENTLEMAN", "SPRITE_POKEFAN_M" }
 -- lines are Gleaming Crystal's.
 Efficient.TEXT = {
   hello = "I'm MR.EFFICIENT.\fFor ¥{PRICE} I can\nset a POKéMON's\veffort just the\vway you like it.\fShall I?",
-  scope = "I'm MR.EFFICIENT.\fYou can't read\nEVs yet, so this\vwould be wasted.\fCome back with a\nSTAT SCOPE. The\vGYM LEADER here\vhas one, I hear!",
+  scope = "I'm MR.EFFICIENT.\fYou can't read\nEVs yet, so this\vwould be wasted."
+    .. "\fCome back with a\nSTAT SCOPE. The\vGYM LEADER here\vhas one, I hear!",
   poor = "You don't have\nenough money.",
   which = "Which POKéMON?",
   egg = "An EGG hasn't put\nin any effort yet.",

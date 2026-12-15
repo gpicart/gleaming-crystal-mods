@@ -95,7 +95,8 @@ end
 
 local data = T.fixtures.fresh()
 data.items = data.items or {}
-data.items.CALCIUM = data.items.CALCIUM or { id = "CALCIUM", name = "CALCIUM", price = 9800, pocket = "ITEM", index = 39 }
+data.items.CALCIUM = data.items.CALCIUM
+  or { id = "CALCIUM", name = "CALCIUM", price = 9800, pocket = "ITEM", index = 39 }
 data.gen2Maps = data.gen2Maps or {}
 data.gen2Maps.GOLDENROD_POKECENTER_1F = { id = "GOLDENROD_POKECENTER_1F", objects = {} }
 data.gen2Sprites = data.gen2Sprites or {}
