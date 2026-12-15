@@ -112,6 +112,10 @@ return function(mod)
   -- outside, with nothing else going on, once in a save.
   local MartCall = require(src .. "MartCall")
   local sinceCall = MartCall.GAP
+  -- Any call (another mod's, Crystal's) restarts the count (src/CallGap.lua).
+  local CallGap = require(src .. "CallGap")
+  CallGap.install()
+  local callGap = CallGap.new()
   local function told()
     local t = mod.save and mod.save:get("told")
     return type(t) == "table" and t or {}
@@ -154,6 +158,7 @@ return function(mod)
     return world:receivePhoneCall({ contact = who.contact, scriptKey = key }), who.key
   end
   mod.events:on("world.stepped", function()
+    if callGap.rang(game and game.world) then sinceCall = 0 return end
     sinceCall = sinceCall + 1
     if sinceCall < MartCall.GAP then return end
     local ok, err = pcall(ringMartCall)
@@ -285,8 +290,13 @@ return function(mod)
         end,
       }
       Teams.apply(memberId, party, env)
-      -- ULTRA: six Pokemon (src/teams/ultra.lua, PR 5).
-      if difficulty() == Difficulty.ULTRA then Teams.fill(memberId, party, env) end
+      -- ULTRA: six Pokemon (src/teams/ultra.lua, PR 5); HARD: Polished's
+      -- team size, the extra rows marked `hard`.
+      if difficulty() == Difficulty.ULTRA then
+        Teams.fill(memberId, party, env)
+      else
+        Teams.fill(memberId, party, env, true)
+      end
       -- Their abilities (src/teams/abilities.lua), with Gleaming Abilities.
       Teams.giveAbilities(party, exportsOf("gleaming_abilities"))
     end

@@ -149,6 +149,10 @@ function Goldenrod.install(mod, deps)
   -- Once in a save, on a step outside, once he is there, when Gleaming IVs
   -- (whose call names him) is not installed: Kris, else Elm.
   local sinceCall = Call.GAP
+  -- Any call (another mod's, Crystal's) restarts the count (src/CallGap.lua).
+  local CallGap = require(base .. "CallGap")
+  CallGap.install()
+  local callGap = CallGap.new()
   -- Nothing on screen, outside: a call can ring now (nil, or why not).
   local function busy(g, world)
     if world:busy() or world:scriptRunning() or world.queuedScript then return "busy" end
@@ -202,6 +206,7 @@ function Goldenrod.install(mod, deps)
   end
   self.ring = ring
   mod.events:on("world.stepped", function()
+    if callGap.rang(game() and game().world) then sinceCall = 0 return end
     sinceCall = sinceCall + 1
     if sinceCall < Call.GAP then return end
     local ok, err = pcall(ring)

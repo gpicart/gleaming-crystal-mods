@@ -114,4 +114,18 @@ for key, text in pairs(SaleCall.LINES) do
   end
 end
 
+-- ------------------------------------------------------------ calls kept apart
+local CallGap = require("mods.gleaming_house.src.CallGap")
+local World = { receivePhoneCall = function() return true end }
+T.check(CallGap.install(World), "the wrap goes on")
+T.check(not CallGap.install(World), "once, whichever mod comes first")
+local w = setmetatable({}, { __index = World })
+local gap, other = CallGap.new(), CallGap.new()
+T.check(gap.ready(w), "the first step: free to ring")
+w:receivePhoneCall({})
+T.eq(w.gleamingCallSerial, 1, "a call counts")
+local steps = 0
+while not other.ready(w) do steps = steps + 1 end
+T.eq(steps, CallGap.GAP, "another mod waits 64 steps after it")
+
 T.finish("gleaming_house phone")

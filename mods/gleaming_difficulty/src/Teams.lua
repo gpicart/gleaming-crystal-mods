@@ -187,9 +187,10 @@ function Teams.apply(memberId, party, env)
 end
 
 -- ULTRA: fills the team up to six (in place) with its extra rows, before
--- its last Pokemon, at its lowest level.  Same `env` as Teams.apply.
--- Returns how many Pokemon were added.
-function Teams.fill(memberId, party, env)
+-- its last Pokemon, at its lowest level.  HARD (`hardOnly`): only the rows
+-- marked `hard`, Polished's team size (src/teams/ultra.lua).  Same `env` as
+-- Teams.apply.  Returns how many Pokemon were added.
+function Teams.fill(memberId, party, env, hardOnly)
   local extras = Teams.extrasOf(memberId)
   if not extras or type(party) ~= "table" or #party == 0 or #party >= Teams.SIX then return 0 end
   local lowest
@@ -201,11 +202,13 @@ function Teams.fill(memberId, party, env)
   local added = 0
   for _, row in ipairs(extras) do
     if #party + 1 >= Teams.SIX then break end
+    if hardOnly and not row.hard then break end
     local moves = Teams.movesFor(memberId, row, env.moveset, env.seen)
     local built = env.build(row.species, lowest or 5, moves, row.item)
     if built then
       built.gleamingTeamRow = row
-      built.gleamingUltraExtra = true
+      built.gleamingUltraExtra = not hardOnly
+      built.gleamingHardExtra = hardOnly or nil
       party[#party + 1] = built
       added = added + 1
     end
