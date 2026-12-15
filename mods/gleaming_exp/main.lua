@@ -45,6 +45,7 @@ return function(mod)
   local ListBox = require(src .. "ListBox")
   local JarScreen = require(src .. "JarScreen")
   local CandyMan = require(src .. "CandyMan")
+  local CandySprite = require(src .. "CandySprite")
 
   local game
   mod.events:on("game.ready", function(payload) game = payload and payload.game end)
@@ -300,11 +301,25 @@ return function(mod)
     local n = 0
     for _, other in ipairs(list) do n = math.max(n, other.index or 0) end
     local npc = CandyMan.NPC
+    -- In his own ice-blue clothes (src/CandySprite.lua); palette byte 0 so
+    -- the sprite's own palette is used.
     list[#list + 1] = {
-      type = 0, sprite = npc.sprite, movement = npc.movement, x = npc.x, y = npc.y,
+      type = 0, sprite = CandySprite.apply(data), movement = npc.movement, x = npc.x, y = npc.y,
       radius = { x = 0, y = 0 }, hours = { -1, -1 }, palette = 0, sight = 0,
       eventFlag = 0xFFFF, scriptKey = CANDY_SCRIPT, gleamingCandyMan = true, index = n + 1,
     }
+  end
+
+  -- His sheet, made from Crystal's Super Nerd the first time a map shows
+  -- him.
+  local okAssets, Assets = pcall(require, "src.render.Assets")
+  if okAssets and type(Assets) == "table" and Assets.compose then
+    Assets.compose(CandySprite.IMAGE, function()
+      local data = game and game.data
+      local base = data and data.gen2Sprites and data.gen2Sprites[CandySprite.BASE]
+      if not (base and base.image) then return love.image.newImageData(16, 16 * CandySprite.FRAMES) end
+      return CandySprite.bake(Assets.imageData(base.image), love.image.newImageData)
+    end)
   end
 
   local World = require("src.world.gen2.World")
@@ -504,6 +519,7 @@ return function(mod)
   -- Opens the jar's party menu (the debug tab, the tests).
   exports.openJar = openJar
   exports.CandyMan = CandyMan
+  exports.CandySprite = CandySprite
   -- Whether the candy man has given the jar and the first candy.
   exports.candyManMet = function() return mod.save:get(CandyMan.MET) == true end
 end
