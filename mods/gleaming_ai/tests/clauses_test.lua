@@ -73,6 +73,8 @@ local function gameData()
   move("SANDSTORM", "ROCK", 0, "EFFECT_SANDSTORM")
   move("DREAM_EATER", "PSYCHIC_TYPE", 100, "EFFECT_DREAM_EATER")
   move("DOUBLE_TEAM", "NORMAL", 0, "EFFECT_EVASION_UP")
+  move("KINESIS", "PSYCHIC_TYPE", 0, "EFFECT_ACCURACY_DOWN", 80)
+  move("CONFUSION", "PSYCHIC_TYPE", 50, "EFFECT_CONFUSE_HIT")
   move("TOXIC", "POISON", 0, "EFFECT_TOXIC", 85)
   move("REST", "PSYCHIC_TYPE", 0, "EFFECT_HEAL")
   move("EXPLOSION", "NORMAL", 250, "EFFECT_SELFDESTRUCT")
@@ -306,6 +308,23 @@ do
   T.eq(why(b, "DOUBLE_TEAM"), nil, "Double Team at +1")
   b.stages.enemy.evasion = 2
   T.eq(why(b, "DOUBLE_TEAM"), "evasive", "Double Team at +2")
+end
+
+-- The player's stats lowered down to -2, not past (Kinesis vs a resisted
+-- Confusion), while an attack does damage.
+do
+  local b = battle({ { "PLAIN", { "KINESIS", "GROWL", "CONFUSION" } } }, { { "PLAIN", { "TACKLE" } } })
+  b.stages.player.accuracy = -1
+  T.eq(why(b, "KINESIS"), nil, "Kinesis at -1")
+  b.stages.player.accuracy = -2
+  T.eq(why(b, "KINESIS"), "lowered", "Kinesis at -2")
+  T.eq(why(b, "GROWL"), nil, "Growl with Attack untouched")
+  b.stages.player.attack = -2
+  T.eq(why(b, "GROWL"), "lowered", "Growl at -2")
+  T.eq(why(b, "CONFUSION"), nil, "the attack stays")
+  local only = battle({ { "PLAIN", { "KINESIS", "TELEPORT" } } }, { { "PLAIN", { "TACKLE" } } })
+  only.stages.player.accuracy = -3
+  T.eq(why(only, "KINESIS"), nil, "Kinesis at -3 with no attack")
 end
 
 -- Toxic and Leech Seed when the battle lasts long enough to pay.
