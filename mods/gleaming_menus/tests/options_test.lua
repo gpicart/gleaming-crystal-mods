@@ -81,6 +81,7 @@ do
   local want = {
     gleaming_house = "gleaming.world", gleaming_clock = "gleaming.world", gleaming_daily = "gleaming.world.daily",
     gleaming_rockets = "gleaming.world", gleaming_celebi = "gleaming.world", gleaming_rematch = "gleaming.world",
+    gleaming_wild = "gleaming.world",
     gleaming_comforts = "gleaming.comfort.menus", gleaming_unlocks = "gleaming.comfort.menus",
     gleaming_box = "gleaming.look.box", gleaming_card = "gleaming.look", gleaming_dex = "gleaming.look.dex",
     gleaming_dexnav = "gleaming.look.dex", gleaming_shiny = "gleaming.exp", gleaming_moments = "gleaming.look",

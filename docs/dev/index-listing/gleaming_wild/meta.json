@@ -1,0 +1,13 @@
+{
+  "id": "gleaming_wild",
+  "title": "Gleaming Wild",
+  "author": "gpicart",
+  "summary": "Gold's and Silver's wild Pokemon on Pokemon Crystal's maps, mixed with Crystal's at every encounter, so Mareep, Vulpix, Mankey and Girafarig can be caught.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["crystal", "wild", "encounters", "gold", "silver", "pack-world"],
+  "repo": "https://github.com/gpicart/gleaming-crystal-mods",
+  "github": "gpicart/gleaming-crystal-mods",
+  "automatic_version_check": true,
+  "games": ["crystal"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

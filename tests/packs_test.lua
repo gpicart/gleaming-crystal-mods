@@ -42,7 +42,7 @@ local MEMBERS = {
   gleaming_pack_challenge = { "gleaming_ai", "gleaming_difficulty", "gleaming_scaling", "gleaming_runs" },
   gleaming_pack_comforts = { "gleaming_comforts", "gleaming_exp", "gleaming_shiny" },
   gleaming_pack_world = { "gleaming_clock", "gleaming_agenda", "gleaming_daily", "gleaming_rockets",
-    "gleaming_rivals", "gleaming_house", "gleaming_celebi" },
+    "gleaming_rivals", "gleaming_house", "gleaming_celebi", "gleaming_wild" },
   gleaming_pack_postgame = { "gleaming_frontier", "gleaming_rematch", "gleaming_records" },
 }
 
