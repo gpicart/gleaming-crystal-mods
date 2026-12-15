@@ -3,7 +3,7 @@
 --
 -- Each mod keeps its rows where the engine puts them (START > MODS, the
 -- mod's page); this module adds them to OPTIONS too, as Gleaming Crystal's
--- pages: Rules, Exp., Comfort, World and Look for the Gleaming mods (a
+-- pages: Challenge, Battles, Exp., Comfort, World and Look for the Gleaming mods (a
 -- header over each mod's rows), with sub-pages a row opens where a page
 -- would be long, then one page for any other mod with rows.  A row is
 -- the engine's own (ManagerState:buildOptionRows: the same value, step and
@@ -26,9 +26,10 @@ local ModOptions = {}
 -- its own page under Other.
 local function mod(id, keys) return { mod = id, keys = keys } end
 ModOptions.PAGES = {
-  { id = "gleaming.rules", title = "Rules", items = {
-    mod("gleaming_runs"), mod("gleaming_difficulty"), mod("gleaming_ai"), mod("gleaming_scaling"),
-    mod("gleaming_split"), mod("gleaming_moveset"), mod("gleaming_evs"), mod("gleaming_abilities") } },
+  { id = "gleaming.rules", title = "Challenge", items = {
+    mod("gleaming_runs"), mod("gleaming_difficulty"), mod("gleaming_ai"), mod("gleaming_scaling") } },
+  { id = "gleaming.battles", title = "Battles", items = {
+    mod("gleaming_split"), mod("gleaming_moveset"), mod("gleaming_abilities"), mod("gleaming_evs") } },
   { id = "gleaming.exp", title = "Exp.", items = { mod("gleaming_exp"), mod("gleaming_shiny") } },
   { id = "gleaming.comfort", title = "Comfort", items = {
     { sub = { id = "gleaming.comfort.battle", title = "In battle",
@@ -50,7 +51,7 @@ ModOptions.PAGES = {
     mod("gleaming_rematch") } },
   { id = "gleaming.look", title = "Look", items = {
     { header = "Screens", sub = { id = "gleaming.look.menus", title = "Menus",
-      desc = "START, the bag, the marts, OPTIONS, file card, naming and the PC.", items = { mod("gleaming_menus") } } },
+      desc = "START, bag, marts, OPTIONS, saving and PC.", items = { mod("gleaming_menus") } } },
     { header = "Screens", sub = { id = "gleaming.look.party", title = "Party",
       desc = "The party menu and the summary.", items = { mod("gleaming_party") } } },
     { header = "Screens", sub = { id = "gleaming.look.pokegear", title = "Pokegear",
@@ -66,7 +67,8 @@ ModOptions.PAGES = {
 
 -- Each top-level page's description, for the footer.
 ModOptions.PAGE_DESC = {
-  ["gleaming.rules"] = "Difficulty, the trainers' AI, scaling and the moves.",
+  ["gleaming.rules"] = "Run rules, difficulty, the trainers' AI and scaling.",
+  ["gleaming.battles"] = "Battles as in the later games: split, moves, abilities.",
   ["gleaming.exp"] = "Experience, the Exp. Share, the level cap and shinies.",
   ["gleaming.comfort"] = "Small helps in battle, on the way and in the menus.",
   ["gleaming.world"] = "The clock, daily events, wild Pokemon, house, Rockets.",
@@ -166,6 +168,7 @@ ModOptions.DESC = {
   ["gleaming_comforts.askNumber"] = "Trainers ask for your number right after a battle.",
   ["gleaming_ui.frame"] = "Every box as a white card. Crystal: the old frame.",
   ["gleaming_ui.speaker"] = "Who speaks on a tab over the dialogue box.",
+  ["gleaming_ui.menus"] = "Boxes with a cursor: soft highlight, mixed case.",
   ["gleaming_ui.sign"] = "The place's name as a card. Crystal: the board.",
   ["gleaming_battle.hud"] = "The battle's HP boxes and move box as cards.",
   ["gleaming_voxel.battleFx"] = "3D battles: moves shake and flash the whole field.",
@@ -176,7 +179,7 @@ ModOptions.DESC = {
   ["gleaming_menus.fileCard"] = "Saving and the title menu with your file's card.",
   ["gleaming_menus.mail"] = "Letters as a sheet, MAILBOX as cards.",
   ["gleaming_menus.naming"] = "The naming screen and the mail's keys as cards.",
-  ["gleaming_menus.pc"] = "The item PC, decorations, Mom's bank, lifts, Day-Care.",
+  ["gleaming_menus.pc"] = "Item PC, decor, Mom's bank, lifts and Day-Care.",
   ["gleaming_menus.newGame"] = "The new game's clock and boy or girl as cards.",
   ["gleaming_box.boxes"] = "The PC boxes as Gleaming's grid, or Crystal's.",
   ["gleaming_box.start"] = "A BOX row in START opens the boxes anywhere.",
@@ -190,6 +193,7 @@ ModOptions.DESC = {
   ["gleaming_party.summary"] = "The summary as Gleaming's tabs.",
   ["gleaming_pokegear.gear"] = "The Pokegear as Gleaming's clock and apps.",
   ["gleaming_pokegear.map"] = "The map redrawn, with a free cursor.",
+  ["gleaming_pokegear.fly"] = "Fly map: a ring on each place to fly.",
   ["gleaming_pokegear.book"] = "No limit: every number fits in the phone.",
   ["gleaming_pokegear.stations"] = "Two more radio stations: calm and battle themes.",
   ["gleaming_pokegear.offers"] = "Keep: calls about rematches and gifts wait.",

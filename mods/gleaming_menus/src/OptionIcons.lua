@@ -55,6 +55,7 @@ OptionIcons.LOCK = { "..#..", ".#.#.", ".#.#.", "#####", "#####", "#####", "....
 -- render pipelines, listed after TILT) draws the brush.
 OptionIcons.ROWS = {
   ["gleaming.rules"] = { glyph = "sword", colour = { 216, 56, 48 } },
+  ["gleaming.battles"] = { glyph = "bolt", colour = { 200, 64, 160 } },
   ["gleaming.exp"] = { glyph = "star", colour = { 64, 144, 248 } },
   ["gleaming.comfort"] = { glyph = "heart", colour = { 48, 168, 96 } },
   ["gleaming.world"] = { glyph = "globe", colour = { 32, 150, 150 } },

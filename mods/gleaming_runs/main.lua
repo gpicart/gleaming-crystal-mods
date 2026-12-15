@@ -11,7 +11,7 @@
 --     new game, B goes back to the title menu.  CONTINUE never shows it.
 --   * The rules go into this mod's save bucket (`rules`), so another save
 --     has its own; a save from before the mod has none: every rule off.
---   * OPTIONS (this mod's Mods page, and Gleaming Menus' Rules page) shows
+--   * OPTIONS (this mod's Mods page, and Gleaming Menus' Challenge page) shows
 --     them read-only, "Set at New Game".
 --   * With Stone696's Nuzlocke installed the Nuzlocke, Challenge and
 --     Randomizer rows stay Off; with inmento's Starter Picker, Starter stays

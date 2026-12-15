@@ -10,7 +10,7 @@ Every ability works as in the newest games, in battle and, for the ones that hav
 
 - **The later games' table, whole.** 132 abilities for Crystal's 251 species: 92 in the two ordinary slots and 40 that only appear as hidden ones. 241 species have a hidden ability; 164 have two ordinary ones. Where the games changed a Pokemon's ability over the years, the newest one counts (Gengar's Cursed Body, Weezing's Neutralizing Gas).
 - **Names in mixed case** ("Speed Boost", "Compound Eyes"), and a short line saying what each one does, for the summary.
-- **The ABILITIES option**, ON by default, on the mod's page under START > MODS (and on the Rules page of OPTIONS with Gleaming Menus). OFF is Crystal's battle exactly.
+- **The ABILITIES option**, ON by default, on the mod's page under START > MODS (and on the Battles page of OPTIONS with Gleaming Menus). OFF is Crystal's battle exactly.
 
 ## On screen
 

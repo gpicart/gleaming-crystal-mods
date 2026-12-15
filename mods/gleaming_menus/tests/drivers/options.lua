@@ -93,7 +93,7 @@ return function(game)
     end
     ok(#long == 0, "%s: every row described in two lines (%s)", id, table.concat(long, ", "))
   end
-  for _, id in ipairs({ "gleaming.rules", "gleaming.exp", "gleaming.comfort", "gleaming.world", "gleaming.look" }) do
+  for _, id in ipairs({ "gleaming.rules", "gleaming.battles", "gleaming.exp", "gleaming.comfort", "gleaming.world", "gleaming.look" }) do
     local page = present[id] and open(menu, id)
     if present[id] and ok(page ~= nil, "%s opens", id) then
       described(id, page)

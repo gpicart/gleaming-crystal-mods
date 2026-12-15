@@ -13,7 +13,7 @@ Version 1.0.0. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md).
 - **Some rows hold others.** HARDCORE holds NUZLOCKE on; RANDOMIZER ALL picks the starters too, so STARTER stays Classic.
 - **SEED**: left and right roll a new one; A edits it digit by digit (left and right pick the digit, up and down change it, A ends). The same seed gives the same mix on every machine.
 - **The rules stay with the save.** Another save, or another new game, has its own. A save from before this mod has none: every rule off, and nothing is asked.
-- **OPTIONS shows them, read-only**: this mod's page under START > MODS, and the Rules page with Gleaming Menus, each row locked and "Set at New Game".
+- **OPTIONS shows them, read-only**: this mod's page under START > MODS, and the Challenge page with Gleaming Menus, each row locked and "Set at New Game".
 - **With another mod that does the same job**, its rows stay off: with Stone696's Nuzlocke installed, NUZLOCKE, CHALLENGE and RANDOMIZER; with inmento's Starter Picker, STARTER.
 
 ## The Nuzlocke
@@ -58,7 +58,7 @@ Version 1.0.0. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md).
 - **Gleaming Records**: RECORDS 2 gets six marks, Nuzlocke, Monotype, Solo, No Items, Hardcore and Inverse, each met once that run of this save is complete (and counted in COMPLETION's Marks, as in Gleaming Crystal).
 - **Gleaming Card**: with RANDOMIZER on, the licence has a **Seed** line under Play time, the five digits to share.
 - **Gleaming Exp**: LEVEL CAP held on under HARDCORE (above).
-- **Gleaming Menus**: the New Game screen and OPTIONS' Rules page in Gleaming's look, and BATTLE STYLE's lock under HARDCORE.
+- **Gleaming Menus**: the New Game screen and OPTIONS' Challenge page in Gleaming's look, and BATTLE STYLE's lock under HARDCORE.
 - **Gleaming Debug** (a development tool): a Runs tab with this save's rules, the Run rules screen (START writes them into this save), the Nuzlocke's state (A ends a running one), the Nuzlocke again, and every run of this save complete or not.
 
 ## The rows

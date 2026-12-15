@@ -5,7 +5,7 @@ Gleaming Menus puts every mod's rows in OPTIONS (docs/dev/ui-plan.md, PR 5). Its
 ## Decisions
 
 1. **Keep the four pages the player knows and add World** (the owner's pick over one page per pack: two packs would have had pages of two or three rows). The tree:
-   - **Rules**: Difficulty, AI, Scaling, Split, Moveset, EVs, Abilities (unchanged).
+   - **Rules**: Difficulty, AI, Scaling, Split, Moveset, EVs, Abilities (unchanged). Split on 2026-12-15 by the packs: **Challenge** (Runs, Difficulty, AI, Scaling; id `gleaming.rules` kept) and **Battles** (Split, Moveset, Abilities, EVs; id `gleaming.battles`).
    - **Exp.**: Exp and Shiny (SHINY TRAINERS now has its description).
    - **Comfort**: three rows that open pages. **In battle**: LAST ITEM, EFFECTIVENESS, STAT TAGS, CATCH RATE, CRITICAL CATCH, RETRY BOSSES, CASUAL. **Walking**: REPEL AGAIN, RUN, RIDE MUSIC, FREE HMS, QUICK HEAL, GIFTS TO PC, AUTOSAVE. **Menus and info**: the rest of Comforts (PAGE JUMP, INSTANT TEXT, CAN EVOLVE, RELEARN, UNLIMITED TMS and any row added later), then Unlocks' INFO.
    - **World** (new, teal globe tile): Clock, a **Daily events** page (Daily's eight rows), House (moved from Comfort), Rockets, Celebi, Rematch.

@@ -142,7 +142,7 @@ return function(game)
     ok(again and again.nuzlocke == true, "the loaded save's rules: Nuzlocke on")
   end
 
-  -- OPTIONS shows them, read-only, on Gleaming Menus' Rules page.
+  -- OPTIONS shows them, read-only, on Gleaming Menus' Challenge page.
   if menus then
     game:showOptions()
     U.wait(30)
@@ -156,7 +156,7 @@ return function(game)
         page = game.stack:top()
       end
     end
-    if ok(page and page ~= menu, "the Rules page opens") then
+    if ok(page and page ~= menu, "the Challenge page opens") then
       local row
       for i, r2 in ipairs(page:visible()) do
         if r2.gleamingMod == "gleaming_runs" and r2.id == "nuzlocke" then row = r2 page.index = i end
