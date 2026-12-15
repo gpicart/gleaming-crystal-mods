@@ -119,10 +119,9 @@ bags).
 - Crystal's random rolls and item flags in the engine's item choice.
 - The modern held items for trainers (`gleaming_items`' own later plan).
 
-Status: PR 2 (when SHARP heals) done; PR 1 (the bags) in progress.
+Status: done (PR 1 #336, PR 2 #335).
 
 PR 2 measured with Crystal's own bags (before PR 1), SHARP, HARD,
 `--policy human`, seeds 1 to 3, main before -> after: heal items 7 -> 10,
 8 -> 9, 8 -> 10; heals by the last Pokemon 3, 2, 1; heals kept as wasted
-1, 0, 2; AI wins 61 -> 60, 62 -> 60, 60 -> 63 (noise). The rule matters more
-once PR 1 fills the bags.
+1, 0, 2; AI wins 61 -> 60, 62 -> 60, 60 -> 63 (noise).
