@@ -17,6 +17,16 @@ Part of [Gleaming Pack: Living Johto](../gleaming_pack_world/README.md).
 - **Other mods see the rolled table.** WILD SCALING (Gleaming Scaling), the day's outbreak (Gleaming Daily) and Magnet Pull or Static (Gleaming Abilities) act on the table that was picked, as on Crystal's.
 - **With Gleaming Runs' randomizer on** (WILD or ALL), the mix stays off for that run: the randomizer reshuffles Crystal's tables only.
 
+## The fossils
+
+Crystal has no fossil and no trade, so Kabuto, Omanyte and Aerodactyl could not be had. Now each stone panel puzzle in the Ruins of Alph has its own:
+
+- **A scientist in the research center**, in front of the machines on the north wall, revives them. Solve the Kabuto puzzle and he gives you a KABUTO from the DOME FOSSIL found in that chamber; the Omanyte puzzle gives an OMANYTE (HELIX FOSSIL), the Aerodactyl puzzle an AERODACTYL (OLD AMBER). The Ho-Oh puzzle has no fossil. One per talk; before any puzzle is solved he tells you where to look.
+- **Their level follows your badges**: Lv 5 with none, 12 with two, 30 with seven, 57 with all sixteen (the house pen's levels in Gleaming House).
+- **A gift like Crystal's**: your trainer ID, the nickname question, the Pokedex. With a full party it goes to the current box, as a catch does; with the box full too he keeps it until you make room.
+- **Kris tells you.** The first time you walk outside the ruins, Kris calls (Gleaming Rivals, once her number is in your Pokegear) to say that a scientist gives a fossil to whoever solves a puzzle. Without her number Prof. Elm calls instead.
+- What he has given is kept in this mod's part of the save.
+
 ## Options
 
 This mod's page under START > MODS (or OPTIONS with Gleaming Menus, World page):
@@ -28,6 +38,10 @@ This mod's page under START > MODS (or OPTIONS with Gleaming Menus, World page):
 ## Where the tables come from
 
 The player only has a Crystal ROM, so Gold's and Silver's tables come from the public disassembly ([pret/pokegold](https://github.com/pret/pokegold), `data/wild/*.asm`) and are kept as data in `src/Tables.lua`, written by `tools/wild_tables.py`. Only species, levels and rates: no graphics or code.
+
+## Debug
+
+With Gleaming Debug installed, START > DEBUG > Mods > Wild: the version the last encounter rolled, the puzzles solved (A solves the three), the fossils given (A forgets them and Kris's call) a warp in front of the scientist and, with the legends in, one row per legend (caught YES / NO) and Red beaten.
 
 ## For other mods
 
