@@ -8,6 +8,7 @@ package.path = ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
 
 local T = require("tests.modkit")
 local Bookcases = require("mods.gleaming_voxel.src.Bookcases")
+local FxCard = require("mods.gleaming_voxel.src.FxCard")
 local Hotkey = require("mods.gleaming_voxel.src.Hotkey")
 local Patch = require("mods.gleaming_voxel.src.Patch")
 
@@ -111,5 +112,59 @@ game.engine = nil
 game.top = world
 game:hotkey("4")
 T.eq(game.engine, "4", "other keys are the engine's")
+
+-- Move effects in front of the cards: the pull.
+local arena = { player = { 0, 0 }, enemy = { 0, -64 } }   -- midpoint (0, -32)
+local function gap(eye)
+  -- along the ray to the player's feet: card at t, billboard at t * dMid / dNear
+  local t = math.sqrt(eye[1] ^ 2 + eye[2] ^ 2 + eye[3] ^ 2)
+  local dNear, dMid = eye[3], eye[3] + 32
+  return t * dMid / dNear - t
+end
+local low, raised = { 0, 10, 48 }, { 0, 60, 48 }
+local pLow, pRaised = FxCard.pull(low, arena, 0, 0), FxCard.pull(raised, arena, 0, 0)
+T.check(math.abs(pLow - (gap(low) + FxCard.MARGIN)) < 1e-6,
+  "a low camera: the gap to the player's feet plus the margin")
+T.check(math.abs(pRaised - (gap(raised) + FxCard.MARGIN)) < 1e-6, "a raised camera: the same along its steeper ray")
+T.check(pRaised > pLow, "a raised camera pulls further (" .. pLow .. " < " .. pRaised .. ")")
+T.check(math.abs(FxCard.pull(low, arena, 0, 3) - pLow - 3) < 1e-6, "on top of the mod's own pull")
+local behind = { 0, 10, -112 }   -- the enemy is the nearer card
+T.check(math.abs(FxCard.pull(behind, arena, 0, 0) - (gap({ 0, 10, 48 }) + FxCard.MARGIN)) < 1e-6,
+  "from the other side, the gap to the enemy's feet")
+T.eq(FxCard.pull(nil, arena, 0, 2), 2, "no eye: the mod's own pull")
+T.eq(FxCard.pull(low, {}, 0, 2), 2, "no arena: the mod's own pull")
+T.eq(FxCard.pull({ 0, 10, -32 }, arena, 0, 0), FxCard.MARGIN, "an eye over the midpoint: the margin")
+
+-- The install, on stand-in BattleScene / Voxel3D tables.
+T.eq(FxCard.install(nil, Patch), false, "no voxel lib: nothing")
+T.eq(FxCard.install({ require = function() return {} end }, Patch), false, "the mod's tables missing: nothing")
+local drawn, shadows = {}, true
+local Voxel3D = { eye = low }
+function Voxel3D.draw(_, _, model, pull) drawn[#drawn + 1] = { model = model, pull = pull, shadows = shadows } end
+function Voxel3D.drawAmbient(mesh, texture, model)
+  shadows = false
+  Voxel3D.draw(mesh, texture, model)
+  shadows = true
+end
+local fxModel = { "fx" }
+local Scene = { fxCard = function() return fxModel end }
+local V = { require = function(name) return ({ BattleScene = Scene, Voxel3D = Voxel3D })[name] end }
+T.eq(FxCard.install(V, Patch), true, "installed on the voxel mod's tables")
+T.eq(FxCard.install(V, Patch), false, "and only once")
+local model = Scene.fxCard(arena, 0, {})
+T.eq(model, fxModel, "fxCard still answers the mod's matrix")
+Voxel3D.draw("mesh", "tex", { "card" }, 1)
+Voxel3D.draw("mesh", "tex", model, 1)
+T.eq(#drawn, 2, "one draw each")
+T.eq(drawn[1].pull, 1, "a card keeps its own pull")
+T.check(drawn[1].shadows, "and its shadows")
+T.check(math.abs(drawn[2].pull - (1 + pLow)) < 1e-6, "the effects billboard is pulled in front")
+T.eq(drawn[2].shadows, false, "without cast shadows")
+T.eq(FxCard.ambient, 1, "counted as drawn ambient")
+Voxel3D.drawAmbient = function() end   -- the mod's early return: no shader yet
+drawn = {}
+Voxel3D.draw("mesh", "tex", model, 1)
+T.eq(#drawn, 1, "no shader for drawAmbient: still drawn once")
+T.check(math.abs(drawn[1].pull - (1 + pLow)) < 1e-6, "and still pulled")
 
 T.finish("gleaming_voxel")
