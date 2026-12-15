@@ -89,18 +89,20 @@ maps (mixed, see 1) and gives the remaining legends and fossils a place.
 
 ## 3. The three birds
 
-- One-time encounters (`loadwildmon` + `startbattle`, an event flag each,
-  level 50) in Kanto, open after 16 badges: proposed Zapdos beside the
-  Power Plant (Route 10), Articuno on the Seafoam islet (Route 20), Moltres
-  deep in Victory Road. Picture of each spot first.
+- One-time encounters (`loadwildmon` + `startbattle`, level 50) in Kanto,
+  open after 16 badges: Zapdos beside the Power Plant (Route 10), Articuno
+  on the Seafoam islet (Route 20), Moltres deep in Victory Road (owner's
+  OK on the pictures). Kept in the mod's save, not event flags; only a
+  catch takes one away.
 - A Lyra/Elm call or a GUIDE line hints where they are once they open.
 
 ## 4. Mewtwo and Mew
 
-- Open after beating Red. Crystal's Cerulean Cave is sealed; proposed
-  Mewtwo at its entrance on Route 24/25's side (or a new one-room cave
-  map if the owner wants the walk), Mew in a quiet spot (proposed: the
-  Route 21 grass, Mew's own one-time encounter). Picture first.
+- Open after beating Red: Mewtwo Lv 70 in the grass west of the Nugget
+  Bridge (Route 24), Mew Lv 65 on Route 21's empty sea platform, both by
+  Surf. Cerulean's north-west plateau (where the cave was) and Cinnabar's
+  north plateau look open but have no way in; every spot is checked by
+  the driver's reach flood.
 
 ## 5. Fossils, debug and closing
 

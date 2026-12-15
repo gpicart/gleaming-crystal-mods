@@ -21,12 +21,18 @@
 -- same on every map but Route 39's night, Tohjo Falls, the Slowpoke Well's
 -- water and the Lake of Rage's water).
 --
+-- Articuno, Zapdos and Moltres after the sixteen badges, Mewtwo and Mew after
+-- RED (src/Legends.lua): one-time encounters on Kanto's maps, gone only once
+-- caught.
+--
 -- exports: on() (MIXED in play), tables([data]) (Gold's and Silver's, built
 -- for the game's data, the same tables every call), last() (the version the last encounter rolled), Mix,
 -- union(encounters[, data]) (the three versions' rows of each map in one
 -- table, Crystal's first, for readers; the encounters themselves with
 -- CRYSTAL), entries(tables, mapId, terrain, daytime[, data]) (the mixed
--- table as the DexNav lists it, Mix.entries; nil with CRYSTAL).
+-- table as the DexNav lists it, Mix.entries; nil with CRYSTAL), Legends,
+-- legends ({ env, caught, open, setCaught, setRedBeaten, refresh,
+-- redBeaten }), redBeaten().
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Mix = require(src .. "Mix")
@@ -80,6 +86,9 @@ return function(mod)
     return original(view, species, region, save)
   end)
 
+  local Legends = require(src .. "Legends")
+  local legends = Legends.install(mod, { game = function() return game end })
+
   -- The fossils: a scientist in the Ruins of Alph's research center, one
   -- per puzzle solved, and Kris's call about him (src/Fossils.lua).
   local Fossils = require(src .. "Fossils")
@@ -105,16 +114,16 @@ return function(mod)
         if id then world.events:set(id, true) end
       end,
       legends = function()
-        local legends = mod.exports and mod.exports.legends
-        local list = mod.exports and mod.exports.Legends and mod.exports.Legends.LIST
-        if not (legends and list) then return nil end
-        return require(src .. "Debug").legendRows(legends, list)
+        return require(src .. "Debug").legendRows(legends, Legends.LIST)
       end,
     })
   end)
 
   local exports = mod.exports or {}
   mod.exports = exports
+  exports.Legends = Legends
+  exports.legends = legends
+  exports.redBeaten = legends.redBeaten
   exports.Mix = Mix
   exports.on = on
   exports.tables = function(data) return tables(data) end
