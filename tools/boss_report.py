@@ -42,6 +42,13 @@ def main(argv):
         held = Counter(r["item"] for r in rs if r["item"])
         print(f"   held items: {sum(held.values())}/{len(rs)}"
               + (" (" + ", ".join(f"{i} {n}" for i, n in held.most_common(8)) + ")" if held else ""))
+        if rs and "bag" in rs[0]:
+            bags = {}
+            for r in rs:
+                bags.setdefault((r["class"], r["member"]), r["bag"])
+            heals = Counter(i for b in bags.values() for i in b.split(",") if i)
+            print(f"   bags: {sum(1 for b in bags.values() if b)}/{len(bags)} teams carry items"
+                  + (" (" + ", ".join(f"{i} {n}" for i, n in heals.most_common(8)) + ")" if heals else ""))
         print(f"   EV problems: {len(bad)}")
         for r in bad:
             print(f"     {r['member']} {r['species']}: {r['evProblem']}")
@@ -72,7 +79,8 @@ def main(argv):
         if teams:
             for r in rs:
                 print(f"     {r['badges']:>2} {r['member']:<22} {r['species']:<11} {r['level']:>3} "
-                      f"{r['item'] or '-':<13} EVs {r['evs']:<24} DVs {r['dvs']:<11} {r['moves']}")
+                      f"{r['item'] or '-':<13} EVs {r['evs']:<24} DVs {r['dvs']:<11} {r['moves']}"
+                      + (f"  bag {r['bag']}" if r.get("bag") else ""))
     return 1 if problems else 0
 
 

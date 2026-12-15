@@ -119,4 +119,4 @@ bags).
 - Crystal's random rolls and item flags in the engine's item choice.
 - The modern held items for trainers (`gleaming_items`' own later plan).
 
-Status: planned.
+Status: PR 1 (the bags) done; PR 2 (when SHARP heals) to come.
