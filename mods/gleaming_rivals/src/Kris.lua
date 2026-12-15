@@ -87,6 +87,8 @@ Kris.TEXT = {
 function Kris.contact(gender)
   return {
     index = Kris.PHONE_INDEX, name = Kris.who(gender).name, map = Kris.MAP,
+    -- The picture in the Pokégear's list and card (gleaming_pokegear).
+    sprite = Kris.who(gender).sprite,
     calleeTime = 7, calleeKey = Kris.KEY .. ":callee", callerTime = 0,
   }
 end

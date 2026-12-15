@@ -57,11 +57,16 @@ local function k(key, name) return ("%s:%s:%s"):format(CapLaserPhone.KEY, key, n
 CapLaserPhone.k = k
 
 -- The contact row: `callerTime` ANYTIME while he has a tip to tell.
-function CapLaserPhone.contact(key, calling)
+-- `look` = { sprite, palette (object palette row), colors (fn) }: his
+-- picture in the Pokégear's list and card (gleaming_pokegear), as he walks.
+function CapLaserPhone.contact(key, calling, look)
+  look = look or {}
   return {
     index = CapLaserPhone.INDEX[key], name = CapLaserPhone.NAMES[key],
     calleeTime = CapLaserPhone.ANYTIME, calleeKey = k(key, "out"),
     callerTime = calling and CapLaserPhone.ANYTIME or 0, callerKey = k(key, "in"),
+    sprite = look.sprite, spritePalette = look.palette, spriteColors = look.colors,
+    spriteTag = look.colors and ("rivals:" .. key) or nil,
   }
 end
 

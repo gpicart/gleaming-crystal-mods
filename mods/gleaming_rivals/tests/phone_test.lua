@@ -178,6 +178,13 @@ do
   T.eq(c.callerTime, 0, "no tip: he doesn't call")
   T.eq(c.calleeTime, CapLaserPhone.ANYTIME, "but he answers any time")
   T.eq(CapLaserPhone.contact("cap", true).callerTime, CapLaserPhone.ANYTIME, "a tip waiting: he calls")
+  T.eq(c.sprite, nil, "no look given: no picture of his own")
+  local tint = function(colors) return colors end
+  local looked = CapLaserPhone.contact("laser", false, { sprite = "SPRITE_ROCKER", palette = 12, colors = tint })
+  T.eq(looked.sprite, "SPRITE_ROCKER", "the Pokégear's picture: his sprite")
+  T.eq(looked.spritePalette, 12, "in his colours")
+  T.eq(looked.spriteColors, tint, "retouched as he walks")
+  T.eq(looked.spriteTag, "rivals:laser", "cached apart from Crystal's Rockers")
   local data = {}
   CapLaserPhone.apply(data)
   for _, key in ipairs(CapLaserPhone.KEYS) do

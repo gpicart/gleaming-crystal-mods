@@ -127,7 +127,7 @@ return function(mod)
     local ok, err = pcall(Kris.apply, data, gender())
     if not ok then warn("Kris is not at home: " .. tostring(err)) end
     local c = Phone.CONTACTS[Kris.PHONE_INDEX]
-    if c then c.name = Kris.who(gender()).name end
+    if c then c.name, c.sprite = Kris.who(gender()).name, Kris.who(gender()).sprite end
     local okLab, lab = pcall(Lab.apply, data, Kris.who(gender()), {
       music = musicId(), phone = Kris.PHONE_INDEX, heal = specialId("HealParty"), state = labState(),
     })
@@ -138,11 +138,22 @@ return function(mod)
     if not okEnc then warn("Cap and Laser are off: " .. tostring(enc)) end
   end
 
+  -- PAL_NPC_* (constants/sprite_data_constants.asm): 8 + the PAL_OW_ row.
+  local PAL_NPC_ROWS = { PAL_NPC_RED = 8, PAL_NPC_BLUE = 9, PAL_NPC_GREEN = 10, PAL_NPC_BROWN = 11, PAL_NPC_PINK = 12 }
+  -- How Cap or Laser looks in the Pokégear: the sprite and colours he walks with.
+  local function phoneLook(key)
+    local look = CapLaserTrainer.SPRITE[key] or {}
+    return {
+      sprite = look.sprite, palette = PAL_NPC_ROWS[look.palette],
+      colors = look.dark and function(colors) return CapLaserTrainer.objectColors(key, colors) end or nil,
+    }
+  end
+
   if mod.content and mod.content.phone_contacts then
     local ok, err = pcall(function()
       mod.content.phone_contacts:register(Kris.PHONE_ID, Kris.contact())
       for _, key in ipairs(CapLaserPhone.KEYS) do
-        mod.content.phone_contacts:register(CapLaserPhone.ID[key], CapLaserPhone.contact(key))
+        mod.content.phone_contacts:register(CapLaserPhone.ID[key], CapLaserPhone.contact(key, false, phoneLook(key)))
       end
     end)
     if not ok then warn("Kris's number is not in the phone book: " .. tostring(err)) end
@@ -174,8 +185,6 @@ return function(mod)
     end
   end
   registerSongs(mod.content)
-  -- PAL_NPC_* (constants/sprite_data_constants.asm): 8 + the PAL_OW_ row.
-  local PAL_NPC_ROWS = { PAL_NPC_RED = 8, PAL_NPC_BLUE = 9, PAL_NPC_GREEN = 10, PAL_NPC_BROWN = 11, PAL_NPC_PINK = 12 }
   -- Cap's or Laser's member for battle `n` (key "cap" or "laser").
   function exports.rivalMember(key, n) return CapLaserTrainer.member(key, n) end
 
