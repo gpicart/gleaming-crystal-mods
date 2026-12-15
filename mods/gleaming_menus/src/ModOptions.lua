@@ -36,9 +36,9 @@ ModOptions.PAGES = {
         mod("gleaming_comforts", { "lastItem", "effectiveness", "statTags", "catchRate", "criticalCatch",
           "retryBosses", "lowHpBeep", "casual" }) } } },
     { sub = { id = "gleaming.comfort.walking", title = "Walking",
-      desc = "Repels, running, music, field moves, healing, saving.", items = {
+      desc = "Repels, running, music, field moves, healing, phone, saving.", items = {
         mod("gleaming_comforts", { "repelAgain", "run", "rideMusic", "freeHms", "quickHeal", "giftsToPc",
-          "autosave" }) } } },
+          "askNumber", "autosave" }) } } },
     { sub = { id = "gleaming.comfort.menus", title = "Menus and info",
       desc = "Lists, text, evolving, moves, TMs and what you can see.", items = {
         mod("gleaming_comforts"), mod("gleaming_unlocks") } } } } },
@@ -159,6 +159,7 @@ ModOptions.DESC = {
   ["gleaming_comforts.retryBosses"] = "After losing to a boss, try the battle again.",
   ["gleaming_comforts.lowHpBeep"] = "The low HP alarm: 3 seconds, always or never.",
   ["gleaming_comforts.giftsToPc"] = "Gifts go to the PC when the party is full.",
+  ["gleaming_comforts.askNumber"] = "Trainers ask for your number right after a battle.",
   ["gleaming_ui.frame"] = "Every box as a white card. Crystal: the old frame.",
   ["gleaming_ui.speaker"] = "Who speaks on a tab over the dialogue box.",
   ["gleaming_ui.sign"] = "The place's name as a card. Crystal: the board.",
