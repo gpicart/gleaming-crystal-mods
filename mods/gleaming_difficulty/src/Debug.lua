@@ -125,11 +125,25 @@ function Debug.teamRows(data, party)
   return rows
 end
 
+-- A bag's items in one line ("Max Potion x2, Full Heal"), "-" for none.
+function Debug.bagText(items)
+  local order, count = {}, {}
+  for _, id in ipairs(items or {}) do
+    if not count[id] then order[#order + 1] = id; count[id] = 0 end
+    count[id] = count[id] + 1
+  end
+  local out = {}
+  for _, id in ipairs(order) do
+    out[#out + 1] = Debug.pretty(id) .. (count[id] > 1 and (" x" .. count[id]) or "")
+  end
+  return #out > 0 and table.concat(out, ", ") or "-"
+end
+
 -- ------------------------------------------------------------ the page
 
 -- Adds the Difficulty tab.  `api` is gleaming_debug's exports; deps =
 -- { Trainers, Runtime, isBoss(classId), share() (thirds), badges(),
--- movesetOn() }.
+-- movesetOn(), bag(classId, memberId, party) (the battle's bag, optional) }.
 function Debug.register(api, deps)
   -- The team the battle would bring, built as the battle builds it: the
   -- game's lookup, then every mod's `trainer.party` link.
@@ -137,7 +151,8 @@ function Debug.register(api, deps)
     local record = game.world and game.world.trainerParty and game.world:trainerParty(class.index, m.member)
     if not record then return nil end
     local party = deps.Trainers.party(game.data, record)
-    return deps.Runtime.call("trainer.party", function(_, _, p) return p end, class.id, record.id, party) or party
+    return deps.Runtime.call("trainer.party", function(_, _, p) return p end, class.id, record.id, party) or party,
+      record.id
   end
 
   local function openTeam(class, m, ctx)
@@ -148,9 +163,12 @@ function Debug.register(api, deps)
       hint = "A Fight   B Back",
       empty = "No team",
       rows = function()
-        local party = built(game, class, m)
+        local party, memberId = built(game, class, m)
         if not party then return {} end
         local rows = Debug.teamRows(game.data, party)
+        if deps.bag then
+          rows[#rows + 1] = { label = "Bag", value = Debug.bagText(deps.bag(class.id, memberId, party)) }
+        end
         rows[#rows + 1] = { label = "Fight", value = Debug.shareText(deps.share()), fight = true }
         return rows
       end,

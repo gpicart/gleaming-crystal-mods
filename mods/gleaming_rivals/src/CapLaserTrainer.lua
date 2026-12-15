@@ -168,6 +168,9 @@ local function markBosses(find)
   for classId in pairs(CapLaserTrainer.CLASSES) do
     if S and S.BOSS_CLASSES then S.BOSS_CLASSES[classId] = true end
     if D and D.BOSS_CLASSES then D.BOSS_CLASSES[classId] = true end
+    -- They bring their own bag per battle (CapLaserTeams `items`): on
+    -- ULTRA Gleaming Difficulty adds one more of its heal, nothing else.
+    if D and D.OWN_BAG_CLASSES then D.OWN_BAG_CLASSES[classId] = true end
   end
   for _, prefix in ipairs(CapLaserTrainer.UNTOUCHED) do
     if D then addOnce(D.UNTOUCHED_PREFIXES, prefix) end
