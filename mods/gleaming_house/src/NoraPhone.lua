@@ -18,6 +18,9 @@
 --     engine's World:receivePhoneCall, as Gleaming Agenda's calls);
 --   * calling her: her answer is written when the call opens (a mod
 --     command before the line);
+--   * the house for sale (src/SaleCall.lua): once Nora is at her desk and
+--     the house is not owned, Kris (Gleaming Rivals') or Elm calls to say
+--     so, once in a save, on the same steps as her own calls;
 --   * with Gleaming Agenda: rows on YOU, the upgrades Nora sells now and
 --     the garden's ripe plots.
 local base = (...):gsub("NoraPhone$", "")
@@ -26,6 +29,7 @@ local Upgrades = require(base .. "Upgrades")
 local Garden = require(base .. "Garden")
 local Desk = require(base .. "Desk")
 local Room = require(base .. "Room")
+local SaleCall = require(base .. "SaleCall")
 
 local NoraPhone = {}
 
@@ -160,12 +164,58 @@ function NoraPhone.install(mod, deps)
     return true
   end
 
+  -- The house for sale: Kris's or Elm's call (src/SaleCall.lua).
+  local function saleTold() return mod.save and mod.save:get(SaleCall.SAVE) == true end
+  local function markSale() if mod.save then mod.save:set(SaleCall.SAVE, true) end end
+  local function saleCaller(s)
+    local rx = find("gleaming_rivals") or {}
+    local holds = {
+      elm = function() return EnginePhone ~= nil and EnginePhone.hasContact(s, SaleCall.ELM) == true end,
+      kris = function() return type(rx.hasNumber) == "function" and rx.hasNumber(s) == true end,
+    }
+    return SaleCall.who(function(key) return holds[key] ~= nil and holds[key]() end,
+      { kris = rx.Kris and rx.Kris.PHONE_INDEX })
+  end
+  -- Answers true when it rang; `force`: wherever the player is.
+  function api.ringSale(force)
+    local g = game()
+    local world = g and g.world
+    local s = save()
+    if not (world and world.map and world.vm and s) then return false end
+    local owned = Upgrades.owned(mod.save)
+    if SaleCall.moot(owned, saleTold()) then markSale() return false end
+    local here = Upgrades.noraHere(deps.on(), mod.save, deps.progress().badges)
+    if not SaleCall.due(here, owned, saleTold()) then return false end
+    if not force then
+      if world:busy() or world:scriptRunning() or world.queuedScript then return false end
+      if g.stack and g.overworld and g.stack:top() ~= g.overworld then return false end
+      local okM, Map = pcall(require, "src.world.gen2.Map")
+      if not (okM and Map.isOutside(world.map.def or {})) then return false end
+    end
+    local who = saleCaller(s)
+    if not who then return false end
+    local rows, texts = SaleCall.script(who)
+    local data = g.data
+    data.gen2Text = data.gen2Text or {}
+    data.gen2Scripts = data.gen2Scripts or {}
+    for k, v in pairs(texts) do data.gen2Text[k] = v end
+    data.gen2Scripts[SaleCall.KEY] = rows
+    markSale()
+    sinceCall = 0
+    world:receivePhoneCall({ contact = who.contact, scriptKey = SaleCall.KEY })
+    return true, who.key
+  end
+
   if mod.events then
     mod.events:on("world.stepped", function()
       sinceCall = sinceCall + 1
       if sinceCall < NoraPhone.GAP then return end
       local ok, err = pcall(api.ring)
       if not ok then warn("Nora's call failed: " .. tostring(err)) end
+      if ok and sinceCall >= NoraPhone.GAP then
+        local okS, errS = pcall(api.ringSale)
+        if not okS then warn("The house-for-sale call failed: " .. tostring(errS)) end
+      end
     end)
   end
 
