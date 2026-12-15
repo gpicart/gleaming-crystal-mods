@@ -94,6 +94,16 @@ return function(mod)
       end
       return a, b, c
     end)
+    -- A booster bought at Marts.BOOSTER_PRICE sells for half of that, not
+    -- half of Crystal's price (Charcoal would pay 4900 for 1000).
+    Patch.wrap(MartMenu, "offerToSell", "gleaming_difficulty.sell", function(original, self, itemId, ...)
+      local a, b, c = original(self, itemId, ...)
+      local q = self.qtyItem
+      if Difficulty.raised(difficulty()) and self.phase == "sellQuantity" and type(q) == "table" and q.id == itemId then
+        q.price = Marts.sellPrice(itemId, self.items and self.items[itemId])
+      end
+      return a, b, c
+    end)
   end
 
   -- The call about the strongest items (src/MartCall.lua): on a step

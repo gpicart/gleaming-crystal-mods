@@ -6,7 +6,8 @@
 -- Checks: Olivine's mart (13) and Goldenrod 3F (7) at 0, 1, 3 and 6 badges
 -- on NORMAL (Crystal's shelves) and HARD (the tiers); a LIFE ORB bought
 -- through the real menu at its own price; selling pays less than buying for
--- every new row; the Battle Tower clerk's TRAINING shelf has the twelve new
+-- every new row; Charcoal and Dragon Scale at 1000 like every booster,
+-- selling for 500 on HARD and 4900 (Crystal's) on NORMAL; the Battle Tower clerk's TRAINING shelf has the twelve new
 -- items at 24 BP; at six badges Laser phones about Goldenrod 3F, once.
 -- Shots in SHOT_DIR (marts-*.png).
 local U = require("tests.drivers.util")
@@ -113,14 +114,45 @@ return function(game)
   end
   closeAll()
 
-  -- No money from buying and selling back: a sale pays half the item's own price.
-  local _, indigo = shelf(32) closeAll()
+  -- No money from buying and selling back: the real sell step's price, halved.
+  local MartMenu = require("src.ui.gen2.MartMenu")
+  local function sellsFor(menu, id)
+    local phase = menu.phase
+    menu:offerToSell(id, 1)
+    local pay = MartMenu.sellPrice(menu.qtyItem.price, 1)
+    menu.phase, menu.qtyItem = phase, nil
+    return pay
+  end
+  local im, indigo = shelf(32)
   local worst
   for _, e in ipairs(indigo) do
-    local def = data.items[e.id]
-    if math.floor((def.price or 0) / 2) > e.price then worst = e.id end
+    if sellsFor(im, e.id) * 2 > e.price then worst = e.id end
   end
+  closeAll()
   ok(worst == nil, "Indigo, %d rows: none sells back for more than it costs (%s)", #indigo, tostring(worst))
+
+  -- Every booster at 1000, Charcoal and Dragon Scale too; they sell for 500.
+  badges(1)
+  local om, o1 = shelf(13)
+  local dear = {}
+  for _, id in ipairs({ "CHARCOAL", "DRAGON_SCALE", "MAGNET", "MYSTIC_WATER" }) do
+    local e = has(o1, id)
+    if not (e and e.price == 1000) then dear[#dear + 1] = id .. "=" .. tostring(e and e.price) end
+  end
+  ok(#dear == 0, "HARD, 1 badge, Olivine: boosters at 1000 (%s)", table.concat(dear, " "))
+  ok(sellsFor(om, "CHARCOAL") == 500, "HARD: Charcoal sells for %d", sellsFor(om, "CHARCOAL"))
+  U.tap(game, "a") U.wait(40)
+  for i, e in ipairs(o1) do if e.id == "CHARCOAL" then om.index = i end end
+  om:ensureVisible()
+  U.wait(10)
+  U.still(game, out .. "/marts-charcoal.png")
+  closeAll()
+  setOption("gleaming_difficulty", "difficulty", "normal")
+  local nm = shelf(13)
+  ok(sellsFor(nm, "CHARCOAL") == 4900, "NORMAL: Charcoal sells for %d, as in Crystal", sellsFor(nm, "CHARCOAL"))
+  closeAll()
+  setOption("gleaming_difficulty", "difficulty", "hard")
+  badges(6)
 
   -- The Battle Tower's TRAINING shelf.
   local frontier = loader.exports.gleaming_frontier
