@@ -89,6 +89,7 @@ local function gameData()
   move("SCREECH", "NORMAL", 0, "EFFECT_DEFENSE_DOWN_2", 85)
   move("PROTECT", "NORMAL", 0, "EFFECT_PROTECT")
   move("SUCKER_PUNCH", "DARK", 80, "EFFECT_SUCKER_PUNCH")
+  move("SUBSTITUTE", "NORMAL", 0, "EFFECT_SUBSTITUTE")
   for _, m in pairs(data.moves) do
     if type(m) == "table" then m.accuracyRaw = math.floor(m.accuracy * 255 / 100) end
   end
@@ -431,8 +432,7 @@ do
   local wastedBefore = Switches.itemStats.wasted
   T.eq(Switches.item(w, true), false, "SHARP keeps the potion and attacks")
   T.eq(Switches.itemStats.wasted, wastedBefore + 1, "counted as wasted")
-  local improved = Switches.item(frail(), false)
-  T.check(type(improved) == "table" and improved.item == "HYPER_POTION", "IMPROVED heals anyway")
+  T.eq(Switches.item(frail(), false), false, "IMPROVED keeps it too")
   local unseen = Switches.item(frail(nil, {}), true)
   T.check(type(unseen) == "table" and unseen.item == "HYPER_POTION",
     "nothing shown yet: it heals")
@@ -445,6 +445,109 @@ do
   local bag = frail({ "MAX_POTION" })
   Switches.item(bag, true)
   T.eq(#bag.trainer.items, 1, "the potion stays in the bag")
+end
+
+-- Heals only in danger (docs/dev/ai-gaps-plan.md, PR 3): half the HP or
+-- less and the player's threat takes the rest in two hits or fewer; and a
+-- heal must outlast the player's shown knock-out.
+do
+  local Hits = require("mods.gleaming_ai.src.Hits")
+  -- A level 50 trainer's Pokemon against `level`'s Tackle.
+  local function hurt(level, part, items)
+    local b = battle({ { "PLAIN", { "TACKLE" }, 50 } }, { { "PLAIN", { "TACKLE" }, level } })
+    b.trainer.items = items or { "HYPER_POTION" }
+    Record.of(b).shown[b.player] = { TACKLE = true }
+    frac(b.enemy, part)
+    return b
+  end
+  -- A weak Tackle (level 5) leaves a Pokemon at 45% in no danger.
+  for _, sharp in ipairs({ true, false }) do
+    local calm = hurt(5, 0.45)
+    T.eq(Switches.inDanger(calm, sharp), false, "a level 5 Tackle is no danger")
+    local before = Switches.itemStats.calm
+    T.eq(Switches.item(calm, sharp), false, "no heal with no danger, sharp " .. tostring(sharp))
+    T.eq(Switches.itemStats.calm, before + 1, "counted as no danger")
+  end
+  -- The same Pokemon against a level 50 Tackle at 20%: in danger, heals.
+  local near = hurt(50, 0.2)
+  local hit = Hits.threat(near, Record.shownBy(near, Record.of(near)))
+  T.check(hit * 2 >= near.enemy.hp, "two Tackles take the rest")
+  for _, sharp in ipairs({ true, false }) do
+    local d = Switches.item(hurt(50, 0.2), sharp)
+    T.check(type(d) == "table" and d.item == "HYPER_POTION", "in danger it heals, sharp " .. tostring(sharp))
+  end
+  -- Above half HP Crystal's own rule already says no.
+  T.eq(Switches.item(hurt(50, 0.6), true), false, "above half HP: no heal")
+  -- A Full Restore still cures a status with no danger.
+  local sick = hurt(5, 0.45, { "FULL_RESTORE" })
+  sick.enemy.status = "poison"
+  local fr = Switches.item(sick, true)
+  T.check(type(fr) == "table" and fr.item == "FULL_RESTORE", "a Full Restore still cures")
+
+  -- Outlasts: a Super Potion that the shown knock-out goes through is
+  -- left; a Max Potion that outlasts it is used.  The player's level is
+  -- the one whose Tackle takes 50% to 90% of the enemy's HP.
+  local found
+  for level = 20, 100, 2 do
+    local b = hurt(level, 0.5)
+    local t = Hits.threat(b, Record.shownBy(b, Record.of(b)))
+    if t >= b.enemy.maxHp * 0.5 and t <= b.enemy.maxHp * 0.9 and t - 51 >= 1 then
+      found = { level = level, threat = t }
+      break
+    end
+  end
+  T.check(found ~= nil, "a level with a Tackle between half and 90% of the HP")
+  if found then
+    local function through(items)
+      local b = hurt(found.level, 0.5, items)
+      b.enemy.hp = math.min(found.threat - 51, math.floor(b.enemy.maxHp / 2))
+      return b
+    end
+    T.eq(Switches.wasted(through(), "SUPER_POTION"), true, "the knock-out goes through a Super Potion")
+    T.eq(Switches.wasted(through(), "MAX_POTION"), false, "a Max Potion outlasts it")
+    local before = Switches.itemStats.wasted
+    T.eq(Switches.item(through({ "SUPER_POTION" }), true), false, "the Super Potion stays")
+    T.eq(Switches.itemStats.wasted, before + 1, "counted as wasted")
+    local max = Switches.item(through({ "MAX_POTION" }), true)
+    T.check(type(max) == "table" and max.item == "MAX_POTION", "the Max Potion is used")
+  end
+end
+
+-- The poison follow-up (docs/dev/ai-gaps-plan.md, PR 3): with the player's
+-- Pokemon poisoned or seeded, a turn the trainer does not lose plays.
+do
+  local function drained(moves, how, part)
+    local b = battle({ { "TANK", moves, 50 } }, { { "PLAIN", { "TACKLE", "GROWL", "SING", "SPLASH" }, 30 } })
+    Record.of(b).shown[b.player] = { TACKLE = true, GROWL = true, SING = true, SPLASH = true }
+    if how == "seed" then b:volatile(b.player).leechSeed = true
+    elseif how then b.player.status = how end
+    frac(b.enemy, part or 1)
+    return b
+  end
+  local function pick(b) return Sharp.decide(b, usable(b)) end
+
+  -- Protect while the poison ticks, not twice in a row, not without it.
+  local S = Sharp.stats.sharp
+  local before = S.follow_protect
+  T.eq(pick(drained({ "PROTECT", "TACKLE" }, "toxic")), "PROTECT", "badly poisoned: Protect")
+  T.eq(S.follow_protect, before + 1, "counted as a follow-up")
+  T.eq(pick(drained({ "PROTECT", "TACKLE" }, "poison")), "PROTECT", "poisoned: Protect")
+  T.eq(pick(drained({ "PROTECT", "TACKLE" }, "seed")), "PROTECT", "seeded: Protect")
+  local again = drained({ "PROTECT", "TACKLE" }, "toxic")
+  again:volatile(again.enemy).protectCount = 1
+  T.check(pick(again) ~= "PROTECT", "not Protect twice in a row")
+  T.check(pick(drained({ "PROTECT", "TACKLE" }, nil)) ~= "PROTECT", "no poison: no Protect follow-up")
+
+  -- A healing move under two thirds of the HP.
+  T.eq(pick(drained({ "RECOVER", "TACKLE" }, "toxic", 0.6)), "RECOVER", "poisoned at 60%: Recover")
+  T.check(pick(drained({ "RECOVER", "TACKLE" }, "toxic", 0.8)) ~= "RECOVER", "at 80%: attacks")
+
+  -- Substitute above half the HP with none up.
+  T.eq(pick(drained({ "SUBSTITUTE", "TACKLE" }, "seed", 0.8)), "SUBSTITUTE", "seeded at 80%: Substitute")
+  T.check(pick(drained({ "SUBSTITUTE", "TACKLE" }, "seed", 0.4)) ~= "SUBSTITUTE", "at 40%: no Substitute")
+  local up = drained({ "SUBSTITUTE", "TACKLE" }, "seed", 0.8)
+  up:volatile(up.enemy).substitute = 20
+  T.check(pick(up) ~= "SUBSTITUTE", "one up already: no second Substitute")
 end
 
 -- docs/dev/ai-gaps-plan.md, PR 1: SHARP's three switch rules.

@@ -727,9 +727,9 @@ return function(game)
         end
         if stats.items then
           local it = stats.items
-          say("stats %s: heals by the last Pokemon %d, heals skipped as wasted %d", level,
-            it.last or 0, it.wasted or 0)
-          it.last, it.wasted = 0, 0
+          say("stats %s: heals by the last Pokemon %d, heals skipped as wasted %d, heals skipped with no danger %d",
+            level, it.last or 0, it.wasted or 0, it.calm or 0)
+          it.last, it.wasted, it.calm = 0, 0, 0
         end
       end
     end

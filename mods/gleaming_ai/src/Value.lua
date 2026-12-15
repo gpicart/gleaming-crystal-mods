@@ -530,6 +530,8 @@ VERDICT.EFFECT_HEAL = function(b, v, _, _, id)
   if id == "REST" then return nil end
   local e = b.enemy
   local full = maxHp(e)
+  local follow = Value.follow(b, "heal", v)
+  if follow then return follow end
   if (e.hp or 0) * 2 > full then return "no" end
   if v.threat <= 0 then return "yes" end
   local after = hitsFor(math.min(full, (e.hp or 0) + math.floor(full / 2)), v.threat)
@@ -586,8 +588,60 @@ local function guard(b)
   if (b:volatile(b.enemy).protectCount or 0) > 0 then return "no" end
   return nil
 end
-VERDICT.EFFECT_PROTECT = guard
+VERDICT.EFFECT_PROTECT = function(b, v)
+  if (b:volatile(b.enemy).protectCount or 0) > 0 then return "no" end
+  return Value.follow(b, "protect", v)
+end
 VERDICT.EFFECT_ENDURE = guard
+VERDICT.EFFECT_SUBSTITUTE = function(b, v) return Value.follow(b, "substitute", v) end
+
+-- The poison follow-up (Gleaming's RESIDUAL_FOLLOW, docs/dev/ai-gaps-plan.md
+-- PR 3): while the player's Pokemon is badly poisoned, poisoned or
+-- seeded, a turn the trainer's Pokemon does not lose plays for it:
+--   * a healing move under two thirds of the HP, when the HP it gives
+--     back lives through the player's threat (else the heal is wasted);
+--   * Protect or Detect when it did not protect last turn (the poison
+--     ticks for free);
+--   * Substitute above half the HP with none up.
+-- src/Sharp.lua counts the ones the trainer takes.
+
+-- Is the player's Pokemon losing HP to poison or Leech Seed?
+function Value.playerDraining(b)
+  local status = b.player and b.player.status
+  if status == "toxic" or status == "poison" then return true end
+  return b:volatile(b.player).leechSeed and true or false
+end
+
+-- "yes" when the follow-up takes the move of `kind` ("heal", "protect",
+-- "substitute"), else nil (the move's other rules answer).
+function Value.follow(b, kind, v)
+  if not Value.playerDraining(b) then return nil end
+  local e = b.enemy
+  local hp, full = e.hp or 0, maxHp(e)
+  local take = false
+  if kind == "heal" then
+    local healed = math.min(full, hp + math.floor(full / 2))
+    take = hp * 3 < full * 2 and healed > (v and v.threat or 0)
+  elseif kind == "protect" then
+    take = true
+  elseif kind == "substitute" then
+    take = hp * 2 > full and (b:volatile(e).substitute or 0) <= 0
+  end
+  if not take then return nil end
+  return "yes"
+end
+
+Value.FOLLOW_KIND = { EFFECT_HEAL = "heal", EFFECT_MORNING_SUN = "heal", EFFECT_SYNTHESIS = "heal",
+  EFFECT_MOONLIGHT = "heal", EFFECT_PROTECT = "protect", EFFECT_SUBSTITUTE = "substitute" }
+
+-- The follow-up kind of the move `id` while the player's Pokemon drains,
+-- or nil.
+function Value.followKind(b, id)
+  local def = id and b:moveDef(id)
+  local kind = def and Value.FOLLOW_KIND[def.effect]
+  if kind and id ~= "REST" and Value.playerDraining(b) then return kind end
+  return nil
+end
 
 -- "yes", "no" or nil for move `m` (a { id } of the trainer's list).
 function Value.verdict(b, v, m, moves)
@@ -603,7 +657,8 @@ end
 -- Which "yes" plays first when several do.
 Value.YES_ORDER = {
   EFFECT_SLEEP = 1, EFFECT_PARALYZE = 2, EFFECT_TOXIC = 3, EFFECT_LEECH_SEED = 4,
-  EFFECT_POISON = 5,
+  EFFECT_POISON = 5, EFFECT_HEAL = 6, EFFECT_MORNING_SUN = 6, EFFECT_SYNTHESIS = 6,
+  EFFECT_MOONLIGHT = 6, EFFECT_PROTECT = 7, EFFECT_SUBSTITUTE = 8,
 }
 function Value.yesRank(b, m)
   local def = b:moveDef(m.id)

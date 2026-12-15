@@ -38,17 +38,20 @@
 --   * No attack touches: every working attack hits at a quarter or less;
 --     a bench Pokemon with one that hits better comes in.
 --
--- SHARP's item (docs/dev/boss-bags-plan.md, PR 2): besides the highest-
--- level Pokemon, the last one standing may use an item; a heal is left in
--- the bag when a move the player has shown knocks the Pokemon out from
--- full HP (the trainer attacks instead).  Full Heal and the X items keep
--- Crystal's rule.
+-- The item (docs/dev/ai-gaps-plan.md, PR 3, Gleaming's AiFinishFirst): a
+-- heal needs danger (half the HP or less and the player's threat takes the
+-- rest in two hits or fewer) and is left in the bag when a move the player
+-- has shown knocks the Pokemon out through the healed HP; the trainer
+-- attacks instead.  SHARP (docs/dev/boss-bags-plan.md, PR 2): besides the
+-- highest-level Pokemon, the last one standing may use an item.  Full
+-- Heal, a Full Restore's status cure and the X items keep Crystal's rule.
 local BASE = (...):gsub("%.Switches$", "")
 local Works = require(BASE .. ".Works")
 local Record = require(BASE .. ".Record")
 local Clauses = require(BASE .. ".Clauses")
 local Sharp = require(BASE .. ".Sharp")
 local Hits = require(BASE .. ".Hits")
+local Value = require(BASE .. ".Value")
 
 local Switches = {}
 
@@ -120,10 +123,11 @@ function Switches.bench(b, r)
   return bench
 end
 
--- What SHARP's item rule did (Moves.stats.items): a heal the last
--- Pokemon standing used, and heals left in the bag because a move the
--- player has shown knocks the Pokemon out from full HP.
-Switches.itemStats = { last = 0, wasted = 0 }
+-- What the item rules did (Moves.stats.items): a heal the last Pokemon
+-- standing used (SHARP), heals left in the bag because the Pokemon was in
+-- no danger, and heals left because a move the player has shown knocks
+-- the Pokemon out through the healed HP.
+Switches.itemStats = { last = 0, calm = 0, wasted = 0 }
 
 -- The trainer's other Pokemon that can still fight.
 local function benchLeft(b)
@@ -134,13 +138,36 @@ local function benchLeft(b)
   return n
 end
 
--- A heal is wasted when a move the player has shown knocks the enemy's
--- Pokemon out from full HP (highest roll, no critical: src/Hits.lua).
-function Switches.wasted(b)
+local function maxHp(mon) return mon.maxHp or (mon.stats and mon.stats.hp) or 1 end
+
+-- The most a move the player has shown does to the enemy's Pokemon this
+-- turn (highest roll, no critical: src/Hits.lua).
+local function shownThreat(b)
+  return (Hits.threat(b, Record.shownBy(b, Record.of(b)))) or 0
+end
+
+-- Danger (Gleaming's AiFinishFirst.inDanger): at half the HP or less, and
+-- the player's threat takes what is left in two hits or fewer.  SHARP
+-- reads the shown moves and the assumed ones (src/Value.lua), IMPROVED
+-- the shown moves only.
+function Switches.inDanger(b, sharp)
   local e = b.enemy
-  local full = e.maxHp or (e.stats and e.stats.hp) or 1
-  local best = Hits.threat(b, Record.shownBy(b, Record.of(b)))
-  return (best or 0) >= full
+  local hp = e.hp or 0
+  if hp * 2 > maxHp(e) then return false end
+  local threat = sharp and Value.threat(b, e) or shownThreat(b)
+  return (threat or 0) * 2 >= hp
+end
+
+-- A heal is wasted when a move the player has shown knocks the enemy's
+-- Pokemon out through the HP the item `id` gives back (Gleaming's
+-- AiFinishFirst.outlasts).  From full HP for a Max Potion or Full Restore
+-- (`id` nil reads one).
+function Switches.wasted(b, id)
+  local e = b.enemy
+  local full = maxHp(e)
+  local amount = (id and Ai.HEAL_ITEMS[id]) or math.huge
+  local healed = math.min(full, (e.hp or 0) + amount)
+  return shownThreat(b) >= healed
 end
 
 local function withoutHeals(items)
@@ -151,10 +178,14 @@ local function withoutHeals(items)
   return out
 end
 
--- AI_TryItem: only the trainer's highest-level Pokemon is worth an item.
--- SHARP (docs/dev/boss-bags-plan.md): its last Pokemon standing too, and
--- no heal when a move the player has shown knocks it out from full HP.
+-- Crystal's AI_TryItem with Gleaming's danger: only the trainer's
+-- highest-level Pokemon is worth an item (SHARP, docs/dev/boss-bags-plan.md:
+-- its last Pokemon standing too), and a heal needs danger and must outlast
+-- the player's shown knock-out (docs/dev/ai-gaps-plan.md, PR 3), else the
+-- trainer attacks.  A Full Restore that would cure a status keeps
+-- Crystal's rule; Full Heal and the X items too.
 function Switches.item(b, sharp)
+  engine()
   local e = b.enemy
   local highest = 0
   for _, mon in ipairs(b.enemyParty) do highest = math.max(highest, mon.level or 0) end
@@ -163,7 +194,7 @@ function Switches.item(b, sharp)
     items = b.trainer.items,
     isHighestLevel = isHighest,
     hp = e.hp,
-    maxHp = e.maxHp or (e.stats or {}).hp,
+    maxHp = maxHp(e),
     status = e.status,
     enemyTurns = b:volatile(e).turnsTaken or 0,
   }
@@ -171,13 +202,17 @@ function Switches.item(b, sharp)
   if sharp then
     last = not isHighest and benchLeft(b) == 0
     if last then state.isHighestLevel = true end
-    local wanted = Ai.chooseItem(state)
-    if wanted and Ai.HEAL_ITEMS[wanted] then
-      local ok, wasted = pcall(Switches.wasted, b)
-      if ok and wasted then
-        Switches.itemStats.wasted = Switches.itemStats.wasted + 1
-        state.items = withoutHeals(state.items)
-      end
+  end
+  local wanted = Ai.chooseItem(state)
+  if wanted and Ai.HEAL_ITEMS[wanted] and not (wanted == "FULL_RESTORE" and e.status) then
+    local okD, danger = pcall(Switches.inDanger, b, sharp)
+    local okW, wasted = pcall(Switches.wasted, b, wanted)
+    local keep = nil
+    if okD and not danger then keep = "calm"
+    elseif okW and wasted then keep = "wasted" end
+    if keep then
+      Switches.itemStats[keep] = Switches.itemStats[keep] + 1
+      state.items = withoutHeals(state.items)
     end
   end
   local item = Ai.chooseItem(state)
