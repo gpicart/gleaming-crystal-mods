@@ -36,6 +36,7 @@ return function(mod)
   local Outbreak = require(src .. "Outbreak")
   local Patch = require(src .. "Patch")
   local Weather = require(src .. "Weather")
+  local Mist = require(src .. "Mist")
   local Spots = require(src .. "Spots")
   local Alpha = require(src .. "Alpha")
   local Wanderer = require(src .. "Wanderer")
@@ -200,14 +201,18 @@ return function(mod)
     if type(b) ~= "table" or type(b.emit) ~= "function" or b.gleamingDailyWeather then return end
     b.gleamingDailyWeather = true
     if b.link or b.battleTower then return end
-    local kind = weatherHere()
-    if not (kind and Weather.BATTLE[kind]) then return end
+    local kind = Weather.battleKind(weatherHere(), game and game.data and game.data.moves)
+    if not kind then return end
     local okE, Effects = pcall(require, "src.battle.gen2.Effects")
     local okT, text = false, nil
     if okE and Effects.weatherText then okT, text = pcall(Effects.weatherText, game.data, "start", kind) end
     if not okT or type(text) ~= "string" then text = Weather.FALLBACK[kind] end
     if Weather.startBattle(b, kind, text) then b.gleamingDailyWeatherLine = true end
   end)
+
+  -- MIST in battle: the move Mist on both sides while it lasts.
+  local okMist, BattleClass = pcall(require, "src.battle.gen2.Battle")
+  if okMist and type(BattleClass) == "table" then Mist.install(Patch, BattleClass) end
 
   mod.hooks:wrap("render.hud", function(nextFn, g, vp)
     local r = nextFn(g, vp)
