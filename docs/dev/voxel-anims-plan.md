@@ -49,4 +49,10 @@ Not in this plan: the cartridge's fixes for Polished's maps and tilesets (houses
 
 ## Status
 
-Plan written 2026-12-15, waiting for the owner's approval.
+Plan written 2026-12-15 and approved by the owner the same day (#345). Done 2026-12-15:
+
+1. Effects in front of the cards: #350.
+2. Whole-screen effects and BATTLE FX: #353. Known difference: on an inverted flash the move's objects are inverted with the picture (the cartridge does the same).
+3. Surf's water, Black/White frames, level arena: #355. All three showed on plain Crystal. The arena is not turned a quarter round as in the cartridge: on Crystal that put the camera inside a house by Mahogany Town. A tree can still stand in front of a Pokemon (Route 33): the voxel mod's clearance reads the ground only.
+4. Overworld: #354. Fly, hidden people (DIG and the ESCAPE ROPE on plain Crystal), seats with no height of their own, raised gate doors; Headbutt dropped (it shakes the same in 2D and 3D); CUT's animation added, in 2D too (gen1recomp has none).
+5. Closing: this pull request.
