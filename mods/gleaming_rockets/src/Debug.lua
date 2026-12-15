@@ -4,7 +4,7 @@
 -- game is ready and hands its exports here.  Nothing here runs in a game
 -- without it.
 --
--- The rows sit on the Mods page, in the Rockets tab, under the mod's two
+-- The rows sit on the Mods page, in the Rockets tab, under the mod's
 -- options (the debug menu lists those itself):
 --
 --   Heist now      the place and the days left ("Radio Tower 2d"), the
@@ -15,8 +15,10 @@
 --   Prize          the executive's prize this period
 --   Move heist     a list of the places: A puts this period's heist there
 --   Fresh squad    the four standing again (this period, same place)
---   Fight a member a list of the squad: A fights it as a test battle
+--   Fight a member a list of the squad (the executive by name): A fights
+--                  it as a test battle
 --   Story teams    "Gleaming" or "Crystal" (ROCKET TEAMS)
+--   Executives     "Names" or "Crystal" (EXECUTIVES)
 local Debug = {}
 
 Debug.ID = "gleaming_rockets"
@@ -81,7 +83,9 @@ function Debug.register(api, deps)
         api.list({ title = "Fight a member", rows = function()
           local rows = {}
           for slot = 1, 4 do
-            rows[#rows + 1] = { label = slot == 4 and "Executive" or ("Grunt " .. slot), slot = slot }
+            local person = slot == 4 and deps.person and deps.person()
+            local exec = person and ("Executive " .. person:sub(1, 1) .. person:sub(2):lower()) or "Executive"
+            rows[#rows + 1] = { label = slot == 4 and exec or ("Grunt " .. slot), slot = slot }
           end
           return rows
         end, onPick = function(row, c2)
@@ -92,6 +96,7 @@ function Debug.register(api, deps)
         end })
       end },
     { label = "Story teams", value = function() return deps.gleamingTeams() and "Gleaming" or "Crystal" end },
+    { label = "Executives", value = function() return deps.named and not deps.named() and "Crystal" or "Names" end },
   } })
 end
 
