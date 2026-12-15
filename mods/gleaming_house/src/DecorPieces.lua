@@ -110,7 +110,7 @@ function DecorPieces.registry(o)
       if c then
         reg.pieces[DecorPieces.furnKey(id)] = { kind = c.kind, block = block,
           right = o.furniture[id .. ":right"], label = c.label, category = "furniture", furniture = id,
-          order = c.order }
+          order = c.order, surface = c.surface }
       end
     end
   end

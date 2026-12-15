@@ -263,4 +263,42 @@ do
   T.check(not ok and why == "player", "not on the player")
 end
 
+-- Tops (playtest 2026-12-15, as the Gleaming cartridge): a doll on the
+-- room's table beside the book, on Nora's tables; moving a table with
+-- something on it refused, putting it away puts the doll away too.
+do
+  local l = fresh()
+  T.check(Decor.fits(l, reg, "deco:30", 5, 4), "a doll on the room's table")
+  local ok, why = Decor.fits(l, reg, "deco:30", 4, 4)
+  T.check(not ok and why == "taken", "not on the book's cell")
+  ok = Decor.fits(l, reg, "deco:30", 4, 5)
+  T.check(ok, "the table's legs row is floor, walked past")
+  ok = Decor.fits(l, reg, "deco:26", 4, 3)
+  T.check(not ok, "a big doll is not set on the table")
+  local d = Decor.place(l, "deco:30", 5, 4)
+  T.check(Decor.reachable(l, reg), "a doll on the table blocks nothing")
+  ok, why = Decor.fits(l, reg, "deco:31", 5, 4)
+  T.check(not ok and why == "taken", "one doll per top cell")
+  local objs = Decor.objects(l, reg)
+  T.check(objs[#objs].onTop == true, "the doll is marked on top")
+  T.check(Decor.fits(l, reg, "deco:30", 5, 4, d), "moving it keeps its own cell free")
+  -- Nora's big table (stand-in collision: its top row solid).
+  T.check(reg.pieces["furn:bigtable"].surface, "the big table is a top")
+  local t = Decor.place(l, "furn:bigtable", 1, 3)
+  T.check(Decor.fits(l, reg, "deco:31", 2, 6), "a doll on the big table")
+  ok = Decor.fits(l, reg, "deco:31", 2, 7)
+  T.check(ok, "its floor row is floor")
+  local r = Decor.place(l, "deco:31", 2, 6)
+  T.same(Decor.riders(l, reg, t), { r }, "the doll rides the big table")
+  T.same(Decor.riders(l, reg, d), {}, "a doll has no riders")
+  local n = #l.pieces
+  local key, riders = Decor.putAway(l, reg, t)
+  T.eq(key, "furn:bigtable", "the table is put away")
+  T.eq(riders, 1, "with its doll")
+  T.eq(#l.pieces, n - 2, "both gone")
+  T.check(Decor.placed(l, "deco:30") ~= nil, "the room's table doll stays")
+  local objs2 = Decor.objects(l, reg)
+  T.check(objs2[#objs2].onTop == true and objs2[#objs2].key == "deco:30", "still on top")
+end
+
 T.finish("gleaming_house decor")

@@ -114,4 +114,20 @@ do
   end
 end
 
+-- The book on the table (playtest 2026-12-15): put once, read for the
+-- table's menu, standing on the top; the indices follow the list's places
+-- (the engine finds an object by its place) after pieces come and go.
+do
+  local def = { objects = { { index = 1, gleamingHouse = Room.TAG }, { index = 2, gleamingHouse = "visitor" } } }
+  Room.placeBook(def)
+  T.eq(#def.objects, 3, "the book is put in")
+  local book = def.objects[3]
+  T.check(book.x == 4 and book.y == 4 and book.scriptKey == Room.SCRIPT_TABLE, "on the table, read for its menu")
+  T.check(book.gleamingOnTop == true and book.sprite == "SPRITE_POKEDEX", "Crystal's open Pokedex, on the top")
+  table.remove(def.objects, 1)
+  Room.placeBook(def)
+  T.eq(#def.objects, 2, "only one book")
+  T.check(def.objects[1].index == 1 and def.objects[2].index == 2, "the indices follow the places")
+end
+
 T.finish("gleaming_house room")
