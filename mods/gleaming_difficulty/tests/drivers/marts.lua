@@ -116,11 +116,11 @@ return function(game)
 
   -- No money from buying and selling back: the real sell step's price, halved.
   local MartMenu = require("src.ui.gen2.MartMenu")
-  local function sellsFor(m, id)
-    local phase = m.phase
-    m:offerToSell(id, 1)
-    local pay = MartMenu.sellPrice(m.qtyItem.price, 1)
-    m.phase, m.qtyItem = phase, nil
+  local function sellsFor(menu, id)
+    local phase = menu.phase
+    menu:offerToSell(id, 1)
+    local pay = MartMenu.sellPrice(menu.qtyItem.price, 1)
+    menu.phase, menu.qtyItem = phase, nil
     return pay
   end
   local im, indigo = shelf(32)
