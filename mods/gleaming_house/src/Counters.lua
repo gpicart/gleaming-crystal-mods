@@ -72,10 +72,13 @@ function Counters.install(mod, deps)
 
   -- ---------------------------------------------------------- TUTOR MASTER
 
-  -- gleaming_moveset's tutors ({ move, badges }) and the Johto badges held
-  -- (its own count, as its power rule reads them).
+  -- gleaming_moveset's Tutor Master moves ({ move, leader, open }: the
+  -- leader's badge and its power rule), else its tutors ({ move, badges })
+  -- with the Johto badges held.
   local function tutors()
     local ms = find("gleaming_moveset")
+    local g = game()
+    if ms and ms.masterMoves and g and g.save then return ms.masterMoves(g.save, data()) end
     return ms and ms.Places and ms.Places.TUTORS or {}
   end
   function self.johto()

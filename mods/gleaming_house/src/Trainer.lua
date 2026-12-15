@@ -4,11 +4,11 @@
 --
 --   * TUTOR MASTER (only with gleaming_moveset), as Gleaming Crystal's:
 --     TUTOR MOVE, EGG MOVE, QUIT.  TUTOR MOVE asks for a Pokemon, then lists
---     the moves of that mod's five tutors it can learn and does not know,
---     each open once the player has its tutor's Johto badges (that mod's
---     Places.TUTORS `badges`, the count its power rule uses: Gleaming opened
---     each tutor move with a badge); free, as often as asked.  EGG MOVE is
---     that mod's egg-move tutor, free;
+--     the tutor moves it can learn and does not know: that mod's
+--     masterMoves (Polished's 30 and Gleaming's five, each open with its
+--     leader's badge, as Gleaming's, and the power rule;
+--     docs/dev/polished-tutors-plan.md); free, as often as asked.  EGG
+--     MOVE is that mod's egg-move tutor, free;
 --   * the TRAINER: his rows follow the mods installed: EFFORT (the EV
 --     editor, ¥500 a use) with gleaming_evs, HYPER TRAIN (IVs to 31, one
 --     stat or all six, free: the owner's pick, 2026-12-13; Crystal has no
@@ -107,14 +107,18 @@ end
 -- The Tutor Master's menu (Gleaming Crystal's TutorMaster.MENU).
 Trainer.TUTOR_MENU = { "TUTOR MOVE", Trainer.EGG_ROW, "QUIT" }
 
--- The tutor moves open with `johto` Johto badges: { [move] = true } of
--- `tutors` (gleaming_moveset's Places.TUTORS: { move, badges }); a row
--- without `badges` is open from the start.
+-- The tutor moves open: { [move] = true } of `tutors`, rows of
+-- gleaming_moveset's masterMoves ({ move, open }), or of an older
+-- gleaming_moveset's Places.TUTORS ({ move, badges }: open with `johto`
+-- Johto badges; a row without `badges` is open from the start).
 function Trainer.openTutors(tutors, johto)
   local out = {}
   for _, t in ipairs(tutors or {}) do
-    if type(t) == "table" and t.move and (tonumber(t.badges) or 0) <= (tonumber(johto) or 0) then
-      out[t.move] = true
+    if type(t) == "table" and t.move then
+      local open
+      if t.open ~= nil then open = t.open == true
+      else open = (tonumber(t.badges) or 0) <= (tonumber(johto) or 0) end
+      if open then out[t.move] = true end
     end
   end
   return out
