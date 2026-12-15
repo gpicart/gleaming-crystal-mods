@@ -8,7 +8,9 @@
 --             finish first and the clauses (src/Clauses.lua, src/Switches.lua,
 --             PR 3), on what the battle remembers (src/Record.lua)
 --   SHARP     the damage race (src/Value.lua, src/Sharp.lua, PR 4)
---   both      the Pokemon sent in after a faint (src/Replace.lua, PR 5),
+--   both      the day's alpha and, on SHARP, the one-off legendaries
+--             played like a boss (src/Wild.lua, ai-gaps PR 2),
+--             the Pokemon sent in after a faint (src/Replace.lua, PR 5),
 --             Gleaming Split's categories when it is installed
 --             (src/Category.lua), and Gleaming Abilities' abilities when
 --             it is installed (src/Ability.lua)
@@ -24,7 +26,10 @@ return function(mod)
   local Ability = require(src .. "Ability")
   local Patch = require(src .. "Patch")
   local Log = require(src .. "Log")
+  local Wild = require(src .. "Wild")
   Category.find = mod.find
+  Wild.find = mod.find
+  Moves.stats.wild = Wild.stats
   Ability.find = mod.find
 
   -- TRAINER AI: read when a battle asks, so a change applies at once.  The
@@ -43,7 +48,7 @@ return function(mod)
   -- mod asks for SHARP on Hard and Ultra.
   local requests = {}
 
-  local function level(battle) return Level.of(battle, chosen(), requests) end
+  local function level(battle) return Level.of(battle, chosen(), requests, Wild) end
 
   -- IMPROVED and above: no move that cannot work, and out when nothing works.
   local function improved(battle) return Level.atLeast(level(battle), Level.IMPROVED) end
@@ -59,6 +64,12 @@ return function(mod)
   mod.hooks:wrap("battle.enemy_switch_or_item", Choices.switchHook(improved, sharp), Choices.PRIORITY)
   -- SHARP: the damage race (inside PR 3's hook).
   mod.hooks:wrap("battle.enemy_action", Sharp.actionHook(sharp), Sharp.PRIORITY)
+  -- Wild Pokemon that think: the moves that end the battle or the catch out
+  -- before any layer reads the list, and a boss's AI word for Crystal's
+  -- scoring, innermost.
+  mod.hooks:wrap("battle.enemy_action", Wild.outerHook(improved), Wild.OUTER_PRIORITY)
+  mod.hooks:wrap("battle.enemy_action", Wild.innerHook(improved), Wild.INNER_PRIORITY)
+  mod.hooks:wrap("script.command", Wild.commandHook(), Wild.OUTER_PRIORITY)
   -- The replacement after a faint: no hook reaches it, so the engine's
   -- method is wrapped.
   Replace.install(Patch, require("src.battle.gen2.Battle"), improved, sharp)
@@ -68,6 +79,8 @@ return function(mod)
   if mod.events then
     mod.events:on("battle.move_used", Record.moveUsed)
     mod.events:on("battle.status_inflicted", Record.statusInflicted)
+    mod.events:on("battle.started", Wild.started)
+    mod.events:on("battle.ended", Wild.ended)
   end
 
   local exports = mod.exports or {}
@@ -80,6 +93,8 @@ return function(mod)
   exports.level = level
   -- What the layers did since the game started (the simulator prints it).
   exports.stats = Moves.stats
+  -- "alpha", "static" or nil: a wild battle played like a boss's.
+  exports.wildKind = Wild.kind
   -- The last trainer battle's decisions: { turn, kind (move, switch, item,
   -- sent), species, move, into, item, why = { reasons } }.
   exports.log = Log.entries

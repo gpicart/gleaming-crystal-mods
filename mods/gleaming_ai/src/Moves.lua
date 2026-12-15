@@ -50,7 +50,7 @@ local stuckOut = setmetatable({}, { __mode = "k" })
 
 function Moves.switchHook(enabled)
   return function(next, battle)
-    if enabled(battle) then
+    if enabled(battle) and not battle.wild then
       local out = stuckOut[battle] or setmetatable({}, { __mode = "k" })
       local ok, index = pcall(Works.stuckSwitch, battle, out)
       if ok and index then

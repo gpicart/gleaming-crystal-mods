@@ -15,7 +15,12 @@
 --
 -- Kept beside the battle in a weak table: nothing is written to the battle
 -- or to a Pokemon (the party tables are the save's own).
+local Wild = require((...):gsub("%.Record$", "") .. ".Wild")
+
 local Record = {}
+
+-- Trainer battles, and the wild ones src/Wild.lua plays like a boss's.
+local function kept(b) return b and (not b.wild or Wild.kind(b) ~= nil) end
 
 local weak = { __mode = "k" }
 local records = setmetatable({}, weak)
@@ -53,7 +58,7 @@ end
 -- Move or Sleep Talk called is not the trainer's choice and is left out.
 function Record.moveUsed(payload)
   local b = type(payload) == "table" and payload.battle
-  if not b or b.wild or payload.isCalled then return end
+  if not kept(b) or payload.isCalled then return end
   local r = Record.of(b)
   if payload.side == "player" then
     local user = payload.user
@@ -73,7 +78,7 @@ end
 -- sleep (Rest's own sleep is on the trainer's side).
 function Record.statusInflicted(payload)
   local b = type(payload) == "table" and payload.battle
-  if not b or b.wild then return end
+  if not kept(b) then return end
   if payload.side == "player" and payload.status == "sleep" and payload.target then
     Record.of(b).slept[payload.target] = true
   end

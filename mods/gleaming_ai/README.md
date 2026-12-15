@@ -16,7 +16,12 @@ TRAINER AI, in the mod's options:
 
 Items from the trainer's bag: CRYSTAL and IMPROVED keep Crystal's rule, where only the trainer's highest-level Pokemon uses one, a potion at half HP or less. On SHARP the trainer's last Pokemon standing may heal too, and a potion is kept in the bag when a move you have already used would knock the Pokemon out from full HP anyway: the trainer attacks instead. A Full Heal still cures a status. Gleaming Difficulty gives the bosses their bags on HARD and ULTRA ([plan](../../docs/dev/boss-bags-plan.md)).
 
-Wild Pokemon, the Battle Tower and link battles always keep the game's own AI.
+Wild Pokemon, the Battle Tower and link battles keep the game's own AI, with two exceptions that fight like a boss and never use Explosion, Self-Destruct, Roar, Whirlwind or Teleport while they have another move (those would take the catch away or end the battle):
+
+- the day's alpha of Gleaming Daily, on IMPROVED and SHARP;
+- on SHARP (and so on Gleaming Difficulty's HARD and ULTRA), the one-off Pokemon a place's script puts in front of you: Lugia, Ho-Oh, Suicune, the red Gyarados, Sudowoodo, Snorlax and Celebi. Met in the grass or on the water, the same species keep the game's AI.
+
+They never switch or use items.
 
 ## Gold and Silver
 
@@ -27,6 +32,7 @@ The mod works on Pokemon Gold and Silver as on Crystal: gen1recomp plays the thr
     local ai = mod.find("gleaming_ai")
     if ai then
       local level = ai.exports.level(battle)   -- "crystal", "improved" or "sharp"
+      local kind = ai.exports.wildKind(battle) -- "alpha", "static" or nil
       ai.exports.request(function(battle)      -- raise the level for some battles
         return "sharp"                         -- or nil to leave it
       end)

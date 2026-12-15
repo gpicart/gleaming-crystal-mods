@@ -9,6 +9,7 @@
 -- changes a choice.
 local BASE = (...):gsub("%.Log$", "")
 local Moves = require(BASE .. ".Moves")
+local Wild = require(BASE .. ".Wild")
 
 local Log = {}
 
@@ -60,6 +61,7 @@ Log.WORDS = {
   ["items.wasted"] = "no heal: KO from full",
   ["replaced.improved"] = "type pick",
   ["replaced.sharp"] = "race pick",
+  ["wild.avoided"] = "keeps the catch",
 }
 function Log.word(key)
   local w = Log.WORDS[key]
@@ -104,7 +106,12 @@ local function timed(fn)
   return out, Log.reasons(Log.diff(before, Log.flatten(Moves.stats)))
 end
 
-local function trainerBattle(b) return type(b) == "table" and b.trainer and not b.wild end
+-- A trainer battle, or a wild one played like a boss's (src/Wild.lua).
+local function trainerBattle(b)
+  if type(b) ~= "table" then return false end
+  if b.wild then return Wild.kind(b) ~= nil end
+  return b.trainer ~= nil
+end
 
 -- battle.enemy_action, outermost: the move and why.
 function Log.actionHook(level)
