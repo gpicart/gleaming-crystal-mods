@@ -546,6 +546,17 @@ return function(mod)
     return original(self, input, ...)
   end)
 
+  -- ------------------------------------------------------------ STONE SHOP
+
+  -- No row: the six evolution stones on Goldenrod 4F's shelf at ¥3,000
+  -- (src/StoneShop.lua), added each time that mart opens.
+  local StoneShop = require(src .. "StoneShop")
+  Patch.wrap(MartMenu, "buildEntries", "gleaming_comforts.stones", function(original, self, ...)
+    local a, b, c = original(self, ...)
+    StoneShop.extend(self)
+    return a, b, c
+  end)
+
   -- The item PC's WITHDRAW and TOSS lists, while moving an item too.  Not
   -- over a line, the quantity box, a YES/NO or the PC's double sound.
   local ItemPcMenu = require("src.ui.gen2.ItemPcMenu")
