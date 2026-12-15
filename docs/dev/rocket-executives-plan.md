@@ -17,6 +17,7 @@ the row the executive's name) and the picture's colours.
 | --- | --- | --- |
 | Names, portraits, speaker tab, the option | `gleaming_rockets` | 1 |
 | The heists' four executives, docs | `gleaming_rockets` | 1 |
+| Map sprites in their colours | `gleaming_rockets` | 1 |
 
 ## What was checked
 
@@ -84,9 +85,10 @@ dark shade becomes a skin shadow.
 
 ## 2. The heists, docs (`gleaming_rockets`)
 
-- On the map they keep the grunt's sprite as it is. The executive's palette
-  on it was tried and dropped (2026-12-15): Crystal's Rocket sprite is black
-  but for the face and hands, so an OBJ palette only tints the skin.
+- On the map they kept the grunt's sprite. The executive's palette on it
+  was tried and dropped (2026-12-15): Crystal's Rocket sprite is black but
+  for the face and hands, so an OBJ palette only tints the skin. See "Map
+  sprites" below for what came instead.
 - The heists: the team's ace from the executive's own line (Archer
   houndour, Ariana ekans, Proton zubat, Petrel koffing). The four in turn
   (Proton, Petrel, Ariana, Archer) with their names and portraits came
@@ -95,9 +97,31 @@ dark shade becomes a skin shadow.
 - README, CHANGELOG, the index listing (the repository's mods share one
   version, 1.0.0, not released yet).
 
+## 3. Map sprites (`gleaming_rockets`)
+
+Picked from a mock on 2026-12-15 (cap and hair coloured, suit black, over
+the suit coloured). `src/Sprites.lua`:
+
+- Four sprites of their own, `SPRITE_GLEAMING_<NAME>`: Crystal's
+  `SPRITE_ROCKET` (Ariana `SPRITE_ROCKET_GIRL`) read from the ROM with
+  `Assets.compose`, the black inside the head's outline (cap and hair)
+  turned to the palette's third colour. Outline, eyes and suit stay black;
+  the girl's grey trim goes black so only the hair is coloured.
+- Four object palettes (ids 9 to 12; Gleaming Moveset's tutors take 8):
+  `PAL_OW_RED`'s white, skin and black with the hair colour of the portrait,
+  for every time of day.
+- Who wears them: Proton (Radio Tower 4F, by his trainer row), Ariana (5F,
+  by her row; the hideout's B2F, by `EVENT_TEAM_ROCKET_BASE_B2F_EXECUTIVE`),
+  Petrel (the hideout's B3F, by `EVENT_TEAM_ROCKET_BASE_B3F_EXECUTIVE`),
+  Archer (5F, the Rocket by the director's desk at 13,5) and the heists'
+  executive. The fake director keeps his disguise. The palette byte goes
+  to 0 so the sprite's own palette counts (Ariana's object has
+  `PAL_NPC_RED`).
+- CRYSTAL puts Crystal's sprite and palette byte back, from the next map.
+
 ## Left out
 
 - **Proton in the Slowpoke Well.** Polished put him there; in Crystal the
   well's leader is a grunt and his text says so.
-- **Own pictures and own map sprites.** Drawing them is a later step if the
-  recoloured ones are not enough.
+- **Own pictures.** Drawing them is a later step if the recoloured ones
+  are not enough.
