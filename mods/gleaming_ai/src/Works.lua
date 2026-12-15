@@ -98,6 +98,17 @@ function Works.movesFirst(b, mon)
   return (mine or 0) > (theirs or 0)
 end
 
+-- How hard `def`, used by `mon`, hits the player's Pokemon by type, in
+-- Crystal's tenths (10 neutral, 5 half, 2 a quarter, 0 immune); typeless
+-- effects are neutral.
+function Works.multiplier(b, mon, def)
+  engine()
+  if TYPELESS[def.effect] then return 10 end
+  local matchups = b.matchupsAgainst and b:matchupsAgainst(b.player)
+    or (b.data.type_chart and b.data.type_chart.matchups)
+  return Damage.typeMultiplier(moveType(b, mon, def), b:battlerTypes(b.player) or {}, matchups) or 10
+end
+
 -- Another able Pokemon in `party` than `except`.
 local function bench(party, except)
   for _, m in ipairs(party or {}) do

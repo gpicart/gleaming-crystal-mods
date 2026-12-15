@@ -16,6 +16,8 @@ TRAINER AI, in the mod's options:
 
 Items from the trainer's bag: CRYSTAL and IMPROVED keep Crystal's rule, where only the trainer's highest-level Pokemon uses one, a potion at half HP or less. On SHARP the trainer's last Pokemon standing may heal too, and a potion is kept in the bag when a move you have already used would knock the Pokemon out from full HP anyway: the trainer attacks instead. A Full Heal still cures a status. Gleaming Difficulty gives the bosses their bags on HARD and ULTRA ([plan](../../docs/dev/boss-bags-plan.md)).
 
+Switching: CRYSTAL keeps Crystal's switch, a roll by the trainer class when your Pokemon has the better types. IMPROVED adds a switch when nothing the Pokemon knows can work, and holds a switch back when it has a knock-out in hand, has built up its stats or just came in. On SHARP the trainer also switches out when a move you have shown would knock its Pokemon out first, and when none of its attacks does more than a quarter, and Crystal's type switch is no longer a roll. Every switch on SHARP needs a Pokemon on the bench that takes your hits well ([plan](../../docs/dev/ai-gaps-plan.md)).
+
 Wild Pokemon, the Battle Tower and link battles always keep the game's own AI.
 
 ## Gold and Silver

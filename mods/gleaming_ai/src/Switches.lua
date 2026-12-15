@@ -20,7 +20,7 @@
 -- says no.  PR 2's switch when nothing works runs before this and is not
 -- held by any guard.
 --
--- SHARP (PR 4, src/Sharp.lua) adds two things, both under the guards:
+-- SHARP (PR 4, src/Sharp.lua) adds these, under the guards:
 --
 --   * Losing the race to a set-up with no answer in hand, above a third of
 --     the HP: a bench Pokemon that takes the race over comes in, whatever
@@ -29,6 +29,14 @@
 --     half its HP against the player's threat and takes it better than the
 --     one out; when Crystal's pick does not, the bench Pokemon that does
 --     comes in instead, and with none the trainer stays.
+--   * Crystal's switch with no coin (docs/dev/ai-gaps-plan.md, PR 1): $10
+--     stays, $20 and $30 switch.
+--   * The threat: the player's shown knock-out lands first, the Pokemon
+--     has no priority knock-out ahead of it and is above a third of its
+--     HP: the bench Pokemon that keeps more than half its HP comes in.
+--     The boost guard does not hold it, the count does.
+--   * No attack touches: every working attack hits at a quarter or less;
+--     a bench Pokemon with one that hits better comes in.
 --
 -- SHARP's item (docs/dev/boss-bags-plan.md, PR 2): besides the highest-
 -- level Pokemon, the last one standing may use an item; a heal is left in
@@ -61,6 +69,12 @@ function Switches.held(b, c)
   if (b:volatile(b.enemy).perish or 0) == 1 then return nil end
   if c.fallsFirst then return nil end
   if Clauses.raised(b) >= Clauses.KEEP_BOOSTS then return "boosted" end
+  return Switches.counted(b, r)
+end
+
+-- The guards no threat lifts: two voluntary switches against the same
+-- Pokemon of the player's, and a Pokemon that just came in stays a turn.
+function Switches.counted(b, r)
   local count = r.switches
   if count and count.foe == b.player and count.n >= Switches.PER_FOE then return "budget" end
   local last = r.lastSwitch
@@ -206,13 +220,37 @@ function Switches.decide(b, sharp)
     end
   end
 
+  -- SHARP's reasons of its own (Gleaming Crystal's AiSharp.wantsSwitch):
+  -- the player's shown knock-out lands first, or no attack touches.  The
+  -- threat lifts the boost guard (Switches.held) but not the count.
+  if sharp and not trapped then
+    local counted = held or Switches.counted(b, r)
+    local index
+    if not counted then
+      local ok, pick = pcall(Sharp.threatSwitch, b, c, isBarred)
+      index = ok and pick or nil
+    end
+    if not index and not held then
+      local ok, pick = pcall(Sharp.noTouchSwitch, b, isBarred)
+      index = ok and pick or nil
+    end
+    if index then
+      Record.noteSwitch(b, r, index)
+      return { kind = "switch", index = index }
+    end
+  end
+
   local bench = Switches.bench(b, r)
   local score, target = Ai.switchScore({
     bench = bench,
     perishCount = b:volatile(e).perish,
     matchupScore = b:playerMatchupScore(),
   })
-  if not trapped and target and Ai.shouldSwitch(attributes, score, b.random) then
+  -- SHARP: no coin for the matchup (Sharp.matchupSwitch).
+  local wants
+  if sharp then wants = Sharp.matchupSwitch(attributes, score)
+  else wants = Ai.shouldSwitch(attributes, score, b.random) end
+  if not trapped and target and wants then
     if held then
       Switches.stats[held] = Switches.stats[held] + 1
     else
