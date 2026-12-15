@@ -25,6 +25,7 @@ Each event has its own ON/OFF row in the mod's OPTIONS page, all ON to start: OU
 - Every day three Johto routes with tall grass (Kanto's too after the Hall of Fame) have a weather of the day: rain or harsh sunlight anywhere; snow on the cold routes (44, 45, 28), sandstorms on the rocky ones (26, 27, 45, 46; Kanto's 3, 4, 9, 10) and MIST on the forest, lake and marsh ones (29 to 32, 34, 38, 39, 43, Lake of Rage; Kanto's 2, 12 to 15, 24, 25).
 - Rain falls on the map over a grey-blue shade; harsh sunlight gives the map a warm shade; snow drifts down in white flakes, sand blows across, MIST rolls by in slow fog banks. Both are drawn over the flat screen and over Gmarc's Gen 2 Voxel Mod's 3D, over the whole window at any shape (not only the 160 x 144 picture).
 - Every battle on that route, wild or with a trainer, starts in the weather for the whole battle, with Crystal's line ("A downpour started!", "The sunlight got bright!"). Rain powers Water moves and weakens Fire moves, sunlight the other way round, as in Crystal; a move that sets another weather replaces it.
+- Snow brings hail to its battles (with Gleaming Moveset, which has the move HAIL; without it, the snow is only on the map); sandstorm is Crystal's sandstorm. MIST works as the move Mist on both sides for the whole battle: no Pokemon's stats can be lowered by the other side (Growl, Screech, Intimidate), a Pokemon's own drops (Overheat) still happen, and a weather move ends it.
 - DAILY WEATHER OFF: Crystal's clear sky everywhere.
 
 ## The alpha

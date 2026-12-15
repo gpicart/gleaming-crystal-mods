@@ -16,8 +16,9 @@
 --     the whole window and not only the 160 x 144 picture;
 --   * in battle: every battle on the route starts in that weather, for the
 --     whole battle (255 turns, as the later games' weather of the map),
---     with Crystal's own opening line.  A move that sets another weather
---     replaces it as usual.
+--     with Crystal's own opening line: rain, sun, sandstorm, hail for snow
+--     (with Gleaming Moveset), MIST (src/Mist.lua: no stat drops from the
+--     other side).  A move that sets another weather replaces it as usual.
 local Today = require((...):gsub("Weather$", "Today"))
 
 local Weather = {}
@@ -27,7 +28,8 @@ Weather.SALT = "weather"
 Weather.KINDS = { "rain", "sun", "snow", "sandstorm", "mist" }
 Weather.TURNS = 255
 -- The opening lines when the game's text has none (Crystal's own words).
-Weather.FALLBACK = { rain = "A downpour\nstarted!", sun = "The sunlight got\nbright!" }
+Weather.FALLBACK = { rain = "A downpour\nstarted!", sun = "The sunlight got\nbright!",
+  sandstorm = "A sandstorm\nbrewed!", hail = "It started to\nhail!", mist = "A thick MIST\ncovers the field!" }
 
 -- The kinds each place can have (docs/dev/weather-plan.md): rain and
 -- sunlight anywhere, snow on the cold routes, sandstorm on the rocky ones,
@@ -79,9 +81,20 @@ function Weather.pick(pools, day, trainerId, kanto)
   return out
 end
 
--- The kinds that start a battle in their weather (the others are the
--- picture alone until docs/dev/weather-plan.md's PR 2).
-Weather.BATTLE = { rain = true, sun = true }
+-- The battle weather each kind starts (docs/dev/weather-plan.md PR 2):
+-- Crystal's rain, sun and sandstorm, Gleaming Moveset's hail for snow
+-- (none without it: the picture alone), this mod's MIST (src/Mist.lua).
+Weather.BATTLE = { rain = "rain", sun = "sun", sandstorm = "sandstorm", snow = "hail", mist = "mist" }
+-- The weathers that need another mod: hail is Gleaming Moveset's.
+Weather.NEEDS_MOVE = { hail = "HAIL" }
+
+-- The battle weather for today's `kind`, `moves` the game's move table.
+function Weather.battleKind(kind, moves)
+  local w = Weather.BATTLE[kind]
+  local move = w and Weather.NEEDS_MOVE[w]
+  if move and not (type(moves) == "table" and moves[move]) then return nil end
+  return w
+end
 
 -- Starts a battle in the map's weather: `b` the engine's battle, `text`
 -- the opening line (Crystal's).  Returns true when it set it.
