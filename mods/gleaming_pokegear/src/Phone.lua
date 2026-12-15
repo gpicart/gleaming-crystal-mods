@@ -121,15 +121,31 @@ function Phone.install(Patch, engine, kit, active, fail)
   -- A mod's contact can also name the object palette row (`spritePalette`,
   -- as an object_event's) and retouch the colours (`spriteColors(colors)`
   -- answers the four to use, `spriteTag` names that look for the cache).
+  -- { row, tint, tag } of a contact that names its own sprite.
+  local function ownLook(id)
+    local contact = EnginePhone.CONTACTS[id] or {}
+    if type(contact.sprite) ~= "string" then return {} end
+    local tint = type(contact.spriteColors) == "function" and contact.spriteColors or nil
+    return { row = tonumber(contact.spritePalette), tint = tint, tag = tint and tostring(contact.spriteTag or id) }
+  end
+  local function paint(icon, d, def, look)
+    local objDef = look.row and { palette = look.row } or nil
+    local colors = d.gen2Palettes and Palettes.spritePalette(d.gen2Palettes, "DAY", def, objDef)
+    if not colors then return end
+    local group = ("gen2:DAY:%d"):format(look.row and look.row % 8 or def.paletteId or 0)
+    if look.tint then
+      local okTint, tinted = pcall(look.tint, colors)
+      if okTint and type(tinted) == "table" then colors = tinted end
+      group = group .. ":" .. look.tag
+    end
+    icon:setObjPalette(colors, group)
+  end
   local renderers = {}
   local function renderer(gear, id)
     local name = spriteName(gear, id)
     if not name then return nil end
-    local contact = EnginePhone.CONTACTS[id] or {}
-    local own = type(contact.sprite) == "string"
-    local row = own and tonumber(contact.spritePalette) or nil
-    local tint = own and type(contact.spriteColors) == "function" and contact.spriteColors or nil
-    local key = name .. ":" .. tostring(row or "") .. ":" .. tostring(tint and (contact.spriteTag or id) or "")
+    local look = ownLook(id)
+    local key = name .. ":" .. tostring(look.row or "") .. ":" .. tostring(look.tag or "")
     if renderers[key] ~= nil then return renderers[key] or nil end
     renderers[key] = false
     local d = data(gear)
@@ -137,16 +153,7 @@ function Phone.install(Patch, engine, kit, active, fail)
     if not (def and def.image) then return nil end
     local ok, icon = pcall(SpriteRenderer.new, def, "phone:" .. name)
     if not (ok and icon) then return nil end
-    local colors = d.gen2Palettes and Palettes.spritePalette(d.gen2Palettes, "DAY", def, row and { palette = row } or nil)
-    if colors then
-      local group = ("gen2:DAY:%d"):format(row and row % 8 or def.paletteId or 0)
-      if tint then
-        local okTint, tinted = pcall(tint, colors)
-        if okTint and type(tinted) == "table" then colors = tinted end
-        group = group .. ":" .. tostring(contact.spriteTag or id)
-      end
-      icon:setObjPalette(colors, group)
-    end
+    paint(icon, d, def, look)
     renderers[key] = icon
     return icon
   end
