@@ -3,9 +3,10 @@
 --
 --   * SHOPS: rows added to Crystal's marts, by the mart's number in the
 --     game's own list (the town whose leader is of the move's type, and
---     Goldenrod's TM floor for the support moves and the fangs).  The rows
---     go after Crystal's own, at the item's price (src/TmItems.lua); a
---     mart's own rows are never written here, only read from the game.
+--     Goldenrod's TM floor for the support moves and the fangs), each from
+--     the badge of the town's leader.  The rows go after Crystal's own, at
+--     the item's price (src/TmItems.lua); a mart's own rows are never
+--     written here, only read from the game.
 --   * BALLS: TM balls of the mod's on Crystal's maps, copies of one of
 --     Crystal's own item balls with the mod's TM in them.  Each hides by its
 --     own event flag once picked up, as Crystal's do.
@@ -14,7 +15,7 @@
 --     of times; reaching the town is the only condition.  They wear the
 --     tutors' sprite (src/TutorSprite.lua).
 --
--- A TM is used up when it is taught (Crystal's rule), so the nine TMs of
+-- A TM is used up when it is taught (Crystal's rule), so the eight TMs of
 -- the balls and the gifts are also sold at Celadon's TM floor (ALSO_SOLD),
 -- later in the story: none of them is a one-time TM.
 --
@@ -37,40 +38,66 @@ Places.ITEMBALL = 1
 Places.EVENT_CLEARED_RADIO_TOWER = 33
 Places.EVENT_GOLDENROD_CIVILIANS = 1743
 
--- Mart number -> the TMs added to it, by move.
+-- Mart number -> the TMs added to it, by move.  `badge` = { region,
+-- badge, position in wJohtoBadges / wKantoBadges }: the mart sells them
+-- once the town's leader is beaten (gpicart, 2026-12-15), so a TM never
+-- helps against the gym of its own town.  `johto` = the Johto badges
+-- needed instead (the strong special moves, from all eight).  A row with
+-- neither is always on sale.
+local function johto(name, position) return { "johto", name, position } end
+local function kanto(name, position) return { "kanto", name, position } end
 Places.SHOPS = {
-  { mart = 2, town = "VIOLET", moves = { "AERIAL_ACE", "ACROBATICS" } },
-  { mart = 3, town = "AZALEA", moves = { "LEECH_LIFE", "X_SCISSOR", "FALSE_SWIPE", "VENOSHOCK" } },
+  { mart = 2, town = "VIOLET", badge = johto("ZEPHYR", 1), moves = { "AERIAL_ACE", "ACROBATICS" } },
+  { mart = 3, town = "AZALEA", badge = johto("HIVE", 2),
+    moves = { "LEECH_LIFE", "X_SCISSOR", "FALSE_SWIPE", "VENOSHOCK" } },
   -- Goldenrod Dept. Store 5F: one row per shelf the floor shows.
-  { mart = { 9, 10, 11, 12 }, town = "GOLDENROD", moves = {
+  { mart = { 9, 10, 11, 12 }, town = "GOLDENROD", badge = johto("PLAIN", 3), moves = {
     "FIRE_FANG", "ICE_FANG", "THUNDER_FANG", "HONE_CLAWS", "CALM_MIND", "SWORDS_DANCE",
     "LIGHT_SCREEN", "REFLECT", "SAFEGUARD", "SUBSTITUTE", "THUNDER_WAVE", "BULLDOZE" } },
-  { mart = 14, town = "ECRUTEAK", moves = { "SHADOW_CLAW", "WILL_O_WISP", "FLAME_CHARGE" } },
-  { mart = 13, town = "OLIVINE", moves = { "WATER_PULSE", "FLASH_CANNON", "GYRO_BALL" } },
-  { mart = 4, town = "CIANWOOD", moves = { "DRAIN_PUNCH", "BULK_UP" } },
+  -- The same floor with the eight Johto badges (a call tells the player,
+  -- src/MartCalls.lua): too strong for a town mart earlier.
+  { mart = { 9, 10, 11, 12 }, town = "GOLDENROD", johto = 8,
+    moves = { "ICE_BEAM", "THUNDERBOLT", "FLAMETHROWER" } },
+  { mart = 14, town = "ECRUTEAK", badge = johto("FOG", 4),
+    moves = { "SHADOW_CLAW", "WILL_O_WISP", "FLAME_CHARGE" } },
+  { mart = 13, town = "OLIVINE", badge = johto("MINERAL", 5),
+    moves = { "WATER_PULSE", "FLASH_CANNON", "GYRO_BALL" } },
+  { mart = 4, town = "CIANWOOD", badge = johto("STORM", 6), moves = { "DRAIN_PUNCH", "BULK_UP" } },
   -- Mahogany's mart once Team Rocket's shop is gone (Crystal's second
   -- shelf there).
-  { mart = 16, town = "MAHOGANY", moves = { "ICE_BEAM", "THUNDERBOLT", "FLAMETHROWER", "HAIL" } },
-  { mart = 17, town = "BLACKTHORN", moves = { "DRAGON_CLAW", "DRAGON_PULSE", "ROOST" } },
-  { mart = 18, town = "VIRIDIAN", moves = { "U_TURN", "EXPLOSION" } },
-  { mart = 19, town = "PEWTER", moves = { "ROCK_SLIDE", "STONE_EDGE" } },
-  { mart = 20, town = "CERULEAN", moves = { "SCALD" } },
-  { mart = 22, town = "VERMILION", moves = { "WILD_CHARGE", "VOLT_SWITCH" } },
-  { mart = 21, town = "LAVENDER", moves = { "DARK_PULSE" } },
-  { mart = 25, town = "CELADON", moves = { "ENERGY_BALL", "GIGA_IMPACT" } },
-  { mart = 29, town = "FUCHSIA", moves = { "POISON_JAB" } },
-  { mart = 30, town = "SAFFRON", moves = { "DAZZLINGLEAM", "FOCUS_BLAST" } },
+  { mart = 16, town = "MAHOGANY", badge = johto("GLACIER", 7), moves = { "HAIL" } },
+  { mart = 17, town = "BLACKTHORN", badge = johto("RISING", 8),
+    moves = { "DRAGON_CLAW", "DRAGON_PULSE", "ROOST" } },
+  { mart = 18, town = "VIRIDIAN", badge = kanto("EARTH", 8), moves = { "U_TURN", "EXPLOSION" } },
+  { mart = 19, town = "PEWTER", badge = kanto("BOULDER", 1), moves = { "ROCK_SLIDE", "STONE_EDGE" } },
+  { mart = 20, town = "CERULEAN", badge = kanto("CASCADE", 2), moves = { "SCALD" } },
+  { mart = 22, town = "VERMILION", badge = kanto("THUNDER", 3), moves = { "WILD_CHARGE", "VOLT_SWITCH" } },
+  -- No gym: from Kanto (the eight Johto badges).
+  { mart = 21, town = "LAVENDER", johto = 8, moves = { "DARK_PULSE" } },
+  { mart = 25, town = "CELADON", badge = kanto("RAINBOW", 4), moves = { "ENERGY_BALL", "GIGA_IMPACT" } },
+  { mart = 29, town = "FUCHSIA", badge = kanto("SOUL", 5), moves = { "POISON_JAB" } },
+  -- Psycho Cut was a ball in the Ruins of Alph, too strong that early
+  -- (gpicart, 2026-12-15).
+  { mart = 30, town = "SAFFRON", badge = kanto("MARSH", 6),
+    moves = { "DAZZLINGLEAM", "FOCUS_BLAST", "PSYCHO_CUT" } },
 }
--- Where the TMs of the balls and the gifts are sold too.
+Places.JOHTO_BADGES = {
+  johto("ZEPHYR", 1), johto("HIVE", 2), johto("PLAIN", 3), johto("FOG", 4),
+  johto("MINERAL", 5), johto("STORM", 6), johto("GLACIER", 7), johto("RISING", 8),
+}
+-- Where the TMs of the balls and the gifts are sold too, always.
 Places.ALSO_SOLD = 25
 
+-- `slot`: the ball's own event flag (Places.ballFlag), kept when a ball
+-- is taken out so the saved flags of the others do not move.  Slot 3 was
+-- Psycho Cut's in the Ruins of Alph (now sold at Saffron).
+Places.BALL_SLOTS = 6
 Places.BALLS = {
-  { move = "MUD_SHOT", map = "UNION_CAVE_1F", x = 9, y = 22 },
-  { move = "SNARL", map = "ILEX_FOREST", x = 3, y = 15 },
-  { move = "PSYCHO_CUT", map = "RUINS_OF_ALPH_OUTSIDE", x = 8, y = 6 },
-  { move = "LIQUIDATION", map = "WHIRL_ISLAND_SW", x = 7, y = 4 },
-  { move = "TRIPLE_AXEL", map = "ICE_PATH_1F", x = 34, y = 12 },
-  { move = "PLAY_ROUGH", map = "ROUTE_38", x = 29, y = 12 },
+  { slot = 1, move = "MUD_SHOT", map = "UNION_CAVE_1F", x = 9, y = 22 },
+  { slot = 2, move = "SNARL", map = "ILEX_FOREST", x = 3, y = 15 },
+  { slot = 4, move = "LIQUIDATION", map = "WHIRL_ISLAND_SW", x = 7, y = 4 },
+  { slot = 5, move = "TRIPLE_AXEL", map = "ICE_PATH_1F", x = 34, y = 12 },
+  { slot = 6, move = "PLAY_ROUGH", map = "ROUTE_38", x = 29, y = 12 },
 }
 
 -- `needs`: a Crystal event flag the gift waits for; `hiddenBy`: the
@@ -121,8 +148,8 @@ Places.TEXT = {
 local function itemId(move) return "TM_" .. move end
 
 -- Each ball's and gift's own event flag, in table order.
-function Places.ballFlag(i) return Places.FIRST_EVENT + i - 1 end
-function Places.giftFlag(i) return Places.FIRST_EVENT + #Places.BALLS + i - 1 end
+function Places.ballFlag(i) return Places.FIRST_EVENT + Places.BALLS[i].slot - 1 end
+function Places.giftFlag(i) return Places.FIRST_EVENT + Places.BALL_SLOTS + i - 1 end
 
 -- The TMs found somewhere (balls and gifts), in table order.
 function Places.found()
@@ -132,8 +159,24 @@ function Places.found()
   return out
 end
 
--- Mart number -> { move, ... } in the order the rows are added.
-function Places.shelves()
+-- Whether `shop` is on sale.  `has(region, name, position)` answers a
+-- badge; nil = every shop (where a TM can be bought at all).
+function Places.open(shop, has)
+  if not has then return true end
+  if shop.badge and not has(shop.badge[1], shop.badge[2], shop.badge[3]) then return false end
+  if shop.johto then
+    local n = 0
+    for _, b in ipairs(Places.JOHTO_BADGES) do
+      if has(b[1], b[2], b[3]) then n = n + 1 end
+    end
+    if n < shop.johto then return false end
+  end
+  return true
+end
+
+-- Mart number -> { move, ... } in the order the rows are added: the shops
+-- open for `has` (Places.open), every shop without it.
+function Places.shelves(has)
   local out = {}
   local function add(mart, move)
     out[mart] = out[mart] or {}
@@ -141,13 +184,47 @@ function Places.shelves()
     table.insert(out[mart], move)
   end
   for _, shop in ipairs(Places.SHOPS) do
-    local marts = type(shop.mart) == "table" and shop.mart or { shop.mart }
-    for _, mart in ipairs(marts) do
-      for _, move in ipairs(shop.moves) do add(mart, move) end
+    if Places.open(shop, has) then
+      local marts = type(shop.mart) == "table" and shop.mart or { shop.mart }
+      for _, mart in ipairs(marts) do
+        for _, move in ipairs(shop.moves) do add(mart, move) end
+      end
     end
   end
   for _, move in ipairs(Places.found()) do add(Places.ALSO_SOLD, move) end
   return out
+end
+
+-- A badge reader on a save (the engine keys a badge set by name or by
+-- position, src/world/gen2/FieldMoves.lua hasBadge).
+function Places.badges(save)
+  local player = type(save) == "table" and save.player or {}
+  return function(region, name, position)
+    local set = region == "kanto" and player.kantoBadges or player.badges
+    if type(set) ~= "table" then return false end
+    return set[name] == true or set[name .. "BADGE"] == true or set[position] == true
+  end
+end
+
+-- Puts on Crystal's marts (`lists`, by mart number + 1) the mod's rows open
+-- for `has`, and takes off the mod's rows that are not: run again whenever
+-- the badges may have changed.  Only the mod's own TMs on the mod's marts
+-- are touched; Crystal's rows stay as they are.
+function Places.stock(lists, has)
+  if type(lists) ~= "table" then return false end
+  local all, open = Places.shelves(), Places.shelves(has)
+  for mart, moves in pairs(all) do
+    local list = lists[mart + 1]
+    if type(list) == "table" then
+      local ours = {}
+      for _, move in ipairs(moves) do ours[itemId(move)] = true end
+      for i = #list, 1, -1 do
+        if ours[list[i]] then table.remove(list, i) end
+      end
+      for _, move in ipairs(open[mart] or {}) do list[#list + 1] = itemId(move) end
+    end
+  end
+  return true
 end
 
 -- Where each TM and tutor move is: move -> { { kind, map|mart }, ... }.
@@ -297,8 +374,9 @@ end
 
 -- Puts the texts and scripts in the game's pools, the objects on its maps
 -- and the rows on its marts.  Running it again adds nothing more (each
--- object carries its tag).  `moveName` answers a move's name.
-function Places.apply(data, tutorSprite, moveName)
+-- object carries its tag).  `moveName` answers a move's name; `has` the
+-- badges (Places.badges; none without it).
+function Places.apply(data, tutorSprite, moveName, has)
   local maps, marts, items = data and data.gen2Maps, data and data.gen2Marts, data and data.items
   if type(maps) ~= "table" or type(items) ~= "table" then return false end
   local function index(id) return items[id] and items[id].index end
@@ -322,19 +400,7 @@ function Places.apply(data, tutorSprite, moveName)
       end
     end
   end
-  local lists = type(marts) == "table" and marts.lists
-  if type(lists) == "table" then
-    for mart, moves in pairs(Places.shelves()) do
-      local list = lists[mart + 1]
-      if type(list) == "table" then
-        for _, move in ipairs(moves) do
-          local id, present = itemId(move), false
-          for _, have in ipairs(list) do if have == id then present = true break end end
-          if not present then list[#list + 1] = id end
-        end
-      end
-    end
-  end
+  Places.stock(type(marts) == "table" and marts.lists, has or function() return false end)
   return true
 end
 
