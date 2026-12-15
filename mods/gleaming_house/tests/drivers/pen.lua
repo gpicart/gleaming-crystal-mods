@@ -152,6 +152,9 @@ return function(game)
   ok(penObjects() == 3, "still three")
 
   -- Beaten: it leaves.
+  local played = 0
+  local playMapMusic = world.playMapMusic
+  world.playMapMusic = function(...) played = played + 1 return playMapMusic(...) end
   U.tap(game, "a") U.wait(30)
   st = battleUp()
   ok(st ~= nil, "the battle again")
@@ -171,5 +174,8 @@ return function(game)
     if npc.cellX == cell.x and npc.cellY == cell.y and not npc.hidden and not npc.masked then npcs = npcs + 1 end
   end
   ok(world.map.id == Yard.ID, "back in the yard")
+  -- The yard's song plays again after the battle (it stayed silent).
+  -- (the driver has no sound: the map's song is asked for, counted here)
+  ok(played > 0, "the yard's song plays again after the battle (%d)", played)
   finish()
 end

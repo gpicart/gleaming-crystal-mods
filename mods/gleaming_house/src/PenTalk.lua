@@ -240,6 +240,7 @@ function PenTalk.install(mod, deps)
       if not w:startBattle({ wild = mon }, function(result) done(result or "run") end) then done("none") end
     end)
     PenTalk.state.outcome = outcome
+    PenTalk.backToMap(w, outcome)
     if outcome == "win" or outcome == "caught" then
       Pen.leave(store, v.cell)
       PenTalk.state.left = v.species
@@ -251,6 +252,16 @@ function PenTalk.install(mod, deps)
     return nil
   end)
   return PenTalk
+end
+
+-- After a battle started from a mod command (not a script's
+-- `reloadmapafterbattle`), the map's song again: nothing else plays it, so
+-- the yard stayed silent.  A lost battle warps to a Pokemon Center, which
+-- plays its own.
+function PenTalk.backToMap(w, outcome)
+  if outcome == "lose" or outcome == "none" then return false end
+  if not (w and w.playMapMusic) then return false end
+  return pcall(w.playMapMusic, w) and true or false
 end
 
 -- The visitor's battle mon: `perfect` stats at the best (IVs 31 with
