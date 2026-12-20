@@ -19,8 +19,8 @@ Desk.MAP = "GOLDENROD_DEPT_STORE_1F"
 Desk.TILESET = "TILESET_MART"
 Desk.FLOOR = 0x04
 
--- Crystal's collision values: floor, wall, counter (talked across).
-local F, W, C = 0x00, 0x07, 0x90
+-- Crystal's collision values: floor, counter (talked across).
+local F, C = 0x00, 0x90
 
 -- The three blocks: 16 tile numbers each (four rows of four) and the four
 -- cells' collision (top left, top right, bottom left, bottom right).
@@ -28,10 +28,12 @@ local F, W, C = 0x00, 0x07, 0x90
 -- (edge and top); $2e/$1e the bottom corner and edge, $18/$1a the front;
 -- $4a $4b $08 $09 $89 $8a $a7 $a8 the store's potted plant (block $0b).
 Desk.BLOCKS = {
-  { -- (7, 1): floor above, the bar's top beside the plant
+  { -- (7, 1): floor above, the bar's top corner and the top arm into the
+    -- wall (src/DeskArt.lua's drawn tiles $60 top, $61 arm, $62 its end)
+    -- with the counter's front under it
     bx = 7, by = 1,
-    tiles = { 0x01, 0x01, 0x4a, 0x4b, 0x01, 0x01, 0x08, 0x09, 0x2a, 0x2b, 0x89, 0x8a, 0x3e, 0x3f, 0xa7, 0xa8 },
-    collision = { F, W, C, W },
+    tiles = { 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x2a, 0x60, 0x61, 0x62, 0x3e, 0x3f, 0x1a, 0x1a },
+    collision = { F, F, C, C },
   },
   { -- (7, 2): the bar, the advisor's cell and Nora's
     bx = 7, by = 2,

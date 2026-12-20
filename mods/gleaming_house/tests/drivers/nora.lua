@@ -103,6 +103,17 @@ return function(game)
   ok(ids and blockAt(7, 1) == ids[1] and blockAt(7, 2) == ids[2] and blockAt(7, 3) == ids[3],
     "four badges: the desk is on the store")
   ok(people() == 2, "Nora and the advisor are there")
+  -- In Gleaming's Lady, purple and teal (src/LadySprite.lua), and the
+  -- desk's top arm drawn (src/DeskArt.lua).
+  local dressed = {}
+  for _, o in ipairs(def.objects or {}) do
+    if o.gleamingHouse then dressed[o.gleamingHouse] = o.sprite end
+  end
+  local spr = data.gen2Sprites
+  ok(dressed.nora == "SPRITE_GLEAMING_NORA" and spr.SPRITE_GLEAMING_NORA and spr.SPRITE_GLEAMING_NORA.paletteId == 15
+    and dressed.advisor == "SPRITE_GLEAMING_ADVISOR", "Nora and the advisor in the Lady's purple and teal")
+  local mart = data.gen2Tilesets[Desk.TILESET]
+  ok(mart.gleamingHouseDeskArt == true and mart.blocks[ids[1] + 1][10] == 0x60, "the desk's top arm drawn")
   -- The bar stops the player.
   U.hold(game, "right", 20)
   U.wait(30)
@@ -158,6 +169,34 @@ return function(game)
   U.tap(game, "b") U.wait(30)
   closeText()
   ok(Nora.state.nora == "cancel", "B: no rush (%s)", tostring(Nora.state.nora))
+
+  -- FURNITURE: Crystal's own decorations too (the pink bed), on the
+  -- bedroom's flag.
+  local D = require("src.core.gen2.Decorations")
+  local function choose(label)
+    local top = game.stack:top()
+    local labels = top and top.labels or {}
+    for i, l in ipairs(labels) do
+      if l == label then
+        for _ = 2, i do U.tap(game, "down") U.wait(6) end
+        U.tap(game, "a") U.wait(30)
+        return true
+      end
+    end
+    print("[nora] no " .. label .. " in " .. table.concat(labels, "|"))
+    return false
+  end
+  setMoney(20000)
+  face("right")
+  U.tap(game, "a") U.wait(30)
+  ok(advanceTo("list") and choose("FURNITURE"), "FURNITURE")
+  ok(advanceTo("list") and choose("PINK BED"), "Crystal's pink bed among her pieces")
+  shot("furniture")
+  ok(advanceTo("yesno"), "she asks")
+  U.tap(game, "a") U.wait(30)
+  closeText()
+  ok(D.owns(world.events, 3) and world:money(0) == 17000, "the pink bed is the player's, for ¥3,000 (¥%d left)",
+    world:money(0))
 
   -- The advisor.
   world:warpToMapId(Desk.MAP, 13, 4, "right")
