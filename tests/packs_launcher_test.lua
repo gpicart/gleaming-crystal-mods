@@ -62,7 +62,7 @@ for _, id in ipairs(ids) do
   if id:match("^gleaming_pack_") then packs[#packs + 1] = id end
 end
 local version = raw.gleaming_ui.version
-T.eq(#packs, 6, "six packs")
+T.eq(#packs, 7, "seven packs")
 
 -- The Release tools/release.sh makes: every released mod's zip and its
 -- .sha256, packs included, plus the cartridges' files of PR 2 (named so

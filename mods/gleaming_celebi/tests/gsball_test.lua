@@ -60,8 +60,8 @@ T.eq(table.concat(manifest.conflicts, ","), "gmarcs_gen2_celebi_time_travel",
   "declares the conflict with Gmarc's Celebi time travel")
 T.eq(table.concat(manifest.permissions, ","), "engine_internals", "wraps one engine function, so engine_internals")
 local tagged = false
-for _, tag in ipairs(listing.tags) do tagged = tagged or tag == "pack-world" end
-T.check(tagged, "tagged pack-world: a member of Living Johto")
+for _, tag in ipairs(listing.tags) do tagged = tagged or tag == "pack-collector" end
+T.check(tagged, "tagged pack-collector: a member of Collector")
 
 -- ------------------------------------------------------------ in the loader
 local GameVersion = require("src.core.GameVersion")
