@@ -36,8 +36,11 @@ carries every mod's zip, named `<id>-<version>.zip`.
    sha256), its Lua-free bundle `cart-<cart>.zip` and
    `dist/index-listing/carts/gpicart@<cart>/`. It needs `.upstream/` at the
    pinned commit (`tools/upstream.sh`) for the engine's cartkit. The zips are
-   built from the commit with `core.autocrlf` off, so a Windows clone gives
-   the same content.
+   built from the commit with `core.autocrlf` off, and the `.sha256`,
+   `cart.json` and `meta.json` files are written with LF line ends, so a
+   Windows clone gives the same mod zips' content. The zips' bytes still
+   differ between computers (each Python's zlib), and so do the sha256 a
+   cartridge pins: every file of a Release comes from one build.
 4. A Release is created as a **draft**: tag `v<version>` on the merge
    commit, not a pre-release, every zip and `.sha256`, each
    `<cart>-<version>.g1rcart` and each `cart-<cart>.zip` as assets, the
