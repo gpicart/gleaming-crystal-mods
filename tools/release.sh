@@ -120,7 +120,7 @@ for i in ids:
                     z.writestr(info, fh.read())
     sha = hashlib.sha256(open(zpath, "rb").read()).hexdigest()
     shas[i] = sha
-    with open(zpath + ".sha256", "w") as fh:
+    with open(zpath + ".sha256", "w", newline="\n") as fh:
         fh.write(f"{sha}  {os.path.basename(zpath)}\n")
     print(f"  {zpath}\n  sha256 {sha}")
     if github:
@@ -147,7 +147,7 @@ for i in ids:
             meta["dependencies"] = deps
         dest = os.path.join(out, "index-listing", "mods", f"{meta['author']}@{i}")
         os.makedirs(dest, exist_ok=True)
-        with open(os.path.join(dest, "meta.json"), "w", encoding="utf-8") as fh:
+        with open(os.path.join(dest, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(meta, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
         shutil.copyfile(os.path.join(tpl, "description.md"), os.path.join(dest, "description.md"))
@@ -218,7 +218,7 @@ for cid in cart_ids:
     cart = {k: cart[k] for k in keys if k in cart}
     bundle = os.path.join(work, "cart-bundles", cid)
     os.makedirs(bundle)
-    with open(os.path.join(bundle, "cart.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(bundle, "cart.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(cart, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
     shutil.copyfile(os.path.join(src, cart["label"]), os.path.join(bundle, cart["label"]))
@@ -248,7 +248,7 @@ for cid in cart_ids:
         meta["game_version"] = cart["engine"]
         dest = os.path.join(out, "index-listing", "carts", f"{meta['author']}@{cid}")
         os.makedirs(dest, exist_ok=True)
-        with open(os.path.join(dest, "meta.json"), "w", encoding="utf-8") as fh:
+        with open(os.path.join(dest, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(meta, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
         shutil.copyfile(os.path.join(src, "description.md"), os.path.join(dest, "description.md"))
