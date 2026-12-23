@@ -58,11 +58,11 @@ With Gleaming Debug installed, the debug menu's Mods page has a **Difficulty** c
 
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_difficulty-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder, with Gleaming AI and Gleaming EVs. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_difficulty-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder, with Gleaming AI and Gleaming EVs. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - Needs Gleaming AI and Gleaming EVs.
 - Beside Gleaming Scaling, bosses are trained at their raised level, and on ULTRA it always raises them (its `request`). Beside Gleaming Split, the side a Pokemon trains follows its moves' own categories. Beside Gleaming Moveset, the bosses' own teams take its moves. Beside Gleaming Abilities, they take their written abilities. Beside Gleaming Natures, trainers' natures from the third badge. Beside Gleaming Debug, the Difficulty tab.
 

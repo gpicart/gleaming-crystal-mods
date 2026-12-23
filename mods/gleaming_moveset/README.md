@@ -144,11 +144,11 @@ If you remove the mod, the save still loads and nothing crashes, but a Pokemon t
 
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_moveset-<version>.zip` and `gleaming_split-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip both into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_moveset-<version>.zip` and `gleaming_split-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip both into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - Asks for gen1recomp's `engine_internals` permission, for what has no hook: the Pokedex type wheel; one of Crystal's move effects that no Crystal move uses (lowering Special Attack after a hit); hail, Toxic Spikes and Trick Room's end of turn; the moves that act after they hit, Triple Axel's kicks, Flare Blitz's thaw, Draining Kiss's drain and Phantom Force's first line; the moves learned on evolving; the TM/HM pocket's size, order and three-digit rows; and the tutors' sprite and its colour.
 - Another mod that also adds a Fairy type, or changes the same species' types, conflicts with this one.
 - Needs Gleaming Split 1.0.0 or newer: the lists are written for moves that are physical or special by themselves. With SPLIT turned off, the new moves follow their type like Crystal's.

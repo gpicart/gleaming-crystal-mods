@@ -40,11 +40,11 @@ With Gleaming Debug installed (a development tool, never in a Release), its Mods
 
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_scaling-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_scaling-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - Works alone. Beside Gleaming Moveset, a raised Pokemon learns Gleaming's lists when MOVESETS says so.
 - Other mods that rebuild trainers' teams through `trainer.party`: the one further in runs first; this mod raises whatever team it hands back. The same for wild rolls: a mod that changes the species or level of an encounter further in is raised from what it hands back.
 
