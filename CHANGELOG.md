@@ -2,7 +2,7 @@
 
 What the player notices, per release. All the mods in this repository share one version number; each line names its mod.
 
-## 1.0.0 (not released yet)
+## 1.0.0 (2026-12-23)
 
 The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty, Gleaming Exp, Gleaming Shiny, Gleaming Comforts, Gleaming UI, Gleaming Battle, Gleaming Menus, Gleaming Pokegear, Gleaming Party, Gleaming Dex, Gleaming Abilities, Gleaming DexNav, Gleaming Box and Gleaming Clock. Gleaming Natures, Gleaming EVs, Gleaming IVs, Gleaming Abilities, Gleaming AI, Gleaming Scaling, Gleaming Difficulty, Gleaming Split, Gleaming Moveset, Gleaming Comforts, Gleaming Exp, Gleaming Shiny, Gleaming Unlocks and the ten Gleaming look mods (UI, Menus, Party, Box, Dex, DexNav, Pokegear, Battle, Card, Moments) also run on Pokemon Gold and Silver; the others are for Crystal only.
 

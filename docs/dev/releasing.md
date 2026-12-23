@@ -54,7 +54,7 @@ install by hand.
 
 ## Packs
 
-The six `mods/gleaming_pack_*/` folders ([packs-plan.md](packs-plan.md)) are
+The seven `mods/gleaming_pack_*/` folders ([packs-plan.md](packs-plan.md)) are
 released like any other mod: same version, their own zip and `.sha256`,
 their own index entry. `tools/release.sh` writes each listing's
 `dependencies` from the manifest, so a pack's entry in the index shows
