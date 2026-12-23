@@ -64,9 +64,9 @@ end
 local version = raw.gleaming_ui.version
 T.eq(#packs, 7, "seven packs")
 
--- The Release tools/release.sh makes: every released mod's zip and its
--- .sha256, packs included, plus the cartridges' files of PR 2 (named so
--- that none starts with a mod's id).
+-- The Release tools/release.sh makes: every released mod's zip, packs
+-- included, the cartridges' files of PR 2 (named so that none starts with
+-- a mod's id) and one sha256sums.txt.
 local assets = {}
 local function asset(name)
   assets[#assets + 1] = { name = name, size = 1000,
@@ -75,13 +75,13 @@ end
 for _, id in ipairs(ids) do
   if not DEV_ONLY[id] then
     asset(id .. "-" .. version .. ".zip")
-    asset(id .. "-" .. version .. ".zip.sha256")
   end
 end
 for _, cart in ipairs({ "gleaming_complete", "gleaming_hard" }) do
   asset(cart .. ".g1rcart")
   asset("cart-" .. cart .. ".zip")
 end
+asset("sha256sums.txt")
 -- GitHub lists assets by name; shuffle-proof: the longest ids first, so a
 -- prefix pick (gleaming_dex for gleaming_dexnav) would show.
 table.sort(assets, function(a, b) return a.name > b.name end)
