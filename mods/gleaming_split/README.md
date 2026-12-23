@@ -35,11 +35,11 @@ Crystal's learnsets were made for the type rule, so some Pokemon gain or lose fr
 
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_split-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_split-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - Not together with Modern Johto (it has its own split): the two are marked as conflicting.
 - Gmarc's Gen 2 Voxel Mod: works beside it; the mark is drawn on the battle screen as in 2D. With [Gleaming Battle](../gleaming_battle/README.md) (BATTLE HUD GLEAMING) the move box, in 3D and on the flat screen, is that mod's card, and the mark sits on its tab instead.
 - [Gleaming Party](../gleaming_party/README.md) (SUMMARY GLEAMING): the summary's Moves page shows the same mark beside each move's type.

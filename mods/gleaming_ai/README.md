@@ -48,11 +48,11 @@ The highest level asked for wins; a request never lowers the player's choice.
 
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_ai-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_ai-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 
-- Pokemon Crystal only, gen1recomp v0.4.7 or newer.
+- Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - Gleaming Split, Gleaming Moveset, Gleaming Abilities and Gleaming Debug are optional. With Gleaming Split the AI reads each move's own category; Gleaming Moveset's moves are read like Crystal's; with Gleaming Abilities (ABILITIES on) it reads abilities, and that mod's own small layer on Crystal's AI steps aside at IMPROVED and SHARP.
 - Changes one engine function no hook reaches (the Pokemon a trainer sends in after a faint), so it asks for the `engine_internals` permission.
 

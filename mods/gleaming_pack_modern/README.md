@@ -30,10 +30,6 @@ The pack installs on Pokemon Gold and Silver as on Crystal: all its members run 
 
 Every member comes from this repository's latest Release, the same zips as installing them one by one.
 
-## Gold and Silver
-
-The pack is for Crystal. Gleaming Abilities, Gleaming Natures, Gleaming EVs and Gleaming IVs also run on Pokemon Gold and Silver: there, install them one by one. A pack cannot ask for a member on Crystal only: gen1recomp 0.4.7's loader counts a dependency's games by generation, so on Gold a pack would still need the Crystal-only members and be left out.
-
 ## What it does not do
 
 - It has no options and no save data, and it changes nothing in the game.
