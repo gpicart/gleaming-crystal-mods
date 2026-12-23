@@ -30,21 +30,26 @@ carries every mod's zip, named `<id>-<version>.zip`.
 
        tools/release.sh --github dist/
 
-   It writes each `<id>-<version>.zip`, its `.sha256`, and
+   It writes each `<id>-<version>.zip` and
    `dist/index-listing/mods/gpicart@<id>/` for the mod index; then each
    cartridge, `<cart>-<version>.g1rcart` (pinning the zips just built, by
    sha256), its Lua-free bundle `cart-<cart>.zip` and
-   `dist/index-listing/carts/gpicart@<cart>/`. It needs `.upstream/` at the
+   `dist/index-listing/carts/gpicart@<cart>/`; last, one `sha256sums.txt`
+   with the sha256 of every zip and cartridge (`sha256sum -c` reads it;
+   the launcher reads no sum file). It needs `.upstream/` at the
    pinned commit (`tools/upstream.sh`) for the engine's cartkit. The zips are
-   built from the commit with `core.autocrlf` off, and the `.sha256`,
+   built from the commit with `core.autocrlf` off, and `sha256sums.txt`,
    `cart.json` and `meta.json` files are written with LF line ends, so a
    Windows clone gives the same mod zips' content. The zips' bytes still
    differ between computers (each Python's zlib), and so do the sha256 a
    cartridge pins: every file of a Release comes from one build.
 4. A Release is created as a **draft**: tag `v<version>` on the merge
-   commit, not a pre-release, every zip and `.sha256`, each
-   `<cart>-<version>.g1rcart` and each `cart-<cart>.zip` as assets, the
-   CHANGELOG section as the notes. The owner publishes it.
+   commit, not a pre-release, every zip, each `<cart>-<version>.g1rcart`,
+   each `cart-<cart>.zip` and `sha256sums.txt` as assets (49 for 1.0.0).
+   The notes are short: what the release is, and links to the README and
+   the CHANGELOG at the tag (GitHub cuts a Release's notes at 125,000
+   characters; 1.0.0's CHANGELOG section is longer). The owner publishes
+   it.
 
 The debug menu (`gleaming_debug`) is a development tool and is never part
 of a Release: `tools/release.sh` skips it and it has no index entry.
@@ -58,7 +63,7 @@ install by hand.
 ## Packs
 
 The seven `mods/gleaming_pack_*/` folders ([packs-plan.md](packs-plan.md)) are
-released like any other mod: same version, their own zip and `.sha256`,
+released like any other mod: same version, their own zip and sum,
 their own index entry. `tools/release.sh` writes each listing's
 `dependencies` from the manifest, so a pack's entry in the index shows
 which members are missing.

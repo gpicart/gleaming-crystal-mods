@@ -3,7 +3,6 @@
 # the same way every time:
 #   <out>/<id>-<version>.zip          the mod's folder at the zip's root
 #                                     (its tests/ left out, LICENSE.md added)
-#   <out>/<id>-<version>.zip.sha256
 #   <out>/index-listing/mods/gpicart@<id>/   (--github) the mod index entry:
 #                                     docs/dev/index-listing/<id>/ plus this
 #                                     release's manifest values (the
@@ -18,6 +17,8 @@
 #                                     bundle (cart.json and label.png) for the
 #                                     mod index's cart listing
 #   <out>/index-listing/carts/gpicart@<cart>/   (--github) its index entry
+#   <out>/sha256sums.txt              the sha256 of every zip and cartridge
+#                                     above, as sha256sum writes them
 #
 #   tools/release.sh [--github] [<out dir>]     (default: dist/)
 #   tools/release.sh --dev [<out dir>]          the development-only mods
@@ -120,8 +121,6 @@ for i in ids:
                     z.writestr(info, fh.read())
     sha = hashlib.sha256(open(zpath, "rb").read()).hexdigest()
     shas[i] = sha
-    with open(zpath + ".sha256", "w", newline="\n") as fh:
-        fh.write(f"{sha}  {os.path.basename(zpath)}\n")
     print(f"  {zpath}\n  sha256 {sha}")
     if github:
         tpl = os.path.join(work, "docs", "dev", "index-listing", i)
@@ -253,6 +252,15 @@ for cid in cart_ids:
             fh.write("\n")
         shutil.copyfile(os.path.join(src, "description.md"), os.path.join(dest, "description.md"))
         print(f"  {bpath}\n  {dest}/")
+# One sha256sums.txt for every file of the Release (sha256sum -c reads
+# it); the launcher checks no sum file, a cartridge carries its pins' own.
+sums = []
+for f in sorted(os.listdir(out)):
+    if f.endswith(".zip") or f.endswith(".g1rcart"):
+        sums.append(f"{hashlib.sha256(open(os.path.join(out, f), 'rb').read()).hexdigest()}  {f}\n")
+with open(os.path.join(out, "sha256sums.txt"), "w", newline="\n") as fh:
+    fh.writelines(sums)
+print(f"  {os.path.join(out, 'sha256sums.txt')} ({len(sums)} files)")
 print(f"{'development build' if dev else 'release'} {version}: {len(ids)} mod(s), {len(cart_ids)} cartridge(s)")
 PY
 echo "from $COMMIT"
