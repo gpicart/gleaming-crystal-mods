@@ -37,6 +37,8 @@ return function(mod)
   local Yard = require(src .. "Yard")
   local Garden = require(src .. "Garden")
   local Tiles = require(src .. "GardenTiles")
+  local DeskArt = require(src .. "DeskArt")
+  local BasementDecor = require(src .. "BasementDecor")
   local Day = require(src .. "Day")
   local exports = mod.exports or {}
   mod.exports = exports
@@ -149,6 +151,17 @@ return function(mod)
       end)
       if not okL then warn("the basements' dolls are not set: " .. tostring(errL)) end
     end
+    -- Gleaming's posters, plants, crib and rug (src/BasementDecor.lua).
+    local okP, errP = pcall(function()
+      local tilesets = data.gen2Tilesets or {}
+      local okT, TileAttrs = pcall(require, "src.world.gen2.TileAttrs")
+      local ids = BasementDecor.register(tilesets[BasementDecor.TILESET], tilesets[BasementDecor.FROM],
+        okT and TileAttrs or nil)
+      for _, id in ipairs({ Basement.ID, DayCareMap.ID }) do
+        BasementDecor.paint(data.gen2Maps and data.gen2Maps[id], ids)
+      end
+    end)
+    if not okP then warn("the basements' posters are not set: " .. tostring(errP)) end
   end
   local function place()
     local data = game and game.data
@@ -199,13 +212,13 @@ return function(mod)
   local painted = setmetatable({}, { __mode = "k" })
   local okAtlas, WorldAtlas = pcall(require, "src.world.gen2.World")
   if okAtlas and type(WorldAtlas) == "table" and type(WorldAtlas.atlasFor) == "function" then
-    Patch.wrap(WorldAtlas, "atlasFor", "gleaming_house.tiles", function(original, self, mapDef, ...)
-      local atlas, tileset = original(self, mapDef, ...)
-      if not (atlas and mapDef and mapDef.tileset == Yard.TILESET) or painted[atlas] then return atlas, tileset end
-      local ok, new = pcall(Tiles.repaint, atlas, tileset and tileset.tilesPerRow)
+    -- The sheet `atlas` swapped for `paint()`'s (once; a failure keeps the
+    -- game's and says `what` is not drawn).
+    local function swap(self, atlas, tileset, what, paint)
+      local ok, new = pcall(paint)
       if not ok then
         painted[atlas] = true
-        warn("the garden's tiles are not drawn: " .. tostring(new))
+        warn(what .. " not drawn: " .. tostring(new))
         return atlas, tileset
       end
       painted[new] = true
@@ -213,6 +226,29 @@ return function(mod)
         if v == atlas then self.atlasCache[k] = new end
       end
       return new, tileset
+    end
+    local function roomData()
+      local rooms = game and game.data and game.data.gen2Tilesets
+      local room = rooms and rooms[BasementDecor.FROM]
+      return require("src.render.Assets").imageData(room.image)
+    end
+    Patch.wrap(WorldAtlas, "atlasFor", "gleaming_house.tiles", function(original, self, mapDef, ...)
+      local atlas, tileset = original(self, mapDef, ...)
+      if not (atlas and mapDef) or painted[atlas] then return atlas, tileset end
+      local per = tileset and tileset.tilesPerRow
+      -- The basements' posters (src/BasementDecor.lua).
+      if mapDef.tileset == BasementDecor.TILESET and tileset and tileset.gleamingHouseBasementCopies then
+        return swap(self, atlas, tileset, "the basements' posters are", function()
+          return BasementDecor.repaint(atlas, roomData(), tileset.gleamingHouseBasementCopies, per)
+        end)
+      end
+      -- The desk's top arm (src/DeskArt.lua).
+      if mapDef.tileset == DeskArt.TILESET then
+        if tileset then DeskArt.install(tileset) end
+        return swap(self, atlas, tileset, "the desk's arm is", function() return DeskArt.repaint(atlas, per) end)
+      end
+      if mapDef.tileset ~= Yard.TILESET then return atlas, tileset end
+      return swap(self, atlas, tileset, "the garden's tiles are", function() return Tiles.repaint(atlas, per) end)
     end)
   end
 
@@ -318,6 +354,16 @@ return function(mod)
   -- Nora, the advisor and the upgrades (pull request 3).
   local Upgrades = require(src .. "Upgrades")
   exports.Upgrades = Upgrades
+  -- Nora and the advisor in Gleaming's Lady (src/LadySprite.lua): the
+  -- sheet drawn when the engine first loads it, the records and palettes
+  -- on the game's data when it is ready.
+  local LadySprite = require(src .. "LadySprite")
+  exports.LadySprite = LadySprite
+  LadySprite.install(require("src.render.Assets"), function(...) return love.image.newImageData(...) end)
+  mod.events:on("game.ready", function(payload)
+    local g = payload and payload.game or game
+    if g and g.data then pcall(LadySprite.apply, g.data) end
+  end)
   exports.Agent = require(src .. "Agent")
   exports.Desk = require(src .. "Desk")
   exports.nora = require(src .. "Nora").install(mod, {

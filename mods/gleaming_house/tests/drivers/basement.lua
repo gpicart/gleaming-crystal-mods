@@ -85,6 +85,10 @@ return function(game)
   local dolls = {}
   for _, o in ipairs(def.objects or {}) do if o.doll then dolls[#dolls + 1] = o.doll end end
   ok(table.concat(dolls, ",") == "MACHOP,VOLTORB,GEODUDE,ODDISH", "Gleaming's dolls (%s)", table.concat(dolls, ","))
+  -- Gleaming's posters and plant (src/BasementDecor.lua).
+  local deco = data.gen2Tilesets[def.tileset].gleamingHouseBasement
+  ok(deco and def.blocks[2] == deco.pikachu and def.blocks[5] == deco.clefairy and def.blocks[24] == deco.plant,
+    "two posters and a plant")
   shot("bare")
   -- And up again.
   at(Basement.ID, Basement.STAIRS.x, Basement.STAIRS.y + 1, "up")

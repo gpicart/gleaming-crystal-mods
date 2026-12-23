@@ -194,6 +194,30 @@ do
   T.eq(#Catalogue.tiles(), #Catalogue.PIECES + 1, "the dining table's two blocks copied")
 end
 
+-- Crystal's decorations at her desk: offered while the player lacks them,
+-- bought through the game's flags.
+do
+  local data = {}
+  local store = { get = function(_, key) return data[key] end, set = function(_, key, v) data[key] = v end }
+  local flags = { [8] = true }
+  local decos = { owns = function(id) return flags[id] == true end, give = function(id) flags[id] = true end }
+  local money = 3500
+  local env = { money = function() return money end, spend = function(n) money = money - n end, decos = decos }
+  T.eq(#Catalogue.DECOS, 13, "3 beds, 4 carpets, 3 plants, 3 posters")
+  T.eq(#Catalogue.forSale(store, decos), #Catalogue.PIECES + 12, "the blue carpet already owned is not offered")
+  T.eq(#Catalogue.forSale(store), #Catalogue.PIECES, "without the game's flags only her furniture")
+  T.check(Catalogue.buy(store, "deco:3", env), "the pink bed bought")
+  T.check(flags[3] == true and money == 500, "its flag set, ¥3,000 paid")
+  local ok, why = Catalogue.buy(store, "deco:3", env)
+  T.check(not ok and why == "owned", "only once")
+  ok, why = Catalogue.buy(store, "deco:13", env)
+  T.check(not ok and why == "poor", "not without the money")
+  ok, why = Catalogue.buy(store, "deco:13", { money = function() return 1e6 end, spend = function() end })
+  T.check(not ok and why == "unknown", "no flags, no sale")
+  T.eq(Catalogue.price("deco:17", function(n) return math.floor(n / 2) end), 500, "CASUAL halves a poster")
+  T.eq(Catalogue.owns(store, "deco:3"), false, "a decoration is not kept in the mod's save")
+end
+
 -- The mode, driven by its presses.
 do
   local DecorMode = require("mods.gleaming_house.src.DecorMode")

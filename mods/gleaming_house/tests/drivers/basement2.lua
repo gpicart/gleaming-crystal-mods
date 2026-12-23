@@ -114,6 +114,9 @@ return function(game)
   end
   ok(#people == 1 and people[1].sprite == "SPRITE_GRANNY", "the lady alone")
   ok(dolls == 4, "four dolls on her table (%d)", dolls)
+  local deco = data.gen2Tilesets[B2.tileset].gleamingHouseBasement
+  ok(deco and B2.blocks[2] == deco.jigglypuff and B2.blocks[12] == deco.crib and B2.blocks[9] == deco.rug,
+    "Gleaming's posters, crib and rug")
   shot("daycare-empty")
   at(DayCareMap.ID, 0, 1, "up")
   U.hold(game, "up", 30)

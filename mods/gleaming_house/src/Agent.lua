@@ -228,7 +228,7 @@ function Agent.upgrades(vm, env)
   local progress = env.progress()
   local open, later = Upgrades.offers(env.store, progress)
   -- FURNITURE: a row before CANCEL while she has pieces to sell.
-  local furniture = env.furniture and #Catalogue.forSale(env.store) > 0
+  local furniture = env.furniture and #Catalogue.forSale(env.store, env.decos) > 0
   if #open == 0 and not furniture then
     vm:showRaw(Agent.laterText(later))
     return "later"
@@ -273,7 +273,7 @@ end
 -- "no", "poor" or the piece's id.
 function Agent.furniture(vm, env)
   local T = Agent.TEXT
-  local list = Catalogue.forSale(env.store)
+  local list = Catalogue.forSale(env.store, env.decos)
   if #list == 0 then
     vm:showRaw(T.soldOut)
     return "soldout"

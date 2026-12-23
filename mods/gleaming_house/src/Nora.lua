@@ -19,12 +19,12 @@ Nora.NORA_SCRIPT = "gleaming_house:nora"
 Nora.ADVISOR_SCRIPT = "gleaming_house:advisor"
 Nora.NORA_TALK = "gleaming_house:nora_talk"
 Nora.ADVISOR_TALK = "gleaming_house:advisor_talk"
--- Crystal's sprites and palettes: Nora a Teacher in pink, the advisor a
--- Beauty in green (the object palette override, 8 + PAL_NPC_*), both
--- SPRITEMOVEDATA_STANDING_LEFT.
+-- Gleaming's Lady (src/LadySprite.lua), Nora in purple and the advisor in
+-- teal: the sprite carries its own palette, so the object's palette byte
+-- is 0.  Both SPRITEMOVEDATA_STANDING_LEFT.
 Nora.PEOPLE = {
-  nora = { sprite = "SPRITE_TEACHER", palette = 12, script = Nora.NORA_SCRIPT, at = Desk.NORA },
-  advisor = { sprite = "SPRITE_BEAUTY", palette = 10, script = Nora.ADVISOR_SCRIPT, at = Desk.ADVISOR },
+  nora = { sprite = "SPRITE_GLEAMING_NORA", palette = 0, script = Nora.NORA_SCRIPT, at = Desk.NORA },
+  advisor = { sprite = "SPRITE_GLEAMING_ADVISOR", palette = 0, script = Nora.ADVISOR_SCRIPT, at = Desk.ADVISOR },
 }
 Nora.STANDING_LEFT = 8
 
@@ -157,6 +157,15 @@ function Nora.install(mod, deps)
     return ListBox.ask(game(), S(), vm, text, labels, { money = showMoney and money or nil })
   end
 
+  local function decos()
+    local w = game() and game().world
+    local okD, D = pcall(require, "src.core.gen2.Decorations")
+    if not (w and w.events and okD and D) then return nil end
+    return {
+      owns = function(id) return D.owns(w.events, id) end,
+      give = function(id) D.give(w.events, id) end,
+    }
+  end
   local function env(vm)
     return {
       store = mod.save,
@@ -173,6 +182,9 @@ function Nora.install(mod, deps)
       casual = Nora.casual(mod),
       pay = Nora.pay(mod),
       furniture = true,
+      -- Crystal's decorations she sells too (src/Catalogue.lua DECOS): the
+      -- bedroom's flags in the game's events.
+      decos = decos(),
       yesNo = function(text) return yesNo(vm, text) end,
       menu = function(text, labels) return menu(vm, text, labels, true) end,
       setOwned = function() deps.setOwned(true) end,
