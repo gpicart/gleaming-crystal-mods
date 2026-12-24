@@ -2,7 +2,7 @@
   "id": "gleaming_agenda",
   "title": "Gleaming Agenda",
   "author": "gpicart",
-  "summary": "Gleaming Crystal's AGENDA for Pokemon Crystal: what is on today and this week (the Bug-Catching Contest, the weekday siblings, Lapras, the swarms, the Lucky Number, Buena's password, the phone's rematches and gifts), a GUIDE, a news station on the radio, and a registry the other Gleaming events mods add to. Needs Gleaming UI.",
+  "summary": "Gleaming Crystal's AGENDA for Pokemon Crystal: what is on today and this week, a GUIDE, a news station on the radio, and a registry the other Gleaming events mods add to. Needs Gleaming UI.",
   "categories": ["UI"],
   "tags": ["crystal", "ui", "pokegear", "agenda", "events", "calendar", "pack-world"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",

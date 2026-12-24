@@ -2,7 +2,7 @@
   "id": "gleaming_frontier",
   "title": "Gleaming Frontier",
   "author": "gpicart",
-  "summary": "Trial Isle for Pokemon Crystal: a tower of ten floors with bosses and a prize, the Battle Hall and the Battle Arcade. Battle Points won there and in Crystal's Battle Tower, spent in a BP shop on training items and what money cannot easily buy.",
+  "summary": "Trial Isle for Pokemon Crystal: a ten-floor tower with bosses, the Battle Hall and the Battle Arcade, and a BP shop for Battle Points won there and in the Battle Tower.",
   "categories": ["GAMEPLAY"],
   "tags": ["crystal", "battle-points", "frontier", "training", "items", "pack-postgame"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",

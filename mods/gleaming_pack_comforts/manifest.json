@@ -1,13 +1,13 @@
 {
   "id": "gleaming_pack_comforts",
-  "name": "Gleaming Pack: Comforts",
-  "version": "1.0.0",
+  "name": "Quality of Life Pack",
+  "version": "1.0.1",
   "github": "gpicart/gleaming-crystal-mods",
   "api": 2,
   "game_version": ">=0.4.7",
   "entry": "main.lua",
   "profile": "content",
-  "category": "GAMEPLAY",
+  "category": "QOL",
   "games": ["gold", "silver", "crystal"],
   "priority": 100,
   "dependencies": [

@@ -31,7 +31,7 @@ The mod runs on Pokemon Gold and Silver as on Crystal. MOMENTS' second choice re
 
 ## Installing
 
-From gen1recomp's mod manager, or download `gleaming_moments-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It is part of [Gleaming Pack: Look](../gleaming_pack_look/README.md). It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
+From gen1recomp's mod manager, or download `gleaming_moments-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It is part of [Modern UI Pack](../gleaming_pack_look/README.md). It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp.
 
 ## Compatibility
 

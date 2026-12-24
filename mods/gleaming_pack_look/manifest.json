@@ -1,7 +1,7 @@
 {
   "id": "gleaming_pack_look",
-  "name": "Gleaming Pack: Look",
-  "version": "1.0.0",
+  "name": "Modern UI Pack",
+  "version": "1.0.1",
   "github": "gpicart/gleaming-crystal-mods",
   "api": 2,
   "game_version": ">=0.4.7",

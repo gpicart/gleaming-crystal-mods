@@ -8,7 +8,7 @@ one and checks it. It bundles no files.
 | Cartridge | Pins |
 | --- | --- |
 | Gleaming Complete (`gleaming_complete`) | every released mod of this repository |
-| Gleaming Hard (`gleaming_hard`) | the Look, Modern Battles and Challenge packs' mods, with DIFFICULTY on HARD |
+| Gleaming Hard (`gleaming_hard`) | the Modern UI, Modern Battle Mechanics and Hard Mode packs' mods, with DIFFICULTY on HARD |
 
 Each folder holds:
 

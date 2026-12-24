@@ -1,4 +1,4 @@
--- Gleaming Pack: Postgame (docs/dev/packs-plan.md): more to do after the story.
+-- Postgame Content Pack (docs/dev/packs-plan.md): more to do after the story.
 --
 -- A pack has no code of its own.  Its manifest names every member and the
 -- members' own hard dependencies, flat, so that the launcher's Dependency
@@ -6,5 +6,5 @@
 -- options, no save data and changes nothing in the game; this file only
 -- says in the log that the pack is there.
 return function(mod)
-  mod.log:info("%s: a pack, no code of its own", "Gleaming Pack: Postgame")
+  mod.log:info("%s: a pack, no code of its own", "Postgame Content Pack")
 end

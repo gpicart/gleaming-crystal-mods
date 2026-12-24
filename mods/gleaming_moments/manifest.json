@@ -1,7 +1,7 @@
 {
   "id": "gleaming_moments",
   "name": "Gleaming Moments",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "github": "gpicart/gleaming-crystal-mods",
   "api": 2,
   "game_version": ">=0.4.7",
