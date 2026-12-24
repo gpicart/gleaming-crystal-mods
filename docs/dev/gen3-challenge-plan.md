@@ -1,10 +1,13 @@
-# Gen 3 Challenge: adv_ai, adv_scaling, adv_difficulty
+# adv_challenge: plan
 
-The Challenge pack for the Gen 3 games on gen1recomp (Ruby, Sapphire,
-Emerald, FireRed, LeafGreen): a trainer AI that plays better, level
-scaling, and the Hard and Ultra difficulties. They are new mods, not ports (prefix `adv_`, gpicart's pick; no clash in the mod index):
-every Gen 2 mod of this repository requires Gen 2 engine modules, so the
-rules and the data come over and the code is written again.
+One mod for the Gen 3 games on gen1recomp (Ruby, Sapphire, Emerald,
+FireRed, LeafGreen) with what the Challenge pack does on Crystal: a trainer
+AI that plays better, level scaling, and the Hard and Ultra difficulties.
+It lives in its own repository, `gpicart/adv-challenge`, as
+`mods/adv_challenge/` (prefix `adv_`, gpicart's pick; no clash in the mod
+index). It is new code, not a port: every mod of `gleaming-crystal-mods`
+requires Gen 2 engine modules, so the rules and the data come over and the
+code is written again.
 
 Status: proposed. Merging this pull request is gpicart's OK to start coding.
 
@@ -46,38 +49,38 @@ KO and never weigh what a move does. That is the cheapest and biggest gain.
   Gen 3 lacks.
 - Boss teams for all five games: three tables (Emerald, Ruby/Sapphire,
   FireRed/LeafGreen).
-- Every mod claims `"games": ["gen3"]`.
+- One mod, `adv_challenge`, not three plus a pack (gpicart), in its own
+  repository; it claims `"games": ["gen3"]`.
 
-## Shared with the split thread
+## Shared with the split mod
 
-Agreed with the `adv_split` thread so it is done once:
+Agreed with the `adv_split` thread (repository `gpicart/adv-split`):
 
-- Mods live in this repository under `mods/<id>/`. Ids: `adv_ai`,
-  `adv_scaling`, `adv_difficulty`, `adv_split` and the
-  pack `adv_pack_challenge`. Manifest: `"api": 3`,
-  `"games": ["gen3"]`, permission `engine_internals`.
-- A second engine pin only for Gen 3: v0.4.20 in `.upstream3/`, with
-  `tools/upstream3.sh` and `tools/driver3.sh`
-  (`VERSION=emerald|ruby|sapphire|firered|leafgreen`). The Gen 2 pin stays
-  v0.4.7. The split's PR 1 builds it; these mods reuse it.
-- The split exports `category(moveId)` (`"physical"`, `"special"`,
+- Manifest: `"api": 3`, `"games": ["gen3"]`, permission `engine_internals`.
+- Engine pin v0.4.20 (`ed201a9`) in `.upstream/` with `tools/upstream.sh`,
+  and `tools/driver.sh` (`VERSION=emerald|ruby|sapphire|firered|leafgreen`).
+  adv-split writes them in its PR 1; this repository copies them as they
+  are. Whoever changes one tells the other.
+- adv_split exports `category(moveId)` (`"physical"`, `"special"`,
   `"status"`) and `enabled()`. The AI and the EV spreads read the category
-  from there when the split is on, else from the move's type.
+  from there when the split is installed and on, else from the move's type.
 
-## The mods
+## The mod
 
-| Mod | Options | Needs |
+| Part | Options | Default |
 | --- | --- | --- |
-| `adv_ai` | TRAINER AI: GAME / IMPROVED / SHARP | nothing; optional `adv_split` |
-| `adv_scaling` | LEVEL SCALING: OFF / BOSSES / ALL, WILD SCALING: OFF / ON, SCALE FROM | nothing |
-| `adv_difficulty` | DIFFICULTY: NORMAL / HARD / ULTRA | `adv_ai`; optional `adv_scaling`, `adv_split` |
-| `adv_pack_challenge` | none | the three mods |
+| AI | TRAINER AI: GAME / IMPROVED / SHARP | IMPROVED |
+| Scaling | LEVEL SCALING: OFF / BOSSES / ALL, WILD SCALING: OFF / ON, SCALE FROM | OFF |
+| Difficulty | DIFFICULTY: NORMAL / HARD / ULTRA (Hard and Ultra force SHARP) | NORMAL |
+
+Each part works alone; with every row at its first value the game plays as
+the ROM. Optional dependency: `adv_split`.
 
 The rows go in the game's own OPTIONS screen through `ui.options.rows`
 (two screens: Ruby/Sapphire/Emerald and FireRed/LeafGreen). A picture of
 both is sent before the first row is coded.
 
-## adv_ai
+## AI
 
 - IMPROVED (default): every trainer gets
   `CHECK_BAD_MOVE | TRY_TO_FAINT | CHECK_VIABILITY`, what the ROM gives
@@ -96,7 +99,7 @@ both is sent before the first row is coded.
   stock teams, TSV out) gives the baseline before any layer, and every
   layer PR shows before/after numbers.
 
-## adv_scaling
+## Scaling
 
 The Gen 2 rules, unchanged:
 
@@ -107,13 +110,12 @@ The Gen 2 rules, unchanged:
   Gen 2's fixed levels) and learn up to two level moves met on the way.
 - SCALE FROM: the badge count from which scaling starts.
 - Nothing is stored; it is computed when the battle starts.
-- Bosses per game come from the difficulty tables when that mod is on,
-  else from a short list of trainer classes (leaders, Elite Four,
+- Bosses per game come from the difficulty tables, else from a short list of trainer classes (leaders, Elite Four,
   champion, rival, team bosses and admins).
 
-## adv_difficulty
+## Difficulty
 
-Same rules as `gleaming_difficulty`, with Gen 3's data:
+Same rules as Crystal's `gleaming_difficulty`, with Gen 3's data:
 
 - HARD: bosses get their table team (bigger as badges grow, up to six),
   natures, abilities from the species' two slots, held items, and EVs by
@@ -141,29 +143,29 @@ same rules on HARD and ULTRA.
 
 ## Pull requests
 
-| # | Mod | What |
+| # | Part | What |
 | --- | --- | --- |
-| 0 | split thread | `.upstream3/`, `tools/driver3.sh`, test runner for Gen 3 mods |
-| 1 | ai | Skeleton, OPTIONS row (picture first), IMPROVED and SHARP flags, Gen 3 `ai_report` + baseline |
-| 2 | ai | Switch and replacement layers |
-| 3 | ai | Item rule and screens/drops by moves |
-| 4 | scaling | Skeleton, rows, trainer levels, evolve and moves on the way |
-| 5 | scaling | WILD SCALING, SCALE FROM, closing |
-| 6 | difficulty | Skeleton, DIFFICULTY row, rules (EVs, natures, IVs, items, legality test), boss lists per game |
-| 7 | difficulty | Emerald boss table |
-| 8 | difficulty | Ruby/Sapphire boss table |
-| 9 | difficulty | FireRed/LeafGreen boss table |
-| 10 | difficulty | Ordinary trainers, bags, `adv_pack_challenge`, docs, closing |
+| 1 | base | Repository base, harness copied from adv-split, mod skeleton, OPTIONS rows (picture first), mod save |
+| 2 | AI | IMPROVED and SHARP flags, Gen 3 `ai_report` + baseline |
+| 3 | AI | Switch and replacement layers |
+| 4 | AI | Item rule and screens/drops by moves |
+| 5 | Scaling | Trainer levels, evolve and moves on the way |
+| 6 | Scaling | WILD SCALING and SCALE FROM |
+| 7 | Difficulty | Rules (EVs, natures, IVs, items, legality test), boss lists per game, `boss_report` |
+| 8 | Difficulty | Emerald boss table |
+| 9 | Difficulty | Ruby/Sapphire boss table |
+| 10 | Difficulty | FireRed/LeafGreen boss table |
+| 11 | all | Ordinary trainers, bags, README, release, closing |
 
 ## Order
 
-PR 0 first (split thread). Then PRs 1 and 4 in parallel; 2, 3 and 5 after
-their mod's first PR. PR 6 after 1 (it asks for SHARP); 7, 8 and 9 in
-parallel after 6; 10 last.
+PR 1 first (after adv-split's PR 1 has the harness). Then 2, 5 and 7 in
+parallel; 3 and 4 after 2; 6 after 5; 8, 9 and 10 in parallel after 7;
+11 last.
 
 ## Tests
 
-- Unit tests per mod as in Gen 2 (`tests/`), run against `.upstream3/`.
+- Unit tests as in Gen 2 (`tests/`), run against `.upstream/` (v0.4.20).
 - Drivers on Emerald and FireRed for every PR; Ruby or Sapphire for the
   tables and the OPTIONS row once their ROMs are uploaded. LeafGreen shares
   FireRed's code and tables: one boot driver is enough.
@@ -171,5 +173,5 @@ parallel after 6; 10 last.
 
 ## Out of this plan
 
-Run rules, the physical/special split (own thread), new moves and
+Run rules, the physical/special split (`adv_split`), new moves and
 abilities, UI restyles, and the other packs.
