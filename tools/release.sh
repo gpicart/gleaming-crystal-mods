@@ -8,7 +8,9 @@
 #                                     release's manifest values (the
 #                                     listing's games must match the
 #                                     manifest's and be among its tags;
-#                                     its hard dependencies as strings)
+#                                     its hard dependencies as strings,
+#                                     its conflicts; summary and categories
+#                                     checked against the index's schema)
 #   <out>/<cart>-<version>.g1rcart    each cartridge in carts/ (carts/README.md):
 #                                     its template with this repository's pins
 #                                     filled in (version, zip sha256), packed by
@@ -75,6 +77,10 @@ git -c core.autocrlf=false archive --format=tar HEAD "${PARTS[@]}" | tar -x -C "
 
 python3 -I - "$WORK" "$OUT" "$STAMP" "$GITHUB" "$DEV" "$DEV_ONLY" "$ENGINE" <<'PY'
 import hashlib, json, os, shutil, subprocess, sys, time, zipfile
+
+# The mod index's categories (gen1recomp-mod-index schema/mod.schema.json).
+INDEX_CATEGORIES = {"GAMEPLAY", "CONTENT", "BALANCE", "ART", "AUDIO", "UI", "QOL", "TRANSLATION",
+                    "TOTAL_CONVERSION", "LIBRARY", "TOOL", "OTHER"}
 work, out, stamp, github = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4] == "1"
 dev, dev_only, engine = sys.argv[5] == "1", set(sys.argv[6].split()), sys.argv[7]
 when = time.gmtime(max(stamp, 315532800))[:6]   # zip dates start in 1980
@@ -144,6 +150,15 @@ for i in ids:
                 for d in m.get("dependencies", [])]
         if deps:
             meta["dependencies"] = deps
+        conflicts = [c if isinstance(c, str) else c["id"] for c in m.get("conflicts", [])]
+        if conflicts:
+            meta["conflicts"] = conflicts
+        # The mod index's schema refuses these; fail here, not on its pull request.
+        if len(meta.get("summary", "")) > 200:
+            sys.exit(f"error: docs/dev/index-listing/{i}/meta.json summary is over 200 characters")
+        bad = [c for c in meta.get("categories", []) if c not in INDEX_CATEGORIES]
+        if bad:
+            sys.exit(f"error: docs/dev/index-listing/{i}/meta.json categories {bad} are not the index's")
         dest = os.path.join(out, "index-listing", "mods", f"{meta['author']}@{i}")
         os.makedirs(dest, exist_ok=True)
         with open(os.path.join(dest, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:

@@ -2,7 +2,7 @@
   "id": "gleaming_dex",
   "title": "Gleaming Dex",
   "author": "gpicart",
-  "summary": "Gleaming Crystal's Pokedex for Pokemon Gold, Silver and Crystal: the list as rows with Crystal's icon, the number, the name and a ball once caught, and a card for the picked species. Needs Gleaming UI.",
+  "summary": "Gleaming Crystal's Pokedex for Pokemon Gold, Silver and Crystal: the list as rows with icon, number, name and a ball once caught, and a card for the picked species. Needs Gleaming UI.",
   "categories": ["UI"],
   "tags": ["gold", "silver", "crystal", "ui", "pokedex", "menu", "pack-look"],
   "repo": "https://github.com/gpicart/gleaming-crystal-mods",

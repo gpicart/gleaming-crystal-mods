@@ -2,8 +2,8 @@
 -- every carts/<id>/ folder keeps, read from the repository itself.
 --
 --   * Gleaming Complete pins every released mod of this repository, packs
---     left out; Gleaming Hard pins the Look, Modern Battles and Challenge
---     packs' dependencies, and sets DIFFICULTY to HARD;
+--     left out; Gleaming Hard pins the Modern UI, Modern Battle Mechanics and
+--     Hard Mode packs' dependencies, and sets DIFFICULTY to HARD;
 --   * a pin of this repository names only its id (and enabled or options):
 --     tools/release.sh writes the rest; every hard dependency of a pin is
 --     pinned too, and every option a pin sets is one its mod defines;
@@ -174,7 +174,7 @@ if hard then
     for _, spec in ipairs(packs[pack] and packs[pack].dependencies or {}) do want[depId(spec)] = true end
   end
   T.eq(table.concat(sortedKeys(pinSet(hard)), ","), table.concat(sortedKeys(want), ","),
-    "gleaming_hard pins the Look, Modern Battles and Challenge packs' mods")
+    "gleaming_hard pins the Modern UI, Modern Battle Mechanics and Hard Mode packs' mods")
   local pins = pinSet(hard)
   for _, pin in ipairs(hard.mods) do
     local expected = HARD_OPTIONS[pin.id]

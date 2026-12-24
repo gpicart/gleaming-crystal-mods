@@ -25,7 +25,7 @@ Twelve new held items. Each has its own name, words in the bag and price, and wo
 
 The Choice items lock the holder on the first move it uses until it leaves the field; the battle menu refuses the others ("The CHOICE BAND allows only one move!") and, with every other move locked or out of PP, it Struggles. The Assault Vest refuses status moves the same way. Trainers' Pokemon follow the same rules: the AI only sees the moves they can use.
 
-Physical or special is the move's category with Gleaming Split, its type's without. Part of Gleaming Pack: Modern Battles. With Gleaming Menus, each has its own drawing in the bag, after its icon in the modern games; without it, Crystal's plain item icon. 
+Physical or special is the move's category with Gleaming Split, its type's without. Part of Modern Battle Mechanics Pack. With Gleaming Menus, each has its own drawing in the bag, after its icon in the modern games; without it, Crystal's plain item icon. 
 ## Where to buy them
 
 - **HARD and ULTRA** (Gleaming Difficulty): the marts, by badges. From 3 badges MUSCLE BAND, WISE GLASSES, SHELL BELL (¥4,000) and EVIOLITE (¥2,000) at every general mart but Violet's and Azalea's; from 6 badges the other eight (¥4,000) at Goldenrod 3F, Celadon 5F and the Indigo Plateau; Laser phones to tell you (Elm without Gleaming Rivals).

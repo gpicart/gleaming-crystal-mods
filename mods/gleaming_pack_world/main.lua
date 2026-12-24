@@ -1,4 +1,4 @@
--- Gleaming Pack: Living Johto (docs/dev/packs-plan.md): a world that goes on without you.
+-- Living World Pack (docs/dev/packs-plan.md): a world that goes on without you.
 --
 -- A pack has no code of its own.  Its manifest names every member and the
 -- members' own hard dependencies, flat, so that the launcher's Dependency
@@ -6,5 +6,5 @@
 -- options, no save data and changes nothing in the game; this file only
 -- says in the log that the pack is there.
 return function(mod)
-  mod.log:info("%s: a pack, no code of its own", "Gleaming Pack: Living Johto")
+  mod.log:info("%s: a pack, no code of its own", "Living World Pack")
 end

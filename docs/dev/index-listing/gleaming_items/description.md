@@ -11,6 +11,6 @@ The modern battle items for the original Pokemon Gold, Silver and Crystal, with 
 - ROCKY HELMET: a contact move's attacker loses a sixth of its max HP. SHELL BELL: an eighth of the damage dealt back.
 - On HARD and ULTRA, Gleaming Difficulty's marts sell them by badges; Gleaming Frontier's BP shop for 24 BP each.
 - Physical or special follows the move's category with Gleaming Split.
-- Part of Gleaming Pack: Modern Battles.
+- Part of Modern Battle Mechanics Pack.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).

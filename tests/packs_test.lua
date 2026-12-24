@@ -188,7 +188,7 @@ for _, pack in ipairs(packs) do
     T.eq(#(r.conflicts or {}), 0, pack .. ": no conflicts")
     T.eq(#(r.permissions or {}), 0, pack .. ": no permissions")
     T.eq(r.github, REPO, pack .. ": this repository for updates")
-    T.check(r.name:match("^Gleaming Pack: ") ~= nil, pack .. ": named Gleaming Pack: ...")
+    T.check(r.name:match("%S Pack$") ~= nil, pack .. ": named ... Pack")
 
     -- The entry only logs: no options, no hooks, no save data.
     local main = readFile("mods/" .. pack .. "/main.lua") or ""

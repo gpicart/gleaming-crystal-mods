@@ -16,13 +16,13 @@ Thirty-seven mods are a lot to pick one by one, so they also come in seven **pac
 
 | Pack | Members | Games |
 | --- | --- | --- |
-| [Gleaming Pack: Look](mods/gleaming_pack_look/README.md) (`gleaming_pack_look`) | Gleaming UI, Menus, Party, Box, Dex, Pokegear, Battle, Card, Moments and Voxel: Gleaming Crystal's look. | Gold, Silver, Crystal |
-| [Gleaming Pack: Modern Battles](mods/gleaming_pack_modern/README.md) (`gleaming_pack_modern`) | Gleaming Split, Moveset, Abilities, Natures, EVs, IVs and Items: battles as in the later games. | Gold, Silver, Crystal |
-| [Gleaming Pack: Challenge](mods/gleaming_pack_challenge/README.md) (`gleaming_pack_challenge`) | Gleaming AI, Difficulty, Scaling and Runs (and EVs, which Difficulty needs): a harder game, and run rules picked at NEW GAME. | Gold, Silver, Crystal |
-| [Gleaming Pack: Comforts](mods/gleaming_pack_comforts/README.md) (`gleaming_pack_comforts`) | Gleaming Comforts and Exp: a smoother game. | Gold, Silver, Crystal |
-| [Gleaming Pack: Living Johto](mods/gleaming_pack_world/README.md) (`gleaming_pack_world`) | Gleaming Clock, Agenda, Daily, Rockets, Rivals and House (and UI, which Agenda needs): a world that goes on without you. | Crystal |
-| [Gleaming Pack: Postgame](mods/gleaming_pack_postgame/README.md) (`gleaming_pack_postgame`) | Gleaming Frontier, Rematch and Records: more to do after the story. | Crystal |
-| [Gleaming Pack: Collector](mods/gleaming_pack_collector/README.md) (`gleaming_pack_collector`) | Gleaming DexNav, Shiny, Wild and Celebi (and UI, which DexNav needs): for filling the Pokedex. | Crystal |
+| [Modern UI Pack](mods/gleaming_pack_look/README.md) (`gleaming_pack_look`) | Gleaming UI, Menus, Party, Box, Dex, Pokegear, Battle, Card, Moments and Voxel: Gleaming Crystal's look. | Gold, Silver, Crystal |
+| [Modern Battle Mechanics Pack](mods/gleaming_pack_modern/README.md) (`gleaming_pack_modern`) | Gleaming Split, Moveset, Abilities, Natures, EVs, IVs and Items: battles as in the later games. | Gold, Silver, Crystal |
+| [Hard Mode Pack](mods/gleaming_pack_challenge/README.md) (`gleaming_pack_challenge`) | Gleaming AI, Difficulty, Scaling and Runs (and EVs, which Difficulty needs): a harder game, and run rules picked at NEW GAME. | Gold, Silver, Crystal |
+| [Quality of Life Pack](mods/gleaming_pack_comforts/README.md) (`gleaming_pack_comforts`) | Gleaming Comforts and Exp: a smoother game. | Gold, Silver, Crystal |
+| [Living World Pack](mods/gleaming_pack_world/README.md) (`gleaming_pack_world`) | Gleaming Clock, Agenda, Daily, Rockets, Rivals and House (and UI, which Agenda needs): a world that goes on without you. | Crystal |
+| [Postgame Content Pack](mods/gleaming_pack_postgame/README.md) (`gleaming_pack_postgame`) | Gleaming Frontier, Rematch and Records: more to do after the story. | Crystal |
+| [Shiny & Pokedex Hunting Pack](mods/gleaming_pack_collector/README.md) (`gleaming_pack_collector`) | Gleaming DexNav, Shiny, Wild and Celebi (and UI, which DexNav needs): for filling the Pokedex. | Crystal |
 
 Gleaming Unlocks is in no pack, on purpose: it hides information the other mods show, and a pack would hide it from players who never asked for that.
 
@@ -37,7 +37,7 @@ Removing a pack leaves its members installed. Switching a member off is fine: th
 Two **cartridges** set up a whole Crystal game in one click, each in its own save folder (a game started with the mods one by one does not carry over):
 
 - **Gleaming Complete** (`gleaming_complete-<version>.g1rcart`): every Gleaming mod, Gleaming Unlocks included.
-- **Gleaming Hard** (`gleaming_hard-<version>.g1rcart`): the Look, Modern Battles and Challenge packs' mods, with DIFFICULTY on HARD.
+- **Gleaming Hard** (`gleaming_hard-<version>.g1rcart`): the Modern UI, Modern Battle Mechanics and Hard Mode packs' mods, with DIFFICULTY on HARD.
 
 Both are open cartridges: the options you change are kept, and other mods you have installed run beside them. Download the `.g1rcart` from the [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest), or install it from the mod index; the launcher downloads every mod it pins. More in [carts/README.md](carts/README.md).
 
@@ -105,7 +105,7 @@ Twenty-six mods run on Pokemon Gold and Silver as well as Crystal:
 
 gen1recomp runs the three games on the same Gen 2 code, so these work there as in Crystal. What they do with a Crystal-only mod (Gleaming Rivals, Gleaming House, Gleaming Frontier, Gleaming Debug...) is Crystal's only.
 
-Every other mod here is for Crystal only: gen1recomp's loader leaves it out on Gold and Silver. Of the [packs](#packs), Look, Modern Battles, Challenge and Comforts run on Gold and Silver too; the other three are for Crystal only (on Gold and Silver, install Gleaming DexNav and Gleaming Shiny by hand).
+Every other mod here is for Crystal only: gen1recomp's loader leaves it out on Gold and Silver. Of the [packs](#packs), Modern UI, Modern Battle Mechanics, Hard Mode and Quality of Life run on Gold and Silver too; the other three are for Crystal only (on Gold and Silver, install Gleaming DexNav and Gleaming Shiny by hand).
 
 ## Use of AI
 

@@ -2,6 +2,11 @@
 
 What the player notices, per release. All the mods in this repository share one version number; each line names its mod.
 
+## 1.0.1 (2026-12-24)
+
+- Packs: the seven packs have names that say what they bring, so they are easy to find in the mod index and the launcher: Modern UI Pack (was Gleaming Pack: Look), Modern Battle Mechanics Pack (Modern Battles), Hard Mode Pack (Challenge), Quality of Life Pack (Comforts), Living World Pack (Living Johto), Postgame Content Pack (Postgame) and Shiny & Pokedex Hunting Pack (Collector). Their ids, members and games do not change, so an installed pack updates in place.
+- Mod index: the entries' summaries fit the index's 200 characters, the Quality of Life Pack is listed under QOL, the Hard Mode Pack under BALANCE and Gleaming Voxel under ART, and Gleaming Celebi and Gleaming Split list the mods they conflict with.
+
 ## 1.0.0 (2026-12-23)
 
 The first release: Gleaming Split, Gleaming Moveset, Gleaming Scaling, Gleaming EVs, Gleaming AI, Gleaming Difficulty, Gleaming Exp, Gleaming Shiny, Gleaming Comforts, Gleaming UI, Gleaming Battle, Gleaming Menus, Gleaming Pokegear, Gleaming Party, Gleaming Dex, Gleaming Abilities, Gleaming DexNav, Gleaming Box and Gleaming Clock. Gleaming Natures, Gleaming EVs, Gleaming IVs, Gleaming Abilities, Gleaming AI, Gleaming Scaling, Gleaming Difficulty, Gleaming Split, Gleaming Moveset, Gleaming Comforts, Gleaming Exp, Gleaming Shiny, Gleaming Unlocks and the ten Gleaming look mods (UI, Menus, Party, Box, Dex, DexNav, Pokegear, Battle, Card, Moments) also run on Pokemon Gold and Silver; the others are for Crystal only.
