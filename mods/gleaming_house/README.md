@@ -153,3 +153,5 @@ From gen1recomp's mod manager, or download `gleaming_house-<version>.zip` from t
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+Not covered by it: the sprite of Nora and the house advisor (`src/LadySprite.lua`) is the Lady of [Polished Crystal](https://github.com/Rangi42/polishedcrystal), by Rangi42 and its contributors, and stays theirs.
