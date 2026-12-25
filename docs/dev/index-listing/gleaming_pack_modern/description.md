@@ -1,7 +1,7 @@
-A pack for the original Pokemon Crystal, for battles as in the later games. It has no code of its own: it asks for its members, and the launcher offers to download each one from this repository's Release.
+A pack for the original Pokemon Gold, Silver and Crystal, for battles as in the later games. It has no code of its own: it asks for its members, and the launcher offers to download each one from this repository's Release.
 
-- Gleaming Split: The physical/special split for Pokemon Crystal: every move is physical or special by itself, with Counter, Mirror Coat, the AI and a category mark to match.
-- Gleaming Moveset: Gleaming Crystal's movesets for Pokemon Crystal: level-up, egg, TM and tutor lists written by role, and the newer moves they need.
+- Gleaming Split: The physical/special split for Pokemon Gold, Silver and Crystal: every move is physical or special by itself, with Counter, Mirror Coat, the AI and a category mark to match.
+- Gleaming Moveset: Gleaming Crystal's movesets for Pokemon Gold, Silver and Crystal: level-up, egg, TM and tutor lists written by role, and the newer moves they need.
 - Gleaming Abilities: The later games' abilities for Pokemon Gold, Silver and Crystal: each of the 251 Pokemon gets its abilities, hidden ones included.
 - Gleaming Natures: Natures for Pokemon Gold, Silver and Crystal: each Pokemon has one of the 25 natures of the modern games, which raises one stat by a tenth and lowers another.
 - Gleaming EVs: Modern EVs for Pokemon Gold, Silver and Crystal: 252 a stat and 510 in all in place of stat experience, Special Attack and Special Defense trained apart.

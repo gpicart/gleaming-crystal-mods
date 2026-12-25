@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's movesets for the original Pokemon Gold, Silver and Crystal: level-up, egg, TM and tutor lists written by role, and the newer moves those lists need. Needs [Gleaming Split](../gleaming_split/README.md).
 
-**Version 1.0.0.** The plan is [docs/dev/moveset-plan.md](../../docs/dev/moveset-plan.md).
+Part of the [Modern Battle Mechanics Pack](../gleaming_pack_modern/README.md).
 
 ## What it changes
 
@@ -161,3 +161,7 @@ GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../.
 ## Gold and Silver
 
 The mod works on Pokemon Gold and Silver as on Crystal ([plan](../../docs/dev/gold-silver-ai-plan.md)): the same lists, new moves, Fairy type, TMs in the same marts and places, the move tutors and the egg-move tutor. Gold and Silver have no move tutor in Goldenrod; Flamethrower, Thunderbolt and Ice Beam are TMs of this mod at Goldenrod's 5th floor, as on Crystal.
+
+## Plan
+
+For developers, how it was designed: [docs/dev/moveset-plan.md](../../docs/dev/moveset-plan.md).

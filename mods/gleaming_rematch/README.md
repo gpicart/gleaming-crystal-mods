@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Rematches in the original Pokemon Crystal: Gleaming Crystal's REMATCH and the gym leaders' rematches after Red, for the original game.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_rematch, 3 pull requests). All three are in: REMATCH, the leaders' rematches after Red, and the rows in Gleaming Agenda and Gleaming Debug.
+Part of the [Postgame Content Pack](../gleaming_pack_postgame/README.md).
 
 ## What it changes
 
@@ -88,3 +88,7 @@ From gen1recomp's mod manager, or download `gleaming_rematch-<version>.zip` from
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/events-plan.md](../../docs/dev/events-plan.md).

@@ -2,9 +2,9 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Rivals for the original Pokemon Crystal, beside Silver. The first is **Kris**: the protagonist you did not choose (Kris when you play the boy, Chris when you play the girl), an optimistic rival who cheers you on. Then Gleaming Crystal's two rivals, **Cap** and **Laser** ([plan](../../docs/dev/cap-laser-plan.md), 9 pull requests, all in): their eleven story battles, their scenes together, their numbers and tips, their house visits, their ending at Mt. Silver's summit and their places in the other Gleaming mods.
+Rivals for the original Pokemon Crystal, beside Silver. The first is **Kris**: the protagonist you did not choose (Kris when you play the boy, Chris when you play the girl), an optimistic rival who cheers you on. Then Gleaming Crystal's two rivals, **Cap** and **Laser**: their eleven story battles, their scenes together, their numbers and tips, their house visits, their ending at Mt. Silver's summit and their places in the other Gleaming mods.
 
-The plan is [docs/dev/rivals-plan.md](../../docs/dev/rivals-plan.md) (6 pull requests). All six are in: Kris at home, Kris's teams, the scene in Elm's lab, the seven meetings on the way and the Gleaming Debug tab. More rivals may come later.
+Part of the [Living World Pack](../gleaming_pack_world/README.md).
 
 ## What it changes
 
@@ -50,3 +50,7 @@ From gen1recomp's mod manager, or download `gleaming_rivals-<version>.zip` from 
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/rivals-plan.md](../../docs/dev/rivals-plan.md), [docs/dev/cap-laser-plan.md](../../docs/dev/cap-laser-plan.md).

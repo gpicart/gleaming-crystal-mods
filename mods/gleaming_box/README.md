@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's PC boxes for the original Pokemon Gold, Silver and Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_box, 4 pull requests, all done).
+Part of the [Modern UI Pack](../gleaming_pack_look/README.md).
 
 ## What it changes
 
@@ -57,3 +57,11 @@ From gen1recomp's mod manager, or download `gleaming_box-<version>.zip` and `gle
 ## For other mods
 
 `exports.on()` says whether PC BOXES is GLEAMING now. `exports.open(game, { party = true })` opens the screen over the game (on the party with `party`). `exports.openAnywhere(game)` does what START's BOX row does.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md).

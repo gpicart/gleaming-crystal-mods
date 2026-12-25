@@ -2,9 +2,9 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's look for the original Pokemon Gold, Silver and Crystal, the base. Four more mods are planned on top of it (the battle, the menus, the party and the Pokegear), each needing this one.
+Gleaming Crystal's look for the original Pokemon Gold, Silver and Crystal, the base. Nine more mods stand on it, each needing this one: [Menus](../gleaming_menus/README.md), [Party](../gleaming_party/README.md), [Box](../gleaming_box/README.md), [Dex](../gleaming_dex/README.md), [DexNav](../gleaming_dexnav/README.md), [Pokegear](../gleaming_pokegear/README.md), [Battle](../gleaming_battle/README.md), [Card](../gleaming_card/README.md) and [Moments](../gleaming_moments/README.md).
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_ui, 3 pull requests, all in); the box menus and kit.ListBox come from [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md) (PR 1), and so does the map's name sign (PR 2).
+Part of the [Modern UI Pack](../gleaming_pack_look/README.md).
 
 ## What it changes
 
@@ -69,3 +69,7 @@ From gen1recomp's mod manager, or download `gleaming_ui-<version>.zip` from the 
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md), [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md).

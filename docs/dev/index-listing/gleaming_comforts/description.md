@@ -20,6 +20,8 @@ Small comforts for the original Pokemon Gold, Silver and Crystal, each with its 
 - TREE MALLET: a key item from Ilex Forest's Headbutt man; it shakes Headbutt trees with no Pokemon that knows the move.
 - LOW HP BEEP (SHORT): the low HP alarm in battle sounds three seconds, then stops while the bar stays red; ALWAYS is Crystal's, OFF never.
 - CAN EVOLVE (on): a mark in the party list for a Pokemon that can evolve now.
+- TRADE EVOS (on): the trade evolutions happen without a trade, at level 37 or with the item used from the bag.
+- STONE SHOP: a clerk in Goldenrod Dept. Store 4F sells the six evolution stones.
 - RELEARN (on): a RELEARN row in a Pokemon's menu lists the level-up moves it can learn again, free, as in Gleaming Crystal.
 - CASUAL (off): trainers pay double prize money; the Gleaming mods' own prices are halved.
 

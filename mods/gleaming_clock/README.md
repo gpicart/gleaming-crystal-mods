@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The game's own clock for the original Pokemon Crystal: morning, day and night come and go while you play, at the pace you pick, instead of following your computer's clock.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_clock, 4 pull requests). All four done: 1, the clock, the day counter and DAY LENGTH; 2, the new game's start and the bed; 3, the slow dusk; 4, the debug tab, the AGENDA's rows and these docs.
+Part of the [Living World Pack](../gleaming_pack_world/README.md).
 
 ## What it changes
 
@@ -61,3 +61,7 @@ From gen1recomp's mod manager, or download `gleaming_clock-<version>.zip` from t
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/events-plan.md](../../docs/dev/events-plan.md).

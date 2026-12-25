@@ -1,4 +1,4 @@
-Level scaling for the original Pokemon Crystal. Trainers' Pokemon rise to your team's level, so the game keeps up with you whatever order you play it in.
+Level scaling for the original Pokemon Gold, Silver and Crystal. Trainers' Pokemon rise to your team's level, so the game keeps up with you whatever order you play it in.
 
 - LEVEL SCALING BOSSES (default): leaders, the Elite Four, the Champion, Red, your rival and Team Rocket's executives bring their strongest Pokemon two levels above yours.
 - LEVEL SCALING ALL: every other trainer too, five levels below yours.

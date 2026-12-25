@@ -4,9 +4,9 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern individual values (IVs) for the original Pokemon Gold, Silver and Crystal: six IVs from 0 to 31 in place of the four DVs from 0 to 15, with HP and Special Defense getting their own.
 
-The plan was [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md) (8 pull requests); Gold and Silver came with [docs/dev/gold-silver-plan.md](../../docs/dev/gold-silver-plan.md).
-
 Gold and Silver keep their Pokemon in the same DVs as Crystal and read them with the same rules, so where this page says "Crystal's" (DVs, formula, Hidden Power, shiny pattern) it means Gold's and Silver's too. Gold and Silver have no Battle Tower, so the lines about it are Crystal's only.
+
+Part of the [Modern Battle Mechanics Pack](../gleaming_pack_modern/README.md).
 
 ## What changes, said plainly
 
@@ -34,10 +34,10 @@ With [Gleaming Party](../gleaming_party/README.md)'s summary, the Stats page's D
 
 - **Two new items**, in the ITEM pocket: **BOTTLE CAP** (one IV to 31) and **GOLD CAP** (all six to 31). They are not used from the bag and a mart pays nothing for them; the Hyper Trainer sells them.
 - **The Hyper Trainer** stands in Goldenrod's Pokemon Center, against the right wall, as Gleaming Crystal's Mr. Hyper's brother does, a Cool Trainer in green (with [Gleaming EVs](../gleaming_evs/README.md), Mr. Efficient stands above him). He is there **only with CASUAL on** ([Gleaming Comforts](../gleaming_comforts/README.md)) **and Whitney's PLAINBADGE**, as Gleaming Crystal's brother is there only with CASUAL. The first time both hold, Kris calls to say so (Prof. Elm without Gleaming Rivals or Kris's number), once in a save. Talk to him with a cap: with both kinds he asks which one, then the Pokemon, and with a BOTTLE CAP the stat, each shown with its IV. He sets it to 31 and keeps the cap; a GOLD CAP does all six. Any level: there is no level rule. A stat already at 31 costs nothing, and B at any question keeps the cap. Without a cap he only says what he does.
-- **He sells the caps too**, as in Gleaming Crystal: BUY / TRAIN / QUIT. BUY opens his mart: BOTTLE CAP ¥100 (Gleaming Crystal's price), GOLD CAP ¥600. Without CASUAL he is not there, and the caps from BP and coins have no use but [Gleaming House](../gleaming_house/README.md)'s HYPER TRAIN.
+- **He sells the caps too**, as in Gleaming Crystal: BUY / TRAIN / QUIT. BUY opens his mart: BOTTLE CAP ¥100 (Gleaming Crystal's price), GOLD CAP ¥600. Without CASUAL he is not there and a cap waits in the bag until you turn it on; [Gleaming House](../gleaming_house/README.md)'s own trainer does HYPER TRAIN for free, with no cap, after the Hall of Fame.
 - **The Hyper Trainer is in the same place in Gold, Silver and Crystal**: Goldenrod's Pokemon Center has the same blocks in the three games.
-- **Goldenrod Game Corner sells BOTTLE CAPs for coins** when Gleaming Frontier is not installed, which is always the case in Gold and Silver: the TM prize counter has a fifth row, BOTTLE CAP for 2500 coins, before CANCEL. It works like the TMs: YES with enough coins gives one cap and takes the coins. Caps are never sold for money. With Gleaming Frontier installed (Crystal) the counter keeps its own three TMs.
-- **Where else caps come from** is the next pull request of [the plan](../../docs/dev/casual-cup-shiny-plan.md): the BP shop with Gleaming Frontier, the weekly cup, COMPLETION with Gleaming Records, and Gleaming Daily's market. GOLD CAPs come only from those, so Gold and Silver have none.
+- **Goldenrod Game Corner sells BOTTLE CAPs for coins** when Gleaming Frontier is not installed, which is always the case in Gold and Silver: the TM prize counter has a fifth row, BOTTLE CAP for 2500 coins, before CANCEL. It works like the TMs: YES with enough coins gives one cap and takes the coins. With Gleaming Frontier installed (Crystal) the counter keeps its own three TMs.
+- **Where else GOLD CAPs come from** (Crystal only): each weekly cup won with [Gleaming Frontier](../gleaming_frontier/README.md), and Cap and Laser's ending with [Gleaming Rivals](../gleaming_rivals/README.md).
 
 ## Trading
 
@@ -96,3 +96,7 @@ From gen1recomp's mod manager, or download `gleaming_ivs-<version>.zip` from the
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/ivs-plan.md](../../docs/dev/ivs-plan.md), [docs/dev/gold-silver-plan.md](../../docs/dev/gold-silver-plan.md).

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Things that change every day in the original Pokemon Crystal: an outbreak, the weather, an alpha Pokemon, a wandering trainer, the Champion's challenger, missions, an Underground market and a daily gift. Each day's are decided by the day and your trainer ID, so reloading never changes them and two players see different ones.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_daily, 9 pull requests). All nine done: 1, the day's rule and the options; 2, the outbreak; 3, the weather; 4, the alpha; 5, the wandering trainer; 6, the Champion's challenger; 7, the missions and their board; 8, the Underground market and the daily gift; 9, the debug tab, the AGENDA's rows and these docs.
+Part of the [Living World Pack](../gleaming_pack_world/README.md).
 
 ## Options
 
@@ -151,3 +151,7 @@ From gen1recomp's mod manager, or download `gleaming_daily-<version>.zip` from t
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/events-plan.md](../../docs/dev/events-plan.md).

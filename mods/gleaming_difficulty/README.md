@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Hard and Ultra for the original Pokemon Gold, Silver and Crystal: trained bosses and a sharper trainer AI. The DIFFICULTY option picks NORMAL (the default, Crystal as it is), HARD or ULTRA.
 
-**Version 1.0.0.** The plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md) (gleaming_difficulty, 6 pull requests).
+Part of the [Hard Mode Pack](../gleaming_pack_challenge/README.md).
 
 ## What it changes
 
@@ -73,3 +73,7 @@ GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../.
 ## Gold and Silver
 
 The mod works on Pokemon Gold and Silver as on Crystal ([plan](../../docs/dev/gold-silver-ai-plan.md)). Their bosses are the same trainers with the same teams as Crystal's, so the written teams fit them as they are. The written teams keep their moves there on purpose, so on HARD and ULTRA a boss may know a move you cannot teach that Pokemon in Gold or Silver: Flamethrower, Thunderbolt and Ice Beam (Crystal's move tutor; Gold and Silver have none), and moves Crystal added to a few lists: Crunch on the executives' Arbok, Metal Claw on Whitney's Teddiursa, Tri Attack on Magneton. With [Gleaming Moveset](../gleaming_moveset/README.md) installed, the three tutor moves are TMs in Mahogany, so you can teach them too. Gleaming Debug's rows are Crystal's only.
+
+## Plan
+
+For developers, how it was designed: [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md).

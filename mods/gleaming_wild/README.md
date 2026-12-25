@@ -4,9 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gold's and Silver's wild Pokemon on the original Pokemon Crystal's maps, so the species Crystal left out can be caught without a trade.
 
-Version 1.0.0. The plan is [docs/dev/wild-plan.md](../../docs/dev/wild-plan.md).
-
-Part of [Shiny & Pokedex Hunting Pack](../gleaming_pack_collector/README.md).
+Part of the [Shiny & Pokedex Hunting Pack](../gleaming_pack_collector/README.md).
 
 ## What changes, said plainly
 
@@ -51,3 +49,15 @@ With Gleaming Debug installed, START > DEBUG > Mods > Wild: the version the last
 ## For other mods
 
 `mod.find("gleaming_wild").exports`: `on()` (MIXED in play), `tables([data])` (Gold's and Silver's tables in the engine's shape, `{ GOLD = { grass, water }, SILVER = {...} }`, the same tables every call), `last()` (the version the last encounter rolled: CRYSTAL, GOLD or SILVER), `union(encounters[, data])` (each map's three rows in one table, Crystal's first, for "who lives here" readers; the encounters themselves on CRYSTAL), `entries(tables, mapId, terrain, daytime[, data])` (the mixed table as the DexNav lists it; nil on CRYSTAL), `Mix`, `Legends` (the list and the plain functions of `src/Legends.lua`), `legends` (`env()`, `caught(key)`, `open(key)`, `setCaught(key, bool)` and `setRedBeaten(bool)` for a debug tab, `refresh()`), `redBeaten()`. On `encounter.roll` the mod sits at priority 100: links inside it read the picked table in `ctx.tables` and the version in `ctx.version`.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_wild-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp, v0.4.7 or newer.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/wild-plan.md](../../docs/dev/wild-plan.md).

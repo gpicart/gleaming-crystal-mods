@@ -4,9 +4,9 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Modern effort values (EVs) for the original Pokemon Gold, Silver and Crystal: 252 a stat and 510 in all, in place of Crystal's stat experience, with Special Attack and Special Defense trained apart.
 
-> **On its own, this mod makes your team weaker than in Crystal.** Crystal lets every Pokemon max all its stats with stat experience, and every battle trains all of them at once. Here a Pokemon maxes two stats at most (510 EVs in all), and a battle gives only 1 to 3 EVs, so training takes far longer. Crystal's trainers do not change to make up for it. The mod is made to go with a harder game (the coming Gleaming Difficulty needs it, so that your team and the bosses follow the same 510 rule); install it alone only if you want the later games' rules and accept the weaker team.
+> **On its own, this mod makes your team weaker than in Crystal.** Crystal lets every Pokemon max all its stats with stat experience, and every battle trains all of them at once. Here a Pokemon maxes two stats at most (510 EVs in all), and a battle gives only 1 to 3 EVs, so training takes far longer. Crystal's trainers do not change to make up for it. The mod is made to go with a harder game ([Gleaming Difficulty](../gleaming_difficulty/README.md) needs it, so that your team and the bosses follow the same 510 rule); install it alone only if you want the later games' rules and accept the weaker team.
 
-The plan was [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md) (6 pull requests).
+Part of the [Modern Battle Mechanics Pack](../gleaming_pack_modern/README.md).
 
 ## What changes, said plainly
 
@@ -104,3 +104,7 @@ From gen1recomp's mod manager, or download `gleaming_evs-<version>.zip` from the
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/evs-plan.md](../../docs/dev/evs-plan.md).

@@ -4,8 +4,6 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's info key items for the original Pokemon Crystal, Gold and Silver. Along the story, the leaders and Prof. Elm hand out eight key items, and each one opens a piece of information the other Gleaming mods otherwise keep back. Who does not install this mod sees everything, as before.
 
-The plan is [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md), section 5 (gleaming_unlocks, 3 pull requests).
-
 ## What it changes
 
 - Each giver hands the item over right after their TM (Prof. Elm right after the S.S.TICKET): one line, Crystal's "received" box with the key item jingle, and one line on what it does.
@@ -65,3 +63,7 @@ On Gold and Silver, with this mod, Gleaming Party, IVs, EVs, Dex, DexNav and Com
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md).

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's DexNav for the original Pokemon Gold, Silver and Crystal: what lives where you stand, by way of meeting it. Needs Gleaming UI.
 
-The plan was [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md) (gleaming_dexnav, 5 pull requests), all in: version 1.0.0.
+Part of the [Shiny & Pokedex Hunting Pack](../gleaming_pack_collector/README.md).
 
 ## The screen
 
@@ -115,3 +115,15 @@ The rows driver reads every map of Crystal at each time of day and checks the sh
 The area driver opens the screen from START (Crystal's list, or the phone with Gleaming Menus), moves, changes the time and draws Route 29, Route 32, Union Cave, Ilex Forest and a house.
 
 The card driver opens species' cards (seen, never seen, Headbutt, WILD SCALING). The call driver checks each reason a call is refused, in front of a tree and of water, and a called battle. The chain driver checks the marks, the end on another map, a called Pidgey's three DVs at 15 and egg move, and the count after a knock-out.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_dexnav-<version>.zip` and `gleaming_ui-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip them into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp, v0.4.7 or newer.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/dex-dexnav-box-plan.md](../../docs/dev/dex-dexnav-box-plan.md).

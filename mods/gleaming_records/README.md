@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's records for the original Pokemon Crystal: counters of what you have done, marks for what is done once, achievements that pay Crystal's items, and a COMPLETION page, all on three pages more of the trainer card.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_records, 5 pull requests, all in: 1.0.0).
+Part of the [Postgame Content Pack](../gleaming_pack_postgame/README.md).
 
 ## What it changes
 
@@ -82,3 +82,7 @@ From gen1recomp's mod manager, or download `gleaming_records-<version>.zip` from
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/events-plan.md](../../docs/dev/events-plan.md).

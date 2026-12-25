@@ -76,7 +76,7 @@ which members are missing.
 - **A mod that gains or loses a game** can change a pack's games: a pack
   runs on the games all its dependencies run on. Change the pack's
   manifest, listing (`games` and the game tags), README and the Games
-  column of the root README's Packs table together.
+  column of the Packs tables in the root README and docs/mods.md together.
 - **After the first public Release**, the owner installs one pack in the
   real launcher on Windows, from the index and from a dropped zip, and
   checks that Pull All Available brings every member. That is the only

@@ -2,11 +2,11 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Gleaming Crystal's battle HUD for the original Pokemon Gold, Silver and Crystal, in the 3D battle of [Gmarc's Gen 2 Voxel Mod](https://github.com/gmarcmods/gmarcs_gen2_voxel_mod). It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
+Gleaming Crystal's battle HUD for the original Pokemon Gold, Silver and Crystal, on the flat screen and in the 3D battle of [Gmarc's Gen 2 Voxel Mod](https://github.com/gmarcmods/gmarcs_gen2_voxel_mod). It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
 The cards are made for the 3D battle of the voxel mod, the way Gleaming Crystal is meant to be played, and the flat screen has them too.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_battle, 4 pull requests, all in).
+Part of the [Modern UI Pack](../gleaming_pack_look/README.md).
 
 ## What it changes
 
@@ -60,3 +60,7 @@ From gen1recomp's mod manager, or download `gleaming_battle-<version>.zip` and `
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md).

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's menus for the original Pokemon Gold, Silver and Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), the base of every Gleaming UI mod.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 pull requests, all in: 1.0.0). The pockets and the sorting are in [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md); the new game's screens in [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md).
+Part of the [Modern UI Pack](../gleaming_pack_look/README.md).
 
 ## What it changes
 
@@ -53,7 +53,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - the names are in mixed case ("Lyra"); the letter's own words are as they were written;
   - with CRYSTAL both screens are Crystal's. Writing a letter has NAMING's keys.
 
-- **NAMING** GLEAMING (the default) or CRYSTAL, on the same page, at once (the screens-rest plan, [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md), PR 3):
+- **NAMING** GLEAMING (the default) or CRYSTAL, on the same page, at once:
   - the naming screen (your name, the rival's, a nickname, a box with Gleaming Box's RENAME) has a dark bar with a chip saying what is named ("Nickname", "Your name", "Rival's name", "Box name": red for a Pokemon, blue for a person, the box's own colour for a box) and, at the right, "SEL" and the board's case on an orange pill (ABC or abc);
   - under it the game's icon in a small white box (the Pokemon's, your walking self, the rival; a box for a box), the species with its gender and shiny star or the box's name, and how many letters of how many ("5/10"); then the entry in a white field: the letters typed, an orange line under the next slot, grey ones on the rest;
   - the board is Crystal's own, each key a white card and the picked one yellow with an orange outline. A blank cell of Crystal's board types a space, so it shows a short grey line;
@@ -62,7 +62,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_menus, 7 
   - what you press and what it does are Crystal's: the cursor's moves, SELECT, B, START, a full name parking the cursor on OK;
   - with CRYSTAL both screens are Crystal's.
 
-- **PC** GLEAMING (the default) or CRYSTAL, on the same page (the screens-rest plan, PR 5): the PC and the screens beside it in the bag's look. Their keys, sounds and lines are Crystal's; the PC's own menus, the yes/no and the boxes of lines get Gleaming UI's MENUS:
+- **PC** GLEAMING (the default) or CRYSTAL, on the same page: the PC and the screens beside it in the bag's look. Their keys, sounds and lines are Crystal's; the PC's own menus, the yes/no and the boxes of lines get Gleaming UI's MENUS:
   - the item PC's **Withdraw** and **Toss** lists as the bag's cards, four in view: the item's drawing, its name, how many and its description, Cancel last; the bar says Withdraw or Toss and how many of the 50 stacks are in use. The quantity box and the lines come up over the bottom, as in the bag;
   - **DECORATION** fills the screen with rows: each kind you own something of with a tile (coloured when something of it is set up), its name and how many you own, Exit last, and under the list what of that kind is in the room; a kind's list marks the piece set up "In room", ends with Put It Away and Cancel, and says under it what picking the row does. The dolls' side question and Mom's lines are boxes over the list;
   - the **Bank of Mom** as a panel over the room: what is saved and what you hold, the amount on six cells with the picked one between two arrows, and what both will be after; that line is red when it cannot happen (Mom then says no, as in Crystal);
@@ -112,3 +112,7 @@ From gen1recomp's mod manager, or download `gleaming_menus-<version>.zip` and `g
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
 
 Not covered by it: the five Exp. Candy icons (`src/ItemArt.lua`) are traced from the official ones, which are the property of Nintendo, Creatures Inc. and GAME FREAK inc.
+
+## Plan
+
+For developers, how it was designed: [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md), [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md), [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md).

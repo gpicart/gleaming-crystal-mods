@@ -4,7 +4,9 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The later games' abilities for the original Pokemon Gold, Silver and Crystal: each of the 251 Pokemon gets the abilities the later games gave it, hidden ones included, and they work in battle.
 
-Every ability works as in the newest games, in battle and, for the ones that have a use there, outside it (below). Also here: the summary's ABILITY page, the battle's line, hidden abilities in the wild, two items to change an ability, trainers with mixed abilities and a small layer on Crystal's AI, and abilities on Gleaming Difficulty's bosses. The plan was [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md).
+Every ability works as in the newest games, in battle and, for the ones that have a use there, outside it (below). Also here: the summary's ABILITY page, the battle's line, hidden abilities in the wild, two items to change an ability, trainers with mixed abilities and a small layer on Crystal's AI, and abilities on Gleaming Difficulty's bosses.
+
+Part of the [Modern Battle Mechanics Pack](../gleaming_pack_modern/README.md).
 
 ## What there is now
 
@@ -14,7 +16,7 @@ Every ability works as in the newest games, in battle and, for the ones that hav
 
 ## On screen
 
-- **The summary's ABILITY page.** Crystal's summary gets a fourth page, orange, after the blue one, with its own square beside the other three: the ability's name, a line saying what it does, HIDDEN when it is the hidden one, and "Not in effect yet." while its rule is still to come. Left and right go round the four pages; A turns the page on the first three and closes on the fourth, as on Crystal's last page. With Gleaming Party's GLEAMING summary the page is not added: its Stats page shows the ability under the stats instead, in Gleaming Crystal's look. ABILITIES OFF gives Crystal's three pages back.
+- **The summary's ABILITY page.** Crystal's summary gets a fourth page, orange, after the blue one, with its own square beside the other three: the ability's name, a line saying what it does, and HIDDEN when it is the hidden one. Left and right go round the four pages; A turns the page on the first three and closes on the fourth, as on Crystal's last page. With Gleaming Party's GLEAMING summary the page is not added: its Stats page shows the ability under the stats instead, in Gleaming Crystal's look. ABILITIES OFF gives Crystal's three pages back.
 - **The battle's line.** When an ability does something, the text box says so first ("GYARADOS's Intimidate!", "Enemy SNUBBULL's Intimidate!"), then its effect in Crystal's own words. An ability that only changes a number says nothing, as in the later games.
 - **With Gleaming Battle's cards** (BATTLE HUD GLEAMING), the line also hangs a purple tab with the ability's name on that Pokemon's card while it and its effect are read, and START's INFO panel writes each Pokemon's ability on its card: yours always, the foe's once it has shown in that battle ("Ability ?" until then). See [Gleaming Battle](../gleaming_battle/README.md).
 
@@ -32,9 +34,9 @@ Every ability works as in the newest games, in battle and, for the ones that hav
 - **Speed Boost**: Speed up one at every turn's end, not on the turn it came in.
 - **Rain Dish**: a sixteenth of its HP back in the rain. **Dry Skin**: an eighth back in the rain and an eighth lost in the sun; Water moves heal it a quarter instead of hurting, Fire moves hit it a quarter harder. **Solar Power**: Sp. Atk half again in the sun, an eighth of its HP lost each turn there. **Ice Body**: a sixteenth back in a hailstorm (Crystal has none; Gleaming Moveset's Hail brings it).
 - **Shed Skin**: 30% at each turn's end to heal its status. **Hydration**: its status heals at the turn's end in the rain.
-- **Sand Veil, Sand Rush, Sand Force, Overcoat**: the sandstorm does not hurt them (Sand Veil's, Sand Rush's and Sand Force's other effects are in wave 1 below; Overcoat's powder part comes with wave 2).
+- **Sand Veil, Sand Rush, Sand Force, Overcoat**: the sandstorm does not hurt them (Sand Veil's, Sand Rush's and Sand Force's other effects are under The numbers below, Overcoat's powder part under Moves stopped or drunk).
 
-### Wave 1: the numbers
+### The numbers
 
 As in the newest games in a single battle, and silent there, except Sturdy. Cloud Nine on the field turns the weather off for all of them.
 
@@ -45,7 +47,7 @@ As in the newest games in a single battle, and silent there, except Sturdy. Clou
 - **Speed and priority.** Swift Swim, Chlorophyll and Sand Rush double its Speed in rain, harsh sunlight and a sandstorm. Quick Feet raises it by half while it has a status, and paralysis does not cut it. Prankster: its status moves come one step sooner (the later games' rule that Dark types ignore them is not here: Crystal's moves do not say whom they aim at).
 - **Light Metal** halves its weight, and no move in Crystal reads weight, so it does nothing, as in a battle with no such move.
 
-### Wave 2: moves stopped or drunk
+### Moves stopped or drunk
 
 The ability is asked after Protect and Fly or Dig, and before accuracy: a drunk move never misses. The user still spends its PP. The charge turn of a two-turn move does not reach the target, so Solar Beam is drunk on the turn it fires.
 
@@ -85,7 +87,7 @@ Only a foe's drops; a Pokemon's own (Close Combat) pass. Growl, Screech and Inti
 - A Ghost is never trapped. Baton Pass, U-turn and a foe's Roar still take a trapped Pokemon out. A trainer does not switch out a trapped Pokemon; a trapped wild Pokemon does not flee.
 - **Run Away**: always gets away from a wild Pokemon, even from Mean Look, Wrap and the three above.
 
-### Wave 4: the hard ones
+### The hard ones
 
 - **Mold Breaker**: says so on entering; while its move runs, the target's defensive abilities (Levitate, Sturdy, Thick Fat, Magic Bounce, Unaware, Contrary, Sticky Hold and the like, as the later games list them) count for nothing.
 - **Neutralizing Gas**: says so on entering ("Neutralizing gas filled the area!"); while its holder is out every other ability does nothing. When it leaves or faints, "The neutralizing gas wore off!"; the other side's entry abilities do not run again then.
@@ -156,11 +158,11 @@ Crystal's trainer AI does not know abilities. The mod adds one small layer to it
 
 ## Gold and Silver
 
-The mod runs on Pokemon Gold and Silver as on Crystal: the same abilities and rules, the ABILITY page, hidden abilities in the wild, ABILITY CAP and ABILITYPATCH (sold after the vitamins at Goldenrod Dept. Store 4F and Celadon Dept. Store 5F, as in Crystal) and the layer on the trainer AI. Where this page says Crystal, read the game you play. The Gleaming mods it works beside (Gleaming Difficulty, Gleaming AI, Gleaming Party, Gleaming Moveset, Gleaming Debug) are for Crystal only, so on Gold and Silver the parts that need them are not there.
+The mod runs on Pokemon Gold and Silver as on Crystal: the same abilities and rules, the ABILITY page, hidden abilities in the wild, ABILITY CAP and ABILITYPATCH (sold after the vitamins at Goldenrod Dept. Store 4F and Celadon Dept. Store 5F, as in Crystal) and the layer on the trainer AI. Where this page says Crystal, read the game you play. Gleaming Difficulty, Gleaming AI, Gleaming Party, Gleaming Battle and Gleaming Moveset run there too and work beside it as on Crystal; Gleaming Debug is for Crystal only, so the debug rows are not there.
 
 ## In the debug menu
 
-With Gleaming Debug installed (a development tool, never in a Release), the party editor's Pokemon page has an **Ability** row after Shiny: the ability now ("(H)" for the hidden one); A opens the species' slots (the one it has in green, an ability whose rule is still to come in grey) and A writes the picked one. The Mods page has an **Abilities** card: the option, **Lead's ability** (the same slots for your first Pokemon), **Fight an ability** (every ability some species has, in two tabs, A-M and N-Z, each with the first species that has it; A fights it wild at your lead's level, in that slot, and your party stays as the battle leaves it) and **Coded** (how many of the 132 have their rule).
+With Gleaming Debug installed (a development tool, never in a Release), the party editor's Pokemon page has an **Ability** row after Shiny: the ability now ("(H)" for the hidden one); A opens the species' slots (the one it has in green) and A writes the picked one. The Mods page has an **Abilities** card: the option, **Lead's ability** (the same slots for your first Pokemon), **Fight an ability** (every ability some species has, in two tabs, A-M and N-Z, each with the first species that has it; A fights it wild at your lead's level, in that slot, and your party stays as the battle leaves it) and **Coded** (how many of the 132 have their rule).
 
 ## Removing the mod
 
@@ -171,3 +173,15 @@ The slot is one field on the Pokemon that nothing else reads. The save is Crysta
 `mod.find("gleaming_abilities").exports`: `on()`, `of(mon)` (the ability's id and slot), `list(species)` (the three slots), `name(id)`, `text(id)`, `works(id)` (whether its rule is coded yet), `setSlot(mon, slot)`, `active(battle, mon)` (its ability in this battle, after Transform, Imposter, Mold Breaker and Neutralizing Gas; nil with ABILITIES OFF), `weather(battle)` (the weather as abilities see it: none under Cloud Nine), `indirectOk(battle, mon)` (false for a Magic Guard Pokemon), `useless(battle, attacker, defender, moveId)` (the ability that makes a move useless, whoever holds it, or nil; the attacker's Mold Breaker counts), `seen(battle, mon[, id])` (whether that Pokemon's ability line was shown in this battle), `traps(battle, holder, foe)` (the Shadow Tag, Arena Trap or Magnet Pull of `holder` that keeps `foe` from switching out, or nil), `onShown(fn)` (fn(battle, mon, id) as an ability's line is queued, for a HUD that draws it its own way; the line's message event also carries `ability` and `abilitySide`), `flags(move)` and `hasFlag(move, mark)` (a move's marks), `addFlags(moveId, marks)` (marks for a mod's own moves).
 
 The marks are contact, sound, punch, bite, pulse, powder and ball, as the later games give them, for Crystal's 251 moves and Gleaming Moveset's 94. A mod that adds other moves gives them their marks with `addFlags`.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_abilities-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp, v0.4.7 or newer.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/abilities-plan.md](../../docs/dev/abilities-plan.md).

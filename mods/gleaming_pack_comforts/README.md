@@ -4,18 +4,16 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 One install for a smoother game in Pokemon Gold, Silver and Crystal: small comforts and the experience options. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
 
-The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
-
 ## Members
 
 | Mod | What it does |
 | --- | --- |
 | [Gleaming Comforts](../gleaming_comforts/README.md) (`gleaming_comforts`) | Small comforts for Pokemon Gold, Silver and Crystal, one OPTIONS row each: another Repel when one wears off, a one-press nurse, the map's music on the bike and the water, a retry after losing to a boss, gifts to the PC with a full party, running, field moves from the machines in the bag, TMs that are never used up, autosaves, the last item on SELECT, effectiveness marks and catch chances in battle, forgotten moves relearned from the party menu. |
-| [Gleaming Exp](../gleaming_exp/README.md) (`gleaming_exp`) | How fast your team grows in Pokemon Gold, Silver and Crystal: an experience rate of 100%, 75%, 50% or 25%, an Exp. Share for the whole party, and a level cap at the next leader. |
+| [Gleaming Exp](../gleaming_exp/README.md) (`gleaming_exp`) | How fast your team grows in Pokemon Gold, Silver and Crystal: an experience rate of 100%, 75%, 50% or 25%, an Exp. Share for the whole party, a level cap at the next leader, and Exp. Candies. |
 
 ## Gold and Silver
 
-The pack and its three members run on Pokemon Gold and Silver as on Crystal, so the pack installs there the same way.
+The pack and its two members run on Pokemon Gold and Silver as on Crystal, so the pack installs there the same way.
 
 ## Installing
 
@@ -31,3 +29,11 @@ Every member comes from this repository's latest Release, the same zips as insta
 - Removing the pack leaves its members installed. Remove them one by one if you want them gone.
 - Switching a member off is fine: the member stops, and the launcher marks the pack as needing it. The pack itself does nothing either way.
 - A member's optional companions (another Gleaming mod it works with when present) are not part of the pack.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
