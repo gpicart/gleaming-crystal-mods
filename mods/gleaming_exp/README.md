@@ -80,3 +80,5 @@ From gen1recomp's mod manager, or download `gleaming_exp-<version>.zip` from the
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+Not covered by it: the five Exp. Candy icons (`src/JarScreen.lua`) are traced from the official ones, which are the property of Nintendo, Creatures Inc. and GAME FREAK inc.

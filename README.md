@@ -125,9 +125,13 @@ In short (the license file is what counts):
 
 ### What the license does not cover
 
-The license covers only this project's own code, tests, tools and documents. It does not cover, and this repository does not include:
+The license covers only this project's own code, tests, tools and documents. It does not cover the following, and this repository includes none of it but the drawings named below:
 
 - **Pokemon Crystal**: its code, names, text, graphics, music and data. Pokemon and all related names and content are the property of Nintendo, Creatures Inc. and GAME FREAK inc. The player supplies a ROM they own, and gen1recomp imports it on their computer. Facts about the games that the mods use (such as which later games' category a move has) are written here by hand, never read out of a ROM.
+- **Polished Crystal** by Rangi42 and its contributors, which [Gleaming Crystal](https://github.com/gpicart/gleaming-crystal) is based on. Some teams, tutor lists and item numbers here follow it.
+- **Drawings that are not mine**, kept in the code as rows of pixels. They stay their owners', and the license gives no right to them:
+  - the sprite of Nora and the house advisor in Gleaming House (`mods/gleaming_house/src/LadySprite.lua`) is Polished Crystal's Lady;
+  - the five Exp. Candy icons in Gleaming Exp (`mods/gleaming_exp/src/JarScreen.lua`) and Gleaming Menus (`EXP_CANDY_*` in `mods/gleaming_menus/src/ItemArt.lua`) are traced from the official ones, which are the property of Nintendo, Creatures Inc. and GAME FREAK inc.
 - **gen1recomp** itself, which is not in this repository and keeps its own license, including its proprietary Launcher.
 - **Other mods** these can work beside: their files are never copied here.
 
