@@ -46,6 +46,10 @@ carries every mod's zip, named `<id>-<version>.zip`.
 4. A Release is created as a **draft**: tag `v<version>` on the merge
    commit, not a pre-release, every zip, each `<cart>-<version>.g1rcart`,
    each `cart-<cart>.zip` and `sha256sums.txt` as assets (49 for 1.0.0).
+   A picture for the root README is one more asset, never a file in the
+   repository. The README links it at a fixed tag
+   (`releases/download/v1.0.2/gleaming-mods-showcase.png`), so it shows once
+   that Release is published and later Releases need not carry it.
    The notes are short: what the release is, and links to the README and
    the CHANGELOG at the tag (GitHub cuts a Release's notes at 125,000
    characters; 1.0.0's CHANGELOG section is longer). The owner publishes

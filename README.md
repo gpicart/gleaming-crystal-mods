@@ -6,6 +6,8 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 **[Download the latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest)** · [Every mod in detail](docs/mods.md) · [What changed](CHANGELOG.md)
 
+![Gleaming Crystal Mods: the menus, the party, the Pokegear, the battles and more, on the original Pokemon Crystal](https://github.com/gpicart/gleaming-crystal-mods/releases/download/v1.0.2/gleaming-mods-showcase.png)
+
 > **About AI.** I make these mods with the help of AI (Claude, by Anthropic), which writes most of the code under my direction. The design and every decision are mine. More in [Use of AI](#use-of-ai).
 
 ## What you get

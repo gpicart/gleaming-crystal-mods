@@ -2,6 +2,14 @@
 
 What the player notices, per release. All the mods in this repository share one version number; each line names its mod.
 
+## 1.0.2 (2026-12-25)
+
+Documentation only: every mod plays exactly as in 1.0.1.
+
+- Each mod's README is up to date with what the mod does today, says which pack it belongs to and how to install it. The mod index's descriptions were brought up to date the same way.
+- Credits: Gleaming House's README names the drawing it takes from Polished Crystal and Gleaming Exp's and Gleaming Menus' name the official Exp. Candy icons they trace. The license does not cover those drawings.
+- The repository's front page is shorter and shows what the mods bring; the full list of mods moved to docs/mods.md.
+
 ## 1.0.1 (2026-12-24)
 
 - Packs: the seven packs have names that say what they bring, so they are easy to find in the mod index and the launcher: Modern UI Pack (was Gleaming Pack: Look), Modern Battle Mechanics Pack (Modern Battles), Hard Mode Pack (Challenge), Quality of Life Pack (Comforts), Living World Pack (Living Johto), Postgame Content Pack (Postgame) and Shiny & Pokedex Hunting Pack (Collector). Their ids, members and games do not change, so an installed pack updates in place.
