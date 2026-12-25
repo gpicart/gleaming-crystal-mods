@@ -4,8 +4,6 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 One install for filling the Pokedex in Pokemon Crystal: the DexNav to find and chain what lives where you stand, the shiny odds, Gold's and Silver's wild Pokemon on Crystal's maps and Celebi's event. The pack has no code of its own. It asks for its members, and each member is still its own mod, switched on and off and updated on its own.
 
-The plan is [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).
-
 ## Members
 
 | Mod | What it does |
@@ -31,3 +29,11 @@ Every member comes from this repository's latest Release, the same zips as insta
 - Removing the pack leaves its members installed. Remove them one by one if you want them gone.
 - Switching a member off is fine: the member stops, and the launcher marks the pack as needing it. The pack itself does nothing either way.
 - A member's optional companions (another Gleaming mod it works with when present) are not part of the pack.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/packs-plan.md](../../docs/dev/packs-plan.md).

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's run rules for the original Pokemon Gold, Silver and Crystal: a Nuzlocke, a challenge, a randomizer and ANY STARTER, picked once at NEW GAME and kept with that save.
 
-Version 1.0.0. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md).
+Part of the [Hard Mode Pack](../gleaming_pack_challenge/README.md).
 
 ## What changes, said plainly
 
@@ -76,3 +76,15 @@ Version 1.0.0. The plan is [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md).
 ## For other mods
 
 `mod.find("gleaming_runs").exports`: `rules()` (a copy of this save's rules, nil when it has none), `on(kind)` ("nuzlocke", "monotype", "solo", "noItems", "hardcore", "inverse", "randomizer", "anyStarter"), `seed()`, `completed()`, `fallen()` (the Nuzlocke's memorial: `{ name, species, level, time }`, oldest first), `randomized(species)` (what this save's randomizer puts in place of a species; the species itself when it is off), `mapping()` (the whole swap table, nil when off), `locks()`. Once a Nuzlocke has ended, `on("nuzlocke")` is false. A HARDCORE save answers true to `on("nuzlocke")` (until it ends), `on("noItems")` and `on("hardcore")`.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_runs-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp, v0.4.7 or newer.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/runs-plan.md](../../docs/dev/runs-plan.md).

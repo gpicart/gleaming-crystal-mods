@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Shiny odds for the original Pokemon Gold, Silver and Crystal: the SHINY ODDS option makes shiny Pokemon as common as you want, from Crystal's own 1 in 8192 to every one. SHINY TRAINERS gives some trainers a shiny Pokemon of their own.
 
-The plans are [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_shiny, 2 pull requests, both done) and part 2 of [docs/dev/casual-cup-shiny-plan.md](../../docs/dev/casual-cup-shiny-plan.md) (SHINY TRAINERS, 1 pull request, done).
+Part of the [Shiny & Pokedex Hunting Pack](../gleaming_pack_collector/README.md).
 
 ## What it changes
 
@@ -69,3 +69,11 @@ From gen1recomp's mod manager, or download `gleaming_shiny-<version>.zip` from t
 - Pokemon Gold, Silver and Crystal, gen1recomp v0.4.7 or newer.
 - Works alone, and beside every other mod of this repository: Gleaming EVs never touches DVs, and Gleaming Scaling raises a wild Pokemon's level before this mod rolls it.
 - A mod that wraps `shiny.roll` to answer differently still decides how a Pokemon reads; this mod only gives the DVs.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/options-plan.md](../../docs/dev/options-plan.md), [docs/dev/casual-cup-shiny-plan.md](../../docs/dev/casual-cup-shiny-plan.md).

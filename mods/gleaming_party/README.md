@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's party menu, summary and move lists for the original Pokemon Gold, Silver and Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 pull requests, all in).
+Part of the [Modern UI Pack](../gleaming_pack_look/README.md).
 
 ## What it changes
 
@@ -22,7 +22,7 @@ The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_party, 5 
   - three tabs on the left, Info, Stats and Moves, in that order (left and right move between them); the open tab is wider and the bar on top carries the name and the level;
   - the Pokemon's picture on a card, with its status and Pokerus as badges;
   - **Info**: the name, gender and a gold star for a shiny, the species and its number, the types, the original trainer and the ID (with [Gleaming Natures](../gleaming_natures/README.md) installed, the nature under them, the stat it raises in red and the one it lowers in blue: "Adamant +Atk -SpA"), where, when and at what level it was met (hatched from an Egg, or met in a trade), the experience points and a bar of how far it is to the next level;
-  - **Stats**: the five stats (with Gleaming Natures, the one the nature raises in red and the one it lowers in blue) with their DVs (a 15 in gold; with [Gleaming IVs](../gleaming_ivs/README.md) installed an IV column, a 31 in gold), Hidden Power's type (with Gleaming IVs installed, the one its IVs give), and a third column: Crystal's stat experience, or with [Gleaming EVs](../gleaming_evs/README.md) installed the six EVs and their total out of 510; under them the held item and what it does. With [Gleaming Abilities](../gleaming_abilities/README.md) installed and ABILITIES ON, the ability takes that place, as in Gleaming Crystal: its name, a purple Hidden pill for a hidden one, a grey Not yet pill while its rule is still to come, and its line (the held item is still on the Moves page);
+  - **Stats**: the five stats (with Gleaming Natures, the one the nature raises in red and the one it lowers in blue) with their DVs (a 15 in gold; with [Gleaming IVs](../gleaming_ivs/README.md) installed an IV column, a 31 in gold), Hidden Power's type (with Gleaming IVs installed, the one its IVs give), and a third column: Crystal's stat experience, or with [Gleaming EVs](../gleaming_evs/README.md) installed the six EVs and their total out of 510; under them the held item and what it does. With [Gleaming Abilities](../gleaming_abilities/README.md) installed and ABILITIES ON, the ability takes that place, as in Gleaming Crystal: its name, a purple Hidden pill for a hidden one, and its line (the held item is still on the Moves page);
   - **Moves**: the four moves, each with a stripe of its type, its name and PP, its type, power and accuracy, and with [Gleaming Split](../gleaming_split/README.md) installed its category's mark (as in battle); under them the move's description and the held item. A (or SELECT) puts a cursor on the moves: A picks one up and A again swaps it with the one under the cursor, B takes the cursor away. Left and right go to the next Pokemon while the cursor is on, as in Crystal;
   - the party menu's MOVE opens this page with its cursor, and B goes back to the party;
   - an Egg shows its picture and how close it is to hatching;
@@ -87,3 +87,7 @@ It shows `exports.movesRows` (5) rows at a time, with each move's full PP, a "3/
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md).

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A house of your own for the original Pokemon Crystal: bought in Goldenrod, standing in Cherrygrove City, laid out by you, with a yard behind it.
 
-The plan was [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull requests, all done): the house on the town, Nora, who sells it, its upgrades and its furniture, the room and its decorations, the basement with all its services and the Day-Care under it, the visitors with their guest book, the trophy case, Nora's phone, and the yard with its garden, its pen, its honey tree and its lot.
+Part of the [Living World Pack](../gleaming_pack_world/README.md).
 
 ## What it changes
 
@@ -26,7 +26,7 @@ The plan was [docs/dev/house-plan.md](../../docs/dev/house-plan.md) (12 pull req
   | PEN LVL 1, 2, 3 | the house, each after the one before | ¥10,000, ¥15,000, ¥20,000 |
 
   The house and all of them are ¥139,500, about a third of what Crystal's trainers pay if you beat each of them once. What each does is under the basement, the garden and the pen below. The advisor explains every upgrade your badges reach, bought or not, and never quotes a price.
-- **The room.** Behind the door, a room of 12 by 8 cells made with the tiles of your bedroom in New Bark Town: a bed, your PC and radio (the bedroom's own: the same item storage and mail box; its DECORATION row decorates the house), a TV shelf, a table with a book on it (the open book says the table is the house's menu: A on the table, or on the book, opens it), a plant, stairs down and a red rug at the way out. The bed asks "Take a rest?" and heals your party; with Gleaming Clock installed it then asks "Sleep until..." like your bed at home. The stairs lead to a basement that is still empty. A save made in the room continues there.
+- **The room.** Behind the door, a room of 12 by 8 cells made with the tiles of your bedroom in New Bark Town: a bed, your PC and radio (the bedroom's own: the same item storage and mail box; its DECORATION row decorates the house), a TV shelf, a table with a book on it (the open book says the table is the house's menu: A on the table, or on the book, opens it), a plant, stairs down and a red rug at the way out. The bed asks "Take a rest?" and heals your party; with Gleaming Clock installed it then asks "Sleep until..." like your bed at home. The stairs lead down to the basement. A save made in the room continues there.
 - **The basement.** Down the room's stairs, a basement of 12 by 8 cells made with the tiles of your house in New Bark: a TV on the north wall (A shows Crystal's line of your home's TV), a bookcase and the stairs up. Dolls stand there from the start, in the south-west corner by the dummy's place (Machop, Voltorb, Geodude and Oddish: Crystal's party icons, A reads "It's an adorable VOLTORB DOLL."), Gleaming Crystal's Pikachu and Clefairy posters hang on the north wall and a Tropicplant stands in the south-east corner. It is bare of people until you buy its services from Nora (the RECORD PLAYER goes in the room):
   - **RECORD PLAYER**: the room's radio. Once bought, A on it asks RADIO (the radio as before) or RECORD PLAYER, which lists HOUSE (the house's own song, Cherrygrove's houses') and every song of Crystal by name; the one you pick plays in the room and both basements from then on.
   - **CATALOGUE**: a clerk by the bookcase. He asks which row you want (RECOVERY, POKé BALLS, OTHER) and opens Crystal's mart on it, at the ROM's prices, with SELL as in any mart. His stock is what Crystal's town marts sell, each mart from the badges that reach it (Cherrygrove and Violet from the start, Azalea at one, Goldenrod at two, Ecruteak at three, Olivine at four, Blackthorn at seven, Kanto's and the Indigo Plateau's at eight). No TMs, no mail, no vitamins, nothing from the special shops.
@@ -155,3 +155,7 @@ From gen1recomp's mod manager, or download `gleaming_house-<version>.zip` from t
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
 
 Not covered by it: the sprite of Nora and the house advisor (`src/LadySprite.lua`) is the Lady of [Polished Crystal](https://github.com/Rangi42/polishedcrystal), by Rangi42 and its contributors, and stays theirs.
+
+## Plan
+
+For developers, how it was designed: [docs/dev/house-plan.md](../../docs/dev/house-plan.md).

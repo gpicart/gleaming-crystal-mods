@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's Pokegear for the original Pokemon Gold, Silver and Crystal, as an app. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md) (gleaming_pokegear, 5 pull requests, all in: the frame and the home, the phone, the map, the radio and the closing one; Chill and Battle Channel came as an extra). Fly's map and the wall's town map came with [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md) (PR 7).
+Part of the [Modern UI Pack](../gleaming_pack_look/README.md).
 
 ## What it changes
 
@@ -53,3 +53,7 @@ From gen1recomp's mod manager, or download `gleaming_pokegear-<version>.zip` and
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/ui-plan.md](../../docs/dev/ui-plan.md), [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md).

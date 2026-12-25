@@ -1,4 +1,4 @@
-The physical/special split for the original Pokemon Crystal. Every move is physical or special by itself, as in the fourth generation and later, instead of by its type: Crunch hits with Attack, Shadow Ball with Special Attack.
+The physical/special split for the original Pokemon Gold, Silver and Crystal. Every move is physical or special by itself, as in the fourth generation and later, instead of by its type: Crunch hits with Attack, Shadow Ball with Special Attack.
 
 - The damage formula, stat stages, burn, Reflect and Light Screen, Thick Club and Light Ball follow the move's category.
 - Counter answers physical moves and Mirror Coat special moves, by category.

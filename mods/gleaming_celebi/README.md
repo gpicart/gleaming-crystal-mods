@@ -4,9 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Celebi's event for the original Pokemon Crystal, with the trip to the past that HeartGold and SoulSilver added: the GS Ball, Kurt, the Ilex Forest shrine, Celebi, and then a journey three years back to see Giovanni leave Team Rocket and to fight him.
 
-Version 1.0.0. The plan is [docs/dev/celebi-plan.md](../../docs/dev/celebi-plan.md).
-
-Part of [Shiny & Pokedex Hunting Pack](../gleaming_pack_collector/README.md).
+Part of the [Shiny & Pokedex Hunting Pack](../gleaming_pack_collector/README.md).
 
 ## What changes, said plainly
 
@@ -84,3 +82,15 @@ The cave is a second map of the mod's own, eight blocks by five of Crystal's `TI
 - `tests/drivers/past.lua` (your own Crystal ROM): the shrine with and without Celebi first, the option off, NO and YES, the whole scene, the cave's battle won at once, the way back and a second trip. With `DRIVER_MODS="gleaming_celebi gleaming_rivals"`, Kris comes along.
 - `tests/cave_test.lua` (no ROM): the room's blocks and cells, every line fits, the scene's scripts (the battle can be lost, the outcome read right after it, a loss heals, the way home), Route 22 going on to the cave, the radio's sheet and record, Giovanni's class, team, HARD set and abilities, the cave registered in gen1recomp's loader.
 - `tests/drivers/cave.lua` (your own Crystal ROM): the cave, the radio's sheet, Giovanni's class and picture, the trip lost (back at the shrine healed, the trip open) and won (the trip shut, stage `done`). With Gleaming Rivals, Kris speaks after the win.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_celebi-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Crystal ROM, imported by gen1recomp, v0.4.7 or newer.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/celebi-plan.md](../../docs/dev/celebi-plan.md).

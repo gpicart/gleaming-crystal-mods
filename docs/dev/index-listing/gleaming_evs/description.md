@@ -7,6 +7,6 @@ Modern effort values for the original Pokemon Gold, Silver and Crystal, in place
 - The stats screen shows the total, and SELECT shows the six EVs.
 - A game already started is converted when you load it: the stats do not move unless they pass 510.
 
-On its own the mod makes your team weaker than in Crystal (two maxed stats instead of all, slower training, Crystal's trainers unchanged): it is meant to go with a harder game.
+On its own the mod makes your team weaker than in Crystal (two maxed stats instead of all, slower training, the game's own trainers unchanged): it is meant to go with a harder game.
 
 Part of Gleaming Crystal Mods by gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).

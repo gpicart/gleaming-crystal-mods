@@ -2,8 +2,9 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Team Rocket comes back to the original Pokemon Crystal. Once the Radio Tower is free, a squad holds one place for three days, then moves on to another, until you drive them out. The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md); the executives' names, [docs/dev/rocket-executives-plan.md](../../docs/dev/rocket-executives-plan.md).
+Team Rocket comes back to the original Pokemon Crystal. Once the Radio Tower is free, a squad holds one place for three days, then moves on to another, until you drive them out.
 
+Part of the [Living World Pack](../gleaming_pack_world/README.md).
 
 ## What it does
 
@@ -64,3 +65,7 @@ From gen1recomp's mod manager, or download `gleaming_rockets-<version>.zip` from
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/events-plan.md](../../docs/dev/events-plan.md), [docs/dev/rocket-executives-plan.md](../../docs/dev/rocket-executives-plan.md).

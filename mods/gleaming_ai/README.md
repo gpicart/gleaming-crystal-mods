@@ -6,6 +6,8 @@ A trainer AI for the original Pokemon Gold, Silver and Crystal that plays better
 
 IMPROVED, for every trainer: no turn wasted on a move that cannot work as the battle stands, a knock-out taken when it is there, no healing, switching or sacrifice moves when the battle does not call for them, and after a faint the Pokemon that suits the battle comes in, not just the next one. SHARP weighs every choice by how it changes the battle, also when you set up, switch or heal, and picks the Pokemon it sends in the same way. On SHARP a Pokemon close to falling only spends its turn on a move that stops your next hit, and a field move like Spikes waits for a battle long enough to pay. The AI reads the damage its moves and the moves you have shown would do, what your Pokemon's types suggest it carries, the HP, status and stat changes of both Pokemon, who moves first, the Pokemon each side has left, and what happened earlier in the battle. It never reads the move you chose this turn. With Gleaming Abilities installed it also reads abilities: its own Pokemon's always, yours on SHARP from the start and on IMPROVED once your Pokemon's ability has shown itself in the battle. It counts the moves an ability stops or absorbs, Intimidate as a Pokemon comes in, the weather as Cloud Nine leaves it, and Shadow Tag, Arena Trap and Magnet Pull. What Crystal's AI does, and what each step changes, is measured in [docs/dev/ai-baseline.md](../../docs/dev/ai-baseline.md); the plan is [docs/dev/ai-scaling-difficulty-plan.md](../../docs/dev/ai-scaling-difficulty-plan.md).
 
+Part of the [Hard Mode Pack](../gleaming_pack_challenge/README.md).
+
 ## The option
 
 TRAINER AI, in the mod's options:

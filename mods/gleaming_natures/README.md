@@ -4,9 +4,9 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Natures for the original Pokemon Gold, Silver and Crystal: every Pokemon has one of the 25 natures of the modern games, which raises one stat by a tenth and lowers another by a tenth.
 
-**Version 1.0.0.** The plan is [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md) (6 pull requests, all in); Gold and Silver came with [docs/dev/gold-silver-plan.md](../../docs/dev/gold-silver-plan.md).
-
 Gold and Silver keep their Pokemon in the same DVs as Crystal and work their stats out with the same rules, so where this page says "Crystal's" (stats, summary, trainers) it means Gold's and Silver's too. Gold and Silver have no Battle Tower, and Gleaming Rivals and Gleaming House run on Crystal only, so the lines about them are Crystal's only.
+
+Part of the [Modern Battle Mechanics Pack](../gleaming_pack_modern/README.md).
 
 ## What changes, said plainly
 
@@ -77,3 +77,15 @@ The drivers run on Gold and Silver too, with that game's own ROM (the house part
 
     VERSION=gold GOLD_ROM=<your Gold ROM> tools/driver.sh mods/gleaming_natures/tests/drivers/natures.lua
     VERSION=silver SILVER_ROM=<your Silver ROM> tools/driver.sh mods/gleaming_natures/tests/drivers/tea.lua
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_natures-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp, v0.4.7 or newer.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/natures-plan.md](../../docs/dev/natures-plan.md), [docs/dev/gold-silver-plan.md](../../docs/dev/gold-silver-plan.md).

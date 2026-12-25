@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's AGENDA for the original Pokemon Crystal: what is on today and this week, in one place. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with.
 
-The plan is [docs/dev/events-plan.md](../../docs/dev/events-plan.md) (gleaming_agenda, 7 pull requests). **Done (1.0.0)**: the registry, Crystal's own weekly life, the AGENDA card with its Today, You, Week and GUIDE pages, the map's marks, the announcing calls, the news station and the debug tab. The plan's neighbour is Kris in [Gleaming Rivals](../gleaming_rivals/README.md).
+Part of the [Living World Pack](../gleaming_pack_world/README.md).
 
 ## What it changes
 
@@ -92,3 +92,7 @@ From gen1recomp's mod manager, or download `gleaming_agenda-<version>.zip` and `
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/events-plan.md](../../docs/dev/events-plan.md).

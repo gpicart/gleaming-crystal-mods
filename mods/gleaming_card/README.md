@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's trainer card for the original Pokemon Gold, Silver and Crystal. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with. [Gleaming Records](../gleaming_records/README.md) is optional: with it the card gets more to show.
 
-The plan is [docs/dev/card-plan.md](../../docs/dev/card-plan.md) (gleaming_card, 4 pull requests, all done).
+Part of the [Modern UI Pack](../gleaming_pack_look/README.md).
 
 ## What it changes
 
@@ -46,3 +46,11 @@ From gen1recomp's mod manager, or download `gleaming_card-<version>.zip` and `gl
 ## For other mods
 
 `exports.on()` says whether TRAINER CARD is GLEAMING now. `exports.Card.view(save, opts)` is the licence's model and `exports.CardView.layout(kit, view)` its draw list.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/card-plan.md](../../docs/dev/card-plan.md).

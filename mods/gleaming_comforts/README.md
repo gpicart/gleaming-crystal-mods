@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Small comforts for the original Pokemon Gold, Silver and Crystal, each with its own row in the mod's OPTIONS group. None of them changes how a battle is fought (CRITICAL CATCH adds the later games' critical capture to a ball's roll); some show more of it.
 
-The plan is [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_comforts, 8 pull requests and UNLIMITED TMS, all done). CRITICAL CATCH and the TREE MALLET are part 3 of [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md). CASUAL is part 4 of [docs/dev/casual-cup-shiny-plan.md](../../docs/dev/casual-cup-shiny-plan.md). TRADE EVOS is [docs/dev/trade-evolutions-plan.md](../../docs/dev/trade-evolutions-plan.md).
+Part of the [Quality of Life Pack](../gleaming_pack_comforts/README.md).
 
 ## What it changes
 
@@ -89,3 +89,7 @@ From gen1recomp's mod manager, or download `gleaming_comforts-<version>.zip` fro
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/options-plan.md](../../docs/dev/options-plan.md), [docs/dev/helpers-plan.md](../../docs/dev/helpers-plan.md), [docs/dev/casual-cup-shiny-plan.md](../../docs/dev/casual-cup-shiny-plan.md), [docs/dev/trade-evolutions-plan.md](../../docs/dev/trade-evolutions-plan.md).

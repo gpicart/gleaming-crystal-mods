@@ -1,4 +1,4 @@
-Hard and Ultra for the original Pokemon Crystal: trained bosses and a sharper trainer AI.
+Hard and Ultra for the original Pokemon Gold, Silver and Crystal: trained bosses and a sharper trainer AI.
 
 - DIFFICULTY NORMAL (default): Crystal as it is.
 - HARD: the leaders, the Elite Four, the Champion, Red, your rival and Team Rocket's executives bring trained Pokemon (modern EVs, 510 in all), more as your badges grow, and every one of them brings its own moves and held items; ordinary trainers bring evolved Pokemon with real movesets and held items, and some bring one more Pokemon; every trainer plays with Gleaming AI's SHARP.

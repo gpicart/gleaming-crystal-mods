@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 How fast your team grows in the original Pokemon Gold, Silver and Crystal: Gleaming Crystal's experience options and its Exp. Candies for the original game.
 
-The plan was [docs/dev/options-plan.md](../../docs/dev/options-plan.md) (gleaming_exp, 3 pull requests, all in). The Exp. Candies followed [docs/dev/candy-plan.md](../../docs/dev/candy-plan.md) (4 pull requests, all in).
+Part of the [Quality of Life Pack](../gleaming_pack_comforts/README.md).
 
 ## What it changes
 
@@ -82,3 +82,7 @@ From gen1recomp's mod manager, or download `gleaming_exp-<version>.zip` from the
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
 
 Not covered by it: the five Exp. Candy icons (`src/JarScreen.lua`) are traced from the official ones, which are the property of Nintendo, Creatures Inc. and GAME FREAK inc.
+
+## Plan
+
+For developers, how it was designed: [docs/dev/options-plan.md](../../docs/dev/options-plan.md), [docs/dev/candy-plan.md](../../docs/dev/candy-plan.md).

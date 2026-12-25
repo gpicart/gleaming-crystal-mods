@@ -4,14 +4,12 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Battle Points for the original Pokemon Crystal, the Trial Isle, the Battle Hall and the Battle Arcade, and a BP shop to spend them in.
 
-The plan is [docs/dev/frontier-plan.md](../../docs/dev/frontier-plan.md) (9 pull requests). All nine are in: 1, Battle Points and the BP shop; 2, the training items; 3, Trial Isle and its tower's lobby; 4, the tower's run; 5, its bosses, ??? doors and prize; 6, the annex and the Battle Hall; 7, the Battle Arcade; 8, the other mods paying BP and showing the records; 9, the debug tab and these docs. The Frontier Brains are left out.
-
-The weekly cup is [docs/dev/casual-cup-shiny-plan.md](../../docs/dev/casual-cup-shiny-plan.md) part 1 (2 pull requests, both in): 1, the steward, the week's rule, the entry's checks and RESULTS; 2, the battles, INVERSE's chart, RENTAL, the rival, the prizes, the AGENDA, RECORDS and debug rows.
+Part of the [Postgame Content Pack](../gleaming_pack_postgame/README.md).
 
 ## What it changes
 
-- **Battle Points (BP).** A second currency, kept in the mod's own save data (up to 9999). Crystal's Battle Tower pays 2 BP a battle won and 6 more for the seventh, 20 for a whole run; its vitamins at the counter stay as they were. The Trial Isle, the Battle Hall and the Battle Arcade pay them in the plan's later pull requests.
-- **The other Gleaming mods** (pull request 8), when installed: Gleaming Daily's missions pay their item and 3 BP in place of ¥1000, its wanderer 3 BP more and its challenger 3 BP more (one more every five defenses, 10 at most); Gleaming Rematch's leaders 2 BP more a daily rematch; Gleaming Card shows the count on the licence. Gleaming Records' RECORDS page has four rows more: **Tower floor** (the tower's best floor), **Hall best** and **Arcade best** (the best streaks), **Cups won** (the weekly cup). Gleaming Agenda's Today page shows a saved tower run (floor and points so far) and a saved Hall or Arcade challenge (its battles), its You page the BP and the three records; its GUIDE has Battle Points, Trial Isle, Battle Hall and Battle Arcade, and and from the fourth badge Kris calls, once, to say the sailor sails (the AGENDA's calls are Kris's, so this one needs Gleaming Rivals too).
+- **Battle Points (BP).** A second currency, kept in the mod's own save data (up to 9999). Crystal's Battle Tower pays 2 BP a battle won and 6 more for the seventh, 20 for a whole run; its vitamins at the counter stay as they were. The Trial Isle, the Battle Hall and the Battle Arcade pay them too (below).
+- **The other Gleaming mods**, when installed: Gleaming Daily's missions pay their item and 3 BP in place of ¥1000, its wanderer 3 BP more and its challenger 3 BP more (one more every five defenses, 10 at most); Gleaming Rematch's leaders 2 BP more a daily rematch; Gleaming Card shows the count on the licence. Gleaming Records' RECORDS page has four rows more: **Tower floor** (the tower's best floor), **Hall best** and **Arcade best** (the best streaks), **Cups won** (the weekly cup). Gleaming Agenda's Today page shows a saved tower run (floor and points so far) and a saved Hall or Arcade challenge (its battles), its You page the BP and the three records; its GUIDE has Battle Points, Trial Isle, Battle Hall and Battle Arcade, and and from the fourth badge Kris calls, once, to say the sailor sails (the AGENDA's calls are Kris's, so this one needs Gleaming Rivals too).
 - **The BP shop.** A clerk in the Battle Tower's lobby, at the right-hand end of the counter beside the PC. She tells you your points and offers three shelves; each opens Crystal's buy list (quantity, YES/NO, "not enough") paid in BP. B on a list brings the shelves back.
   - **TRAINING**: RARE CANDY 16, PP UP 24, MACHO BRACE 16, the six Power items 24 each (with Gleaming EVs), ABILITY CAP 32 (with Gleaming Abilities), and Gleaming Items' twelve battle items at 24 each (with Gleaming Items).
   - **EVOLUTION**: FIRE, WATER, THUNDER, LEAF, SUN and MOON STONE 16 each; KING'S ROCK, METAL COAT, DRAGON SCALE and UP-GRADE 24 each.
@@ -79,3 +77,7 @@ From gen1recomp's mod manager, or download `gleaming_frontier-<version>.zip` fro
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/frontier-plan.md](../../docs/dev/frontier-plan.md), [docs/dev/casual-cup-shiny-plan.md](../../docs/dev/casual-cup-shiny-plan.md).

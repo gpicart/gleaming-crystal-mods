@@ -6,6 +6,8 @@ Fixes for [Gmarc's Gen 2 Voxel Mod](https://github.com/gmarcmods/gmarcs_gen2_vox
 
 Every fix wraps one table of the voxel mod. When a table is missing or not the shape this mod knows (a newer voxel mod), that fix is left out with one line in the log, and the others still go on. 2D battles and the 2D overworld do not change, except CUT.
 
+Part of the [Modern UI Pack](../gleaming_pack_look/README.md).
+
 ## The overworld
 
 - **The 3 key** steps the 3D view's angles, OFF, 15, 35, 50, 75, 1ST and 3RD, as the voxel mod means it. The voxel mod takes 3 through Gen 1's key handler, and on Gold, Silver and Crystal the game answered 3 with its own flat TILT first (which the voxel mod holds at zero), so the view could only be changed from OPTIONS. In free roam 3 is now the voxel mod's step, and TILT and GBC FX stay off; in a menu, during a warp or a scene, 3 is what it was.
@@ -50,3 +52,11 @@ The real game with the voxel mod, which is never committed here: pass its folder
 - `fx3d.lua`: Calm Mind, Nasty Plot, Gyro Ball and Flame Charge in front of the cards (DRIVER_MODS="gleaming_voxel gleaming_moveset gleaming_split").
 - `screenfx3d.lua`: Earthquake, Thunder, Psychic, Water Pulse, Calm Mind, Discharge, Confuse Ray and Tackle, with FULL and CARDS ONLY.
 - `battle3d.lua`: Surf, a Black/White Lugia against a Vaporeon (BW_DIR: a folder with your own Black/White frames 249.png and 134.png; the pack comes from your Black/White ROM), and battles on Route 33, Route 4 and Mahogany Town's slopes.
+
+## Installing
+
+From gen1recomp's mod manager, or download `gleaming_voxel-<version>.zip` from the repository's [latest Release](https://github.com/gpicart/gleaming-crystal-mods/releases/latest) and unzip it into gen1recomp's `mods/` folder. It needs your own Pokemon Gold, Silver or Crystal ROM, imported by gen1recomp, v0.4.7 or newer.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).

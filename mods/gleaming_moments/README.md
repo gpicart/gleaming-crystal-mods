@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Gleaming Crystal's story moments for the original Pokemon Gold, Silver and Crystal: an evolution, an egg hatching and the Hall of Fame. It needs [Gleaming UI](../gleaming_ui/README.md), whose pieces it draws with. [Gleaming Abilities](../gleaming_abilities/README.md), [Gleaming Natures](../gleaming_natures/README.md), [Gleaming IVs](../gleaming_ivs/README.md) and [Gleaming Dex](../gleaming_dex/README.md) are optional: with them the cards show more.
 
-The plan is [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md) (pull requests 8 to 10, all done).
+Part of the [Modern UI Pack](../gleaming_pack_look/README.md).
 
 ## What it changes
 
@@ -42,3 +42,11 @@ From gen1recomp's mod manager, or download `gleaming_moments-<version>.zip` and 
 ## For other mods
 
 `exports.on()` says whether MOMENTS is GLEAMING now. `exports.lastEvolution()` and `exports.lastHatch()` are the last cards' views, `exports.lastHall()` the Hall of Fame's last photo caption and card.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see the repository's [LICENSE.md](../../LICENSE.md) and [README](../../README.md).
+
+## Plan
+
+For developers, how it was designed: [docs/dev/screens-rest-plan.md](../../docs/dev/screens-rest-plan.md).
